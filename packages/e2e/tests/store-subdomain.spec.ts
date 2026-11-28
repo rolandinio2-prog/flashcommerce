@@ -1,0 +1,55 @@
+import { randomBytes } from 'node:crypto';
+
+import { expect, test } from '@playwright/test';
+
+import { env } from '../support/env';
+import { platformApi as api, platformLogin, withOperator } from '../support/platform-fixture';
+
+/**
+ * R4d: a platform operator gives a business its own store address; the store opened at
+ * <subdomain>.fastpay.com.bo (simulated with the Host header) shows that business.
+ */
+test('store subdomain: assign, validate and open the store by host', async ({ request }) => {
+  await withOperator(async ({ email, password }) => {
+    const headers = await platformLogin(request, email, password);
+    const code = `E2ED${randomBytes(3).toString('hex').toUpperCase()}`;
+    const created = await request.post(api('/platform/tenants'), {
+      headers,
+      data: { code, name: `Moda ${code}`, products: ['COMMERCE'], admin: { firstName: 'Sol', lastName: 'Dominio' } },
+    });
+    expect(created.status(), await created.text()).toBe(201);
+    const { id } = (await created.json()) as { id: string };
+    const set = (subdomain: string | null) => request.patch(api(`/platform/tenants/${id}/subdomain`), { headers, data: { subdomain } });
+
+    expect((await set('admin')).status()).toBe(400); // reserved
+    expect((await set('-moda')).status()).toBe(400); // format
+    expect((await set('moda-staging')).status()).toBe(400);
+    const sub = code.toLowerCase();
+    const ok = await set(sub);
+    expect(ok.status(), await ok.text()).toBe(200);
+    expect(await ok.json()).toMatchObject({ storeSubdomain: sub });
+
+    // Another business cannot take it.
+    const other = await request.post(api('/platform/tenants'), {
+      headers,
+      data: { code: `${code}X`, name: 'Otra', products: ['COMMERCE'], admin: { firstName: 'Ana', lastName: 'Otra' } },
+    });
+    const otherId = ((await other.json()) as { id: string }).id;
+    expect((await request.patch(api(`/platform/tenants/${otherId}/subdomain`), { headers, data: { subdomain: sub } })).status()).toBe(409);
+
+    // Public lookup used by the store.
+    expect(await (await request.get(api(`/catalog/storefront?subdomain=${sub}`))).json()).toMatchObject({ tenantCode: code });
+    expect((await request.get(api('/catalog/storefront?subdomain=nadie-aqui'))).status()).toBe(404);
+
+    // The store root opened with that host shows the business (single branch: straight to its catalog).
+    const page = await request.get(`${env.baseUrl}/`, { headers: { Host: `${sub}.fastpay.com.bo` } });
+    expect(page.status()).toBe(200);
+    expect(await page.text()).toContain(`Moda ${code}`);
+    const staging = await request.get(`${env.baseUrl}/`, { headers: { Host: `${sub}-staging.fastpay.com.bo` } });
+    expect(await staging.text()).toContain(`Moda ${code}`);
+
+    // Removing the address frees it.
+    expect(await (await set(null)).json()).toMatchObject({ storeSubdomain: null });
+    expect((await request.get(api(`/catalog/storefront?subdomain=${sub}`))).status()).toBe(404);
+  });
+});

@@ -148,6 +148,16 @@ export class PlatformController {
   }
 
   @UseGuards(PlatformSessionGuard)
+  @Patch('tenants/:id/subdomain')
+  setSubdomain(
+    @Req() req: PlatformRequest,
+    @Param('id') id: string,
+    @Body() body: { subdomain?: unknown },
+  ) {
+    return this.tenants.setSubdomain(who(req), id, body);
+  }
+
+  @UseGuards(PlatformSessionGuard)
   @Put('tenants/:id/products')
   setProducts(
     @Req() req: PlatformRequest,

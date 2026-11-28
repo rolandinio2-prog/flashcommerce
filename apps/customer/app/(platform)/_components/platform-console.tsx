@@ -127,6 +127,65 @@ function NewTenant({ onCreated }: { onCreated: (t: TenantDetail, admin: InitialA
   );
 }
 
+/** R4d: the business store address, <subdomain>.fastpay.com.bo. */
+function StoreAddress({ tenant, onSaved }: { tenant: TenantDetail; onSaved: (t: TenantDetail) => void }) {
+  const [value, setValue] = useState(tenant.storeSubdomain ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const staging = typeof window !== "undefined" && window.location.hostname.startsWith("staging");
+  const url = (sub: string) => `https://${sub}${staging ? "-staging" : ""}.fastpay.com.bo`;
+  async function save(sub: string | null) {
+    setBusy(true);
+    setError(null);
+    try {
+      const t = await platformApi.setSubdomain(tenant.id, sub);
+      setValue(t.storeSubdomain ?? "");
+      onSaved(t);
+    } catch (e) {
+      setError(message(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="space-y-2">
+      <h3 className="font-black">Dirección de la tienda</h3>
+      {tenant.storeSubdomain ? (
+        <p className="text-sm">
+          La tienda está en{" "}
+          <a className="font-mono font-bold underline" href={url(tenant.storeSubdomain)} target="_blank" rel="noreferrer">
+            {url(tenant.storeSubdomain).replace("https://", "")}
+          </a>
+        </p>
+      ) : (
+        <p className="text-sm text-zinc-600">Sin dirección propia: la tienda solo está en /menu/{tenant.code}/…</p>
+      )}
+      <form
+        className="flex flex-wrap items-center gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save(value.trim().toLowerCase() || null);
+        }}
+      >
+        <input
+          className={`${input} max-w-56`}
+          aria-label="Subdominio de la tienda"
+          value={value}
+          maxLength={40}
+          placeholder={tenant.code.toLowerCase()}
+          onChange={(e) => setValue(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
+        />
+        <span className="font-mono text-sm text-zinc-500">{staging ? "-staging" : ""}.fastpay.com.bo</span>
+        <button type="submit" className={secondary} disabled={busy || value === (tenant.storeSubdomain ?? "")}>Guardar</button>
+        {tenant.storeSubdomain && (
+          <button type="button" className={secondary} disabled={busy} onClick={() => void save(null)}>Quitar</button>
+        )}
+      </form>
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    </div>
+  );
+}
+
 function TenantPanel({ id, onChanged }: { id: string; onChanged: () => void }) {
   const [tenant, setTenant] = useState<TenantDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -226,6 +285,8 @@ function TenantPanel({ id, onChanged }: { id: string; onChanged: () => void }) {
           <button type="submit" className={primary} disabled={busy}>Crear administrador</button>
         </form>
       )}
+
+      <StoreAddress tenant={tenant} onSaved={(t) => { setTenant(t); onChanged(); }} />
 
       <SubscriptionSection
         tenantId={tenant.id}

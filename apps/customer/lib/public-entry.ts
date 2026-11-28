@@ -24,6 +24,22 @@ async function apiRead<T>(endpoint: string): Promise<T> {
   if (!response.ok) throw new EntryFailure(response.status === 404 ? 'unavailable' : [400,401,403].includes(response.status) ? 'invalid' : 'temporary');
   try { return await response.json() as T; } catch { throw new EntryFailure('temporary'); }
 }
+/**
+ * R4d: the business that owns a store subdomain, and its branch when it has only one
+ * (so the store opens straight on the catalog). Null when the subdomain is not assigned.
+ */
+export async function resolveStorefront(subdomain: string): Promise<{tenant: string; branch?: string} | null | 'temporary'> {
+  try {
+    const store = await apiRead<{tenantCode: string}>(`catalog/storefront?${new URLSearchParams({subdomain})}`);
+    if (!validEntryCode(store?.tenantCode)) return null;
+    const directory = await apiRead<BranchDirectory>(`catalog/branches?${new URLSearchParams({tenant: store.tenantCode})}`);
+    const only = Array.isArray(directory?.branches) && directory.branches.length === 1 ? directory.branches[0].code : undefined;
+    return {tenant: store.tenantCode, branch: validEntryCode(only) ? only : undefined};
+  } catch (error) {
+    return error instanceof EntryFailure && error.kind !== 'temporary' ? null : 'temporary';
+  }
+}
+
 export async function resolvePublicEntry(query: EntryQuery, expected?: {tenant: string; branch?: string}): Promise<EntryResult> {
   try {
     let tenant: unknown = expected?.tenant ?? query.tenant;

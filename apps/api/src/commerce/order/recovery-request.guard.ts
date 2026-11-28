@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   Injectable,
 } from '@nestjs/common';
+import { isStoreOrigin } from '../../platform/store-domains';
 
 export function recoveryCookieSecure(): boolean {
   return (
@@ -49,7 +50,8 @@ export class RecoveryRequestGuard implements CanActivate {
     if (
       contentType !== 'application/json' ||
       header('sec-fetch-site') === 'cross-site' ||
-      (origin && !allowed.has(origin))
+      // R4d: business stores at <sub>.fastpay.com.bo are first-party origins too.
+      (origin && !allowed.has(origin) && !isStoreOrigin(origin))
     )
       throw new ForbiddenException('Invalid recovery request');
     return true;

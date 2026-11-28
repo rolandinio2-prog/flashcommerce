@@ -260,4 +260,16 @@ export class CatalogService {
       categories: Array.from(categories.values()),
     };
   }
+
+  async getStorefront(subdomainInput: string | undefined) {
+    const subdomain = (subdomainInput ?? '').trim().toLowerCase();
+    if (!/^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$/.test(subdomain))
+      throw new NotFoundException('Tienda no encontrada.');
+    const r = await this.databaseService.query<{ code: string; name: string }>(
+      "select code, name from public.tenants where store_subdomain=$1 and status='ACTIVE'",
+      [subdomain],
+    );
+    if (!r.rowCount) throw new NotFoundException('Tienda no encontrada.');
+    return { tenantCode: r.rows[0].code, tenantName: r.rows[0].name };
+  }
 }

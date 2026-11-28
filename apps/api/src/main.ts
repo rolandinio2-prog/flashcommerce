@@ -4,6 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 
 import { AppModule } from './app.module';
+import { isStoreOrigin } from './platform/store-domains';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -43,7 +44,8 @@ async function bootstrap() {
       origin: string | undefined,
       callback: (error: Error | null, allow?: boolean) => void,
     ) {
-      if (!origin || allowedOrigins.has(origin)) {
+      // R4d: business store subdomains are first-party origins.
+      if (!origin || allowedOrigins.has(origin) || isStoreOrigin(origin)) {
         callback(null, true);
         return;
       }

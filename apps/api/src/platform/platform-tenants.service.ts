@@ -8,6 +8,7 @@ import {
 import { DatabaseService } from '../core/database/database.service';
 import { StaffService } from '../core/staff/staff.service';
 import { subscriptionState, todayIn } from './billing-rules';
+import { subdomainProblem } from './store-domains';
 import type { PlatformPrincipal } from './platform-auth.service';
 
 const PRODUCTS = ['COMMERCE', 'DELIVERY'] as const;
@@ -94,12 +95,14 @@ export class PlatformTenantsService {
       products: string[] | null;
       staff: number;
       paid_until: string | null;
+      store_subdomain: string | null;
     }>(
       `select t.id::text, t.code, t.name, t.status, t.created_at::text,
               (select count(*)::int from public.branches b where b.tenant_id=t.id) as branches,
               (select array_agg(p.product order by p.product) from public.tenant_products p where p.tenant_id=t.id and p.status='ACTIVE') as products,
               (select count(*)::int from public.staff_users u where u.tenant_id=t.id) as staff,
-              (select s.paid_until::text from public.tenant_subscriptions s where s.tenant_id=t.id) as paid_until
+              (select s.paid_until::text from public.tenant_subscriptions s where s.tenant_id=t.id) as paid_until,
+              t.store_subdomain
          from public.tenants t order by t.created_at desc`,
     );
     const today = todayIn();
@@ -114,6 +117,7 @@ export class PlatformTenantsService {
         products: t.products ?? [],
         staffCount: t.staff,
         paidUntil: t.paid_until,
+        storeSubdomain: t.store_subdomain,
         subscription: t.paid_until
           ? subscriptionState(t.paid_until, today)
           : null,
@@ -129,8 +133,9 @@ export class PlatformTenantsService {
       name: string;
       status: string;
       created_at: string;
+      store_subdomain: string | null;
     }>(
-      'select id::text, code, name, status, created_at::text from public.tenants where id=$1::uuid',
+      'select id::text, code, name, status, created_at::text, store_subdomain from public.tenants where id=$1::uuid',
       [id],
     );
     if (!t.rowCount) throw new NotFoundException('Negocio no encontrado.');
@@ -171,6 +176,7 @@ export class PlatformTenantsService {
       name: row.name,
       status: row.status,
       createdAt: row.created_at,
+      storeSubdomain: row.store_subdomain,
       products: Object.fromEntries(
         PRODUCTS.map((p) => [
           p,
@@ -322,6 +328,53 @@ export class PlatformTenantsService {
         from: r.rows[0].status,
         to: status,
         reason,
+      });
+    });
+    return this.get(id);
+  }
+
+  /** R4d: the business store address <subdomain>.fastpay.com.bo; null removes it. */
+  async setSubdomain(
+    actor: PlatformPrincipal,
+    idInput: string,
+    input: { subdomain?: unknown },
+  ) {
+    const id = this.id(idInput);
+    const raw = input?.subdomain;
+    const subdomain =
+      raw === null || raw === ''
+        ? null
+        : typeof raw === 'string'
+          ? raw.trim().toLowerCase()
+          : undefined;
+    if (subdomain === undefined)
+      throw new BadRequestException('Indica el subdominio.');
+    if (subdomain) {
+      const problem = subdomainProblem(subdomain);
+      if (problem) throw new BadRequestException(problem);
+    }
+    await this.db.withTransaction(async (client) => {
+      const r = await client.query<{ store_subdomain: string | null }>(
+        'select store_subdomain from public.tenants where id=$1::uuid for update',
+        [id],
+      );
+      if (!r.rowCount) throw new NotFoundException('Negocio no encontrado.');
+      if (r.rows[0].store_subdomain === subdomain) return;
+      if (subdomain) {
+        const taken = await client.query(
+          'select 1 from public.tenants where store_subdomain=$1 and id<>$2::uuid',
+          [subdomain, id],
+        );
+        if (taken.rowCount)
+          throw new ConflictException('Ese subdominio ya lo usa otro negocio.');
+      }
+      await client.query(
+        'update public.tenants set store_subdomain=$2, updated_at=now() where id=$1::uuid',
+        [id, subdomain],
+      );
+      await this.audit(client, actor, 'STORE_SUBDOMAIN_CHANGED', id, {
+        from: r.rows[0].store_subdomain,
+        to: subdomain,
       });
     });
     return this.get(id);

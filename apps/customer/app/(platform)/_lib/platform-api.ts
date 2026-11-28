@@ -19,6 +19,7 @@ export interface TenantSummary {
   products: PlatformProduct[];
   staffCount: number;
   paidUntil: string | null;
+  storeSubdomain: string | null;
   subscription: { state: SubscriptionState; daysLeft: number } | null;
 }
 export interface TenantDetail {
@@ -27,6 +28,7 @@ export interface TenantDetail {
   name: string;
   status: TenantStatus;
   createdAt: string;
+  storeSubdomain: string | null;
   products: Record<PlatformProduct, boolean>;
   branches: { id: string; code: string; name: string; status: string; timezone: string; staffCount: number }[];
   audit: { action: string; details: Record<string, unknown>; at: string; actor: string | null }[];
@@ -80,6 +82,8 @@ export const platformApi = {
     apiRequest<InitialAdmin>(`${BASE}/tenants/${id}/initial-admin`, json("POST", admin)),
   setStatus: (id: string, status: TenantStatus, reason: string) =>
     apiRequest<TenantDetail>(`${BASE}/tenants/${id}/status`, json("PATCH", { status, reason })),
+  setSubdomain: (id: string, subdomain: string | null) =>
+    apiRequest<TenantDetail>(`${BASE}/tenants/${id}/subdomain`, json("PATCH", { subdomain })),
   setProducts: (id: string, products: PlatformProduct[]) =>
     apiRequest<TenantDetail>(`${BASE}/tenants/${id}/products`, json("PUT", { products })),
 
