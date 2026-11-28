@@ -19,6 +19,14 @@ if(key && !key.startsWith('sb_publishable_')){
 }
 const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
 if(pkg.name==='customer' && (!key || !values.NEXT_PUBLIC_SUPABASE_URL))throw new Error('CUSTOMER_REALTIME_BUILD_CONFIG_REQUIRED');
-const result=spawnSync('pnpm',['run','build'],{stdio:'inherit',env:{...process.env,...values,FLASH_API_INTERNAL_URL:'http://api:3001',FLASH_API_URL:'http://api:3001',NEXT_TELEMETRY_DISABLED:'1'}});
+// R3: one source, two deployables. 'store' keeps the public store; 'backoffice' keeps Ops, Admin,
+// Delivery and the platform console (served under /ops, /admin, /platform, /tracking). The ESLint
+// area boundaries guarantee that the removed areas are not imported by the kept ones.
+const target=process.env.FLASH_APP_TARGET||'all';
+if(!['all','store','backoffice'].includes(target))throw new Error('UNKNOWN_APP_TARGET');
+const drop={all:[],store:['app/(backoffice)','app/(delivery)','app/(platform)'],backoffice:['app/(tienda)']}[target];
+for(const dir of drop){if(!fs.existsSync(dir))throw new Error('AREA_MISSING '+dir);fs.rmSync(dir,{recursive:true,force:true});}
+console.log('FLASH_APP_TARGET='+target+(drop.length?' removed '+drop.join(','):''));
+const result=spawnSync('pnpm',['run','build'],{stdio:'inherit',env:{...process.env,...values,FLASH_API_INTERNAL_URL:'http://api:3001',FLASH_API_URL:'http://api:3001',NEXT_TELEMETRY_DISABLED:'1',FLASH_APP_TARGET:target}});
 if(result.error || result.status!==0)process.exit(result.status||1);
 if(!fs.existsSync('.next/standalone/server.js'))throw new Error('STANDALONE_SERVER_MISSING');

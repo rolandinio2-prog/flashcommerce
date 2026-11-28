@@ -14,6 +14,9 @@ COPY . .
 # BuildKit secrets are not part of the cache key: the public config hash is, so a different
 # public_env can never reuse another environment's compiled bundle (and must match the secret).
 ARG PUBLIC_ENV_SHA256
+# R3: all (one app, default) | store | backoffice
+ARG FLASH_APP_TARGET=all
+ENV FLASH_APP_TARGET=$FLASH_APP_TARGET
 RUN --mount=type=secret,id=public_env,required=true test -n "$PUBLIC_ENV_SHA256" && test "$(sha256sum /run/secrets/public_env | cut -d " " -f 1)" = "$PUBLIC_ENV_SHA256" && node build-next.cjs
 FROM $NODE_IMAGE AS runtime
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
