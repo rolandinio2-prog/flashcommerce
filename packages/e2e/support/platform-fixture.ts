@@ -37,6 +37,8 @@ export async function withOperator(run: (op: { email: string; password: string; 
       // Branch configuration audit and product commands do not cascade with the business.
       await db.query('delete from public.branch_operations_audit where tenant_id = any($1::uuid[])', [ids]);
       await db.query('delete from public.branch_product_commands where tenant_id = any($1::uuid[])', [ids]);
+      // Orders keep their products (no cascade on order_items.product_id): remove the test orders first.
+      await db.query('delete from public.orders where tenant_id = any($1::uuid[])', [ids]);
       await db.query('delete from public.tenants where id = any($1::uuid[])', [ids]);
     }
     await db.query('delete from public.platform_users where id=$1::uuid', [r.rows[0].id]);

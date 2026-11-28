@@ -4,6 +4,7 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from "react"
 
 import { FlashApiError } from "../../../lib/flash-api";
 import { type LiveChatMessage, type LiveProduct, type PublicLive, livePublic } from "../../../lib/live-api";
+import LiveAuctionBox from "./live-auction";
 
 const bs = (n: number | null) => (n == null ? "" : `Bs ${n.toFixed(2)}`);
 
@@ -158,6 +159,7 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
                 </div>
               )}
             </div>
+            {s.status === "LIVE" && <LiveAuctionBox sessionId={s.id} menuHref={menuHref} />}
             {pinned && <ProductCard p={pinned} href={menuHref} big />}
             {data.products.length > 0 && (
               <section>

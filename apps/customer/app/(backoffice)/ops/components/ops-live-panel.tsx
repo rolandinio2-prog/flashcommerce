@@ -2,7 +2,7 @@
 
 import { type FormEvent, useEffect, useState } from "react";
 
-import { type LiveChatMessage, type LiveSession, liveOps } from "../../../../lib/live-api";
+import { type LiveAuction, type LiveChatMessage, type LiveSession, liveOps } from "../../../../lib/live-api";
 
 const input = "w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm";
 const primary = "rounded-xl bg-zinc-950 px-4 py-2 text-sm font-bold text-white disabled:opacity-40";
@@ -102,6 +102,76 @@ function Chat({ session }: { session: LiveSession }) {
   );
 }
 
+const AUCTION_STATUS: Record<LiveAuction["status"], string> = { DRAFT: "Preparada", RUNNING: "En curso", CLOSED: "Cerrada", CANCELLED: "Cancelada" };
+const OUTCOME: Record<string, string> = { NO_BIDS: "Sin pujas", PENDING_PAYMENT: "Esperando pago", PAID: "Pagada", UNPAID: "No pagada" };
+
+/** R5b: auctions of a live session (one running at a time). */
+function AuctionsSection({ session }: { session: LiveSession }) {
+  const [list, setList] = useState<LiveAuction[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [tick, setTick] = useState(0);
+  const products = session.products ?? [];
+  const [form, setForm] = useState({ productId: "", startPrice: "", minIncrement: "5", durationSeconds: "120", paymentMinutes: "30" });
+  useEffect(() => {
+    let alive = true;
+    const load = () => liveOps.auctions(session.id).then((r) => alive && setList(r.auctions), (e: unknown) => alive && setError(message(e)));
+    void load();
+    const t = setInterval(() => void load(), 3000);
+    return () => {
+      alive = false;
+      clearInterval(t);
+    };
+  }, [session.id, tick]);
+  const act = (fn: () => Promise<unknown>) => {
+    setError(null);
+    void fn().then(() => setTick((n) => n + 1), (e: unknown) => setError(message(e)));
+  };
+  const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  return (
+    <div className="space-y-3">
+      <h3 className="font-black">Subastas</h3>
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {session.status !== "ENDED" && (
+        <form
+          className="grid gap-2 rounded-xl bg-zinc-50 p-3 sm:grid-cols-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            act(() => liveOps.createAuction(session.id, { productId: form.productId, startPrice: Number(form.startPrice), minIncrement: Number(form.minIncrement), durationSeconds: Number(form.durationSeconds), paymentMinutes: Number(form.paymentMinutes) }));
+          }}
+        >
+          <label className="text-xs font-bold sm:col-span-2">Producto<select className={input} required value={form.productId} onChange={set("productId")}><option value="">Elige un producto destacado</option>{products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+          <label className="text-xs font-bold">Precio base (Bs)<input className={input} required type="number" min={1} step="0.5" value={form.startPrice} onChange={set("startPrice")} /></label>
+          <label className="text-xs font-bold">Incremento (Bs)<input className={input} required type="number" min={0.5} step="0.5" value={form.minIncrement} onChange={set("minIncrement")} /></label>
+          <label className="text-xs font-bold">Duración (seg)<input className={input} required type="number" min={30} max={3600} value={form.durationSeconds} onChange={set("durationSeconds")} /></label>
+          <label className="text-xs font-bold">Plazo de pago (min)<input className={input} required type="number" min={5} max={1440} value={form.paymentMinutes} onChange={set("paymentMinutes")} /></label>
+          <div className="flex items-end sm:col-span-4"><button type="submit" className={secondary} disabled={!products.length}>Preparar subasta</button></div>
+          <p className="text-xs text-zinc-500 sm:col-span-5">Si alguien puja en los últimos 15 segundos, la subasta se alarga 15 segundos. El ganador paga con QR dentro del plazo.</p>
+        </form>
+      )}
+      {list.length > 0 && (
+        <ul className="divide-y divide-zinc-100 rounded-xl border border-zinc-200 text-sm">
+          {list.map((a) => (
+            <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
+              <span>
+                <b>{a.product.name}</b> · {AUCTION_STATUS[a.status]}{a.outcome ? ` · ${OUTCOME[a.outcome]}` : ""}
+                <span className="block text-xs text-zinc-500">
+                  Base Bs {a.startPrice.toFixed(2)} · +Bs {a.minIncrement.toFixed(2)} · {a.bidCount} pujas
+                  {a.currentPrice != null ? ` · actual Bs ${a.currentPrice.toFixed(2)}` : ""}
+                  {a.winnerName ? ` · ganó ${a.winnerName}` : ""}{a.orderNumber ? ` · pedido #${a.orderNumber}` : ""}
+                </span>
+              </span>
+              <span className="flex gap-2">
+                {a.status === "DRAFT" && <button type="button" className={primary} disabled={session.status !== "LIVE"} onClick={() => act(() => liveOps.startAuction(a.id))}>Iniciar</button>}
+                {(a.status === "DRAFT" || a.status === "RUNNING") && <button type="button" className={secondary} onClick={() => { if (window.confirm("¿Cancelar esta subasta? No habrá ganador.")) act(() => liveOps.cancelAuction(a.id)); }}>Cancelar</button>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function SessionPanel({ id, tenantCode, branchCode, onChanged }: { id: string; tenantCode: string; branchCode: string; onChanged: () => void }) {
   const [s, setS] = useState<LiveSession | null>(null);
   const [catalog, setCatalog] = useState<CatalogItem[]>([]);
@@ -175,6 +245,7 @@ function SessionPanel({ id, tenantCode, branchCode, onChanged }: { id: string; t
         )}
         <p className="mt-1 text-xs text-zinc-500">El producto fijado aparece grande junto al video.</p>
       </div>
+      <AuctionsSection session={s} />
       <Chat session={s} />
     </section>
   );

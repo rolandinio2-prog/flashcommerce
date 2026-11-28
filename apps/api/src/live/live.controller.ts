@@ -19,13 +19,64 @@ import {
   OperationsAccess,
 } from '../core/operations/operations-access';
 import type { StaffAuthenticatedRequest } from '../core/staff/staff.types';
+import { LiveAuctionsService } from './live-auctions.service';
 import { LiveService } from './live.service';
 
 /** R5a: live sessions managed from Ops. */
 @Controller('ops/live')
 @OperationsAccess()
 export class OpsLiveController {
-  constructor(private readonly live: LiveService) {}
+  constructor(
+    private readonly live: LiveService,
+    private readonly auctions: LiveAuctionsService,
+  ) {}
+
+  // R5b auctions
+  @Get('sessions/:id/auctions')
+  @OperationPermission('live.manage')
+  async listAuctions(
+    @Req() r: StaffAuthenticatedRequest,
+    @Param('id') id: string,
+  ) {
+    await this.live.get(r.staff, id);
+    return this.auctions.list(r.staff, id);
+  }
+
+  @Post('sessions/:id/auctions')
+  @OperationPermission('live.manage')
+  async createAuction(
+    @Req() r: StaffAuthenticatedRequest,
+    @Param('id') id: string,
+    @Body()
+    body: {
+      productId?: unknown;
+      startPrice?: unknown;
+      minIncrement?: unknown;
+      durationSeconds?: unknown;
+      paymentMinutes?: unknown;
+    },
+  ) {
+    await this.live.get(r.staff, id);
+    return this.auctions.create(r.staff, id, body);
+  }
+
+  @Post('auctions/:auctionId/start')
+  @OperationPermission('live.manage')
+  startAuction(
+    @Req() r: StaffAuthenticatedRequest,
+    @Param('auctionId') id: string,
+  ) {
+    return this.auctions.start(r.staff, id);
+  }
+
+  @Post('auctions/:auctionId/cancel')
+  @OperationPermission('live.manage')
+  cancelAuction(
+    @Req() r: StaffAuthenticatedRequest,
+    @Param('auctionId') id: string,
+  ) {
+    return this.auctions.cancel(r.staff, id);
+  }
 
   @Get('sessions')
   @OperationPermission('live.manage')
@@ -116,7 +167,34 @@ export class OpsLiveController {
 /** R5a: public live page data and chat. */
 @Controller('live')
 export class PublicLiveController {
-  constructor(private readonly live: LiveService) {}
+  constructor(
+    private readonly live: LiveService,
+    private readonly auctions: LiveAuctionsService,
+  ) {}
+
+  @Get('sessions/:id/auction')
+  @Header('Cache-Control', 'no-store')
+  @Throttle({ default: { limit: 90, ttl: 60_000 } })
+  auction(@Param('id') id: string) {
+    return this.auctions.publicState(id);
+  }
+
+  @Post('auctions/:auctionId/bids')
+  @UseGuards(RecoveryRequestGuard)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  bid(
+    @Param('auctionId') id: string,
+    @Body() body: { amount?: unknown },
+    @Headers('cookie') cookie?: string,
+  ) {
+    return this.auctions.bid(id, body, cookie);
+  }
+
+  @Get('auctions/:auctionId/me')
+  @Header('Cache-Control', 'no-store')
+  myResult(@Param('auctionId') id: string, @Headers('cookie') cookie?: string) {
+    return this.auctions.myResult(id, cookie);
+  }
 
   @Get('current')
   @Header('Cache-Control', 'no-store')

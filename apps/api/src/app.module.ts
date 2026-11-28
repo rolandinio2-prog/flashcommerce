@@ -26,14 +26,20 @@ import { LiveModule } from './live/live.module';
       isGlobal: true,
     }),
 
-    ThrottlerModule.forRoot([
-      {
-        name: 'default',
-        ttl: 60_000,
-        limit: 120,
-        blockDuration: 60_000,
-      },
-    ]),
+    ThrottlerModule.forRoot({
+      throttlers: [
+        {
+          name: 'default',
+          ttl: 60_000,
+          limit: 120,
+          blockDuration: 60_000,
+        },
+      ],
+      // The local e2e suite signs in many times from one IP. Never honoured in production.
+      skipIf: () =>
+        process.env.NODE_ENV !== 'production' &&
+        process.env.FLASH_E2E_NO_THROTTLE === '1',
+    }),
 
     DatabaseModule,
     CatalogModule,

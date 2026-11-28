@@ -1,0 +1,110 @@
+import { expect, test } from '@playwright/test';
+
+import { customerCookie, liveBusiness } from '../support/live-fixture';
+import { origin, platformApi as api, platformLogin, withOperator } from '../support/platform-fixture';
+
+type State = {
+  auction: { id: string; status: string; outcome: string | null; currentPrice: number | null; nextMinimumBid: number; endsAt: string; serverNow: string; winnerName: string | null; orderNumber: number | null } | null;
+  bids: { bidder: string; amount: number }[];
+};
+
+/**
+ * R5b: an auction in a live session. Bids must beat the price by the increment; a late bid extends the
+ * end; at the end the highest bidder gets a TAKEAWAY order at the winning price and must pay it in time.
+ */
+test('live auctions: bids, anti-sniping, winner order and payment outcome', async ({ request }) => {
+  await withOperator(async ({ email, password, db }) => {
+    const platform = await platformLogin(request, email, password);
+    const b = await liveBusiness(request, platform);
+    const ops = (p: string) => api(`/ops/live${p}`);
+    const s = (await (await request.post(ops('/sessions'), { headers: b.admin, data: { title: 'Remate', videoUrl: 'https://youtu.be/dQw4w9WgXcQ' } })).json()) as { id: string };
+    await request.patch(ops(`/sessions/${s.id}`), { headers: b.admin, data: { productIds: [b.productId] } });
+
+    const created = await request.post(ops(`/sessions/${s.id}/auctions`), {
+      headers: b.admin, data: { productId: b.productId, startPrice: 50, minIncrement: 5, durationSeconds: 120, paymentMinutes: 30 },
+    });
+    expect(created.status(), await created.text()).toBe(201);
+    const auction = (await created.json()) as { id: string; status: string };
+    expect(auction.status).toBe('DRAFT');
+    // Needs the live on air.
+    expect((await request.post(ops(`/auctions/${auction.id}/start`), { headers: b.admin, data: {} })).status()).toBe(409);
+    await request.post(ops(`/sessions/${s.id}/start`), { headers: b.admin, data: {} });
+    expect((await request.post(ops(`/auctions/${auction.id}/start`), { headers: b.admin, data: {} })).status()).toBe(201);
+
+    const state = async () => (await (await request.get(api(`/live/sessions/${s.id}/auction`))).json()) as State;
+    const bid = (cookie: string, amount: number) => request.post(api(`/live/auctions/${auction.id}/bids`), { headers: { ...origin, Cookie: cookie }, data: { amount } });
+    const ana = await customerCookie(db, b.tenantId, 'Ana');
+    const beto = await customerCookie(db, b.tenantId, 'Beto');
+
+    expect((await request.post(api(`/live/auctions/${auction.id}/bids`), { headers: origin, data: { amount: 50 } })).status()).toBe(401);
+    expect((await bid(ana.cookie, 45)).status()).toBe(409); // below the base price
+    expect((await bid(ana.cookie, 50)).status()).toBe(201);
+    expect((await bid(beto.cookie, 52)).status()).toBe(409); // below 50 + 5
+    expect((await bid(beto.cookie, 55)).status()).toBe(201);
+    expect(await state()).toMatchObject({ auction: { currentPrice: 55, nextMinimumBid: 60 }, bids: [{ bidder: 'Beto', amount: 55 }, { bidder: 'Ana', amount: 50 }] });
+
+    // Anti-sniping: with 5 s left, a bid pushes the end to ~15 s from now.
+    await db.query("update public.live_auctions set ends_at = clock_timestamp() + interval '5 seconds' where id=$1::uuid", [auction.id]);
+    expect((await bid(ana.cookie, 60)).status()).toBe(201);
+    const extended = (await state()).auction!;
+    expect(Date.parse(extended.endsAt) - Date.parse(extended.serverNow)).toBeGreaterThan(10_000);
+
+    // Time is up (server clock): closes with Ana as winner and a TAKEAWAY order at Bs 60.
+    await db.query("update public.live_auctions set ends_at = clock_timestamp() - interval '1 second' where id=$1::uuid", [auction.id]);
+    const closed = (await state()).auction!;
+    expect(closed).toMatchObject({ status: 'CLOSED', outcome: 'PENDING_PAYMENT', winnerName: 'Ana', currentPrice: 60 });
+    expect((await bid(beto.cookie, 100)).status()).toBe(409);
+    const order = await db.query<{ order_origin: string; order_type: string; status: string; payment_status: string; total: string; items: number }>(
+      `select o.order_origin, o.order_type, o.status, o.payment_status, o.total::text,
+              (select count(*)::int from public.order_items i where i.order_id=o.id) as items
+         from public.orders o where o.tenant_id=$1::uuid and o.order_number=$2`,
+      [b.tenantId, closed.orderNumber],
+    );
+    expect(order.rows[0]).toEqual({ order_origin: 'LIVE_AUCTION', order_type: 'TAKEAWAY', status: 'PENDING', payment_status: 'PENDING', total: '60.00', items: 1 });
+
+    // Only the winner sees the order to pay; the QR payment can be created for it.
+    const mine = (await (await request.get(api(`/live/auctions/${auction.id}/me`), { headers: { Cookie: ana.cookie } })).json()) as { won: boolean; trackingToken: string; amount: number };
+    expect(mine).toMatchObject({ won: true, amount: 60 });
+    expect(await (await request.get(api(`/live/auctions/${auction.id}/me`), { headers: { Cookie: beto.cookie } })).json()).toEqual({ won: false });
+    const qr = await request.post(api(`/payments/orders/${mine.trackingToken}/qr`), { headers: origin, data: {} });
+    expect(qr.status(), await qr.text()).toBeLessThan(300);
+
+    // Paid -> PAID.
+    await db.query("update public.orders set payment_status='PAID' where tenant_id=$1::uuid and order_number=$2", [b.tenantId, closed.orderNumber]);
+    expect((await state()).auction).toMatchObject({ outcome: 'PAID' });
+
+    // A second auction nobody pays in time ends UNPAID (the business decides; no automatic second offer).
+    const second = (await (await request.post(ops(`/sessions/${s.id}/auctions`), { headers: b.admin, data: { productId: b.productId, startPrice: 10, minIncrement: 1, durationSeconds: 60, paymentMinutes: 5 } })).json()) as { id: string };
+    await request.post(ops(`/auctions/${second.id}/start`), { headers: b.admin, data: {} });
+    await request.post(api(`/live/auctions/${second.id}/bids`), { headers: { ...origin, Cookie: beto.cookie }, data: { amount: 10 } });
+    await db.query("update public.live_auctions set ends_at = clock_timestamp() - interval '1 second' where id=$1::uuid", [second.id]);
+    await state();
+    await db.query("update public.live_auctions set payment_deadline = clock_timestamp() - interval '1 second' where id=$1::uuid", [second.id]);
+    const list = (await (await request.get(ops(`/sessions/${s.id}/auctions`), { headers: b.admin })).json()) as { auctions: { id: string; outcome: string }[] };
+    expect(list.auctions.find((a) => a.id === second.id)?.outcome).toBe('UNPAID');
+    expect(list.auctions.find((a) => a.id === auction.id)?.outcome).toBe('PAID');
+  });
+});
+
+test('live auctions: the live page shows the running auction with quick bids', async ({ page, request }) => {
+  await withOperator(async ({ email, password }) => {
+    const platform = await platformLogin(request, email, password);
+    const b = await liveBusiness(request, platform);
+    const ops = (p: string) => api(`/ops/live${p}`);
+    const s = (await (await request.post(ops('/sessions'), { headers: b.admin, data: { title: 'Subasta UI', videoUrl: 'https://youtu.be/dQw4w9WgXcQ' } })).json()) as { id: string };
+    await request.patch(ops(`/sessions/${s.id}`), { headers: b.admin, data: { productIds: [b.productId] } });
+    await request.post(ops(`/sessions/${s.id}/start`), { headers: b.admin, data: {} });
+    const a = (await (await request.post(ops(`/sessions/${s.id}/auctions`), { headers: b.admin, data: { productId: b.productId, startPrice: 80, minIncrement: 10, durationSeconds: 300, paymentMinutes: 30 } })).json()) as { id: string };
+    await request.post(ops(`/auctions/${a.id}/start`), { headers: b.admin, data: {} });
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(`/live/${b.code}/CENTRAL`);
+    const box = page.getByRole('region', { name: 'Subasta' });
+    await expect(box.getByText('Subasta en curso')).toBeVisible({ timeout: 20_000 });
+    await expect(box.getByRole('button', { name: 'Bs 80.00' })).toBeVisible();
+    await expect(box.getByLabel('Tiempo restante')).toHaveText(/^[45]:\d\d$/);
+    await box.getByRole('button', { name: 'Bs 80.00' }).click();
+    await expect(box.getByText('«Mis pedidos»')).toBeVisible(); // not signed in
+    expect(errors).toEqual([]);
+  });
+});

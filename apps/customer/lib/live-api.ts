@@ -56,6 +56,45 @@ export interface PublicLive {
   products: LiveProduct[];
 }
 
+// R5b auctions
+export type AuctionStatus = "DRAFT" | "RUNNING" | "CLOSED" | "CANCELLED";
+export type AuctionOutcome = "NO_BIDS" | "PENDING_PAYMENT" | "PAID" | "UNPAID" | null;
+export interface LiveAuction {
+  id: string;
+  sessionId: string;
+  product: { id: string; name: string; imageUrl: string | null };
+  startPrice: number;
+  minIncrement: number;
+  durationSeconds: number;
+  paymentMinutes: number;
+  status: AuctionStatus;
+  currentPrice: number | null;
+  nextMinimumBid: number;
+  bidCount: number;
+  startedAt: string | null;
+  endsAt: string | null;
+  serverNow: string;
+  closedAt: string | null;
+  outcome: AuctionOutcome;
+  paymentDeadline: string | null;
+  winnerName: string | null;
+  orderNumber: number | null;
+}
+export interface AuctionBid {
+  id: string;
+  bidder: string;
+  amount: number;
+  at: string;
+}
+export interface MyAuctionResult {
+  won: boolean;
+  outcome?: AuctionOutcome;
+  amount?: number;
+  trackingToken?: string;
+  orderNumber?: number;
+  paymentDeadline?: string;
+}
+
 const OPS = "/api/v1/ops/live";
 const post = (body?: unknown): RequestInit => ({ method: "POST", body: JSON.stringify(body ?? {}) });
 
@@ -71,6 +110,11 @@ export const liveOps = {
   chat: (id: string, after = "0") => apiRequest<{ messages: LiveChatMessage[] }>(`${OPS}/sessions/${id}/chat?after=${after}`, { cache: "no-store" }),
   hide: (id: string, messageId: string) => apiRequest<{ hidden: true }>(`${OPS}/sessions/${id}/chat/${messageId}/hide`, post()),
   block: (id: string, customerId: string) => apiRequest<{ blocked: true }>(`${OPS}/sessions/${id}/chat/block`, post({ customerId })),
+  auctions: (sessionId: string) => apiRequest<{ auctions: LiveAuction[] }>(`${OPS}/sessions/${sessionId}/auctions`, { cache: "no-store" }),
+  createAuction: (sessionId: string, body: { productId: string; startPrice: number; minIncrement: number; durationSeconds: number; paymentMinutes: number }) =>
+    apiRequest<LiveAuction>(`${OPS}/sessions/${sessionId}/auctions`, post(body)),
+  startAuction: (id: string) => apiRequest<LiveAuction>(`${OPS}/auctions/${id}/start`, post()),
+  cancelAuction: (id: string) => apiRequest<LiveAuction>(`${OPS}/auctions/${id}/cancel`, post()),
 };
 
 export const livePublic = {
@@ -80,4 +124,8 @@ export const livePublic = {
     apiRequest<{ messages: LiveChatMessage[] }>(`/api/v1/live/sessions/${sessionId}/chat?after=${after}`, { cache: "no-store" }),
   send: (sessionId: string, body: string) =>
     apiRequest<LiveChatMessage>(`/api/v1/live/sessions/${sessionId}/chat`, post({ body })),
+  auction: (sessionId: string) =>
+    apiRequest<{ auction: LiveAuction | null; bids: AuctionBid[] }>(`/api/v1/live/sessions/${sessionId}/auction`, { cache: "no-store" }),
+  bid: (auctionId: string, amount: number) => apiRequest<AuctionBid>(`/api/v1/live/auctions/${auctionId}/bids`, post({ amount })),
+  me: (auctionId: string) => apiRequest<MyAuctionResult>(`/api/v1/live/auctions/${auctionId}/me`, { cache: "no-store" }),
 };
