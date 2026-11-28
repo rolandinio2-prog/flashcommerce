@@ -33,7 +33,12 @@ export async function withOperator(run: (op: { email: string; password: string; 
     const ids = tenants.rows.map((t) => t.id);
     if (ids.length) await db.query('delete from public.platform_audit_events where tenant_id = any($1::uuid[])', [ids]);
     await db.query('delete from public.platform_audit_events where actor_user_id=$1::uuid', [r.rows[0].id]);
-    if (ids.length) await db.query('delete from public.tenants where id = any($1::uuid[])', [ids]);
+    if (ids.length) {
+      // Branch configuration audit and product commands do not cascade with the business.
+      await db.query('delete from public.branch_operations_audit where tenant_id = any($1::uuid[])', [ids]);
+      await db.query('delete from public.branch_product_commands where tenant_id = any($1::uuid[])', [ids]);
+      await db.query('delete from public.tenants where id = any($1::uuid[])', [ids]);
+    }
     await db.query('delete from public.platform_users where id=$1::uuid', [r.rows[0].id]);
     await db.end();
   }

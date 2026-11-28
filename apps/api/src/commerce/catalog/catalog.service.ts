@@ -88,11 +88,13 @@ export class CatalogService {
       branch_code: string;
       branch_name: string;
       timezone: string;
+      logo_image_id: string | null;
     }>(
       `
         select
           t.code as tenant_code,
           t.name as tenant_name,
+          (select tb.logo_image_id::text from public.tenant_branding tb where tb.tenant_id = t.id) as logo_image_id,
           b.code as branch_code,
           b.name as branch_name,
           b.timezone
@@ -246,6 +248,9 @@ export class CatalogService {
       tenant: {
         code: branch.tenant_code,
         name: branch.tenant_name,
+        logoUrl: branch.logo_image_id
+          ? `/api/v1/catalog/images/${branch.logo_image_id}`
+          : null,
       },
       branch: {
         code: branch.branch_code,

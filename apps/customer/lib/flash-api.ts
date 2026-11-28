@@ -2024,7 +2024,19 @@ export interface BranchServices {
   labels:Record<BranchServiceKey,string>;active:Record<BranchServiceKey,number>;
   deliveryConfigured:boolean;
 }
-export interface BranchCatalogProduct {id:string;name:string;category:string;price:string;currency:string;available:boolean;priceLocked:boolean;revision:string;}
+export interface BranchCatalogProduct {id:string;name:string;category:string;price:string;currency:string;available:boolean;priceLocked:boolean;revision:string;imageUrl?:string|null;parentId?:string|null;}
+
+// R4c: catalog setup by the business ADMIN (categories, product photos, logo).
+export interface CatalogCategory {id:string;name:string;slug:string;sortOrder:number;active:boolean;productCount:number;}
+const CONFIG = '/api/v1/ops/branch-configuration';
+export function getCatalogCategories(signal?:AbortSignal){return apiRequest<{categories:CatalogCategory[]}>(CONFIG+'/categories',{cache:'no-store',signal});}
+export function createCatalogCategory(name:string){return apiRequest<{id:string;name:string;slug:string}>(CONFIG+'/categories',{method:'POST',body:JSON.stringify({name})});}
+export function updateCatalogCategory(id:string,value:{name?:string;active?:boolean;move?:'up'|'down'}){return apiRequest<{updated:true}>(CONFIG+'/categories/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify(value)});}
+/** Uploads an image already resized in the browser (see lib/image-resize.ts). */
+export function uploadCatalogImage(image:Blob){return apiRequest<{id:string;url:string}>(CONFIG+'/images',{method:'POST',body:image,headers:{'Content-Type':image.type}});}
+export function setCatalogProductImage(productId:string,imageId:string|null){return apiRequest<{imageUrl:string|null}>(CONFIG+'/products/'+encodeURIComponent(productId)+'/image',{method:'PATCH',body:JSON.stringify({imageId})});}
+export function getCatalogBranding(signal?:AbortSignal){return apiRequest<{logoUrl:string|null}>(CONFIG+'/branding',{cache:'no-store',signal});}
+export function setCatalogLogo(imageId:string|null){return apiRequest<{logoUrl:string|null}>(CONFIG+'/branding/logo',{method:'PATCH',body:JSON.stringify({imageId})});}
 export function getBranchServices(signal?:AbortSignal){return apiRequest<BranchServices>('/api/v1/ops/branch-configuration/services',{cache:'no-store',signal});}
 export function saveBranchServices(value:{revision:string;states:BranchServices['states'];reason:string}){return apiRequest('/api/v1/ops/branch-configuration/services',{method:'PATCH',body:JSON.stringify(value)});}
 export function getBranchCatalog(signal?:AbortSignal){return apiRequest<{products:BranchCatalogProduct[]}>('/api/v1/ops/branch-configuration/products',{cache:'no-store',signal});}

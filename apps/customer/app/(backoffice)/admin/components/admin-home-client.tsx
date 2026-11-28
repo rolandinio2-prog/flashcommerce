@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import AdminBranchOperationsPanel from './admin-branch-operations-panel';
+import AdminCatalogSetup from './admin-catalog-setup';
 import AdminBranchLocationPanel from './admin-branch-location-panel';
 
 import AdminDevQrPaymentClient from "./admin-dev-qr-payment-client";
@@ -170,6 +171,7 @@ export default function AdminHomeClient({
       </header>
 
       <section className="mx-auto max-w-6xl px-6 py-8">
+        {canManageOperators && <AdminCatalogSetup key={"catalog:"+sessionUser.tenantCode} />}
         {canManageOperators && <AdminBranchOperationsPanel key={sessionUser.tenantCode+":"+sessionUser.branchCode} />}
         {canManageOperators && <AdminBranchLocationPanel tenantCode={sessionUser.tenantCode} branchCode={sessionUser.branchCode} />}
 

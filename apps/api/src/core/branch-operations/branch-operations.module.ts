@@ -21,6 +21,11 @@ import {
 import type { StaffAuthenticatedRequest } from '../staff/staff.types';
 import { BranchOperationsService } from './branch-operations.service';
 import { ProductLifecycleService } from './product-lifecycle.service';
+import {
+  CatalogImagesController,
+  CatalogSetupController,
+} from './catalog-setup.controller';
+import { CatalogSetupService } from './catalog-setup.service';
 @Controller('ops/branch-configuration')
 @OperationsAccess()
 export class BranchConfigurationController {
@@ -95,7 +100,16 @@ export class PublicBranchServicesController {
 }
 @Module({
   imports: [OperationsModule],
-  controllers: [BranchConfigurationController, PublicBranchServicesController],
-  providers: [BranchOperationsService, ProductLifecycleService],
+  controllers: [
+    BranchConfigurationController,
+    PublicBranchServicesController,
+    CatalogSetupController,
+    CatalogImagesController,
+  ],
+  providers: [
+    BranchOperationsService,
+    ProductLifecycleService,
+    CatalogSetupService,
+  ],
 })
 export class BranchOperationsModule {}

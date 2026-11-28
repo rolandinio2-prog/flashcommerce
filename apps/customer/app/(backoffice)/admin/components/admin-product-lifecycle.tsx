@@ -49,7 +49,7 @@ export default function AdminProductLifecycle({product,onClose,onSaved}:Props){
       {category?.slug==='salsas'&&<p className="mt-2 text-sm">Se mantiene la regla de dos salsas incluidas y Bs 7 por adicional.</p>}
      </div>
      <label className="flex items-center gap-2 sm:col-span-2"><input type="checkbox" checked={available} onChange={e=>setAvailable(e.target.checked)}/>Disponible para nuevos pedidos</label>
-     <p className="text-sm text-zinc-600 sm:col-span-2">El código interno se genera automáticamente. Se crea sin fotografía; los productos con presentaciones se guardan juntos.</p>
+     <p className="text-sm text-zinc-600 sm:col-span-2">El código interno se genera automáticamente. La foto se agrega después en «Catálogo de la tienda»; los productos con presentaciones se guardan juntos.</p>
     </div>}
     {(!product||check?.canDelete)&&<label className="mt-4 block">Motivo<input required minLength={5} maxLength={200} className={field} value={reason} onChange={e=>setReason(e.target.value)}/><small>No incluyas datos personales.</small></label>}
    </fieldset>

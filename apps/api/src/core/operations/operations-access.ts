@@ -28,11 +28,13 @@ import {
 
 type OperationRequest = StaffAuthenticatedRequest & {
   method: string;
+  path?: string;
   query?: Record<string, unknown>;
   body?: Record<string, unknown>;
   operationAudit?: { action: Operation; requestId: string };
 };
 const audit = new Logger('OperationsAudit');
+const IMAGE_UPLOAD_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const fingerprint = (value?: string) =>
   value ? createHash('sha256').update(value).digest('hex').slice(0, 16) : null;
 
@@ -141,9 +143,17 @@ export class OperationsGuard implements CanActivate {
         // Cookies require trusted Origin. Bearer clients still pass identical
         // session, role and scope checks; a shared key cannot bypass them.
         const bearer = header('authorization').startsWith('Bearer ');
+        const contentType = header('content-type')
+          .split(';')[0]
+          .trim()
+          .toLowerCase();
+        // R4c: the catalog image upload sends the raw image. These types are not CORS-safelisted,
+        // so a cross-site page still cannot send them without a preflight; Origin is checked below.
+        const imageUpload =
+          IMAGE_UPLOAD_TYPES.has(contentType) &&
+          /\/ops\/branch-configuration\/images$/.test(request.path ?? '');
         if (
-          header('content-type').split(';')[0].trim().toLowerCase() !==
-            'application/json' ||
+          (contentType !== 'application/json' && !imageUpload) ||
           header('sec-fetch-site') === 'cross-site' ||
           (origin ? !allowed.has(origin) : !bearer)
         ) {

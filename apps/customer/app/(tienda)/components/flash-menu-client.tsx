@@ -113,6 +113,7 @@ interface Catalog {
   tenant: {
     code: string;
     name: string;
+    logoUrl?: string | null;
   };
 
   branch: {
@@ -2805,7 +2806,14 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
             </div>
           ) : (
             <div className={orderStyles.restaurantBrand}>
-              <h1>{catalog.tenant.name}</h1>
+              {catalog.tenant.logoUrl ? (
+                <h1>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- business logo served by the API */}
+                  <img src={catalog.tenant.logoUrl} alt={catalog.tenant.name} style={{ maxHeight: 96, width: "auto" }} fetchPriority="high" />
+                </h1>
+              ) : (
+                <h1>{catalog.tenant.name}</h1>
+              )}
               <p>{catalog.branch.name}</p>
             </div>
           )}

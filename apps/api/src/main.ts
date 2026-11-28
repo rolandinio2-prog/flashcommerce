@@ -1,4 +1,5 @@
 import helmet from 'helmet';
+import { raw } from 'express';
 
 import { NestFactory } from '@nestjs/core';
 
@@ -10,6 +11,12 @@ async function bootstrap() {
   app.use(helmet());
 
   app.setGlobalPrefix('api/v1');
+
+  // R4c: catalog images are uploaded as the raw image body (resized in the browser first).
+  app.use(
+    '/api/v1/ops/branch-configuration/images',
+    raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '520kb' }),
+  );
 
   const nodeEnvironment = (process.env.NODE_ENV || '').trim().toLowerCase();
 
