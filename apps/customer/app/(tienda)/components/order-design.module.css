@@ -463,3 +463,8 @@
 .contactModes button:disabled,.contactEdit:disabled {opacity:.5;cursor:wait;}
 .contactModes button:focus-visible,.contactEdit:focus-visible {outline:2px solid #d62828;outline-offset:2px;}
 .contactEdit {margin-top:8px;color:#b91c1c;}
+/* R4c: photos uploaded by a business (catalog images) are shown whole and centred, whatever their
+   proportions (clothes are usually photographed in portrait). Built-in menu photos keep `cover`. */
+.image img[src^="/api/v1/catalog/images/"],
+.thumbnail img[src^="/api/v1/catalog/images/"] { object-fit: contain; object-position: center; background: #fff; }
+.image:has(img[src^="/api/v1/catalog/images/"]) { background: #fff; padding: 8px; }

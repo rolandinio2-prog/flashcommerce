@@ -1,4 +1,5 @@
 'use client';
+import {CATALOG_CHANGED} from './admin-catalog-setup';
 import { useResetOnChange } from '../../../../lib/use-reset-on-change';
 import AdminProductLifecycle from './admin-product-lifecycle';
 import {useEffect,useRef,useState} from 'react';
@@ -47,7 +48,7 @@ export default function AdminBranchOperationsPanel(){
   <div className="my-4 flex gap-2" role="group" aria-label="Configuración de sucursal"><button type="button" className={button} aria-pressed={tab==='services'} disabled={busy} onClick={()=>changeTab('services')}>Servicios</button><button type="button" className={button} aria-pressed={tab==='products'} disabled={busy} onClick={()=>changeTab('products')}>Catálogo y precios</button></div>
   {error&&<p role="alert" className="my-3 rounded-xl bg-red-50 p-3 text-red-800">{error}</p>}{notice&&<p role="status" className="my-3 rounded-xl bg-green-50 p-3 text-green-800">{notice}</p>}
   {tab==='products'&&!loading&&!lifecycle&&<button type="button" className={button+' mb-4 bg-red-600 text-white'} disabled={busy||uncertain||!!selected} onClick={()=>setLifecycle({product:null})}>Nuevo producto</button>}
-  {lifecycle&&<AdminProductLifecycle product={lifecycle.product} onClose={()=>setLifecycle(null)} onSaved={message=>{setLifecycle(null);setSelected(null);setReason('');setNotice(message);setReload(v=>v+1);}}/>}
+  {lifecycle&&<AdminProductLifecycle product={lifecycle.product} onClose={()=>setLifecycle(null)} onSaved={message=>{setLifecycle(null);setSelected(null);setReason('');setNotice(message);setReload(v=>v+1);window.dispatchEvent(new Event(CATALOG_CHANGED));}}/>}
   {!lifecycle&&(loading?<p role="status">Cargando configuración…</p>:services&&draft&&<form onSubmit={e=>{e.preventDefault();void save();}}><fieldset disabled={busy||uncertain}>
    {tab==='services'?<><p className="mb-4 text-sm text-zinc-600">Pausar bloquea nuevas solicitudes y permite terminar las existentes. Deshabilita después de resolver los pendientes; el histórico se conserva.</p>
     <div className="grid gap-3 md:grid-cols-2">{(Object.keys(draft) as BranchServiceKey[]).map(key=><label key={key} className="rounded-xl border border-zinc-200 p-4"><strong>{services.labels[key]}</strong><select aria-label={services.labels[key]} className={field+' mt-2'} value={draft[key]} onChange={e=>setDraft({...draft,[key]:e.target.value as BranchServiceState})}>{(Object.keys(states) as BranchServiceState[]).map(state=><option key={state} value={state} disabled={state==='DISABLED'&&(services.states[key]==='ENABLED'||services.active[key]>0)}>{states[state]}</option>)}</select><small className="mt-2 block text-zinc-500">{services.active[key]} referencias pendientes{key==='DINE_IN'?' (pedidos, reservas y mesas)':''}</small></label>)}</div>

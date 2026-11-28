@@ -19,6 +19,8 @@ import { resizeImage } from "../../../../lib/image-resize";
 const button = "rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm font-bold disabled:opacity-40";
 const field = "rounded-xl border border-zinc-300 bg-white p-2 text-base";
 const message = (e: unknown) => (e instanceof Error ? e.message : "Ocurrió un error.");
+/** Fired by the product panel after a product is created or deleted, so the photo list refreshes. */
+export const CATALOG_CHANGED = "flash:catalog-changed";
 
 /** Picks a file, resizes it in the browser and uploads it; returns the stored image id. */
 function PhotoButton({ label, disabled, onUploaded }: { label: string; disabled?: boolean; onUploaded: (id: string) => Promise<void> }) {
@@ -168,6 +170,16 @@ function ProductPhotos({ revision }: { revision: number }) {
   useEffect(() => {
     void load();
   }, [load, revision]);
+  useEffect(() => {
+    const refresh = () => void load();
+    const onVisible = () => document.visibilityState === "visible" && refresh();
+    window.addEventListener(CATALOG_CHANGED, refresh);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.removeEventListener(CATALOG_CHANGED, refresh);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [load]);
   const set = async (id: string, imageId: string | null) => {
     setError(null);
     try {
