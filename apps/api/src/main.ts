@@ -1,22 +1,23 @@
 import helmet from 'helmet';
-import { raw } from 'express';
 
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 
 import { AppModule } from './app.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
   app.use(helmet());
 
   app.setGlobalPrefix('api/v1');
 
   // R4c: catalog images are uploaded as the raw image body (resized in the browser first).
-  app.use(
-    '/api/v1/ops/branch-configuration/images',
-    raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '520kb' }),
-  );
+  // Only these image types are parsed raw; the operations guard accepts them on the upload route only.
+  app.useBodyParser('raw', {
+    type: ['image/jpeg', 'image/png', 'image/webp'],
+    limit: '520kb',
+  });
 
   const nodeEnvironment = (process.env.NODE_ENV || '').trim().toLowerCase();
 
