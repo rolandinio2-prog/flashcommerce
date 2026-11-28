@@ -11,7 +11,7 @@ import { subscriptionState, todayIn } from './billing-rules';
 import { subdomainProblem } from './store-domains';
 import type { PlatformPrincipal } from './platform-auth.service';
 
-const PRODUCTS = ['COMMERCE', 'DELIVERY'] as const;
+const PRODUCTS = ['COMMERCE', 'DELIVERY', 'LIVE'] as const;
 type Product = (typeof PRODUCTS)[number];
 const STATUSES = ['ACTIVE', 'SUSPENDED', 'INACTIVE'] as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

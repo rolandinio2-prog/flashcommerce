@@ -18,6 +18,7 @@ import { DeliveryModule } from './delivery/delivery.module';
 import { StaffModule } from './core/staff/staff.module';
 import { BranchOperationsModule } from './core/branch-operations/branch-operations.module';
 import { PlatformModule } from './platform/platform.module';
+import { LiveModule } from './live/live.module';
 
 @Module({
   imports: [
@@ -45,6 +46,7 @@ import { PlatformModule } from './platform/platform.module';
     StaffModule,
     BranchOperationsModule,
     PlatformModule,
+    LiveModule,
   ],
 
   controllers: [AppController],

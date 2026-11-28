@@ -39,6 +39,11 @@ export const OPERATIONS_POLICY = {
     module: 'delivery',
     roles: ['ADMIN', 'MANAGER'] as readonly StaffRole[],
   },
+  // R5a live selling: sessions, featured products and chat moderation.
+  'live.manage': {
+    module: 'live',
+    roles: ['ADMIN', 'MANAGER'] as readonly StaffRole[],
+  },
   'payments.close': { module: 'payments', roles: CASH },
   'payments.read': { module: 'payments', roles: CASH },
   'payments.cash': { module: 'payments', roles: CASH },

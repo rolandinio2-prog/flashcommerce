@@ -25,6 +25,7 @@ import { canReceiveCashPayment, cashOrderFingerprint } from './ops-cash-eligibil
 import OpsTablesPanel from "./ops-tables-panel";
 import OpsReservationsPanel from "./ops-reservations-panel";
 import OpsCourierPanel from "../../../(delivery)/_components/ops-courier-panel";
+import OpsLivePanel from "./ops-live-panel";
 
 // =========================================================
 // KDS - DATOS DE FULFILLMENT
@@ -66,7 +67,7 @@ interface StatusColumn {
   title: string;
 }
 
-type OpsTab = "ORDERS" | "TABLES" | "RESERVATIONS" | "CASH" | "COURIER";
+type OpsTab = "ORDERS" | "TABLES" | "RESERVATIONS" | "CASH" | "COURIER" | "LIVE";
 
 const STATUS_COLUMNS: StatusColumn[] = [
   {
@@ -601,7 +602,7 @@ export default function OpsOrdersClient({
                 ? "KDS"
                 : activeTab === "TABLES"
                   ? "Mesas"
-                  : activeTab === "CASH" ? "Caja" : activeTab === "COURIER" ? "Envíos" : "Reservas"}
+                  : activeTab === "CASH" ? "Caja" : activeTab === "COURIER" ? "Envíos" : activeTab === "LIVE" ? "En vivo" : "Reservas"}
             </h1>
 
             <p className="mt-1 text-sm text-zinc-500">
@@ -692,6 +693,20 @@ export default function OpsOrdersClient({
             Envíos
           </button>
           )}
+
+          {capabilities?.permissions.includes("live.manage") && capabilities.products?.includes("LIVE") && (
+          <button
+            type="button"
+            onClick={() => setActiveTab("LIVE")}
+            className={`rounded-xl px-5 py-3 text-sm font-bold transition ${
+              activeTab === "LIVE"
+                ? "bg-zinc-950 text-white"
+                : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+            }`}
+          >
+            En vivo
+          </button>
+          )}
         </nav>
       </div>
 
@@ -755,6 +770,8 @@ export default function OpsOrdersClient({
             tenantCode={tenantCode}
             canManage={capabilities.permissions.includes("courier.manage")}
           />
+        ) : activeTab === "LIVE" && capabilities?.permissions.includes("live.manage") && capabilities.products?.includes("LIVE") ? (
+          <OpsLivePanel tenantCode={tenantCode} branchCode={branchCode} />
         ) : activeTab === "RESERVATIONS" && capabilities?.permissions.includes("reservations.read") ? (
           <OpsReservationsPanel
             tenantCode={tenantCode}

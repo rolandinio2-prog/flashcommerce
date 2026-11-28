@@ -1,6 +1,6 @@
 import { apiRequest } from "../../../lib/flash-api";
 
-export type PlatformProduct = "COMMERCE" | "DELIVERY";
+export type PlatformProduct = "COMMERCE" | "DELIVERY" | "LIVE";
 export type TenantStatus = "ACTIVE" | "SUSPENDED" | "INACTIVE";
 
 export interface PlatformOperator {

@@ -54,7 +54,7 @@ test('platform console: create, suspend and reactivate a business', async ({ req
 
     const products = await request.put(api(`/platform/tenants/${tenant.id}/products`), { headers, data: { products: ['DELIVERY'] } });
     const detail = (await products.json()) as { products: Record<string, boolean>; audit: { action: string }[] };
-    expect(detail.products).toEqual({ COMMERCE: false, DELIVERY: true });
+    expect(detail.products).toEqual({ COMMERCE: false, DELIVERY: true, LIVE: false });
     expect(detail.audit.map((a) => a.action)).toEqual(expect.arrayContaining(['TENANT_CREATED', 'INITIAL_ADMIN_CREATED', 'TENANT_STATUS_CHANGED', 'TENANT_PRODUCTS_CHANGED']));
     expect((await request.put(api(`/platform/tenants/${tenant.id}/products`), { headers, data: { products: [] } })).status()).toBe(400);
 

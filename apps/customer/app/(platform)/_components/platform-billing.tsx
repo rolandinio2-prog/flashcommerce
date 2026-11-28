@@ -31,7 +31,7 @@ export const STATE_STYLE: Record<SubscriptionState, string> = {
   OVERDUE: "bg-red-100 text-red-800",
 };
 const METHOD_LABEL: Record<PaymentMethod, string> = { CASH: "Efectivo", TRANSFER: "Transferencia", QR: "QR", OTHER: "Otro" };
-const PRODUCT_LABEL: Record<PlatformProduct, string> = { COMMERCE: "Comercio", DELIVERY: "Delivery" };
+const PRODUCT_LABEL: Record<PlatformProduct, string> = { COMMERCE: "Comercio", DELIVERY: "Delivery", LIVE: "Live" };
 
 function Field({ title, children }: { title: string; children: React.ReactNode }) {
   return (

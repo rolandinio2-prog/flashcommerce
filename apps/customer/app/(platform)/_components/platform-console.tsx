@@ -19,7 +19,7 @@ const input = "w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:
 const primary = "rounded-lg bg-zinc-950 px-4 py-2 text-sm font-bold text-white disabled:opacity-50";
 const secondary = "rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-bold disabled:opacity-50";
 const card = "rounded-2xl border border-zinc-200 bg-white p-6";
-const PRODUCT_LABEL: Record<PlatformProduct, string> = { COMMERCE: "Comercio", DELIVERY: "Delivery" };
+const PRODUCT_LABEL: Record<PlatformProduct, string> = { COMMERCE: "Comercio", DELIVERY: "Delivery", LIVE: "Live" };
 const STATUS_LABEL: Record<TenantStatus, string> = { ACTIVE: "Activo", SUSPENDED: "Suspendido", INACTIVE: "Dado de baja" };
 const ACTION_LABEL: Record<string, string> = {
   TENANT_CREATED: "Negocio creado",

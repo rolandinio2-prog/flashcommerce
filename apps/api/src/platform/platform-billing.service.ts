@@ -23,7 +23,7 @@ import {
 } from './billing-rules';
 import type { PlatformPrincipal } from './platform-auth.service';
 
-const PRODUCTS = ['COMMERCE', 'DELIVERY'] as const;
+const PRODUCTS = ['COMMERCE', 'DELIVERY', 'LIVE'] as const;
 const METHODS = ['CASH', 'TRANSFER', 'QR', 'OTHER'] as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const cents = (n: number) => Math.round(n * 100) / 100;
