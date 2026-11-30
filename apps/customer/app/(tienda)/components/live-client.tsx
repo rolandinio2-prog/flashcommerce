@@ -171,6 +171,16 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
                 </div>
               </section>
             )}
+            {/* The whole store, so a live without featured products still sells (and counts as a live sale). */}
+            <a
+              href={buyHref}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center justify-between rounded-2xl border border-zinc-200 bg-white p-4 font-bold"
+            >
+              <span>{data.products.length > 0 ? "Ver toda la tienda" : "Ver la tienda y comprar"}</span>
+              <span aria-hidden="true">→</span>
+            </a>
           </div>
           <div className="lg:h-[36rem]">
             <Chat sessionId={s.id} open={s.status === "LIVE" && s.chatEnabled} menuHref={menuHref} />
