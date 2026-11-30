@@ -19,6 +19,7 @@ import { StaffModule } from './core/staff/staff.module';
 import { BranchOperationsModule } from './core/branch-operations/branch-operations.module';
 import { PlatformModule } from './platform/platform.module';
 import { LiveModule } from './live/live.module';
+import { VideosModule } from './videos/videos.module';
 
 @Module({
   imports: [
@@ -53,6 +54,7 @@ import { LiveModule } from './live/live.module';
     BranchOperationsModule,
     PlatformModule,
     LiveModule,
+    VideosModule,
   ],
 
   controllers: [AppController],

@@ -4,6 +4,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { DatabaseService } from '../../core/database/database.service';
+import {
+  type VideoProviderName,
+  playback,
+  videoProvider,
+} from '../../videos/video-provider';
 
 interface CatalogRow {
   has_garnishes: boolean;
@@ -24,6 +29,12 @@ interface CatalogRow {
   product_name: string;
   description: string | null;
   image_url: string | null;
+  video: {
+    id: string;
+    provider: VideoProviderName;
+    uid: string | null;
+    duration: number | string | null;
+  } | null;
   price: string;
   currency: string;
   is_available: boolean;
@@ -137,6 +148,16 @@ export class CatalogService {
           p.name as product_name,
           p.description,
           p.image_url,
+          -- R5c: the product's first ready, published video (on the root product).
+          (
+            select json_build_object('id', v.id, 'provider', v.provider, 'uid', v.provider_uid, 'duration', v.duration_seconds)
+            from public.product_videos v
+            join public.tenants vt on vt.id = v.tenant_id and vt.videos_enabled
+            where v.tenant_id = p.tenant_id and v.product_id = coalesce(p.presentation_parent_id, p.id)
+              and v.status = 'READY' and v.published
+            order by v.sort_order, v.created_at desc
+            limit 1
+          ) as video,
 
           bp.price::text as price,
           bp.currency,
@@ -201,6 +222,12 @@ export class CatalogService {
           name: string;
           description: string | null;
           imageUrl: string | null;
+          video:
+            | (ReturnType<typeof playback> & {
+                id: string;
+                durationSeconds: number | null;
+              })
+            | null;
           price: number;
           currency: string;
           available: boolean;
@@ -236,6 +263,17 @@ export class CatalogService {
         name: row.product_name,
         description: row.description,
         imageUrl: row.image_url,
+        video:
+          row.video && videoProvider()
+            ? {
+                id: row.video.id,
+                durationSeconds:
+                  row.video.duration == null
+                    ? null
+                    : Number(row.video.duration),
+                ...playback(row.video.provider, row.video.id, row.video.uid),
+              }
+            : null,
         price: Number(row.price),
         currency: row.currency,
         available: row.is_available,

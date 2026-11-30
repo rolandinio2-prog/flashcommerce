@@ -7,7 +7,10 @@ import { AppModule } from './app.module';
 import { isStoreOrigin } from './platform/store-domains';
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    // R5c: the Stream webhook signature is checked against the raw body.
+    rawBody: true,
+  });
 
   app.use(helmet());
 
@@ -19,6 +22,15 @@ async function bootstrap() {
     type: ['image/jpeg', 'image/png', 'image/webp'],
     limit: '520kb',
   });
+  // R5c: only the video simulator (staging/local) receives video files through the API.
+  if (
+    (process.env.FLASH_VIDEO_PROVIDER || '').trim().toLowerCase() ===
+    'simulated'
+  )
+    app.useBodyParser('raw', {
+      type: ['video/mp4', 'video/webm', 'video/quicktime'],
+      limit: '31mb',
+    });
 
   const nodeEnvironment = (process.env.NODE_ENV || '').trim().toLowerCase();
 

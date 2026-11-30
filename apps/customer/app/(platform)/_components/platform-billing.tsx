@@ -10,6 +10,7 @@ import {
   type PriceList,
   type Subscription,
   type SubscriptionState,
+  type VideoSettings,
   platformApi,
 } from "../_lib/platform-api";
 import { platformError } from "./platform-errors";
@@ -233,6 +234,64 @@ export function CommissionsSection({ tenantId, onChanged }: { tenantId: string; 
 }
 
 const GRACE_HINT = "7 días después de vencer";
+
+/** R5c: whether the business can upload product videos, how many, and what they use. */
+export function VideosSection({ tenantId }: { tenantId: string }) {
+  const [v, setV] = useState<VideoSettings | null>(null);
+  const [limit, setLimit] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    platformApi.getVideoSettings(tenantId).then(
+      (s) => {
+        if (!alive) return;
+        setV(s);
+        setLimit(String(s.limit));
+      },
+      (e: unknown) => alive && setError(platformError(e)),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [tenantId]);
+
+  async function save(body: { enabled?: boolean; limit?: number }) {
+    setBusy(true);
+    setError(null);
+    try {
+      const s = await platformApi.setVideoSettings(tenantId, body);
+      setV(s);
+      setLimit(String(s.limit));
+    } catch (e) {
+      setError(platformError(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!v) return <div>{error ? <p role="alert" className="text-sm text-red-700">{error}</p> : <p className="text-sm">Cargando videos…</p>}</div>;
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-black">Videos de productos</h3>
+        <span className="text-xs text-zinc-500">{v.provider === "CLOUDFLARE" ? "Cloudflare Stream" : v.provider === "SIMULATED" ? "Modo de pruebas" : "No disponible en la plataforma"}</span>
+      </div>
+      {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      <dl className="grid grid-cols-[11rem_1fr] gap-y-1 text-sm">
+        <dt className="font-bold">Videos</dt><dd>{v.used} de {v.limit}</dd>
+        <dt className="font-bold">Minutos guardados</dt><dd>{v.storedMinutes}</dd>
+        <dt className="font-bold">Vistas</dt><dd>{v.views} · {v.adds} clics en Comprar</dd>
+      </dl>
+      <div className="flex flex-wrap items-end gap-2">
+        <button type="button" className={secondary} disabled={busy} onClick={() => void save({ enabled: !v.enabled })}>{v.enabled ? "Desactivar videos" : "Activar videos"}</button>
+        <Field title="Límite de videos"><input className={input} type="number" min={0} max={500} value={limit} onChange={(e) => setLimit(e.target.value)} /></Field>
+        <button type="button" className={secondary} disabled={busy || limit === String(v.limit)} onClick={() => void save({ limit: Number(limit) })}>Guardar límite</button>
+      </div>
+    </div>
+  );
+}
 
 /** The business's subscription: start/edit, record payments, void the last one, or make it exempt. */
 export function SubscriptionSection({ tenantId, onChanged }: { tenantId: string; onChanged: () => void }) {

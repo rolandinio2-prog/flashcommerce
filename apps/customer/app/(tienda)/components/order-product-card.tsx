@@ -4,6 +4,7 @@ import { isCartActionPending, type PendingCartAction } from "./cart-action-queue
 
 import { useEffect, useId, useState, type ReactNode, type ButtonHTMLAttributes } from "react";
 import styles from "./order-design.module.css";
+import { type ProductVideo, ProductVideoPlayer, trackVideo, videoLength } from "./product-video";
 
 
 // Called only by horizontal scrolling, never by initial rendering or vertical page scroll.
@@ -30,6 +31,7 @@ export type OrderProduct = {
   hasPresentations?: boolean;
   hasGarnishes?: boolean;
   id: string; name: string; description?: string | null; imageUrl?: string | null;
+  video?: ProductVideo | null;
   price: number; currency: string; available: boolean; availableQuantity: number | null; preparationMinutes: number;
 };
 export function orderMoney(amount: number, currency: string) {
@@ -41,8 +43,23 @@ function beverageMoney(amount: number, currency: string) {
 export function OrderButton({ className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button type="button" {...props} className={`${styles.primary} ${className}`} />;
 }
-export function ProductPhoto({ product, compact = false }: { product: Pick<OrderProduct, "name" | "imageUrl">; compact?: boolean }) {
+export function ProductPhoto({ product, compact = false }: { product: Pick<OrderProduct, "name" | "imageUrl" | "video">; compact?: boolean }) {
   const [failed, setFailed] = useState<string | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const video = !compact ? product.video : null;
+  // R5c: a product with a video shows a "▶ 0:24" badge; tapping plays it in place of the photo.
+  if (video) return <div className={styles.image} style={{ position: "relative" }}>
+    {playing ? <ProductVideoPlayer video={video} active label={`Video de ${product.name}`} /> : product.imageUrl && product.imageUrl !== failed ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={product.imageUrl} alt={product.name} loading="lazy" decoding="async" onError={() => setFailed(product.imageUrl ?? null)} />
+    ) : <span>Video del producto</span>}
+    <button
+      type="button"
+      onClick={() => { if (!playing) trackVideo(video.id, "view"); setPlaying((p) => !p); }}
+      aria-label={playing ? `Pausar el video de ${product.name}` : `Ver el video de ${product.name}`}
+      style={{ position: "absolute", left: 8, top: 8, minHeight: 32, padding: "4px 10px", borderRadius: 999, border: 0, background: "rgba(17,19,24,.78)", color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+    >{playing ? "❚❚ Pausar" : `▶ ${videoLength(video.durationSeconds) || "Video"}`}</button>
+  </div>;
   return <div className={compact ? styles.thumbnail : styles.image}>
     {product.imageUrl && product.imageUrl !== failed ? (
       // Tenant media hosts are supplied by the catalog.

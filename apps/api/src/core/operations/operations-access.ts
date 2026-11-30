@@ -35,6 +35,11 @@ type OperationRequest = StaffAuthenticatedRequest & {
 };
 const audit = new Logger('OperationsAudit');
 const IMAGE_UPLOAD_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const VIDEO_UPLOAD_TYPES = new Set([
+  'video/mp4',
+  'video/webm',
+  'video/quicktime',
+]);
 const fingerprint = (value?: string) =>
   value ? createHash('sha256').update(value).digest('hex').slice(0, 16) : null;
 
@@ -152,8 +157,14 @@ export class OperationsGuard implements CanActivate {
         const imageUpload =
           IMAGE_UPLOAD_TYPES.has(contentType) &&
           /\/ops\/branch-configuration\/images$/.test(request.path ?? '');
+        // R5c: the simulated video upload sends the raw video file.
+        const videoUpload =
+          VIDEO_UPLOAD_TYPES.has(contentType) &&
+          /\/ops\/videos\/[0-9a-f-]{36}\/file$/i.test(request.path ?? '');
         if (
-          (contentType !== 'application/json' && !imageUpload) ||
+          (contentType !== 'application/json' &&
+            !imageUpload &&
+            !videoUpload) ||
           header('sec-fetch-site') === 'cross-site' ||
           (origin ? !allowed.has(origin) : !bearer)
         ) {

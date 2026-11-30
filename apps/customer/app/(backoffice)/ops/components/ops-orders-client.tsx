@@ -26,6 +26,7 @@ import OpsTablesPanel from "./ops-tables-panel";
 import OpsReservationsPanel from "./ops-reservations-panel";
 import OpsCourierPanel from "../../../(delivery)/_components/ops-courier-panel";
 import OpsLivePanel from "./ops-live-panel";
+import OpsVideosPanel from "./ops-videos-panel";
 
 // =========================================================
 // KDS - DATOS DE FULFILLMENT
@@ -67,7 +68,7 @@ interface StatusColumn {
   title: string;
 }
 
-type OpsTab = "ORDERS" | "TABLES" | "RESERVATIONS" | "CASH" | "COURIER" | "LIVE";
+type OpsTab = "ORDERS" | "TABLES" | "RESERVATIONS" | "CASH" | "COURIER" | "LIVE" | "VIDEOS";
 
 const STATUS_COLUMNS: StatusColumn[] = [
   {
@@ -602,7 +603,7 @@ export default function OpsOrdersClient({
                 ? "KDS"
                 : activeTab === "TABLES"
                   ? "Mesas"
-                  : activeTab === "CASH" ? "Caja" : activeTab === "COURIER" ? "Envíos" : activeTab === "LIVE" ? "En vivo" : "Reservas"}
+                  : activeTab === "CASH" ? "Caja" : activeTab === "COURIER" ? "Envíos" : activeTab === "LIVE" ? "En vivo" : activeTab === "VIDEOS" ? "Videos" : "Reservas"}
             </h1>
 
             <p className="mt-1 text-sm text-zinc-500">
@@ -707,6 +708,20 @@ export default function OpsOrdersClient({
             En vivo
           </button>
           )}
+
+          {capabilities?.permissions.includes("videos.manage") && (capabilities.products?.includes("COMMERCE") ?? true) && (
+          <button
+            type="button"
+            onClick={() => setActiveTab("VIDEOS")}
+            className={`rounded-xl px-5 py-3 text-sm font-bold transition ${
+              activeTab === "VIDEOS"
+                ? "bg-zinc-950 text-white"
+                : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+            }`}
+          >
+            Videos
+          </button>
+          )}
         </nav>
       </div>
 
@@ -772,6 +787,8 @@ export default function OpsOrdersClient({
           />
         ) : activeTab === "LIVE" && capabilities?.permissions.includes("live.manage") && capabilities.products?.includes("LIVE") ? (
           <OpsLivePanel tenantCode={tenantCode} branchCode={branchCode} />
+        ) : activeTab === "VIDEOS" && capabilities?.permissions.includes("videos.manage") ? (
+          <OpsVideosPanel tenantCode={tenantCode} branchCode={branchCode} />
         ) : activeTab === "RESERVATIONS" && capabilities?.permissions.includes("reservations.read") ? (
           <OpsReservationsPanel
             tenantCode={tenantCode}

@@ -96,6 +96,7 @@ interface Product {
   name: string;
   description: string | null;
   imageUrl: string | null;
+  video?: import("./product-video").ProductVideo | null;
   price: number;
   currency: string;
   available: boolean;
@@ -327,6 +328,15 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   }));
   useEffect(() => { cartActions.resume(); return () => cartActions.pause(); }, [cartActions]);
   useEffect(() => { rememberLiveOrigin(); }, []);
+  // R5c: "Comprar" from the video feed opens the menu at that product (?producto=<id>).
+  const catalogLoaded = Boolean(catalog);
+  useEffect(() => {
+    if (!catalogLoaded) return;
+    const id = new URLSearchParams(window.location.search).get("producto");
+    if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return;
+    const t = window.setTimeout(() => document.querySelector(`[data-product-id="${id}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
+    return () => window.clearTimeout(t);
+  }, [catalogLoaded]);
 
   const [cartOpen, setCartOpen] = useState(false);
   const [catalogSearch, setCatalogSearch] = useState("");
@@ -2821,6 +2831,17 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
               )}
               <p>{catalog.branch.name}</p>
             </div>
+          )}
+
+          {/* R5c: product videos feed. */}
+          {catalog.categories.some((c) => c.products.some((p) => p.video)) && (
+            <a
+              href={`/videos/${encodeURIComponent(catalog.tenant.code)}/${encodeURIComponent(catalog.branch.code)}`}
+              className="mt-4 flex items-center justify-between rounded-2xl bg-zinc-950 px-4 py-3 font-bold text-white"
+            >
+              <span>▶ Mira los productos en video</span>
+              <span aria-hidden="true">›</span>
+            </a>
           )}
 
           {reservationPreorder && (

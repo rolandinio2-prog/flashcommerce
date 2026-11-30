@@ -44,6 +44,11 @@ export const OPERATIONS_POLICY = {
     module: 'live',
     roles: ['ADMIN', 'MANAGER'] as readonly StaffRole[],
   },
+  // R5c product videos.
+  'videos.manage': {
+    module: 'catalog',
+    roles: ['ADMIN', 'MANAGER'] as readonly StaffRole[],
+  },
   'payments.close': { module: 'payments', roles: CASH },
   'payments.read': { module: 'payments', roles: CASH },
   'payments.cash': { module: 'payments', roles: CASH },

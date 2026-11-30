@@ -11,6 +11,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
+import { VideosService } from '../videos/videos.service';
 import { PlatformBillingService } from './platform-billing.service';
 import {
   PlatformSessionGuard,
@@ -21,7 +22,25 @@ import {
 @Controller('platform')
 @UseGuards(PlatformSessionGuard)
 export class PlatformBillingController {
-  constructor(private readonly billing: PlatformBillingService) {}
+  constructor(
+    private readonly billing: PlatformBillingService,
+    private readonly videos: VideosService,
+  ) {}
+
+  /** R5c: whether a business can use product videos, its limit and usage. */
+  @Get('tenants/:id/videos')
+  videoSettings(@Param('id') id: string) {
+    return this.videos.platformSettings(id);
+  }
+
+  @Put('tenants/:id/videos')
+  setVideoSettings(
+    @Req() req: PlatformRequest,
+    @Param('id') id: string,
+    @Body() body: { enabled?: unknown; limit?: unknown },
+  ) {
+    return this.videos.setPlatformSettings(req.platform!.userId, id, body);
+  }
 
   @Get('billing/prices')
   prices() {

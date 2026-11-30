@@ -91,6 +91,10 @@ export const platformApi = {
   getPrices: () => apiRequest<PriceList>(`${BASE}/billing/prices`),
   setPrices: (prices: Partial<Record<PlatformProduct, number>>, commissionRates?: Partial<Record<PlatformProduct, number>>) =>
     apiRequest<PriceList>(`${BASE}/billing/prices`, json("PUT", { prices, commissionRates })),
+  // R5c product videos
+  getVideoSettings: (id: string) => apiRequest<VideoSettings>(`${BASE}/tenants/${id}/videos`),
+  setVideoSettings: (id: string, body: { enabled?: boolean; limit?: number }) =>
+    apiRequest<VideoSettings>(`${BASE}/tenants/${id}/videos`, json("PUT", body)),
   // R4e commissions
   getCommissions: (id: string) => apiRequest<CommissionOverview>(`${BASE}/tenants/${id}/commissions`),
   setCommissionOverrides: (id: string, body: { commerce: number | null; live: number | null }) =>
@@ -131,6 +135,15 @@ export interface CommissionStatement {
   method: PaymentMethod | null;
   reference: string | null;
   waiveReason: string | null;
+}
+export interface VideoSettings {
+  provider: "SIMULATED" | "CLOUDFLARE" | null;
+  enabled: boolean;
+  limit: number;
+  used: number;
+  storedMinutes: number;
+  views: number;
+  adds: number;
 }
 export interface CommissionOverview {
   currency: string;

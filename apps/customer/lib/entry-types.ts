@@ -15,6 +15,8 @@ interface Product {
   name: string;
   description: string | null;
   imageUrl: string | null;
+  /** R5c: first published product video. */
+  video?: { id: string; kind: "file" | "iframe"; src: string; posterUrl: string | null; durationSeconds: number | null } | null;
   price: number;
   currency: string;
   available: boolean;
