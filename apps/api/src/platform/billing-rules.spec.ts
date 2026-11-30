@@ -1,3 +1,26 @@
+import { commission, commissionDueDate, monthStart } from './billing-rules';
+
+describe('R4e commission rules', () => {
+  it('charges each channel its own rate, rounded to cents', () => {
+    expect(commission(1000, 400, 6, 7.5)).toEqual({
+      store: 60,
+      live: 30,
+      total: 90,
+    });
+    expect(commission(33.33, 0, 6, 7.5)).toEqual({
+      store: 2,
+      live: 0,
+      total: 2,
+    });
+    expect(commission(0, 0, 6, 7.5).total).toBe(0);
+  });
+  it('is due 10 days after the month ends', () => {
+    expect(monthStart('2026-11-30')).toBe('2026-11-01');
+    expect(commissionDueDate('2026-11-01')).toBe('2026-12-10');
+    expect(commissionDueDate('2026-02-01')).toBe('2026-03-10');
+  });
+});
+
 import {
   addMonths,
   extendPaidUntil,

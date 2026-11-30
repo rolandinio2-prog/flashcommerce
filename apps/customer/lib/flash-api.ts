@@ -253,6 +253,24 @@ export interface FlashOrderFulfillmentInput {
   deliveryLongitude?: number;
   deliveryReference?: string;
   customerNotes?: string;
+  liveSessionId?: string;
+}
+
+const LIVE_KEY = "flash_live_origin";
+
+/** R4e: remembers for 2 hours that the shopper came from a live session (?live=<id> on the menu link). */
+export function rememberLiveOrigin(): void {
+  try {
+    const id = new URLSearchParams(window.location.search).get("live");
+    if (id && /^[0-9a-f-]{36}$/i.test(id)) sessionStorage.setItem(LIVE_KEY, JSON.stringify({ id, at: Date.now() }));
+  } catch { /* storage unavailable: the sale just counts as a store sale */ }
+}
+
+export function liveOrigin(): string | undefined {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(LIVE_KEY) ?? "null") as { id?: string; at?: number } | null;
+    return v?.id && typeof v.at === "number" && Date.now() - v.at < 2 * 3600_000 ? v.id : undefined;
+  } catch { return undefined; }
 }
 
 // =========================================================

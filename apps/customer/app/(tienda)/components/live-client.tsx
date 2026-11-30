@@ -108,6 +108,8 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
     return () => clearInterval(t);
   }, [load]);
   const menuHref = `/menu/${encodeURIComponent(tenant)}/${encodeURIComponent(branch)}`;
+  // R4e: a purchase started here is counted as a live sale.
+  const buyHref = data?.session?.status === "LIVE" ? `${menuHref}?live=${encodeURIComponent(data.session.id)}` : menuHref;
 
   if (data === undefined) return <main className="p-10 text-center text-zinc-500">Cargando…</main>;
   if (data === null) return <main className="p-10 text-center">Este negocio no tiene vivos disponibles.</main>;
@@ -160,12 +162,12 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
               )}
             </div>
             {s.status === "LIVE" && <LiveAuctionBox sessionId={s.id} menuHref={menuHref} />}
-            {pinned && <ProductCard p={pinned} href={menuHref} big />}
+            {pinned && <ProductCard p={pinned} href={buyHref} big />}
             {data.products.length > 0 && (
               <section>
                 <h2 className="mb-2 font-black">Productos del vivo</h2>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  {data.products.filter((p) => p.id !== pinned?.id).map((p) => <ProductCard key={p.id} p={p} href={menuHref} />)}
+                  {data.products.filter((p) => p.id !== pinned?.id).map((p) => <ProductCard key={p.id} p={p} href={buyHref} />)}
                 </div>
               </section>
             )}

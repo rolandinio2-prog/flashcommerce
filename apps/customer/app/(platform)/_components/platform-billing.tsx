@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 
 import {
+  type CommissionOverview,
+  type CommissionStatement,
   type PaymentMethod,
   type PlatformProduct,
   type PriceList,
@@ -46,6 +48,7 @@ function Field({ title, children }: { title: string; children: React.ReactNode }
 export function PriceEditor({ onClose }: { onClose: () => void }) {
   const [list, setList] = useState<PriceList | null>(null);
   const [draft, setDraft] = useState<Record<string, string>>({});
+  const [rates, setRates] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -55,6 +58,7 @@ export function PriceEditor({ onClose }: { onClose: () => void }) {
       (p) => {
         setList(p);
         setDraft(Object.fromEntries(Object.entries(p.prices).map(([k, v]) => [k, String(v)])));
+        setRates(Object.fromEntries(Object.entries(p.commissionRates ?? {}).map(([k, v]) => [k, String(v)])));
       },
       (e: unknown) => setError(platformError(e)),
     );
@@ -67,9 +71,10 @@ export function PriceEditor({ onClose }: { onClose: () => void }) {
     try {
       const saved = await platformApi.setPrices(
         Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, Number(v)])) as Record<PlatformProduct, number>,
+        { COMMERCE: Number(rates.COMMERCE ?? 0), LIVE: Number(rates.LIVE ?? 0) },
       );
       setList(saved);
-      setNotice("Precios guardados. Se aplican a los próximos pagos.");
+      setNotice("Precios y comisiones guardados. Las comisiones se aplican a los meses que aún no se cerraron.");
     } catch (e) {
       setError(platformError(e));
     } finally {
@@ -93,13 +98,141 @@ export function PriceEditor({ onClose }: { onClose: () => void }) {
           ))}
         </div>
       )}
-      <p className="text-xs text-zinc-500">Cada negocio paga la suma de sus productos activos, salvo que tenga un precio especial.</p>
+      {list && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field title="Comisión por ventas de tienda (%)">
+            <input className={input} type="number" min={0} max={50} step="0.1" value={rates.COMMERCE ?? ""} onChange={(e) => setRates((d) => ({ ...d, COMMERCE: e.target.value }))} />
+          </Field>
+          <Field title="Comisión por ventas en vivo (%)">
+            <input className={input} type="number" min={0} max={50} step="0.1" value={rates.LIVE ?? ""} onChange={(e) => setRates((d) => ({ ...d, LIVE: e.target.value }))} />
+          </Field>
+        </div>
+      )}
+      <p className="text-xs text-zinc-500">Cada negocio paga la suma de sus productos activos, salvo que tenga un precio especial, más la comisión sobre sus ventas en línea pagadas (sin envío).</p>
       {notice && <p role="status" className="text-sm text-emerald-700">{notice}</p>}
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       <button type="button" className={primary} disabled={busy || !list} onClick={() => void save()}>Guardar precios</button>
     </section>
   );
 }
+
+const COMMISSION_STATUS: Record<CommissionStatement["status"], [string, string]> = {
+  OPEN: ["Mes en curso", "bg-zinc-100 text-zinc-700"],
+  DUE: ["Por cobrar", "bg-amber-100 text-amber-800"],
+  PAID: ["Pagada", "bg-emerald-100 text-emerald-800"],
+  WAIVED: ["Condonada", "bg-zinc-100 text-zinc-600"],
+};
+const monthLabel = (period: string) => new Date(`${period}T12:00:00`).toLocaleDateString("es-BO", { month: "long", year: "numeric" });
+
+/** R4e: commission on online sales. Current month estimate, closed months to collect, and special rates. */
+export function CommissionsSection({ tenantId, onChanged }: { tenantId: string; onChanged: () => void }) {
+  const [data, setData] = useState<CommissionOverview | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [commerce, setCommerce] = useState("");
+  const [live, setLive] = useState("");
+  const [method, setMethod] = useState<PaymentMethod>("TRANSFER");
+  const [reference, setReference] = useState("");
+
+  useEffect(() => {
+    let alive = true;
+    platformApi.getCommissions(tenantId).then(
+      (d) => {
+        if (!alive) return;
+        setData(d);
+        setCommerce(d.overrides.commerce == null ? "" : String(d.overrides.commerce));
+        setLive(d.overrides.live == null ? "" : String(d.overrides.live));
+      },
+      (e: unknown) => alive && setError(platformError(e)),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [tenantId]);
+
+  async function run(action: () => Promise<CommissionOverview>) {
+    setBusy(true);
+    setError(null);
+    try {
+      setData(await action());
+      onChanged();
+    } catch (e) {
+      setError(platformError(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!data) return <div>{error ? <p role="alert" className="text-sm text-red-700">{error}</p> : <p className="text-sm">Cargando comisiones…</p>}</div>;
+  const rows = [data.current, ...data.statements];
+  const billed = data.billed;
+
+  return (
+    <div className="space-y-3">
+      <h3 className="font-black">Comisiones por ventas</h3>
+      {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {!billed && <p className="text-sm text-zinc-600">Sin suscripción: se muestra lo que generaría, pero no se cierran meses ni se cobra.</p>}
+      <table className="w-full text-left text-sm">
+        <thead className="text-xs uppercase text-zinc-500">
+          <tr><th className="py-1">Mes</th><th>Tienda</th><th>En vivo</th><th>Comisión</th><th>Estado</th><th /></tr>
+        </thead>
+        <tbody>
+          {rows.map((s) => {
+            const [label, style] = COMMISSION_STATUS[s.status];
+            return (
+              <tr key={s.period} className="border-t border-zinc-100 align-top">
+                <td className="py-2 capitalize">{monthLabel(s.period)}<br /><span className="text-xs text-zinc-500">{s.orderCount} pedidos</span></td>
+                <td>{bs(s.storeSales)}<br /><span className="text-xs text-zinc-500">{s.storeRate}% = {bs(s.storeCommission)}</span></td>
+                <td>{bs(s.liveSales)}<br /><span className="text-xs text-zinc-500">{s.liveRate}% = {bs(s.liveCommission)}</span></td>
+                <td className="font-bold">{bs(s.totalCommission)}</td>
+                <td>
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${style}`}>{label}</span>
+                  {s.status === "DUE" && s.dueDate && <span className="block text-xs text-zinc-500">vence {fmtDate(s.dueDate)}</span>}
+                  {s.status === "PAID" && s.method && <span className="block text-xs text-zinc-500">{METHOD_LABEL[s.method]}{s.reference ? ` · ${s.reference}` : ""}</span>}
+                  {s.status === "WAIVED" && <span className="block text-xs text-zinc-500">{s.waiveReason}</span>}
+                </td>
+                <td className="text-right">
+                  {s.status === "DUE" && s.id && (
+                    <div className="flex flex-col items-end gap-1">
+                      <button type="button" className={primary} disabled={busy} onClick={() => void run(() => platformApi.resolveCommission(tenantId, s.id!, { action: "PAY", method, reference: reference || undefined })).then(() => setReference(""))}>Registrar pago</button>
+                      <button type="button" className="text-xs font-bold underline" disabled={busy} onClick={() => { const reason = window.prompt("Motivo para condonar esta comisión:"); if (reason?.trim()) void run(() => platformApi.resolveCommission(tenantId, s.id!, { action: "WAIVE", reason })); }}>Condonar</button>
+                    </div>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {data.statements.some((s) => s.status === "DUE") && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field title="Forma de pago de la comisión">
+            <select className={input} value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>
+              {(Object.keys(METHOD_LABEL) as PaymentMethod[]).map((m) => <option key={m} value={m}>{METHOD_LABEL[m]}</option>)}
+            </select>
+          </Field>
+          <Field title="Referencia (opcional)"><input className={input} value={reference} maxLength={120} onChange={(e) => setReference(e.target.value)} placeholder="N.º de transferencia o recibo" /></Field>
+        </div>
+      )}
+      <p className="text-xs text-zinc-500">Cuenta las ventas en línea pagadas, sin envío y sin ventas de Caja. Un mes cerrado vence 10 días después; impago {GRACE_HINT}, el negocio se suspende solo.</p>
+      {billed && (
+        <form
+          className="grid gap-3 rounded-xl bg-zinc-50 p-4 sm:grid-cols-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void run(() => platformApi.setCommissionOverrides(tenantId, { commerce: commerce === "" ? null : Number(commerce), live: live === "" ? null : Number(live) }));
+          }}
+        >
+          <Field title="Comisión especial tienda (%)"><input className={input} type="number" min={0} max={50} step="0.1" value={commerce} placeholder="Normal" onChange={(e) => setCommerce(e.target.value)} /></Field>
+          <Field title="Comisión especial en vivo (%)"><input className={input} type="number" min={0} max={50} step="0.1" value={live} placeholder="Normal" onChange={(e) => setLive(e.target.value)} /></Field>
+          <div className="flex items-end"><button type="submit" className={secondary} disabled={busy}>Guardar comisión especial</button></div>
+        </form>
+      )}
+    </div>
+  );
+}
+
+const GRACE_HINT = "7 días después de vencer";
 
 /** The business's subscription: start/edit, record payments, void the last one, or make it exempt. */
 export function SubscriptionSection({ tenantId, onChanged }: { tenantId: string; onChanged: () => void }) {

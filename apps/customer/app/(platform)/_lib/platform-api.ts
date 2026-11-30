@@ -89,8 +89,14 @@ export const platformApi = {
 
   // R4b billing
   getPrices: () => apiRequest<PriceList>(`${BASE}/billing/prices`),
-  setPrices: (prices: Partial<Record<PlatformProduct, number>>) =>
-    apiRequest<PriceList>(`${BASE}/billing/prices`, json("PUT", { prices })),
+  setPrices: (prices: Partial<Record<PlatformProduct, number>>, commissionRates?: Partial<Record<PlatformProduct, number>>) =>
+    apiRequest<PriceList>(`${BASE}/billing/prices`, json("PUT", { prices, commissionRates })),
+  // R4e commissions
+  getCommissions: (id: string) => apiRequest<CommissionOverview>(`${BASE}/tenants/${id}/commissions`),
+  setCommissionOverrides: (id: string, body: { commerce: number | null; live: number | null }) =>
+    apiRequest<CommissionOverview>(`${BASE}/tenants/${id}/commissions/overrides`, json("PUT", body)),
+  resolveCommission: (id: string, statementId: string, body: { action: "PAY" | "WAIVE"; method?: PaymentMethod; reference?: string; reason?: string }) =>
+    apiRequest<CommissionOverview>(`${BASE}/tenants/${id}/commissions/${statementId}/resolve`, json("POST", body)),
   getSubscription: (id: string) => apiRequest<Subscription>(`${BASE}/tenants/${id}/subscription`),
   assignSubscription: (id: string, body: { paidUntil: string; monthlyPriceOverride: number | null; notes?: string }) =>
     apiRequest<Subscription>(`${BASE}/tenants/${id}/subscription`, json("PUT", body)),
@@ -106,6 +112,32 @@ export type PaymentMethod = "CASH" | "TRANSFER" | "QR" | "OTHER";
 export interface PriceList {
   currency: string;
   prices: Record<PlatformProduct, number>;
+  commissionRates: Record<PlatformProduct, number>;
+}
+export interface CommissionStatement {
+  id: string | null;
+  period: string;
+  orderCount: number;
+  storeSales: number;
+  liveSales: number;
+  storeRate: number;
+  liveRate: number;
+  storeCommission: number;
+  liveCommission: number;
+  totalCommission: number;
+  status: "OPEN" | "DUE" | "PAID" | "WAIVED";
+  dueDate: string | null;
+  paidAt: string | null;
+  method: PaymentMethod | null;
+  reference: string | null;
+  waiveReason: string | null;
+}
+export interface CommissionOverview {
+  currency: string;
+  billed: boolean;
+  overrides: { commerce: number | null; live: number | null };
+  current: CommissionStatement;
+  statements: CommissionStatement[];
 }
 export interface SubscriptionPayment {
   id: string;

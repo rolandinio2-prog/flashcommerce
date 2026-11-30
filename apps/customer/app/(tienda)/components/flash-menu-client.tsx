@@ -65,6 +65,8 @@ import {
   type PublicDeliveryLocation,
   type PublicDeliveryPod,
   type TableReservation,
+  liveOrigin,
+  rememberLiveOrigin,
 } from "../../../lib/flash-api";
 
 import TableReservationClient from "./table-reservation-client";
@@ -324,6 +326,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     setCartError('No pudimos confirmar el último cambio. Actualiza el pedido antes de continuar.' + (cancelled ? ' Las otras acciones pendientes no se enviaron.' : ''));
   }));
   useEffect(() => { cartActions.resume(); return () => cartActions.pause(); }, [cartActions]);
+  useEffect(() => { rememberLiveOrigin(); }, []);
 
   const [cartOpen, setCartOpen] = useState(false);
   const [catalogSearch, setCatalogSearch] = useState("");
@@ -2415,6 +2418,8 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     setOrderBusy(true);
 
     try {
+      const liveSessionId = liveOrigin();
+      if (liveSessionId) fulfillment.liveSessionId = liveSessionId;
       const order = await createOrder(cartToken, orderType, fulfillment);
 
       setOrderPayment(null);

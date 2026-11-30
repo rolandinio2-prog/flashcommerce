@@ -1594,7 +1594,8 @@ export class CheckoutService {
               table_session_id,
               delivery_address,
               customer_notes,
-              reservation_id
+              reservation_id,
+              live_session_id
             )
             values (
               $1::uuid,
@@ -1629,7 +1630,13 @@ export class CheckoutService {
               $14::uuid,
               $15,
               $16,
-              $18::uuid
+              $18::uuid,
+              -- Only a session of this branch that is on air or ended within the last 2 hours.
+              (
+                select ls.id from public.live_sessions ls
+                where ls.id = $24::uuid and ls.tenant_id = $1::uuid and ls.branch_id = $2::uuid
+                  and (ls.status = 'LIVE' or ls.ended_at > now() - interval '2 hours')
+              )
             )
             returning
               id::text,
@@ -1693,6 +1700,13 @@ export class CheckoutService {
           ? customerRecoverySession.customer_account_id
           : null,
         additionalToTrackingToken,
+        orderOrigin === 'PUBLIC_MENU' &&
+        typeof input.liveSessionId === 'string' &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          input.liveSessionId,
+        )
+          ? input.liveSessionId
+          : null,
       ],
     );
 

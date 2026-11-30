@@ -31,7 +31,11 @@ export class PlatformBillingController {
   @Put('billing/prices')
   setPrices(
     @Req() req: PlatformRequest,
-    @Body() body: { prices?: Record<string, unknown> },
+    @Body()
+    body: {
+      prices?: Record<string, unknown>;
+      commissionRates?: Record<string, unknown>;
+    },
   ) {
     return this.billing.setPrices(req.platform!, body);
   }
@@ -80,6 +84,38 @@ export class PlatformBillingController {
     },
   ) {
     return this.billing.recordPayment(req.platform!, id, body);
+  }
+
+  /** R4e: current month estimate, closed statements and the business's commission overrides. */
+  @Get('tenants/:id/commissions')
+  commissions(@Param('id') id: string) {
+    return this.billing.commissionOverview(id);
+  }
+
+  @Put('tenants/:id/commissions/overrides')
+  commissionOverrides(
+    @Req() req: PlatformRequest,
+    @Param('id') id: string,
+    @Body() body: { commerce?: unknown; live?: unknown },
+  ) {
+    return this.billing.setCommissionOverrides(req.platform!, id, body);
+  }
+
+  @Post('tenants/:id/commissions/:statementId/resolve')
+  @HttpCode(200)
+  resolveCommission(
+    @Req() req: PlatformRequest,
+    @Param('id') id: string,
+    @Param('statementId') statementId: string,
+    @Body()
+    body: {
+      action?: unknown;
+      method?: unknown;
+      reference?: unknown;
+      reason?: unknown;
+    },
+  ) {
+    return this.billing.resolveCommission(req.platform!, id, statementId, body);
   }
 
   @Post('tenants/:id/subscription/payments/:paymentId/void')

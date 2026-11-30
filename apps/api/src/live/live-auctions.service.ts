@@ -435,10 +435,11 @@ export class LiveAuctionsService
         id: string;
         tenant_id: string;
         branch_id: string;
+        session_id: string;
         product_id: string;
         payment_minutes: number;
       }>(
-        `select id::text, tenant_id::text, branch_id::text, product_id::text, payment_minutes from public.live_auctions
+        `select id::text, tenant_id::text, branch_id::text, session_id::text, product_id::text, payment_minutes from public.live_auctions
           where status='RUNNING' and ends_at <= clock_timestamp() order by ends_at limit 20 for update skip locked`,
       );
       for (const a of due.rows) {
@@ -472,8 +473,8 @@ export class LiveAuctionsService
         );
         const order = await c.query<{ id: string }>(
           `insert into public.orders (tenant_id, branch_id, order_type, status, payment_status, order_origin, currency,
-                                      subtotal, discount_total, delivery_fee, total, customer_name, customer_phone, customer_notes)
-           values ($1::uuid,$2::uuid,'TAKEAWAY','PENDING','PENDING','LIVE_AUCTION','BOB',$3,0,0,$3,$4,$5,$6) returning id::text`,
+                                      subtotal, discount_total, delivery_fee, total, customer_name, customer_phone, customer_notes, live_session_id)
+           values ($1::uuid,$2::uuid,'TAKEAWAY','PENDING','PENDING','LIVE_AUCTION','BOB',$3,0,0,$3,$4,$5,$6,$7::uuid) returning id::text`,
           [
             a.tenant_id,
             a.branch_id,
@@ -481,6 +482,7 @@ export class LiveAuctionsService
             (person.rows[0]?.full_name || w.bidder_name).slice(0, 150),
             person.rows[0]?.phone_normalized ?? null,
             'Ganado en subasta en vivo',
+            a.session_id,
           ],
         );
         await c.query(

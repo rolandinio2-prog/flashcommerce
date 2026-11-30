@@ -68,6 +68,29 @@ export function monthlyAmount(
   );
 }
 
+/** Days after a month closes until its commission is due. */
+export const COMMISSION_DUE_DAYS = 10;
+
+/** Commission per channel, rounded to cents per channel. Rates are percentages. */
+export function commission(
+  storeSales: number,
+  liveSales: number,
+  storeRate: number,
+  liveRate: number,
+) {
+  const r = (n: number) => Math.round(n * 100) / 100;
+  const store = r((storeSales * storeRate) / 100);
+  const live = r((liveSales * liveRate) / 100);
+  return { store, live, total: r(store + live) };
+}
+
+/** First day of the month of `date`. */
+export const monthStart = (date: string) => `${date.slice(0, 7)}-01`;
+
+/** The statement for `period` is due COMMISSION_DUE_DAYS after the month ends. */
+export const commissionDueDate = (period: string) =>
+  addDays(addMonths(period, 1), COMMISSION_DUE_DAYS - 1);
+
 /**
  * New paid_until after paying `months`. A business still within its paid period extends from
  * paid_until; one that already expired starts over from today (unpaid days are not charged).

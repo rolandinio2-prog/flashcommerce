@@ -12,7 +12,7 @@ import {
   type TenantSummary,
   platformApi,
 } from "../_lib/platform-api";
-import { PriceEditor, STATE_LABEL, STATE_STYLE, SubscriptionSection } from "./platform-billing";
+import { CommissionsSection, PriceEditor, STATE_LABEL, STATE_STYLE, SubscriptionSection } from "./platform-billing";
 import { platformError } from "./platform-errors";
 
 const input = "w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-zinc-900 focus:outline-none";
@@ -293,6 +293,14 @@ function TenantPanel({ id, onChanged }: { id: string; onChanged: () => void }) {
         onChanged={() => {
           onChanged();
           // A payment can lift an automatic suspension.
+          void platformApi.getTenant(tenant.id).then(setTenant, () => undefined);
+        }}
+      />
+
+      <CommissionsSection
+        tenantId={tenant.id}
+        onChanged={() => {
+          onChanged();
           void platformApi.getTenant(tenant.id).then(setTenant, () => undefined);
         }}
       />

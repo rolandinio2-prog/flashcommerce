@@ -33,6 +33,9 @@ export interface CreateOrderInput {
   deliveryReference?: string;
 
   customerNotes?: string;
+
+  /** R4e: the live session the purchase started from (store live page); counts as a live sale. */
+  liveSessionId?: string;
 }
 
 export interface CustomerRecoveryEnrollInput {

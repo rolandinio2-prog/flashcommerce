@@ -22,6 +22,7 @@ import {
   todayIn,
 } from './billing-rules';
 import type { PlatformPrincipal } from './platform-auth.service';
+import { PlatformCommissionsService } from './platform-commissions.service';
 
 const PRODUCTS = ['COMMERCE', 'DELIVERY', 'LIVE'] as const;
 const METHODS = ['CASH', 'TRANSFER', 'QR', 'OTHER'] as const;
@@ -57,7 +58,10 @@ export class PlatformBillingService
   private running: Promise<unknown> | undefined;
   private stopped = false;
 
-  constructor(private readonly db: DatabaseService) {}
+  constructor(
+    private readonly db: DatabaseService,
+    private readonly commissions: PlatformCommissionsService,
+  ) {}
 
   onApplicationBootstrap(): void {
     if (process.env.PLATFORM_BILLING_SCHEDULER === 'off') return;
@@ -112,27 +116,41 @@ export class PlatformBillingService
     const r = await this.db.query<{
       product: string;
       monthly_price: string;
+      commission_rate: string;
       currency: string;
     }>(
-      'select product, monthly_price::text, currency from public.platform_product_prices order by product',
+      'select product, monthly_price::text, commission_rate::text, currency from public.platform_product_prices order by product',
     );
     return {
       currency: r.rows[0]?.currency ?? 'BOB',
       prices: Object.fromEntries(
         r.rows.map((p) => [p.product, Number(p.monthly_price)]),
       ) as Record<string, number>,
+      commissionRates: Object.fromEntries(
+        r.rows.map((p) => [p.product, Number(p.commission_rate)]),
+      ) as Record<string, number>,
     };
   }
 
   async setPrices(
     actor: PlatformPrincipal,
-    input: { prices?: Record<string, unknown> },
+    input: {
+      prices?: Record<string, unknown>;
+      commissionRates?: Record<string, unknown>;
+    },
   ) {
     const prices = input?.prices ?? {};
+    const rates = input?.commissionRates ?? {};
     const entries = PRODUCTS.filter((p) => p in prices).map(
       (p) => [p, money(prices[p], `Precio de ${p}`)] as const,
     );
-    if (!entries.length)
+    const rateEntries = PRODUCTS.filter((p) => p in rates).map((p) => {
+      const v = money(rates[p], `Comisión de ${p}`)!;
+      if (v > 50)
+        throw new BadRequestException(`Comisión de ${p}: de 0 a 50 %.`);
+      return [p, v] as const;
+    });
+    if (!entries.length && !rateEntries.length)
       throw new BadRequestException('Indica al menos un precio.');
     await this.db.withTransaction(async (client) => {
       for (const [p, v] of entries)
@@ -140,9 +158,20 @@ export class PlatformBillingService
           'update public.platform_product_prices set monthly_price=$2, updated_at=now() where product=$1',
           [p, v],
         );
+      for (const [p, v] of rateEntries)
+        await client.query(
+          'update public.platform_product_prices set commission_rate=$2, updated_at=now() where product=$1',
+          [p, v],
+        );
       await client.query(
         "insert into public.platform_audit_events (actor_user_id, action, details) values ($1::uuid, 'PRICES_CHANGED', $2::jsonb)",
-        [actor.userId, JSON.stringify(Object.fromEntries(entries))],
+        [
+          actor.userId,
+          JSON.stringify({
+            prices: Object.fromEntries(entries),
+            commissionRates: Object.fromEntries(rateEntries),
+          }),
+        ],
       );
     });
     return this.getPrices();
@@ -403,6 +432,51 @@ export class PlatformBillingService
     return this.subscription(tenantId);
   }
 
+  // ------------------------------------------------------------ commissions
+
+  commissionOverview(tenantId: string) {
+    return this.commissions.overview(tenantId);
+  }
+
+  setCommissionOverrides(
+    actor: PlatformPrincipal,
+    tenantId: string,
+    input: { commerce?: unknown; live?: unknown },
+  ) {
+    return this.commissions.setOverrides(actor, tenantId, input);
+  }
+
+  /** Pays or waives a closed month; lifts an automatic suspension when nothing else is owed. */
+  async resolveCommission(
+    actor: PlatformPrincipal,
+    tenantIdInput: string,
+    statementId: string,
+    input: {
+      action?: unknown;
+      method?: unknown;
+      reference?: unknown;
+      reason?: unknown;
+    },
+  ) {
+    const tenantId = this.id(tenantIdInput);
+    await this.db.withTransaction(async (client) => {
+      await this.commissions.resolve(
+        client,
+        actor,
+        tenantId,
+        statementId,
+        input,
+      );
+      const sub = await client.query(
+        'select 1 from public.tenant_subscriptions where tenant_id=$1::uuid',
+        [tenantId],
+      );
+      if (sub.rowCount)
+        await this.reactivateIfAutoSuspended(client, actor, tenantId);
+    });
+    return this.commissions.overview(tenantId);
+  }
+
   private async reactivateIfAutoSuspended(
     client: PoolClient,
     actor: PlatformPrincipal,
@@ -425,6 +499,11 @@ export class PlatformBillingService
     );
     if (subscriptionState(s.rows[0].paid_until, todayIn()).state === 'OVERDUE')
       return;
+    const owes = await client.query<{ owes: boolean }>(
+      `select ${PlatformCommissionsService.overdueSql('t', '$2')} as owes from public.tenants t where t.id=$1::uuid`,
+      [tenantId, addDays(todayIn(), -GRACE_DAYS)],
+    );
+    if (owes.rows[0]?.owes) return;
     await client.query(
       "update public.tenants set status='ACTIVE', updated_at=now() where id=$1::uuid",
       [tenantId],
@@ -442,10 +521,20 @@ export class PlatformBillingService
         "select pg_try_advisory_xact_lock(hashtext('platform_billing_suspend_v1')) as ok",
       );
       if (!lock.rows[0]?.ok || this.stopped) return 0;
-      const due = await client.query<{ id: string; paid_until: string }>(
-        `select t.id::text, s.paid_until::text from public.tenants t join public.tenant_subscriptions s on s.tenant_id=t.id
-          where t.status='ACTIVE' and s.paid_until < $1::date for update of t`,
-        [addDays(todayIn(), -GRACE_DAYS)],
+      const closed = await this.commissions.closeMonths(client);
+      if (closed)
+        this.logger.log(`PLATFORM_COMMISSION_STATEMENTS created=${closed}`);
+      const cutoff = addDays(todayIn(), -GRACE_DAYS);
+      const due = await client.query<{
+        id: string;
+        paid_until: string;
+        commission_overdue: boolean;
+      }>(
+        `select t.id::text, s.paid_until::text, ${PlatformCommissionsService.overdueSql('t', '$1')} as commission_overdue
+           from public.tenants t join public.tenant_subscriptions s on s.tenant_id=t.id
+          where t.status='ACTIVE' and (s.paid_until < $1::date or ${PlatformCommissionsService.overdueSql('t', '$1')})
+          for update of t`,
+        [cutoff],
       );
       for (const t of due.rows) {
         await client.query(
@@ -457,7 +546,10 @@ export class PlatformBillingService
           [t.id],
         );
         await this.audit(client, null, 'TENANT_AUTO_SUSPENDED', t.id, {
-          reason: `Suscripción vencida el ${t.paid_until} (${GRACE_DAYS} días de gracia)`,
+          reason:
+            t.paid_until < cutoff
+              ? `Suscripción vencida el ${t.paid_until} (${GRACE_DAYS} días de gracia)`
+              : `Comisión impaga (${GRACE_DAYS} días de gracia)`,
           paidUntil: t.paid_until,
         });
       }

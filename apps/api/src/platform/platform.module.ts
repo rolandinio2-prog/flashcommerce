@@ -4,6 +4,7 @@ import { StaffModule } from '../core/staff/staff.module';
 import { PlatformAuthService } from './platform-auth.service';
 import { PlatformBillingController } from './platform-billing.controller';
 import { PlatformBillingService } from './platform-billing.service';
+import { PlatformCommissionsService } from './platform-commissions.service';
 import { PlatformController } from './platform.controller';
 import { PlatformSessionGuard } from './platform-session.guard';
 import { PlatformTenantsService } from './platform-tenants.service';
@@ -16,6 +17,7 @@ import { PlatformTenantsService } from './platform-tenants.service';
     PlatformAuthService,
     PlatformTenantsService,
     PlatformBillingService,
+    PlatformCommissionsService,
     PlatformSessionGuard,
   ],
 })
