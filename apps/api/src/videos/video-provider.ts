@@ -9,7 +9,8 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 export type VideoProviderName = 'SIMULATED' | 'CLOUDFLARE';
 
 export const MAX_VIDEO_SECONDS = 60;
-export const MAX_SIMULATED_BYTES = 30 * 1024 * 1024;
+// Below the 20 MB nginx request limit.
+export const MAX_SIMULATED_BYTES = 18 * 1024 * 1024;
 export const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
 
 export interface CloudflareConfig {

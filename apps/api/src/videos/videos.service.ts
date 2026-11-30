@@ -230,7 +230,7 @@ export class VideosService {
       throw new BadRequestException('Envía el video como archivo.');
     if (bytes.length > MAX_SIMULATED_BYTES)
       throw new PayloadTooLargeException(
-        'En pruebas el video puede pesar hasta 30 MB.',
+        'En pruebas el video puede pesar hasta 18 MB.',
       );
     const type = sniffVideo(bytes);
     if (!type || (declaredType && !declaredType.startsWith('video/')))

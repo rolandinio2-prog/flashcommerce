@@ -103,7 +103,7 @@ export default function OpsVideosPanel({ tenantCode, branchCode }: { tenantCode:
           <span className="text-sm text-zinc-500">{data.used} de {data.limit} videos · máx. {data.maxSeconds} s</span>
         </div>
         <p className="mt-1 text-sm text-zinc-600">Graba el producto en vertical (alguien probándose la prenda, el plato servido). Se muestra en la ficha del producto y en «Videos» de tu tienda.</p>
-        {data.provider === "SIMULATED" && <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">Modo de pruebas: los videos se guardan en el servidor de pruebas (hasta 30 MB).</p>}
+        {data.provider === "SIMULATED" && <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">Modo de pruebas: los videos se guardan en el servidor de pruebas (hasta 18 MB).</p>}
         <form className="mt-4 grid gap-3 sm:grid-cols-2" onSubmit={(e) => void submit(e)}>
           <label className="block space-y-1">
             <span className="text-xs font-bold uppercase text-zinc-500">Producto</span>
