@@ -61,7 +61,7 @@ test('product videos: upload, show in the store, hide, limit and platform switch
     expect(((await (await request.get(api(`/catalog/videos?tenant=${b.code}&branch=CENTRAL`))).json()) as { videos: unknown[] }).videos).toHaveLength(0);
 
     // Delete.
-    expect((await request.delete(api(`/ops/videos/${ticket.id}`), { headers: b.admin })).status()).toBe(200);
+    expect((await request.delete(api(`/ops/videos/${ticket.id}`), { headers: b.admin, data: {} })).status()).toBe(200);
     expect((await request.get(api(`/catalog/videos/${ticket.id}/file`))).status()).toBe(404);
   });
 });
