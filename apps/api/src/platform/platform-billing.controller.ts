@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 
 import { VideosService } from '../videos/videos.service';
+import { CustomDomainsService } from './custom-domains.service';
 import { PlatformBillingService } from './platform-billing.service';
 import {
   PlatformSessionGuard,
@@ -25,7 +26,38 @@ export class PlatformBillingController {
   constructor(
     private readonly billing: PlatformBillingService,
     private readonly videos: VideosService,
+    private readonly domains: CustomDomainsService,
   ) {}
+
+  /** Custom domains of a business. */
+  @Get('tenants/:id/domains')
+  listDomains(@Param('id') id: string) {
+    return this.domains.list(id);
+  }
+
+  @Post('tenants/:id/domains')
+  addDomain(
+    @Req() req: PlatformRequest,
+    @Param('id') id: string,
+    @Body() body: { hostname?: unknown },
+  ) {
+    return this.domains.add(req.platform!, id, body);
+  }
+
+  @Post('tenants/:id/domains/:domainId/check')
+  @HttpCode(200)
+  checkDomain(@Param('id') id: string, @Param('domainId') domainId: string) {
+    return this.domains.check(id, domainId);
+  }
+
+  @Delete('tenants/:id/domains/:domainId')
+  removeDomain(
+    @Req() req: PlatformRequest,
+    @Param('id') id: string,
+    @Param('domainId') domainId: string,
+  ) {
+    return this.domains.remove(req.platform!, id, domainId);
+  }
 
   /** R5c: whether a business can use product videos, its limit and usage. */
   @Get('tenants/:id/videos')

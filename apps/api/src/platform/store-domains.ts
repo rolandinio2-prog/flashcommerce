@@ -100,7 +100,48 @@ export function storeSubdomainFromHost(
  */
 export function isStoreOrigin(origin: string | undefined | null): boolean {
   const m = /^https:\/\/([^/:]+)$/.exec((origin ?? '').trim().toLowerCase());
-  return !!m && storeSubdomainFromHost(m[1]) !== null;
+  return (
+    !!m &&
+    (storeSubdomainFromHost(m[1]) !== null || activeCustomHosts.has(m[1]))
+  );
+}
+
+/**
+ * ACTIVE business custom domains (e.g. tienda.boutiquelisbeth.com), kept fresh by CustomDomainsService.
+ * Only domains verified by the provider are here, so they are first-party store origins too.
+ */
+const activeCustomHosts = new Set<string>();
+export function setActiveCustomHosts(hosts: Iterable<string>) {
+  activeCustomHosts.clear();
+  for (const h of hosts) activeCustomHosts.add(h.toLowerCase());
+}
+
+const HOSTNAME = /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+
+/** Problem with a custom domain a business wants, or null when it can be added. */
+export function customDomainProblem(value: string): string | null {
+  if (value.length > 253 || !HOSTNAME.test(value))
+    return 'Escribe solo el dominio, por ejemplo tienda.minegocio.com (sin https:// ni barras).';
+  if (
+    value === STORE_BASE_DOMAIN ||
+    value.endsWith(`.${STORE_BASE_DOMAIN}`) ||
+    /(^|\.)(flashcommerce|fastpay)\.[a-z.]+$/.test(value) ||
+    /(^|\.)(cloudflare|cloudflarestream)\.com$/.test(value)
+  )
+    return 'Ese dominio pertenece a la plataforma. Usa un dominio del negocio.';
+  return null;
+}
+
+/** Normalises what an operator typed ("https://Tienda.Com/" → "tienda.com"). */
+export function normalizeHostname(input: unknown): string {
+  return typeof input === 'string'
+    ? input
+        .trim()
+        .toLowerCase()
+        .replace(/^https?:\/\//, '')
+        .replace(/\/.*$/, '')
+        .replace(/\.$/, '')
+    : '';
 }
 
 export function storeUrl(subdomain: string, staging: boolean): string {

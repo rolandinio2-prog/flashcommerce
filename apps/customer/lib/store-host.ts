@@ -16,3 +16,13 @@ export function storeSubdomainFromHost(host: string | null | undefined): string 
   if (!FORMAT.test(label) || label.includes('--') || PLATFORM.has(label)) return null;
   return label;
 }
+
+/**
+ * A business's own domain (e.g. tienda.boutiquelisbeth.com): any proper hostname outside the platform
+ * domain. The API only answers for domains it has verified, so anything else shows "unavailable".
+ */
+export function customStoreHost(host: string | null | undefined): string | null {
+  const h = (host ?? '').split(':')[0].trim().toLowerCase();
+  if (!h || h === BASE || h.endsWith(`.${BASE}`) || h === 'localhost' || /^[0-9.]+$/.test(h) || h.includes('[')) return null;
+  return /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(h) ? h : null;
+}

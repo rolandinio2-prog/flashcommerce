@@ -12,7 +12,7 @@ import {
   type TenantSummary,
   platformApi,
 } from "../_lib/platform-api";
-import { CommissionsSection, PriceEditor, STATE_LABEL, STATE_STYLE, SubscriptionSection, VideosSection } from "./platform-billing";
+import { CommissionsSection, PriceEditor, STATE_LABEL, STATE_STYLE, SubscriptionSection, VideosSection, DomainsSection } from "./platform-billing";
 import { platformError } from "./platform-errors";
 
 const input = "w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-zinc-900 focus:outline-none";
@@ -287,6 +287,8 @@ function TenantPanel({ id, onChanged }: { id: string; onChanged: () => void }) {
       )}
 
       <StoreAddress tenant={tenant} onSaved={(t) => { setTenant(t); onChanged(); }} />
+
+      <DomainsSection tenantId={tenant.id} />
 
       <SubscriptionSection
         tenantId={tenant.id}

@@ -11,6 +11,8 @@ import {
   type Subscription,
   type SubscriptionState,
   type VideoSettings,
+  type CustomDomain,
+  type DomainList,
   platformApi,
 } from "../_lib/platform-api";
 import { platformError } from "./platform-errors";
@@ -234,6 +236,104 @@ export function CommissionsSection({ tenantId, onChanged }: { tenantId: string; 
 }
 
 const GRACE_HINT = "7 días después de vencer";
+
+const DOMAIN_STATUS: Record<CustomDomain["status"], [string, string]> = {
+  PENDING: ["Esperando DNS", "bg-amber-100 text-amber-800"],
+  ACTIVE: ["Activo", "bg-emerald-100 text-emerald-800"],
+  FAILED: ["Rechazado", "bg-red-100 text-red-800"],
+};
+const PURPOSE: Record<CustomDomain["dnsRecords"][number]["purpose"], string> = {
+  routing: "Apunta el dominio a la plataforma",
+  ownership: "Demuestra que el dominio es del negocio",
+  certificate: "Permite emitir el certificado HTTPS",
+};
+
+/** The business's own domains: what to add in its DNS, and the state of each. */
+export function DomainsSection({ tenantId }: { tenantId: string }) {
+  const [data, setData] = useState<DomainList | null>(null);
+  const [hostname, setHostname] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    platformApi.getDomains(tenantId).then((d) => alive && setData(d), (e: unknown) => alive && setError(platformError(e)));
+    return () => {
+      alive = false;
+    };
+  }, [tenantId]);
+
+  async function run(action: () => Promise<DomainList>) {
+    setBusy(true);
+    setError(null);
+    try {
+      setData(await action());
+    } catch (e) {
+      setError(platformError(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!data) return <div>{error ? <p role="alert" className="text-sm text-red-700">{error}</p> : <p className="text-sm">Cargando dominios…</p>}</div>;
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-black">Dominio propio</h3>
+        <span className="text-xs text-zinc-500">{data.provider === "CLOUDFLARE" ? "Cloudflare for SaaS" : data.provider === "SIMULATED" ? "Modo de pruebas" : "No disponible en la plataforma"}</span>
+      </div>
+      {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {data.domains.map((d) => {
+        const [label, style] = DOMAIN_STATUS[d.status];
+        return (
+          <div key={d.id} className="space-y-2 rounded-xl border border-zinc-200 p-3 text-sm">
+            <div className="flex flex-wrap items-center gap-2">
+              <a className="font-mono font-bold underline" href={d.url} target="_blank" rel="noreferrer">{d.hostname}</a>
+              <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${style}`}>{label}</span>
+              {d.lastCheckedAt && <span className="text-xs text-zinc-500">revisado {new Date(d.lastCheckedAt).toLocaleString("es-BO")}</span>}
+            </div>
+            {d.status !== "ACTIVE" && (
+              <>
+                <p className="text-zinc-600">El negocio debe agregar en el DNS de su dominio:</p>
+                <table className="w-full text-left text-xs">
+                  <thead className="text-zinc-500"><tr><th className="py-1">Tipo</th><th>Nombre</th><th>Valor</th><th>Para qué</th></tr></thead>
+                  <tbody>
+                    {d.dnsRecords.map((r) => (
+                      <tr key={`${r.type}${r.name}${r.value}`} className="border-t border-zinc-100 align-top">
+                        <td className="py-1 font-bold">{r.type}</td>
+                        <td className="break-all font-mono">{r.name}</td>
+                        <td className="break-all font-mono">{r.value}</td>
+                        <td>{PURPOSE[r.purpose]}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </>
+            )}
+            {d.error && <p className="text-xs text-red-700">{d.error}</p>}
+            <div className="flex gap-2">
+              {d.status !== "ACTIVE" && <button type="button" className={secondary} disabled={busy} onClick={() => void run(() => platformApi.checkDomain(tenantId, d.id))}>Verificar ahora</button>}
+              <button type="button" className={secondary} disabled={busy} onClick={() => { if (window.confirm(`¿Quitar ${d.hostname}? La tienda dejará de abrir en ese dominio.`)) void run(() => platformApi.removeDomain(tenantId, d.id)); }}>Quitar</button>
+            </div>
+          </div>
+        );
+      })}
+      {data.provider && data.domains.length < data.max && (
+        <form
+          className="flex flex-wrap items-end gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void run(() => platformApi.addDomain(tenantId, hostname)).then(() => setHostname(""));
+          }}
+        >
+          <Field title="Dominio del negocio"><input className={input} value={hostname} required maxLength={253} placeholder="tienda.minegocio.com" onChange={(e) => setHostname(e.target.value)} /></Field>
+          <button type="submit" className={secondary} disabled={busy || !hostname.trim()}>Agregar dominio</button>
+        </form>
+      )}
+      <p className="text-xs text-zinc-500">Recomendado: un subdominio como <b>tienda.minegocio.com</b> (un CNAME). Para usar el dominio raíz (minegocio.com) su DNS debe aceptar CNAME en la raíz (por ejemplo, Cloudflare).</p>
+    </div>
+  );
+}
 
 /** R5c: whether the business can upload product videos, how many, and what they use. */
 export function VideosSection({ tenantId }: { tenantId: string }) {

@@ -1,0 +1,298 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+  OnApplicationBootstrap,
+  OnModuleDestroy,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+
+import { DatabaseService } from '../core/database/database.service';
+import {
+  type DnsRecord,
+  type DomainProviderName,
+  type ProviderState,
+  cnameTarget,
+  domainProvider,
+  providerCheck,
+  providerCreate,
+  providerDelete,
+} from './custom-domains';
+import type { PlatformPrincipal } from './platform-auth.service';
+import {
+  customDomainProblem,
+  normalizeHostname,
+  setActiveCustomHosts,
+} from './store-domains';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const MAX_DOMAINS_PER_TENANT = 2;
+
+interface DomainRow {
+  id: string;
+  hostname: string;
+  provider: DomainProviderName;
+  provider_id: string | null;
+  status: string;
+  ssl_status: string | null;
+  dns_records: DnsRecord[];
+  error_message: string | null;
+  last_checked_at: string | null;
+  activated_at: string | null;
+  created_at: string;
+}
+
+const COLS = `id::text, hostname, provider, provider_id, status, ssl_status, dns_records, error_message,
+  last_checked_at::text, activated_at::text, created_at::text`;
+
+/** Custom domains per business: add, check, remove; and which host opens which store. */
+@Injectable()
+export class CustomDomainsService
+  implements OnApplicationBootstrap, OnModuleDestroy
+{
+  private readonly logger = new Logger(CustomDomainsService.name);
+  private timer: ReturnType<typeof setInterval> | undefined;
+
+  constructor(private readonly db: DatabaseService) {}
+
+  onApplicationBootstrap() {
+    void this.refreshHosts();
+    // Keeps the API's store origins in step across restarts and other replicas; checks pending domains.
+    this.timer = setInterval(() => {
+      void this.refreshHosts();
+      void this.checkPending();
+    }, 5 * 60_000);
+    this.timer.unref();
+  }
+
+  onModuleDestroy() {
+    if (this.timer) clearInterval(this.timer);
+  }
+
+  async refreshHosts() {
+    try {
+      const r = await this.db.query<{ hostname: string }>(
+        `select d.hostname from public.tenant_custom_domains d join public.tenants t on t.id=d.tenant_id
+          where d.status='ACTIVE' and t.status='ACTIVE'`,
+      );
+      setActiveCustomHosts(r.rows.map((x) => x.hostname));
+    } catch (e) {
+      this.logger.error(
+        `CUSTOM_DOMAINS_REFRESH_FAILED ${e instanceof Error ? e.message : ''}`,
+      );
+    }
+  }
+
+  private view(d: DomainRow) {
+    return {
+      id: d.id,
+      hostname: d.hostname,
+      provider: d.provider,
+      status: d.status,
+      sslStatus: d.ssl_status,
+      dnsRecords: d.dns_records,
+      error: d.error_message,
+      lastCheckedAt: d.last_checked_at,
+      activatedAt: d.activated_at,
+      createdAt: d.created_at,
+      url: `https://${d.hostname}`,
+    };
+  }
+
+  private id(v: string) {
+    if (!UUID.test(v)) throw new BadRequestException('id no es válido.');
+    return v;
+  }
+
+  async list(tenantIdInput: string) {
+    const tenantId = this.id(tenantIdInput);
+    const r = await this.db.query<DomainRow>(
+      `select ${COLS} from public.tenant_custom_domains where tenant_id=$1::uuid order by created_at`,
+      [tenantId],
+    );
+    return {
+      provider: domainProvider(),
+      cnameTarget: cnameTarget(),
+      max: MAX_DOMAINS_PER_TENANT,
+      domains: r.rows.map((d) => this.view(d)),
+    };
+  }
+
+  private async save(id: string, s: ProviderState) {
+    await this.db.query(
+      `update public.tenant_custom_domains set provider_id=coalesce($2, provider_id), status=$3, ssl_status=$4,
+              dns_records=$5::jsonb, error_message=$6, last_checked_at=now(),
+              activated_at=case when $3='ACTIVE' then coalesce(activated_at, now()) else null end, updated_at=now()
+        where id=$1::uuid`,
+      [
+        id,
+        s.providerId,
+        s.status,
+        s.sslStatus,
+        JSON.stringify(s.records),
+        s.error,
+      ],
+    );
+  }
+
+  async add(
+    actor: PlatformPrincipal,
+    tenantIdInput: string,
+    input: { hostname?: unknown },
+  ) {
+    const tenantId = this.id(tenantIdInput);
+    const provider = domainProvider();
+    if (!provider)
+      throw new ServiceUnavailableException(
+        'Los dominios propios todavía no están disponibles en la plataforma.',
+      );
+    const hostname = normalizeHostname(input?.hostname);
+    const problem = customDomainProblem(hostname);
+    if (problem) throw new BadRequestException(problem);
+    const id = await this.db.withTransaction(async (c) => {
+      const t = await c.query(
+        'select 1 from public.tenants where id=$1::uuid for update',
+        [tenantId],
+      );
+      if (!t.rowCount) throw new NotFoundException('Negocio no encontrado.');
+      const n = await c.query<{ n: number }>(
+        'select count(*)::int as n from public.tenant_custom_domains where tenant_id=$1::uuid',
+        [tenantId],
+      );
+      if (n.rows[0].n >= MAX_DOMAINS_PER_TENANT)
+        throw new ConflictException(
+          `Cada negocio puede tener hasta ${MAX_DOMAINS_PER_TENANT} dominios.`,
+        );
+      const taken = await c.query(
+        'select 1 from public.tenant_custom_domains where hostname=$1',
+        [hostname],
+      );
+      if (taken.rowCount)
+        throw new ConflictException(
+          'Ese dominio ya está registrado en la plataforma.',
+        );
+      const r = await c.query<{ id: string }>(
+        `insert into public.tenant_custom_domains (tenant_id, hostname, provider, created_by_platform_user_id)
+         values ($1::uuid,$2,$3,$4::uuid) returning id::text`,
+        [tenantId, hostname, provider, actor.userId],
+      );
+      await c.query(
+        "insert into public.platform_audit_events (actor_user_id, action, tenant_id, details) values ($1::uuid,'CUSTOM_DOMAIN_ADDED',$2::uuid,$3::jsonb)",
+        [actor.userId, tenantId, JSON.stringify({ hostname })],
+      );
+      return r.rows[0].id;
+    });
+    try {
+      await this.save(id, await providerCreate(provider, hostname));
+    } catch (e) {
+      // Nothing half-registered: the provider refused it.
+      await this.db.query(
+        'delete from public.tenant_custom_domains where id=$1::uuid',
+        [id],
+      );
+      this.logger.error(
+        `CUSTOM_DOMAIN_CREATE_FAILED ${hostname} ${e instanceof Error ? e.message : ''}`,
+      );
+      throw new BadRequestException(
+        `El proveedor no aceptó el dominio: ${e instanceof Error ? e.message : 'error desconocido'}`.slice(
+          0,
+          300,
+        ),
+      );
+    }
+    return this.list(tenantId);
+  }
+
+  /** Asks the provider for the current state (DNS and certificate). */
+  async check(tenantIdInput: string, domainIdInput: string) {
+    const tenantId = this.id(tenantIdInput);
+    const d = await this.one(tenantId, this.id(domainIdInput));
+    try {
+      await this.save(
+        d.id,
+        await providerCheck(d.provider, d.provider_id, d.hostname),
+      );
+    } catch (e) {
+      await this.db.query(
+        'update public.tenant_custom_domains set error_message=$2, last_checked_at=now() where id=$1::uuid',
+        [
+          d.id,
+          (e instanceof Error
+            ? e.message
+            : 'No se pudo consultar al proveedor.'
+          ).slice(0, 300),
+        ],
+      );
+    }
+    await this.refreshHosts();
+    return this.list(tenantId);
+  }
+
+  async remove(
+    actor: PlatformPrincipal,
+    tenantIdInput: string,
+    domainIdInput: string,
+  ) {
+    const tenantId = this.id(tenantIdInput);
+    const d = await this.one(tenantId, this.id(domainIdInput));
+    await providerDelete(d.provider, d.provider_id);
+    await this.db.withTransaction(async (c) => {
+      await c.query(
+        'delete from public.tenant_custom_domains where id=$1::uuid',
+        [d.id],
+      );
+      await c.query(
+        "insert into public.platform_audit_events (actor_user_id, action, tenant_id, details) values ($1::uuid,'CUSTOM_DOMAIN_REMOVED',$2::uuid,$3::jsonb)",
+        [actor.userId, tenantId, JSON.stringify({ hostname: d.hostname })],
+      );
+    });
+    await this.refreshHosts();
+    return this.list(tenantId);
+  }
+
+  private async one(tenantId: string, id: string) {
+    const r = await this.db.query<DomainRow>(
+      `select ${COLS} from public.tenant_custom_domains where tenant_id=$1::uuid and id=$2::uuid`,
+      [tenantId, id],
+    );
+    if (!r.rowCount) throw new NotFoundException('Dominio no encontrado.');
+    return r.rows[0];
+  }
+
+  /** Pending Cloudflare domains are re-checked in the background (DNS can take hours). */
+  private async checkPending() {
+    if (domainProvider() !== 'CLOUDFLARE') return;
+    const r = await this.db.query<DomainRow>(
+      `select ${COLS} from public.tenant_custom_domains
+        where provider='CLOUDFLARE' and status='PENDING' and created_at > now() - interval '14 days'
+        order by last_checked_at nulls first limit 20`,
+    );
+    for (const d of r.rows) {
+      try {
+        await this.save(
+          d.id,
+          await providerCheck(d.provider, d.provider_id, d.hostname),
+        );
+      } catch {
+        /* retried next round */
+      }
+    }
+    if (r.rowCount) await this.refreshHosts();
+  }
+
+  /** Public: which business store a custom host opens (only ACTIVE domains). */
+  async storefrontByHost(hostInput: string | undefined) {
+    const hostname = normalizeHostname(hostInput);
+    if (customDomainProblem(hostname))
+      throw new NotFoundException('Tienda no encontrada.');
+    const r = await this.db.query<{ code: string; name: string }>(
+      `select t.code, t.name from public.tenant_custom_domains d join public.tenants t on t.id=d.tenant_id
+        where d.hostname=$1 and d.status='ACTIVE' and t.status='ACTIVE'`,
+      [hostname],
+    );
+    if (!r.rowCount) throw new NotFoundException('Tienda no encontrada.');
+    return { tenantCode: r.rows[0].code, tenantName: r.rows[0].name };
+  }
+}

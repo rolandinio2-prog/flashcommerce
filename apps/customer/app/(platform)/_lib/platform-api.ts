@@ -91,6 +91,11 @@ export const platformApi = {
   getPrices: () => apiRequest<PriceList>(`${BASE}/billing/prices`),
   setPrices: (prices: Partial<Record<PlatformProduct, number>>, commissionRates?: Partial<Record<PlatformProduct, number>>) =>
     apiRequest<PriceList>(`${BASE}/billing/prices`, json("PUT", { prices, commissionRates })),
+  // Custom domains
+  getDomains: (id: string) => apiRequest<DomainList>(`${BASE}/tenants/${id}/domains`),
+  addDomain: (id: string, hostname: string) => apiRequest<DomainList>(`${BASE}/tenants/${id}/domains`, json("POST", { hostname })),
+  checkDomain: (id: string, domainId: string) => apiRequest<DomainList>(`${BASE}/tenants/${id}/domains/${domainId}/check`, json("POST", {})),
+  removeDomain: (id: string, domainId: string) => apiRequest<DomainList>(`${BASE}/tenants/${id}/domains/${domainId}`, json("DELETE")),
   // R5c product videos
   getVideoSettings: (id: string) => apiRequest<VideoSettings>(`${BASE}/tenants/${id}/videos`),
   setVideoSettings: (id: string, body: { enabled?: boolean; limit?: number }) =>
@@ -135,6 +140,23 @@ export interface CommissionStatement {
   method: PaymentMethod | null;
   reference: string | null;
   waiveReason: string | null;
+}
+export interface CustomDomain {
+  id: string;
+  hostname: string;
+  status: "PENDING" | "ACTIVE" | "FAILED";
+  sslStatus: string | null;
+  dnsRecords: { type: "CNAME" | "TXT"; name: string; value: string; purpose: "routing" | "ownership" | "certificate" }[];
+  error: string | null;
+  lastCheckedAt: string | null;
+  activatedAt: string | null;
+  url: string;
+}
+export interface DomainList {
+  provider: "SIMULATED" | "CLOUDFLARE" | null;
+  cnameTarget: string | null;
+  max: number;
+  domains: CustomDomain[];
 }
 export interface VideoSettings {
   provider: "SIMULATED" | "CLOUDFLARE" | null;
