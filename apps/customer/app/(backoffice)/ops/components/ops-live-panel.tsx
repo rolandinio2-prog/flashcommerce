@@ -221,6 +221,12 @@ function SessionPanel({ id, tenantCode, branchCode, onChanged }: { id: string; t
         )}
       </div>
       <p className="break-all text-sm">Comparte con tus clientes: <a className="font-mono font-bold underline" href={publicUrl} target="_blank" rel="noreferrer">{publicUrl}</a></p>
+      {s.status !== "ENDED" && (
+        <p className="text-sm">
+          <a className={secondary} href={`${publicUrl}/qr`} target="_blank" rel="noreferrer">Mostrar QR en pantalla ↗</a>{" "}
+          <span className="text-zinc-500">Ábrelo en otra pantalla o agrégalo como «fuente de navegador» en OBS/StreamYard: tus seguidores lo escanean y compran.</span>
+        </p>
+      )}
 
       <div>
         <h3 className="mb-2 font-black">Productos destacados</h3>

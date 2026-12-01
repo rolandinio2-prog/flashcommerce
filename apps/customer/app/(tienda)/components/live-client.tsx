@@ -3,14 +3,16 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 
 import { FlashApiError } from "../../../lib/flash-api";
-import { type LiveChatMessage, type LiveProduct, type PublicLive, livePublic } from "../../../lib/live-api";
+import { type LiveChatMessage, type LiveProduct, type PublicLive, liveDate, livePublic } from "../../../lib/live-api";
 import LiveAuctionBox from "./live-auction";
 
 const bs = (n: number | null) => (n == null ? "" : `Bs ${n.toFixed(2)}`);
 
 function ProductCard({ p, href, big = false }: { p: LiveProduct; href: string; big?: boolean }) {
+  // Opens the store at this product (?producto=) and keeps the live tag (?live=).
+  const productHref = `${href}${href.includes("?") ? "&" : "?"}producto=${encodeURIComponent(p.id)}`;
   return (
-    <a href={href} target="_blank" rel="noreferrer" className={`flex gap-3 rounded-2xl border bg-white p-3 ${big ? "border-red-500 shadow-md" : "border-zinc-200"}`}>
+    <a href={p.available ? productHref : href} target="_blank" rel="noreferrer" className={`flex gap-3 rounded-2xl border bg-white p-3 ${big ? "border-red-500 shadow-md" : "border-zinc-200"}`}>
       <div className={`${big ? "h-24 w-24" : "h-16 w-16"} flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white`}>
         {p.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- product photo served by the API
@@ -23,7 +25,11 @@ function ProductCard({ p, href, big = false }: { p: LiveProduct; href: string; b
         {big && <p className="text-xs font-bold uppercase tracking-wide text-red-600">Ahora en el vivo</p>}
         <p className="truncate font-bold">{p.name}</p>
         <p className="text-sm font-black text-red-600">{bs(p.price)}</p>
-        <p className="mt-1 text-xs font-bold">{p.available ? "Comprar →" : "No disponible"}</p>
+        {big && p.available ? (
+          <span className="mt-2 inline-block rounded-xl bg-red-600 px-4 py-2 text-sm font-black text-white">Cómpralo ya →</span>
+        ) : (
+          <p className="mt-1 text-xs font-bold">{p.available ? "Comprar →" : "No disponible"}</p>
+        )}
       </div>
     </a>
   );
@@ -128,6 +134,17 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
         </div>
         {s?.status === "LIVE" && <span className="ml-auto rounded-full bg-red-600 px-3 py-1 text-xs font-black text-white">● EN VIVO</span>}
       </header>
+
+      {(data.upcoming?.length ?? 0) > 0 && (
+        <section className="rounded-2xl border border-zinc-200 bg-white p-4">
+          <h2 className="mb-2 font-black">Próximos vivos</h2>
+          <ul className="space-y-1 text-sm">
+            {data.upcoming!.map((u) => (
+              <li key={u.id} className="flex gap-3"><b className="w-44 shrink-0 capitalize">{liveDate(u.scheduledFor)}</b><span>{u.title}</span></li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {!s ? (
         <p className="rounded-2xl border border-zinc-200 bg-white p-6">

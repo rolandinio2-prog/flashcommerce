@@ -54,7 +54,12 @@ export interface PublicLive {
     chatEnabled: boolean;
   } | null;
   products: LiveProduct[];
+  /** Scheduled lives with a date, next first. */
+  upcoming?: { id: string; title: string; scheduledFor: string }[];
 }
+
+export const liveDate = (iso: string) =>
+  new Date(iso).toLocaleString("es-BO", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 // R5b auctions
 export type AuctionStatus = "DRAFT" | "RUNNING" | "CLOSED" | "CANCELLED";

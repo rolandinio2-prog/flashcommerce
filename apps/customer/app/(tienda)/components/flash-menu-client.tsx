@@ -21,6 +21,7 @@ import CheckoutModeSelector from "./checkout-mode-selector";
 import { orderConfirmationCopy } from "../../../lib/checkout-presentation";
 import { ProductCarouselThumbnails } from "./product-carousel-thumbnails";
 import { OrderCart } from "./order-cart";
+import LiveBanner from "./live-banner";
 import { revealVisibleProduct, OrderProductCard, OrderButton, orderMoney } from "./order-product-card";
 import orderStyles from "./order-design.module.css";
 import { useEffect, useRef, useState } from "react";
@@ -2832,6 +2833,9 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
               <p>{catalog.branch.name}</p>
             </div>
           )}
+
+          {/* Live Social: live now or the next scheduled live (only when the business has Live). */}
+          <LiveBanner tenant={catalog.tenant.code} branch={catalog.branch.code} />
 
           {/* R5c: product videos feed. */}
           {catalog.categories.some((c) => c.products.some((p) => p.video)) && (

@@ -438,6 +438,24 @@ export class LiveService {
           : null,
       },
       branch: { code: branchCode!.toUpperCase(), name: b.rows[0].branch_name },
+      // Live Social: the agenda the store shows (scheduled lives with a date, next first).
+      upcoming: (
+        await this.db.query<{
+          id: string;
+          title: string;
+          scheduled_for: string;
+        }>(
+          `select id::text, title, scheduled_for::text from public.live_sessions
+            where tenant_id=$1::uuid and branch_id=$2::uuid and status='SCHEDULED'
+              and scheduled_for > now() - interval '1 hour' and id <> coalesce($3::uuid, '00000000-0000-0000-0000-000000000000'::uuid)
+            order by scheduled_for limit 5`,
+          [tenant_id, branch_id, s.rows[0]?.id ?? null],
+        )
+      ).rows.map((u) => ({
+        id: u.id,
+        title: u.title,
+        scheduledFor: new Date(u.scheduled_for).toISOString(),
+      })),
     };
     if (!s.rowCount) return { ...base, session: null, products: [] };
     const v = this.view(s.rows[0]);
