@@ -1,0 +1,87 @@
+# iOS builds of the FastPay Capacitor apps → TestFlight (Codemagic macOS machines; no Mac needed locally).
+# Codemagic setup (once):
+#  - Team integrations → Developer Portal → App Store Connect API key named "FastPay ASC".
+#  - Environment variable group "fastpay_ios" (secure) with:
+#      CERTIFICATE_PRIVATE_KEY  RSA private key (PEM) for the Apple Distribution certificate the build creates/reuses
+#      FLASH_MAPS_KEY           Google Maps key for the iOS driver app
+#  - Apps bo.com.fastpay.repartidor and bo.com.fastpay.app created in App Store Connect.
+# Builds start manually from the Codemagic dashboard (no triggers).
+# The signing step creates (first build) or reuses the distribution certificate and App Store profile.
+workflows:
+  ios-driver:
+    name: iOS · FastPay Repartidor
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: FastPay ASC
+    environment:
+      groups:
+        - fastpay_ios
+      node: 22
+      xcode: latest
+    scripts:
+      - name: pnpm
+        script: corepack enable && corepack prepare pnpm@11.21.0 --activate
+      - name: Install driver web and app dependencies
+        script: |
+          cd apps/driver && pnpm install --frozen-lockfile
+          cd ../mobile-driver && pnpm install --frozen-lockfile
+      - name: Build the driver web export
+        script: cd apps/mobile-driver && node build-web.cjs
+      - name: Capacitor sync
+        script: cd apps/mobile-driver && npx cap sync ios
+      - name: Signing
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files bo.com.fastpay.repartidor --type IOS_APP_STORE --create
+          keychain add-certificates
+          xcode-project use-profiles
+      - name: Build number
+        script: |
+          cd apps/mobile-driver/ios/App
+          agvtool new-version -all $((BUILD_NUMBER + 1))
+      - name: Build ipa
+        script: xcode-project build-ipa --project apps/mobile-driver/ios/App/App.xcodeproj --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+
+  ios-customer:
+    name: iOS · FastPay (cliente)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: FastPay ASC
+    environment:
+      groups:
+        - fastpay_ios
+      node: 22
+      xcode: latest
+    scripts:
+      - name: pnpm
+        script: corepack enable && corepack prepare pnpm@11.21.0 --activate
+      - name: Install app dependencies
+        script: cd apps/mobile-customer && pnpm install --frozen-lockfile
+      - name: Capacitor sync
+        script: cd apps/mobile-customer && npx cap sync ios
+      - name: Signing
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files bo.com.fastpay.app --type IOS_APP_STORE --create
+          keychain add-certificates
+          xcode-project use-profiles
+      - name: Build number
+        script: |
+          cd apps/mobile-customer/ios/App
+          agvtool new-version -all $((BUILD_NUMBER + 1))
+      - name: Build ipa
+        script: xcode-project build-ipa --project apps/mobile-customer/ios/App/App.xcodeproj --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

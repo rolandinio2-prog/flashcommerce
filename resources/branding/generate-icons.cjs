@@ -61,6 +61,19 @@ const [src, ...apps] = process.argv.slice(2);
         .composite([{ input: await fit(circle, size), left: Math.round((m.width - size) / 2), top: Math.round((m.height - size) / 2) }]).png().toBuffer();
       fs.writeFileSync(f, out);
     }
+    // iOS: one 1024 icon without transparency (iOS rounds the corners) and the 2732 splash set.
+    const xc = path.join(app, "ios/App/App/Assets.xcassets");
+    if (fs.existsSync(xc)) {
+      const rgb = { r: parseInt(blue.slice(1, 3), 16), g: parseInt(blue.slice(3, 5), 16), b: parseInt(blue.slice(5, 7), 16) };
+      const disc = 900, off = (1024 - disc) / 2;
+      fs.writeFileSync(path.join(xc, "AppIcon.appiconset/AppIcon-512@2x.png"),
+        await sharp({ create: { width: 1024, height: 1024, channels: 3, background: rgb } })
+          .composite([{ input: await fit(circle, disc), left: off, top: off }]).flatten({ background: rgb }).png().toBuffer());
+      const splash = await sharp({ create: { width: 2732, height: 2732, channels: 3, background: "#FFFFFF" } })
+        .composite([{ input: await fit(circle, 640), left: 1046, top: 1046 }]).png().toBuffer();
+      for (const n of ["splash-2732x2732.png", "splash-2732x2732-1.png", "splash-2732x2732-2.png"])
+        fs.writeFileSync(path.join(xc, "Splash.imageset", n), splash);
+    }
     console.log("done", app);
   }
 })().catch((e) => { console.error(e); process.exit(1); });

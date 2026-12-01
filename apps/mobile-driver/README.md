@@ -42,3 +42,15 @@ pnpm open          # Android Studio → Run, or Build > Build APK(s)
 - staging.fastpay.com.bo is behind Cloudflare Access: an app build pointed at staging needs an Access
   bypass for `/api/v1/driver/*` (or a service token), otherwise every call is redirected to the login.
 - Never commit keystores (`*.jks`, `*.keystore`); release signing is set up in M4.
+
+## iPhone (iOS) — Codemagic → TestFlight
+
+No Mac needed: `ios/` is committed and [codemagic.yaml](../../codemagic.yaml) builds it on Codemagic and uploads it to TestFlight
+(workflow `ios-driver`; the customer app is `ios-customer`). Start each build manually from the Codemagic dashboard.
+
+- Location: Info.plist has the when-in-use/always texts and `UIBackgroundModes=location` (background GPS).
+- The web view origin on iOS is `capacitor://localhost` (Android: `https://localhost`); the API CORS already allows it.
+  The Google Maps key used on iOS must accept that origin (`FLASH_MAPS_KEY` in the Codemagic group `fastpay_ios`).
+- Push on iOS is not wired yet (needs an APNs key in Firebase, the iOS app in Firebase and the FCM token bridge);
+  iOS builds therefore have `push=off`.
+- Icons/splash: `node resources/branding/generate-icons.cjs resources/branding/fastpay-logo.png apps/mobile-driver apps/mobile-customer`.
