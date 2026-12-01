@@ -1,0 +1,8 @@
+{
+  "appId": "bo.com.fastpay.repartidor",
+  "appName": "FastPay Repartidor",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}

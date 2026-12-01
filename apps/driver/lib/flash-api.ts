@@ -1,4 +1,6 @@
-export const flashApiBase = "/api/v1";
+// Web: same origin (/api/v1 through nginx). Mobile app (Capacitor): the public API origin,
+// set at build time with NEXT_PUBLIC_FLASH_MOBILE_API_ORIGIN (e.g. https://api.fastpay.com.bo).
+export const flashApiBase = `${(process.env.NEXT_PUBLIC_FLASH_MOBILE_API_ORIGIN ?? "").trim().replace(/\/+$/, "")}/api/v1`;
 
 export type DriverSession = {
   authenticated: true;

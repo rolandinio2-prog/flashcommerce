@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import "./globals.css";
 import DriverPageZoomGuard from "./components/driver-page-zoom-guard";
+import NativeBridgeInstaller from "./components/native-bridge-installer";
 
 export const metadata: Metadata = {
   title: "FastPay | Repartidor",
@@ -15,7 +16,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" data-driver-page-zoom="fixed">
-      <body><DriverPageZoomGuard />{children}</body>
+      <body><DriverPageZoomGuard /><NativeBridgeInstaller />{children}</body>
     </html>
   );
 }

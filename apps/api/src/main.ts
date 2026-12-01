@@ -6,6 +6,12 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 import { isStoreOrigin } from './platform/store-domains';
 
+/** Origins of the Capacitor apps (Android: https://localhost, iOS: capacitor://localhost). Token auth only. */
+const MOBILE_APP_ORIGINS = new Set([
+  'https://localhost',
+  'capacitor://localhost',
+]);
+
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     // R5c: the Stream webhook signature is checked against the raw body.
@@ -57,7 +63,13 @@ async function bootstrap() {
       callback: (error: Error | null, allow?: boolean) => void,
     ) {
       // R4d: business store subdomains are first-party origins.
-      if (!origin || allowedOrigins.has(origin) || isStoreOrigin(origin)) {
+      // M1: the Capacitor apps (driver) call the API with a Bearer token from these origins.
+      if (
+        !origin ||
+        allowedOrigins.has(origin) ||
+        isStoreOrigin(origin) ||
+        MOBILE_APP_ORIGINS.has(origin)
+      ) {
         callback(null, true);
         return;
       }

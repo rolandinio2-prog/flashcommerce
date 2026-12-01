@@ -1,0 +1,31 @@
+# FastPay Repartidor (Android) — M1
+
+Capacitor app around `apps/driver`, built as a static export. The driver enters their business code
+once; the app calls the public API with a Bearer token. Inside the app, the delivery GPS runs through
+`@capacitor-community/background-geolocation` (keeps reporting with the screen locked, with an
+"Entrega en curso" notification) and the screen stays on while GPS is active
+(`@capacitor-community/keep-awake`). See `apps/driver/lib/native-bridge.ts`.
+
+## Requirements (once)
+- Android Studio (includes the Android SDK and the JDK used by Gradle).
+- pnpm install in this folder.
+
+## Build a test APK
+```bash
+# API to use: production (default) or staging
+export FLASH_MOBILE_API_ORIGIN=https://api.fastpay.com.bo
+# Google Maps browser key restricted for this app (Android package bo.com.fastpay.repartidor)
+export FLASH_MAPS_KEY=...
+pnpm web           # builds apps/driver for the app into ./www
+pnpm sync          # copies it and the plugins into ./android
+pnpm open          # Android Studio → Run, or Build > Build APK(s)
+```
+`pnpm apk` does the three steps and runs `gradlew assembleDebug`
+(output: `android/app/build/outputs/apk/debug/app-debug.apk`).
+
+## Notes
+- The API accepts the app origins `https://localhost` (Android) and `capacitor://localhost` (iOS) in
+  CORS (token routes only; cookie routes keep their own origin checks).
+- staging.fastpay.com.bo is behind Cloudflare Access: an app build pointed at staging needs an Access
+  bypass for `/api/v1/driver/*` (or a service token), otherwise every call is redirected to the login.
+- Never commit keystores (`*.jks`, `*.keystore`); release signing is set up in M4.

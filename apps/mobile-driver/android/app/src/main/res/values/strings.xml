@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">FastPay Repartidor</string>
+    <string name="title_activity_main">FastPay Repartidor</string>
+    <string name="package_name">bo.com.fastpay.repartidor</string>
+    <string name="custom_url_scheme">bo.com.fastpay.repartidor</string>
+    <!-- M1: notification shown while the delivery GPS runs in the background. -->
+    <string name="capacitor_background_geolocation_notification_channel_name">Entrega en curso</string>
+    <color name="capacitor_background_geolocation_notification_color">#E0213A</color>
+</resources>
