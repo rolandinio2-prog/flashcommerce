@@ -1,0 +1,13 @@
+{
+  "appId": "bo.com.fastpay.app",
+  "appName": "FastPay",
+  "webDir": "www",
+  "server": {
+    "url": "https://app.fastpay.com.bo",
+    "allowNavigation": ["app.fastpay.com.bo", "*.fastpay.com.bo"],
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
