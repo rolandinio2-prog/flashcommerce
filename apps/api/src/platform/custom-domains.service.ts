@@ -122,9 +122,9 @@ export class CustomDomainsService
 
   private async save(id: string, s: ProviderState) {
     await this.db.query(
-      `update public.tenant_custom_domains set provider_id=coalesce($2, provider_id), status=$3, ssl_status=$4,
+      `update public.tenant_custom_domains set provider_id=coalesce($2, provider_id), status=$3::varchar, ssl_status=$4,
               dns_records=$5::jsonb, error_message=$6, last_checked_at=now(),
-              activated_at=case when $3='ACTIVE' then coalesce(activated_at, now()) else null end, updated_at=now()
+              activated_at=case when $3::varchar='ACTIVE' then coalesce(activated_at, now()) else null end, updated_at=now()
         where id=$1::uuid`,
       [
         id,
