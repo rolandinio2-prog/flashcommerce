@@ -24,6 +24,10 @@ pnpm open          # Android Studio → Run, or Build > Build APK(s)
 (output: `android/app/build/outputs/apk/debug/app-debug.apk`).
 
 ## Notes
+- `android.useLegacyBridge: true` is required: with the new bridge, the background-geolocation
+  locations stopped arriving with the screen locked (tested 2026-12-01; works with the legacy bridge).
+- Local plugin `BatteryOptimization` (`MainActivity` registers it): when the app is still battery
+  optimized, the driver screen shows a banner that opens the system list ("No optimizar").
 - The API accepts the app origins `https://localhost` (Android) and `capacitor://localhost` (iOS) in
   CORS (token routes only; cookie routes keep their own origin checks).
 - staging.fastpay.com.bo is behind Cloudflare Access: an app build pointed at staging needs an Access

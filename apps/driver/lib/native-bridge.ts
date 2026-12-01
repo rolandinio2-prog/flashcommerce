@@ -25,6 +25,7 @@ interface CapacitorGlobal {
   Plugins?: {
     BackgroundGeolocation?: { addWatcher: Watcher; removeWatcher: (o: { id: string }) => Promise<void>; openSettings: () => Promise<void> };
     KeepAwake?: { keepAwake: () => Promise<void>; allowSleep: () => Promise<void> };
+    BatteryOptimization?: { isIgnoring: () => Promise<{ ignoring: boolean }>; openSettings: () => Promise<void> };
   };
 }
 
@@ -32,6 +33,20 @@ const cap = (): CapacitorGlobal | undefined =>
   typeof window === "undefined" ? undefined : (window as unknown as { Capacitor?: CapacitorGlobal }).Capacitor;
 
 export const isNativeApp = () => Boolean(cap()?.isNativePlatform?.());
+
+/** true when the app is still under battery optimization (the GPS may be stopped). false on the web. */
+export async function needsBatteryExemption(): Promise<boolean> {
+  const plugin = cap()?.Plugins?.BatteryOptimization;
+  if (!isNativeApp() || !plugin) return false;
+  try {
+    return !(await plugin.isIgnoring()).ignoring;
+  } catch {
+    return false;
+  }
+}
+
+export const openBatterySettings = () =>
+  cap()?.Plugins?.BatteryOptimization?.openSettings().catch(() => undefined) ?? Promise.resolve();
 
 let installed = false;
 
