@@ -46,7 +46,8 @@ export function installNativeBridge() {
 
   const watchPosition: Geolocation["watchPosition"] = (success, error) => {
     const id = nextId++;
-    const started = bg.addWatcher(
+    // Through Capacitor.Plugins a callback method returns the watcher id directly (not a promise).
+    const started = Promise.resolve(bg.addWatcher(
       {
         backgroundTitle: "Entrega en curso",
         backgroundMessage: "Compartiendo tu ubicación con el cliente.",
@@ -81,6 +82,10 @@ export function installNativeBridge() {
           },
         } as GeolocationPosition);
       },
+    ));
+    // A start the system refuses (e.g. the app is in the background) is reported like any GPS error.
+    started.catch((e: unknown) =>
+      error?.({ code: 2, message: e instanceof Error ? e.message : "GPS no disponible", PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 } as GeolocationPositionError),
     );
     watchers.set(id, started);
     void keep?.keepAwake().catch(() => undefined);
