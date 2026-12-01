@@ -38,7 +38,8 @@ test('push: assigning a delivery notifies the driver phone', async ({ request })
       )
     ).rows[0].id;
     await db.query(
-      `insert into public.delivery_driver_branches (tenant_id, branch_id, driver_id, status) values ($1, $2, $3, 'ENABLED')`,
+      // DISABLED until its phone is registered, so auto-dispatch cannot pick it before there is a device.
+      `insert into public.delivery_driver_branches (tenant_id, branch_id, driver_id, status) values ($1, $2, $3, 'DISABLED')`,
       [tenantId, branchId, driverId],
     );
     const bearer = randomBytes(32).toString('base64url');
@@ -64,6 +65,10 @@ test('push: assigning a delivery notifies the driver phone', async ({ request })
     const reg = (await registered.json()) as { registered: boolean; pushEnabled: boolean };
     expect(reg.registered).toBe(true);
     test.skip(!reg.pushEnabled, 'FLASH_PUSH_PROVIDER is not set on this API');
+    await db.query(
+      `update public.delivery_driver_branches set status = 'ENABLED' where driver_id = $1 and branch_id = $2`,
+      [driverId, branchId],
+    );
 
     // A courier request waiting for a driver, assigned from Ops to the temporary driver.
     const { token } = await fixture.createManagerSession('PUSH');
@@ -99,43 +104,48 @@ test('push: assigning a delivery notifies the driver phone', async ({ request })
       [tenantId, branchId, orderNumber],
     );
     deliveryId = delivery.rows[0].id;
-    // The database auto-dispatch may already have assigned it (often to this idle driver); otherwise Ops does.
-    const current = await db.query<{ driver_id: string }>(
-      `select driver_id::text from public.delivery_assignments where delivery_id = $1 and status in ('ASSIGNED', 'ACCEPTED')`,
-      [deliveryId],
-    );
-    const viaOps = !current.rows[0];
-    test.skip(!viaOps && current.rows[0].driver_id !== driverId, 'auto-dispatch picked another driver');
+    // The idle test driver may be picked by the database auto-dispatch (for this request or one left
+    // waiting by another test); if it is still free, Ops assigns this request to it.
+    const activeOf = async () =>
+      (
+        await db.query<{ delivery_id: string }>(
+          `select delivery_id::text from public.delivery_assignments where driver_id = $1 and status in ('ASSIGNED', 'ACCEPTED')`,
+          [driverId],
+        )
+      ).rows[0]?.delivery_id;
+    let assignedDelivery = await activeOf();
+    const viaOps = !assignedDelivery;
     if (viaOps) {
       const assigned = await request.patch(`${env.apiUrl}/api/v1/ops/deliveries/${deliveryId}/assignment`, {
         headers: staffHeaders,
         data: { driverId },
       });
       expect(assigned.status(), await assigned.text()).toBe(200);
+      assignedDelivery = deliveryId;
     }
 
     // The outbox sends it a few seconds after the commit, so wait for it.
+    const sentFor = async (id: string) =>
+      (
+        await db.query<{ kind: string; title: string; status: string }>(
+          `select m.kind, m.title, m.status from public.push_messages m join public.push_devices d on d.id = m.device_id
+            where d.token = $1 and m.data->>'deliveryId' = $2`,
+          [pushToken, id],
+        )
+      ).rows;
     await expect
-      .poll(async () => {
-        const m = await db.query<{ kind: string; title: string; status: string }>(
-          `select kind, title, status from public.push_messages where tenant_id = $1 and data->>'deliveryId' = $2`,
-          [tenantId, deliveryId],
-        );
-        return m.rows;
-      }, { timeout: 15_000 })
+      .poll(() => sentFor(assignedDelivery!), { timeout: 15_000 })
       .toEqual([{ kind: 'DELIVERY_ASSIGNED', title: 'Nuevo envío asignado', status: 'SENT' }]);
 
-    // Repeating the same assignment is a no-op and sends nothing more.
-    await request.patch(`${env.apiUrl}/api/v1/ops/deliveries/${deliveryId}/assignment`, {
-      headers: staffHeaders,
-      data: { driverId },
-    });
-    await new Promise((r) => setTimeout(r, 5000));
-    const count = await db.query<{ n: number }>(
-      `select count(*)::int n from public.push_messages where tenant_id = $1 and data->>'deliveryId' = $2`,
-      [tenantId, deliveryId],
-    );
-    expect(count.rows[0].n).toBe(1);
+    if (viaOps) {
+      // Repeating the same assignment is a no-op and sends nothing more.
+      await request.patch(`${env.apiUrl}/api/v1/ops/deliveries/${deliveryId}/assignment`, {
+        headers: staffHeaders,
+        data: { driverId },
+      });
+      await new Promise((r) => setTimeout(r, 5000));
+      expect(await sentFor(deliveryId)).toHaveLength(1);
+    }
 
     // Sign-out: the phone stops receiving this driver's notices.
     const removed = await request.delete(`${env.apiUrl}/api/v1/driver/push-devices`, {
@@ -154,6 +164,15 @@ test('push: assigning a delivery notifies the driver phone', async ({ request })
       await db.query(`update public.deliveries set status = 'CANCELLED' where id = $1`, [deliveryId]);
     }
     if (driverId) {
+      // A delivery from another test that auto-dispatch gave to this driver goes back to the queue.
+      await db.query(
+        `update public.deliveries d set status = 'WAITING_ASSIGNMENT'
+          where d.status = 'ASSIGNED' and exists (select 1 from public.delivery_assignments a
+                where a.delivery_id = d.id and a.driver_id = $1 and a.status = 'ASSIGNED')`,
+        [driverId],
+      );
+      await db.query(`delete from public.push_messages m using public.push_devices d where d.id = m.device_id and d.driver_id = $1`, [driverId]);
+      await db.query(`delete from public.push_outbox where driver_id = $1`, [driverId]);
       await db.query(`delete from public.delivery_assignments where driver_id = $1`, [driverId]);
       await db.query(`delete from public.delivery_driver_credentials where driver_id = $1`, [driverId]);
       await db.query(`delete from public.delivery_driver_branches where driver_id = $1`, [driverId]);
