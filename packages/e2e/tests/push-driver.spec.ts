@@ -1,0 +1,165 @@
+import { createHash, randomBytes } from 'node:crypto';
+
+import { expect, test } from '@playwright/test';
+import pg from 'pg';
+
+import { env } from '../support/env';
+import { STAFF_SESSION_COOKIE, StaffFixture } from '../support/staff-fixture';
+
+/**
+ * M2: a driver's phone registers its push token, operations assigns a delivery to that driver, and the
+ * API records the "Nuevo envío asignado" notice (FLASH_PUSH_PROVIDER=simulated: nothing leaves the
+ * server). Sign-out removes the token. Skipped where push is disabled.
+ */
+test('push: assigning a delivery notifies the driver phone', async ({ request }) => {
+  const fixture = await StaffFixture.open();
+  const db = new pg.Client({ connectionString: env.databaseUrl });
+  await db.connect();
+  let driverId = '';
+  let deliveryId = '';
+  try {
+    const point = await fixture.deliveryZonePoint();
+    test.skip(!point, 'branch has no active delivery zone');
+
+    const scope = await db.query<{ tenant_id: string; branch_id: string }>(
+      `select t.id::text tenant_id, b.id::text branch_id from public.tenants t
+         join public.branches b on b.tenant_id = t.id where upper(t.code) = $1 and upper(b.code) = $2`,
+      [env.tenantCode, env.branchCode],
+    );
+    const { tenant_id: tenantId, branch_id: branchId } = scope.rows[0];
+
+    // A temporary ACTIVE driver enabled for the branch, with a bearer credential.
+    const code = `QAP${randomBytes(3).toString('hex').toUpperCase()}`;
+    driverId = (
+      await db.query<{ id: string }>(
+        `insert into public.delivery_drivers (tenant_id, code, display_name, phone, status, password_change_required)
+         values ($1, $2, $3, '70000002', 'ACTIVE', false) returning id::text`,
+        [tenantId, code, `E2E Push ${code}`],
+      )
+    ).rows[0].id;
+    await db.query(
+      `insert into public.delivery_driver_branches (tenant_id, branch_id, driver_id, status) values ($1, $2, $3, 'ENABLED')`,
+      [tenantId, branchId, driverId],
+    );
+    const bearer = randomBytes(32).toString('base64url');
+    await db.query(
+      `insert into public.delivery_driver_credentials (tenant_id, driver_id, token_hash, expires_at)
+       values ($1, $2, $3, now() + interval '1 hour')`,
+      [tenantId, driverId, createHash('sha256').update(bearer, 'utf8').digest('hex')],
+    );
+    const driverHeaders = { Authorization: `Bearer ${bearer}` };
+    const pushToken = `e2e-${randomBytes(24).toString('hex')}`;
+
+    const bad = await request.post(`${env.apiUrl}/api/v1/driver/push-devices`, {
+      headers: driverHeaders,
+      data: { token: pushToken, platform: 'WINDOWS' },
+    });
+    expect(bad.status()).toBe(400);
+
+    const registered = await request.post(`${env.apiUrl}/api/v1/driver/push-devices`, {
+      headers: driverHeaders,
+      data: { token: pushToken, platform: 'ANDROID' },
+    });
+    expect(registered.status(), await registered.text()).toBe(201);
+    const reg = (await registered.json()) as { registered: boolean; pushEnabled: boolean };
+    expect(reg.registered).toBe(true);
+    test.skip(!reg.pushEnabled, 'FLASH_PUSH_PROVIDER is not set on this API');
+
+    // A courier request waiting for a driver, assigned from Ops to the temporary driver.
+    const { token } = await fixture.createManagerSession('PUSH');
+    const staffHeaders = { Cookie: `${STAFF_SESSION_COOKIE}=${token}`, Origin: env.baseUrl };
+    const courier = (path: string) => `${env.apiUrl}/api/v1/ops/courier${path}`;
+    const clientCode = `E2E${randomBytes(3).toString('hex').toUpperCase()}`;
+    const client = (await (
+      await request.post(courier('/clients'), {
+        headers: staffHeaders,
+        data: { code: clientCode, name: `Push ${clientCode}`, phone: '70000000', pickupAddress: 'Calle 1' },
+      })
+    ).json()) as { id: string };
+    await request.put(courier('/rates'), {
+      headers: staffHeaders,
+      data: { courierClientId: client.id, pricingMode: 'DISTANCE', baseFee: 5, perKmFee: 0, minFee: 9 },
+    });
+    const created = await request.post(courier('/requests'), {
+      headers: staffHeaders,
+      data: {
+        courierClientId: client.id,
+        recipientName: 'Push E2E',
+        recipientPhone: '71111111',
+        addressText: 'Av. Push 1',
+        latitude: point!.latitude,
+        longitude: point!.longitude,
+      },
+    });
+    expect(created.status(), await created.text()).toBe(201);
+    const { orderNumber } = (await created.json()) as { orderNumber: number };
+    const delivery = await db.query<{ id: string; status: string }>(
+      `select d.id::text, d.status from public.deliveries d join public.orders o on o.id = d.order_id
+        where o.tenant_id = $1 and o.branch_id = $2 and o.order_number = $3`,
+      [tenantId, branchId, orderNumber],
+    );
+    deliveryId = delivery.rows[0].id;
+    // The database auto-dispatch may already have assigned it (often to this idle driver); otherwise Ops does.
+    const current = await db.query<{ driver_id: string }>(
+      `select driver_id::text from public.delivery_assignments where delivery_id = $1 and status in ('ASSIGNED', 'ACCEPTED')`,
+      [deliveryId],
+    );
+    const viaOps = !current.rows[0];
+    test.skip(!viaOps && current.rows[0].driver_id !== driverId, 'auto-dispatch picked another driver');
+    if (viaOps) {
+      const assigned = await request.patch(`${env.apiUrl}/api/v1/ops/deliveries/${deliveryId}/assignment`, {
+        headers: staffHeaders,
+        data: { driverId },
+      });
+      expect(assigned.status(), await assigned.text()).toBe(200);
+    }
+
+    // The outbox sends it a few seconds after the commit, so wait for it.
+    await expect
+      .poll(async () => {
+        const m = await db.query<{ kind: string; title: string; status: string }>(
+          `select kind, title, status from public.push_messages where tenant_id = $1 and data->>'deliveryId' = $2`,
+          [tenantId, deliveryId],
+        );
+        return m.rows;
+      }, { timeout: 15_000 })
+      .toEqual([{ kind: 'DELIVERY_ASSIGNED', title: 'Nuevo envío asignado', status: 'SENT' }]);
+
+    // Repeating the same assignment is a no-op and sends nothing more.
+    await request.patch(`${env.apiUrl}/api/v1/ops/deliveries/${deliveryId}/assignment`, {
+      headers: staffHeaders,
+      data: { driverId },
+    });
+    await new Promise((r) => setTimeout(r, 5000));
+    const count = await db.query<{ n: number }>(
+      `select count(*)::int n from public.push_messages where tenant_id = $1 and data->>'deliveryId' = $2`,
+      [tenantId, deliveryId],
+    );
+    expect(count.rows[0].n).toBe(1);
+
+    // Sign-out: the phone stops receiving this driver's notices.
+    const removed = await request.delete(`${env.apiUrl}/api/v1/driver/push-devices`, {
+      headers: driverHeaders,
+      data: { token: pushToken },
+    });
+    expect(removed.status()).toBe(200);
+    const device = await db.query<{ status: string }>(`select status from public.push_devices where token = $1`, [pushToken]);
+    expect(device.rows[0].status).toBe('DISABLED');
+  } finally {
+    if (deliveryId) {
+      await db.query(`delete from public.push_messages where data->>'deliveryId' = $1`, [deliveryId]);
+      await db.query(`delete from public.push_outbox where delivery_id = $1`, [deliveryId]);
+      // Keep the test request out of real dispatch.
+      await db.query(`update public.delivery_assignments set status = 'RELEASED', released_at = now(), release_reason = 'e2e push test' where delivery_id = $1 and status in ('ASSIGNED', 'ACCEPTED')`, [deliveryId]);
+      await db.query(`update public.deliveries set status = 'CANCELLED' where id = $1`, [deliveryId]);
+    }
+    if (driverId) {
+      await db.query(`delete from public.delivery_assignments where driver_id = $1`, [driverId]);
+      await db.query(`delete from public.delivery_driver_credentials where driver_id = $1`, [driverId]);
+      await db.query(`delete from public.delivery_driver_branches where driver_id = $1`, [driverId]);
+      await db.query(`delete from public.delivery_drivers where id = $1`, [driverId]); // push_devices cascade
+    }
+    await db.end();
+    await fixture.dispose();
+  }
+});

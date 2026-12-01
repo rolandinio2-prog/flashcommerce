@@ -75,26 +75,28 @@ export class PushService {
   }
 
   /**
-   * "Nuevo envío asignado". Called after the assignment is committed and never throws: a push failure
-   * must not undo or fail the assignment (the driver screen still polls).
+   * "Nuevo envío asignado", sent by the outbox after the assignment is committed. Never throws: a
+   * push failure must not stop the outbox (the driver screen still refreshes on its own).
    */
-  notifyDriverAssigned(
+  async sendDriverAssigned(
     tenantId: string,
     driverId: string,
     deliveryId: string,
     branchName: string | null,
-  ): void {
-    void this.sendToDriver(tenantId, driverId, 'DELIVERY_ASSIGNED', {
-      title: 'Nuevo envío asignado',
-      body: branchName
-        ? `Tienes un envío nuevo de ${branchName}. Abre la app para aceptarlo.`
-        : 'Tienes un envío nuevo. Abre la app para aceptarlo.',
-      data: { kind: 'DELIVERY_ASSIGNED', deliveryId },
-    }).catch((e: unknown) =>
+  ): Promise<void> {
+    try {
+      await this.sendToDriver(tenantId, driverId, 'DELIVERY_ASSIGNED', {
+        title: 'Nuevo envío asignado',
+        body: branchName
+          ? `Tienes un envío nuevo de ${branchName}. Abre la app para aceptarlo.`
+          : 'Tienes un envío nuevo. Abre la app para aceptarlo.',
+        data: { kind: 'DELIVERY_ASSIGNED', deliveryId },
+      });
+    } catch (e: unknown) {
       this.logger.warn(
         `Push DELIVERY_ASSIGNED failed: ${e instanceof Error ? e.message : String(e)}`,
-      ),
-    );
+      );
+    }
   }
 
   async sendToDriver(
