@@ -81,7 +81,9 @@ export async function startPush(
   const platform: PushPlatform = c?.getPlatform?.() === "ios" ? "IOS" : "ANDROID";
   try {
     if ((await push.requestPermissions()).receive !== "granted") return;
-    await push.createChannel?.({ id: "deliveries", name: "Envíos", importance: 5, sound: "default", vibration: true });
+    // No `sound`: the plugin would look for res/raw/<sound> and leave the channel silent; unset = the phone's
+    // notification tone. Android fixes a channel's settings on first creation (reinstall to change them).
+    await push.createChannel?.({ id: "deliveries", name: "Envíos", importance: 5, vibration: true });
     pushListeners = await Promise.all([
       push.addListener("registration", ({ value }) => {
         if (!value) return;
