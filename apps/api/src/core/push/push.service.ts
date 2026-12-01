@@ -1,0 +1,203 @@
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+
+import { DatabaseService } from '../database/database.service';
+import {
+  type FcmConfig,
+  type PushMessage,
+  type PushProviderName,
+  type PushSendResult,
+  fcmAssertion,
+  fcmBody,
+  fcmConfig,
+  fcmTokenIsDead,
+  pushProvider,
+} from './push-provider';
+
+const PLATFORMS = new Set(['ANDROID', 'IOS']);
+
+function requireToken(input: unknown): string {
+  const token = typeof input === 'string' ? input.trim() : '';
+  if (!token || token.length > 4096 || /\s/.test(token)) {
+    throw new BadRequestException('Invalid push token');
+  }
+  return token;
+}
+
+/** M2: phones that receive push, and the notices the platform sends to them. */
+@Injectable()
+export class PushService {
+  private readonly logger = new Logger(PushService.name);
+  private accessToken: { value: string; expiresAt: number } | null = null;
+
+  constructor(private readonly db: DatabaseService) {}
+
+  /** A driver's phone registers (or refreshes) its token; a token used by another driver moves here. */
+  async registerDriverDevice(
+    tenantId: string,
+    driverId: string,
+    tokenInput: unknown,
+    platformInput: unknown,
+  ) {
+    const token = requireToken(tokenInput);
+    const platform =
+      typeof platformInput === 'string'
+        ? platformInput.trim().toUpperCase()
+        : '';
+    if (!PLATFORMS.has(platform)) {
+      throw new BadRequestException('platform must be ANDROID or IOS');
+    }
+    await this.db.query(
+      `insert into public.push_devices (tenant_id, audience, driver_id, platform, token)
+       values ($1::uuid, 'DRIVER', $2::uuid, $3, $4)
+       on conflict (token) do update set
+         tenant_id = excluded.tenant_id, audience = 'DRIVER', driver_id = excluded.driver_id,
+         platform = excluded.platform, status = 'ACTIVE', disabled_reason = null,
+         last_seen_at = now(), updated_at = now()`,
+      [tenantId, driverId, platform, token],
+    );
+    return { registered: true, pushEnabled: pushProvider() !== null };
+  }
+
+  /** On sign-out the phone stops receiving this driver's notices. */
+  async unregisterDriverDevice(
+    tenantId: string,
+    driverId: string,
+    tokenInput: unknown,
+  ) {
+    const token = requireToken(tokenInput);
+    await this.db.query(
+      `update public.push_devices
+          set status = 'DISABLED', disabled_reason = 'Signed out', updated_at = now()
+        where token = $1 and tenant_id = $2::uuid and driver_id = $3::uuid`,
+      [token, tenantId, driverId],
+    );
+    return { registered: false };
+  }
+
+  /**
+   * "Nuevo envío asignado". Called after the assignment is committed and never throws: a push failure
+   * must not undo or fail the assignment (the driver screen still polls).
+   */
+  notifyDriverAssigned(
+    tenantId: string,
+    driverId: string,
+    deliveryId: string,
+    branchName: string | null,
+  ): void {
+    void this.sendToDriver(tenantId, driverId, 'DELIVERY_ASSIGNED', {
+      title: 'Nuevo envío asignado',
+      body: branchName
+        ? `Tienes un envío nuevo de ${branchName}. Abre la app para aceptarlo.`
+        : 'Tienes un envío nuevo. Abre la app para aceptarlo.',
+      data: { kind: 'DELIVERY_ASSIGNED', deliveryId },
+    }).catch((e: unknown) =>
+      this.logger.warn(
+        `Push DELIVERY_ASSIGNED failed: ${e instanceof Error ? e.message : String(e)}`,
+      ),
+    );
+  }
+
+  async sendToDriver(
+    tenantId: string,
+    driverId: string,
+    kind: string,
+    message: PushMessage,
+  ): Promise<number> {
+    const provider = pushProvider();
+    if (!provider) return 0;
+    const devices = await this.db.query<{ id: string; token: string }>(
+      `select id::text, token from public.push_devices
+        where tenant_id = $1::uuid and driver_id = $2::uuid and status = 'ACTIVE'`,
+      [tenantId, driverId],
+    );
+    let sent = 0;
+    for (const device of devices.rows) {
+      const result = await this.deliver(provider, device.token, message);
+      if (result.ok) sent++;
+      else if (result.unregistered) {
+        await this.db.query(
+          `update public.push_devices
+              set status = 'DISABLED', disabled_reason = 'Token no longer valid', updated_at = now()
+            where id = $1::uuid`,
+          [device.id],
+        );
+      }
+      await this.db.query(
+        `insert into public.push_messages
+           (tenant_id, device_id, provider, kind, title, body, data, status, error_message)
+         values ($1::uuid, $2::uuid, $3, $4, $5, $6, $7::jsonb, $8, $9)`,
+        [
+          tenantId,
+          device.id,
+          provider,
+          kind,
+          message.title,
+          message.body,
+          JSON.stringify(message.data),
+          result.ok ? 'SENT' : 'FAILED',
+          result.ok ? null : result.error.slice(0, 300),
+        ],
+      );
+    }
+    return sent;
+  }
+
+  private async deliver(
+    provider: PushProviderName,
+    token: string,
+    message: PushMessage,
+  ): Promise<PushSendResult> {
+    if (provider === 'SIMULATED') return { ok: true };
+    const config = fcmConfig();
+    if (!config)
+      return { ok: false, unregistered: false, error: 'FCM not configured' };
+    const response = await fetch(
+      `https://fcm.googleapis.com/v1/projects/${config.projectId}/messages:send`,
+      {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${await this.fcmAccessToken(config)}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify(fcmBody(token, message)),
+        signal: AbortSignal.timeout(10_000),
+      },
+    );
+    if (response.ok) return { ok: true };
+    const text = await response.text().catch(() => '');
+    return {
+      ok: false,
+      unregistered: fcmTokenIsDead(response.status, text),
+      error: `FCM ${response.status}: ${text}`,
+    };
+  }
+
+  /** OAuth token for FCM, reused until a minute before it expires. */
+  private async fcmAccessToken(config: FcmConfig): Promise<string> {
+    const now = Date.now();
+    if (this.accessToken && this.accessToken.expiresAt - 60_000 > now) {
+      return this.accessToken.value;
+    }
+    const response = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+        assertion: fcmAssertion(config, Math.floor(now / 1000)),
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) {
+      throw new Error(`FCM OAuth ${response.status}`);
+    }
+    const json = (await response.json()) as {
+      access_token: string;
+      expires_in: number;
+    };
+    this.accessToken = {
+      value: json.access_token,
+      expiresAt: now + json.expires_in * 1000,
+    };
+    return json.access_token;
+  }
+}

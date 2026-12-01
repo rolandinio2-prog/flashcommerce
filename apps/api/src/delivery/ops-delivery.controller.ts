@@ -13,12 +13,16 @@ import {
   Query,
 } from '@nestjs/common';
 
+import { PushService } from '../core/push/push.service';
 import { DeliveryOpsService } from './delivery-ops.service';
 
 @Controller('ops')
 @OperationsAccess()
 export class OpsDeliveryController {
-  constructor(private readonly deliveryOps: DeliveryOpsService) {}
+  constructor(
+    private readonly deliveryOps: DeliveryOpsService,
+    private readonly push: PushService,
+  ) {}
 
   @Get('deliveries')
   @OperationPermission('delivery.read')
@@ -46,7 +50,7 @@ export class OpsDeliveryController {
 
   @Patch('deliveries/:deliveryId/assignment')
   @OperationPermission('delivery.assign')
-  assignOperationalDelivery(
+  async assignOperationalDelivery(
     @Req() request: StaffAuthenticatedRequest,
     @Param('deliveryId')
     deliveryId: string,
@@ -57,12 +61,22 @@ export class OpsDeliveryController {
       expectedAssignmentId?: unknown;
     },
   ) {
-    return this.deliveryOps.assignOperationalDelivery(
+    const result = await this.deliveryOps.assignOperationalDelivery(
       deliveryId,
       request.staff.tenantCode,
       request.staff.branchCode,
       body?.driverId,
       body?.expectedAssignmentId,
     );
+    // M2: after the commit, tell the new driver (a retry of the same assignment sends nothing).
+    if (result.changed) {
+      this.push.notifyDriverAssigned(
+        request.staff.tenantId,
+        result.assignment.driver.id,
+        result.delivery.id,
+        result.branch.name ?? null,
+      );
+    }
+    return result;
   }
 }

@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Headers,
   Param,
@@ -13,6 +14,7 @@ import {
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 
+import { PushService } from '../core/push/push.service';
 import { DriverDeliveryService } from './driver-delivery.service';
 import { DriverAccessGuard } from './driver-access.guard';
 import type { DriverAuthenticatedRequest } from './driver-access.guard';
@@ -20,7 +22,40 @@ import type { DriverAuthenticatedRequest } from './driver-access.guard';
 @Controller('driver')
 @UseGuards(DriverAccessGuard)
 export class DriverController {
-  constructor(private readonly driverDeliveries: DriverDeliveryService) {}
+  constructor(
+    private readonly driverDeliveries: DriverDeliveryService,
+    private readonly push: PushService,
+  ) {}
+
+  // M2: the driver app registers its push token after sign-in and removes it on sign-out.
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Post('push-devices')
+  registerPushDevice(
+    @Body() body: { token?: unknown; platform?: unknown } | undefined,
+    @Req() request: DriverAuthenticatedRequest,
+  ) {
+    const identity = this.requireIdentity(request);
+    return this.push.registerDriverDevice(
+      identity.tenantId,
+      identity.driverId,
+      body?.token,
+      body?.platform,
+    );
+  }
+
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Delete('push-devices')
+  unregisterPushDevice(
+    @Body() body: { token?: unknown } | undefined,
+    @Req() request: DriverAuthenticatedRequest,
+  ) {
+    const identity = this.requireIdentity(request);
+    return this.push.unregisterDriverDevice(
+      identity.tenantId,
+      identity.driverId,
+      body?.token,
+    );
+  }
 
   @Get('me')
   getAuthenticatedDriver(

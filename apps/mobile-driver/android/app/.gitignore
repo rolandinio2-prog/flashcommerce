@@ -1,2 +1,5 @@
 /build/*
 !/build/.npmkeep
+
+# M2: Firebase config (kept out of git; download from the Firebase console)
+google-services.json

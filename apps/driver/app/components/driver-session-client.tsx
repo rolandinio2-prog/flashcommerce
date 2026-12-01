@@ -24,8 +24,10 @@ import {
   logoutDriver,
   pickupDriverDelivery,
   postDriverLocation,
+  setDriverPushDevice,
   startDriverDelivery,
 } from "@/lib/flash-api";
+import { startPush, stopPush } from "@/lib/native-bridge";
 
 import DriverWorkspace from './driver-workspace';
 import {FlashApiError} from '../../lib/flash-api';
@@ -243,6 +245,24 @@ export function DriverSessionClient({
       cancelled = true;
     };
   }, []);
+
+  // M2: in the app, a "Nuevo envío asignado" push (received or tapped) reloads the deliveries.
+  const pushReloadRef = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    pushReloadRef.current = () => {
+      if (token) void loadActiveDeliveries(token);
+    };
+  });
+  const pushReady = Boolean(token && session && !session.driver.passwordChangeRequired);
+  useEffect(() => {
+    if (!pushReady) return;
+    const sessionToken = token;
+    void startPush(
+      (pushToken, platform) => void setDriverPushDevice(sessionToken, "POST", pushToken, platform),
+      () => pushReloadRef.current(),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- registers once per signed-in session
+  }, [pushReady]);
 
   useEffect(() => {
     if (!resumeDeliveryId || selectedDeliveryId !== resumeDeliveryId || !session || !token) return;
@@ -1199,6 +1219,11 @@ export function DriverSessionClient({
     setLoading(true);
     try {
     const candidate = token.trim();
+
+    const pushDevice = stopPush();
+    if (candidate && pushDevice) {
+      await setDriverPushDevice(candidate, "DELETE", pushDevice.token, pushDevice.platform);
+    }
 
     if (candidate) {
       await logoutDriver(candidate);

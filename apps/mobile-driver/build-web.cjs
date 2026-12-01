@@ -14,6 +14,8 @@ const env = {
   NEXT_PUBLIC_FLASH_MOBILE_API_ORIGIN: origin,
   NEXT_PUBLIC_FLASH_GOOGLE_MAPS_API_KEY: process.env.FLASH_MAPS_KEY || process.env.NEXT_PUBLIC_FLASH_GOOGLE_MAPS_API_KEY || "",
   NEXT_TELEMETRY_DISABLED: "1",
+  // M2: push only in builds that carry the Firebase config (registering without it crashes the app).
+  NEXT_PUBLIC_FLASH_PUSH: fs.existsSync(path.join(__dirname, "android/app/google-services.json")) ? "1" : "0",
 };
 // The app lets the driver pick the business; never bake one in.
 delete env.NEXT_PUBLIC_FLASH_TENANT_CODE;
@@ -22,4 +24,4 @@ const r = spawnSync("pnpm exec next build", { cwd: driver, env, stdio: "inherit"
 if (r.status !== 0) process.exit(r.status || 1);
 fs.rmSync(path.join(__dirname, "www"), { recursive: true, force: true });
 fs.cpSync(path.join(driver, "out"), path.join(__dirname, "www"), { recursive: true });
-console.log(`WEB_READY api=${origin} maps_key=${env.NEXT_PUBLIC_FLASH_GOOGLE_MAPS_API_KEY ? "set" : "MISSING"}`);
+console.log(`WEB_READY api=${origin} maps_key=${env.NEXT_PUBLIC_FLASH_GOOGLE_MAPS_API_KEY ? "set" : "MISSING"} push=${env.NEXT_PUBLIC_FLASH_PUSH === "1" ? "on" : "off (no google-services.json)"}`);

@@ -1,0 +1,75 @@
+import { createVerify, generateKeyPairSync } from 'node:crypto';
+
+import {
+  fcmAssertion,
+  fcmBody,
+  fcmConfig,
+  fcmTokenIsDead,
+  pushProvider,
+} from './push-provider';
+
+const { privateKey, publicKey } = generateKeyPairSync('rsa', {
+  modulusLength: 2048,
+  privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+  publicKeyEncoding: { type: 'spki', format: 'pem' },
+});
+const fcmEnv = {
+  FLASH_PUSH_PROVIDER: 'fcm',
+  FCM_PROJECT_ID: 'fastpay-test',
+  FCM_CLIENT_EMAIL: 'push@fastpay-test.iam.gserviceaccount.com',
+  FCM_PRIVATE_KEY: privateKey.replace(/\n/g, '\\n'),
+};
+
+describe('push provider', () => {
+  it('is disabled unless configured', () => {
+    expect(pushProvider({})).toBeNull();
+    expect(pushProvider({ FLASH_PUSH_PROVIDER: 'other' })).toBeNull();
+    expect(pushProvider({ FLASH_PUSH_PROVIDER: 'fcm' })).toBeNull();
+    expect(pushProvider({ FLASH_PUSH_PROVIDER: ' Simulated ' })).toBe(
+      'SIMULATED',
+    );
+    expect(pushProvider(fcmEnv)).toBe('FCM');
+  });
+
+  it('unescapes the private key and signs a valid assertion', () => {
+    const config = fcmConfig(fcmEnv)!;
+    expect(config.privateKey).toContain('\n');
+    const jwt = fcmAssertion(config, 1_800_000_000);
+    const [header, claims, signature] = jwt.split('.');
+    const verifier = createVerify('RSA-SHA256');
+    verifier.update(`${header}.${claims}`);
+    expect(
+      verifier.verify(publicKey, Buffer.from(signature, 'base64url')),
+    ).toBe(true);
+    const body = JSON.parse(
+      Buffer.from(claims, 'base64url').toString(),
+    ) as Record<string, unknown>;
+    expect(body).toMatchObject({
+      iss: fcmEnv.FCM_CLIENT_EMAIL,
+      aud: 'https://oauth2.googleapis.com/token',
+      exp: 1_800_003_600,
+    });
+  });
+
+  it('builds a high-priority message on the deliveries channel', () => {
+    const body = fcmBody('tok', { title: 'T', body: 'B', data: { kind: 'X' } });
+    expect(body.message.token).toBe('tok');
+    expect(body.message.android).toEqual({
+      priority: 'HIGH',
+      notification: { channel_id: 'deliveries', sound: 'default' },
+    });
+  });
+
+  it('recognises dead tokens', () => {
+    expect(fcmTokenIsDead(404, '')).toBe(true);
+    expect(fcmTokenIsDead(400, '{"errorCode":"UNREGISTERED"}')).toBe(true);
+    expect(
+      fcmTokenIsDead(
+        400,
+        'The registration token is not a valid FCM registration token',
+      ),
+    ).toBe(true);
+    expect(fcmTokenIsDead(500, 'internal')).toBe(false);
+    expect(fcmTokenIsDead(401, 'auth')).toBe(false);
+  });
+});

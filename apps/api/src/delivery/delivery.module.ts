@@ -2,6 +2,7 @@ import { OperationsModule } from '../core/operations/operations.module';
 import { Module } from '@nestjs/common';
 
 import { PaymentsModule } from '../payments/payments.module';
+import { PushModule } from '../core/push/push.module';
 import { DeliveryAddressService } from './delivery-address.service';
 import { DeliveryController } from './delivery.controller';
 import { DeliveryRoutingService } from './delivery-routing.service';
@@ -39,7 +40,7 @@ import { DeliveryMonitorService } from './delivery-monitor.service';
 import { DeliveryMonitorRealtimeSessionService } from './delivery-monitor-realtime-session.service';
 
 @Module({
-  imports: [OperationsModule, PaymentsModule],
+  imports: [OperationsModule, PaymentsModule, PushModule],
 
   controllers: [
     DeliveryMonitorController,

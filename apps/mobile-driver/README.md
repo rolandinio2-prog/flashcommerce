@@ -23,6 +23,15 @@ pnpm open          # Android Studio → Run, or Build > Build APK(s)
 `pnpm apk` does the three steps and runs `gradlew assembleDebug`
 (output: `android/app/build/outputs/apk/debug/app-debug.apk`).
 
+## Push (M2)
+- "Nuevo envío asignado" arrives when operations assigns a delivery (`@capacitor/push-notifications`,
+  Firebase Cloud Messaging). After sign-in the app sends its token to `POST /api/v1/driver/push-devices`
+  and removes it on sign-out; a received or tapped notice reloads the deliveries.
+- Put the Firebase file at `android/app/google-services.json` (never committed). Without it the build
+  still works with push off (`build-web` prints `push=off`).
+- API: `FLASH_PUSH_PROVIDER=fcm` with `FCM_PROJECT_ID`, `FCM_CLIENT_EMAIL`, `FCM_PRIVATE_KEY` (Firebase
+  service account), or `simulated` in staging (nothing is sent; see `public.push_messages`).
+
 ## Notes
 - `android.useLegacyBridge: true` is required: with the new bridge, the background-geolocation
   locations stopped arriving with the screen locked (tested 2026-12-01; works with the legacy bridge).

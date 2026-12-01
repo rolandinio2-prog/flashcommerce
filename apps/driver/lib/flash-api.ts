@@ -294,6 +294,31 @@ export async function logoutDriver(accessToken: string): Promise<void> {
   }
 }
 
+/** M2: this phone's push token for the signed-in driver (POST registers, DELETE removes). */
+export async function setDriverPushDevice(
+  accessToken: string,
+  method: "POST" | "DELETE",
+  pushToken: string,
+  platform: "ANDROID" | "IOS",
+): Promise<void> {
+  const token = accessToken.trim();
+  if (!token || !pushToken) return;
+  try {
+    await fetch(`${flashApiBase}/driver/push-devices`, {
+      method,
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ token: pushToken, platform }),
+      cache: "no-store",
+    });
+  } catch {
+    // Push is a convenience: the screen still refreshes its deliveries on its own.
+  }
+}
+
 export async function getDriverMe(
   accessToken: string,
 ): Promise<DriverSession> {

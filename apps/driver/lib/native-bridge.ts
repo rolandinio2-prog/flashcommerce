@@ -26,7 +26,16 @@ interface CapacitorGlobal {
     BackgroundGeolocation?: { addWatcher: Watcher; removeWatcher: (o: { id: string }) => Promise<void>; openSettings: () => Promise<void> };
     KeepAwake?: { keepAwake: () => Promise<void>; allowSleep: () => Promise<void> };
     BatteryOptimization?: { isIgnoring: () => Promise<{ ignoring: boolean }>; openSettings: () => Promise<void> };
+    PushNotifications?: PushPlugin;
   };
+  getPlatform?: () => string;
+}
+
+interface PushPlugin {
+  requestPermissions: () => Promise<{ receive: string }>;
+  register: () => Promise<void>;
+  createChannel?: (c: { id: string; name: string; importance: number; sound?: string; vibration?: boolean }) => Promise<void>;
+  addListener: (event: string, cb: (data: { value?: string }) => void) => Promise<{ remove: () => Promise<void> }>;
 }
 
 const cap = (): CapacitorGlobal | undefined =>
@@ -47,6 +56,55 @@ export async function needsBatteryExemption(): Promise<boolean> {
 
 export const openBatterySettings = () =>
   cap()?.Plugins?.BatteryOptimization?.openSettings().catch(() => undefined) ?? Promise.resolve();
+
+/**
+ * M2 push. Only in an app build made with Firebase (build-web sets NEXT_PUBLIC_FLASH_PUSH=1 when
+ * android/app/google-services.json exists): without it, registering would crash the app.
+ */
+const pushBuilt = process.env.NEXT_PUBLIC_FLASH_PUSH === "1";
+let pushToken: string | null = null;
+let pushListeners: Array<{ remove: () => Promise<void> }> = [];
+
+export type PushPlatform = "ANDROID" | "IOS";
+
+/**
+ * Asks for permission, registers, and hands the token to `onToken` (to send to the API). `onNotice` runs
+ * when a notice arrives with the app open or when the driver taps one.
+ */
+export async function startPush(
+  onToken: (token: string, platform: PushPlatform) => void,
+  onNotice: () => void,
+): Promise<void> {
+  const c = cap();
+  const push = c?.Plugins?.PushNotifications;
+  if (!pushBuilt || !isNativeApp() || !push || pushListeners.length) return;
+  const platform: PushPlatform = c?.getPlatform?.() === "ios" ? "IOS" : "ANDROID";
+  try {
+    if ((await push.requestPermissions()).receive !== "granted") return;
+    await push.createChannel?.({ id: "deliveries", name: "Envíos", importance: 5, sound: "default", vibration: true });
+    pushListeners = await Promise.all([
+      push.addListener("registration", ({ value }) => {
+        if (!value) return;
+        pushToken = value;
+        onToken(value, platform);
+      }),
+      push.addListener("pushNotificationReceived", () => onNotice()),
+      push.addListener("pushNotificationActionPerformed", () => onNotice()),
+    ]);
+    await push.register();
+  } catch {
+    // No push on this phone: the screen keeps refreshing on its own.
+  }
+}
+
+/** On sign-out: returns the token to unregister in the API and stops listening. */
+export function stopPush(): { token: string; platform: PushPlatform } | null {
+  const token = pushToken;
+  for (const l of pushListeners) void l.remove().catch(() => undefined);
+  pushListeners = [];
+  pushToken = null;
+  return token ? { token, platform: cap()?.getPlatform?.() === "ios" ? "IOS" : "ANDROID" } : null;
+}
 
 let installed = false;
 
