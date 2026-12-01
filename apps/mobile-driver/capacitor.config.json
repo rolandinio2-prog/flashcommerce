@@ -3,6 +3,7 @@
   "appName": "FastPay Repartidor",
   "webDir": "www",
   "android": {
-    "allowMixedContent": false
+    "allowMixedContent": false,
+    "useLegacyBridge": true
   }
 }
