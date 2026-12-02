@@ -25,7 +25,12 @@ interface CapacitorGlobal {
   Plugins?: {
     BackgroundGeolocation?: { addWatcher: Watcher; removeWatcher: (o: { id: string }) => Promise<void>; openSettings: () => Promise<void> };
     KeepAwake?: { keepAwake: () => Promise<void>; allowSleep: () => Promise<void> };
-    BatteryOptimization?: { isIgnoring: () => Promise<{ ignoring: boolean }>; openSettings: () => Promise<void> };
+    BatteryOptimization?: {
+      isIgnoring: () => Promise<{ ignoring: boolean }>;
+      openSettings: () => Promise<void>;
+      canUseFullScreen?: () => Promise<{ allowed: boolean }>;
+      openFullScreenSettings?: () => Promise<void>;
+    };
     PushNotifications?: PushPlugin;
   };
   getPlatform?: () => string;
@@ -66,6 +71,20 @@ export async function needsBatteryExemption(): Promise<boolean> {
     return false;
   }
 }
+
+/** M2: true when Android 14+ still blocks the full-screen "incoming delivery" notice. false on the web. */
+export async function needsFullScreenPermission(): Promise<boolean> {
+  const plugin = cap()?.Plugins?.BatteryOptimization;
+  if (!pushBuilt || !isNativeApp() || !plugin?.canUseFullScreen) return false;
+  try {
+    return !(await plugin.canUseFullScreen()).allowed;
+  } catch {
+    return false;
+  }
+}
+
+export const openFullScreenSettings = () =>
+  cap()?.Plugins?.BatteryOptimization?.openFullScreenSettings?.().catch(() => undefined) ?? Promise.resolve();
 
 export const openBatterySettings = () =>
   cap()?.Plugins?.BatteryOptimization?.openSettings().catch(() => undefined) ?? Promise.resolve();
@@ -111,15 +130,17 @@ export async function startPush(
         onToken(value, platform);
       }),
       push.addListener("pushNotificationReceived", (e) =>
-        onNotice({ deliveryId: noticeDelivery(e.data), title: e.title ?? "", body: e.body ?? "" }, false)),
+        onNotice({ deliveryId: noticeDelivery(e.data), title: e.title ?? text(e.data?.title), body: e.body ?? text(e.data?.body) }, false)),
       push.addListener("pushNotificationActionPerformed", (e) =>
-        onNotice({ deliveryId: noticeDelivery(e.notification?.data), title: e.notification?.title ?? "", body: e.notification?.body ?? "" }, true)),
+        onNotice({ deliveryId: noticeDelivery(e.notification?.data), title: e.notification?.title ?? text(e.notification?.data?.title), body: e.notification?.body ?? text(e.notification?.data?.body) }, true)),
     ]);
     await push.register();
   } catch {
     // No push on this phone: the screen keeps refreshing on its own.
   }
 }
+
+const text = (v: unknown) => (typeof v === "string" ? v : "");
 
 function noticeDelivery(data: Record<string, unknown> | undefined): string | null {
   const id = data?.deliveryId;

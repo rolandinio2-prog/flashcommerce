@@ -52,23 +52,23 @@ describe('push provider', () => {
     });
   });
 
-  it('builds a high-priority message on the deliveries channel', () => {
-    const body = fcmBody('tok', { title: 'T', body: 'B', data: { kind: 'X' } });
-    expect(body.message.token).toBe('tok');
-    expect(body.message.android).toEqual({
-      priority: 'HIGH',
-      ttl: '600s',
-      notification: {
-        channel_id: 'deliveries_v2',
-        sound: 'default',
-        notification_priority: 'PRIORITY_MAX',
-        visibility: 'PUBLIC',
-        color: '#0234B4',
-        default_vibrate_timings: true,
-      },
+  it('sends Android a high-priority data-only message the app shows itself', () => {
+    const body = fcmBody('tok', { title: 'T', body: 'B', data: { kind: 'X' }, tag: 'delivery-1' });
+    expect(body.message).toEqual({
+      token: 'tok',
+      data: { kind: 'X', title: 'T', body: 'B', tag: 'delivery-1' },
+      android: { priority: 'HIGH', ttl: '600s' },
     });
-    const tagged = fcmBody('tok', { title: 'T', body: 'B', data: {}, tag: 'delivery-1' });
-    expect(tagged.message.android.notification).toMatchObject({ tag: 'delivery-1' });
+    expect(fcmBody('tok', { title: 'T', body: 'B', data: {} }).message.data).toEqual({ title: 'T', body: 'B' });
+  });
+
+  it('sends iOS a time-sensitive alert', () => {
+    const body = fcmBody('tok', { title: 'T', body: 'B', data: { kind: 'X' } }, 'IOS');
+    expect(body.message).toMatchObject({
+      notification: { title: 'T', body: 'B' },
+      data: { kind: 'X' },
+      apns: { payload: { aps: { 'interruption-level': 'time-sensitive' } } },
+    });
   });
 
   it('builds a glanceable assignment notice', () => {

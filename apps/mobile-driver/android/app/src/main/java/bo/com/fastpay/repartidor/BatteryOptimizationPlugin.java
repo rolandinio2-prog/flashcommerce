@@ -49,4 +49,32 @@ public class BatteryOptimizationPlugin extends Plugin {
         }
         call.reject("No se pudo abrir la configuración de batería");
     }
+
+    /** M2: Android 14+ asks the user to allow full-screen notices (the "incoming delivery" screen). */
+    @PluginMethod
+    public void canUseFullScreen(PluginCall call) {
+        JSObject ret = new JSObject();
+        ret.put("allowed", DeliveryAlerts.canUseFullScreen(getContext()));
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void openFullScreenSettings(PluginCall call) {
+        Uri app = Uri.parse("package:" + getContext().getPackageName());
+        Intent[] tries = {
+            new Intent("android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT", app),
+            new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app),
+        };
+        for (Intent intent : tries) {
+            try {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(intent);
+                call.resolve();
+                return;
+            } catch (Exception ignored) {
+                // next option
+            }
+        }
+        call.reject("No se pudo abrir la configuración de avisos");
+    }
 }

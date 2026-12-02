@@ -71,32 +71,30 @@ export function fcmAssertion(c: FcmConfig, nowSeconds: number): string {
 }
 
 /**
- * FCM v1 body: high priority so a driver notice wakes the phone, shown as a heads-up banner with its
- * content visible on the lock screen, in FastPay blue (the icon comes from the app manifest).
+ * FCM v1 body, high priority so a driver notice wakes the phone.
+ *  - Android: data-only. The driver app's own messaging service always receives it (even closed) and
+ *    shows it like an incoming call: full-screen over the lock screen, ringing (title/body/tag in data).
+ *  - iOS: a regular alert, time-sensitive so it breaks through Focus.
  */
-export function fcmBody(token: string, m: PushMessage) {
+export function fcmBody(token: string, m: PushMessage, platform: 'ANDROID' | 'IOS' = 'ANDROID') {
+  if (platform === 'IOS') {
+    return {
+      message: {
+        token,
+        notification: { title: m.title, body: m.body },
+        data: m.data,
+        apns: {
+          headers: { 'apns-priority': '10' },
+          payload: { aps: { sound: 'default', 'interruption-level': 'time-sensitive' } },
+        },
+      },
+    };
+  }
   return {
     message: {
       token,
-      notification: { title: m.title, body: m.body },
-      data: m.data,
-      android: {
-        priority: 'HIGH',
-        ttl: '600s',
-        notification: {
-          channel_id: 'deliveries_v2',
-          sound: 'default',
-          notification_priority: 'PRIORITY_MAX',
-          visibility: 'PUBLIC',
-          color: '#0234B4',
-          default_vibrate_timings: true,
-          ...(m.tag ? { tag: m.tag } : {}),
-        },
-      },
-      apns: {
-        headers: { 'apns-priority': '10' },
-        payload: { aps: { sound: 'default', 'interruption-level': 'time-sensitive' } },
-      },
+      data: { ...m.data, title: m.title, body: m.body, ...(m.tag ? { tag: m.tag } : {}) },
+      android: { priority: 'HIGH', ttl: '600s' },
     },
   };
 }

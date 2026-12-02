@@ -28,7 +28,7 @@ import {
   getDriverNotices,
   startDriverDelivery,
 } from "@/lib/flash-api";
-import { startPush, stopPush, type PushNotice } from "@/lib/native-bridge";
+import { isNativeApp, startPush, stopPush, type PushNotice } from "@/lib/native-bridge";
 
 /** A short two-tone chime and a vibration for a notice that arrives while the app is open. */
 function playNoticeAlert() {
@@ -66,11 +66,18 @@ const TRACKING_INTENT_KEY = "flashdelivery.driver.trackingIntent.v1";
 const SESSION_STORAGE_KEY =
   "flashdelivery.driver.accessToken";
 
+// On the web the session lives for the tab (sessionStorage). In the phone app it must survive Android
+// closing the app, or tapping a delivery notice would land on the sign-in screen: the app keeps it in
+// its private storage (localStorage) until sign-out or the token expires.
+function sessionStore(): Storage {
+  return isNativeApp() ? window.localStorage : window.sessionStorage;
+}
+
 function readSessionStorage(
   key: string,
 ): string | null {
   try {
-    return window.sessionStorage.getItem(key);
+    return sessionStore().getItem(key);
   } catch {
     return null;
   }
@@ -81,7 +88,7 @@ function writeSessionStorage(
   value: string,
 ): boolean {
   try {
-    window.sessionStorage.setItem(
+    sessionStore().setItem(
       key,
       value,
     );
@@ -96,7 +103,7 @@ function removeSessionStorage(
   key: string,
 ): void {
   try {
-    window.sessionStorage.removeItem(key);
+    sessionStore().removeItem(key);
   } catch {
     // El cierre o invalidacion de sesion no debe fallar
     // solamente porque el navegador bloquee storage.
@@ -230,11 +237,25 @@ export function DriverSessionClient({
     const sessionToken = storedToken;
     let cancelled = false;
 
+    // Opening the app from a notice can happen right as the phone wakes up, before the network is
+    // back: retry a few times, and drop the saved session only when the API rejects it.
+    async function getDriverMeWithRetry() {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          return await getDriverMe(sessionToken);
+        } catch (error) {
+          const rejected = error instanceof FlashApiError && (error.status === 401 || error.status === 403);
+          if (rejected || attempt >= 5 || cancelled) throw error;
+          await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+        }
+      }
+    }
+
     async function restoreSession() {
       setLoading(true);
 
       try {
-        const driverSession = await getDriverMe(sessionToken);
+        const driverSession = await getDriverMeWithRetry();
 
         if (cancelled) {
           return;
@@ -257,9 +278,13 @@ export function DriverSessionClient({
             removeSessionStorage(TRACKING_INTENT_KEY);
           }
         }
-      } catch {
-        removeSessionStorage(SESSION_STORAGE_KEY);
-        removeSessionStorage(TRACKING_INTENT_KEY);
+      } catch (error) {
+        if (error instanceof FlashApiError && (error.status === 401 || error.status === 403)) {
+          removeSessionStorage(SESSION_STORAGE_KEY);
+          removeSessionStorage(TRACKING_INTENT_KEY);
+        } else if (!cancelled) {
+          setMessage("No hay conexión con el servidor. Tu sesión sigue guardada: abre la app de nuevo en unos segundos.");
+        }
       } finally {
         if (!cancelled) {
           setLoading(false);

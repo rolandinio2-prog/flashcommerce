@@ -205,14 +205,14 @@ export class PushService {
   ): Promise<number> {
     const provider = pushProvider();
     if (!provider) return 0;
-    const devices = await this.db.query<{ id: string; token: string }>(
-      `select id::text, token from public.push_devices
+    const devices = await this.db.query<{ id: string; token: string; platform: string }>(
+      `select id::text, token, platform from public.push_devices
         where tenant_id = $1::uuid and driver_id = $2::uuid and status = 'ACTIVE'`,
       [tenantId, driverId],
     );
     let sent = 0;
     for (const device of devices.rows) {
-      const result = await this.deliver(provider, device.token, message);
+      const result = await this.deliver(provider, device.token, message, device.platform === 'IOS' ? 'IOS' : 'ANDROID');
       if (result.ok) sent++;
       else if (result.unregistered) {
         await this.db.query(
@@ -247,6 +247,7 @@ export class PushService {
     provider: PushProviderName,
     token: string,
     message: PushMessage,
+    platform: 'ANDROID' | 'IOS',
   ): Promise<PushSendResult> {
     if (provider === 'SIMULATED') return { ok: true };
     const config = fcmConfig();
@@ -260,7 +261,7 @@ export class PushService {
           authorization: `Bearer ${await this.fcmAccessToken(config)}`,
           'content-type': 'application/json',
         },
-        body: JSON.stringify(fcmBody(token, message)),
+        body: JSON.stringify(fcmBody(token, message, platform)),
         signal: AbortSignal.timeout(10_000),
       },
     );
