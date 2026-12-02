@@ -10,7 +10,29 @@ import {
   openFullScreenSettings,
 } from "../../lib/native-bridge";
 
-const bannerStyle = { background: "#fff4d6", color: "#5c4400", padding: "10px 16px", fontSize: 14, display: "flex", gap: 12, alignItems: "center", justifyContent: "space-between" } as const;
+function GearIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+    </svg>
+  );
+}
+
+/** One setting the phone still needs: a short text in a card and a gear button that opens it. */
+function SettingCard({ title, text, action, onOpen }: { title: string; text: string; action: string; onOpen: () => void }) {
+  return (
+    <div role="alert" className="fp-setting-card">
+      <div>
+        <strong>{title}</strong>
+        <p>{text}</p>
+      </div>
+      <button type="button" className="fp-setting-gear" aria-label={action} title={action} onClick={onOpen}>
+        <GearIcon />
+      </button>
+    </div>
+  );
+}
 
 /**
  * Runs once in the Capacitor app (no-op on the web). Asks for what the driver phone needs: the battery
@@ -33,24 +55,25 @@ export default function NativeBridgeInstaller() {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, []);
 
+  if (!needsExemption && !needsFullScreen) return null;
   return (
-    <>
+    <div className="fp-setting-cards">
       {needsExemption && (
-        <div role="alert" style={bannerStyle}>
-          <span>Para que tu ubicación no se corte durante la entrega, quita la optimización de batería de esta app.</span>
-          <button type="button" onClick={() => void openBatterySettings()} style={{ fontWeight: 600, whiteSpace: "nowrap" }}>
-            Configurar
-          </button>
-        </div>
+        <SettingCard
+          title="Batería"
+          text="Quita la optimización para que el GPS no se corte."
+          action="Configurar batería"
+          onOpen={() => void openBatterySettings()}
+        />
       )}
       {needsFullScreen && (
-        <div role="alert" style={bannerStyle}>
-          <span>Para que los envíos nuevos enciendan la pantalla como una llamada, permite los avisos a pantalla completa.</span>
-          <button type="button" onClick={() => void openFullScreenSettings()} style={{ fontWeight: 600, whiteSpace: "nowrap" }}>
-            Permitir
-          </button>
-        </div>
+        <SettingCard
+          title="Avisos"
+          text="Permite los avisos a pantalla completa."
+          action="Configurar avisos"
+          onOpen={() => void openFullScreenSettings()}
+        />
       )}
-    </>
+    </div>
   );
 }

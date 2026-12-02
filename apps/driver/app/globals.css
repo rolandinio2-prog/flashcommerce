@@ -14,3 +14,9 @@
 @keyframes fp-incoming-fade{from{opacity:0}}@keyframes fp-incoming-drop{from{transform:translateY(-40px);opacity:0}}
 @keyframes fp-incoming-ring{0%,100%{transform:rotate(0)}20%{transform:rotate(-15deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
 @media (prefers-reduced-motion:reduce){.fp-incoming,.fp-incoming-card,.fp-incoming-icon{animation:none}}
+/* Phone settings still pending (battery, full-screen notices): a compact card with a gear button. */
+.fp-setting-cards{display:grid;gap:8px;padding:12px 16px 0}
+.fp-setting-card{display:flex;align-items:center;gap:12px;background:white;border:1px solid var(--fp-border);border-left:4px solid #f59e0b;border-radius:14px;padding:10px 10px 10px 14px;box-shadow:0 4px 14px #17203310}
+.fp-setting-card>div{flex:1;min-width:0}.fp-setting-card strong{font-size:14px}.fp-setting-card p{margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--fp-muted)}
+.fp-setting-gear{display:grid;place-items:center;min-width:44px;height:44px;border-radius:12px;border:1px solid #fcd34d;background:#fffbeb;color:#92400e}
+.fp-setting-gear:active{background:#fef3c7}
