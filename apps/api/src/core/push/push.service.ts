@@ -85,7 +85,7 @@ export class PushService {
       title: string;
       body: string;
       delivery_id: string | null;
-      order_number: number | null;
+      order_number: string | number | null;
       delivery_status: string | null;
       created_at: Date;
     }>(
@@ -111,7 +111,8 @@ export class PushService {
         title: r.title,
         body: r.body,
         deliveryId: r.delivery_id,
-        orderNumber: r.order_number,
+        // order_number is bigint: pg returns it as a string.
+        orderNumber: r.order_number === null ? null : Number(r.order_number),
         deliveryStatus: r.delivery_status,
         createdAt: r.created_at.toISOString(),
       })),
