@@ -319,6 +319,31 @@ export async function setDriverPushDevice(
   }
 }
 
+export type DriverNotice = {
+  id: string;
+  kind: string;
+  title: string;
+  body: string;
+  deliveryId: string | null;
+  orderNumber: number | null;
+  deliveryStatus: string | null;
+  createdAt: string;
+};
+
+/** M2+: the driver's notice history ("Avisos"). */
+export async function getDriverNotices(accessToken: string): Promise<DriverNotice[]> {
+  const token = accessToken.trim();
+  if (!token) throw new FlashApiError(401, "No hay una sesión válida del repartidor.");
+  const response = await fetch(`${flashApiBase}/driver/notices`, {
+    method: "GET",
+    headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+  if (!response.ok) throw new FlashApiError(response.status, "No se pudieron cargar los avisos.");
+  const body = (await response.json()) as { notices?: DriverNotice[] };
+  return Array.isArray(body.notices) ? body.notices : [];
+}
+
 export async function getDriverMe(
   accessToken: string,
 ): Promise<DriverSession> {

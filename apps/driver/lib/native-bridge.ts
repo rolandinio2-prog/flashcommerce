@@ -35,7 +35,14 @@ interface PushPlugin {
   requestPermissions: () => Promise<{ receive: string }>;
   register: () => Promise<void>;
   createChannel?: (c: { id: string; name: string; importance: number; sound?: string; vibration?: boolean }) => Promise<void>;
-  addListener: (event: string, cb: (data: { value?: string }) => void) => Promise<{ remove: () => Promise<void> }>;
+  addListener: (event: string, cb: (data: PushEvent) => void) => Promise<{ remove: () => Promise<void> }>;
+}
+
+/** registration → value; received → data; tapped → notification.data (FCM data values are strings). */
+interface PushEvent {
+  value?: string;
+  data?: Record<string, unknown>;
+  notification?: { data?: Record<string, unknown> };
 }
 
 const cap = (): CapacitorGlobal | undefined =>
@@ -69,11 +76,12 @@ export type PushPlatform = "ANDROID" | "IOS";
 
 /**
  * Asks for permission, registers, and hands the token to `onToken` (to send to the API). `onNotice` runs
- * when a notice arrives with the app open or when the driver taps one.
+ * when a notice arrives with the app open (tapped=false) or when the driver taps one (tapped=true), with
+ * the delivery it is about, if any.
  */
 export async function startPush(
   onToken: (token: string, platform: PushPlatform) => void,
-  onNotice: () => void,
+  onNotice: (deliveryId: string | null, tapped: boolean) => void,
 ): Promise<void> {
   const c = cap();
   const push = c?.Plugins?.PushNotifications;
@@ -90,13 +98,18 @@ export async function startPush(
         pushToken = value;
         onToken(value, platform);
       }),
-      push.addListener("pushNotificationReceived", () => onNotice()),
-      push.addListener("pushNotificationActionPerformed", () => onNotice()),
+      push.addListener("pushNotificationReceived", (e) => onNotice(noticeDelivery(e.data), false)),
+      push.addListener("pushNotificationActionPerformed", (e) => onNotice(noticeDelivery(e.notification?.data), true)),
     ]);
     await push.register();
   } catch {
     // No push on this phone: the screen keeps refreshing on its own.
   }
+}
+
+function noticeDelivery(data: Record<string, unknown> | undefined): string | null {
+  const id = data?.deliveryId;
+  return typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id) ? id : null;
 }
 
 /** On sign-out: returns the token to unregister in the API and stops listening. */

@@ -57,6 +57,13 @@ export class DriverController {
     );
   }
 
+  // M2+: the app's "Avisos" screen (notices sent to this driver's phones).
+  @Get('notices')
+  getNotices(@Req() request: DriverAuthenticatedRequest) {
+    const identity = this.requireIdentity(request);
+    return this.push.driverNotices(identity.tenantId, identity.driverId);
+  }
+
   @Get('me')
   getAuthenticatedDriver(
     @Req()

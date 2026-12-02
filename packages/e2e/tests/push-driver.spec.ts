@@ -137,6 +137,18 @@ test('push: assigning a delivery notifies the driver phone', async ({ request })
       .poll(() => sentFor(assignedDelivery!), { timeout: 15_000 })
       .toEqual([{ kind: 'DELIVERY_ASSIGNED', title: 'Nuevo envío asignado', status: 'SENT' }]);
 
+    // The app's "Avisos" screen lists it once, with its order number, for this driver only.
+    const noticesResponse = await request.get(`${env.apiUrl}/api/v1/driver/notices`, { headers: driverHeaders });
+    expect(noticesResponse.status()).toBe(200);
+    const { notices } = (await noticesResponse.json()) as {
+      notices: { kind: string; title: string; deliveryId: string | null; orderNumber: number | null }[];
+    };
+    const forDelivery = notices.filter((n) => n.deliveryId === assignedDelivery);
+    expect(forDelivery).toHaveLength(1);
+    expect(forDelivery[0]).toMatchObject({ kind: 'DELIVERY_ASSIGNED', title: 'Nuevo envío asignado' });
+    expect(typeof forDelivery[0].orderNumber).toBe('number');
+    expect((await request.get(`${env.apiUrl}/api/v1/driver/notices`)).status()).toBe(401);
+
     if (viaOps) {
       // Repeating the same assignment is a no-op and sends nothing more.
       await request.patch(`${env.apiUrl}/api/v1/ops/deliveries/${deliveryId}/assignment`, {

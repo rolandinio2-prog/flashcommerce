@@ -75,6 +75,50 @@ export class PushService {
   }
 
   /**
+   * The driver's notice history ("Avisos"): the last 30 days, newest first, one row per notice even
+   * when it went to several phones, with the order number and the delivery's current state.
+   */
+  async driverNotices(tenantId: string, driverId: string) {
+    const rows = await this.db.query<{
+      id: string;
+      kind: string;
+      title: string;
+      body: string;
+      delivery_id: string | null;
+      order_number: number | null;
+      delivery_status: string | null;
+      created_at: Date;
+    }>(
+      `select n.id, n.kind, n.title, n.body, n.delivery_id, o.order_number, d.status as delivery_status, n.created_at
+         from (select distinct on (m.kind, coalesce(m.data->>'deliveryId', m.id::text))
+                      m.id::text, m.kind, m.title, m.body, m.data->>'deliveryId' as delivery_id, m.created_at
+                 from public.push_messages m
+                where m.tenant_id = $1::uuid and m.driver_id = $2::uuid and m.status = 'SENT'
+                  and m.created_at > now() - interval '30 days'
+                order by m.kind, coalesce(m.data->>'deliveryId', m.id::text), m.created_at desc) n
+         left join public.deliveries d
+           on d.tenant_id = $1::uuid
+          and n.delivery_id ~ '^[0-9a-f-]{36}$' and d.id = n.delivery_id::uuid
+         left join public.orders o on o.id = d.order_id
+        order by n.created_at desc
+        limit 50`,
+      [tenantId, driverId],
+    );
+    return {
+      notices: rows.rows.map((r) => ({
+        id: r.id,
+        kind: r.kind,
+        title: r.title,
+        body: r.body,
+        deliveryId: r.delivery_id,
+        orderNumber: r.order_number,
+        deliveryStatus: r.delivery_status,
+        createdAt: r.created_at.toISOString(),
+      })),
+    };
+  }
+
+  /**
    * "Nuevo envío asignado", sent by the outbox after the assignment is committed. Never throws: a
    * push failure must not stop the outbox (the driver screen still refreshes on its own).
    */
@@ -126,8 +170,8 @@ export class PushService {
       }
       await this.db.query(
         `insert into public.push_messages
-           (tenant_id, device_id, provider, kind, title, body, data, status, error_message)
-         values ($1::uuid, $2::uuid, $3, $4, $5, $6, $7::jsonb, $8, $9)`,
+           (tenant_id, device_id, driver_id, provider, kind, title, body, data, status, error_message)
+         values ($1::uuid, $2::uuid, $10::uuid, $3, $4, $5, $6, $7::jsonb, $8, $9)`,
         [
           tenantId,
           device.id,
@@ -138,6 +182,7 @@ export class PushService {
           JSON.stringify(message.data),
           result.ok ? 'SENT' : 'FAILED',
           result.ok ? null : result.error.slice(0, 300),
+          driverId,
         ],
       );
     }
