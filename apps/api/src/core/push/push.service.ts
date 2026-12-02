@@ -24,6 +24,40 @@ function requireToken(input: unknown): string {
 }
 
 /** M2: phones that receive push, and the notices the platform sends to them. */
+/** "Nuevo envío asignado · Pedido #62" + pickup → destination (+ cash to collect). */
+export function assignedMessage(
+  deliveryId: string,
+  branchName: string | null,
+  info?: {
+    order_number: string | null;
+    pickup: string | null;
+    address: string | null;
+    cash: string | null;
+    currency: string | null;
+  },
+): PushMessage {
+  const order = info?.order_number ? ` · Pedido #${info.order_number}` : '';
+  const pickup = info?.pickup || branchName;
+  const route = [pickup ? `Recoge en ${pickup}` : null, info?.address ? `Lleva a ${info.address}` : null]
+    .filter(Boolean)
+    .join(' → ');
+  const cash =
+    info?.cash && Number(info.cash) > 0
+      ? ` Cobra ${info.currency === 'BOB' || !info.currency ? 'Bs' : info.currency} ${Number(info.cash).toFixed(2)} al entregar.`
+      : '';
+  const body = `${route ? route + '.' : 'Tienes un envío nuevo.'}${cash} Toca para verlo y aceptarlo.`;
+  return {
+    title: `Nuevo envío asignado${order}`.slice(0, 120),
+    body: body.slice(0, 300),
+    data: {
+      kind: 'DELIVERY_ASSIGNED',
+      deliveryId,
+      ...(info?.order_number ? { orderNumber: info.order_number } : {}),
+    },
+    tag: `delivery-${deliveryId}`,
+  };
+}
+
 @Injectable()
 export class PushService {
   private readonly logger = new Logger(PushService.name);
@@ -130,13 +164,32 @@ export class PushService {
     branchName: string | null,
   ): Promise<void> {
     try {
-      await this.sendToDriver(tenantId, driverId, 'DELIVERY_ASSIGNED', {
-        title: 'Nuevo envío asignado',
-        body: branchName
-          ? `Tienes un envío nuevo de ${branchName}. Abre la app para aceptarlo.`
-          : 'Tienes un envío nuevo. Abre la app para aceptarlo.',
-        data: { kind: 'DELIVERY_ASSIGNED', deliveryId },
-      });
+      // What the driver needs at a glance: order, where to pick up, where to go, cash to collect.
+      const info = await this.db.query<{
+        order_number: string | null;
+        pickup: string | null;
+        address: string | null;
+        cash: string | null;
+        currency: string | null;
+      }>(
+        `select o.order_number::text, coalesce(d.pickup_name, b.name) as pickup, d.address_text as address,
+                p.amount::text as cash, p.currency
+           from public.deliveries d
+           join public.orders o on o.id = d.order_id and o.tenant_id = d.tenant_id
+           left join public.branches b on b.id = d.branch_id
+           left join public.order_payments p
+             on p.order_id = o.id and p.tenant_id = o.tenant_id and p.method = 'CASH'
+            and p.provider = 'DRIVER_COD' and p.status = 'AWAITING_CONFIRMATION'
+          where d.id = $1::uuid and d.tenant_id = $2::uuid
+          limit 1`,
+        [deliveryId, tenantId],
+      );
+      await this.sendToDriver(
+        tenantId,
+        driverId,
+        'DELIVERY_ASSIGNED',
+        assignedMessage(deliveryId, branchName, info.rows[0]),
+      );
     } catch (e: unknown) {
       this.logger.warn(
         `Push DELIVERY_ASSIGNED failed: ${e instanceof Error ? e.message : String(e)}`,

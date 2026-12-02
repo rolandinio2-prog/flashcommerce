@@ -133,9 +133,11 @@ test('push: assigning a delivery notifies the driver phone', async ({ request })
           [pushToken, id],
         )
       ).rows;
-    await expect
-      .poll(() => sentFor(assignedDelivery!), { timeout: 15_000 })
-      .toEqual([{ kind: 'DELIVERY_ASSIGNED', title: 'Nuevo envío asignado', status: 'SENT' }]);
+    await expect.poll(async () => (await sentFor(assignedDelivery!)).length, { timeout: 15_000 }).toBe(1);
+    // Glanceable notice: the title carries the order number.
+    const [sent] = await sentFor(assignedDelivery!);
+    expect(sent).toMatchObject({ kind: 'DELIVERY_ASSIGNED', status: 'SENT' });
+    expect(sent.title).toMatch(/^Nuevo envío asignado · Pedido #\d+$/);
 
     // The app's "Avisos" screen lists it once, with its order number, for this driver only.
     const noticesResponse = await request.get(`${env.apiUrl}/api/v1/driver/notices`, { headers: driverHeaders });
@@ -145,7 +147,7 @@ test('push: assigning a delivery notifies the driver phone', async ({ request })
     };
     const forDelivery = notices.filter((n) => n.deliveryId === assignedDelivery);
     expect(forDelivery).toHaveLength(1);
-    expect(forDelivery[0]).toMatchObject({ kind: 'DELIVERY_ASSIGNED', title: 'Nuevo envío asignado' });
+    expect(forDelivery[0]).toMatchObject({ kind: 'DELIVERY_ASSIGNED', title: sent.title });
     expect(typeof forDelivery[0].orderNumber).toBe('number');
     expect((await request.get(`${env.apiUrl}/api/v1/driver/notices`)).status()).toBe(401);
 

@@ -19,6 +19,8 @@ export interface PushMessage {
   title: string;
   body: string;
   data: Record<string, string>;
+  /** Same tag = the phone replaces the previous notice instead of stacking a duplicate. */
+  tag?: string;
 }
 
 /** UNREGISTERED: the token is dead (app removed, data cleared) and the device must be disabled. */
@@ -68,7 +70,10 @@ export function fcmAssertion(c: FcmConfig, nowSeconds: number): string {
   return `${header}.${claims}.${b64url(signer.sign(c.privateKey))}`;
 }
 
-/** FCM v1 body: high priority so a driver notice wakes the phone. */
+/**
+ * FCM v1 body: high priority so a driver notice wakes the phone, shown as a heads-up banner with its
+ * content visible on the lock screen, in FastPay blue (the icon comes from the app manifest).
+ */
 export function fcmBody(token: string, m: PushMessage) {
   return {
     message: {
@@ -77,9 +82,21 @@ export function fcmBody(token: string, m: PushMessage) {
       data: m.data,
       android: {
         priority: 'HIGH',
-        notification: { channel_id: 'deliveries', sound: 'default' },
+        ttl: '600s',
+        notification: {
+          channel_id: 'deliveries_v2',
+          sound: 'default',
+          notification_priority: 'PRIORITY_MAX',
+          visibility: 'PUBLIC',
+          color: '#0234B4',
+          default_vibrate_timings: true,
+          ...(m.tag ? { tag: m.tag } : {}),
+        },
       },
-      apns: { payload: { aps: { sound: 'default' } } },
+      apns: {
+        headers: { 'apns-priority': '10' },
+        payload: { aps: { sound: 'default', 'interruption-level': 'time-sensitive' } },
+      },
     },
   };
 }

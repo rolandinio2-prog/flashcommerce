@@ -7,6 +7,7 @@ import {
   fcmTokenIsDead,
   pushProvider,
 } from './push-provider';
+import { assignedMessage } from './push.service';
 
 const { privateKey, publicKey } = generateKeyPairSync('rsa', {
   modulusLength: 2048,
@@ -56,8 +57,35 @@ describe('push provider', () => {
     expect(body.message.token).toBe('tok');
     expect(body.message.android).toEqual({
       priority: 'HIGH',
-      notification: { channel_id: 'deliveries', sound: 'default' },
+      ttl: '600s',
+      notification: {
+        channel_id: 'deliveries_v2',
+        sound: 'default',
+        notification_priority: 'PRIORITY_MAX',
+        visibility: 'PUBLIC',
+        color: '#0234B4',
+        default_vibrate_timings: true,
+      },
     });
+    const tagged = fcmBody('tok', { title: 'T', body: 'B', data: {}, tag: 'delivery-1' });
+    expect(tagged.message.android.notification).toMatchObject({ tag: 'delivery-1' });
+  });
+
+  it('builds a glanceable assignment notice', () => {
+    const m = assignedMessage('d-1', 'Sucursal', {
+      order_number: '62',
+      pickup: 'Mr. Pollo Central',
+      address: 'Av. Busch 123',
+      cash: '45.5',
+      currency: 'BOB',
+    });
+    expect(m.title).toBe('Nuevo envío asignado · Pedido #62');
+    expect(m.body).toBe(
+      'Recoge en Mr. Pollo Central → Lleva a Av. Busch 123. Cobra Bs 45.50 al entregar. Toca para verlo y aceptarlo.',
+    );
+    expect(m.data).toEqual({ kind: 'DELIVERY_ASSIGNED', deliveryId: 'd-1', orderNumber: '62' });
+    expect(m.tag).toBe('delivery-d-1');
+    expect(assignedMessage('d-2', null).body).toBe('Tienes un envío nuevo. Toca para verlo y aceptarlo.');
   });
 
   it('recognises dead tokens', () => {

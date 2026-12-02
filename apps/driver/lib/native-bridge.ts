@@ -34,16 +34,22 @@ interface CapacitorGlobal {
 interface PushPlugin {
   requestPermissions: () => Promise<{ receive: string }>;
   register: () => Promise<void>;
-  createChannel?: (c: { id: string; name: string; importance: number; sound?: string; vibration?: boolean }) => Promise<void>;
+  createChannel?: (c: { id: string; name: string; description?: string; importance: number; visibility?: number; sound?: string; vibration?: boolean; lights?: boolean; lightColor?: string }) => Promise<void>;
+  deleteChannel?: (c: { id: string }) => Promise<void>;
   addListener: (event: string, cb: (data: PushEvent) => void) => Promise<{ remove: () => Promise<void> }>;
 }
 
 /** registration → value; received → data; tapped → notification.data (FCM data values are strings). */
 interface PushEvent {
   value?: string;
+  title?: string;
+  body?: string;
   data?: Record<string, unknown>;
-  notification?: { data?: Record<string, unknown> };
+  notification?: { title?: string; body?: string; data?: Record<string, unknown> };
 }
+
+/** A push as the app sees it: the delivery it is about (if any) and its text. */
+export type PushNotice = { deliveryId: string | null; title: string; body: string };
 
 const cap = (): CapacitorGlobal | undefined =>
   typeof window === "undefined" ? undefined : (window as unknown as { Capacitor?: CapacitorGlobal }).Capacitor;
@@ -81,7 +87,7 @@ export type PushPlatform = "ANDROID" | "IOS";
  */
 export async function startPush(
   onToken: (token: string, platform: PushPlatform) => void,
-  onNotice: (deliveryId: string | null, tapped: boolean) => void,
+  onNotice: (notice: PushNotice, tapped: boolean) => void,
 ): Promise<void> {
   const c = cap();
   const push = c?.Plugins?.PushNotifications;
@@ -90,16 +96,24 @@ export async function startPush(
   try {
     if ((await push.requestPermissions()).receive !== "granted") return;
     // No `sound`: the plugin would look for res/raw/<sound> and leave the channel silent; unset = the phone's
-    // notification tone. Android fixes a channel's settings on first creation (reinstall to change them).
-    await push.createChannel?.({ id: "deliveries", name: "Envíos", importance: 5, vibration: true });
+    // notification tone. Android fixes a channel's settings when it is first created, so a change needs a
+    // new channel id (the API sends to "deliveries_v2"): max importance (banner on top), content shown on
+    // the lock screen, vibration and the LED in FastPay blue. The first channel is removed.
+    await push.deleteChannel?.({ id: "deliveries" }).catch(() => undefined);
+    await push.createChannel?.({
+      id: "deliveries_v2", name: "Envíos asignados", description: "Avisos de envíos nuevos para aceptar",
+      importance: 5, visibility: 1, vibration: true, lights: true, lightColor: "#0234B4",
+    });
     pushListeners = await Promise.all([
       push.addListener("registration", ({ value }) => {
         if (!value) return;
         pushToken = value;
         onToken(value, platform);
       }),
-      push.addListener("pushNotificationReceived", (e) => onNotice(noticeDelivery(e.data), false)),
-      push.addListener("pushNotificationActionPerformed", (e) => onNotice(noticeDelivery(e.notification?.data), true)),
+      push.addListener("pushNotificationReceived", (e) =>
+        onNotice({ deliveryId: noticeDelivery(e.data), title: e.title ?? "", body: e.body ?? "" }, false)),
+      push.addListener("pushNotificationActionPerformed", (e) =>
+        onNotice({ deliveryId: noticeDelivery(e.notification?.data), title: e.notification?.title ?? "", body: e.notification?.body ?? "" }, true)),
     ]);
     await push.register();
   } catch {
