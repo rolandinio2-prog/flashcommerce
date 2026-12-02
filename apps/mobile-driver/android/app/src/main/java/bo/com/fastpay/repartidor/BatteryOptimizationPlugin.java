@@ -2,6 +2,7 @@ package bo.com.fastpay.repartidor;
 
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.PowerManager;
 import android.provider.Settings;
 
@@ -13,8 +14,9 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 /**
  * M1: some phones (Xiaomi, Samsung, Huawei) stop the delivery GPS service even with its notification
- * unless the app is excluded from battery optimization. This only opens the system list where the driver
- * chooses "No optimizar"; it does not use REQUEST_IGNORE_BATTERY_OPTIMIZATIONS (no extra permission).
+ * unless the app is excluded from battery optimization. It asks Android for the exemption directly (a system
+ * "Permitir / Rechazar" dialog, REQUEST_IGNORE_BATTERY_OPTIMIZATIONS — allowed for live delivery tracking);
+ * if a phone does not offer that dialog, it opens this app's info screen (Batería → Sin restricciones).
  */
 @CapacitorPlugin(name = "BatteryOptimization")
 public class BatteryOptimizationPlugin extends Plugin {
@@ -29,13 +31,22 @@ public class BatteryOptimizationPlugin extends Plugin {
 
     @PluginMethod
     public void openSettings(PluginCall call) {
-        try {
-            Intent intent = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            getContext().startActivity(intent);
-            call.resolve();
-        } catch (Exception e) {
-            call.reject("No se pudo abrir la configuración de batería", e);
+        Uri app = Uri.parse("package:" + getContext().getPackageName());
+        Intent[] tries = {
+            new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, app),
+            new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app),
+            new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+        };
+        for (Intent intent : tries) {
+            try {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(intent);
+                call.resolve();
+                return;
+            } catch (Exception ignored) {
+                // next option
+            }
         }
+        call.reject("No se pudo abrir la configuración de batería");
     }
 }

@@ -1,5 +1,8 @@
 apply plugin: 'com.android.application'
 
+// APK file name: fastpay-repartidor-debug.apk / fastpay-repartidor-release.apk
+base { archivesName = "fastpay-repartidor" }
+
 android {
     namespace = "bo.com.fastpay.repartidor"
     compileSdk = rootProject.ext.compileSdkVersion

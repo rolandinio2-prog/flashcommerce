@@ -1,5 +1,8 @@
 apply plugin: 'com.android.application'
 
+// APK file name: fastpay-cliente-debug.apk / fastpay-cliente-release.apk
+base { archivesName = "fastpay-cliente" }
+
 android {
     namespace = "bo.com.fastpay.app"
     compileSdk = rootProject.ext.compileSdkVersion

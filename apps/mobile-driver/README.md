@@ -21,7 +21,7 @@ pnpm sync          # copies it and the plugins into ./android
 pnpm open          # Android Studio → Run, or Build > Build APK(s)
 ```
 `pnpm apk` does the three steps and runs `gradlew assembleDebug`
-(output: `android/app/build/outputs/apk/debug/app-debug.apk`).
+(output: `android/app/build/outputs/apk/debug/fastpay-repartidor-debug.apk`).
 
 ## Push (M2)
 - "Nuevo envío asignado" arrives when operations assigns a delivery (`@capacitor/push-notifications`,

@@ -17,7 +17,7 @@ cd C:\Projects\FlashCommerce\apps\mobile-customer
 pnpm install
 pnpm apk
 ```
-Output: `android/app/build/outputs/apk/debug/app-debug.apk`. Install it like the driver app
+Output: `android/app/build/outputs/apk/debug/fastpay-cliente-debug.apk`. Install it like the driver app
 (see `apps/mobile-driver/README.md`).
 
 ## Pending (M3)
