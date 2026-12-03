@@ -70,12 +70,14 @@ export function listenToNoticeTaps(): () => void {
   const push = pushPlugin();
   if (!push) return () => undefined;
   let remove: (() => Promise<void>) | undefined;
-  void push
-    .addListener('pushNotificationActionPerformed', (e) => {
+  // The native bridge may return the handle directly instead of a promise: accept both.
+  try {
+    void Promise.resolve(push.addListener('pushNotificationActionPerformed', (e) => {
       const url = e.notification?.data?.url;
       if (typeof url === 'string' && url.startsWith('/track/')) window.location.assign(url);
-    })
-    .then((h) => { remove = h.remove; })
-    .catch(() => undefined);
-  return () => { void remove?.().catch(() => undefined); };
+    }))
+      .then((h) => { remove = h?.remove; })
+      .catch(() => undefined);
+  } catch { /* no notification taps */ }
+  return () => { void Promise.resolve().then(() => remove?.()).catch(() => undefined); };
 }

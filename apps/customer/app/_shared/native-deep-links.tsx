@@ -49,10 +49,13 @@ export default function NativeDeepLinks() {
     }).catch(() => undefined);
     // Link tapped while the app is open or in the background.
     let remove: (() => Promise<void>) | undefined;
-    void app.addListener?.('appUrlOpen', (e) => go(e.url)).then((h) => { remove = h.remove; }).catch(() => undefined);
+    // The native bridge may return the handle directly instead of a promise: accept both.
+    try {
+      void Promise.resolve(app.addListener?.('appUrlOpen', (e) => go(e.url))).then((h) => { remove = h?.remove; }).catch(() => undefined);
+    } catch { /* no deep links */ }
     // Etapa 4: a tapped order notice opens its tracking page.
     const stopTaps = listenToNoticeTaps();
-    return () => { stopTaps(); void remove?.().catch(() => undefined); };
+    return () => { stopTaps(); void Promise.resolve().then(() => remove?.()).catch(() => undefined); };
   }, []);
   return null;
 }
