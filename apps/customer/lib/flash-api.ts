@@ -2097,3 +2097,29 @@ export function getCashSummary(date: string): Promise<CashSummary> {
 export function reconcileCashSummaryOrder(orderNumber: string): Promise<unknown> {
  return apiRequest('/api/v1/ops/payments/'+encodeURIComponent(orderNumber)+'/reconcile', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
 }
+
+// =========================================================
+// ETAPA 3 · MERCADO DE TIENDAS
+// =========================================================
+
+export type BusinessCategory = 'COMIDA' | 'MERCADO' | 'FARMACIA' | 'ROPA' | 'TECNOLOGIA' | 'HOGAR' | 'BELLEZA' | 'OTROS';
+export interface MarketplaceStore {
+  code: string;
+  name: string;
+  category: BusinessCategory;
+  logoUrl: string | null;
+  subdomain: string | null;
+  liveNow: boolean;
+  branches: { code: string; name: string; open: boolean; delivery: boolean; takeaway: boolean; cashOnDelivery: boolean; liveNow: boolean }[];
+}
+export interface MarketplaceSearch {
+  query: string;
+  stores: { code: string; name: string; logoUrl: string | null; branchCode: string }[];
+  products: { tenantCode: string; tenantName: string; branchCode: string; branchName: string; productId: string; name: string; imageUrl: string | null; price: number; currency: string }[];
+}
+export function getMarketplaceStores(signal?: AbortSignal) {
+  return apiRequest<{ categories: BusinessCategory[]; stores: MarketplaceStore[] }>('/api/v1/catalog/stores', { cache: 'no-store', signal });
+}
+export function searchMarketplace(query: string, signal?: AbortSignal) {
+  return apiRequest<MarketplaceSearch>('/api/v1/catalog/search?q=' + encodeURIComponent(query), { cache: 'no-store', signal });
+}

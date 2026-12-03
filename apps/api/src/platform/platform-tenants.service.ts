@@ -9,6 +9,7 @@ import { DatabaseService } from '../core/database/database.service';
 import { StaffService } from '../core/staff/staff.service';
 import { subscriptionState, todayIn } from './billing-rules';
 import { subdomainProblem } from './store-domains';
+import { BUSINESS_CATEGORIES } from '../commerce/catalog/marketplace.service';
 import type { PlatformPrincipal } from './platform-auth.service';
 
 const PRODUCTS = ['COMMERCE', 'DELIVERY', 'LIVE'] as const;
@@ -96,13 +97,15 @@ export class PlatformTenantsService {
       staff: number;
       paid_until: string | null;
       store_subdomain: string | null;
+      business_category: string;
     }>(
       `select t.id::text, t.code, t.name, t.status, t.created_at::text,
               (select count(*)::int from public.branches b where b.tenant_id=t.id) as branches,
               (select array_agg(p.product order by p.product) from public.tenant_products p where p.tenant_id=t.id and p.status='ACTIVE') as products,
               (select count(*)::int from public.staff_users u where u.tenant_id=t.id) as staff,
               (select s.paid_until::text from public.tenant_subscriptions s where s.tenant_id=t.id) as paid_until,
-              t.store_subdomain
+              t.store_subdomain,
+              t.business_category
          from public.tenants t order by t.created_at desc`,
     );
     const today = todayIn();
@@ -118,6 +121,7 @@ export class PlatformTenantsService {
         staffCount: t.staff,
         paidUntil: t.paid_until,
         storeSubdomain: t.store_subdomain,
+        businessCategory: t.business_category,
         subscription: t.paid_until
           ? subscriptionState(t.paid_until, today)
           : null,
@@ -134,8 +138,9 @@ export class PlatformTenantsService {
       status: string;
       created_at: string;
       store_subdomain: string | null;
+      business_category: string;
     }>(
-      'select id::text, code, name, status, created_at::text, store_subdomain from public.tenants where id=$1::uuid',
+      'select id::text, code, name, status, created_at::text, store_subdomain, business_category from public.tenants where id=$1::uuid',
       [id],
     );
     if (!t.rowCount) throw new NotFoundException('Negocio no encontrado.');
@@ -177,6 +182,7 @@ export class PlatformTenantsService {
       status: row.status,
       createdAt: row.created_at,
       storeSubdomain: row.store_subdomain,
+      businessCategory: row.business_category,
       products: Object.fromEntries(
         PRODUCTS.map((p) => [
           p,
@@ -375,6 +381,38 @@ export class PlatformTenantsService {
       await this.audit(client, actor, 'STORE_SUBDOMAIN_CHANGED', id, {
         from: r.rows[0].store_subdomain,
         to: subdomain,
+      });
+    });
+    return this.get(id);
+  }
+
+  /** Etapa 3: the business category (rubro) shown in the customer app store directory. */
+  async setCategory(
+    actor: PlatformPrincipal,
+    idInput: string,
+    input: { category?: unknown },
+  ) {
+    const id = this.id(idInput);
+    const category = input?.category;
+    if (
+      typeof category !== 'string' ||
+      !(BUSINESS_CATEGORIES as readonly string[]).includes(category)
+    )
+      throw new BadRequestException('Elige un rubro de la lista.');
+    await this.db.withTransaction(async (client) => {
+      const r = await client.query<{ business_category: string }>(
+        'select business_category from public.tenants where id=$1::uuid for update',
+        [id],
+      );
+      if (!r.rowCount) throw new NotFoundException('Negocio no encontrado.');
+      if (r.rows[0].business_category === category) return;
+      await client.query(
+        'update public.tenants set business_category=$2, updated_at=now() where id=$1::uuid',
+        [id, category],
+      );
+      await this.audit(client, actor, 'BUSINESS_CATEGORY_CHANGED', id, {
+        from: r.rows[0].business_category,
+        to: category,
       });
     });
     return this.get(id);

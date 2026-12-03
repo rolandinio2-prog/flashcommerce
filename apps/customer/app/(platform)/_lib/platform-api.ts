@@ -29,6 +29,7 @@ export interface TenantDetail {
   status: TenantStatus;
   createdAt: string;
   storeSubdomain: string | null;
+  businessCategory?: string;
   products: Record<PlatformProduct, boolean>;
   branches: { id: string; code: string; name: string; status: string; timezone: string; staffCount: number }[];
   audit: { action: string; details: Record<string, unknown>; at: string; actor: string | null }[];
@@ -82,6 +83,8 @@ export const platformApi = {
     apiRequest<InitialAdmin>(`${BASE}/tenants/${id}/initial-admin`, json("POST", admin)),
   setStatus: (id: string, status: TenantStatus, reason: string) =>
     apiRequest<TenantDetail>(`${BASE}/tenants/${id}/status`, json("PATCH", { status, reason })),
+  setCategory: (id: string, category: string) =>
+    apiRequest<TenantDetail>(`${BASE}/tenants/${id}/category`, json("PATCH", { category })),
   setSubdomain: (id: string, subdomain: string | null) =>
     apiRequest<TenantDetail>(`${BASE}/tenants/${id}/subdomain`, json("PATCH", { subdomain })),
   setProducts: (id: string, products: PlatformProduct[]) =>

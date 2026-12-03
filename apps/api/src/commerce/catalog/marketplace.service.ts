@@ -1,0 +1,198 @@
+import { BadRequestException, Injectable } from '@nestjs/common';
+
+import { DatabaseService } from '../../core/database/database.service';
+import {
+  defaultStates,
+  parseStates,
+  type ServiceStates,
+} from '../../core/branch-operations/service-policy';
+
+export const BUSINESS_CATEGORIES = [
+  'COMIDA',
+  'MERCADO',
+  'FARMACIA',
+  'ROPA',
+  'TECNOLOGIA',
+  'HOGAR',
+  'BELLEZA',
+  'OTROS',
+] as const;
+export type BusinessCategory = (typeof BUSINESS_CATEGORIES)[number];
+
+type StoreRow = {
+  tenant_code: string;
+  tenant_name: string;
+  store_subdomain: string | null;
+  business_category: BusinessCategory;
+  logo_image_id: string | null;
+  branch_code: string;
+  branch_name: string;
+  delivery_enabled: boolean;
+  cash_on_delivery_enabled: boolean;
+  states: ServiceStates | null;
+  live_now: boolean;
+};
+
+const logoUrl = (id: string | null) =>
+  id ? `/api/v1/catalog/images/${id}` : null;
+
+/** Escapes LIKE wildcards so a search for "50%" matches the text itself. */
+const likeTerm = (value: string) =>
+  '%' + value.replace(/[\\%_]/g, (c) => '\\' + c) + '%';
+
+/**
+ * Etapa 3: the customer app as a marketplace. The directory lists every active business with a
+ * branch that is taking orders and has something to sell; the search finds stores and products
+ * across all of them. Public, read-only, no customer data.
+ */
+@Injectable()
+export class MarketplaceService {
+  constructor(private readonly db: DatabaseService) {}
+
+  async stores() {
+    const r = await this.db.query<StoreRow>(
+      `select t.code as tenant_code, t.name as tenant_name, t.store_subdomain, t.business_category,
+              tb.logo_image_id::text as logo_image_id,
+              b.code as branch_code, b.name as branch_name, b.delivery_enabled, b.cash_on_delivery_enabled,
+              s.states,
+              exists (select 1 from public.live_sessions l
+                       where l.tenant_id = t.id and l.branch_id = b.id and l.status = 'LIVE') as live_now
+         from public.tenants t
+         join public.branches b on b.tenant_id = t.id and b.status = 'ACTIVE'
+         left join public.tenant_branding tb on tb.tenant_id = t.id
+         left join public.branch_service_settings s on s.tenant_id = t.id and s.branch_id = b.id
+        where t.status = 'ACTIVE'
+          and exists (select 1 from public.branch_products bp
+                        join public.products p on p.tenant_id = bp.tenant_id and p.id = bp.product_id and p.active
+                       where bp.tenant_id = t.id and bp.branch_id = b.id and bp.is_available)
+        order by t.name, b.name
+        limit 500`,
+    );
+    const byTenant = new Map<
+      string,
+      {
+        code: string;
+        name: string;
+        category: BusinessCategory;
+        logoUrl: string | null;
+        subdomain: string | null;
+        liveNow: boolean;
+        branches: {
+          code: string;
+          name: string;
+          open: boolean;
+          delivery: boolean;
+          takeaway: boolean;
+          cashOnDelivery: boolean;
+          liveNow: boolean;
+        }[];
+      }
+    >();
+    for (const row of r.rows) {
+      const states = row.states ? parseStates(row.states) : defaultStates();
+      const open = states.ORDERING === 'ENABLED';
+      const delivery =
+        open && states.DELIVERY === 'ENABLED' && row.delivery_enabled;
+      const store = byTenant.get(row.tenant_code) ?? {
+        code: row.tenant_code,
+        name: row.tenant_name,
+        category: row.business_category,
+        logoUrl: logoUrl(row.logo_image_id),
+        subdomain: row.store_subdomain,
+        liveNow: false,
+        branches: [],
+      };
+      store.liveNow = store.liveNow || row.live_now;
+      store.branches.push({
+        code: row.branch_code,
+        name: row.branch_name,
+        open,
+        delivery,
+        takeaway:
+          open &&
+          (states.TAKEAWAY === 'ENABLED' || states.PICKUP === 'ENABLED'),
+        cashOnDelivery: delivery && row.cash_on_delivery_enabled,
+        liveNow: row.live_now,
+      });
+      byTenant.set(row.tenant_code, store);
+    }
+    const stores = [...byTenant.values()].sort(
+      (a, b) =>
+        Number(b.liveNow) - Number(a.liveNow) ||
+        Number(b.branches.some((x) => x.open)) -
+          Number(a.branches.some((x) => x.open)) ||
+        a.name.localeCompare(b.name, 'es'),
+    );
+    return { categories: BUSINESS_CATEGORIES, stores };
+  }
+
+  async search(queryInput: string | undefined) {
+    const q = (queryInput ?? '').trim().replace(/\s+/g, ' ');
+    if (q.length < 2 || q.length > 60)
+      throw new BadRequestException('Escribe entre 2 y 60 caracteres.');
+    const term = likeTerm(q);
+    const [stores, products] = await Promise.all([
+      this.db.query<{
+        tenant_code: string;
+        tenant_name: string;
+        logo_image_id: string | null;
+        branch_code: string;
+      }>(
+        `select distinct on (t.code) t.code as tenant_code, t.name as tenant_name,
+                tb.logo_image_id::text as logo_image_id, b.code as branch_code
+           from public.tenants t
+           join public.branches b on b.tenant_id = t.id and b.status = 'ACTIVE'
+           left join public.tenant_branding tb on tb.tenant_id = t.id
+          where t.status = 'ACTIVE' and t.name ilike $1
+          order by t.code, b.name
+          limit 10`,
+        [term],
+      ),
+      this.db.query<{
+        tenant_code: string;
+        tenant_name: string;
+        branch_code: string;
+        branch_name: string;
+        product_id: string;
+        name: string;
+        image_url: string | null;
+        price: string;
+        currency: string;
+      }>(
+        `select t.code as tenant_code, t.name as tenant_name, b.code as branch_code, b.name as branch_name,
+                p.id::text as product_id, p.name, p.image_url, bp.price::text as price, bp.currency
+           from public.products p
+           join public.tenants t on t.id = p.tenant_id and t.status = 'ACTIVE'
+           join public.product_categories c on c.tenant_id = p.tenant_id and c.id = p.category_id and c.active
+           join public.branch_products bp on bp.tenant_id = p.tenant_id and bp.product_id = p.id and bp.is_available
+           join public.branches b on b.tenant_id = bp.tenant_id and b.id = bp.branch_id and b.status = 'ACTIVE'
+          where p.active
+            and p.presentation_parent_id is null and p.garnish_parent_id is null
+            and (p.name ilike $1 or c.name ilike $1)
+          order by (p.name ilike $1) desc, t.name, p.name
+          limit 40`,
+        [term],
+      ),
+    ]);
+    return {
+      query: q,
+      stores: stores.rows.map((s) => ({
+        code: s.tenant_code,
+        name: s.tenant_name,
+        logoUrl: logoUrl(s.logo_image_id),
+        branchCode: s.branch_code,
+      })),
+      products: products.rows.map((p) => ({
+        tenantCode: p.tenant_code,
+        tenantName: p.tenant_name,
+        branchCode: p.branch_code,
+        branchName: p.branch_name,
+        productId: p.product_id,
+        name: p.name,
+        imageUrl: p.image_url,
+        price: Number(p.price),
+        currency: p.currency,
+      })),
+    };
+  }
+}

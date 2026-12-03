@@ -158,6 +158,16 @@ export class PlatformController {
   }
 
   @UseGuards(PlatformSessionGuard)
+  @Patch('tenants/:id/category')
+  setCategory(
+    @Req() req: PlatformRequest,
+    @Param('id') id: string,
+    @Body() body: { category?: unknown },
+  ) {
+    return this.tenants.setCategory(who(req), id, body);
+  }
+
+  @UseGuards(PlatformSessionGuard)
   @Put('tenants/:id/products')
   setProducts(
     @Req() req: PlatformRequest,

@@ -127,6 +127,43 @@ function NewTenant({ onCreated }: { onCreated: (t: TenantDetail, admin: InitialA
   );
 }
 
+/** Etapa 3: the business category (rubro) that groups the store in the customer app directory. */
+const CATEGORY_LABELS: Record<string, string> = {
+  COMIDA: "Comida", MERCADO: "Mercado y abarrotes", FARMACIA: "Farmacia", ROPA: "Ropa y accesorios",
+  TECNOLOGIA: "Tecnología", HOGAR: "Hogar", BELLEZA: "Belleza y cuidado", OTROS: "Otros",
+};
+function BusinessCategory({ tenant, onSaved }: { tenant: TenantDetail; onSaved: (t: TenantDetail) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function save(category: string) {
+    setBusy(true);
+    setError(null);
+    try {
+      onSaved(await platformApi.setCategory(tenant.id, category));
+    } catch (e) {
+      setError(message(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="space-y-2">
+      <h3 className="font-black">Rubro del negocio</h3>
+      <p className="text-sm text-zinc-600">Agrupa la tienda en la app del cliente (por ejemplo, Comida o Ropa).</p>
+      <select
+        aria-label="Rubro del negocio"
+        className={`${input} max-w-64`}
+        disabled={busy}
+        value={tenant.businessCategory ?? "OTROS"}
+        onChange={(e) => void save(e.target.value)}
+      >
+        {Object.entries(CATEGORY_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </select>
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    </div>
+  );
+}
+
 /** R4d: the business store address, <subdomain>.fastpay.com.bo. */
 function StoreAddress({ tenant, onSaved }: { tenant: TenantDetail; onSaved: (t: TenantDetail) => void }) {
   const [value, setValue] = useState(tenant.storeSubdomain ?? "");
@@ -286,6 +323,7 @@ function TenantPanel({ id, onChanged }: { id: string; onChanged: () => void }) {
         </form>
       )}
 
+      <BusinessCategory tenant={tenant} onSaved={(t) => { setTenant(t); onChanged(); }} />
       <StoreAddress tenant={tenant} onSaved={(t) => { setTenant(t); onChanged(); }} />
 
       <DomainsSection tenantId={tenant.id} />

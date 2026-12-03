@@ -3,8 +3,11 @@
   "appName": "FastPay",
   "webDir": "www",
   "server": {
-    "url": "https://app.fastpay.com.bo",
-    "allowNavigation": ["app.fastpay.com.bo", "*.fastpay.com.bo"],
+    "url": "https://app.fastpay.com.bo/tiendas",
+    "allowNavigation": [
+      "app.fastpay.com.bo",
+      "*.fastpay.com.bo"
+    ],
     "errorPath": "offline.html"
   },
   "android": {
