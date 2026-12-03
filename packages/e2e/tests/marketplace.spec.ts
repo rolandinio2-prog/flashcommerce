@@ -40,8 +40,9 @@ test('marketplace: store directory, global search and the /tiendas page', async 
 
   // The page shows the stores and the search results.
   await page.goto('/tiendas');
-  await expect(page.getByRole('heading', { name: '¿Qué quieres pedir hoy?' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: mine!.name }).first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('navigation', { name: 'Navegación principal' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tiendas', exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(mine!.name, { exact: true }).first()).toBeVisible({ timeout: 20_000 });
   await page.getByRole('searchbox', { name: 'Buscar tiendas y productos' }).fill('Coca');
   await expect(page.getByRole('heading', { name: 'Productos' })).toBeVisible({ timeout: 20_000 });
 });

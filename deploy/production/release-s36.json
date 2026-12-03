@@ -1,0 +1,12 @@
+{
+  "tag": "prod-s36-20261203-v1",
+  "commit": "0b256e6",
+  "deploy": "/opt/fastpay/production-s36-20261203-v1",
+  "backup": "/var/backups/fastpay/PROD_S36_20261203_V1",
+  "migrations": [],
+  "migrationCount": 65,
+  "apps": [
+    {"svc": "api", "old": "fastpay-api-prod-s35-v1", "new": "fastpay-api-prod-s36-v1", "compose": "/opt/fastpay/production-s35-20261203-v1/api-compose.json"},
+    {"svc": "customer", "old": "fastpay-customer-prod-s35-v1", "new": "fastpay-customer-prod-s36-v1", "compose": "/opt/fastpay/production-s35-20261203-v1/customer-compose.json"}
+  ]
+}
