@@ -22,6 +22,7 @@ import { orderConfirmationCopy } from "../../../lib/checkout-presentation";
 import { ProductCarouselThumbnails } from "./product-carousel-thumbnails";
 import { OrderCart } from "./order-cart";
 import LiveBanner from "./live-banner";
+import StoreInfoBar from "./store-info-bar";
 import { revealVisibleProduct, OrderProductCard, OrderButton, orderMoney } from "./order-product-card";
 import orderStyles from "./order-design.module.css";
 import { useEffect, useRef, useState } from "react";
@@ -37,6 +38,8 @@ import {
   quoteDeliveryCheckout,
   type DeliveryCheckoutPreview,
   createQrPayment,
+  createCashOnDeliveryPayment,
+  getPublicBranchServices,
   enrollCustomerRecovery,
   getCart,
   getCustomerRecoveryOrders,
@@ -452,6 +455,9 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   );
 
   const [orderPayment, setOrderPayment] = useState<PaymentAttempt | null>(null);
+  // Delivery orders: QR now, or cash to the driver where the branch allows it.
+  const [paymentChoice, setPaymentChoice] = useState<'QR' | 'CASH'>('QR');
+  const [cashOnDeliveryAvailable, setCashOnDeliveryAvailable] = useState(false);
 
   const [paymentBusy, setPaymentBusy] = useState(false);
 
@@ -1243,6 +1249,39 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
       setPaymentBusy(false);
     }
   }
+
+  /** Cash on delivery: the order goes to the kitchen and the driver collects the total. */
+  async function prepareCashPayment(trackingToken: string) {
+    setPaymentBusy(true);
+    setPaymentError(null);
+    try {
+      const result = await createCashOnDeliveryPayment(trackingToken, crypto.randomUUID());
+      setOrderPayment(result.payment);
+      setCompletedOrder((currentOrder) =>
+        currentOrder && currentOrder.trackingToken === trackingToken
+          ? { ...currentOrder, status: result.order.status, paymentStatus: result.order.paymentStatus, orderOrigin: result.order.orderOrigin }
+          : currentOrder,
+      );
+    } catch (error) {
+      setPaymentError(`No pudimos registrar el pago en efectivo (${getErrorMessage(error)}). Puedes pagar con QR.`);
+    } finally {
+      setPaymentBusy(false);
+    }
+  }
+
+  // Whether this branch takes cash on delivery, checked when the customer picks delivery.
+  useEffect(() => {
+    if (!checkoutOpen || orderType !== 'DELIVERY') return;
+    const controller = new AbortController();
+    getPublicBranchServices(catalog.tenant.code, catalog.branch.code, controller.signal)
+      .then((r) => {
+        const allowed = Boolean(r.cashOnDelivery);
+        setCashOnDeliveryAvailable(allowed);
+        if (!allowed) setPaymentChoice('QR');
+      })
+      .catch(() => { if (!controller.signal.aborted) { setCashOnDeliveryAvailable(false); setPaymentChoice('QR'); } });
+    return () => controller.abort();
+  }, [checkoutOpen, orderType, catalog.tenant.code, catalog.branch.code]);
 
   // =========================================================
   // 4.1 FORMATO DE FECHA/HORA PARA EL CLIENTE
@@ -2448,7 +2487,9 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
         // Table and takeaway orders may not have contact data yet.
         // Ask in the payment card instead of creating a doomed payment attempt.
         const phone = order.fulfillment.customerPhone?.trim() || '';
-        if (/^\+?[0-9 ()-]{7,25}$/.test(phone) && /^[0-9]{7,15}$/.test(phone.replace(/\D/g, ''))) {
+        if (orderType === 'DELIVERY' && paymentChoice === 'CASH' && cashOnDeliveryAvailable) {
+          void prepareCashPayment(order.trackingToken);
+        } else if (/^\+?[0-9 ()-]{7,25}$/.test(phone) && /^[0-9]{7,15}$/.test(phone.replace(/\D/g, ''))) {
           void prepareQrPayment(order.trackingToken, phone);
         }
       } else {
@@ -2833,6 +2874,9 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
               <p>{catalog.branch.name}</p>
             </div>
           )}
+
+          {/* Etapa 1: open/closed, how it delivers and how it can be paid. */}
+          <StoreInfoBar tenant={catalog.tenant.code} branch={catalog.branch.code} />
 
           {/* Live Social: live now or the next scheduled live (only when the business has Live). */}
           <LiveBanner tenant={catalog.tenant.code} branch={catalog.branch.code} />
@@ -3389,6 +3433,21 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
                 <span>Total general</span><span>{orderMoney(totalAmount, cartItems[0]?.product.currency ?? 'BOB')}</span>
               </div>}
               {sauceSummary.missing > 0 && <button type="button" className={orderStyles.secondary} onClick={showSauces}>Elegir mis {sauceSummary.missing} salsas incluidas pendientes</button>}
+              {orderType === 'DELIVERY' && cashOnDeliveryAvailable ? (
+                <fieldset className={orderStyles.checkoutPayment} aria-label="Forma de pago">
+                  <h3>¿Cómo quieres pagar?</h3>
+                  <div className="grid gap-2">
+                    <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${paymentChoice === 'QR' ? 'border-zinc-950 bg-white' : 'border-zinc-200 bg-white/60'}`}>
+                      <input type="radio" name="payment-choice" className="mt-1 h-4 w-4" checked={paymentChoice === 'QR'} onChange={() => setPaymentChoice('QR')} />
+                      <span><strong>Pagar con QR ahora</strong><span className="block text-sm text-zinc-600">Un solo pago: pedido + envío. Generamos el QR al confirmar.</span></span>
+                    </label>
+                    <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${paymentChoice === 'CASH' ? 'border-zinc-950 bg-white' : 'border-zinc-200 bg-white/60'}`}>
+                      <input type="radio" name="payment-choice" className="mt-1 h-4 w-4" checked={paymentChoice === 'CASH'} onChange={() => setPaymentChoice('CASH')} />
+                      <span><strong>Efectivo al recibir</strong><span className="block text-sm text-zinc-600">Pagas el total al repartidor cuando llega. Ten el monto a mano; el repartidor te da cambio.</span></span>
+                    </label>
+                  </div>
+                </fieldset>
+              ) : (
               <section className={orderStyles.checkoutPayment} aria-label="Forma de pago">
                 <h3>Pagar con QR</h3>
                 <div><strong>{orderType === 'DELIVERY' ? 'Un solo pago: pedido + envío' : 'Pago del pedido'}</strong>
@@ -3397,6 +3456,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
                     : 'Al confirmar, registraremos tu pedido y generaremos el QR por el total general.'}</span>
                 </div>
               </section>
+              )}
               <button
                 type="button"
                 disabled={
@@ -3417,7 +3477,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
                   ? "Validando dirección..."
                   : orderBusy
                     ? "Creando pedido..."
-                    : orderType === 'DINE_IN'
+                    : orderType === 'DINE_IN' || (orderType === 'DELIVERY' && cashOnDeliveryAvailable && paymentChoice === 'CASH')
                       ? 'Confirmar pedido'
                       : 'Confirmar y generar QR'}
               </button>
@@ -3966,7 +4026,19 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
 
       {completedOrder && orderModalOpen && (
         <OrderConfirmation key={completedOrder.trackingToken} order={completedOrder} delivery={deliveryLocation} paymentPaid={paymentPaid}
-          payment={<>{completedOrder.paymentStatus !== "NOT_REQUIRED" && (
+          payment={<>{orderPayment?.provider === 'DRIVER_COD' && (
+              <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-left" data-payment="cash-on-delivery">
+                <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">Efectivo al recibir</p>
+                <p className="mt-1 text-lg font-black text-emerald-950">
+                  {orderPayment.status === 'PAID' ? 'Pago en efectivo recibido' : `Paga ${orderMoney(orderPayment.amount, orderPayment.currency)} al repartidor`}
+                </p>
+                {orderPayment.status !== 'PAID' && <p className="mt-1 text-sm text-emerald-900">Tu pedido ya está confirmado. Ten el monto a mano cuando llegue tu pedido; el repartidor te da cambio.</p>}
+              </div>
+            )}
+            {paymentBusy && paymentChoice === 'CASH' && !orderPayment && (
+              <div className="mt-6 rounded-2xl border border-zinc-200 bg-zinc-50 p-5 text-center text-sm font-semibold text-zinc-600">Registrando tu pago en efectivo…</div>
+            )}
+            {completedOrder.paymentStatus !== "NOT_REQUIRED" && orderPayment?.provider !== 'DRIVER_COD' && !(paymentBusy && paymentChoice === 'CASH' && !orderPayment) && (
               <div className="mt-6 rounded-2xl border border-zinc-200 bg-zinc-50 p-5 text-left">
                 <div className="flex items-center justify-between gap-3">
                   <div>

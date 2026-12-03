@@ -891,6 +891,17 @@ export function createQrPayment(
   );
 }
 
+/** The customer pays in cash when the order arrives (only where the branch allows it). */
+export function createCashOnDeliveryPayment(
+  trackingToken: string,
+  idempotencyKey: string,
+): Promise<CreateQrPaymentResponse> {
+  return apiRequest<CreateQrPaymentResponse>(
+    `/api/v1/payments/orders/${encodeURIComponent(trackingToken)}/cod`,
+    { method: "POST", headers: { "Idempotency-Key": idempotencyKey } },
+  );
+}
+
 export function getOrderPayment(
   trackingToken: string,
 ): Promise<OrderPaymentResponse> {
@@ -2041,6 +2052,8 @@ export interface BranchServices {
   states:Record<BranchServiceKey,BranchServiceState>;
   labels:Record<BranchServiceKey,string>;active:Record<BranchServiceKey,number>;
   deliveryConfigured:boolean;
+  /** Store orders may be paid in cash on delivery (the driver collects it). */
+  cashOnDelivery?:boolean;
 }
 export interface BranchCatalogProduct {id:string;name:string;category:string;price:string;currency:string;available:boolean;priceLocked:boolean;revision:string;imageUrl?:string|null;parentId?:string|null;}
 
@@ -2056,10 +2069,11 @@ export function setCatalogProductImage(productId:string,imageId:string|null){ret
 export function getCatalogBranding(signal?:AbortSignal){return apiRequest<{logoUrl:string|null}>(CONFIG+'/branding',{cache:'no-store',signal});}
 export function setCatalogLogo(imageId:string|null){return apiRequest<{logoUrl:string|null}>(CONFIG+'/branding/logo',{method:'PATCH',body:JSON.stringify({imageId})});}
 export function getBranchServices(signal?:AbortSignal){return apiRequest<BranchServices>('/api/v1/ops/branch-configuration/services',{cache:'no-store',signal});}
+export function saveBranchPayments(value:{cashOnDelivery:boolean;reason:string}){return apiRequest<{cashOnDelivery:boolean}>('/api/v1/ops/branch-configuration/payments',{method:'PATCH',body:JSON.stringify(value)});}
 export function saveBranchServices(value:{revision:string;states:BranchServices['states'];reason:string}){return apiRequest('/api/v1/ops/branch-configuration/services',{method:'PATCH',body:JSON.stringify(value)});}
 export function getBranchCatalog(signal?:AbortSignal){return apiRequest<{products:BranchCatalogProduct[]}>('/api/v1/ops/branch-configuration/products',{cache:'no-store',signal});}
 export function saveBranchCatalogProduct(id:string,value:{revision:string;price:string;available:boolean;reason:string}){return apiRequest('/api/v1/ops/branch-configuration/products/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify(value)});}
-export function getPublicBranchServices(tenant:string,branch:string,signal?:AbortSignal){return apiRequest<{available:Record<BranchServiceKey,boolean>}>('/api/v1/catalog/services?tenant='+encodeURIComponent(tenant)+'&branch='+encodeURIComponent(branch),{cache:'no-store',signal});}
+export function getPublicBranchServices(tenant:string,branch:string,signal?:AbortSignal){return apiRequest<{available:Record<BranchServiceKey,boolean>;cashOnDelivery?:boolean}>('/api/v1/catalog/services?tenant='+encodeURIComponent(tenant)+'&branch='+encodeURIComponent(branch),{cache:'no-store',signal});}
 
 export interface ProductCategoryOption {id:string;name:string;slug:string;}
 export interface ProductCreation {requestId:string;name:string;description:string;categoryId:string;price:string;available:boolean;presentations:{label:string;price:string}[];reason:string;}

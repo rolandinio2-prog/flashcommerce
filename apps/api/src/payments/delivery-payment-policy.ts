@@ -1,7 +1,8 @@
 import { ConflictException } from '@nestjs/common';
 import type { PoolClient } from 'pg';
 
-// Current release policy: local CASH/QR, delivery prepaid bank QR only.
+// Payment policy: local CASH/QR; delivery is prepaid bank QR, or cash on delivery collected by the
+// driver (courier requests, and store orders where the branch turned it on).
 // Keep this boundary shared by all dispatch paths; never infer payment from UI.
 export function assertLocalCashAllowed(orderType: string): void {
   if (!['DINE_IN', 'TAKEAWAY', 'PICKUP'].includes(orderType)) {
@@ -49,11 +50,11 @@ export async function assertDeliveryQrPaid(
     Number(row.total) === 0
   )
     return;
-  // Courier request with cash to collect (FlashCommerce Delivery COD): dispatchable
-  // while the driver's cash collection is pending, and after it was collected.
+  // Cash on delivery (a courier request with cash to collect, or a store order whose customer
+  // chose cash where the branch allows it): dispatchable while the driver's cash collection is
+  // pending, and after it was collected. A store order paid by QR falls through to the QR check.
   if (
     row?.order_type === 'DELIVERY' &&
-    row.order_origin === 'COURIER_REQUEST' &&
     (row.payment_status === 'AWAITING_CONFIRMATION' ||
       row.payment_status === 'PAID')
   ) {
@@ -68,11 +69,14 @@ export async function assertDeliveryQrPaid(
         row.payment_status,
       ],
     );
-    if (cod.rows[0]?.eligible !== true)
+    if (cod.rows[0]?.eligible === true) return;
+    if (
+      row.order_origin === 'COURIER_REQUEST' ||
+      row.payment_status === 'AWAITING_CONFIRMATION'
+    )
       throw new ConflictException(
         'El envío no tiene un cobro contra entrega válido por el monto completo.',
       );
-    return;
   }
   if (!row || row.order_type !== 'DELIVERY' || row.payment_status !== 'PAID') {
     throw new ConflictException(

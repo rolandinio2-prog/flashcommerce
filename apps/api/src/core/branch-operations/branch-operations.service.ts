@@ -18,7 +18,7 @@ import {
   type ServiceKey,
   type ServiceStates,
 } from './service-policy';
-const AUTH_BRANCH = `select b.id::text,b.delivery_enabled from public.branches b join public.tenants t on t.id=b.tenant_id
+const AUTH_BRANCH = `select b.id::text,b.delivery_enabled,b.cash_on_delivery_enabled from public.branches b join public.tenants t on t.id=b.tenant_id
  join public.staff_user_branches sb on sb.tenant_id=b.tenant_id and sb.branch_id=b.id and sb.user_id=$3::uuid
  join public.staff_users u on u.tenant_id=sb.tenant_id and u.id=sb.user_id
  join public.staff_sessions s on s.tenant_id=sb.tenant_id and s.branch_id=sb.branch_id and s.user_id=sb.user_id and s.id=$4::uuid
@@ -96,7 +96,11 @@ export class BranchOperationsService {
       throw new ForbiddenException(
         'Solo un administrador puede configurar la sucursal.',
       );
-    const r = await c.query<{ id: string; delivery_enabled: boolean }>(
+    const r = await c.query<{
+      id: string;
+      delivery_enabled: boolean;
+      cash_on_delivery_enabled: boolean;
+    }>(
       AUTH_BRANCH +
         (write
           ? ' FOR UPDATE OF b FOR SHARE OF t,sb,u,s'
@@ -153,7 +157,34 @@ export class BranchOperationsService {
         labels: SERVICE_LABELS,
         active: await this.active(c, p.tenantId, p.branchId),
         deliveryConfigured: branch.delivery_enabled,
+        cashOnDelivery: branch.cash_on_delivery_enabled,
       };
+    });
+  }
+  /** Cash on delivery for store orders (the driver collects it), turned on per branch. */
+  async savePayments(p: StaffSessionPrincipal, input: unknown) {
+    const data = objectInput(input, ['cashOnDelivery', 'reason']),
+      reason = changeReason(data.reason);
+    if (typeof data.cashOnDelivery !== 'boolean')
+      throw new BadRequestException('Indica si aceptas efectivo contra entrega.');
+    const enabled = data.cashOnDelivery;
+    return this.db.withTransaction(async (c) => {
+      const branch = await this.authorize(c, p, true);
+      if (enabled && !branch.delivery_enabled)
+        throw new ConflictException(
+          'El efectivo contra entrega requiere que la sucursal tenga delivery configurado.',
+        );
+      if (branch.cash_on_delivery_enabled !== enabled) {
+        await c.query(
+          'update public.branches set cash_on_delivery_enabled=$3 where tenant_id=$1::uuid and id=$2::uuid',
+          [p.tenantId, p.branchId, enabled],
+        );
+        await this.audit(c, p, 'PAYMENTS_UPDATED', null, reason,
+          { cashOnDelivery: branch.cash_on_delivery_enabled },
+          { cashOnDelivery: enabled },
+        );
+      }
+      return { cashOnDelivery: enabled };
     });
   }
   async saveServices(p: StaffSessionPrincipal, input: unknown) {
@@ -203,9 +234,10 @@ export class BranchOperationsService {
       throw new BadRequestException('Sucursal inválida.');
     const r = await this.db.query<{
       delivery_enabled: boolean;
+      cash_on_delivery_enabled: boolean;
       states: ServiceStates | null;
     }>(
-      `select b.delivery_enabled,s.states from public.branches b join public.tenants t on t.id=b.tenant_id
+      `select b.delivery_enabled,b.cash_on_delivery_enabled,s.states from public.branches b join public.tenants t on t.id=b.tenant_id
    left join public.branch_service_settings s on s.tenant_id=b.tenant_id and s.branch_id=b.id
    where t.code=$1 and b.code=$2 and t.status='ACTIVE' and b.status='ACTIVE'`,
       [tenant, branch],
@@ -213,13 +245,16 @@ export class BranchOperationsService {
     if (!r.rows[0]) throw new NotFoundException('Sucursal no disponible.');
     const row = r.rows[0],
       states = row.states ? parseStates(row.states) : defaultStates();
-    return {
-      available: Object.fromEntries(
+    const available = Object.fromEntries(
         SERVICE_KEYS.map((k) => [
           k,
           states[k] === 'ENABLED' && (k !== 'DELIVERY' || row.delivery_enabled),
         ]),
-      ) as Record<ServiceKey, boolean>,
+      ) as Record<ServiceKey, boolean>;
+    return {
+      available,
+      // How the customer may pay a delivery order: QR always, cash only where the branch allows it.
+      cashOnDelivery: available.DELIVERY && row.cash_on_delivery_enabled,
     };
   }
   async getProducts(p: StaffSessionPrincipal) {

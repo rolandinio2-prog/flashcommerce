@@ -64,11 +64,18 @@ export class DriverCodCashService {
     trackingToken: string,
     idempotencyKeyInput?: string,
   ) {
-    rejectCashOnDelivery();
     const idempotencyToken = requireIdempotencyToken(idempotencyKeyInput);
 
     return this.databaseService.withTransaction(async (client) => {
       const order = await loadOrderForPayment(client, trackingToken);
+
+      // Store orders may be paid in cash on delivery only where the branch turned it on
+      // (courier requests create their own cash collection and never come through here).
+      const branchPolicy = await client.query<{ enabled: boolean }>(
+        'select cash_on_delivery_enabled as enabled from public.branches where tenant_id=$1::uuid and id=$2::uuid',
+        [order.tenant_id, order.branch_id],
+      );
+      if (branchPolicy.rows[0]?.enabled !== true) rejectCashOnDelivery();
 
       const idempotencyKey = `cod:${order.id}:${idempotencyToken}`;
 
@@ -390,7 +397,12 @@ export class DriverCodCashService {
 
             set
               payment_status =
-                'AWAITING_CONFIRMATION'
+                'AWAITING_CONFIRMATION',
+              -- Choosing cash on delivery sends the order to the kitchen, as a paid QR does.
+              status = case
+                when status = 'PENDING' then 'CONFIRMED'
+                else status
+              end
 
             where id = $1::uuid
               and payment_status <> 'PAID'
@@ -432,14 +444,16 @@ export class DriverCodCashService {
     client: PoolClient,
     input: DriverCodCashCollectionInput,
   ) {
-    // Cash on delivery is enabled only for courier requests (FlashCommerce Delivery);
-    // store delivery orders stay prepaid-QR only.
-    const origin = await client.query<{ order_origin: string }>(
-      'select order_origin from public.orders where tenant_id=$1::uuid and branch_id=$2::uuid and id=$3::uuid',
+    // The driver collects cash only for orders that carry a cash-on-delivery attempt: courier
+    // requests, and store orders whose customer chose cash where the branch allowed it. Once
+    // chosen it is honored even if the branch turns the option off later.
+    const cod = await client.query<{ present: boolean }>(
+      `select exists (select 1 from public.order_payments where tenant_id=$1::uuid and branch_id=$2::uuid
+         and order_id=$3::uuid and method='CASH' and provider='DRIVER_COD'
+         and status in ('AWAITING_CONFIRMATION','PAID')) as present`,
       [input.tenantId, input.branchId, input.orderId],
     );
-    if (origin.rows[0]?.order_origin !== 'COURIER_REQUEST')
-      rejectCashOnDelivery();
+    if (cod.rows[0]?.present !== true) rejectCashOnDelivery();
     const cashReceivedAmount = requireCashAmount(input.cashReceivedAmount);
 
     const idempotencyToken = requireIdempotencyToken(input.idempotencyKey);

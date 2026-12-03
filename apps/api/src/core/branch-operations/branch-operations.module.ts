@@ -44,6 +44,12 @@ export class BranchConfigurationController {
   saveServices(@Req() r: StaffAuthenticatedRequest, @Body() body: unknown) {
     return this.service.saveServices(r.staff, body);
   }
+  @Patch('payments')
+  @OperationPermission('configuration.write')
+  @Throttle({ default: { limit: 15, ttl: 60_000 } })
+  savePayments(@Req() r: StaffAuthenticatedRequest, @Body() body: unknown) {
+    return this.service.savePayments(r.staff, body);
+  }
   @Get('product-creation-options')
   @OperationPermission('configuration.read')
   creationOptions(@Req() r: StaffAuthenticatedRequest) {

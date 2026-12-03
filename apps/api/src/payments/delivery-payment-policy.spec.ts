@@ -8,11 +8,11 @@ import {
 
 const scope = { tenant_id: 't', branch_id: 'b', order_id: 'o' };
 
-function client(order: Record<string, string> | null, eligible: boolean) {
-  const query = jest
-    .fn()
-    .mockResolvedValueOnce({ rows: order ? [order] : [] })
-    .mockResolvedValueOnce({ rows: [{ eligible }] });
+// Answers, in order: the order row, then each payment check (cash on delivery first for a
+// delivery that is PAID or AWAITING_CONFIRMATION, then the QR check for a QR-paid order).
+function client(order: Record<string, string> | null, ...eligible: boolean[]) {
+  const query = jest.fn().mockResolvedValueOnce({ rows: order ? [order] : [] });
+  for (const e of eligible) query.mockResolvedValueOnce({ rows: [{ eligible: e }] });
   return { client: { query } as unknown as PoolClient, query };
 }
 const paidDelivery = {
@@ -43,9 +43,10 @@ describe('delivery QR payment policy', () => {
     'with PAYMENT_PROVIDER=%s only accepts confirmed %s payments for the full amount',
     async (env, provider) => {
       process.env.PAYMENT_PROVIDER = env;
-      const { client: c, query } = client(paidDelivery, true);
+      // Not a cash-on-delivery order, so the QR check decides.
+      const { client: c, query } = client(paidDelivery, false, true);
       await expect(assertDeliveryQrPaid(c, scope)).resolves.toBeUndefined();
-      expect((query.mock.calls as unknown[][][])[1][1]).toEqual([
+      expect((query.mock.calls as unknown[][][])[2][1]).toEqual([
         't',
         'b',
         'o',
@@ -104,32 +105,36 @@ describe('delivery QR payment policy', () => {
     );
   });
 
-  it('keeps store delivery orders on prepaid QR only (cash pending is rejected)', async () => {
+  it.each(['AWAITING_CONFIRMATION', 'PAID'])(
+    'lets a store order paid in cash on delivery (%s) be dispatched with its DRIVER_COD payment',
+    async (status) => {
+      const { client: c, query } = client(
+        { ...paidDelivery, payment_status: status, order_origin: 'PUBLIC_MENU' },
+        true,
+      );
+      await expect(assertDeliveryQrPaid(c, scope)).resolves.toBeUndefined();
+      expect(query).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it('rejects a store order awaiting payment without a cash-on-delivery attempt', async () => {
     const { client: c } = client(
-      {
-        ...paidDelivery,
-        payment_status: 'AWAITING_CONFIRMATION',
-        order_origin: 'PUBLIC_MENU',
-      },
-      true,
+      { ...paidDelivery, payment_status: 'AWAITING_CONFIRMATION', order_origin: 'PUBLIC_MENU' },
+      false,
     );
     await expect(assertDeliveryQrPaid(c, scope)).rejects.toThrow(
-      'Delivery requiere pago QR confirmado antes del despacho.',
+      'El envío no tiene un cobro contra entrega válido por el monto completo.',
     );
   });
 
   it('rejects when no eligible confirmed QR payment exists', async () => {
-    const { client: c } = client(paidDelivery, false);
+    const { client: c } = client(paidDelivery, false, false);
     await expect(assertDeliveryQrPaid(c, scope)).rejects.toThrow(
       'No existe un pago QR confirmado por el importe completo del pedido.',
     );
   });
 
   it.each([
-    [
-      'unpaid order',
-      { ...paidDelivery, payment_status: 'AWAITING_CONFIRMATION' },
-    ],
     ['non-delivery order', { ...paidDelivery, order_type: 'TAKEAWAY' }],
     ['missing order', null],
     [
