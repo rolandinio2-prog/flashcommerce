@@ -98,7 +98,8 @@ test('cash on delivery: branch switch, customer choice and confirmed order', asy
     const ops = await request.get(api('/ops/orders'), { headers: staffHeaders });
     expect(ops.status(), await ops.text()).toBe(200);
     const listed = ((await ops.json()) as { orders: { orderNumber: string | number; cashOnDelivery?: boolean }[] }).orders
-      .find((o) => Number(o.orderNumber) === order.orderNumber);
+      .find((o) => Number(o.orderNumber) === Number(order.orderNumber));
+    expect(listed, 'the order is in the Ops list').toBeTruthy();
     expect(listed?.cashOnDelivery).toBe(true);
   } finally {
     if (orderId) {
