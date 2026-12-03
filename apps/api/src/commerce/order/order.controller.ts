@@ -19,6 +19,7 @@ import {
 import { CheckoutService } from './checkout.service';
 import { CustomerRecoveryService } from './customer-recovery.service';
 import { OrderTrackingService } from './order-tracking.service';
+import { PushService } from '../../core/push/push.service';
 import type {
   CreateOrderInput,
   CustomerRecoveryEnrollInput,
@@ -31,6 +32,7 @@ export class OrderController {
     private readonly checkout: CheckoutService,
     private readonly customerRecovery: CustomerRecoveryService,
     private readonly orderTracking: OrderTrackingService,
+    private readonly push: PushService,
   ) {}
 
   // =======================================================
@@ -252,6 +254,21 @@ export class OrderController {
   ) {
     return this.orderTracking.getDeliveryLocation(trackingToken);
   }
+  // Etapa 4: the FastPay app on this phone follows the order (push on each milestone).
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Post('track/:trackingToken/push-device')
+  subscribePush(
+    @Param('trackingToken', new ParseUUIDPipe())
+    trackingToken: string,
+    @Body() body: { token?: unknown; platform?: unknown } | undefined,
+  ) {
+    return this.push.subscribeCustomerOrder(
+      trackingToken,
+      body?.token,
+      body?.platform,
+    );
+  }
+
   @Get('track/:trackingToken/delivery-pod')
   getDeliveryPod(
     @Param('trackingToken', new ParseUUIDPipe())

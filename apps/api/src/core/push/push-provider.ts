@@ -21,6 +21,11 @@ export interface PushMessage {
   data: Record<string, string>;
   /** Same tag = the phone replaces the previous notice instead of stacking a duplicate. */
   tag?: string;
+  /**
+   * Android only: 'system' lets Android show it on this channel (customer app: order updates);
+   * otherwise it goes data-only and the driver app shows it itself (incoming-call style).
+   */
+  androidChannel?: string;
 }
 
 /** UNREGISTERED: the token is dead (app removed, data cleared) and the device must be disabled. */
@@ -76,7 +81,11 @@ export function fcmAssertion(c: FcmConfig, nowSeconds: number): string {
  *    shows it like an incoming call: full-screen over the lock screen, ringing (title/body/tag in data).
  *  - iOS: a regular alert, time-sensitive so it breaks through Focus.
  */
-export function fcmBody(token: string, m: PushMessage, platform: 'ANDROID' | 'IOS' = 'ANDROID') {
+export function fcmBody(
+  token: string,
+  m: PushMessage,
+  platform: 'ANDROID' | 'IOS' = 'ANDROID',
+) {
   if (platform === 'IOS') {
     return {
       message: {
@@ -85,7 +94,30 @@ export function fcmBody(token: string, m: PushMessage, platform: 'ANDROID' | 'IO
         data: m.data,
         apns: {
           headers: { 'apns-priority': '10' },
-          payload: { aps: { sound: 'default', 'interruption-level': 'time-sensitive' } },
+          payload: {
+            aps: { sound: 'default', 'interruption-level': 'time-sensitive' },
+          },
+        },
+      },
+    };
+  }
+  if (m.androidChannel) {
+    // Customer app: a regular notification Android shows itself (tap opens the app with the data).
+    return {
+      message: {
+        token,
+        notification: { title: m.title, body: m.body },
+        data: m.data,
+        android: {
+          priority: 'HIGH',
+          ttl: '3600s',
+          notification: {
+            channel_id: m.androidChannel,
+            notification_priority: 'PRIORITY_HIGH',
+            visibility: 'PUBLIC',
+            color: '#0234B4',
+            ...(m.tag ? { tag: m.tag } : {}),
+          },
         },
       },
     };
@@ -93,7 +125,12 @@ export function fcmBody(token: string, m: PushMessage, platform: 'ANDROID' | 'IO
   return {
     message: {
       token,
-      data: { ...m.data, title: m.title, body: m.body, ...(m.tag ? { tag: m.tag } : {}) },
+      data: {
+        ...m.data,
+        title: m.title,
+        body: m.body,
+        ...(m.tag ? { tag: m.tag } : {}),
+      },
       android: { priority: 'HIGH', ttl: '600s' },
     },
   };

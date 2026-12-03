@@ -11,6 +11,7 @@ import {
   type PublicDeliveryLocation,
 } from "../../../../lib/flash-api";
 import { useEffect, useRef, useState } from "react";
+import { followOrderOnThisPhone } from "../../../../lib/customer-push";
 
 import {
   getOrderTracking,
@@ -156,6 +157,8 @@ export function confirmationHref(order: CreatedOrder, token: string) {
   return '/menu/'+encodeURIComponent(order.tenant.code)+'/'+encodeURIComponent(order.branch.code)+'#order='+encodeURIComponent(token);
 }
 export default function TrackingPageClient({trackingToken}:{trackingToken:string}) {
+  // Etapa 4: in the FastPay app this phone gets this order's updates.
+  useEffect(()=>{ void followOrderOnThisPhone('', trackingToken); },[trackingToken]);
   const [mapExpanded,setMapExpanded]=useState(false);
   const expandButton=useRef<HTMLButtonElement>(null);
   const scrollBeforeExpand=useRef(0);

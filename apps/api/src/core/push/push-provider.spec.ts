@@ -7,7 +7,7 @@ import {
   fcmTokenIsDead,
   pushProvider,
 } from './push-provider';
-import { assignedMessage } from './push.service';
+import { assignedMessage, orderStatusMessage } from './push.service';
 
 const { privateKey, publicKey } = generateKeyPairSync('rsa', {
   modulusLength: 2048,
@@ -53,17 +53,28 @@ describe('push provider', () => {
   });
 
   it('sends Android a high-priority data-only message the app shows itself', () => {
-    const body = fcmBody('tok', { title: 'T', body: 'B', data: { kind: 'X' }, tag: 'delivery-1' });
+    const body = fcmBody('tok', {
+      title: 'T',
+      body: 'B',
+      data: { kind: 'X' },
+      tag: 'delivery-1',
+    });
     expect(body.message).toEqual({
       token: 'tok',
       data: { kind: 'X', title: 'T', body: 'B', tag: 'delivery-1' },
       android: { priority: 'HIGH', ttl: '600s' },
     });
-    expect(fcmBody('tok', { title: 'T', body: 'B', data: {} }).message.data).toEqual({ title: 'T', body: 'B' });
+    expect(
+      fcmBody('tok', { title: 'T', body: 'B', data: {} }).message.data,
+    ).toEqual({ title: 'T', body: 'B' });
   });
 
   it('sends iOS a time-sensitive alert', () => {
-    const body = fcmBody('tok', { title: 'T', body: 'B', data: { kind: 'X' } }, 'IOS');
+    const body = fcmBody(
+      'tok',
+      { title: 'T', body: 'B', data: { kind: 'X' } },
+      'IOS',
+    );
     expect(body.message).toMatchObject({
       notification: { title: 'T', body: 'B' },
       data: { kind: 'X' },
@@ -83,9 +94,70 @@ describe('push provider', () => {
     expect(m.body).toBe(
       'Recoge en Mr. Pollo Central → Lleva a Av. Busch 123. Cobra Bs 45.50 al entregar. Toca para verlo y aceptarlo.',
     );
-    expect(m.data).toEqual({ kind: 'DELIVERY_ASSIGNED', deliveryId: 'd-1', orderNumber: '62' });
+    expect(m.data).toEqual({
+      kind: 'DELIVERY_ASSIGNED',
+      deliveryId: 'd-1',
+      orderNumber: '62',
+    });
     expect(m.tag).toBe('delivery-d-1');
-    expect(assignedMessage('d-2', null).body).toBe('Tienes un envío nuevo. Toca para verlo y aceptarlo.');
+    expect(assignedMessage('d-2', null).body).toBe(
+      'Tienes un envío nuevo. Toca para verlo y aceptarlo.',
+    );
+  });
+
+  it('sends the customer app a system notification on the order channel', () => {
+    const body = fcmBody('tok', {
+      title: 'T',
+      body: 'B',
+      data: { kind: 'ORDER_STATUS' },
+      tag: 'order-1',
+      androidChannel: 'pedidos',
+    });
+    expect(body.message).toMatchObject({
+      notification: { title: 'T', body: 'B' },
+      data: { kind: 'ORDER_STATUS' },
+      android: {
+        priority: 'HIGH',
+        notification: {
+          channel_id: 'pedidos',
+          tag: 'order-1',
+          visibility: 'PUBLIC',
+        },
+      },
+    });
+  });
+
+  it('tells the customer each order milestone', () => {
+    const order = {
+      order_number: '68',
+      tracking_token: 'tk',
+      order_type: 'DELIVERY',
+      store: 'Mr. Pollo',
+      cash: '148',
+      currency: 'BOB',
+    };
+    expect(orderStatusMessage('CONFIRMED', order)?.title).toBe(
+      'Pedido #68 confirmado',
+    );
+    expect(orderStatusMessage('DELIVERY_EN_ROUTE', order)?.body).toBe(
+      'Pedido #68 de Mr. Pollo va hacia tu dirección. Ten a mano Bs 148.00 en efectivo.',
+    );
+    expect(
+      orderStatusMessage('READY', {
+        ...order,
+        order_type: 'TAKEAWAY',
+        cash: null,
+      })?.title,
+    ).toBe('Pedido #68 listo para retirar');
+    const done = orderStatusMessage('COMPLETED', order)!;
+    expect(done.data).toEqual({
+      kind: 'ORDER_STATUS',
+      status: 'COMPLETED',
+      trackingToken: 'tk',
+      url: '/track/tk',
+    });
+    expect(done.androidChannel).toBe('pedidos');
+    expect(orderStatusMessage('PENDING', order)).toBeNull();
   });
 
   it('recognises dead tokens', () => {

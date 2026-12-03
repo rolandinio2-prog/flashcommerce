@@ -2,6 +2,8 @@
 
 import { useEffect } from 'react';
 
+import { listenToNoticeTaps } from '../../lib/customer-push';
+
 type AppPlugin = {
   getLaunchUrl?: () => Promise<{ url?: string } | undefined>;
   addListener?: (event: 'appUrlOpen', cb: (e: { url?: string }) => void) => Promise<{ remove: () => Promise<void> }>;
@@ -48,7 +50,9 @@ export default function NativeDeepLinks() {
     // Link tapped while the app is open or in the background.
     let remove: (() => Promise<void>) | undefined;
     void app.addListener?.('appUrlOpen', (e) => go(e.url)).then((h) => { remove = h.remove; }).catch(() => undefined);
-    return () => { void remove?.().catch(() => undefined); };
+    // Etapa 4: a tapped order notice opens its tracking page.
+    const stopTaps = listenToNoticeTaps();
+    return () => { stopTaps(); void remove?.().catch(() => undefined); };
   }, []);
   return null;
 }

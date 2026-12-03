@@ -1,3 +1,4 @@
+import { PushModule } from '../../core/push/push.module';
 import { CartService } from '../cart/cart.service';
 import { CatalogService } from '../catalog/catalog.service';
 import { PaymentsModule } from '../../payments/payments.module';
@@ -17,7 +18,7 @@ import { OpsOrderQueryService } from './ops-order-query.service';
 import { StockReservationExpiryService } from './stock-reservation-expiry.service';
 
 @Module({
-  imports: [OperationsModule, DeliveryModule, PaymentsModule],
+  imports: [OperationsModule, DeliveryModule, PaymentsModule, PushModule],
 
   controllers: [OrderController, OpsOrderController, OpsPosController],
 

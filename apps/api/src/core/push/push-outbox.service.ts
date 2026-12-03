@@ -11,9 +11,12 @@ import { PushService } from './push.service';
 
 type OutboxRow = {
   id: string;
+  kind: string;
   tenant_id: string;
-  driver_id: string;
-  delivery_id: string;
+  driver_id: string | null;
+  delivery_id: string | null;
+  order_id: string | null;
+  order_status: string | null;
   branch_name: string | null;
 };
 
@@ -74,7 +77,8 @@ export class PushOutboxService
             for update skip locked)
          update public.push_outbox o set processed_at = now()
            from next where o.id = next.id
-         returning o.id::text, o.tenant_id::text, o.driver_id::text, o.delivery_id::text,
+         returning o.id::text, o.kind, o.tenant_id::text, o.driver_id::text, o.delivery_id::text,
+           o.order_id::text, o.order_status,
            (select b.name from public.branches b where b.id = o.branch_id) as branch_name`,
       );
       // Keep a week of history.
@@ -85,12 +89,17 @@ export class PushOutboxService
     });
     for (const row of rows) {
       if (this.stopped) break;
-      await this.push.sendDriverAssigned(
-        row.tenant_id,
-        row.driver_id,
-        row.delivery_id,
-        row.branch_name,
-      );
+      if (row.kind === 'ORDER_STATUS' && row.order_id && row.order_status) {
+        // Etapa 4: the customer's phones that follow this order.
+        await this.push.sendOrderStatus(row.order_id, row.order_status);
+      } else if (row.driver_id && row.delivery_id) {
+        await this.push.sendDriverAssigned(
+          row.tenant_id,
+          row.driver_id,
+          row.delivery_id,
+          row.branch_name,
+        );
+      }
     }
   }
 }

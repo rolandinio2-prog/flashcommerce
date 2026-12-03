@@ -23,6 +23,7 @@ import { ProductCarouselThumbnails } from "./product-carousel-thumbnails";
 import { OrderCart } from "./order-cart";
 import LiveBanner from "./live-banner";
 import StoreInfoBar from "./store-info-bar";
+import { followOrderOnThisPhone } from "../../../lib/customer-push";
 import { revealVisibleProduct, OrderProductCard, OrderButton, orderMoney } from "./order-product-card";
 import orderStyles from "./order-design.module.css";
 import { useEffect, useRef, useState } from "react";
@@ -2483,6 +2484,9 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
         window.localStorage.setItem(orderStorageKey, order.trackingToken);
 
         setActiveTrackingToken(order.trackingToken);
+
+        // Etapa 4: in the FastPay app this phone gets the order's updates.
+        void followOrderOnThisPhone('', order.trackingToken);
 
         // Table and takeaway orders may not have contact data yet.
         // Ask in the payment card instead of creating a doomed payment attempt.

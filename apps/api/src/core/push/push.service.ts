@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 
 import { DatabaseService } from '../database/database.service';
 import {
@@ -24,6 +29,69 @@ function requireToken(input: unknown): string {
 }
 
 /** M2: phones that receive push, and the notices the platform sends to them. */
+/** Etapa 4: what the customer reads for each milestone of their order (null = no notice). */
+export function orderStatusMessage(
+  status: string,
+  o: {
+    order_number: string;
+    tracking_token: string;
+    order_type: string;
+    store: string;
+    cash: string | null;
+    currency: string;
+  },
+): PushMessage | null {
+  const n = `Pedido #${o.order_number}`;
+  const delivery = o.order_type === 'DELIVERY';
+  const cash =
+    o.cash && Number(o.cash) > 0
+      ? ` Ten a mano ${o.currency === 'BOB' ? 'Bs' : o.currency} ${Number(o.cash).toFixed(2)} en efectivo.`
+      : '';
+  const texts: Record<string, [string, string]> = {
+    CONFIRMED: [
+      `${n} confirmado`,
+      `${o.store} recibió tu pedido y lo va a preparar.`,
+    ],
+    PREPARING: [
+      `Estamos preparando tu pedido`,
+      `${n} de ${o.store} está en preparación.`,
+    ],
+    READY: delivery
+      ? [`${n} listo`, `Tu pedido está listo y sale pronto con el repartidor.`]
+      : [
+          `${n} listo para retirar`,
+          `Ya puedes pasar a recogerlo en ${o.store}.`,
+        ],
+    DELIVERY_EN_ROUTE: [
+      `Tu pedido va en camino`,
+      `${n} de ${o.store} va hacia tu dirección.${cash}`,
+    ],
+    DELIVERY_ARRIVED: [
+      `Tu repartidor llegó`,
+      `Sal a recibir tu pedido y dale tu código de entrega.${cash}`,
+    ],
+    COMPLETED: [`${n} entregado`, `¡Gracias por comprar en ${o.store}!`],
+    CANCELLED: [
+      `${n} cancelado`,
+      `Tu pedido fue cancelado. Abre el seguimiento para ver el detalle.`,
+    ],
+  };
+  const t = texts[status];
+  if (!t) return null;
+  return {
+    title: t[0].slice(0, 120),
+    body: t[1].slice(0, 300),
+    data: {
+      kind: 'ORDER_STATUS',
+      status,
+      trackingToken: o.tracking_token,
+      url: `/track/${o.tracking_token}`,
+    },
+    tag: `order-${o.tracking_token}`,
+    androidChannel: 'pedidos',
+  };
+}
+
 /** "Nuevo envío asignado · Pedido #62" + pickup → destination (+ cash to collect). */
 export function assignedMessage(
   deliveryId: string,
@@ -38,7 +106,10 @@ export function assignedMessage(
 ): PushMessage {
   const order = info?.order_number ? ` · Pedido #${info.order_number}` : '';
   const pickup = info?.pickup || branchName;
-  const route = [pickup ? `Recoge en ${pickup}` : null, info?.address ? `Lleva a ${info.address}` : null]
+  const route = [
+    pickup ? `Recoge en ${pickup}` : null,
+    info?.address ? `Lleva a ${info.address}` : null,
+  ]
     .filter(Boolean)
     .join(' → ');
   const cash =
@@ -205,14 +276,137 @@ export class PushService {
   ): Promise<number> {
     const provider = pushProvider();
     if (!provider) return 0;
-    const devices = await this.db.query<{ id: string; token: string; platform: string }>(
+    const devices = await this.db.query<{
+      id: string;
+      token: string;
+      platform: string;
+    }>(
       `select id::text, token, platform from public.push_devices
         where tenant_id = $1::uuid and driver_id = $2::uuid and status = 'ACTIVE'`,
       [tenantId, driverId],
     );
+    return this.sendToDevices(
+      provider,
+      tenantId,
+      driverId,
+      devices.rows,
+      kind,
+      message,
+    );
+  }
+
+  /**
+   * Etapa 4: a customer phone subscribes to one order's updates (placed or tracked in the FastPay app).
+   * The tracking token is the order's capability link, so whoever holds it may follow the order.
+   */
+  async subscribeCustomerOrder(
+    trackingTokenInput: string,
+    tokenInput: unknown,
+    platformInput: unknown,
+  ) {
+    const token = requireToken(tokenInput);
+    const platform =
+      typeof platformInput === 'string'
+        ? platformInput.trim().toUpperCase()
+        : '';
+    if (!PLATFORMS.has(platform))
+      throw new BadRequestException('platform must be ANDROID or IOS');
+    const order = await this.db.query<{ id: string; tenant_id: string }>(
+      `select id::text, tenant_id::text from public.orders where tracking_token = $1::uuid`,
+      [trackingTokenInput],
+    );
+    if (!order.rows[0]) throw new NotFoundException('Pedido no encontrado.');
+    await this.db.withTransaction(async (client) => {
+      // A token belongs to one phone; a customer phone is not tied to one business.
+      const device = await client.query<{ id: string }>(
+        `insert into public.push_devices (tenant_id, audience, driver_id, platform, token)
+         values (null, 'CUSTOMER', null, $1, $2)
+         on conflict (token) do update set
+           tenant_id = null, audience = 'CUSTOMER', driver_id = null,
+           platform = excluded.platform, status = 'ACTIVE', disabled_reason = null,
+           last_seen_at = now(), updated_at = now()
+         returning id::text`,
+        [platform, token],
+      );
+      await client.query(
+        `insert into public.push_order_subscriptions (tenant_id, order_id, device_id)
+         values ($1::uuid, $2::uuid, $3::uuid)
+         on conflict (order_id, device_id) do nothing`,
+        [order.rows[0].tenant_id, order.rows[0].id, device.rows[0].id],
+      );
+    });
+    return { subscribed: true, pushEnabled: pushProvider() !== null };
+  }
+
+  /** Etapa 4: an order (or its delivery) reached a milestone; tell its subscribed phones. Never throws. */
+  async sendOrderStatus(orderId: string, status: string): Promise<void> {
+    try {
+      const provider = pushProvider();
+      if (!provider) return;
+      const info = await this.db.query<{
+        tenant_id: string;
+        order_number: string;
+        tracking_token: string;
+        order_type: string;
+        store: string;
+        cash: string | null;
+        currency: string;
+      }>(
+        `select o.tenant_id::text, o.order_number::text, o.tracking_token::text, o.order_type,
+                t.name as store, o.currency,
+                (select p.amount::text from public.order_payments p
+                  where p.order_id = o.id and p.method = 'CASH' and p.provider = 'DRIVER_COD'
+                    and p.status = 'AWAITING_CONFIRMATION' limit 1) as cash
+           from public.orders o join public.tenants t on t.id = o.tenant_id
+          where o.id = $1::uuid`,
+        [orderId],
+      );
+      const order = info.rows[0];
+      if (!order) return;
+      const message = orderStatusMessage(status, order);
+      if (!message) return;
+      const devices = await this.db.query<{
+        id: string;
+        token: string;
+        platform: string;
+      }>(
+        `select d.id::text, d.token, d.platform
+           from public.push_order_subscriptions s
+           join public.push_devices d on d.id = s.device_id and d.status = 'ACTIVE'
+          where s.order_id = $1::uuid`,
+        [orderId],
+      );
+      await this.sendToDevices(
+        provider,
+        order.tenant_id,
+        null,
+        devices.rows,
+        'ORDER_STATUS',
+        message,
+      );
+    } catch (e: unknown) {
+      this.logger.warn(
+        `Push ORDER_STATUS failed: ${e instanceof Error ? e.message : String(e)}`,
+      );
+    }
+  }
+
+  private async sendToDevices(
+    provider: PushProviderName,
+    tenantId: string,
+    driverId: string | null,
+    devices: { id: string; token: string; platform: string }[],
+    kind: string,
+    message: PushMessage,
+  ): Promise<number> {
     let sent = 0;
-    for (const device of devices.rows) {
-      const result = await this.deliver(provider, device.token, message, device.platform === 'IOS' ? 'IOS' : 'ANDROID');
+    for (const device of devices) {
+      const result = await this.deliver(
+        provider,
+        device.token,
+        message,
+        device.platform === 'IOS' ? 'IOS' : 'ANDROID',
+      );
       if (result.ok) sent++;
       else if (result.unregistered) {
         await this.db.query(
