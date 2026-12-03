@@ -413,7 +413,9 @@ export default function OpsOrdersClient({
 
     if (
       (nextStatus === "CONFIRMED" || nextStatus === "PREPARING") &&
-      !isOrderPaymentVerified(order)
+      !isOrderPaymentVerified(order) &&
+      // Cash on delivery: the driver collects it, so the kitchen may prepare it.
+      !order.cashOnDelivery
     ) {
       setError("El pedido no puede avanzar hasta verificar el pago");
 

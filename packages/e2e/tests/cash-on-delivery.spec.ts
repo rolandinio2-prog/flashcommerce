@@ -101,6 +101,14 @@ test('cash on delivery: branch switch, customer choice and confirmed order', asy
       .find((o) => Number(o.orderNumber) === Number(order.orderNumber));
     expect(listed, 'the order is in the Ops list').toBeTruthy();
     expect(listed?.cashOnDelivery).toBe(true);
+
+    // And the kitchen can start preparing it (the server accepts cash on delivery, not only a paid QR).
+    const preparing = await request.patch(api(`/ops/orders/${orderId}/status`), {
+      headers: staffHeaders,
+      data: { status: 'PREPARING' },
+    });
+    expect(preparing.status(), await preparing.text()).toBe(200);
+    expect(await fixture.orderState(order.orderNumber)).toMatchObject({ orderStatus: 'PREPARING' });
   } finally {
     if (orderId) {
       // Keep the test order out of the kitchen and of dispatch.
