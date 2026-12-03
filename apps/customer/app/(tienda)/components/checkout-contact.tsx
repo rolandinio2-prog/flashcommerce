@@ -12,7 +12,7 @@ export default function CheckoutContact({ name, phone, onName, onPhone, disabled
 }) {
   const id = useId();
   return <section className={styles.checkoutContact} aria-label="Tus datos y recuperación" aria-busy={saving}>
-    <h3>Tus datos y recuperación</h3>
+    <h3>Tus datos</h3>
     {!samePhone && onMode && <div className={styles.contactModes} role="group" aria-label="Acceso a tus datos">
       <button type="button" aria-pressed={mode==='recover'} disabled={disabled} onClick={()=>onMode('recover')}>Ya soy cliente</button>
       <button type="button" aria-pressed={mode==='register'} disabled={disabled} onClick={()=>onMode('register')}>Primera vez</button>
@@ -24,7 +24,7 @@ export default function CheckoutContact({ name, phone, onName, onPhone, disabled
     <div className={`${styles.contactPair} ${samePhone && !editing ? styles.contactPairVerified : ""}`}>
     <label className={styles.contactField} htmlFor={`${id}-phone`}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 3 4 4-2 3a16 16 0 0 0 7 7l3-2 4 4-2 3C10 23 1 14 2 5Z"/></svg>
-      <span><span>Nro. de teléfono / WhatsApp</span><input id={`${id}-phone`} type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={e=>onPhone(e.target.value)} placeholder="Ej.: 70000000" disabled={disabled} readOnly={editing} required maxLength={25}/></span>
+      <span><span>Celular (WhatsApp)</span><input id={`${id}-phone`} type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={e=>onPhone(e.target.value)} placeholder="Ej.: 70000000" disabled={disabled} readOnly={editing} required maxLength={25}/></span>
     </label>
     {(!samePhone || editing) && <div className={`${styles.contactField} ${styles.contactCodeField}`}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg>
@@ -34,11 +34,11 @@ export default function CheckoutContact({ name, phone, onName, onPhone, disabled
     <p id={`${id}-help`} className={styles.registrationHelp}>{editing ? 'Para cambiar tu nombre, confirma tu código actual y pulsa Guardar nombre.' : samePhone ? 'Tu código ya está verificado. No necesitas escribirlo otra vez.' : mode==='recover' ? 'Ingresa tu teléfono y código de 6 dígitos. Validaremos el acceso antes de mostrar tus datos.' : 'Completa los tres campos. Se guardarán automáticamente. Si ya tienes cuenta, usa tu código actual.'}</p>
     <div className={`${styles.contactAutoStatus} ${saved ? styles.contactAutoSaved : error ? styles.contactAutoError : ''}`} role="status" aria-live="polite" aria-atomic="true">
       <span aria-hidden="true">{saved ? '✓' : saving ? '◌' : error ? '!' : '○'}</span>
-      <span>{saving ? 'Verificando tus datos…' : error ? 'No pudimos verificar el acceso' : saved ? 'Datos verificados' : pending ? 'Preparando la verificación…' : message}</span>
+      <span>{saving ? 'Verificando tus datos…' : error ? error : saved ? 'Datos verificados' : pending ? 'Preparando la verificación…' : message}</span>
     </div>
     {samePhone && !editing && onEdit && <button type="button" className={styles.contactEdit} disabled={disabled} onClick={onEdit}>Editar nombre</button>}
     {samePhone && editing && <div className={styles.contactModes}><button type="button" disabled={disabled || retryDisabled} onClick={onSaveEdit}>Guardar nombre</button><button type="button" disabled={disabled} onClick={onCancelEdit}>Cancelar</button></div>}
     {saved && <p className={styles.contactAutoHint}>{savedHint}</p>}
-    {error && <div className={styles.contactAutoFailure}><p role="alert">{error}</p><button type="button" disabled={disabled || retryDisabled} onClick={onRetry}>Reintentar</button></div>}
+    {error && <div className={styles.contactAutoFailure}><button type="button" disabled={disabled || retryDisabled} onClick={onRetry}>Reintentar</button></div>}
   </section>;
 }

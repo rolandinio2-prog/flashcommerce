@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
+import { Icon } from './fp-icons';
 import styles from './orders-history.module.css';
 
 export default function OrdersDialog({ children, onClose }: { children: ReactNode; onClose: () => void }) {
@@ -23,8 +24,8 @@ export default function OrdersDialog({ children, onClose }: { children: ReactNod
     onCancel={event => { event.preventDefault(); onClose(); }}>
     <div className={styles.shell}>
       <header className={styles.header}>
-        <div><p className={styles.eyebrow}>Tus compras</p><h2 id="orders-history-title">Mis pedidos</h2></div>
-        <button autoFocus type="button" aria-label="Cerrar Mis pedidos" className={styles.close} onClick={onClose}>×</button>
+        <h2 id="orders-history-title">Mis pedidos</h2>
+        <button autoFocus type="button" aria-label="Cerrar Mis pedidos" className={styles.close} onClick={onClose}><Icon name="close" /></button>
       </header>
       <div className={styles.body}>{children}</div>
     </div>

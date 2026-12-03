@@ -4,6 +4,7 @@ import {createMonitorSnapshotSync} from '../../../_shared/delivery-monitor-snaps
 
 
 import Link from "next/link";
+import { formatMoney } from "../../../../lib/money";
 import styles from './tracking-design.module.css';
 import TrackingMapClient from "../../components/tracking-map-client";
 import {
@@ -19,38 +20,6 @@ import {
   type FlashOrderStatus,
   type OrderPaymentStatus,
 } from "../../../../lib/flash-api";
-
-const ORDER_PROGRESS: Array<{
-  status: FlashOrderStatus;
-  label: string;
-  description: string;
-}> = [
-  {
-    status: "PENDING",
-    label: "Recibido",
-    description: "Recibimos tu pedido.",
-  },
-  {
-    status: "CONFIRMED",
-    label: "Confirmado",
-    description: "El comercio confirmó tu pedido.",
-  },
-  {
-    status: "PREPARING",
-    label: "En preparación",
-    description: "Estamos preparando tu pedido.",
-  },
-  {
-    status: "READY",
-    label: "Listo",
-    description: "Tu pedido está listo.",
-  },
-  {
-    status: "COMPLETED",
-    label: "Completado",
-    description: "El pedido fue completado.",
-  },
-];
 
 const ORDER_TYPE_LABELS: Record<CreatedOrder["orderType"], string> = {
   DINE_IN: "Consumo en local",
@@ -72,15 +41,6 @@ const PAYMENT_LABELS: Record<OrderPaymentStatus, string> = {
   REVIEW_REQUIRED: "Revisión requerida",
 };
 
-const STATUS_LABELS: Record<FlashOrderStatus, string> = {
-  PENDING: "Recibido",
-  CONFIRMED: "Confirmado",
-  PREPARING: "En preparación",
-  READY: "Listo",
-  COMPLETED: "Completado",
-  CANCELLED: "Cancelado",
-};
-
 const STATUS_MESSAGES: Record<FlashOrderStatus, string> = {
   PENDING: "Tu pedido fue recibido y está pendiente de confirmación.",
   CONFIRMED: "Todo está confirmado. El pedido puede pasar a preparación.",
@@ -96,17 +56,6 @@ function isUuid(value: string): boolean {
   );
 }
 
-function formatMoney(value: number, currency: string): string {
-  try {
-    return new Intl.NumberFormat("es-BO", {
-      style: "currency",
-      currency,
-      minimumFractionDigits: 2,
-    }).format(value);
-  } catch {
-    return `${currency} ${value.toFixed(2)}`;
-  }
-}
 
 function trackingErrorMessage(error: unknown): string {
   const message = error instanceof Error ? error.message : "";
@@ -118,41 +67,7 @@ function trackingErrorMessage(error: unknown): string {
   return "No pudimos actualizar el pedido. Intenta nuevamente en unos segundos.";
 }
 
-function paymentBadgeClasses(status: OrderPaymentStatus): string {
-  if (status === "PAID" || status === "NOT_REQUIRED") {
-    return "bg-emerald-100 text-emerald-800";
-  }
-
-  if (
-    status === "PENDING" ||
-    status === "AWAITING_CONFIRMATION" ||
-    status === "REFUND_PENDING" ||
-    status === "REVIEW_REQUIRED"
-  ) {
-    return "bg-amber-100 text-amber-800";
-  }
-
-  return "bg-rose-100 text-rose-800";
-}
-
-function statusBadgeClasses(status: FlashOrderStatus): string {
-  if (status === "COMPLETED") {
-    return "bg-emerald-100 text-emerald-800";
-  }
-
-  if (status === "CANCELLED") {
-    return "bg-rose-100 text-rose-800";
-  }
-
-  if (status === "READY") {
-    return "bg-sky-100 text-sky-800";
-  }
-
-  return "bg-zinc-100 text-zinc-800";
-}
-
 function BackIcon() { return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m10 6-6 6 6 6M4 12h16"/></svg>; }
-function Chevron() { return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6"/></svg>; }
 export function confirmationHref(order: CreatedOrder, token: string) {
   return '/menu/'+encodeURIComponent(order.tenant.code)+'/'+encodeURIComponent(order.branch.code)+'#order='+encodeURIComponent(token);
 }
@@ -174,13 +89,12 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
   const [order,setOrder]=useState<CreatedOrder|null>(null);
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState<string|null>(null);
-  const [openPanel,setOpenPanel]=useState<'order'|'preparation'|null>(null);
   const [fcG4114DeliveryLocation,setFcG4114DeliveryLocation]=useState<PublicDeliveryLocation|null>(null);
   const [fcG4114DeliveryLocationError,setFcG4114DeliveryLocationError]=useState<string|null>(null);
 
 
   useResetOnChange([trackingToken], () => {
-    setOrder(null); setOpenPanel(null); setFcG4114DeliveryLocation(null); setFcG4114DeliveryLocationError(null);
+    setOrder(null); setFcG4114DeliveryLocation(null); setFcG4114DeliveryLocationError(null);
     if (isUuid(trackingToken)) { setLoading(true); setError(null); } else { setError('El enlace de seguimiento no es válido.'); setLoading(false); }
   });
   useEffect(() => {
@@ -209,91 +123,69 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
   }, [trackingToken,order?.orderType,order?.status]);
   if(loading || (order && order.trackingToken!==trackingToken))return <main className={styles.page}><div className={styles.shell}><p role="status" className={styles.notice}>Cargando tu pedido…</p></div></main>;
   if(!order)return <main className={styles.page}><div className={styles.shell}><header className={styles.header}><h1>Seguimiento del pedido</h1></header><div className={styles.notice} role="status"><h2>No pudimos mostrar el pedido</h2><p>{error}</p>{isUuid(trackingToken)&&<p>Volveremos a intentarlo automáticamente.</p>}</div><Link className={styles.back} href="/">Ir al inicio</Link></div></main>;
-  const statusIndex=ORDER_PROGRESS.findIndex(step=>step.status===order.status);
   const lastEvent=order.tracking?.[order.tracking.length-1];
   const terminal=order.status==='COMPLETED'||order.status==='CANCELLED';
-  const itemCount=order.items.reduce((count,item)=>count+item.quantity,0);
   const backHref=confirmationHref(order,trackingToken);
-  return <main className={`${styles.page} ${mapExpanded ? styles.mapExpanded : ""}`}><div className={styles.shell}>
-    <header className={styles.header}>
-      <p className={styles.eyebrow}>FLASHCOMMERCE</p>
-      <h1>Seguimiento de tu pedido</h1>
-      <p className={styles.orderIdentity}><strong>Pedido #{order.orderNumber}</strong><span aria-hidden="true">·</span><span>{order.branch.name||order.branch.code}</span></p>
-      <p className={styles.live} data-final={terminal}>{terminal?'Pedido finalizado':'Seguimiento automático'}</p>
-    </header>
-    <div className={styles.summaryRow} aria-label="Resumen del seguimiento" hidden={mapExpanded}>
-
-      <section className={styles.summaryTile}>
-        <h2 className={styles.cardHeading}><button id="order-panel-toggle" type="button" className={styles.summaryToggle} aria-expanded={openPanel==='order'} aria-controls="order-panel" onClick={()=>setOpenPanel(current=>current==='order'?null:'order')}>
-          <span className={styles.inlineTop}><span className={styles.inlineTitle}>Pedido</span><strong className={styles.inlineAmount}>{formatMoney(order.totals.total,order.currency)}</strong><Chevron/></span>
-          <span className={styles.inlineMeta}><small>{itemCount} {itemCount===1?'producto':'productos'}</small><small>{order.orderType==='DELIVERY'?'Incluye envío':ORDER_TYPE_LABELS[order.orderType]}</small></span>
-        </button></h2>
-      </section>
-      <section className={styles.summaryTile}>
-        <h2 className={styles.cardHeading}><button id="preparation-panel-toggle" type="button" className={styles.summaryToggle} aria-expanded={openPanel==='preparation'} aria-controls="preparation-panel" onClick={()=>setOpenPanel(current=>current==='preparation'?null:'preparation')}>
-          <span className={styles.inlineTop}><span className={styles.inlineTitle}>Estado de preparación</span><strong className={styles.inlineStatus} aria-live="polite" aria-atomic="true">{STATUS_LABELS[order.status]}</strong><Chevron/></span>
-        </button></h2>
-      </section>
-    </div>
-    {error && <p role="status" className={styles.warning}>No pudimos actualizar. Conservamos la última información y volveremos a intentarlo.</p>}
-      <div id="order-panel" role="region" aria-labelledby="order-panel-toggle" hidden={mapExpanded || openPanel!=='order'} className={`${styles.panel} ${styles.detailPanel}`}>
-        <div className={styles.line}><span>Pago</span><strong className={`${styles.badge} ${paymentBadgeClasses(order.paymentStatus)}`}>{PAYMENT_LABELS[order.paymentStatus]}</strong></div>
-        {order.fulfillment.customerName&&<div className={styles.line}><span>Cliente</span><strong>{order.fulfillment.customerName}</strong></div>}
-        {order.fulfillment.customerPhone&&<div className={styles.line}><span>Teléfono</span><strong>{order.fulfillment.customerPhone}</strong></div>}
-        {order.fulfillment.tableCode&&<div className={styles.line}><span>Mesa</span><strong>{order.fulfillment.tableCode}</strong></div>}
-        {order.fulfillment.deliveryAddress&&<div className={styles.address}><span>Dirección</span><strong>{order.fulfillment.deliveryAddress}</strong></div>}
-        {order.fulfillment.scheduledFor&&<div className={styles.line}><span>Retiro programado</span><strong>{new Date(order.fulfillment.scheduledFor).toLocaleString('es-BO')}</strong></div>}
-        {order.reservation&&<div className={styles.line}><span>Reserva {order.reservation.reservationCode}</span><strong>{new Date(order.reservation.reservedFor).toLocaleString('es-BO')}</strong></div>}
-        {order.fulfillment.customerNotes&&<div className={styles.address}><span>Nota</span><strong>{order.fulfillment.customerNotes}</strong></div>}
-        <ul className={styles.items} aria-label="Productos del pedido">{order.items.map((item,index)=><li key={index}><span>{item.quantity} × {item.product.name}</span><strong>{formatMoney(item.lineTotal,order.currency)}</strong></li>)}</ul>
-        <div className={styles.line}><span>Subtotal</span><strong>{formatMoney(order.totals.subtotal,order.currency)}</strong></div>
-        {order.totals.discountTotal>0&&<div className={styles.line}><span>Descuento</span><strong>−{formatMoney(order.totals.discountTotal,order.currency)}</strong></div>}
-        {order.orderType==='DELIVERY'&&<div className={styles.line}><span>Envío</span><strong>{formatMoney(order.totals.deliveryFee,order.currency)}</strong></div>}
-      </div>
-      <div id="preparation-panel" role="region" aria-labelledby="preparation-panel-toggle" hidden={mapExpanded || openPanel!=='preparation'} className={`${styles.panel} ${styles.detailPanel}`}>
-        <p className={styles.message}>{STATUS_MESSAGES[order.status]}</p>
-        {order.status==='CANCELLED'?<p className={styles.warning}>Este pedido ya no continuará por las etapas de preparación.</p>:<ol className={styles.timeline} aria-label="Progreso de preparación">{ORDER_PROGRESS.map((step,index)=><li key={step.status} data-reached={index<=statusIndex} aria-current={index===statusIndex?'step':undefined}><span className={styles.dot} aria-hidden="true">{index<statusIndex||terminal?'✓':index===statusIndex?'•':''}</span><div><strong>{step.label}</strong><p>{step.description}</p></div></li>)}</ol>}
-        {lastEvent?.changedAt&&<p className={styles.lastChange}>Último cambio: {new Date(lastEvent.changedAt).toLocaleString('es-BO')}</p>}
-      </div>
-    {order.orderType==='DELIVERY'&&fcG4114DeliveryLocation?.driver&&!mapExpanded&&<section aria-label="Tu repartidor" className="mx-auto my-3 flex max-w-2xl items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-3">
-      <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-50 text-lg font-bold text-blue-900">{fcG4114DeliveryLocation.driver.firstName.slice(0,1).toUpperCase()}</span>
-      <div className="min-w-0"><p className="text-sm text-zinc-600">Tu repartidor</p><p className="font-bold">{fcG4114DeliveryLocation.driver.firstName}{fcG4114DeliveryLocation.driver.plate?<span className="ml-2 rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-sm">{fcG4114DeliveryLocation.driver.plate}</span>:null}</p></div>
+  // Design v3 Seguimiento (JoCwX): a blue band with the state, the ETA and four steps.
+  const isDelivery=order.orderType==='DELIVERY';
+  const deliveryStatus=isDelivery?fcG4114DeliveryLocation?.delivery.status:undefined;
+  const enRoute=deliveryStatus==='EN_ROUTE', arrived=deliveryStatus==='ARRIVED';
+  const steps=isDelivery?['Confirmado','Preparando','En camino','Entregado']:['Confirmado','Preparando',order.orderType==='DINE_IN'?'Listo para servir':'Listo para retirar',order.orderType==='DINE_IN'?'Servido':'Retirado'];
+  const current=order.status==='COMPLETED'||deliveryStatus==='DELIVERED'?3:enRoute||arrived?2:order.status==='READY'?(isDelivery?1:2):order.status==='PREPARING'?1:order.status==='CONFIRMED'?0:-1;
+  const title=order.status==='CANCELLED'?'Pedido cancelado':current===3?(isDelivery?'Entregado':'Pedido completado'):arrived?'Tu pedido llegó':enRoute?'En camino':order.status==='READY'?(isDelivery?'Listo para salir':'Listo para retirar'):order.status==='PREPARING'?'Preparando':order.status==='CONFIRMED'?'Confirmado':'Pedido recibido';
+  const seconds=fcG4114DeliveryLocation?.route?.durationSeconds;
+  const eta=enRoute&&typeof seconds==='number'&&Number.isFinite(seconds)&&seconds>=0?`Llega en unos ${Math.max(1,Math.ceil(seconds/60))} minutos`:arrived?'El repartidor está en tu dirección':STATUS_MESSAGES[order.status];
+  const showMap=isDelivery&&Boolean(fcG4114DeliveryLocation?.destination||fcG4114DeliveryLocation?.branchOrigin);
+  return <main className={`${styles.page} ${styles.v3} ${mapExpanded ? styles.mapExpanded : ""}`}><div className={styles.shell}>
+    <a className={styles.backFloating} href={backHref} aria-label="Volver al pedido"><BackIcon/></a>
+    {showMap&&fcG4114DeliveryLocation&&<section id="tracking-map-region" data-fc-g4114-public-customer-map="true" className={styles.mapTop}>
+      <TrackingMapClient
+        tenantCode={order.tenant.code}
+        key={trackingToken+':'+(fcG4114DeliveryLocation.routeIdentity??'legacy')}
+        trackingToken={trackingToken+':'+(fcG4114DeliveryLocation.routeIdentity??'legacy')}
+        driverPosition={fcG4114DeliveryLocation.location?{latitude:fcG4114DeliveryLocation.location.latitude,longitude:fcG4114DeliveryLocation.location.longitude}:null}
+        branchOrigin={fcG4114DeliveryLocation.branchOrigin ?? null}
+        destination={fcG4114DeliveryLocation.destination}
+        encodedPolyline={fcG4114DeliveryLocation.route?.encodedPolyline ?? null}
+      />
+      <button ref={expandButton} type="button" className={styles.expandMap} aria-expanded={mapExpanded} aria-controls="tracking-map-region" onClick={()=>{if(!mapExpanded)scrollBeforeExpand.current=window.scrollY;setMapExpanded(value=>!value);}}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d={mapExpanded?'M8 3v5H3m13-5v5h5M8 21v-5H3m13 5v-5h5':'M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5'}/></svg>{mapExpanded?'Reducir mapa':'Ampliar mapa'}
+      </button>
+      {fcG4114DeliveryLocation.routeStatus==='MISSING_ORIGIN'&&<p role="status" className={styles.mapNote}>La sucursal no tiene ubicación configurada para calcular la ruta.</p>}
+      {fcG4114DeliveryLocation.routeStatus==='UNAVAILABLE'&&<p role="status" className={styles.mapNote}>No se pudo cargar la ruta por calles. El seguimiento sigue actualizándose.</p>}
+      {fcG4114DeliveryLocationError&&<p className={styles.mapNote}>{fcG4114DeliveryLocationError}</p>}
     </section>}
-    <div className={styles.mapArea}>
-      {order.orderType==='DELIVERY' && (fcG4114DeliveryLocation?.destination || fcG4114DeliveryLocation?.branchOrigin) && <div className={styles.mapToolbar}>
-        <span>Mapa de seguimiento</span><button ref={expandButton} type="button" className={styles.expandMap} aria-expanded={mapExpanded} aria-controls="tracking-map-region" onClick={()=>{if(!mapExpanded)scrollBeforeExpand.current=window.scrollY;setMapExpanded(value=>!value);}}>
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d={mapExpanded?'M8 3v5H3m13-5v5h5M8 21v-5H3m13 5v-5h5':'M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5'}/></svg>{mapExpanded?'Reducir mapa':'Ampliar mapa'}
-        </button>
-      </div>}
-            {order.orderType === "DELIVERY" && (fcG4114DeliveryLocation?.destination || fcG4114DeliveryLocation?.branchOrigin) ? (
-        <section id="tracking-map-region" data-fc-g4114-public-customer-map="true" className="mx-auto mb-6 max-w-2xl">
-          <TrackingMapClient
-            tenantCode={order.tenant.code}
-            key={trackingToken+':'+(fcG4114DeliveryLocation.routeIdentity??'legacy')}
-            trackingToken={trackingToken+':'+(fcG4114DeliveryLocation.routeIdentity??'legacy')}
-            driverPosition={
-              fcG4114DeliveryLocation.location
-                ? {
-                    latitude: fcG4114DeliveryLocation.location.latitude,
-                    longitude: fcG4114DeliveryLocation.location.longitude,
-                  }
-                : null
-            }
-            branchOrigin={fcG4114DeliveryLocation.branchOrigin ?? null}
-            destination={fcG4114DeliveryLocation.destination}
-            encodedPolyline={fcG4114DeliveryLocation.route?.encodedPolyline ?? null}
-          />
-          {fcG4114DeliveryLocation.routeStatus==='MISSING_ORIGIN'&&<p role="status">La sucursal no tiene ubicación configurada para calcular la ruta.</p>}
-          {fcG4114DeliveryLocation.routeStatus==='UNAVAILABLE'&&<p role="status">No se pudo cargar la ruta por calles. El seguimiento continuará actualizándose.</p>}
-          {fcG4114DeliveryLocationError ? (
-            <p className="mt-2 text-sm font-medium text-amber-700">
-              {fcG4114DeliveryLocationError}
-            </p>
-          ) : null}
-        </section>
-      ) : null}
-
+    <div className={styles.content} hidden={mapExpanded}>
+      <section className={`${styles.band} ${order.status==='CANCELLED'?styles.bandCancelled:''}`} aria-labelledby="tracking-title">
+        <p className={styles.bandOrder}>Pedido #{order.orderNumber} de {order.tenant.name||order.branch.name||order.branch.code}</p>
+        <h1 id="tracking-title" aria-live="polite" aria-atomic="true">{title}</h1>
+        <p className={styles.bandEta}>{order.status==='CANCELLED'?'Este pedido no continuará.':eta}</p>
+        {order.status!=='CANCELLED'&&<ol className={styles.steps} aria-label="Progreso del pedido">{steps.map((label,index)=><li key={label} data-reached={index<=current} aria-current={index===current?'step':undefined}><span aria-hidden="true"/>{label}</li>)}</ol>}
+      </section>
+      {error && <p role="status" className={styles.warning}>No pudimos actualizar. Mostramos la última información y volvemos a intentar.</p>}
+      {!terminal&&<p className={styles.liveNote}>Se actualiza solo{lastEvent?.changedAt?`. Último cambio a las ${new Date(lastEvent.changedAt).toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',hour12:false})}`:''}</p>}
+      {isDelivery&&fcG4114DeliveryLocation?.driver&&<section aria-labelledby="rider-title" className={styles.block}>
+        <h2 id="rider-title">Tu repartidor</h2>
+        <div className={styles.rider}><span aria-hidden="true">{fcG4114DeliveryLocation.driver.firstName.slice(0,1).toUpperCase()}</span><div><strong>{fcG4114DeliveryLocation.driver.firstName}</strong>{fcG4114DeliveryLocation.driver.plate&&<small>Placa {fcG4114DeliveryLocation.driver.plate}</small>}</div></div>
+      </section>}
+      <section aria-labelledby="order-title" className={styles.block}>
+        <h2 id="order-title">Tu pedido</h2>
+        <div className={styles.orderBox}>
+          <ul aria-label="Productos del pedido">{order.items.map((item,index)=><li key={index}><span>{item.quantity} {item.product.name}</span><strong>{formatMoney(item.lineTotal,order.currency)}</strong></li>)}</ul>
+          {order.totals.discountTotal>0&&<p><span>Descuento</span><strong>−{formatMoney(order.totals.discountTotal,order.currency)}</strong></p>}
+          {isDelivery&&<p><span>Envío</span><strong>{formatMoney(order.totals.deliveryFee,order.currency)}</strong></p>}
+          <p className={styles.orderTotal}><span>{order.paymentStatus==='PAID'?'Total pagado':`Total, pago ${PAYMENT_LABELS[order.paymentStatus].toLowerCase()}`}</span><strong>{formatMoney(order.totals.total,order.currency)}</strong></p>
+        </div>
+        <dl className={styles.facts}>
+          <div><dt>Modalidad</dt><dd>{ORDER_TYPE_LABELS[order.orderType]}</dd></div>
+          {order.fulfillment.deliveryAddress&&<div><dt>Dirección</dt><dd>{order.fulfillment.deliveryAddress}</dd></div>}
+          {order.fulfillment.tableCode&&<div><dt>Mesa</dt><dd>{order.fulfillment.tableCode}</dd></div>}
+          {order.fulfillment.scheduledFor&&<div><dt>Retiro programado</dt><dd>{new Date(order.fulfillment.scheduledFor).toLocaleString('es-BO')}</dd></div>}
+          {order.reservation&&<div><dt>Reserva {order.reservation.reservationCode}</dt><dd>{new Date(order.reservation.reservedFor).toLocaleString('es-BO')}</dd></div>}
+          {order.fulfillment.customerNotes&&<div><dt>Nota</dt><dd>{order.fulfillment.customerNotes}</dd></div>}
+        </dl>
+      </section>
+      <a className={styles.backButton} href={backHref}>Volver al pedido</a>
     </div>
-    <footer className={styles.footer} hidden={mapExpanded}><a className={styles.back} href={backHref}><BackIcon/>Volver al pedido</a></footer>
   </div></main>;
 }

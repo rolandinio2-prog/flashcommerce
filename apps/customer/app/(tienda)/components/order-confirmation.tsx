@@ -39,7 +39,9 @@ function Icon({name}: {name:'check'|'clock'|'route'|'receipt'|'share'|'home'|'ba
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>;
 }
 
-export default function OrderConfirmation({order,delivery,paymentPaid,payment,summary,attention,accessMessage,onShare,onClose}: {
+export default function OrderConfirmation({order,delivery,paymentPaid,payment,summary,attention,accessMessage,onShare,onClose,awaitingQr=false,storeName}: {
+  /** Design v3 "Paga con QR" (av21a): while the QR is unpaid the dialog is the payment screen. */
+  awaitingQr?:boolean; storeName?:string;
   order:CreatedOrder; delivery:PublicDeliveryLocation|null; paymentPaid:boolean;
   payment:ReactNode; summary:ReactNode; tracking:ReactNode; attention:ReactNode;
   accessMessage:string|null; onShare:()=>void; onClose:()=>void;
@@ -60,7 +62,17 @@ export default function OrderConfirmation({order,delivery,paymentPaid,payment,su
   },[]);
   const canTrack = order.orderType==='DELIVERY' && Boolean(order.trackingToken) && !view.cancelled;
   const paid = paymentPaid || order.paymentStatus==='PAID';
-  return <dialog ref={dialog} className={styles.dialog} aria-labelledby="order-confirmation-title" onCancel={e=>{e.preventDefault();onClose();}}>
+  const qrScreen = awaitingQr && !paid && !view.cancelled;
+  return <dialog ref={dialog} className={`${styles.dialog} ${qrScreen ? styles.qrScreen : ""}`} aria-labelledby="order-confirmation-title" onCancel={e=>{e.preventDefault();onClose();}}>
+    {qrScreen ? <>
+    <header className={styles.qrHeader}>
+      <button type="button" aria-label="Volver al menú" onClick={onClose}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <div aria-live="polite" aria-atomic="true"><h2 ref={heading} tabIndex={-1} style={{outline:"none"}} id="order-confirmation-title">Paga con QR</h2><p>Pedido #{order.orderNumber}{storeName ? ` de ${storeName}` : ''}</p></div>
+    </header>
+    {attention && <div className={styles.attention}>{attention}</div>}
+    <section className={styles.qrPayment} aria-label="Pago del pedido">{payment}</section>
+    <details className={styles.details}><summary><Icon name="receipt"/>Ver resumen<span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div className={styles.detailBody}>{summary}</div></details>
+    </> : <>
     <header className={styles.hero} style={{paddingTop:16}}>
       <div className={`${styles.celebration} ${view.display.tone==='success'?styles.success:styles.neutral}`} aria-hidden="true">
         {view.display.tone==='success' && <span className={styles.confetti}><i/><i/><i/><i/><i/><i/></span>}
@@ -82,10 +94,11 @@ export default function OrderConfirmation({order,delivery,paymentPaid,payment,su
     <div className={styles.actions}>
       {canTrack ? <a className={styles.primary} href={`/track/${encodeURIComponent(order.trackingToken)}`}><Icon name="route"/>Seguir mi pedido</a>
         : !view.terminal && <button type="button" className={styles.primary} onClick={()=>{progress.current?.scrollIntoView({block:'center'});progress.current?.focus();}}><Icon name="clock"/>Ver estado del pedido</button>}
-      <details className={styles.details}><summary><Icon name="receipt"/>Ver resumen<span aria-hidden="true">⌄</span></summary><div className={styles.detailBody}>{summary}</div></details>
-      {paid && order.paymentStatus!=='NOT_REQUIRED' && <details className={styles.details}><summary><Icon name="check"/>Detalles del pago<span aria-hidden="true">⌄</span></summary><div className={styles.payment}>{payment}</div></details>}
+      <details className={styles.details}><summary><Icon name="receipt"/>Ver resumen<span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div className={styles.detailBody}>{summary}</div></details>
+      {paid && order.paymentStatus!=='NOT_REQUIRED' && <details className={styles.details}><summary><Icon name="check"/>Detalles del pago<span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div className={styles.payment}>{payment}</div></details>}
     </div>
     <section className={styles.access}><Icon name="share"/><div><h3>Ten tu pedido a mano</h3><p>Guarda el enlace para volver a tu pedido aunque cierres el lector QR.</p><button type="button" onClick={onShare}>Guardar / compartir acceso</button>{accessMessage && <p role="status">{accessMessage}</p>}</div></section>
     <button type="button" className={styles.home} onClick={onClose}><Icon name="home"/>{view.terminal?'Finalizar seguimiento':'Volver al menú'}</button>
+    </>}
   </dialog>;
 }

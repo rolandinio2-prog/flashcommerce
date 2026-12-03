@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import s from './store-page.module.css';
+
 export type CategoryTab = { id: string; label: string };
 
 /**
- * Audit mockup v2: the store's categories stay pinned at the top while scrolling; the one in view is
+ * Design v3 "Category Tabs": underlined tabs pinned at the top while scrolling; the one in view is
  * marked and a tap jumps to it.
  */
 export default function CategoryTabs({ tabs }: { tabs: CategoryTab[] }) {
@@ -35,20 +37,21 @@ export default function CategoryTabs({ tabs }: { tabs: CategoryTab[] }) {
 
   if (tabs.length < 2) return null;
   return (
-    <nav aria-label="Categorías" className="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 backdrop-blur">
+    <nav aria-label="Categorías" className={s.tabs}>
       <style>{`[id^="menu-category-"],#menu-sauces{scroll-margin-top:64px}`}</style>
-      <div ref={bar} className="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 py-2">
+      <div ref={bar} className={s.tabsInner}>
         {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
             data-tab={t.id}
+            className={s.tab}
             aria-current={active === t.id ? 'true' : undefined}
             onClick={() => {
               setActive(t.id);
-              document.getElementById(t.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+              document.getElementById(t.id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
             }}
-            className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-semibold ${active === t.id ? 'bg-zinc-950 text-white' : 'bg-zinc-100 text-zinc-800'}`}
           >
             {t.label}
           </button>

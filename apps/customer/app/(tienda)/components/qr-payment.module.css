@@ -1,0 +1,35 @@
+/* Design v3, Pago QR (av21a) and Pago QR vencido (yAcV0). */
+.panel { --primario: #D62828; --primario-suave: #FBEAEA; --tinta: #141820; --piedra: #5B6170; --linea: #E2E4E9; --fondo: #F2F3F5; --rojo: #D62828;
+  display: grid; gap: 16px; color: var(--tinta); text-align: left; font-variant-numeric: tabular-nums; }
+.amount { display: grid; justify-items: center; gap: 2px; }
+.amount span { font-size: 14px; color: var(--piedra); }
+.amount strong { font-size: 34px; line-height: 1.15; font-weight: 700; }
+.qrBox { display: grid; place-items: center; justify-self: center; width: 248px; height: 248px; padding: 24px; border: 1px solid var(--linea); border-radius: 20px; background: #fff; }
+.qrBox img, .qrBox svg:not([aria-hidden]) { display: block; width: 200px; height: 200px; object-fit: contain; }
+.qrMuted { align-content: center; gap: 10px; background: var(--fondo); color: var(--piedra); }
+.qrMessage { font-size: 18px; font-weight: 700; color: var(--tinta); text-align: center; }
+.countdown { display: grid; gap: 8px; }
+.countdown p { display: flex; justify-content: space-between; align-items: center; margin: 0; font-size: 14px; color: var(--piedra); }
+.countdown p > span { display: inline-flex; align-items: center; gap: 6px; }
+.countdown strong { font-size: 16px; font-weight: 700; color: var(--tinta); }
+.countdownUrgent strong { color: var(--rojo); }
+.bar { display: block; height: 6px; border-radius: 3px; background: var(--linea); overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--primario); transform-origin: left; transition: transform 1s linear; }
+.countdownUrgent .bar > span { background: var(--rojo); }
+@media (prefers-reduced-motion: reduce) { .bar > span { transition: none; } }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.steps li { display: flex; align-items: flex-start; gap: 12px; font-size: 14px; line-height: 1.45; }
+.steps li > span { display: grid; place-items: center; flex-shrink: 0; width: 26px; height: 26px; border-radius: 8px; background: var(--primario-suave); color: var(--primario); font-size: 13px; font-weight: 700; }
+.actions { display: grid; gap: 12px; }
+.primary, .secondary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; padding: 12px 16px; border-radius: 14px; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.primary { border: 0; background: var(--primario); color: #fff; }
+.secondary { border: 0; background: var(--primario-suave); color: var(--primario); font-size: 15px; }
+.primary:focus-visible, .secondary:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
+.reference { margin: 0; font-size: 13px; color: var(--piedra); text-align: center; }
+.expiredAt { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 500; }
+.explain { margin: 0; font-size: 15px; line-height: 1.5; text-align: center; }
+.phone { display: grid; gap: 6px; font-size: 13px; font-weight: 500; color: var(--piedra); }
+.phone input { height: 52px; padding: 0 14px; border: 1px solid var(--linea); border-radius: 12px; font: inherit; font-size: 16px; color: var(--tinta); }
+.phone small { font-size: 13px; font-weight: 400; }
+.notice { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--fondo); font-size: 14px; }
+.error { margin: 0; padding: 12px 14px; border-radius: 12px; background: #FDECEE; color: #A1121F; font-size: 14px; }

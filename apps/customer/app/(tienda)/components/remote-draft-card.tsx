@@ -88,7 +88,7 @@ export default function RemoteDraftCard(props:Props) {
  },[phase,blocked,working,ready,busy,completed,cartToken,items.length,snapshot,saved,tenant,branch,form]);
  if(completed)return null;
  // Keep all save/restore effects mounted. Conflicts and failures remain actionable.
- if(props.compactNotice && phase!=='choice' && phase!=='error' && !blocked) return <p>Conserva tu enlace privado o usa tu acceso de recuperación. El guardado y la recuperación actuales se mantienen.</p>;
+ if(props.compactNotice && phase!=='choice' && phase!=='error' && !blocked) return null;
  const canShare=Boolean(link)&&saved===snapshot&&!working&&!busy&&!blocked;
  const button='min-h-12 rounded-xl border px-4 py-3 text-sm font-semibold disabled:opacity-50';
  return <section aria-label="Guardado automático del pedido" className="mx-auto my-3 max-w-5xl rounded-2xl border border-zinc-200 bg-white p-4">

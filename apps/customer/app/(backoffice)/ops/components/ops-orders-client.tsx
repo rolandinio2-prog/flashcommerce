@@ -890,7 +890,7 @@ export default function OpsOrdersClient({
                               data-ops-shared-delivery="true"
                             >
                               <p className="font-bold">
-                                Entrega conjunta Â·{" "}
+                                Entrega conjunta ·{" "}
                                 {operationalDelivery.memberCount} pedidos
                               </p>
 

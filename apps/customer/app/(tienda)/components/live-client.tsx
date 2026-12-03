@@ -4,45 +4,44 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from "react"
 
 import { FlashApiError } from "../../../lib/flash-api";
 import { type LiveChatMessage, type LiveProduct, type PublicLive, liveDate, livePublic } from "../../../lib/live-api";
+import { formatMoney } from "../../../lib/money";
+import { Icon } from "./fp-icons";
 import LiveAuctionBox from "./live-auction";
+import styles from "./live.module.css";
 
-const bs = (n: number | null) => (n == null ? "" : `Bs ${n.toFixed(2)}`);
+const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]!.toUpperCase()).join("");
 
-function ProductCard({ p, href, big = false }: { p: LiveProduct; href: string; big?: boolean }) {
+/** Design v3 "Product Card Live" (AeA89): photo, name, price and "+" that opens the store at the product. */
+function ProductCard({ p, href, pinned = false }: { p: LiveProduct; href: string; pinned?: boolean }) {
   // Opens the store at this product (?producto=) and keeps the live tag (?live=).
   const productHref = `${href}${href.includes("?") ? "&" : "?"}producto=${encodeURIComponent(p.id)}`;
   return (
-    <a href={p.available ? productHref : href} target="_blank" rel="noreferrer" className={`flex gap-3 rounded-2xl border bg-white p-3 ${big ? "border-red-500 shadow-md" : "border-zinc-200"}`}>
-      <div className={`${big ? "h-24 w-24" : "h-16 w-16"} flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white`}>
+    <a href={p.available ? productHref : href} target="_blank" rel="noreferrer" className={`${styles.product} ${pinned ? styles.productPinned : ""}`}
+      aria-label={`${p.name}${p.price != null ? `, ${formatMoney(p.price, p.currency)}` : ""}${p.available ? ", comprar" : ", no disponible"}`}>
+      <span className={styles.productPhoto}>
         {p.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- product photo served by the API
-          <img src={p.imageUrl} alt={p.name} className="h-full w-full object-contain" />
-        ) : (
-          <span className="text-xs text-zinc-400">Sin foto</span>
-        )}
-      </div>
-      <div className="min-w-0 flex-1">
-        {big && <p className="text-xs font-bold uppercase tracking-wide text-red-600">Ahora en el vivo</p>}
-        <p className="truncate font-bold">{p.name}</p>
-        <p className="text-sm font-black text-red-600">{bs(p.price)}</p>
-        {big && p.available ? (
-          <span className="mt-2 inline-block rounded-xl bg-red-600 px-4 py-2 text-sm font-black text-white">Cómpralo ya →</span>
-        ) : (
-          <p className="mt-1 text-xs font-bold">{p.available ? "Comprar →" : "No disponible"}</p>
-        )}
-      </div>
+          <img src={p.imageUrl} alt="" />
+        ) : <span>Sin foto</span>}
+      </span>
+      <span className={styles.productText}>
+        {pinned && <small>Ahora en el vivo</small>}
+        <strong>{p.name}</strong>
+        <b>{p.available ? (p.price != null ? formatMoney(p.price, p.currency) : "") : "No disponible"}</b>
+      </span>
+      {p.available && <span className={styles.productAdd} aria-hidden="true"><Icon name="plus" /></span>}
     </a>
   );
 }
 
-function Chat({ sessionId, open, menuHref }: { sessionId: string; open: boolean; menuHref: string }) {
+/** Live chat: polled messages over the video and the input bar at the bottom. */
+function useLiveChat(sessionId: string | null) {
   const [messages, setMessages] = useState<LiveChatMessage[]>([]);
-  const [text, setText] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [needLogin, setNeedLogin] = useState(false);
   const last = useRef("0");
-  const box = useRef<HTMLUListElement>(null);
   const poll = useCallback(async () => {
+    if (!sessionId) return;
     try {
       const r = await livePublic.messages(sessionId, last.current);
       if (r.messages.length) {
@@ -58,52 +57,26 @@ function Chat({ sessionId, open, menuHref }: { sessionId: string; open: boolean;
     const t = setInterval(() => void poll(), 3000);
     return () => clearInterval(t);
   }, [poll]);
-  useEffect(() => {
-    box.current?.scrollTo({ top: box.current.scrollHeight });
-  }, [messages.length]);
-  async function send(e: FormEvent) {
-    e.preventDefault();
+  async function send(text: string) {
     setNotice(null);
     try {
-      await livePublic.send(sessionId, text);
-      setText("");
+      await livePublic.send(sessionId!, text);
       await poll();
+      return true;
     } catch (err) {
       if (err instanceof FlashApiError && err.status === 401) setNeedLogin(true);
       else setNotice(err instanceof Error ? err.message : "No se pudo enviar.");
+      return false;
     }
   }
-  return (
-    <section className="flex h-full flex-col rounded-2xl border border-zinc-200 bg-white">
-      <h2 className="border-b border-zinc-100 px-4 py-2 font-black">Chat</h2>
-      <ul ref={box} className="min-h-40 flex-1 space-y-1 overflow-y-auto px-4 py-2 text-sm" aria-live="polite">
-        {messages.length === 0 && <li className="text-zinc-400">Sé el primero en comentar.</li>}
-        {messages.map((m) => (
-          <li key={m.id}><b>{m.author}:</b> {m.body}</li>
-        ))}
-      </ul>
-      {open ? (
-        needLogin ? (
-          <p className="border-t border-zinc-100 px-4 py-3 text-sm">
-            Para comentar, ingresa con tu teléfono en <a className="font-bold underline" href={menuHref}>«Mis pedidos»</a> de la tienda y vuelve aquí.
-          </p>
-        ) : (
-          <form onSubmit={send} className="flex gap-2 border-t border-zinc-100 p-2">
-            <input className="min-w-0 flex-1 rounded-xl border border-zinc-300 px-3 py-2 text-sm" aria-label="Escribe un comentario" maxLength={280} required value={text} onChange={(e) => setText(e.target.value)} placeholder="Escribe un comentario…" />
-            <button type="submit" className="rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white">Enviar</button>
-          </form>
-        )
-      ) : (
-        <p className="border-t border-zinc-100 px-4 py-3 text-sm text-zinc-500">El chat está cerrado.</p>
-      )}
-      {notice && <p role="alert" className="px-4 pb-2 text-xs text-red-700">{notice}</p>}
-    </section>
-  );
+  return { messages, notice, needLogin, send };
 }
 
-/** R5a: public live selling page — video, pinned and featured products, and chat. */
+/** R5a + design v3 En vivo (AeA89): full-screen video with chat, auction and products on top. */
 export default function LiveClient({ tenant, branch }: { tenant: string; branch: string }) {
   const [data, setData] = useState<PublicLive | null | undefined>(undefined);
+  const [text, setText] = useState("");
+  const box = useRef<HTMLUListElement>(null);
   const load = useCallback(() => {
     livePublic.current(tenant, branch).then(setData, () => setData(null));
   }, [tenant, branch]);
@@ -113,97 +86,97 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
     const t = setInterval(load, 10_000);
     return () => clearInterval(t);
   }, [load]);
+  const s = data?.session ?? null;
+  const chat = useLiveChat(s?.id ?? null);
+  useEffect(() => {
+    box.current?.scrollTo({ top: box.current.scrollHeight });
+  }, [chat.messages.length]);
   const menuHref = `/menu/${encodeURIComponent(tenant)}/${encodeURIComponent(branch)}`;
   // R4e: a purchase started here is counted as a live sale.
-  const buyHref = data?.session?.status === "LIVE" ? `${menuHref}?live=${encodeURIComponent(data.session.id)}` : menuHref;
+  const buyHref = s?.status === "LIVE" ? `${menuHref}?live=${encodeURIComponent(s.id)}` : menuHref;
 
-  if (data === undefined) return <main className="p-10 text-center text-zinc-500">Cargando…</main>;
-  if (data === null) return <main className="p-10 text-center">Este negocio no tiene vivos disponibles.</main>;
-  const s = data.session;
+  if (data === undefined) return <main className={styles.plain}><p role="status">Cargando…</p></main>;
+  if (data === null) return <main className={styles.plain}><p>Este negocio no tiene vivos disponibles.</p><a className={styles.plainButton} href="/tiendas">Ver tiendas</a></main>;
+
   const pinned = s?.pinnedProductId ? data.products.find((p) => p.id === s.pinnedProductId) : undefined;
+  const others = data.products.filter((p) => p.id !== pinned?.id);
+  const live = s?.status === "LIVE";
+  const chatOpen = live && Boolean(s?.chatEnabled);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (await chat.send(text)) setText("");
+  }
+
   return (
-    <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
-      <header className="flex items-center gap-3">
-        {data.tenant.logoUrl && (
-          // eslint-disable-next-line @next/next/no-img-element -- business logo served by the API
-          <img src={data.tenant.logoUrl} alt={data.tenant.name} className="h-12 w-auto" />
+    <main className={styles.screen}>
+      <div className={styles.video}>
+        {live && s?.embedUrl ? (
+          <iframe src={s.embedUrl} title={s.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+        ) : (
+          <div className={styles.videoEmpty}>
+            {live && s ? <>
+              <p>El vivo es en TikTok</p>
+              <a href={s.externalUrl} target="_blank" rel="noreferrer">Ver en TikTok</a>
+            </> : <p>{s?.scheduledFor ? `Empieza el ${new Date(s.scheduledFor).toLocaleString("es-BO", { dateStyle: "medium", timeStyle: "short" })}` : s ? "El vivo empezará pronto" : "No hay ningún vivo en este momento"}</p>}
+          </div>
         )}
-        <div>
-          <p className="text-sm text-zinc-500">{data.tenant.name} · {data.branch.name}</p>
-          <h1 className="text-2xl font-black">{s ? s.title : "Sin vivo por ahora"}</h1>
+      </div>
+
+      <header className={styles.top}>
+        <a className={styles.round} href={menuHref} aria-label={`Volver a ${data.tenant.name}`}><Icon name="back" size={22} /></a>
+        <div className={styles.store}>
+          {data.tenant.logoUrl
+            // eslint-disable-next-line @next/next/no-img-element -- business logo served by the API
+            ? <img src={data.tenant.logoUrl} alt="" />
+            : <span aria-hidden="true">{initials(data.tenant.name)}</span>}
+          <div>
+            <h1>{data.tenant.name}</h1>
+            <p>{s ? s.title : data.branch.name}</p>
+          </div>
         </div>
-        {s?.status === "LIVE" && <span className="ml-auto rounded-full bg-red-600 px-3 py-1 text-xs font-black text-white">● EN VIVO</span>}
+        {live && <span className={styles.tag}>En vivo</span>}
       </header>
 
-      {(data.upcoming?.length ?? 0) > 0 && (
-        <section className="rounded-2xl border border-zinc-200 bg-white p-4">
-          <h2 className="mb-2 font-black">Próximos vivos</h2>
-          <ul className="space-y-1 text-sm">
-            {data.upcoming!.map((u) => (
-              <li key={u.id} className="flex gap-3"><b className="w-44 shrink-0 capitalize">{liveDate(u.scheduledFor)}</b><span>{u.title}</span></li>
-            ))}
+      <div className={styles.bottom}>
+        {s && chat.messages.length > 0 && (
+          <ul ref={box} className={styles.chat} aria-live="polite" aria-label="Chat del vivo">
+            {chat.messages.slice(-30).map((m) => <li key={m.id}><b>{m.author}</b> {m.body}</li>)}
           </ul>
-        </section>
-      )}
+        )}
+        {!s && (data.upcoming?.length ?? 0) > 0 && (
+          <section className={styles.card} aria-labelledby="upcoming-title">
+            <h2 id="upcoming-title">Próximos vivos</h2>
+            <ul className={styles.upcoming}>
+              {data.upcoming!.map((u) => <li key={u.id}><b>{liveDate(u.scheduledFor)}</b><span>{u.title}</span></li>)}
+            </ul>
+          </section>
+        )}
+        {live && s && <LiveAuctionBox sessionId={s.id} menuHref={menuHref} />}
+        {(pinned || others.length > 0) ? (
+          <div className={styles.products} role="list" aria-label="Productos del vivo">
+            {pinned && <div role="listitem"><ProductCard p={pinned} href={buyHref} pinned /></div>}
+            {others.map((p) => <div role="listitem" key={p.id}><ProductCard p={p} href={buyHref} /></div>)}
+            <div role="listitem"><a className={styles.storeLink} href={buyHref} target="_blank" rel="noreferrer">Ver toda la tienda</a></div>
+          </div>
+        ) : (
+          <a className={styles.storeButton} href={buyHref} target="_blank" rel="noreferrer">Ver la tienda y comprar</a>
+        )}
+      </div>
 
-      {!s ? (
-        <p className="rounded-2xl border border-zinc-200 bg-white p-6">
-          No hay ningún vivo en este momento. <a className="font-bold underline" href={menuHref}>Ver la tienda</a>
-        </p>
-      ) : (
-        <div className="grid gap-4 lg:grid-cols-[1fr_22rem]">
-          <div className="space-y-4">
-            <div className="overflow-hidden rounded-2xl bg-black">
-              {s.status === "LIVE" && s.embedUrl ? (
-                <iframe
-                  src={s.embedUrl}
-                  title={s.title}
-                  className="aspect-video w-full"
-                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                  allowFullScreen
-                  referrerPolicy="strict-origin-when-cross-origin"
-                />
-              ) : (
-                <div className="flex aspect-video flex-col items-center justify-center gap-3 p-6 text-center text-white">
-                  {s.status === "LIVE" ? (
-                    <>
-                      <p className="text-lg font-bold">El vivo es en TikTok</p>
-                      <a className="rounded-xl bg-white px-5 py-3 font-bold text-black" href={s.externalUrl} target="_blank" rel="noreferrer">Ver en TikTok</a>
-                    </>
-                  ) : (
-                    <p className="text-lg font-bold">
-                      {s.scheduledFor ? `Empieza el ${new Date(s.scheduledFor).toLocaleString("es-BO", { dateStyle: "medium", timeStyle: "short" })}` : "El vivo empezará pronto"}
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-            {s.status === "LIVE" && <LiveAuctionBox sessionId={s.id} menuHref={menuHref} />}
-            {pinned && <ProductCard p={pinned} href={buyHref} big />}
-            {data.products.length > 0 && (
-              <section>
-                <h2 className="mb-2 font-black">Productos del vivo</h2>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {data.products.filter((p) => p.id !== pinned?.id).map((p) => <ProductCard key={p.id} p={p} href={buyHref} />)}
-                </div>
-              </section>
-            )}
-            {/* The whole store, so a live without featured products still sells (and counts as a live sale). */}
-            <a
-              href={buyHref}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center justify-between rounded-2xl border border-zinc-200 bg-white p-4 font-bold"
-            >
-              <span>{data.products.length > 0 ? "Ver toda la tienda" : "Ver la tienda y comprar"}</span>
-              <span aria-hidden="true">→</span>
-            </a>
-          </div>
-          <div className="lg:h-[36rem]">
-            <Chat sessionId={s.id} open={s.status === "LIVE" && s.chatEnabled} menuHref={menuHref} />
-          </div>
-        </div>
-      )}
+      {s && <div className={styles.inputBar}>
+        {chatOpen ? (
+          chat.needLogin ? (
+            <p>Para comentar, ingresa con tu celular en <a href={menuHref}>Mis pedidos</a> de la tienda y vuelve aquí.</p>
+          ) : (
+            <form onSubmit={submit}>
+              <input aria-label="Escribe una pregunta" maxLength={280} required value={text} onChange={(e) => setText(e.target.value)} placeholder="Escribe una pregunta" />
+              <button type="submit" aria-label="Enviar"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" /></svg></button>
+            </form>
+          )
+        ) : <p>{live ? "El chat está cerrado." : "El chat se abre cuando empiece el vivo."}</p>}
+        {chat.notice && <p role="alert" className={styles.alert}>{chat.notice}</p>}
+      </div>}
     </main>
   );
 }

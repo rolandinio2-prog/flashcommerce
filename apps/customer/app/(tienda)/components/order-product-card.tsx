@@ -4,6 +4,7 @@ import { isCartActionPending, type PendingCartAction } from "./cart-action-queue
 
 import { useEffect, useId, useState, type ReactNode, type ButtonHTMLAttributes } from "react";
 import styles from "./order-design.module.css";
+import { formatMoney } from "../../../lib/money";
 import { type ProductVideo, ProductVideoPlayer, trackVideo, videoLength } from "./product-video";
 
 
@@ -34,12 +35,11 @@ export type OrderProduct = {
   video?: ProductVideo | null;
   price: number; currency: string; available: boolean; availableQuantity: number | null; preparationMinutes: number;
 };
+/** Design v3 money: "Bs 21", "Bs 12.50" (see lib/money.ts). */
 export function orderMoney(amount: number, currency: string) {
-  return `${currency === "BOB" ? "Bs" : currency} ${amount.toFixed(2)}`;
+  return formatMoney(amount, currency);
 }
-function beverageMoney(amount: number, currency: string) {
-  return `${currency === "BOB" ? "Bs" : currency} ${amount.toFixed(Number.isInteger(amount) ? 0 : 2)}`;
-}
+const beverageMoney = orderMoney;
 export function OrderButton({ className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button type="button" {...props} className={`${styles.primary} ${className}`} />;
 }
@@ -65,7 +65,7 @@ export function ProductPhoto({ product, compact = false }: { product: Pick<Order
       // Tenant media hosts are supplied by the catalog.
       // eslint-disable-next-line @next/next/no-img-element
       <img src={product.imageUrl} alt={product.name} loading="lazy" decoding="async" onError={() => setFailed(product.imageUrl ?? null)} />
-    ) : <span>{compact ? "Sin foto" : "Imagen no disponible"}</span>}
+    ) : <span>Sin foto</span>}
   </div>;
 }
 export function QuantityStepper({ quantity, disabled, increaseDisabled = false, adding = false, decreasing = false, name, onDecrease, onIncrease }: {
@@ -80,7 +80,9 @@ export function QuantityStepper({ quantity, disabled, increaseDisabled = false, 
 export function cannotIncrease(product: OrderProduct, quantity: number) {
   return !product.available || (product.availableQuantity !== null && quantity >= product.availableQuantity);
 }
-export function OrderProductCard({ product, quantity, ready, busy, pendingActions = [], onAdd, onDecrease, presentations = [], compact = false, onAddPresentation, onDecreasePresentation, belowPhoto, requiresRice = false, riceQuantities = {}, totalQuantities = {}, expandSizesRequest = 0 }: {
+export function OrderProductCard({ product, quantity, ready, busy, pendingActions = [], onAdd, onDecrease, presentations = [], compact = false, preselect = false, onAddPresentation, onDecreasePresentation, belowPhoto, requiresRice = false, riceQuantities = {}, totalQuantities = {}, expandSizesRequest = 0 }: {
+  /** Start with the first available presentation chosen (drinks in the product sheet). */
+  preselect?: boolean;
   pendingActions?: readonly PendingCartAction[];
   expandSizesRequest?: number;
   requiresRice?: boolean;
@@ -96,7 +98,7 @@ export function OrderProductCard({ product, quantity, ready, busy, pendingAction
   const [sizesExpanded,setSizesExpanded]=useState(true);
   useResetOnChange([expandSizesRequest], () => { if (expandSizesRequest > 0) setSizesExpanded(true); });
   const [rice,setRice]=useState<RiceChoice | null>(null);
-  const [selectedId,setSelectedId]=useState<string|null>(() => compact ? presentations.find(option => option.product.available)?.product.id ?? null : null);
+  const [selectedId,setSelectedId]=useState<string|null>(() => compact || preselect ? presentations.find(option => option.product.available)?.product.id ?? null : null);
   const selected=presentations.find(p=>p.product.id===selectedId);
   const configurable=Boolean(product.hasPresentations)||presentations.length>0;
   const jarBeverage = compact && /·\s*Jarra$/iu.test(product.name);
@@ -140,14 +142,14 @@ export function OrderProductCard({ product, quantity, ready, busy, pendingAction
         <fieldset className={styles.sizes} aria-label="Tamaño del pollo (Obligatorio)" disabled={!ready||busy}>
         {presentations.map(option=><label key={option.product.id} className={selectedId===option.product.id?styles.sizeSelected:styles.sizeOption}>
           <input type="radio" name={groupId} value={option.product.id} checked={selectedId===option.product.id} disabled={cannotIncrease(option.product,0)} onChange={()=>setSelectedId(option.product.id)}/>
-          <span>{option.label}{!option.product.available?' · No disponible':''}</span><strong>{orderMoney(option.product.price,option.product.currency)}</strong>
+          <span>{option.label}{!option.product.available?' (no disponible)':''}</span><strong>{orderMoney(option.product.price,option.product.currency)}</strong>
         </label>)}
         </fieldset>
         </div>
       </fieldset>}
       {requiresRice && selected && sizesExpanded && <fieldset className={styles.riceChoices} disabled={!ready || busy}>
         <legend>Elige tu arroz <span>(Obligatorio)</span></legend>
-        <p className={styles.caption}>Incluido en tu pollo · Sin costo adicional</p>
+        <p className={styles.caption}>Incluido en tu pollo, sin costo adicional</p>
         <div className={styles.riceOptions}>
           {([['WHITE','Blanco'],['CHAUFA','Chaufa']] as const).map(([value,label]) => <label key={value} className={rice === value ? styles.riceOptionSelected : styles.riceOption}>
             <input type="radio" name={groupId+'-rice'} value={value} aria-label={value === 'WHITE' ? 'Arroz blanco' : 'Arroz chaufa'} checked={rice===value} onChange={()=>setRice(value)} />
@@ -156,8 +158,8 @@ export function OrderProductCard({ product, quantity, ready, busy, pendingAction
         </div>
       </fieldset>}
       {!compact && selected && <p className={styles.selectedConfiguration} aria-live="polite">
-        <strong>Seleccionado: {selected.label}</strong>
-        {requiresRice && <span>{rice === 'WHITE' ? 'Arroz blanco' : rice === 'CHAUFA' ? 'Arroz chaufa' : 'Elige tu arroz'}</span>}
+        <strong>Tu elección: {selected.label}{requiresRice ? rice === 'WHITE' ? ', arroz blanco' : rice === 'CHAUFA' ? ', arroz chaufa' : '' : ''}</strong>
+        {requiresRice && !rice && <span>Elige tu arroz</span>}
       </p>}
       {(!configurable || selected) && <div className={styles.action}>
         {chosenQuantity > 0 ? <QuantityStepper name={`${chosen.name}${requiresRice && rice ? rice === "WHITE" ? " · Arroz blanco" : " · Arroz chaufa" : ""}`} quantity={chosenQuantity} adding={adding} decreasing={decreasing} disabled={!ready || busy || selectionBlocked} increaseDisabled={cannotIncrease(chosen, stockQuantity)} onDecrease={decrease} onIncrease={increase} /> :

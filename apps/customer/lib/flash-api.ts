@@ -445,11 +445,11 @@ export function recoveryAccessError(error: unknown): string {
     if (error.status === 429) return error.retryAfterSeconds
       ? 'Demasiados intentos. Espera ' + Math.ceil(error.retryAfterSeconds / 60) + ' minuto(s) antes de intentar de nuevo.'
       : 'Demasiados intentos. Espera unos minutos antes de intentar de nuevo.';
-    if (error.status === 401) return 'Verifica tu telÃ©fono y cÃ³digo de recuperaciÃ³n. Si ya te registraste, usa tu cÃ³digo actual. Si la sesiÃ³n no se conserva, abre FastPay en Safari o Chrome.';
-    if (error.status === 400) return 'Revisa tu nombre, telÃ©fono y cÃ³digo de 6 dÃ­gitos.';
-    if (error.status === 409) return 'Esta cuenta necesita revisiÃ³n. Solicita ayuda al comercio.';
+    if (error.status === 401) return 'Verifica tu teléfono y código de recuperación. Si ya te registraste, usa tu código actual. Si la sesión no se conserva, abre FastPay en Safari o Chrome.';
+    if (error.status === 400) return 'Revisa tu nombre, teléfono y código de 6 dígitos.';
+    if (error.status === 409) return 'Esta cuenta necesita revisión. Solicita ayuda al comercio.';
   }
-  return 'No pudimos verificar el acceso en este momento. Comprueba tu conexiÃ³n. Tus pedidos existentes se conservan.';
+  return 'No pudimos verificar el acceso en este momento. Comprueba tu conexión. Tus pedidos existentes se conservan.';
 }
 
 export interface CustomerRecoveryProfile { fullName: string; phone: string; tenantCode: string; }

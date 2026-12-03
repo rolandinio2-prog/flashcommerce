@@ -745,7 +745,7 @@ const fcG4102Progress = fcG4114GuardProgress(
             new maps.Polyline({
               map,
               path: fcG41122RemainingPath,
-              strokeColor: "#2563eb",
+              strokeColor: "#D62828",
               strokeOpacity: 0.9,
               strokeWeight: 6,
             });

@@ -16,7 +16,11 @@ test('checkout: take-away order with simulated QR payment', async ({ page, reque
 
   // 1. Cart
   await page.goto(`/menu/${env.tenantCode}/${env.branchCode}`);
-  const add = page.getByRole('button', { name: 'Agregar Coca-Cola · Personal al pedido' });
+  // Design v3: a drink with presentations opens a sheet to choose one.
+  const choose = page.getByRole('button', { name: /^Elegir Coca-Cola/ }).first();
+  await expect(choose).toBeEnabled({ timeout: 30_000 });
+  await choose.click();
+  const add = page.getByRole('dialog').getByRole('button', { name: 'Agregar Coca-Cola · Personal al pedido' });
   await expect(add).toBeEnabled({ timeout: 30_000 });
   await add.click();
   await page.getByRole('button', { name: 'Ver mi pedido' }).click();
@@ -27,31 +31,32 @@ test('checkout: take-away order with simulated QR payment', async ({ page, reque
   await cart.getByRole('button', { name: 'Continuar pedido' }).click();
 
   // 2. Checkout: take-away + first-time customer (unique test phone)
-  const checkout = page.getByRole('dialog', { name: 'Finalizar pedido' });
-  await checkout.getByRole('radio', { name: /Retirar en el local/ }).check();
-  await expect(checkout).toContainText(/Total general\s*Bs 24\.00/);
+  const checkout = page.getByRole('dialog', { name: 'Confirma tu pedido' });
+  await checkout.getByRole('radio', { name: /Retiro en tienda/ }).check();
+  await expect(checkout).toContainText(/Total\s*Bs 24(?!\d)/);
   await checkout.getByRole('button', { name: 'Primera vez' }).click();
   const customer = checkout.getByRole('region', { name: 'Tus datos y recuperación' });
   const phone = '7' + String(Math.floor(Math.random() * 1e7)).padStart(7, '0');
   await customer.getByRole('textbox', { name: 'Nombre completo' }).fill('QA Checkout');
-  await customer.getByRole('textbox', { name: /teléfono/i }).fill(phone);
+  await customer.getByRole('textbox', { name: /Celular/i }).fill(phone);
   await customer.getByRole('textbox', { name: /Código de recuperación/i }).fill('246810');
   await expect(customer.getByRole('status')).toHaveText(/Datos verificados/, { timeout: 20_000 });
 
   // 3. Confirm -> order + QR
-  const confirm = checkout.getByRole('button', { name: 'Confirmar y generar QR' });
+  const confirm = checkout.getByRole('button', { name: /^Pagar con QR/ });
   await expect(confirm).toBeEnabled();
   await confirm.click();
-  const received = page.getByRole('dialog', { name: /^Pedido (recibido|confirmado)$/ });
-  await expect(page.getByRole('dialog', { name: 'Pedido recibido' })).toBeVisible({ timeout: 30_000 });
+  // Design v3: while the QR is unpaid the order dialog is the "Paga con QR" screen.
+  const received = page.getByRole('dialog', { name: /^(Paga con QR|Pedido (recibido|confirmado))$/ });
+  await expect(page.getByRole('dialog', { name: 'Paga con QR' })).toBeVisible({ timeout: 30_000 });
   const orderText = await received.getByText(/Pedido #\d+/).first().textContent();
   const orderNumber = Number(/#(\d+)/.exec(orderText ?? '')?.[1]);
   expect(orderNumber).toBeGreaterThan(0);
   // BCP sandbox returns an image (alt "QR de pago BCP"); the MOCK provider (staging) a QR drawn as SVG.
   // Both show the scan instructions only when a QR is available.
-  await expect(received.getByText(/escanea el código/)).toBeVisible();
-  await expect(received.locator('img[alt^="QR de pago"], svg').first()).toBeVisible();
-  await expect(received).toContainText('BOB 24.00');
+  await expect(received.getByText(/Escanea este código/)).toBeVisible();
+  await expect(received.locator('img[alt^="QR de pago"], svg[aria-label="QR de pago"]').first()).toBeVisible();
+  await expect(received).toContainText('Bs 24');
 
   const fixture = await StaffFixture.open();
   try {

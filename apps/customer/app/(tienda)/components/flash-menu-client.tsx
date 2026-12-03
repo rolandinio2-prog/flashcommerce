@@ -16,20 +16,29 @@ import { CatalogSection } from './catalog-section';
 import { SauceCounter, SauceSelector, type SauceSummary } from './sauce-selector';
 import CheckoutContact from './checkout-contact';
 import RecoveryCodeInput from './recovery-code-input';
+import RecoveryLogin from './recovery-login';
 import { useAutomaticDeliveryQuote } from '../../../lib/use-automatic-delivery-quote';
 import CheckoutModeSelector from "./checkout-mode-selector";
 import { orderConfirmationCopy } from "../../../lib/checkout-presentation";
-import { ProductCarouselThumbnails } from "./product-carousel-thumbnails";
 import { OrderCart } from "./order-cart";
 import LiveBanner from "./live-banner";
 import StoreInfoBar from "./store-info-bar";
-import QrCountdown from './qr-countdown';
+import QrPaymentPanel from './qr-payment-panel';
 import CategoryTabs from "./category-tabs";
 import { followOrderOnThisPhone } from "../../../lib/customer-push";
-import { revealVisibleProduct, OrderProductCard, OrderButton, orderMoney } from "./order-product-card";
+import { orderMoney } from "./order-product-card";
+import { ProductRow } from "./product-row";
+import { Icon } from "./fp-icons";
 import orderStyles from "./order-design.module.css";
+import storeStyles from "./store-page.module.css";
+import { formatMoney } from "../../../lib/money";
+
+/** "Mr. Pollo" → "MP", "Boutique Lisbeth" → "BL". */
+function storeInitials(name: string) {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  return (words.length > 1 ? words[0][0] + words[1][0] : words[0]?.slice(0, 2) ?? "").toUpperCase();
+}
 import { useEffect, useRef, useState } from "react";
-import QRCode from "react-qr-code";
 import { pickupDateError } from "../../../lib/pickup-date-validation";
 
 import {
@@ -349,7 +358,6 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   const [catalogSearch, setCatalogSearch] = useState("");
   const [sauceRevealRequest, setSauceRevealRequest] = useState(0);
   const [serverSauces, setServerSauces] = useState<SauceSummary | null>(null);
-  const [sizeRevealRequests,setSizeRevealRequests] = useState<Record<string,number>>({});
 
   // =========================================================
   // 2. ESTADO DEL CHECKOUT / PEDIDO
@@ -2301,7 +2309,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
 
       if (!normalizedName && !isAdditionalDelivery) {
         setCheckoutError(
-          "Ingresa el nombre de quien recibirÃ¡ el pedido.",
+          "Ingresa el nombre de quien recibirá el pedido.",
         );
 
         return;
@@ -2309,7 +2317,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
 
       if (!normalizedPhone && !isAdditionalDelivery) {
         setCheckoutError(
-          "Ingresa un telÃ©fono de contacto.",
+          "Ingresa un teléfono de contacto.",
         );
 
         return;
@@ -2317,7 +2325,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
 
       if (!normalizedAddress && !isAdditionalDelivery) {
         setCheckoutError(
-          "Ingresa la direcciÃ³n de entrega.",
+          "Ingresa la dirección de entrega.",
         );
 
         return;
@@ -2357,7 +2365,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
 
             if (!response.location) {
               setCheckoutError(
-                "No pudimos ubicar esa direcciÃ³n. Agrega una referencia mÃ¡s precisa e intenta nuevamente.",
+                "No pudimos ubicar esa dirección. Agrega una referencia más precisa e intenta nuevamente.",
               );
 
               return;
@@ -2390,8 +2398,8 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
             setCheckoutError(
               message ===
                 "Delivery is not enabled for this branch"
-                ? "Delivery todavÃ­a no estÃ¡ disponible en esta sucursal."
-                : "No pudimos validar la direcciÃ³n en este momento. Revisa la direcciÃ³n e intenta nuevamente.",
+                ? "Delivery todavía no está disponible en esta sucursal."
+                : "No pudimos validar la dirección en este momento. Revisa la dirección e intenta nuevamente.",
             );
 
             return;
@@ -2581,16 +2589,16 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     const accepted = window.confirm(
       isDelivery
         ? "Realizar pedido adicional\n\n" +
-            "Este serÃ¡ un nuevo pedido y tendrÃ¡ su propio pago.\n\n" +
-            "Tu nuevo pedido intentarÃ¡ enviarse junto con tu pedido anterior mientras la entrega todavÃ­a no haya iniciado.\n\n" +
-            "Todos los productos de una entrega conjunta esperarÃ¡n a estar listos antes de enviar al repartidor.\n\n" +
-            "La direcciÃ³n actual se reutilizarÃ¡ por defecto. Si la cambias y seleccionas una nueva ubicaciÃ³n, el nuevo pedido se enviarÃ¡ en una entrega separada.\n\n" +
-            "Â¿Deseas continuar?"
+            "Este será un nuevo pedido y tendrá su propio pago.\n\n" +
+            "Tu nuevo pedido intentará enviarse junto con tu pedido anterior mientras la entrega todavía no haya iniciado.\n\n" +
+            "Todos los productos de una entrega conjunta esperarán a estar listos antes de enviar al repartidor.\n\n" +
+            "La dirección actual se reutilizará por defecto. Si la cambias y seleccionas una nueva ubicación, el nuevo pedido se enviará en una entrega separada.\n\n" +
+            "¿Deseas continuar?"
         : "Realizar pedido adicional\n\n" +
-            "Este serÃ¡ un nuevo pedido y tendrÃ¡ su propio pago.\n\n" +
+            "Este será un nuevo pedido y tendrá su propio pago.\n\n" +
             "Los productos adicionales pueden estar listos en un momento diferente al pedido anterior.\n\n" +
-            `Se mantendrÃ¡n asociados a tu consumo en la Mesa ${sourceTableCode}.\n\n` +
-            "Â¿Deseas continuar?",
+            `Se mantendrán asociados a tu consumo en la Mesa ${sourceTableCode}.\n\n` +
+            "¿Deseas continuar?",
     );
 
     if (!accepted) {
@@ -2794,22 +2802,16 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
 
   function renderCategory(category: Category, showTitle = true) {
     return (<section className={orderStyles.category} id={`menu-category-${category.id}`} key={category.id}>
-              {showTitle && <h2 className="mb-5 text-2xl font-black tracking-tight">{category.name.trim().toLocaleLowerCase("es") === "guarniciones" ? "Guarniciones (Extras)" : category.name}</h2>}
+              {showTitle && <h2 className="mb-4 text-xl font-bold">{category.name.trim().toLocaleLowerCase("es") === "guarniciones" ? "Guarniciones (Extras)" : category.name}</h2>}
 
-              <div className={["guarniciones", "bebidas", "jugos"].includes(category.name.trim().toLocaleLowerCase("es")) ? `${orderStyles.sideCatalogGrid} ${["bebidas", "jugos"].includes(category.name.trim().toLocaleLowerCase("es")) ? orderStyles.beverageGrid : ""}` : orderStyles.catalogGrid} data-product-carousel={!["guarniciones", "bebidas", "jugos"].includes(category.name.trim().toLocaleLowerCase("es")) ? "true" : undefined} role="region" aria-label={"Productos de " + category.name} tabIndex={0}
-                onScroll={(event) => {
-                  if (category.slug !== 'pollos') return;
-                  revealVisibleProduct(event.currentTarget,id => setSizeRevealRequests(current => ({...current,[id]:(current[id] ?? 0)+1})));
-                }}>
+              {/* Design v3: rows for main dishes, a two-column grid for sides and drinks; sizes and rice in a sheet. */}
+              <div className={["guarniciones", "bebidas", "jugos"].includes(category.name.trim().toLocaleLowerCase("es")) ? orderStyles.tileGrid : orderStyles.rowList} role="region" aria-label={"Productos de " + category.name}>
                 {category.products.map((product) => {
                   const cartItem = cart[product.id];
 
                   return (
-                    <OrderProductCard
-                      belowPhoto={!["guarniciones", "bebidas", "jugos"].includes(category.name.trim().toLocaleLowerCase("es")) ? <ProductCarouselThumbnails products={category.products} currentId={product.id} /> : undefined}
-                      compact={["guarniciones", "bebidas", "jugos"].includes(category.name.trim().toLocaleLowerCase("es"))}
-
-                      expandSizesRequest={sizeRevealRequests[product.id] ?? 0}
+                    <ProductRow
+                      variant={["guarniciones", "bebidas", "jugos"].includes(category.name.trim().toLocaleLowerCase("es")) ? "tile" : "row"}
                       requiresRice={category.slug === 'pollos'}
                       riceQuantities={Object.fromEntries(Object.entries(cart).map(([key,item]) => [key,item.quantity]))}
                       totalQuantities={Object.values(cart).reduce<Record<string,number>>((counts,item)=>{const id=item.product.baseProductId ?? item.product.id;counts[id]=(counts[id] ?? 0)+item.quantity;return counts;},{})}
@@ -2847,7 +2849,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   // =========================================================
 
   return (
-    <main data-customer-order-page="true" className={`${orderStyles.scope} min-h-screen bg-gradient-to-b from-zinc-50 via-white to-zinc-50 pb-28 text-zinc-950`}>
+    <main data-customer-order-page="true" className={`${orderStyles.scope} min-h-screen bg-white pb-28`}>
       <CustomerPageZoomGuard />
 
       {deliveryMapOpen && checkoutOpen && orderType === 'DELIVERY' && <DeliveryAddressMap
@@ -2860,26 +2862,21 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
         }}
       />}
 
-      <header className={orderStyles.catalogHeader}>
-        <div className={orderStyles.catalogHeaderInner}>
-          {catalog.tenant.code === "POLLO001" ? (
-            <div className={orderStyles.restaurantBrand}>
-              <h1><img src="/images/menu/mr-pollo-logo-v1.png" width="2170" height="725" alt="Mr. Pollo — Sabor que nos une" fetchPriority="high" /></h1>
-              <p>{catalog.branch.name}</p>
+      <header className={storeStyles.header}>
+        <div className={storeStyles.headerInner}>
+          {/* Design v3 "Store Identity": the store's logo next to its name; actions stay FastPay blue. */}
+          <div className={storeStyles.identity}>
+            {catalog.tenant.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- business logo served by the API
+              <img src={catalog.tenant.logoUrl} alt="" width={56} height={56} className={storeStyles.logo} fetchPriority="high" />
+            ) : (
+              <span aria-hidden="true" className={storeStyles.logoText} style={catalog.tenant.code === "POLLO001" ? { background: "#c8102e" } : undefined}>{storeInitials(catalog.tenant.name)}</span>
+            )}
+            <div className={storeStyles.titleBlock}>
+              <h1 className={storeStyles.name}>{catalog.tenant.name}</h1>
+              <p className={storeStyles.branch}>{catalog.branch.name}</p>
             </div>
-          ) : (
-            <div className={orderStyles.restaurantBrand}>
-              {catalog.tenant.logoUrl ? (
-                <h1>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- business logo served by the API */}
-                  <img src={catalog.tenant.logoUrl} alt={catalog.tenant.name} style={{ maxHeight: 96, width: "auto" }} fetchPriority="high" />
-                </h1>
-              ) : (
-                <h1>{catalog.tenant.name}</h1>
-              )}
-              <p>{catalog.branch.name}</p>
-            </div>
-          )}
+          </div>
 
           {/* Etapa 1: open/closed, how it delivers and how it can be paid. */}
           <StoreInfoBar tenant={catalog.tenant.code} branch={catalog.branch.code} />
@@ -2995,12 +2992,15 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
         {visibleCategories.length === 0 && <p className={orderStyles.empty} role="status">{normalizedSearch ? "No encontramos productos con esa búsqueda." : "El menú estará disponible pronto."}</p>}
         <div className="space-y-10">
           {visibleCategories.filter(category => !['guarniciones','bebidas','jugos','salsas'].includes(category.slug)).map(category => renderCategory(category))}
-          {visibleCategories.some(category => category.slug === 'guarniciones') && <CatalogSection title="Guarniciones" revealRequest={normalizedSearch ? 1 : 0}>
+          {/* Design v3: sides and drinks are plain sections with a tile grid, no bordered panel. */}
+          {visibleCategories.some(category => category.slug === 'guarniciones') && <div>
+            <h2 className="mb-4 text-xl font-bold">Guarniciones</h2>
             {visibleCategories.filter(category => category.slug === 'guarniciones').map(category => renderCategory(category, false))}
-          </CatalogSection>}
-          {visibleCategories.some(category => ['bebidas','jugos'].includes(category.slug)) && <CatalogSection title="Bebidas y Jugos" revealRequest={normalizedSearch ? 1 : 0}>
-            {visibleCategories.filter(category => ['bebidas','jugos'].includes(category.slug)).map(category => renderCategory(category))}
-          </CatalogSection>}
+          </div>}
+          {visibleCategories.some(category => ['bebidas','jugos'].includes(category.slug)) && <div>
+            <h2 className="mb-4 text-xl font-bold">Bebidas y jugos</h2>
+            {visibleCategories.filter(category => ['bebidas','jugos'].includes(category.slug)).map(category => renderCategory(category, false))}
+          </div>}
           {sauceProducts.length > 0 && <div id="menu-sauces" tabIndex={-1} className={orderStyles.catalogAnchor}>
             <CatalogSection title="Salsas" revealRequest={sauceRevealRequest || (normalizedSearch ? 1 : 0)} summary={<SauceCounter summary={sauceSummary} />}>
               <SauceSelector includedQuantities={Object.fromEntries(cartItems.map(item => [item.product.baseProductId ?? item.product.id, item.includedQuantity ?? 0]))} products={sauceProducts} summary={sauceSummary} quantities={Object.fromEntries(cartItems.map(item => [item.product.baseProductId ?? item.product.id,item.quantity]))}
@@ -3015,17 +3015,20 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
       ====================================================== */}
 
       {totalItems > 0 && (
-        <div className={orderStyles.cartBar}>
-          <div className={orderStyles.cartBarInner}>
-            <div><p className={orderStyles.caption}>{totalItems} {totalItems === 1 ? "producto" : "productos"}</p>
-              <p className={orderStyles.cartBarPrice}>{orderMoney(totalAmount, cartItems[0]?.product.currency ?? "BOB")}</p>
-              <p className={orderStyles.caption} role="status">Subtotal de productos</p>
-            </div>
-            <OrderButton onClick={() => setCartOpen(true)}>Ver mi pedido</OrderButton>
-          </div>
+        <div className={storeStyles.cartBar}>
+          <button type="button" className={storeStyles.cartButton} onClick={() => setCartOpen(true)}>
+            <span className={storeStyles.cartCount}>
+              <span className={storeStyles.cartBadge} aria-hidden="true">{totalItems}</span>
+              Ver mi pedido
+              <span className="sr-only">, {totalItems} {totalItems === 1 ? "producto" : "productos"}</span>
+            </span>
+            <span className={storeStyles.cartTotal}>{formatMoney(totalAmount, cartItems[0]?.product.currency ?? "BOB")}</span>
+          </button>
+          <p className="sr-only" role="status">Tu pedido suma {formatMoney(totalAmount, cartItems[0]?.product.currency ?? "BOB")}</p>
         </div>
       )}
       {cartOpen && <OrderCart
+        storeLabel={`${catalog.tenant.name}, ${catalog.branch.name}`}
         items={cartItems} busy={cartBusy} pendingActions={pendingCartActions} onRefresh={cartUncertain ? refreshCartAfterError : undefined} refreshing={cartLoading} ready={cartReady && !draftRestoring && !cartUncertain} total={totalAmount}
         sauceSummary={sauceSummary} onChooseSauces={showSauces}
         suggestions={catalog.categories.filter(category => ['guarniciones','bebidas','jugos'].includes(category.slug)).flatMap(category => category.products).filter(product => product.available && !product.hasPresentations && !cart[product.id]).slice(0, 8)}
@@ -3055,17 +3058,14 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
       {checkoutOpen && (
         <div className={orderStyles.checkoutOverlay}>
           <div className={orderStyles.checkoutPanel} role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+            {/* Design v3 Checkout (Y8JFN): back to the order, title and the store. */}
             <header className={orderStyles.checkoutHeader}>
-            <button type="button" className={orderStyles.addMoreProducts} disabled={orderBusy || cartBusy}
-              onClick={() => {
-                setCheckoutOpen(false); setCartOpen(false); setCheckoutError(null);
-                window.requestAnimationFrame(() => {
-                  const catalog = document.getElementById('order-catalog');
-                  catalog?.focus({preventScroll:true});
-                  catalog?.scrollIntoView({block:'start',behavior:'instant'});
-                });
-              }}><span aria-hidden="true">+</span> Agregar más productos</button>
-              <h2 id="checkout-title">Finalizar pedido</h2>
+              <button type="button" className={orderStyles.iconButton} aria-label="Volver a tu pedido" disabled={orderBusy}
+                onClick={() => { setCheckoutOpen(false); setCheckoutError(null); setCartOpen(true); }}><Icon name="back" /></button>
+              <div>
+                <h2 id="checkout-title">Confirma tu pedido</h2>
+                <p>{catalog.tenant.name}, {catalog.branch.name}</p>
+              </div>
             </header>
 
             {/* ===============================================
@@ -3103,18 +3103,6 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
               </div>
             )}
 
-            {orderType && orderType !== 'DINE_IN' && <CheckoutContact name={customerName} phone={customerPhone}
-              mode={contactMode} onMode={mode => {contactEdited.current=true; setContactMode(mode); setRegistrationPin(''); setCustomerName(''); setRegistrationError(null); setEditingContact(false);}}
-              editing={editingContact} onEdit={() => {setEditingContact(true); setRegistrationPin(''); setRegistrationError(null);}}
-              onCancelEdit={() => {setCustomerName(checkoutProfile?.fullName ?? ''); setEditingContact(false); setRegistrationPin(''); setRegistrationError(null);}}
-              onSaveEdit={() => void saveCheckoutRegistration()}
-              onName={value => {contactEdited.current=true; setCustomerName(value);}}
-              onPhone={value => {contactEdited.current=true; if(checkoutProfile){setCustomerName(''); setCheckoutProfile(null); setEditingContact(false);} setCustomerPhone(value); setRegistrationPin('');}}
-              disabled={orderBusy || registrationBusy || registrationLoading} pin={registrationPin} onPin={setRegistrationPin}
-              saved={registrationSaved} samePhone={sameProfilePhone} saving={registrationBusy} error={registrationError}
-              pending={!editingContact && registrationReady && !registrationSaved && !registrationLoading && !registrationBusy && !registrationError}
-              message={registrationMessage} retryDisabled={!registrationReady || registrationLoading || !registrationEnabled}
-              onRetry={() => void saveCheckoutRegistration()}/>}
             <CheckoutModeSelector tenant={catalog.tenant.code} branch={catalog.branch.code} value={orderType} locked={Boolean(tableContext || reservationPreorder)}
               busy={orderBusy || cartBusy || registrationBusy}
               onChange={(mode) => {
@@ -3418,6 +3406,23 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
               </div>
             )}
 
+            {orderType === 'DELIVERY' && <DeliveryQuoteSummary
+              quote={currentDeliveryQuote} busy={deliveryQuoteBusy || deliveryAddressResolving}
+              waiting={!checkoutFulfillmentValid || !selectedDeliveryAddress || Boolean(selectedDeliveryAddress.requiresMapConfirmation)}
+            />}
+            {orderType && orderType !== 'DINE_IN' && <CheckoutContact name={customerName} phone={customerPhone}
+              mode={contactMode} onMode={mode => {contactEdited.current=true; setContactMode(mode); setRegistrationPin(''); setCustomerName(''); setRegistrationError(null); setEditingContact(false);}}
+              editing={editingContact} onEdit={() => {setEditingContact(true); setRegistrationPin(''); setRegistrationError(null);}}
+              onCancelEdit={() => {setCustomerName(checkoutProfile?.fullName ?? ''); setEditingContact(false); setRegistrationPin(''); setRegistrationError(null);}}
+              onSaveEdit={() => void saveCheckoutRegistration()}
+              onName={value => {contactEdited.current=true; setCustomerName(value);}}
+              onPhone={value => {contactEdited.current=true; if(checkoutProfile){setCustomerName(''); setCheckoutProfile(null); setEditingContact(false);} setCustomerPhone(value); setRegistrationPin('');}}
+              disabled={orderBusy || registrationBusy || registrationLoading} pin={registrationPin} onPin={setRegistrationPin}
+              saved={registrationSaved} samePhone={sameProfilePhone} saving={registrationBusy} error={registrationError}
+              pending={!editingContact && registrationReady && !registrationSaved && !registrationLoading && !registrationBusy && !registrationError}
+              message={registrationMessage} retryDisabled={!registrationReady || registrationLoading || !registrationEnabled}
+              onRetry={() => void saveCheckoutRegistration()}/>}
+
             {/* ===============================================
                 ERROR DEL CHECKOUT
             ================================================ */}
@@ -3432,47 +3437,35 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
                 TOTAL + CONFIRMACIÓN
             ================================================ */}
 
+
+            {/* Design v3 "¿Cómo pagas?": QR, or cash on delivery when the store accepts it. */}
+            {orderType && orderType !== 'DINE_IN' && <fieldset className={orderStyles.checkoutPayment}>
+              <legend>¿Cómo pagas?</legend>
+              <label className={`${orderStyles.payOption} ${!(orderType === 'DELIVERY' && cashOnDeliveryAvailable) || paymentChoice === 'QR' ? orderStyles.payOptionSelected : ''}`}>
+                <Icon name="qr" size={22} />
+                <span><strong>Pago QR</strong><small>Con la app de tu banco, al confirmar</small></span>
+                <input type="radio" name="payment-choice" checked={!(orderType === 'DELIVERY' && cashOnDeliveryAvailable) || paymentChoice === 'QR'} onChange={() => setPaymentChoice('QR')} />
+              </label>
+              {orderType === 'DELIVERY' && cashOnDeliveryAvailable && <label className={`${orderStyles.payOption} ${paymentChoice === 'CASH' ? orderStyles.payOptionSelected : ''}`}>
+                <Icon name="cash" size={22} />
+                <span><strong>Efectivo al recibir</strong><small>Ten el monto exacto si puedes</small></span>
+                <input type="radio" name="payment-choice" checked={paymentChoice === 'CASH'} onChange={() => setPaymentChoice('CASH')} />
+              </label>}
+            </fieldset>}
+
             <div className={orderStyles.checkoutFooter}>
-              {!currentDeliveryQuote && <div className="mb-4 flex justify-between">
-                <span className="text-zinc-500">Subtotal de productos</span>
-
-                <span className="text-xl font-bold">
-                  {orderMoney(totalAmount, cartItems[0]?.product.currency ?? "BOB")}
-                </span>
-              </div>}
-
-              {orderType === 'DELIVERY' && <DeliveryQuoteSummary
-                quote={currentDeliveryQuote} busy={deliveryQuoteBusy || deliveryAddressResolving}
-                waiting={!checkoutFulfillmentValid || !selectedDeliveryAddress || Boolean(selectedDeliveryAddress.requiresMapConfirmation)}
-              />}
-              {orderType !== 'DELIVERY' && <div className="mb-4 flex justify-between gap-3 border-t pt-3 text-lg font-bold">
-                <span>Total general</span><span>{orderMoney(totalAmount, cartItems[0]?.product.currency ?? 'BOB')}</span>
-              </div>}
+              {(() => {
+                const currency = cartItems[0]?.product.currency ?? 'BOB';
+                const quote = orderType === 'DELIVERY' ? currentDeliveryQuote : null;
+                return <dl className={orderStyles.checkoutTotals}>
+                  <div><dt>Productos</dt><dd>{formatMoney(quote ? quote.subtotal : totalAmount, currency)}</dd></div>
+                  {quote && quote.discountTotal > 0 && <div><dt>Descuento</dt><dd>−{formatMoney(quote.discountTotal, currency)}</dd></div>}
+                  {orderType === 'DELIVERY' && <div><dt>Envío</dt><dd className={quote ? undefined : orderStyles.summaryNote}>{quote ? formatMoney(quote.deliveryFee, currency) : 'Se calcula con tu dirección'}</dd></div>}
+                  <div className={orderStyles.checkoutGrandTotal}><dt>Total</dt><dd>{formatMoney(quote ? quote.total : totalAmount, currency)}</dd></div>
+                </dl>;
+              })()}
+              {orderType && orderType !== 'DINE_IN' && !registrationSaved && <p className={orderStyles.checkoutHint}>Completa y verifica tus datos para continuar.</p>}
               {sauceSummary.missing > 0 && <button type="button" className={orderStyles.secondary} onClick={showSauces}>Elegir mis {sauceSummary.missing} salsas incluidas pendientes</button>}
-              {orderType === 'DELIVERY' && cashOnDeliveryAvailable ? (
-                <fieldset className={orderStyles.checkoutPayment} aria-label="Forma de pago">
-                  <h3>¿Cómo quieres pagar?</h3>
-                  <div className="grid gap-2">
-                    <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${paymentChoice === 'QR' ? 'border-zinc-950 bg-white' : 'border-zinc-200 bg-white/60'}`}>
-                      <input type="radio" name="payment-choice" className="mt-1 h-4 w-4" checked={paymentChoice === 'QR'} onChange={() => setPaymentChoice('QR')} />
-                      <span><strong>Pagar con QR ahora</strong><span className="block text-sm text-zinc-600">Un solo pago: pedido + envío. Generamos el QR al confirmar.</span></span>
-                    </label>
-                    <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${paymentChoice === 'CASH' ? 'border-zinc-950 bg-white' : 'border-zinc-200 bg-white/60'}`}>
-                      <input type="radio" name="payment-choice" className="mt-1 h-4 w-4" checked={paymentChoice === 'CASH'} onChange={() => setPaymentChoice('CASH')} />
-                      <span><strong>Efectivo al recibir</strong><span className="block text-sm text-zinc-600">Pagas el total al repartidor cuando llega. Ten el monto a mano; el repartidor te da cambio.</span></span>
-                    </label>
-                  </div>
-                </fieldset>
-              ) : (
-              <section className={orderStyles.checkoutPayment} aria-label="Forma de pago">
-                <h3>Pagar con QR</h3>
-                <div><strong>{orderType === 'DELIVERY' ? 'Un solo pago: pedido + envío' : 'Pago del pedido'}</strong>
-                  <span>{orderType === 'DINE_IN'
-                    ? 'Confirma el pedido y completa tu teléfono para generar el QR.'
-                    : 'Al confirmar, registraremos tu pedido y generaremos el QR por el total general.'}</span>
-                </div>
-              </section>
-              )}
               <button
                 type="button"
                 disabled={
@@ -3487,15 +3480,16 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
                   deliveryAddressResolving
                 }
                 onClick={() => void submitOrder()}
-                className={orderStyles.primary}
+                className={`${orderStyles.primary} ${orderStyles.splitButton}`}
               >
-                {deliveryAddressResolving
-                  ? "Validando dirección..."
+                <span>{deliveryAddressResolving
+                  ? "Validando dirección…"
                   : orderBusy
-                    ? "Creando pedido..."
-                    : `${orderType === 'DINE_IN' || (orderType === 'DELIVERY' && cashOnDeliveryAvailable && paymentChoice === 'CASH')
+                    ? "Creando pedido…"
+                    : orderType === 'DINE_IN' || (orderType === 'DELIVERY' && cashOnDeliveryAvailable && paymentChoice === 'CASH')
                       ? 'Confirmar pedido'
-                      : 'Confirmar y generar QR'} · ${orderMoney(orderType === 'DELIVERY' && currentDeliveryQuote ? currentDeliveryQuote.total : totalAmount, cartItems[0]?.product.currency ?? 'BOB')}`}
+                      : 'Pagar con QR'}</span>
+                <span>{formatMoney(orderType === 'DELIVERY' && currentDeliveryQuote ? currentDeliveryQuote.total : totalAmount, cartItems[0]?.product.currency ?? 'BOB')}</span>
               </button>
             </div>
           </div>
@@ -3670,35 +3664,15 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
           MIS PEDIDOS / CUSTOMER ORDER VAULT V1
       ====================================================== */}
 
-      <div className="mx-auto max-w-6xl px-5 pt-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm">
-          <div>
-            <p className="font-bold">Mis pedidos</p>
-
-            <p className="text-xs text-zinc-500">
-              {orderVault.length > 0
-                ? `${orderVault.length} ${
-                    orderVault.length === 1
-                      ? "pedido guardado"
-                      : "pedidos guardados"
-                  } en este navegador`
-                : "Recupera tus pedidos con teléfono y PIN."}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              setOrderVaultOpen(true);
-              void refreshOrderVault().then(() => syncCustomerRecoveryOrders(true));
-            }}
-            className="rounded-xl bg-zinc-950 px-4 py-3 text-sm font-semibold text-white"
-          >
-            {orderVault.length > 0
-              ? `Mis pedidos (${orderVault.length})`
-              : "Mis pedidos"}
-          </button>
-        </div>
+      <div className={vaultStyles.entryWrap}>
+        <button type="button" className={vaultStyles.entry}
+          onClick={() => { setOrderVaultOpen(true); void refreshOrderVault().then(() => syncCustomerRecoveryOrders(true)); }}>
+          <Icon name="orders" size={22} />
+          <span><strong>Mis pedidos</strong><small>{orderVault.length > 0
+            ? `${orderVault.length} ${orderVault.length === 1 ? "pedido guardado" : "pedidos guardados"} en este celular`
+            : "Recupéralos con tu número y tu código"}</small></span>
+          <Icon name="chevron" size={20} />
+        </button>
       </div>
 
       {!tableContext && (
@@ -3746,273 +3720,103 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
 
       {orderVaultOpen && (
         <OrdersDialog onClose={() => {setOrderVaultOpen(false); setCustomerRecoveryPin('');}}>
-          <p className={vaultStyles.intro}>Consulta el estado y continúa tus pedidos de {catalog.tenant.name} · {catalog.branch.name}.</p>
-          {!orderVaultBusy && orderVault.length === 0 && <div className={vaultStyles.empty}>
-            <h3>Aún no hay pedidos guardados aquí</h3>
-            <p>Si pediste desde otro navegador, puedes recuperarlos con tu teléfono y PIN.</p>
-          </div>}
-            {orderVaultBusy && (
-              <p className="mt-4 text-sm font-medium text-zinc-500">
-                Actualizando pedidos...
-              </p>
-            )}
+          {(() => {
+            // Design v3 Mis pedidos (t1cYg): the order in progress as a band, earlier orders as rows.
+            const active = orderVault.filter(entry => entry.status !== 'COMPLETED' && entry.status !== 'CANCELLED');
+            const past = orderVault.filter(entry => !active.includes(entry));
+            const logo = <span aria-hidden="true" className={vaultStyles.logo} style={catalog.tenant.code === "POLLO001" ? { background: "#c8102e" } : undefined}>{storeInitials(catalog.tenant.name)}</span>;
+            const when = (iso: string) => new Date(iso).toLocaleDateString("es-BO", { day: "numeric", month: "long", timeZone: catalog.branch.timezone });
+            // Design v3 wording: "Entregado", "Retirado en tienda", "Cancelado, sin cobro".
+            const pastStatus = (entry: typeof orderVault[number]) => entry.status === 'CANCELLED'
+              ? (entry.paymentStatus === 'REFUNDED' || entry.paymentStatus === 'REFUND_PENDING' ? `Cancelado, ${getCustomerPaymentStatusLabel(entry.paymentStatus).toLowerCase()}` : 'Cancelado, sin cobro')
+              : entry.status === 'COMPLETED' ? (entry.orderType === 'DELIVERY' ? 'Entregado' : entry.orderType === 'DINE_IN' ? 'Servido en el local' : 'Retirado en tienda')
+              : `${getCustomerOrderStatusLabel(entry.status)}, ${getCustomerPaymentStatusLabel(entry.paymentStatus).toLowerCase()}`;
+            const related = (entry: typeof orderVault[number]) => entry.orderGroup ? orderVault.filter(c => c.trackingToken !== entry.trackingToken && c.orderGroup === entry.orderGroup) : [];
+            const groupNote = (entry: typeof orderVault[number]) => related(entry).length > 0
+              ? <p className={vaultStyles.group} data-order-group-related="true">Va junto con {related(entry).map(c => `#${c.orderNumber}`).join(", ")}</p> : null;
+            return <>
+              {orderVaultBusy && <p className={vaultStyles.note} role="status">Actualizando pedidos…</p>}
+              {orderVaultError && <p className={vaultStyles.error} role="alert">{orderVaultError}</p>}
+              {!orderVaultBusy && orderVault.length === 0 && <div className={vaultStyles.empty}>
+                <h3>Aún no hay pedidos aquí</h3>
+                <p>Si pediste desde otro celular o navegador, recupéralos con tu número y tu código.</p>
+              </div>}
+              {active.length > 0 && <section aria-labelledby="vault-current-title" className={vaultStyles.section}>
+                <h3 id="vault-current-title">En curso</h3>
+                {active.map(entry => <article key={entry.trackingToken} className={vaultStyles.band}>
+                  <p className={vaultStyles.bandOrder}>Pedido #{entry.orderNumber} de {catalog.tenant.name}</p>
+                  <p className={vaultStyles.bandStatus}>{getCustomerOrderStatusLabel(entry.status)}</p>
+                  <p className={vaultStyles.bandNote}>{getCustomerPaymentStatusLabel(entry.paymentStatus)}, {orderMoney(entry.total, entry.currency)}</p>
+                  {groupNote(entry)}
+                  <button type="button" disabled={orderVaultBusy} onClick={() => void openOrderVaultEntry(entry)} className={vaultStyles.bandButton}>Ver seguimiento<Icon name="chevron" size={18} /></button>
+                </article>)}
+              </section>}
+              {past.length > 0 && <section aria-labelledby="vault-past-title" className={vaultStyles.section}>
+                <h3 id="vault-past-title">Anteriores</h3>
+                <ul className={vaultStyles.rows}>
+                  {past.map(entry => <li key={entry.trackingToken} className={vaultStyles.row}>
+                    <div className={vaultStyles.rowTop}>
+                      {logo}
+                      <div className={vaultStyles.rowText}>
+                        <strong>{catalog.tenant.name}</strong>
+                        <span>Pedido #{entry.orderNumber}, {when(entry.createdAt)}</span>
+                      </div>
+                      <b className={entry.status === 'CANCELLED' ? vaultStyles.amountMuted : vaultStyles.amount}>{orderMoney(entry.total, entry.currency)}</b>
+                    </div>
+                    {groupNote(entry)}
+                    <div className={vaultStyles.rowBottom}>
+                      <span className={vaultStyles.status} data-order-state={entry.status}>
+                        <Icon name={entry.status === 'CANCELLED' ? 'cancel' : entry.status === 'COMPLETED' ? 'check' : 'timer'} size={16} />
+                        {pastStatus(entry)}
+                      </span>
+                      <span className={vaultStyles.rowActions}>
+                        <button type="button" disabled={orderVaultBusy} onClick={() => void openOrderVaultEntry(entry)} className={vaultStyles.secondary}>Ver pedido</button>
+                        <button type="button" disabled={orderVaultBusy} aria-label={`Quitar el pedido #${entry.orderNumber} de Mis pedidos`} className={vaultStyles.remove}
+                          onClick={() => { if (window.confirm(`¿Quitar el pedido #${entry.orderNumber} de Mis pedidos?\n\nEl pedido no se borra del restaurante.`)) removeOrderVaultEntry(entry.trackingToken); }}>Quitar</button>
+                      </span>
+                    </div>
+                  </li>)}
+                </ul>
+              </section>}
+            </>;
+          })()}
 
-            {orderVaultError && (
-              <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                {orderVaultError}
+          <section className={vaultStyles.recovery} aria-label="Recuperar mis pedidos">
+            {customerRecoveryAuthenticated ? <div className={vaultStyles.recoveryOn}>
+              <Icon name="check" size={22} />
+              <div>
+                <h3>Tus pedidos están protegidos</h3>
+                {checkoutProfile && <p>{checkoutProfile.fullName ? `${checkoutProfile.fullName}, ` : ''}{checkoutProfile.phone}</p>}
+                <p>Puedes verlos en otro celular con tu número y tu código.</p>
+                <button type="button" disabled={customerRecoveryBusy} onClick={() => void handleLogoutCustomerRecovery()} className={vaultStyles.link}>Salir en este celular</button>
               </div>
-            )}
-
-            <div className={vaultStyles.list}>
-              {orderVault.map((entry) => (
-                <article
-                  key={entry.trackingToken}
-                  className={vaultStyles.card}
-                >
-                  <div className={vaultStyles.cardTop}>
-                    <div>
-                      <p className="text-lg font-bold">
-                        Pedido #{entry.orderNumber}
-                      </p>
-                      {entry.orderGroup &&
-                        orderVault.some(
-                          (candidate) =>
-                            candidate.trackingToken !== entry.trackingToken &&
-                            candidate.orderGroup === entry.orderGroup,
-                        ) ? (
-                          <p
-                            className="mt-1 text-xs font-medium text-blue-700"
-                            data-order-group-related="true"
-                          >
-                            Grupo de pedidos:{" "}
-                            {[
-                              `#${entry.orderNumber}`,
-                              ...orderVault
-                                .filter(
-                                  (candidate) =>
-                                    candidate.trackingToken !==
-                                      entry.trackingToken &&
-                                    candidate.orderGroup === entry.orderGroup,
-                                )
-                                .map(
-                                  (candidate) =>
-                                    `#${candidate.orderNumber}`,
-                                ),
-                            ].join(", ")}
-                          </p>
-                        ) : null}
-
-                      <p className="mt-1 text-sm text-zinc-600">
-                        {entry.orderType === "DINE_IN" && "Consumo en local"}
-                        {entry.orderType === "TAKEAWAY" && "Para llevar"}
-                        {entry.orderType === "PICKUP" && "Recoger después"}
-                        {entry.orderType === "DELIVERY" && "Delivery"}
-                        {entry.tableCode ? ` · Mesa ${entry.tableCode}` : ""}
-                      </p>
-                    </div>
-
-                    <span className={vaultStyles.status} data-order-state={entry.status}>
-                      {getCustomerOrderStatusLabel(entry.status)}
-                    </span>
-                  </div>
-
-                  <div className="mt-3 flex items-center justify-between text-sm">
-                    <span className={vaultStyles.payment} data-payment-state={entry.paymentStatus}>
-                      {getCustomerPaymentStatusLabel(entry.paymentStatus)}
-                    </span>
-
-                    <span className={vaultStyles.amount}>
-                      {orderMoney(entry.total, entry.currency)}
-                    </span>
-                  </div>
-
-                  <p className="mt-2 text-xs text-zinc-400">
-                    {new Date(entry.createdAt).toLocaleString("es-BO", {
-                      timeZone: catalog.branch.timezone,
-                    })}
-                  </p>
-
-                  <div className={vaultStyles.actions}>
-                    <button
-                      type="button"
-                      disabled={orderVaultBusy}
-                      onClick={() => void openOrderVaultEntry(entry)}
-                      className={vaultStyles.primary}
-                    >
-                      Ver pedido
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={orderVaultBusy}
-                      onClick={() => {
-                        const confirmed = window.confirm(
-                          `Quitar el pedido #${entry.orderNumber} de Mis pedidos?\n\nEl pedido no se borrará del restaurante.`,
-                        );
-
-                        if (confirmed) {
-                          removeOrderVaultEntry(entry.trackingToken);
-                        }
-                      }}
-                      className={vaultStyles.remove}
-                    >
-                      Quitar
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
-
-            <details className={vaultStyles.recovery} open={orderVault.length === 0}>
-              <summary>Proteger o recuperar mis pedidos</summary>
-
-              <p className="mt-1 text-xs text-zinc-500">
-                Si guardaste tus datos al finalizar el pedido, la recuperación ya está activada. Usa ese mismo teléfono y código cuando entres desde otro navegador.
-              </p>
-
-              {customerRecoveryAuthenticated ? (
-                <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-                  <p className="font-bold text-emerald-900">
-                    Recuperación activa
-                  </p>
-
-                  {checkoutProfile && <p className="mt-2 text-sm text-emerald-900">{checkoutProfile.fullName && <strong>{checkoutProfile.fullName}<br/></strong>}{checkoutProfile.phone}</p>}
-                  <p className="mt-1 text-sm text-emerald-800">
-                    Tus pedidos pueden recuperarse en otros navegadores con tu
-                    teléfono y PIN.
-                  </p>
-
-                  <button
-                    type="button"
-                    disabled={customerRecoveryBusy}
-                    onClick={() => void handleLogoutCustomerRecovery()}
-                    className="mt-3 rounded-xl border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold disabled:opacity-50"
-                  >
-                    Cerrar recuperación
-                  </button>
+            </div> : <>
+              <RecoveryLogin phone={customerRecoveryPhone} code={customerRecoveryPin} busy={customerRecoveryBusy}
+                onPhone={value => { setCustomerRecoveryPhone(value); setCustomerRecoveryPin(''); setCustomerRecoveryError(null); setCustomerRecoveryMessage(null); }}
+                onCode={value => { setCustomerRecoveryPin(value); setCustomerRecoveryError(null); setCustomerRecoveryMessage(null); }}
+                onSubmit={() => void handleLoginCustomerRecovery()} />
+              {orderVault.length > 0 && <details className={vaultStyles.enroll}>
+                <summary>¿Aún no tienes código? Actívalo con un pedido</summary>
+                <p>Elige un pedido y escribe el celular y el código que usaste al pedir.</p>
+                <label>Pedido
+                  <select value={customerRecoverySelectedTrackingToken || orderVault[0]?.trackingToken || ""} onChange={(event) => setCustomerRecoverySelectedTrackingToken(event.target.value)}>
+                    {orderVault.map(entry => <option key={entry.trackingToken} value={entry.trackingToken}>Pedido #{entry.orderNumber}</option>)}
+                  </select>
+                </label>
+                <label>Celular
+                  <input type="tel" autoComplete="tel" value={customerRecoveryPhone} onChange={(event) => { setCustomerRecoveryPhone(event.target.value); setCustomerRecoveryError(null); setCustomerRecoveryMessage(null); }} />
+                </label>
+                <div className={vaultStyles.enrollCode}>
+                  <label htmlFor="order-recovery-code">Código de recuperación</label>
+                  <RecoveryCodeInput id="order-recovery-code" value={customerRecoveryPin} disabled={customerRecoveryBusy} boxed
+                    onChange={value => { setCustomerRecoveryPin(value); setCustomerRecoveryError(null); setCustomerRecoveryMessage(null); }}/>
                 </div>
-              ) : (
-                <>
-                  <div className="mt-4 grid gap-3">
-                    <label className="grid gap-1 text-sm font-medium">
-                      Teléfono
-                      <input
-                        type="tel"
-                        autoComplete="tel"
-                        value={customerRecoveryPhone}
-                        onChange={(event) => {
-                          setCustomerRecoveryPhone(event.target.value);
-                          setCustomerRecoveryPin('');
-                          setCustomerRecoveryError(null);
-                          setCustomerRecoveryMessage(null);
-                        }}
-                        placeholder="Tu número de teléfono"
-                        className="rounded-xl border border-zinc-300 bg-white px-3 py-2 outline-none focus:border-zinc-500"
-                      />
-                    </label>
-
-                    <div className="grid gap-1 text-sm font-medium">
-                      <label htmlFor="order-recovery-code">Código de recuperación</label>
-                      <RecoveryCodeInput id="order-recovery-code" value={customerRecoveryPin} disabled={customerRecoveryBusy} boxed
-                        onChange={value => { setCustomerRecoveryPin(value); setCustomerRecoveryError(null); setCustomerRecoveryMessage(null); }}/>
-                    </div>
-                  </div>
-
-                  {orderVault.length > 0 ? (
-                    <div className="mt-4 rounded-xl border border-zinc-200 bg-white p-4">
-                      <p className="font-bold">¿Es la primera vez?</p>
-
-                      <p className="mt-1 text-sm text-zinc-600">
-                        Elige un pedido y activa la recuperación con el teléfono y PIN que ingresaste.
-                      </p>
-
-                      <label className="mt-3 grid gap-1 text-sm font-medium">
-                        Pedido para activar recuperación
-                        <select
-                          value={
-                            customerRecoverySelectedTrackingToken ||
-                            orderVault[0]?.trackingToken ||
-                            ""
-                          }
-                          onChange={(event) =>
-                            setCustomerRecoverySelectedTrackingToken(
-                              event.target.value,
-                            )
-                          }
-                          className="rounded-xl border border-zinc-300 bg-white px-3 py-2 outline-none focus:border-zinc-500"
-                        >
-                          {orderVault.map((entry) => (
-                            <option
-                              key={entry.trackingToken}
-                              value={entry.trackingToken}
-                            >
-                              Pedido #{entry.orderNumber}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-
-                      <button
-                        type="button"
-                        disabled={customerRecoveryBusy}
-                        onClick={() => void handleEnrollCustomerRecovery()}
-                        className={vaultStyles.primary}
-                      >
-                        Activar recuperación
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
-                      <p className="font-bold text-amber-900">
-                        ¿Primera vez?
-                      </p>
-
-                      <p className="mt-1 text-sm text-amber-800">
-                        Para activarla por primera vez, abre un enlace privado de tu pedido o usa el navegador donde lo realizaste. Si perdiste ambos accesos, solicita ayuda al comercio.
-                      </p>
-                    </div>
-                  )}
-
-                  <div className="mt-4 rounded-xl border border-zinc-200 bg-white p-4">
-                    <p className="font-bold">
-                      ¿Ya activaste la recuperación?
-                    </p>
-
-                    <p className="mt-1 text-sm text-zinc-600">
-                      Ingresa el mismo teléfono y PIN para traer tus pedidos a
-                      este navegador.
-                    </p>
-
-                    <button
-                      type="button"
-                      disabled={customerRecoveryBusy}
-                      onClick={() => void handleLoginCustomerRecovery()}
-                      className="mt-3 rounded-xl border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold disabled:opacity-50"
-                    >
-                      Recuperar mis pedidos
-                    </button>
-                  </div>
-                </>
-              )}
-
-              {customerRecoveryBusy && (
-                <p className="mt-3 text-sm font-medium text-zinc-500">
-                  Verificando acceso...
-                </p>
-              )}
-
-              {customerRecoveryError && (
-                <p role="alert" className="mt-3 text-sm font-medium text-red-700">
-                  {customerRecoveryError}
-                </p>
-              )}
-
-              {customerRecoveryMessage && (
-                <p role="status" className="mt-3 text-sm font-medium text-emerald-700">
-                  {customerRecoveryMessage}
-                </p>
-              )}
-            </details>
+                <button type="button" disabled={customerRecoveryBusy} onClick={() => void handleEnrollCustomerRecovery()} className={vaultStyles.primary}>Activar recuperación</button>
+              </details>}
+            </>}
+            {customerRecoveryError && <p role="alert" className={vaultStyles.error}>{customerRecoveryError}</p>}
+            {customerRecoveryMessage && <p role="status" className={vaultStyles.ok}>{customerRecoveryMessage}</p>}
+          </section>
 
 
         </OrdersDialog>
@@ -4042,6 +3846,10 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
 
       {completedOrder && orderModalOpen && (
         <OrderConfirmation key={completedOrder.trackingToken} order={completedOrder} delivery={deliveryLocation} paymentPaid={paymentPaid}
+          storeName={catalog.tenant.name}
+          awaitingQr={!paymentPaid && completedOrder.paymentStatus !== "NOT_REQUIRED" && orderPayment?.provider !== 'DRIVER_COD'
+            && !(paymentChoice === 'CASH' && (paymentBusy || completedOrder.orderType === 'DELIVERY' && cashOnDeliveryAvailable && !orderPayment))
+            && completedOrder.status !== "COMPLETED" && completedOrder.status !== "CANCELLED"}
           payment={<>{orderPayment?.provider === 'DRIVER_COD' && (
               <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-left" data-payment="cash-on-delivery">
                 <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">Efectivo al recibir</p>
@@ -4054,234 +3862,35 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
             {paymentBusy && paymentChoice === 'CASH' && !orderPayment && (
               <div className="mt-6 rounded-2xl border border-zinc-200 bg-zinc-50 p-5 text-center text-sm font-semibold text-zinc-600">Registrando tu pago en efectivo…</div>
             )}
-            {completedOrder.paymentStatus !== "NOT_REQUIRED" && orderPayment?.provider !== 'DRIVER_COD' && !(paymentBusy && paymentChoice === 'CASH' && !orderPayment) && (
-              <div className="mt-6 rounded-2xl border border-zinc-200 bg-zinc-50 p-5 text-left">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">
-                      Pago QR
-                    </p>
-
-                    <p className="mt-1 font-bold text-zinc-950">
-                      {paymentPaid
-                        ? "Pago confirmado"
-                        : "Escanea para completar tu pedido"}
-                    </p>
-                  </div>
-
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-bold ${
-                      paymentPaid
-                        ? "bg-green-100 text-green-700"
-                        : activeQrAvailable
-                          ? "bg-amber-100 text-amber-700"
-                          : "bg-zinc-200 text-zinc-700"
-                    }`}
-                  >
-                    {getCustomerPaymentStatusLabel(
-                      completedOrder.paymentStatus,
-                    )}
-                  </span>
-                </div>
-
-                {paymentBusy && (
-                  <div className="mt-4 rounded-xl border border-zinc-200 bg-white p-4 text-center text-sm font-semibold text-zinc-600">
-                    Generando un QR seguro...
-                  </div>
+            {completedOrder.paymentStatus !== "NOT_REQUIRED" && orderPayment?.provider !== 'DRIVER_COD' && !(paymentBusy && paymentChoice === 'CASH' && !orderPayment) && (<>
+              {completedOrder.deliveryRelationship?.mode === "JOINED_EXISTING" && (
+                <p className={orderStyles.paymentNote} data-delivery-relationship="JOINED_EXISTING">
+                  <strong>Entrega conjunta.</strong> Tu nuevo pedido va con tu pedido anterior; el repartidor sale cuando todo esté listo.
+                </p>
+              )}
+              {completedOrder.deliveryRelationship?.mode === "SEPARATE_DELIVERY" && (
+                <p className={orderStyles.paymentNote} data-delivery-relationship="SEPARATE_DELIVERY">
+                  <strong>Entrega separada.</strong> Este pedido tiene su propia entrega porque la anterior ya salió o cambió el destino.
+                </p>
+              )}
+              {paymentPaid ? <>
+                <p className={orderStyles.paymentNote}><strong>Pago verificado.</strong> El pedido ya puede pasar a preparación.</p>
+                {((completedOrder.orderType === "DINE_IN" && tableContext) || completedOrder.orderType === "DELIVERY") && (
+                  <button type="button" onClick={beginAdditionalOrder} className={orderStyles.secondary}>Hacer pedido adicional</button>
                 )}
-
-                {completedOrder.deliveryRelationship?.mode ===
-                  "JOINED_EXISTING" && (
-                    <div
-                      className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-center"
-                      data-delivery-relationship="JOINED_EXISTING"
-                    >
-                      <p className="font-bold text-blue-900">
-                        Entrega conjunta
-                      </p>
-
-                      <p className="mt-1 text-sm text-blue-800">
-                        Tu nuevo pedido se enviarÃ¡ junto con tu pedido anterior.
-                      </p>
-
-                      <p className="mt-1 text-xs text-blue-700">
-                        El repartidor saldrÃ¡ cuando todos los productos de la entrega estÃ©n listos.
-                      </p>
-                    </div>
-                  )}
-
-                {completedOrder.deliveryRelationship?.mode ===
-                  "SEPARATE_DELIVERY" && (
-                    <div
-                      className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-center"
-                      data-delivery-relationship="SEPARATE_DELIVERY"
-                    >
-                      <p className="font-bold text-amber-900">
-                        Entrega separada
-                      </p>
-
-                      <p className="mt-1 text-sm text-amber-800">
-                        Este pedido tendrÃ¡ su propia entrega porque la entrega anterior ya iniciÃ³ o cambiÃ³ el destino.
-                      </p>
-                    </div>
-                  )}
-
-                {paymentPaid && (
-                  <div className="mt-4 rounded-xl border border-green-200 bg-green-50 p-4 text-center">
-                    <p className="text-lg font-bold text-green-800">
-                      Pago verificado
-                    </p>
-
-                    <p className="mt-1 text-sm text-green-700">
-                      El pedido ya puede avanzar a preparación.
-                    </p>
-                  </div>
-                )}
-
-                {paymentPaid &&
-                  (
-                    (
-                      completedOrder.orderType === "DINE_IN" &&
-                      tableContext
-                    ) ||
-                    completedOrder.orderType === "DELIVERY"
-                  ) && (
-                    <button
-                      type="button"
-                      onClick={beginAdditionalOrder}
-                      className="mt-4 w-full rounded-xl border border-zinc-950 bg-zinc-950 px-4 py-3 text-sm font-bold text-white transition hover:bg-zinc-800"
-                    >
-                      Hacer pedido adicional
-                    </button>
-                  )}
-
-                {activeQrAvailable && orderPayment?.qrPayload && (
-                  <>
-                    {orderPayment.expiresAt && (
-                      <QrCountdown expiresAt={orderPayment.expiresAt} onExpire={() => setOrderPayment((p) => (p ? { ...p } : p))} />
-                    )}
-                    <div className="mx-auto mt-4 w-fit rounded-2xl border border-zinc-200 bg-white p-4">
-                      {orderPayment.qrContentType === "IMAGE_BASE64" ? (
-                        <img
-                          src={`data:${
-                            orderPayment.qrMimeType === "image/jpeg"
-                              ? "image/jpeg"
-                              : "image/png"
-                          };base64,${orderPayment.qrPayload}`}
-                          alt="QR de pago BCP"
-                          width={192}
-                          height={192}
-                          className="block h-48 w-48 object-contain"
-                        />
-                      ) : (
-                        <QRCode
-                          value={orderPayment.qrPayload}
-                          size={192}
-                        />
-                      )}
-                    </div>
-
-                    <p className="mt-4 text-center text-sm text-zinc-600">
-                      Abre la aplicación de tu banco, escanea el código y
-                      confirma el importe exacto.
-                    </p>
-
-                    <div className="mt-4 space-y-2 rounded-xl border border-zinc-200 bg-white p-3 text-sm">
-                      <div className="flex justify-between gap-4">
-                        <span className="text-zinc-500">Importe</span>
-
-                        <span className="font-bold">
-                          {orderPayment.currency}{" "}
-                          {orderPayment.amount.toFixed(2)}
-                        </span>
-                      </div>
-
-                      {orderPayment.externalReference && (
-                        <div className="flex justify-between gap-4">
-                          <span className="text-zinc-500">Referencia</span>
-
-                          <span className="text-right font-mono text-xs font-bold">
-                            {orderPayment.externalReference}
-                          </span>
-                        </div>
-                      )}
-
-                      {orderPayment.expiresAt && (
-                        <div className="flex justify-between gap-4">
-                          <span className="text-zinc-500">Válido hasta</span>
-
-                          <span className="text-right font-semibold">
-                            {formatOrderDateTime(orderPayment.expiresAt)}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-
-                    <p className="mt-3 text-center text-xs text-zinc-500">
-                      Verificaremos el pago automáticamente. No cierres esta
-                      ventana hasta recibir la confirmación.
-                    </p>
-                  </>
-                )}
-
-                {canGenerateQr && (
-                  <div className="mt-4">
-                    <p className="text-sm text-zinc-600">
-                      {paymentExpired
-                        ? "El QR anterior expiró. Genera uno nuevo para continuar."
-                        : "Genera el código QR para realizar el pago."}
-                    </p>
-
-                    {!completedOrder.fulfillment.customerPhone?.trim() && (
-                      <div className="mt-3">
-                        <label htmlFor="qr-customer-phone" className="block text-sm font-semibold">Teléfono para el pago QR</label>
-                        <input id="qr-customer-phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={25}
-                          aria-describedby="qr-phone-help"
-                          value={qrContact?.token === completedOrder.trackingToken ? qrContact.phone : ''}
-                          onChange={(event) => setQrContact({ token: completedOrder.trackingToken, phone: event.target.value })}
-                          className="mt-2 w-full min-w-0 rounded-xl border border-zinc-300 bg-white px-3 py-3 text-base"
-                        />
-                        <p id="qr-phone-help" className="mt-2 text-sm text-zinc-600">BCP solicita este dato para generar el QR de tu pedido.</p>
-                      </div>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void prepareQrPayment(completedOrder.trackingToken)
-                      }
-                      className="mt-3 w-full rounded-xl bg-zinc-950 px-4 py-3 text-sm font-bold text-white"
-                    >
-                      {paymentExpired ? "Generar nuevo QR" : "Generar QR"}
-                    </button>
-                    {completedOrder.orderType === "DELIVERY" && cashOnDeliveryAvailable && (
-                      <button
-                        type="button"
-                        onClick={() => void prepareCashPayment(completedOrder.trackingToken)}
-                        className="mt-2 min-h-11 w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm font-bold text-zinc-900"
-                      >
-                        Pagar en efectivo al recibir
-                      </button>
-                    )}
-                  </div>
-                )}
-
-                {!paymentBusy &&
-                  !paymentPaid &&
-                  !activeQrAvailable &&
-                  !canGenerateQr && (
-                    <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-                      El pago requiere revisión de la sucursal antes de que el
-                      pedido pueda avanzar.
-                    </p>
-                  )}
-
-                {paymentError && (
-                  <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                    No se pudo actualizar el pago: {paymentError}
-                  </div>
-                )}
-              </div>
-            )}</>}
+              </> : <QrPaymentPanel
+                payment={orderPayment} amount={completedOrder.totals.total} currency={completedOrder.currency}
+                busy={paymentBusy} active={activeQrAvailable && Boolean(orderPayment?.qrPayload)} expired={paymentExpired} canGenerate={canGenerateQr}
+                needsPhone={!completedOrder.fulfillment.customerPhone?.trim()}
+                phone={qrContact?.token === completedOrder.trackingToken ? qrContact.phone : ''}
+                onPhone={(phone) => setQrContact({ token: completedOrder.trackingToken, phone })}
+                onGenerate={() => void prepareQrPayment(completedOrder.trackingToken)}
+                cashAvailable={completedOrder.orderType === "DELIVERY" && cashOnDeliveryAvailable}
+                onCash={() => void prepareCashPayment(completedOrder.trackingToken)}
+                needsReview={!paymentBusy && !activeQrAvailable && !canGenerateQr}
+                error={paymentError}
+                onExpire={() => setOrderPayment((p) => (p ? { ...p } : p))} />}
+            </>)}</>}
           summary={<div className="mt-6 rounded-2xl bg-zinc-50 p-5 text-left">
               <div className="flex justify-between">
                 <span className="text-zinc-500">Modalidad</span>

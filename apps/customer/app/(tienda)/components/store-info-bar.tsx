@@ -3,6 +3,9 @@
 import { useEffect, useState } from 'react';
 
 import { getPublicBranchServices, type BranchServiceKey } from '../../../lib/flash-api';
+import { formatMoney as money } from '../../../lib/money';
+import { Icon, type IconName } from './fp-icons';
+import s from './store-page.module.css';
 
 type Info = {
   available: Record<BranchServiceKey, boolean>;
@@ -11,11 +14,13 @@ type Info = {
   pickupMinutes: number | null;
 };
 
-const money = (v: number) => `Bs ${v.toLocaleString('es-BO', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+function Fact({ icon, children, tone }: { icon: IconName; children: string; tone?: 'ok' | 'off' }) {
+  return <li className={`${s.fact} ${tone === 'ok' ? s.factOk : tone === 'off' ? s.factOff : ''}`}><Icon name={icon} size={16} />{children}</li>;
+}
 
 /**
- * What the customer needs to know before choosing products (audit mockup v2): whether the store takes
- * orders, delivery and pickup times, delivery fee and minimum, and how to pay. Refreshed every minute.
+ * What the customer needs to know before choosing products (design v3 "Store Header"): whether the store
+ * takes orders, delivery and pickup times, delivery fee and minimum, and how to pay. Refreshed every minute.
  */
 export default function StoreInfoBar({ tenant, branch }: { tenant: string; branch: string }) {
   const [info, setInfo] = useState<Info | null>(null);
@@ -38,23 +43,19 @@ export default function StoreInfoBar({ tenant, branch }: { tenant: string; branc
   if (!info) return null;
   const open = info.available.ORDERING;
   const pickup = info.available.TAKEAWAY || info.available.PICKUP;
-  const chip = 'inline-flex min-h-9 items-center rounded-full bg-zinc-100 px-3 py-1.5 font-semibold text-zinc-800';
+  const delivery = open && info.available.DELIVERY;
 
   return (
-    <ul className="mt-4 flex flex-wrap gap-2 text-sm" aria-label="Información de la tienda">
-      <li className={`inline-flex min-h-9 items-center gap-2 rounded-full px-3 py-1.5 font-bold ${open ? 'bg-emerald-100 text-emerald-900' : 'bg-zinc-200 text-zinc-700'}`}>
-        <span aria-hidden="true" className={`h-2 w-2 rounded-full ${open ? 'bg-emerald-600' : 'bg-zinc-500'}`} />
-        {open ? 'Recibiendo pedidos' : 'No recibe pedidos por ahora'}
-      </li>
-      {open && info.available.DELIVERY && (
-        <li className={chip}>Delivery{info.delivery ? ` · ${info.delivery.etaMin}–${info.delivery.etaMax} min` : ''}</li>
+    <ul className={s.facts} aria-label="Información de la tienda">
+      <Fact icon={open ? 'check' : 'cancel'} tone={open ? 'ok' : 'off'}>{open ? 'Recibiendo pedidos' : 'No recibe pedidos por ahora'}</Fact>
+      {delivery && info.delivery && <Fact icon="timer">{`${info.delivery.etaMin}–${info.delivery.etaMax} min`}</Fact>}
+      {delivery && info.delivery && info.delivery.feeFrom !== null && (
+        <Fact icon="bike">{info.delivery.feeFrom === 0 ? 'Envío gratis' : `Envío desde ${money(info.delivery.feeFrom)}`}</Fact>
       )}
-      {open && pickup && <li className={chip}>Retiro{info.pickupMinutes ? ` · ${info.pickupMinutes} min` : ''}</li>}
-      {open && info.delivery && info.delivery.feeFrom !== null && (
-        <li className={chip}>{info.delivery.feeFrom === 0 ? 'Envío gratis' : `Envío desde ${money(info.delivery.feeFrom)}`}</li>
-      )}
-      {open && info.delivery && info.delivery.minimumOrder ? <li className={chip}>Mín. {money(info.delivery.minimumOrder)}</li> : null}
-      {open && <li className={chip}>{info.available.DELIVERY && info.cashOnDelivery ? 'QR o efectivo' : 'Pago QR'}</li>}
+      {delivery && info.delivery?.minimumOrder ? <Fact icon="bag">{`Mínimo ${money(info.delivery.minimumOrder)}`}</Fact> : null}
+      {open && pickup && <Fact icon="store">{info.pickupMinutes ? `Retiro en ${info.pickupMinutes} min` : 'Retiro en tienda'}</Fact>}
+      {open && <Fact icon="qr">Pago QR</Fact>}
+      {delivery && info.cashOnDelivery && <Fact icon="cash">Efectivo al recibir</Fact>}
     </ul>
   );
 }

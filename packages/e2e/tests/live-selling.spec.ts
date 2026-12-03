@@ -74,8 +74,9 @@ test('live selling: store page shows the live and Ops shows the En vivo tab', as
     page.on('pageerror', (e) => errors.push(e.message));
 
     await page.goto(`/live/${b.code}/CENTRAL`);
-    await expect(page.getByRole('heading', { name: 'Gran remate' })).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByText('● EN VIVO')).toBeVisible();
+    // Design v3 (AeA89): the store name is the heading; the live title and the tag sit beside it.
+    await expect(page.getByText('Gran remate', { exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText('En vivo', { exact: true })).toBeVisible();
     await expect(page.locator('iframe[src*="youtube-nocookie.com/embed/dQw4w9WgXcQ"]')).toHaveCount(1);
     await expect(page.getByText('Ahora en el vivo')).toBeVisible();
 

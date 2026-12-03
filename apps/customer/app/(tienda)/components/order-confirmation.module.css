@@ -1,10 +1,14 @@
+@font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-Medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
+@font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+@font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
 .dialog { box-sizing:border-box; position:fixed; inset:0; width:min(100% - 32px,440px); max-width:none; max-height:calc(100dvh - 32px); margin:auto; border:0; border-radius:24px; padding:0 20px 20px; background:#fff; color:#202124; overflow:auto; overscroll-behavior:contain; box-shadow:0 16px 64px #0003; font-family:inherit; }
 .dialog::backdrop { background:#0006; }
 .dialog * { box-sizing:border-box; }
 .dialog button,.dialog a,.dialog summary { -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
 .dialog button,.dialog a { font:inherit; cursor:pointer; text-decoration:none; }
 .dialog :where(svg[aria-hidden="true"]) { flex-shrink:0; width:21px; height:21px; }
-.dialog :focus-visible { outline:3px solid #186bb7; outline-offset:3px; }
+.dialog :focus-visible { outline:3px solid #D62828; outline-offset:3px; }
 .topbar { display:flex; align-items:center; height:52px; position:sticky; top:0; z-index:2; background:#fffc; backdrop-filter:blur(10px); margin:0 -8px; }
 .topbar button { display:grid; place-items:center; background:transparent; border:0; width:44px; height:44px; border-radius:12px; }
 .topbar span { flex:1; text-align:center; margin-right:44px; font-size:13px; font-weight:600; color:#666; }
@@ -54,3 +58,13 @@
 .access button { width:100%; min-height:44px; padding:8px; font-size:12px; font-weight:650; color:#237438; border:1px solid #71ae7a; border-radius:8px; background:white; }
 .home { background:white; color:#555; border:1px solid #ddd; }
 @media(max-width:639px) { .dialog { width:100%; height:100dvh; max-height:100dvh; border-radius:0; padding:env(safe-area-inset-top,0px) 20px max(20px,env(safe-area-inset-bottom,0px)); } }
+/* Design v3 "Paga con QR" (av21a, yAcV0). */
+.qrScreen { box-shadow: none; color: #141820; }
+.qrHeader { display: flex; align-items: center; gap: 12px; padding: 16px 0 20px; }
+.qrHeader button { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 50%; background: #F2F3F5; color: #141820; }
+.qrHeader h2 { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; }
+.qrHeader p { margin: 2px 0 0; font-size: 14px; color: #5B6170; }
+.qrPayment { margin-bottom: 16px; }
+.qrScreen .details { border-color: #E2E4E9; border-radius: 14px; }
+.qrScreen { font-family: FastPayPoppins, Poppins, Arial, sans-serif; }
+.details summary > span svg { width: 18px; height: 18px; }

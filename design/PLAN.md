@@ -1,0 +1,59 @@
+# FastPay — plan de diseño de la app de clientes (rediseño v3)
+
+Fuente de reglas: skill `frontend-design`. Validación: agente `design-validator` (`.claude/agents/design-validator.md`).
+Diseños: `design/fastpay-app.pen`, página "App clientes".
+
+## Brief
+- Producto: marketplace boliviano de tiendas locales (comida, ropa, bebés), pago QR del BCP o efectivo al recibir, delivery en moto, ventas en vivo.
+- Público: clientes en Android de gama media, a menudo en exteriores.
+- Tarea principal: pedir rápido, pagar y seguir el pedido.
+
+## Tokens
+| Nombre | Hex | Uso |
+|---|---|---|
+| primario | #D62828 | Marca, acciones principales, banda del pedido en curso (6.8:1 sobre blanco) |
+| primario-suave | #FBEAEA | Fondos de acciones secundarias, pestaña activa (el primario encima da 5.9:1) |
+| rojo | #D62828 | Igual al primario: etiqueta «En vivo», tiempo urgente, avisos |
+| tinta | #141820 | Texto principal y precios (en negrita) |
+
+Cambio del 2026-12-03, pedido por el usuario: el azul #0234B4 pasó a rojo #D62828, en Pencil y en el código. Los precios dejaron de ser rojos y van en tinta. Las variables `azul`/`azul-suave` se llaman ahora `primario`/`primario-suave`; en el código, `--primario`. El texto claro sobre la banda pasó de #C9D6F7 a #F9D4D4.
+| piedra | #5B6170 | Texto secundario e iconos |
+| linea | #E2E4E9 | Divisores y bordes |
+| fondo | #F2F3F5 | Fondo de Inicio (gris frío) |
+| ok | #0A7A45 | "Abierto" |
+
+Tipografía: Poppins (identidad de la marca), una sola familia. Escala 34 / 28 / 26 / 20 / 18 / 16 / 15 / 14 / 13 / 12; mínimo 12 px. Precios y totales con `font-variant-numeric: tabular-nums`. La barra de estado usa Inter porque simula el sistema operativo; no es parte de la app.
+
+Radios con jerarquía: 20 bandas y hojas, 14 logos y botones grandes, 12 campos y fotos, 8 chips. Sin sombras.
+
+## Estructura
+- Contenido alineado a la izquierda, margen lateral de 20 px.
+- Listas como filas con divisor, no como tarjetas iguales.
+- Datos con icono + texto, no cadenas unidas con " · ".
+- Táctil mínimo de 44 × 44 px. Acciones principales abajo, al alcance del pulgar.
+- La pantalla de tienda lleva el logo y el color de la tienda junto a su nombre; las acciones siguen en azul FastPay.
+
+## Elemento memorable
+La banda azul del pedido en curso en Inicio: número de pedido, estado en 34 px, tiempo estimado y progreso en cuatro pasos. Es lo único llamativo; el resto queda sobrio.
+
+## Revisión del plan frente al brief
+- La primera idea fue tarjetas de tienda con sombra y "Delivery · 25–35 min", igual que la app actual. Es el kit genérico de tarjetas y la cadena con puntos medios que la skill prohíbe: se cambió por filas sin sombra y datos con iconos.
+- Se descartó un fondo crema cálido (rasgo genérico) por un gris frío que acompaña al azul de la marca.
+- Se descartó un hero de "estadísticas" en Inicio: lo característico de FastPay es el pedido en camino, así que eso ocupa el lugar principal.
+- Los chips de rubro usan relleno tinta para el activo y las pestañas de la tienda usan subrayado azul, para que los dos controles no se confundan.
+
+## Notas de validación
+- Lote 1 (Inicio, Tienda, Carrito): aprobado con observaciones, corregidas — pasos de 12 px, chips de 44 px, "Envío desde Bs 10" en ambos lugares, logo de la tienda en la cabecera.
+- Lote 2 (Checkout, Pago QR, Pago QR vencido, Seguimiento, En vivo): aprobado con observaciones, corregidas — en Seguimiento el radio 20 queda solo en la banda (repartidor con radio 14, pedido como filas sin caja, ayuda como botón azul-suave); etiqueta «En vivo» con radio 8; «128 mirando» en pastilla oscura de 13 px y campo de chat opaco #2A2F3A; pin de tienda en el mapa con el color y las iniciales de la tienda (#C8102E es el color de Mr. Pollo, no un token de FastPay).
+- Lote 3 (Buscar, Mis pedidos, Código de recuperación): aprobado con observaciones, corregidas — cajas del código con borde #8A909C (3.3:1) y la activa en azul 2 px; fila de reenvío de 44 px; el pedido en curso de Mis pedidos usa radio 14 (el radio 20 en azul lleno queda para Inicio y Seguimiento) y un botón visible «Ver seguimiento»; la fila de Mr. Pollo en Buscar muestra lo mismo que Inicio («20–45 min», «Envío desde Bs 10»); el pedido cancelado también tiene «Repetir pedido». Decisiones: «Combo familiar Bs 99» se mantiene porque ya está en el menú de Tienda; el chip «Todo» de Buscar filtra el tipo de resultado y «Todas» de Inicio filtra rubros, por eso difieren; el código de recuperación llegará por WhatsApp (confirmado por el usuario el 2026-12-03; la integración todavía no existe).
+
+## Paso a código
+- Parte 1, `/tiendas` (`store-directory.tsx`, Inicio, Buscar, En vivo y Pedidos): sección G aprobada con observaciones, corregidas — dinero con `lib/money.ts` («Bs 43», «Bs 12.50», sin coma decimal); las tiendas cerradas ya no usan opacidad (solo el logo en gris y «Cerrado por ahora»); mensaje vacío cuando un filtro de Buscar no tiene resultados; «Ver tiendas» en Mis pedidos vacío; «Compra en vivo» en las tarjetas; sin título repetido en En vivo. Revisado a 360 y 390 px.
+- Desvíos por falta de datos en la API (quedan pendientes en la API, no en el diseño): la banda muestra el total, no el tiempo estimado; los pasos son Confirmado, Preparando, Listo y Entregado; la tarjeta en vivo no tiene foto; sin color de marca de la tienda (iniciales sobre azul); sin selector de dirección; sin «Repetir pedido»; sin «desde» en los precios de Buscar; «Cerrado por ahora» en lugar del horario de apertura; «Retirado en tienda» y «Cancelado, sin cobro» no se distinguen en el pedido guardado; la fila usa la categoría y no la descripción de la tienda; el título es «Tiendas» y no «Tiendas cerca de ti».
+- Parte 2, Tienda y Carrito (`product-row.tsx`, `flash-menu-client.tsx`, `order-cart.tsx`): productos en filas; tamaño y arroz en una hoja inferior; guarniciones y bebidas en una cuadrícula de dos columnas, como en R9etNd. Sección G aprobada con observaciones, corregidas: sin « · » en la hoja («Incluido en tu pollo, sin costo adicional», «Tu elección: Cuarto, arroz chaufa»); títulos de grupo sobre las opciones, sin el borde cortado del fieldset; cada arroz es una opción con su propio borde, como los tamaños; «Sin foto» en todas partes; «Envío» en gris en el carrito; precio visible en la tarjeta aunque el producto ya esté en el pedido; guarniciones y bebidas sin el panel con borde. Desvíos: el nombre «Pollo a la Broaster · Cuarto» del carrito viene de la API y lo usa e2e; color fijo #c8102e para el logo «MP» hasta que la API tenga `brandColor`; el carrito siempre compacta la cabecera al desplazar (comportamiento previo, sin cambiar).
+- Parte 3, Checkout, Pago QR, QR vencido, Seguimiento y En vivo (`flash-menu-client.tsx`, `checkout-mode-selector.tsx`, `checkout-contact.tsx`, `delivery-quote-summary.tsx`, `qr-payment-panel.tsx`, `qr-countdown.tsx`, `order-confirmation.tsx`, `tracking-page-client.tsx`, `live-client.tsx`, `live-auction.tsx`). La primera validación salió rechazada; todo quedó corregido: textos con acentos dañados (ya venían así en el repositorio; los arreglé en la tienda, en `lib/flash-api.ts` y en una línea de ops); campo del código a todo el ancho; un solo mensaje de error con «Reintentar»; el aviso de envío junto a la dirección; «Completa y verifica tus datos para continuar» sobre el botón desactivado; flecha de «Ver resumen» como ícono; cabecera de En vivo con puntos suspensivos; tarjetas de producto más anchas. Revisado a 360 y 390 px. El pie fijo del Checkout tapa el contenido solo mientras se desplaza, que es lo normal de un pie fijo. Sección G sin verificar por el validador; la comparé yo con capturas de Y8JFN, av21a, yAcV0, JoCwX y AeA89.
+- Desvíos de la parte 3 por falta de datos en la API: no hay número de personas mirando el vivo; no hay botón para llamar al repartidor ni «¿Problemas con tu pedido?» (no hay a dónde llevar); no hay fila de dirección guardada (campo y mapa en su lugar); el tiempo de llegada solo aparece cuando el repartidor ya salió; la barra del QR empieza llena al mostrarse, porque la API no envía la validez total. El modo «Ofertar otro monto» y «Ver ofertas» quedan plegados bajo el botón principal de la subasta.
+- Pruebas e2e actualizadas a los textos nuevos: `checkout-takeaway.spec.ts` («Confirma tu pedido», «Retiro en tienda», «Celular», «Pagar con QR», diálogo «Paga con QR», «Bs 24»), `live-auctions.spec.ts` («Ofertar Bs 80», «Quedan N segundos») y `live-selling.spec.ts` (título del vivo como texto, «En vivo»). No se corrieron: el entorno local está apagado.
+- Parte 4, Mis pedidos y Código de recuperación (`flash-menu-client.tsx`, `orders-dialog.tsx`, `orders-history.module.css`, `recovery-login.tsx`; Buscar ya estaba en la parte 1). Sección G aprobada con observaciones, corregidas: el texto claro sobre las bandas rojas pasó de #F9D4D4 (3.3:1) a blanco, en el código y en Pencil (Inicio, Seguimiento y Mis pedidos); la banda «En curso» dice «Ver seguimiento»; la etiqueta dice «Celular» mientras el código no llegue por WhatsApp; se quitó el aviso de sistema bajo la entrada a Mis pedidos. Revisado a 360 y 390 px. El envío por WhatsApp está simulado con `RECOVERY_CODE_BY_WHATSAPP = false` en `recovery-login.tsx`: el cliente escribe el código que creó en su primer pedido y no hay contador de reenvío.
+- Desvíos de la parte 4: sin «Repetir pedido» (la API no tiene reordenar); la banda muestra estado y pago, no el tiempo estimado; logo con iniciales; todas las filas son de la misma tienda (el guardado es por tienda); «Quitar» se conserva aunque no está en t1cYg; el color de error #A1121F no es un token.
+- Pendiente: las vistas no cambian la URL (Atrás sale de /tiendas). El resto del dinero de la app (`toFixed(2)` en tienda, en vivo y seguimiento) pasará a `formatMoney` en las partes siguientes.

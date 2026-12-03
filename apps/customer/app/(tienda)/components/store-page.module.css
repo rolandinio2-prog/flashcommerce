@@ -1,0 +1,31 @@
+/* Store page, design v3 (design/fastpay-app.pen "Tienda" R9etNd): header, facts, category tabs, cart bar.
+   Tokens come from .scope in order-design.module.css. */
+
+.header { background: var(--blanco); }
+.headerInner { max-width: 1152px; margin: 0 auto; padding: 18px 20px 16px; display: flex; flex-direction: column; gap: 14px; }
+.identity { display: flex; align-items: center; gap: 14px; }
+.logo { width: 56px; height: 56px; border-radius: 14px; flex-shrink: 0; object-fit: contain; background: var(--blanco); border: 1px solid var(--linea); }
+.logoText { width: 56px; height: 56px; border-radius: 14px; flex-shrink: 0; display: grid; place-items: center; color: var(--blanco); font-size: 18px; font-weight: 700; background: var(--primario); }
+.titleBlock { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.name { margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.6px; overflow-wrap: anywhere; }
+.branch { margin: 0; color: var(--piedra); font-size: 14px; }
+
+.facts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 16px; }
+.fact { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--tinta); }
+.fact svg { color: var(--piedra); }
+.factOk, .factOk svg { color: var(--ok); }
+.factOff, .factOff svg { color: var(--piedra); }
+
+.tabs { position: sticky; top: 0; z-index: 30; background: var(--blanco); border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+.tabsInner { max-width: 1152px; margin: 0 auto; display: flex; gap: 22px; overflow-x: auto; padding: 0 20px; scrollbar-width: none; }
+.tab { flex-shrink: 0; min-height: 48px; padding: 0; border: 0; border-bottom: 3px solid transparent; background: none; font: inherit; font-size: 15px; font-weight: 500; color: var(--piedra); cursor: pointer; }
+.tab[aria-current='true'] { color: var(--primario); font-weight: 600; border-bottom-color: var(--primario); }
+.tab:focus-visible { outline: 2px solid var(--primario); outline-offset: -2px; }
+
+.cartBar { position: fixed; bottom: 0; inset-inline: 0; z-index: 40; padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--blanco); border-top: 1px solid var(--linea); }
+.cartButton { max-width: 1112px; margin: 0 auto; width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 18px; border: 0; border-radius: 14px; background: var(--primario); color: var(--blanco); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.cartButton:hover { background: var(--primario-hover); }
+.cartButton:focus-visible { outline: 2px solid var(--primario); outline-offset: 3px; }
+.cartCount { display: inline-flex; align-items: center; gap: 10px; }
+.cartBadge { min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; display: grid; place-items: center; background: var(--blanco); color: var(--primario); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cartTotal { font-weight: 700; font-variant-numeric: tabular-nums; }

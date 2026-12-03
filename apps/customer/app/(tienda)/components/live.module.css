@@ -1,0 +1,107 @@
+@font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-Medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
+@font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+@font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+/* Design v3, En vivo (AeA89): full-screen video, chat and offers on top, input bar at the bottom. */
+.screen, .plain { --primario: #D62828; --primario-suave: #FBEAEA; --tinta: #141820; --piedra: #5B6170; --linea: #E2E4E9; --fondo: #F2F3F5; --rojo: #D62828; --ok: #0A7A45; }
+.screen { position: relative; min-height: 100dvh; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; justify-content: flex-end; background: #000; color: #fff; overflow: hidden; font-variant-numeric: tabular-nums; }
+.video { position: absolute; inset: 0; }
+.video iframe { width: 100%; height: 100%; border: 0; }
+.videoEmpty { height: 100%; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; font-size: 18px; font-weight: 600; background: #1b1f27; }
+.videoEmpty p { margin: 0; }
+.videoEmpty a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 14px; background: #fff; color: var(--tinta); font-size: 15px; text-decoration: none; }
+/* Top bar over the video. */
+.top { position: absolute; z-index: 3; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 12px; padding: max(12px, env(safe-area-inset-top, 0px)) 16px 24px; background: linear-gradient(#000000a0, #0000); }
+.round { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; background: #00000066; color: #fff; }
+.store { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.store > img, .store > span { flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; object-fit: cover; }
+.store > span { display: grid; place-items: center; background: var(--primario); font-size: 14px; font-weight: 700; }
+.store h1 { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.store p { margin: 0; font-size: 13px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; background: var(--rojo); font-size: 12px; font-weight: 600; }
+.tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+/* Bottom stack over the video. */
+.bottom { position: relative; z-index: 2; display: grid; gap: 12px; padding: 96px 16px 12px; background: linear-gradient(#0000, #000000b3 30%); }
+.chat { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 132px; overflow-y: auto; align-content: end; mask-image: linear-gradient(#0000, #000 28px); }
+.chat li { justify-self: start; max-width: 100%; padding: 6px 10px; border-radius: 12px; background: #00000073; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.chat b { font-weight: 600; margin-right: 4px; }
+.card, .auction { border-radius: 20px; background: #fff; color: var(--tinta); padding: 14px; }
+.card h2 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+.upcoming { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.upcoming li { display: flex; gap: 12px; }
+.upcoming b { font-weight: 600; text-transform: capitalize; flex-shrink: 0; }
+/* Auction. */
+.auction { display: grid; gap: 12px; }
+.auctionTop { display: flex; align-items: center; gap: 12px; }
+.auctionTop > img { width: 56px; height: 56px; border-radius: 12px; object-fit: contain; background: var(--fondo); flex-shrink: 0; }
+.auctionText { flex: 1; min-width: 0; }
+.auctionName { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.35; }
+.auctionPrice { margin: 2px 0 0; font-size: 13px; color: var(--piedra); }
+.auctionPrice b { font-size: 16px; font-weight: 700; color: var(--tinta); }
+.timer { display: grid; justify-items: end; margin: 0; flex-shrink: 0; }
+.timer b { font-size: 18px; font-weight: 700; }
+.timer span { font-size: 12px; color: var(--piedra); }
+.timerUrgent b { color: var(--rojo); }
+.bid { width: 100%; min-height: 52px; border: 0; border-radius: 14px; background: var(--primario); color: #fff; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.bid:focus-visible, .more summary:focus-visible, .quick button:focus-visible, .more form button:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
+.more { font-size: 14px; }
+.more summary { min-height: 44px; display: flex; align-items: center; justify-content: center; color: var(--primario); font-weight: 600; cursor: pointer; list-style: none; }
+.more summary::-webkit-details-marker { display: none; }
+.quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.quick button, .more form button { min-height: 44px; border: 0; border-radius: 12px; background: var(--primario-suave); color: var(--primario); font: inherit; font-weight: 600; cursor: pointer; }
+.more form { display: flex; gap: 8px; }
+.more form input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--linea); border-radius: 12px; font: inherit; font-size: 16px; }
+.more form button { padding: 0 16px; }
+.bids { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; color: var(--piedra); }
+.bids li { display: flex; justify-content: space-between; gap: 12px; }
+.bids b { color: var(--tinta); font-weight: 500; }
+.auctionNote { margin: 0; font-size: 14px; line-height: 1.45; }
+.auctionNote a { color: var(--primario); font-weight: 600; }
+.auctionError { margin: 0; font-size: 14px; color: #A1121F; }
+.win { display: grid; gap: 10px; }
+.winTitle { margin: 0; font-size: 18px; font-weight: 700; }
+.winOk { margin: 0; padding: 12px; border-radius: 12px; background: #E7F4EC; color: var(--ok); font-weight: 600; font-size: 14px; }
+.winQr { display: grid; place-items: center; padding: 12px; border: 1px solid var(--linea); border-radius: 14px; }
+.winQr img { width: 224px; height: 224px; }
+/* Live products, a horizontal row. */
+.products { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
+.products > div { flex: 0 0 auto; scroll-snap-align: start; }
+.product { display: flex; align-items: center; gap: 10px; width: 216px; min-height: 72px; padding: 8px 8px 8px 8px; border-radius: 14px; background: #fff; color: var(--tinta); text-decoration: none; }
+.productPinned { outline: 2px solid var(--primario); outline-offset: -2px; }
+.productPhoto { display: grid; place-items: center; width: 56px; height: 56px; flex-shrink: 0; border-radius: 10px; background: var(--fondo); overflow: hidden; font-size: 11px; color: var(--piedra); }
+.productPhoto img { width: 100%; height: 100%; object-fit: contain; }
+.productText { display: grid; min-width: 0; flex: 1; }
+.productText small { font-size: 12px; color: var(--primario); font-weight: 600; }
+.productText strong { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.productText b { font-size: 14px; font-weight: 700; color: var(--tinta); }
+.productAdd { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; background: var(--primario); color: #fff; }
+.product:focus-visible, .storeLink:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.storeLink { display: grid; place-items: center; height: 72px; padding: 0 18px; border-radius: 14px; background: #ffffff26; color: #fff; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.storeButton { display: grid; place-items: center; min-height: 52px; border-radius: 14px; background: #fff; color: var(--primario); font-weight: 600; text-decoration: none; }
+/* Input bar. */
+.inputBar { position: relative; z-index: 2; padding: 10px 16px max(12px, env(safe-area-inset-bottom, 0px)); background: #000; }
+.inputBar form { display: flex; gap: 10px; }
+.inputBar input { flex: 1; min-width: 0; height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: #ffffff1f; color: #fff; font: inherit; font-size: 15px; }
+.inputBar input::placeholder { color: #C9CDD5; }
+.inputBar input:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.inputBar button { display: grid; place-items: center; width: 48px; height: 48px; flex-shrink: 0; border: 0; border-radius: 50%; background: #fff; color: var(--primario); cursor: pointer; }
+.inputBar button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.inputBar p { margin: 0; font-size: 14px; color: #C9CDD5; }
+.inputBar p a { color: #fff; font-weight: 600; }
+.inputBar .alert { margin-top: 8px; color: #FFB3BA; }
+/* Loading and empty states. */
+.plain { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; color: var(--tinta); font-size: 16px; }
+.plain p { margin: 0; }
+.plainButton { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 14px; background: var(--primario); color: #fff; font-weight: 600; text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { .products { scroll-behavior: auto; } }
+.screen, .plain { font-family: FastPayPoppins, Poppins, Arial, sans-serif; }
+.videoEmpty { align-content: start; padding-top: 140px; }
+.products { margin: 0; padding: 0; }
+.product { width: 236px; }
+.productText strong { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
+.auction { gap: 8px; }
+.auction .bid { margin-top: 4px; }
+.more summary { min-height: 44px; }
+.more + .more { margin-top: -8px; }
+.store > div { min-width: 0; }
+.store h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

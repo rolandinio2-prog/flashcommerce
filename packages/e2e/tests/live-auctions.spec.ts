@@ -100,11 +100,11 @@ test('live auctions: the live page shows the running auction with quick bids', a
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(`/live/${b.code}/CENTRAL`);
     const box = page.getByRole('region', { name: 'Subasta' });
-    await expect(box.getByText('Subasta en curso')).toBeVisible({ timeout: 20_000 });
-    await expect(box.getByRole('button', { name: 'Bs 80.00' })).toBeVisible();
-    await expect(box.getByLabel('Tiempo restante')).toHaveText(/^[45]:\d\d$/);
-    await box.getByRole('button', { name: 'Bs 80.00' }).click();
-    await expect(box.getByText('«Mis pedidos»')).toBeVisible(); // not signed in
+    // Design v3 (AeA89): one "Ofertar" button with the next minimum offer, and the time left.
+    await expect(box.getByRole('button', { name: 'Ofertar Bs 80' })).toBeVisible({ timeout: 20_000 });
+    await expect(box.getByLabel(/^Quedan \d+ segundos$/)).toBeVisible();
+    await box.getByRole('button', { name: 'Ofertar Bs 80' }).click();
+    await expect(box.getByRole('link', { name: 'Mis pedidos' })).toBeVisible(); // not signed in
     expect(errors).toEqual([]);
   });
 });
