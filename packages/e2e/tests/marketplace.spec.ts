@@ -30,6 +30,14 @@ test('marketplace: store directory, global search and the /tiendas page', async 
   const wildcard = (await (await request.get(api('/catalog/search?q=%25%25'))).json()) as { products: unknown[] };
   expect(wildcard.products).toEqual([]);
 
+  // M4: the store host vouches for the FastPay app, so its links open the app when installed.
+  const links = await request.get(`${env.baseUrl}/.well-known/assetlinks.json`);
+  expect(links.status()).toBe(200);
+  expect(links.headers()['content-type']).toContain('application/json');
+  const statements = (await links.json()) as { target: { package_name: string; sha256_cert_fingerprints: string[] } }[];
+  expect(statements[0].target.package_name).toBe('bo.com.fastpay.app');
+  expect(statements[0].target.sha256_cert_fingerprints.length).toBeGreaterThan(0);
+
   // The page shows the stores and the search results.
   await page.goto('/tiendas');
   await expect(page.getByRole('heading', { name: '¿Qué quieres pedir hoy?' })).toBeVisible();

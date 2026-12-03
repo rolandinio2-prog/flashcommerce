@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "bo.com.fastpay.app",
+      "sha256_cert_fingerprints": [
+        "49:8E:A2:CF:00:C1:24:FB:80:E6:1D:70:3F:8A:D0:85:FD:35:54:4A:45:D7:34:FB:26:CF:BD:A6:D2:2B:A1:59"
+      ]
+    }
+  }
+]

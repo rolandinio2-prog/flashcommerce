@@ -22,6 +22,20 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- M4: store links open the app (verified by app.fastpay.com.bo/.well-known/assetlinks.json);
+                 without the app they open the web as always. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="app.fastpay.com.bo" />
+                <data android:pathPrefix="/tiendas" />
+                <data android:pathPrefix="/menu/" />
+                <data android:pathPrefix="/live/" />
+                <data android:pathPrefix="/videos/" />
+                <data android:pathPrefix="/track/" />
+            </intent-filter>
+
         </activity>
 
         <provider
