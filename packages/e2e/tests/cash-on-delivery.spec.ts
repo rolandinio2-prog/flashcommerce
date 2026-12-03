@@ -93,6 +93,13 @@ test('cash on delivery: branch switch, customer choice and confirmed order', asy
     expect(body.payment).toMatchObject({ provider: 'DRIVER_COD', status: 'AWAITING_CONFIRMATION' });
     expect(body.payment.amount).toBeCloseTo(total, 2);
     expect(await fixture.orderState(order.orderNumber)).toMatchObject({ orderStatus: 'CONFIRMED', paymentStatus: 'AWAITING_CONFIRMATION' });
+
+    // Ops sees it as cash on delivery, so the kitchen card does not block preparation.
+    const ops = await request.get(api('/ops/orders'), { headers: staffHeaders });
+    expect(ops.status(), await ops.text()).toBe(200);
+    const listed = ((await ops.json()) as { orders: { orderNumber: string | number; cashOnDelivery?: boolean }[] }).orders
+      .find((o) => Number(o.orderNumber) === order.orderNumber);
+    expect(listed?.cashOnDelivery).toBe(true);
   } finally {
     if (orderId) {
       // Keep the test order out of the kitchen and of dispatch.

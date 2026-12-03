@@ -245,7 +245,9 @@ function isAdvanceOrderPaymentLocked(
 
   return Boolean(
     (nextStatus === "CONFIRMED" || nextStatus === "PREPARING") &&
-    !isOrderPaymentVerified(order),
+    !isOrderPaymentVerified(order) &&
+    // Cash on delivery: the driver collects it, so the kitchen may prepare it.
+    !order.cashOnDelivery,
   );
 }
 
@@ -962,7 +964,9 @@ export default function OpsOrdersClient({
                                         : "text-amber-800"
                                   }`}
                                 >
-                                  {getPaymentStatusLabel(order.paymentStatus)}
+                                  {order.cashOnDelivery && !paymentVerified
+                                    ? "Efectivo al recibir"
+                                    : getPaymentStatusLabel(order.paymentStatus)}
                                 </p>
                               </div>
 
@@ -975,6 +979,12 @@ export default function OpsOrdersClient({
                               <p className="mt-2 text-xs font-medium text-amber-800">
                                 Preparación bloqueada hasta recibir la
                                 confirmación automática de fondos.
+                              </p>
+                            )}
+                            {order.cashOnDelivery && !paymentVerified && (
+                              <p className="mt-2 text-xs font-medium text-amber-900">
+                                El repartidor cobra {order.currency} {order.total.toFixed(2)} al
+                                entregar. Puedes preparar el pedido.
                               </p>
                             )}
                           </div>

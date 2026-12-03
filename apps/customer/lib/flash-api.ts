@@ -1288,6 +1288,8 @@ export interface OperationalOrder {
   orderType: FlashOrderType;
   status: OperationalOrderStatus;
   paymentStatus: OrderPaymentStatus;
+  /** The customer chose cash on delivery: the driver collects it, preparation is not blocked. */
+  cashOnDelivery?: boolean;
   orderOrigin: OrderOrigin;
   currency: string;
   total: number;

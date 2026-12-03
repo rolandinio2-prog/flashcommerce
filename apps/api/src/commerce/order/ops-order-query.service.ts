@@ -27,6 +27,13 @@ export class OpsOrderQueryService {
           o.order_type,
           o.status,
           o.payment_status,
+          -- Etapa 1: the customer chose cash on delivery (the driver collects it).
+          exists (
+            select 1 from public.order_payments cod
+            where cod.tenant_id = o.tenant_id and cod.order_id = o.id
+              and cod.method = 'CASH' and cod.provider = 'DRIVER_COD'
+              and cod.status in ('AWAITING_CONFIRMATION', 'PAID')
+          ) as cash_on_delivery,
           o.order_origin,
           o.currency,
           o.total::text,
@@ -294,6 +301,8 @@ export class OpsOrderQueryService {
         status: order.status,
 
         paymentStatus: order.payment_status,
+
+        cashOnDelivery: order.cash_on_delivery === true,
 
         orderOrigin: order.order_origin,
 

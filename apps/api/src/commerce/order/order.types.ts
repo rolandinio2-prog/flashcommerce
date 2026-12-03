@@ -211,6 +211,7 @@ export interface OpsOrderRow {
   order_type: OrderType;
   status: OrderStatus;
   payment_status: OrderPaymentStatus;
+  cash_on_delivery?: boolean;
   order_origin: OrderOrigin;
   currency: string;
   total: string;
