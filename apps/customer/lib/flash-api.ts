@@ -381,6 +381,7 @@ export interface CreatedOrder {
 export interface PublicDeliveryLocation {
   routeIdentity?: string | null;
   routeStatus?: 'READY' | 'UNAVAILABLE' | 'MISSING_ORIGIN' | 'HIDDEN';
+  driver?: { firstName: string; plate: string | null } | null;
   branchOrigin?: {name: string; latitude: number; longitude: number} | null;
   order: {
     number: string;
@@ -2075,7 +2076,7 @@ export function saveBranchPayments(value:{cashOnDelivery:boolean;reason:string})
 export function saveBranchServices(value:{revision:string;states:BranchServices['states'];reason:string}){return apiRequest('/api/v1/ops/branch-configuration/services',{method:'PATCH',body:JSON.stringify(value)});}
 export function getBranchCatalog(signal?:AbortSignal){return apiRequest<{products:BranchCatalogProduct[]}>('/api/v1/ops/branch-configuration/products',{cache:'no-store',signal});}
 export function saveBranchCatalogProduct(id:string,value:{revision:string;price:string;available:boolean;reason:string}){return apiRequest('/api/v1/ops/branch-configuration/products/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify(value)});}
-export function getPublicBranchServices(tenant:string,branch:string,signal?:AbortSignal){return apiRequest<{available:Record<BranchServiceKey,boolean>;cashOnDelivery?:boolean}>('/api/v1/catalog/services?tenant='+encodeURIComponent(tenant)+'&branch='+encodeURIComponent(branch),{cache:'no-store',signal});}
+export function getPublicBranchServices(tenant:string,branch:string,signal?:AbortSignal){return apiRequest<{available:Record<BranchServiceKey,boolean>;cashOnDelivery?:boolean;delivery?:{etaMin:number;etaMax:number;feeFrom:number|null;minimumOrder:number|null}|null;pickupMinutes?:number|null}>('/api/v1/catalog/services?tenant='+encodeURIComponent(tenant)+'&branch='+encodeURIComponent(branch),{cache:'no-store',signal});}
 
 export interface ProductCategoryOption {id:string;name:string;slug:string;}
 export interface ProductCreation {requestId:string;name:string;description:string;categoryId:string;price:string;available:boolean;presentations:{label:string;price:string}[];reason:string;}
@@ -2110,7 +2111,10 @@ export interface MarketplaceStore {
   logoUrl: string | null;
   subdomain: string | null;
   liveNow: boolean;
-  branches: { code: string; name: string; open: boolean; delivery: boolean; takeaway: boolean; cashOnDelivery: boolean; liveNow: boolean }[];
+  branches: {
+    code: string; name: string; open: boolean; delivery: boolean; takeaway: boolean; cashOnDelivery: boolean; liveNow: boolean;
+    deliveryEta?: { min: number; max: number } | null; deliveryFeeFrom?: number | null; minimumOrder?: number | null; pickupMinutes?: number | null;
+  }[];
 }
 export interface MarketplaceSearch {
   query: string;

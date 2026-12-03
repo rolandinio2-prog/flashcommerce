@@ -255,6 +255,10 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
         {order.status==='CANCELLED'?<p className={styles.warning}>Este pedido ya no continuará por las etapas de preparación.</p>:<ol className={styles.timeline} aria-label="Progreso de preparación">{ORDER_PROGRESS.map((step,index)=><li key={step.status} data-reached={index<=statusIndex} aria-current={index===statusIndex?'step':undefined}><span className={styles.dot} aria-hidden="true">{index<statusIndex||terminal?'✓':index===statusIndex?'•':''}</span><div><strong>{step.label}</strong><p>{step.description}</p></div></li>)}</ol>}
         {lastEvent?.changedAt&&<p className={styles.lastChange}>Último cambio: {new Date(lastEvent.changedAt).toLocaleString('es-BO')}</p>}
       </div>
+    {order.orderType==='DELIVERY'&&fcG4114DeliveryLocation?.driver&&!mapExpanded&&<section aria-label="Tu repartidor" className="mx-auto my-3 flex max-w-2xl items-center gap-3 rounded-2xl border border-zinc-200 bg-white p-3">
+      <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-blue-50 text-lg font-bold text-blue-900">{fcG4114DeliveryLocation.driver.firstName.slice(0,1).toUpperCase()}</span>
+      <div className="min-w-0"><p className="text-sm text-zinc-600">Tu repartidor</p><p className="font-bold">{fcG4114DeliveryLocation.driver.firstName}{fcG4114DeliveryLocation.driver.plate?<span className="ml-2 rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-sm">{fcG4114DeliveryLocation.driver.plate}</span>:null}</p></div>
+    </section>}
     <div className={styles.mapArea}>
       {order.orderType==='DELIVERY' && (fcG4114DeliveryLocation?.destination || fcG4114DeliveryLocation?.branchOrigin) && <div className={styles.mapToolbar}>
         <span>Mapa de seguimiento</span><button ref={expandButton} type="button" className={styles.expandMap} aria-expanded={mapExpanded} aria-controls="tracking-map-region" onClick={()=>{if(!mapExpanded)scrollBeforeExpand.current=window.scrollY;setMapExpanded(value=>!value);}}>

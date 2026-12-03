@@ -118,7 +118,7 @@ export function OrderProductCard({ product, quantity, ready, busy, pendingAction
     <div className={styles.content}>
       <div className={styles.productHeading}>
         <h3>{displayName}</h3>
-        <p className={styles.headingPrice} aria-live="polite" aria-label={configurable&&!selected?'Precio mínimo; elige un tamaño':'Precio del producto'}>{formatPrice(configurable&&!selected&&presentations.length>0?Math.min(...presentations.map(p=>p.product.price)):chosen.price,chosen.currency)}</p>
+        <p className={styles.headingPrice} aria-live="polite" aria-label={configurable&&!selected?'Precio mínimo; elige un tamaño':'Precio del producto'}>{configurable&&!selected&&presentations.length>0?`desde ${formatPrice(Math.min(...presentations.map(p=>p.product.price)),chosen.currency)}`:formatPrice(chosen.price,chosen.currency)}</p>
       </div>
       {jarBeverage && <p className={styles.caption}>Jarra</p>}
       {!compact && product.description && <p className={styles.description}>{product.description}</p>}

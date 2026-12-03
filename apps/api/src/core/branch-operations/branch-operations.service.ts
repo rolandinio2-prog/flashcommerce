@@ -166,7 +166,9 @@ export class BranchOperationsService {
     const data = objectInput(input, ['cashOnDelivery', 'reason']),
       reason = changeReason(data.reason);
     if (typeof data.cashOnDelivery !== 'boolean')
-      throw new BadRequestException('Indica si aceptas efectivo contra entrega.');
+      throw new BadRequestException(
+        'Indica si aceptas efectivo contra entrega.',
+      );
     const enabled = data.cashOnDelivery;
     return this.db.withTransaction(async (c) => {
       const branch = await this.authorize(c, p, true);
@@ -179,7 +181,12 @@ export class BranchOperationsService {
           'update public.branches set cash_on_delivery_enabled=$3 where tenant_id=$1::uuid and id=$2::uuid',
           [p.tenantId, p.branchId, enabled],
         );
-        await this.audit(c, p, 'PAYMENTS_UPDATED', null, reason,
+        await this.audit(
+          c,
+          p,
+          'PAYMENTS_UPDATED',
+          null,
+          reason,
           { cashOnDelivery: branch.cash_on_delivery_enabled },
           { cashOnDelivery: enabled },
         );
@@ -236,9 +243,19 @@ export class BranchOperationsService {
       delivery_enabled: boolean;
       cash_on_delivery_enabled: boolean;
       states: ServiceStates | null;
+      prep_minutes: number | null;
+      fee_from: string | null;
+      minimum_order: string | null;
+      eta_min: number | null;
+      eta_max: number | null;
     }>(
-      `select b.delivery_enabled,b.cash_on_delivery_enabled,s.states from public.branches b join public.tenants t on t.id=b.tenant_id
+      `select b.delivery_enabled,b.cash_on_delivery_enabled,s.states,b.delivery_default_prep_minutes as prep_minutes,
+          z.fee_from::text as fee_from,z.minimum_order::text as minimum_order,z.eta_min,z.eta_max
+   from public.branches b join public.tenants t on t.id=b.tenant_id
    left join public.branch_service_settings s on s.tenant_id=b.tenant_id and s.branch_id=b.id
+   left join lateral (select min(dz.delivery_fee) as fee_from,min(dz.minimum_order) as minimum_order,
+       min(dz.eta_min_minutes) as eta_min,max(dz.eta_max_minutes) as eta_max
+     from public.delivery_zones dz where dz.tenant_id=b.tenant_id and dz.branch_id=b.id and dz.status='ACTIVE') z on true
    where t.code=$1 and b.code=$2 and t.status='ACTIVE' and b.status='ACTIVE'`,
       [tenant, branch],
     );
@@ -246,15 +263,27 @@ export class BranchOperationsService {
     const row = r.rows[0],
       states = row.states ? parseStates(row.states) : defaultStates();
     const available = Object.fromEntries(
-        SERVICE_KEYS.map((k) => [
-          k,
-          states[k] === 'ENABLED' && (k !== 'DELIVERY' || row.delivery_enabled),
-        ]),
-      ) as Record<ServiceKey, boolean>;
+      SERVICE_KEYS.map((k) => [
+        k,
+        states[k] === 'ENABLED' && (k !== 'DELIVERY' || row.delivery_enabled),
+      ]),
+    ) as Record<ServiceKey, boolean>;
     return {
       available,
       // How the customer may pay a delivery order: QR always, cash only where the branch allows it.
       cashOnDelivery: available.DELIVERY && row.cash_on_delivery_enabled,
+      // What the store header shows: delivery time window, cheapest fee and smallest minimum.
+      delivery:
+        available.DELIVERY && row.eta_min != null && row.eta_max != null
+          ? {
+              etaMin: row.eta_min,
+              etaMax: row.eta_max,
+              feeFrom: row.fee_from != null ? Number(row.fee_from) : null,
+              minimumOrder:
+                row.minimum_order != null ? Number(row.minimum_order) : null,
+            }
+          : null,
+      pickupMinutes: row.prep_minutes ?? null,
     };
   }
   async getProducts(p: StaffSessionPrincipal) {

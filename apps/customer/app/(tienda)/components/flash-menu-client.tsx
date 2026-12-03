@@ -23,6 +23,8 @@ import { ProductCarouselThumbnails } from "./product-carousel-thumbnails";
 import { OrderCart } from "./order-cart";
 import LiveBanner from "./live-banner";
 import StoreInfoBar from "./store-info-bar";
+import QrCountdown from './qr-countdown';
+import CategoryTabs from "./category-tabs";
 import { followOrderOnThisPhone } from "../../../lib/customer-push";
 import { revealVisibleProduct, OrderProductCard, OrderButton, orderMoney } from "./order-product-card";
 import orderStyles from "./order-design.module.css";
@@ -2981,6 +2983,14 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
           CATÁLOGO
       ====================================================== */}
 
+      {/* Audit mockup v2: categories pinned while scrolling (same grouping as the sections below). */}
+      <CategoryTabs tabs={[
+        ...visibleCategories.filter(category => !['guarniciones','bebidas','jugos','salsas'].includes(category.slug)).map(category => ({ id: `menu-category-${category.id}`, label: category.name })),
+        ...visibleCategories.filter(category => category.slug === 'guarniciones').slice(0, 1).map(category => ({ id: `menu-category-${category.id}`, label: 'Guarniciones' })),
+        ...visibleCategories.filter(category => ['bebidas','jugos'].includes(category.slug)).slice(0, 1).map(category => ({ id: `menu-category-${category.id}`, label: 'Bebidas y jugos' })),
+        ...(sauceProducts.length > 0 ? [{ id: 'menu-sauces', label: 'Salsas' }] : []),
+      ]} />
+
       <div id="order-catalog" tabIndex={-1} className={`mx-auto max-w-6xl px-5 py-8 ${orderStyles.catalogAnchor} ${orderStyles.catalogCompact}`}>
         {visibleCategories.length === 0 && <p className={orderStyles.empty} role="status">{normalizedSearch ? "No encontramos productos con esa búsqueda." : "El menú estará disponible pronto."}</p>}
         <div className="space-y-10">
@@ -3018,6 +3028,8 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
       {cartOpen && <OrderCart
         items={cartItems} busy={cartBusy} pendingActions={pendingCartActions} onRefresh={cartUncertain ? refreshCartAfterError : undefined} refreshing={cartLoading} ready={cartReady && !draftRestoring && !cartUncertain} total={totalAmount}
         sauceSummary={sauceSummary} onChooseSauces={showSauces}
+        suggestions={catalog.categories.filter(category => ['guarniciones','bebidas','jugos'].includes(category.slug)).flatMap(category => category.products).filter(product => product.available && !product.hasPresentations && !cart[product.id]).slice(0, 8)}
+        onAddSuggestion={(product) => { const original = findCatalogProduct(product.id); if (original) void addProduct(original); }}
         currency={cartItems[0]?.product.currency ?? "BOB"} error={cartError}
         onClose={() => setCartOpen(false)}
         onAdd={(product) => { const original = findCatalogProduct(product.baseProductId ?? product.id); if (original) void addProduct(original,product.riceChoice); }}
@@ -3481,9 +3493,9 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
                   ? "Validando dirección..."
                   : orderBusy
                     ? "Creando pedido..."
-                    : orderType === 'DINE_IN' || (orderType === 'DELIVERY' && cashOnDeliveryAvailable && paymentChoice === 'CASH')
+                    : `${orderType === 'DINE_IN' || (orderType === 'DELIVERY' && cashOnDeliveryAvailable && paymentChoice === 'CASH')
                       ? 'Confirmar pedido'
-                      : 'Confirmar y generar QR'}
+                      : 'Confirmar y generar QR'} · ${orderMoney(orderType === 'DELIVERY' && currentDeliveryQuote ? currentDeliveryQuote.total : totalAmount, cartItems[0]?.product.currency ?? 'BOB')}`}
               </button>
             </div>
           </div>
@@ -4145,6 +4157,9 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
 
                 {activeQrAvailable && orderPayment?.qrPayload && (
                   <>
+                    {orderPayment.expiresAt && (
+                      <QrCountdown expiresAt={orderPayment.expiresAt} onExpire={() => setOrderPayment((p) => (p ? { ...p } : p))} />
+                    )}
                     <div className="mx-auto mt-4 w-fit rounded-2xl border border-zinc-200 bg-white p-4">
                       {orderPayment.qrContentType === "IMAGE_BASE64" ? (
                         <img
@@ -4238,6 +4253,15 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
                     >
                       {paymentExpired ? "Generar nuevo QR" : "Generar QR"}
                     </button>
+                    {completedOrder.orderType === "DELIVERY" && cashOnDeliveryAvailable && (
+                      <button
+                        type="button"
+                        onClick={() => void prepareCashPayment(completedOrder.trackingToken)}
+                        className="mt-2 min-h-11 w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm font-bold text-zinc-900"
+                      >
+                        Pagar en efectivo al recibir
+                      </button>
+                    )}
                   </div>
                 )}
 

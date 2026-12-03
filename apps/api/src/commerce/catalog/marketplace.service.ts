@@ -31,6 +31,11 @@ type StoreRow = {
   cash_on_delivery_enabled: boolean;
   states: ServiceStates | null;
   live_now: boolean;
+  prep_minutes: number | null;
+  fee_from: string | null;
+  minimum_order: string | null;
+  eta_min: number | null;
+  eta_max: number | null;
 };
 
 const logoUrl = (id: string | null) =>
@@ -56,10 +61,18 @@ export class MarketplaceService {
               b.code as branch_code, b.name as branch_name, b.delivery_enabled, b.cash_on_delivery_enabled,
               s.states,
               exists (select 1 from public.live_sessions l
-                       where l.tenant_id = t.id and l.branch_id = b.id and l.status = 'LIVE') as live_now
+                       where l.tenant_id = t.id and l.branch_id = b.id and l.status = 'LIVE') as live_now,
+              b.delivery_default_prep_minutes as prep_minutes,
+              z.fee_from::text as fee_from, z.minimum_order::text as minimum_order, z.eta_min, z.eta_max
          from public.tenants t
          join public.branches b on b.tenant_id = t.id and b.status = 'ACTIVE'
          left join public.tenant_branding tb on tb.tenant_id = t.id
+         left join lateral (
+           select min(dz.delivery_fee) as fee_from, min(dz.minimum_order) as minimum_order,
+                  min(dz.eta_min_minutes) as eta_min, max(dz.eta_max_minutes) as eta_max
+             from public.delivery_zones dz
+            where dz.tenant_id = t.id and dz.branch_id = b.id and dz.status = 'ACTIVE'
+         ) z on true
          left join public.branch_service_settings s on s.tenant_id = t.id and s.branch_id = b.id
         where t.status = 'ACTIVE'
           and exists (select 1 from public.branch_products bp
@@ -85,6 +98,11 @@ export class MarketplaceService {
           takeaway: boolean;
           cashOnDelivery: boolean;
           liveNow: boolean;
+          /** Delivery: time window, cheapest fee and smallest minimum among its zones (null = unknown). */
+          deliveryEta: { min: number; max: number } | null;
+          deliveryFeeFrom: number | null;
+          minimumOrder: number | null;
+          pickupMinutes: number | null;
         }[];
       }
     >();
@@ -113,6 +131,17 @@ export class MarketplaceService {
           (states.TAKEAWAY === 'ENABLED' || states.PICKUP === 'ENABLED'),
         cashOnDelivery: delivery && row.cash_on_delivery_enabled,
         liveNow: row.live_now,
+        deliveryEta:
+          delivery && row.eta_min != null && row.eta_max != null
+            ? { min: row.eta_min, max: row.eta_max }
+            : null,
+        deliveryFeeFrom:
+          delivery && row.fee_from != null ? Number(row.fee_from) : null,
+        minimumOrder:
+          delivery && row.minimum_order != null
+            ? Number(row.minimum_order)
+            : null,
+        pickupMinutes: row.prep_minutes ?? null,
       });
       byTenant.set(row.tenant_code, store);
     }

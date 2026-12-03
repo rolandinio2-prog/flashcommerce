@@ -6,9 +6,11 @@ import { OrderButton, ProductPhoto, QuantityStepper, cannotIncrease, orderMoney,
 import { type SauceSummary } from './sauce-selector';
 import styles from "./order-design.module.css";
 
-export function OrderCart({ items, busy, ready, pendingActions = [], onRefresh, refreshing = false, total, currency, error, onClose, onAdd, onDecrease, onRemove, onContinue, sauceSummary, onChooseSauces }: {
+export function OrderCart({ items, busy, ready, pendingActions = [], onRefresh, refreshing = false, total, currency, error, onClose, onAdd, onDecrease, onRemove, onContinue, sauceSummary, onChooseSauces, suggestions = [], onAddSuggestion }: {
   pendingActions?: readonly PendingCartAction[]; onRefresh?: () => void; refreshing?: boolean;
   sauceSummary?: SauceSummary; onChooseSauces?: () => void;
+  /** Audit mockup v2 "¿Algo más?": quick add-ons (sides, drinks) not yet in the order. */
+  suggestions?: OrderProduct[]; onAddSuggestion?: (product: OrderProduct) => void;
   items: { product: OrderProduct; quantity: number; lineTotal?: number; includedQuantity?: number }[];
   busy: boolean; ready: boolean; total: number; currency: string; error: string | null;
   onClose: () => void; onAdd: (product: OrderProduct) => void; onDecrease: (id: string) => void;
@@ -88,6 +90,19 @@ export function OrderCart({ items, busy, ready, pendingActions = [], onRefresh, 
               <button type="button" className={styles.remove} aria-busy={isCartActionPending(pendingActions, product.id, "remove")} disabled={blocked || isCartActionPending(pendingActions, product.id, "remove")} aria-label={`Eliminar ${product.name} del pedido`} onClick={() => onRemove(product.id)}>{isCartActionPending(pendingActions, product.id, "remove") ? "Eliminando…" : "Eliminar"}</button>
             </div>
           </article>)}
+        {items.length > 0 && suggestions.length > 0 && onAddSuggestion && <section aria-labelledby="cart-more-title" className="mt-4">
+          <h3 id="cart-more-title" className="mb-2 text-base font-bold">¿Algo más?</h3>
+          <ul className="flex gap-3 overflow-x-auto pb-2">
+            {suggestions.map(product => <li key={product.id} className="flex w-36 shrink-0 flex-col gap-2 rounded-2xl border border-zinc-200 bg-white p-3">
+              <ProductPhoto compact product={product} />
+              <span className="line-clamp-2 text-sm font-semibold">{product.name}</span>
+              <span className="mt-auto flex items-center justify-between gap-2">
+                <strong className="text-sm">{orderMoney(product.price, product.currency)}</strong>
+                <button type="button" disabled={blocked || cannotIncrease(product, 0) || isCartActionPending(pendingActions, product.id, "add")} aria-label={`Agregar ${product.name} al pedido`} onClick={() => onAddSuggestion(product)} className="grid h-11 w-11 place-items-center rounded-xl bg-zinc-950 text-xl font-bold text-white disabled:opacity-40">+</button>
+              </span>
+            </li>)}
+          </ul>
+        </section>}
         <button type="button" className={styles.secondary} onClick={onClose}>{items.length ? "+ Agregar más productos" : "Explorar el menú"}</button>
       </div>
       <footer className={styles.cartFooter}>
@@ -95,7 +110,7 @@ export function OrderCart({ items, busy, ready, pendingActions = [], onRefresh, 
         {Boolean(sauceSummary?.missing) && <button type="button" className={styles.secondary} onClick={onChooseSauces}>Elegir mis {sauceSummary?.missing} salsas incluidas pendientes</button>}
         <div className={styles.summary}><span>Subtotal de productos</span><strong>{orderMoney(total, currency)}</strong></div>
         <p className={styles.caption}>La modalidad y los cargos de entrega se revisan al continuar.</p>
-        <OrderButton disabled={items.length === 0 || blocked || Boolean(sauceSummary?.missing)} aria-disabled={busy || blocked || items.length === 0 || Boolean(sauceSummary?.missing)} onClick={() => { if (!busy && !blocked) onContinue(); }}>Continuar pedido</OrderButton>
+        <OrderButton disabled={items.length === 0 || blocked || Boolean(sauceSummary?.missing)} aria-disabled={busy || blocked || items.length === 0 || Boolean(sauceSummary?.missing)} onClick={() => { if (!busy && !blocked) onContinue(); }}>Continuar pedido · {orderMoney(total, currency)}</OrderButton>
       </footer>
     </div>
   </dialog>;

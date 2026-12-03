@@ -45,9 +45,13 @@ export class DeliveryPublicTrackingService {
       captured_at: string | Date | null;
 
       delivery_id: string;
+      driver_first_name: string | null;
+      driver_plate: string | null;
     }>(
       `
           select d.id::text as delivery_id,
+            drv.first_name as driver_first_name,
+            drv.vehicle_plate as driver_plate,
             d.tenant_id::text
               as tenant_id,
 
@@ -135,6 +139,18 @@ export class DeliveryPublicTrackingService {
               'ARRIVED'
             )
 
+          -- Who is bringing the order (first name and plate only), while the driver has it.
+          left join lateral (
+            select coalesce(nullif(btrim(dd.first_name), ''), split_part(btrim(dd.display_name), ' ', 1)) as first_name,
+              dd.vehicle_plate
+            from public.delivery_assignments a
+            join public.delivery_drivers dd on dd.tenant_id = a.tenant_id and dd.id = a.driver_id
+            where a.tenant_id = d.tenant_id and a.branch_id = d.branch_id and a.delivery_id = d.id
+            order by a.assignment_number desc, a.created_at desc
+            limit 1
+          ) drv
+            on d.status in ('ACCEPTED', 'PICKED_UP', 'EN_ROUTE', 'ARRIVED')
+
           where o.tracking_token = $1::uuid
             and o.order_type = 'DELIVERY'
 
@@ -211,6 +227,10 @@ export class DeliveryPublicTrackingService {
       delivery: {
         status: row.delivery_status,
       },
+
+      driver: row.driver_first_name
+        ? { firstName: row.driver_first_name, plate: row.driver_plate }
+        : null,
 
       branchOrigin,
       destination,
