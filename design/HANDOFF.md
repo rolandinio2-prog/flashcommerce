@@ -34,7 +34,7 @@ Pega en el chat nuevo: «Lee `design/HANDOFF.md` y `design/PLAN.md` y continúa 
 ## Pencil
 - Documento: `file:///c%3A/Projects/FlashCommerce/design/fastpay-app.pen`, página «App clientes».
 - Se lee y se escribe solo con las herramientas MCP de Pencil, nunca con Read, Grep ni Bash.
-- Variables: los tokens de `tokens.json` y la tabla de PLAN.md. Primario rojo #D62828 desde el 2026-12-03. Siempre como `$primario`, `$tinta`…, nunca hex sueltos.
+- Variables: los tokens de `tokens.json` (desde el 2026-12-05 incluye `primario-texto` #B71F1F para texto rojo sobre primario-suave) y la tabla de PLAN.md. Primario rojo #D62828 desde el 2026-12-03. Siempre como `$primario`, `$tinta`…, nunca hex sueltos.
 - Componentes: `Status Bar` (c5NW1B) y `Tab Bar` (p7NGn). La pestaña activa lleva fondo primario-suave con radio 14 y el icono y el texto en primario 600.
 - Pantallas, todas aprobadas por el validador y por el usuario:
   - Lote 1: `Inicio` (EV2df), `Tienda` (R9etNd) y `Carrito` (hIQpG).
@@ -74,7 +74,7 @@ Pega en el chat nuevo: «Lee `design/HANDOFF.md` y `design/PLAN.md` y continúa 
    - mesas y el QR de mesa;
    - Mis pedidos y la recuperación;
    - el carrito y el catálogo.
-2. Decisión del usuario sobre el contraste: el texto primario sobre primario-suave da 4.3:1 y no llega a AA. Ver PLAN.md, «Pendiente de decidir».
+2. Avisos al cliente: corregido el 2026-12-05 que los pedidos en efectivo no enviaran «confirmado» (el teléfono se suscribía después de la confirmación). Falta desplegarlo (API) junto con el contraste y las reservas.
 3. Fase 3: rediseño de la app del repartidor en Pencil. Va en su propia página o archivo, e incluye la etiqueta de versión en «Mi cuenta». Fase 4: Ops/Admin.
 4. Quitar los « · » que quedan en pantallas anteriores al v3. La lista está en PLAN.md.
 5. Mejoras opcionales:

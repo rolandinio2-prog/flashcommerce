@@ -87,12 +87,13 @@ test('customer push: the phone that follows an order gets each milestone', async
     const subscribed = (await sub.json()) as { subscribed: boolean; pushEnabled: boolean };
     expect(subscribed.subscribed).toBe(true);
     test.skip(!subscribed.pushEnabled, 'FLASH_PUSH_PROVIDER is not set on this API');
-    const sentTitles = async () =>
+    const titlesFor = async (token: string) =>
       (await db.query<{ title: string }>(
         `select m.title from public.push_messages m join public.push_devices d on d.id = m.device_id
           where d.token = $1 and m.kind = 'ORDER_STATUS' and m.status = 'SENT' order by m.created_at`,
-        [phone],
+        [token],
       )).rows.map((r) => r.title);
+    const sentTitles = () => titlesFor(phone);
 
     expect((await setCash(true)).status()).toBe(200);
     expect(await publicCash()).toBe(true);
@@ -100,6 +101,19 @@ test('customer push: the phone that follows an order gets each milestone', async
     expect(cash.status(), await cash.text()).toBeLessThan(300);
     // Confirmed (by choosing cash) → notice; preparing (kitchen) → another notice.
     await expect.poll(sentTitles, { timeout: 15_000 }).toEqual([`Pedido #${order.orderNumber} confirmado`]);
+
+    // In the app, cash confirms the order in the same instant it is placed, so the phone subscribes
+    // after the confirmation: its first subscription still gets «confirmado», and only once.
+    const latePhone = 'e2e-customer-' + randomUUID();
+    const subscribeLate = () =>
+      request.post(api(`/orders/track/${order.trackingToken}/push-device`), { data: { token: latePhone, platform: 'ANDROID' } });
+    expect((await subscribeLate()).status()).toBe(201);
+    await expect.poll(() => titlesFor(latePhone), { timeout: 15_000 }).toEqual([`Pedido #${order.orderNumber} confirmado`]);
+    expect((await subscribeLate()).status()).toBe(201);
+    await new Promise((resolve) => setTimeout(resolve, 2_000));
+    expect(await titlesFor(latePhone)).toEqual([`Pedido #${order.orderNumber} confirmado`]);
+    expect(await sentTitles()).toEqual([`Pedido #${order.orderNumber} confirmado`]);
+
     const preparing = await request.patch(api(`/ops/orders/${orderId}/status`), { headers: staffHeaders, data: { status: 'PREPARING' } });
     expect(preparing.status(), await preparing.text()).toBe(200);
     await expect.poll(sentTitles, { timeout: 15_000 }).toEqual([`Pedido #${order.orderNumber} confirmado`, 'Estamos preparando tu pedido']);

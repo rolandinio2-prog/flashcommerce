@@ -1,6 +1,6 @@
-/* Design v3 tokens (design/PLAN.md): FastPay blue for actions, red only for prices on white. */
+/* Design v3 tokens (design/PLAN.md): primario red for actions; primario-texto for red text on primario-suave; prices in tinta. */
 .scope {
-  --primario: #D62828; --primario-hover: #B91F1F; --primario-pressed: #9C1A1A; --primario-suave: #FBEAEA;
+  --primario: #D62828; --primario-hover: #B91F1F; --primario-pressed: #9C1A1A; --primario-suave: #FBEAEA; --primario-texto: #B71F1F;
   --rojo: #D62828; --tinta: #141820; --piedra: #5b6170; --linea: #e2e4e9; --fondo: #f2f3f5; --blanco: #fff; --ok: #0a7a45;
   --order-primary: var(--primario);
   --order-hover: var(--primario-hover);
@@ -220,7 +220,7 @@
 .checkoutSection input,.checkoutSection textarea { font-size:16px; }
 .addressField { display:flex; align-items:stretch; border:1px solid #ddd; border-radius:10px; margin-top:8px; background:white; overflow:hidden; }
 .addressField input { width:0!important; flex:1; min-width:0; margin:0!important; border:0!important; border-radius:0!important; padding:12px!important; }
-.addressMapButton { flex-shrink:0; width:64px; border:0; border-left:1px solid #eee; padding:6px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:2px; background:var(--primario-suave); color:var(--primario); font-size:11px; min-height:48px; cursor:pointer; }
+.addressMapButton { flex-shrink:0; width:64px; border:0; border-left:1px solid #eee; padding:6px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:2px; background:var(--primario-suave); color: var(--primario-texto); font-size:11px; min-height:48px; cursor:pointer; }
 .addressMapButton svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; }
 .checkoutPayment { margin:20px 0; }
 .checkoutPayment>div { display:flex; flex-direction:column; gap:3px; border:1px solid var(--order-primary); border-radius:10px; padding:12px; }
@@ -348,7 +348,7 @@
 
 .riceChoices input { accent-color:var(--order-primary); }
 
-.selectedConfiguration { display:flex; flex-wrap:wrap; gap:4px 12px; padding:9px 12px; border-radius:10px; background:var(--primario-suave); color:var(--primario); font-size:13px; line-height:1.4; }
+.selectedConfiguration { display:flex; flex-wrap:wrap; gap:4px 12px; padding:9px 12px; border-radius:10px; background:var(--primario-suave); color: var(--primario-texto); font-size:13px; line-height:1.4; }
 .selectedConfiguration span { color:#4b5563; }
 
 .riceOptions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border:1px solid #d1d5db; border-radius:10px; overflow:hidden; }
@@ -463,7 +463,7 @@
 .contactModes {display:flex;gap:8px;margin:10px 0;}
 .contactModes button,.contactEdit {min-height:44px;padding:8px 12px;border:1px solid #ddd;border-radius:9px;background:white;font:inherit;font-size:13px;cursor:pointer;}
 .contactModes button {flex:1;}
-.contactModes button[aria-pressed="true"] {border-color:var(--order-primary);background:var(--primario-suave);color:var(--primario);font-weight:600;}
+.contactModes button[aria-pressed="true"] {border-color:var(--order-primary);background:var(--primario-suave);color: var(--primario-texto);font-weight:600;}
 .contactModes button:disabled,.contactEdit:disabled {opacity:.5;cursor:wait;}
 .contactModes button:focus-visible,.contactEdit:focus-visible {outline:2px solid var(--order-primary);outline-offset:2px;}
 .contactEdit {margin-top:8px;color:var(--primario);}
@@ -507,10 +507,10 @@
 .moreName { font-size: 14px; font-weight: 600; line-height: 1.35; }
 .moreLine { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .morePrice { color: var(--tinta); font-size: 14px; font-weight: 700; }
-.moreAdd { width: 44px; height: 44px; border-radius: 22px; border: 0; display: grid; place-items: center; background: var(--primario-suave); color: var(--primario); cursor: pointer; }
+.moreAdd { width: 44px; height: 44px; border-radius: 22px; border: 0; display: grid; place-items: center; background: var(--primario-suave); color: var(--primario-texto); cursor: pointer; }
 .moreAdd:disabled { opacity: .4; cursor: not-allowed; }
 .moreAdd:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
-.secondary { border: 0; background: var(--primario-suave); color: var(--primario); font-weight: 600; border-radius: 14px; }
+.secondary { border: 0; background: var(--primario-suave); color: var(--primario-texto); font-weight: 600; border-radius: 14px; }
 .cartFooter { border-top: 1px solid var(--linea); padding-top: 14px; }
 .summary { font-size: 15px; color: var(--piedra); flex-wrap: nowrap; }
 .summary + .summary { margin-top: 8px; }
@@ -546,7 +546,7 @@
 .tileName { margin: 0; font-size: 14px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
 .tileLine { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .tileLine .rowPrice { font-size: 14px; }
-.tileAdd { width: 44px; height: 44px; border-radius: 22px; border: 0; display: grid; place-items: center; background: var(--primario-suave); color: var(--primario); cursor: pointer; flex-shrink: 0; }
+.tileAdd { width: 44px; height: 44px; border-radius: 22px; border: 0; display: grid; place-items: center; background: var(--primario-suave); color: var(--primario-texto); cursor: pointer; flex-shrink: 0; }
 .tile .stepper { margin-top: auto; }
 
 /* Product sheet: sizes, rice and drinks presentations */
@@ -591,7 +591,7 @@
 .checkoutMode input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .checkoutMode strong { font-size: 15px; font-weight: 600; }
 .checkoutMode small { font-size: 13px; color: var(--piedra); margin-top: 2px; }
-.checkoutModeSelected { border: 2px solid var(--primario); padding: 13px; background: var(--primario-suave); color: var(--primario); }
+.checkoutModeSelected { border: 2px solid var(--primario); padding: 13px; background: var(--primario-suave); color: var(--primario-texto); }
 .checkoutMode:has(input:disabled) { cursor: default; color: var(--piedra); }
 .checkoutSection { margin: 24px 0 0; }
 .checkoutSection input:not([type="radio"]), .checkoutSection textarea { border-color: var(--linea) !important; border-radius: 12px !important; color: var(--tinta); }

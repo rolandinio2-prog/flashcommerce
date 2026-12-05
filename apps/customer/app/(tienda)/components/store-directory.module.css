@@ -6,7 +6,7 @@
 @font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
 
 .app {
-  --primario: #D62828; --primario-suave: #FBEAEA; --rojo: #D62828; --tinta: #141820; --piedra: #5b6170;
+  --primario: #D62828; --primario-suave: #FBEAEA; --primario-texto: #B71F1F; --rojo: #D62828; --tinta: #141820; --piedra: #5b6170;
   --linea: #e2e4e9; --fondo: #f2f3f5; --blanco: #fff; --ok: #0a7a45; --primario-claro: #FFFFFF;
   min-height: 100svh; background: var(--blanco); color: var(--tinta);
   font-family: FastPayPoppins, Poppins, Arial, sans-serif; font-size: 14px;
@@ -73,7 +73,7 @@
 .factIcon { width: 14px; height: 14px; flex-shrink: 0; color: var(--piedra); }
 .factOk, .factOk .factIcon { color: var(--ok); }
 .price { flex-shrink: 0; color: var(--tinta); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.go { width: 44px; height: 44px; border-radius: 22px; background: var(--primario-suave); color: var(--primario); display: grid; place-items: center; flex-shrink: 0; }
+.go { width: 44px; height: 44px; border-radius: 22px; background: var(--primario-suave); color: var(--primario-texto); display: grid; place-items: center; flex-shrink: 0; }
 
 .box { list-style: none; margin: 0; padding: 0 16px; background: var(--blanco); border-radius: 14px; }
 .box li + li { border-top: 1px solid var(--linea); }
@@ -90,7 +90,7 @@
 .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--blanco); border-top: 1px solid var(--linea); padding: 8px 8px calc(20px + env(safe-area-inset-bottom)); display: flex; justify-content: space-around; }
 .navBtn { appearance: none; border: 0; background: none; font: inherit; font-size: 12px; font-weight: 500; color: var(--piedra); width: 76px; min-height: 52px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; }
 .navIcon { width: 24px; height: 24px; }
-.navBtn[aria-current='page'] { background: var(--primario-suave); color: var(--primario); font-weight: 600; }
+.navBtn[aria-current='page'] { background: var(--primario-suave); color: var(--primario-texto); font-weight: 600; }
 
 .row:focus-visible, .chip:focus-visible, .navBtn:focus-visible, .bandButton:focus-visible, .liveTile:focus-visible, .pastOrder:focus-visible, .clear:focus-visible {
   outline: 2px solid var(--primario); outline-offset: 2px;

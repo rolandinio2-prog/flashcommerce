@@ -3,7 +3,7 @@
 @font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
 @font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
 /* Design v3, En vivo (AeA89): full-screen video, chat and offers on top, input bar at the bottom. */
-.screen, .plain { --primario: #D62828; --primario-suave: #FBEAEA; --tinta: #141820; --piedra: #5B6170; --linea: #E2E4E9; --fondo: #F2F3F5; --rojo: #D62828; --ok: #0A7A45; }
+.screen, .plain { --primario: #D62828; --primario-suave: #FBEAEA; --primario-texto: #B71F1F; --tinta: #141820; --piedra: #5B6170; --linea: #E2E4E9; --fondo: #F2F3F5; --rojo: #D62828; --ok: #0A7A45; }
 .screen { position: relative; min-height: 100dvh; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; justify-content: flex-end; background: #000; color: #fff; overflow: hidden; font-variant-numeric: tabular-nums; }
 .video { position: absolute; inset: 0; }
 .video iframe { width: 100%; height: 100%; border: 0; }
@@ -48,7 +48,7 @@
 .more summary { min-height: 44px; display: flex; align-items: center; justify-content: center; color: var(--primario); font-weight: 600; cursor: pointer; list-style: none; }
 .more summary::-webkit-details-marker { display: none; }
 .quick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-.quick button, .more form button { min-height: 44px; border: 0; border-radius: 12px; background: var(--primario-suave); color: var(--primario); font: inherit; font-weight: 600; cursor: pointer; }
+.quick button, .more form button { min-height: 44px; border: 0; border-radius: 12px; background: var(--primario-suave); color: var(--primario-texto); font: inherit; font-weight: 600; cursor: pointer; }
 .more form { display: flex; gap: 8px; }
 .more form input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--linea); border-radius: 12px; font: inherit; font-size: 16px; }
 .more form button { padding: 0 16px; }
