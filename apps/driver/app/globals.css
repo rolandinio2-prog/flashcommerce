@@ -38,3 +38,44 @@
 .fp-auth-help{font-size:14px;color:var(--piedra);text-align:center;margin:0}
 .fp-auth .fp-info{margin:0}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Rediseño v3, parte 2 (Pencil «Entregas» XTuUb, «Entregas sin entregas» S3jZaC y pasos D2). */
+.fp-app-header{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--fondo);border-bottom:0}
+.fp-app-header>div{min-width:0}.fp-app-header strong{font-size:18px;font-weight:700;color:var(--tinta)}.fp-app-header p{font-size:13px;margin-top:2px;color:var(--piedra)}
+.fp-gps-pill{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;padding:8px 12px;border-radius:8px;background:var(--blanco);color:var(--ok);font-size:13px;font-weight:600}.fp-gps-pill.off{color:var(--piedra)}
+.fp-delivery{border:0;border-radius:20px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.fp-delivery.new{outline:2px solid var(--primario)}
+.fp-delivery-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.fp-delivery-top strong{font-size:16px;color:var(--tinta)}.fp-delivery-top span{font-size:13px;color:var(--piedra)}
+.fp-delivery h2{font-size:24px;line-height:1.2;font-weight:700;color:var(--tinta);margin:0}
+.fp-delivery .fp-primary,.fp-delivery .fp-warning{margin:0}
+.fp-stops{display:grid;gap:14px}.fp-stop{display:flex;gap:12px;align-items:flex-start}
+.fp-stop-icon{display:grid;place-items:center;flex-shrink:0;width:40px;height:40px;border-radius:12px;background:var(--fondo);color:var(--tinta)}
+.fp-stop span{display:block;font-size:13px;color:var(--piedra)}.fp-stop strong{display:block;font-size:16px;font-weight:600;color:var(--tinta)}.fp-stop p{font-size:13px;color:var(--piedra);margin-top:2px}
+.fp-cash{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:var(--tinta);color:var(--blanco)}
+.fp-cash span{display:inline-flex;align-items:center;gap:8px;font-size:15px}.fp-cash strong{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.fp-cash.big{flex-direction:column;align-items:flex-start;gap:6px}.fp-cash.big strong{font-size:32px}
+.fp-contact{display:flex;gap:10px}
+.fp-chip-button{flex:1;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 12px;border:0;border-radius:14px;background:var(--fondo);color:var(--tinta);font-size:15px;font-weight:600;text-decoration:none}
+.fp-chip-button:active{background:var(--linea)}
+.fp-detail .fp-actionbar{position:sticky;bottom:0;margin:16px -16px 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:var(--blanco);border:0;border-top:1px solid var(--linea);border-radius:20px 20px 0 0;display:grid;gap:12px}
+.fp-detail .fp-actionbar .fp-info{margin:0}
+.fp-progress{display:flex;align-items:center;justify-content:space-between;gap:12px}.fp-progress span{font-size:14px;font-weight:600;color:var(--tinta)}
+.fp-progress div{display:flex;gap:4px}.fp-progress i{display:block;width:24px;height:6px;border-radius:8px;background:var(--linea)}.fp-progress i.on{background:var(--primario)}
+.fp-primary.fp-next{min-height:64px;margin:0;border-radius:14px;font-size:20px;font-weight:700}
+.fp-link-button{min-height:44px;border:0;background:none;color:var(--tinta);font-size:16px;font-weight:600;text-decoration:underline}
+.fp-step-form label{display:block;font-size:15px;font-weight:600;color:var(--tinta);margin:0 0 -6px}
+.fp-money-input{display:flex;align-items:center;gap:8px;height:56px;padding:0 16px;border:1.5px solid var(--borde-campo);border-radius:12px;background:var(--blanco)}
+.fp-money-input:focus-within{outline:2px solid var(--primario);outline-offset:2px}
+.fp-money-input span{font-size:20px;font-weight:600;color:var(--piedra)}
+.fp-money-input input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;font:700 22px DriverPoppins,Arial,sans-serif;color:var(--tinta);font-variant-numeric:tabular-nums}
+.fp-change-line{font-size:16px;font-weight:600;color:var(--ok);margin:0}
+.fp-code-input{width:100%;height:68px;padding:0 16px;border:1.5px solid var(--borde-campo);border-radius:12px;background:var(--blanco);font:700 32px DriverPoppins,Arial,sans-serif;letter-spacing:.6em;text-indent:.6em;text-align:center;color:var(--tinta);font-variant-numeric:tabular-nums}
+.fp-code-input::placeholder{color:var(--linea)}
+.fp-empty-state{display:grid;gap:14px;padding:48px 8px 24px}
+.fp-empty-icon{display:grid;place-items:center;width:64px;height:64px;border-radius:14px;background:var(--blanco);color:var(--tinta)}
+.fp-empty-state h2{font-size:26px;font-weight:700;color:var(--tinta);margin:0}.fp-empty-state p{font-size:16px;line-height:1.45;color:var(--piedra);margin:0}
+.fp-empty-state .fp-tip{font-size:14px;color:var(--tinta);background:var(--blanco);border-radius:14px;padding:12px 14px}
+.fp-bottom-nav{padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+.fp-bottom-nav button{min-height:56px;flex:1;border-radius:14px}
+.fp-bottom-nav [aria-current=page]{background:var(--primario-suave);color:var(--primario-texto)}
+.fp-tel{display:inline-flex;align-items:center;min-height:44px;color:var(--primario-texto);font-weight:600}
+.fp-change-line.short{color:var(--primario-texto)}

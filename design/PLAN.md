@@ -84,4 +84,12 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
   - Texto de los avisos: título «Nuevo envío asignado» sin « · » (el pedido va en la insignia); ruta con puntos en lugar de « → »; monto «Bs 66» sin decimales cuando son cero; meta «Hoy, 13:42. Asignado» sin « · ».
 - Nodos D3 (segunda fila, y=1000): `Nuevo envío asignado` (itenH), `Avisos` (Qt6q8), `Mi cuenta` (E6NYpE) y `Entregas con envío nuevo` (w9glkh).
 - Paso a código, parte 1 (2026-12-05, rama `feat/driver-redesign-p1`): `Ingreso` y `Primer ingreso`. Validador: APROBADO CON OBSERVACIONES. `apps/driver/app/globals.css` define ahora los tokens de FastPay y `--fp-*` apunta a ellos (el rojo pasa de #e11d2d a #D62828 en toda la app); `--borde-campo` es el #8A909C permitido. Un solo «Ver» muestra las dos contraseñas (Pencil `RbSLy` actualizado). Desvío: «Cerrar sesión» se mantiene en Primer ingreso, porque ya existía. Se quitó el aviso «Acceso validado. Debes crear…», que repetía la nota.
+- Paso a código, parte 2 (2026-12-05, rama `feat/driver-redesign-p2`): `Entregas`, `Entregas sin entregas` y los pasos de D2 (`Listo para salir`, `En camino`, `Cobro en efectivo`, `Código de entrega`). Validador: APROBADO CON OBSERVACIONES, todo corregido (vuelve el teléfono del local en encargos, «Pedido #N» en cobro y código, «Faltan Bs 58» en rojo si el monto no alcanza, código centrado). Desvíos aceptados por el validador:
+  - el código de entrega es un solo campo grande, no 4 casillas, para que se pueda pegar y el teléfono lo sugiera;
+  - el detalle mantiene el encabezado «Pedido #71» con el botón volver, que recibe el foco;
+  - «Ver ruta» en lugar de «Abrir mapa», porque abre la pestaña Ruta, que tiene Google Maps;
+  - «Sal hacia la dirección de Ana» en lugar de «la casa»;
+  - «Cancelar» en el cobro y el código;
+  - el aviso «Esperando que cocina marque el pedido listo…» ocupa el lugar del botón mientras el pedido no está listo.
+  Se quitaron los mensajes que solo repetían lo que se ve: «Acceso validado correctamente» y el conteo de entregas activas.
 - Nodos D1: componente `Tab Bar Repartidor` (czjne), `Ingreso` (p23eXJ), `Primer ingreso` (RbSLy), `Entregas` (XTuUb) y `Entregas sin entregas` (S3jZaC).
