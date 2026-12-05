@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import {
+  applyPreferredTextZoom,
   installNativeBridge,
   needsBatteryExemption,
   needsFullScreenPermission,
@@ -45,6 +46,8 @@ export default function NativeBridgeInstaller() {
   useEffect(() => {
     installNativeBridge();
     const check = () => {
+      // Also re-applied on return, in case the driver changed the text size in the phone settings.
+      void applyPreferredTextZoom();
       void needsBatteryExemption().then(setNeedsExemption);
       void needsFullScreenPermission().then(setNeedsFullScreen);
     };
