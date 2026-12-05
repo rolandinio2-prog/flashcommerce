@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "accesslint": {
+      "source": {
+        "source": "github",
+        "repo": "accesslint/skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "accesslint@accesslint": true
+  }
+}
