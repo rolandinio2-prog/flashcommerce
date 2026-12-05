@@ -32,6 +32,7 @@ interface CapacitorGlobal {
       openFullScreenSettings?: () => Promise<void>;
     };
     PushNotifications?: PushPlugin;
+    TextZoom?: { getPreferred: () => Promise<{ value: number }>; set: (o: { value: number }) => Promise<void> };
   };
   getPlatform?: () => string;
 }
@@ -60,6 +61,21 @@ const cap = (): CapacitorGlobal | undefined =>
   typeof window === "undefined" ? undefined : (window as unknown as { Capacitor?: CapacitorGlobal }).Capacitor;
 
 export const isNativeApp = () => Boolean(cap()?.isNativePlatform?.());
+
+/**
+ * Follows the phone's text-size setting (pinch-zoom stays blocked on purpose). The WebView ignores that
+ * setting by default; the text-zoom plugin reads it and applies it. No-op on the web.
+ */
+export async function applyPreferredTextZoom(): Promise<void> {
+  const plugin = cap()?.Plugins?.TextZoom;
+  if (!isNativeApp() || !plugin) return;
+  try {
+    const { value } = await plugin.getPreferred();
+    if (Number.isFinite(value) && value > 0) await plugin.set({ value });
+  } catch {
+    // Keep the default size if the plugin is missing or fails.
+  }
+}
 
 /** true when the app is still under battery optimization (the GPS may be stopped). false on the web. */
 export async function needsBatteryExemption(): Promise<boolean> {
