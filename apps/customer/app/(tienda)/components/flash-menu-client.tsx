@@ -9,7 +9,8 @@ import RemoteDraftCard from './remote-draft-card';
 import { clearCheckoutDraft } from '../../../lib/checkout-draft';
 import CustomerPageZoomGuard from '../../_shared/customer-page-zoom-guard';
 import DeliveryQuoteSummary from './delivery-quote-summary';
-import { usableDeliveryQuote, deliveryCheckoutError } from '../../../lib/delivery-checkout';
+import { deliveryCheckoutError } from '../../../lib/delivery-checkout';
+import { useDeliveryQuote } from './use-delivery-quote';
 import OrdersDialog from "./orders-dialog";
 import vaultStyles from "./orders-history.module.css";
 import { CatalogSection } from './catalog-section';
@@ -45,8 +46,6 @@ import {
   addCartItem,
   createCart,
   createOrder,
-  quoteDeliveryCheckout,
-  type DeliveryCheckoutPreview,
   getCart,
   getDiningTables,
   geocodeDeliveryAddress,
@@ -480,30 +479,29 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   // 3. CLAVES DE LOCALSTORAGE
   // =========================================================
 
-  const [deliveryPreview, setDeliveryPreview] = useState<{ key: string; quote: DeliveryCheckoutPreview } | null>(null);
-  const [deliveryQuoteBusy, setDeliveryQuoteBusy] = useState(false);
   const checkoutRequestBusy = useRef(false);
-  const quoteRequestVersion = useRef(0);
-  const [quoteEpoch, setQuoteEpoch] = useState(0);
-  // Scope, products, contact and destination invalidate an outstanding preview.
-  const deliveryPreviewKey = JSON.stringify([catalog.tenant.code, catalog.branch.code, cartToken, orderType,
-    Object.values(cart).map(item => [item.product.id, item.quantity, item.product.price]).sort(),
-    customerName.trim(), customerPhone.trim(), deliveryAddress.trim(), selectedDeliveryAddress,
-    additionalOrderSourceTrackingToken, additionalDeliverySourceFulfillment]);
-  useResetOnChange([deliveryPreviewKey], () => setDeliveryPreview(null));
-  useEffect(() => {
-    quoteRequestVersion.current += 1;
-  }, [deliveryPreviewKey]);
-  useEffect(() => {
-    if (!deliveryPreview) return;
-    const timer = window.setTimeout(() => {
-      setDeliveryPreview(null);
-      setQuoteEpoch(value => value + 1);
-    }, Math.max(0, Date.parse(deliveryPreview.quote.expiresAt) - Date.now()));
-    return () => window.clearTimeout(timer);
-  }, [deliveryPreview]);
-  const currentDeliveryQuote = usableDeliveryQuote(deliveryPreview?.quote ?? null, deliveryPreview?.key, deliveryPreviewKey)
-    ? deliveryPreview!.quote : null;
+  const {
+    setDeliveryPreview,
+    deliveryQuoteBusy,
+    quoteEpoch,
+    deliveryPreviewKey,
+    currentDeliveryQuote,
+    requestDeliveryQuote,
+  } = useDeliveryQuote({
+    tenantCode: catalog.tenant.code,
+    branchCode: catalog.branch.code,
+    cartToken,
+    orderType,
+    cart,
+    customerName,
+    customerPhone,
+    deliveryAddress,
+    selectedDeliveryAddress,
+    additionalOrderSourceTrackingToken,
+    additionalDeliverySourceFulfillment,
+    setCheckoutError,
+    getErrorMessage,
+  });
 
 
   const storageKey = `flashcommerce.cartToken:${catalog.tenant.code}:${catalog.branch.code}`;
@@ -1609,19 +1607,10 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     if (intent === 'quote') {
       if (orderType !== 'DELIVERY') return;
       checkoutRequestBusy.current = true;
-      setDeliveryQuoteBusy(true);
-      setDeliveryPreview(null);
-      const requestVersion = quoteRequestVersion.current;
       try {
-        const quote = await quoteDeliveryCheckout(cartToken, fulfillment);
-        if (requestVersion === quoteRequestVersion.current && quote.tenant === catalog.tenant.code && quote.branch === catalog.branch.code) {
-          setDeliveryPreview({ key: deliveryPreviewKey, quote });
-        }
-      } catch (error) {
-        if (requestVersion === quoteRequestVersion.current) setCheckoutError(deliveryCheckoutError(getErrorMessage(error)));
+        await requestDeliveryQuote(cartToken, fulfillment);
       } finally {
         checkoutRequestBusy.current = false;
-        setDeliveryQuoteBusy(false);
       }
       return;
     }
