@@ -75,7 +75,7 @@ Pega en el chat nuevo: «Lee `design/HANDOFF.md` y `design/PLAN.md` y continúa 
    - Mis pedidos y la recuperación;
    - el carrito y el catálogo.
 2. Avisos al cliente: corregido el 2026-12-05 que los pedidos en efectivo no enviaran «confirmado» (el teléfono se suscribía después de la confirmación). Falta desplegarlo (API) junto con el contraste y las reservas.
-3. Fase 3: rediseño de la app del repartidor en Pencil, página «App repartidor» (gJgKV). D1 dibujado y validado: `Tab Bar Repartidor` (czjne), `Ingreso` (p23eXJ), `Primer ingreso` (RbSLy), `Entregas` (XTuUb) y `Entregas sin entregas` (S3jZaC). D2 dibujado y validado: `Listo para salir` (KYVJ2), `En camino` (zMuec), `Cobro en efectivo` (xyXI1), `Código de entrega` (nHFYB) y `Ruta` (cQlaX); decisiones y copy nuevo en PLAN.md. Sigue D3; «Mi cuenta» lleva la etiqueta de versión. Fase 4: Ops/Admin.
+3. Fase 3: rediseño de la app del repartidor en Pencil, página «App repartidor» (gJgKV). D1 dibujado y validado: `Tab Bar Repartidor` (czjne), `Ingreso` (p23eXJ), `Primer ingreso` (RbSLy), `Entregas` (XTuUb) y `Entregas sin entregas` (S3jZaC). D2 dibujado y validado: `Listo para salir` (KYVJ2), `En camino` (zMuec), `Cobro en efectivo` (xyXI1), `Código de entrega` (nHFYB) y `Ruta` (cQlaX); decisiones y copy nuevo en PLAN.md. D3 dibujado y validado: `Nuevo envío asignado` (itenH), `Entregas con envío nuevo` (w9glkh), `Avisos` (Qt6q8) y `Mi cuenta` (E6NYpE, con la versión). Falta el paso a código (pendientes en PLAN.md, «Fase 3»); «Mi cuenta» lleva la etiqueta de versión. Fase 4: Ops/Admin.
 4. Quitar los « · » que quedan en pantallas anteriores al v3. La lista está en PLAN.md.
 5. Mejoras opcionales:
    - gris secundario a 7:1 (AAA);
