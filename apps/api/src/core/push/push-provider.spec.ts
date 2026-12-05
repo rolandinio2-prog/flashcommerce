@@ -153,7 +153,12 @@ describe('push provider', () => {
       'Pedido #68 confirmado',
     );
     expect(orderStatusMessage('DELIVERY_EN_ROUTE', order)?.body).toBe(
-      'Pedido #68 de Mr. Pollo va hacia tu dirección. Ten a mano Bs 148.00 en efectivo.',
+      'Pedido #68 de Mr. Pollo va hacia tu dirección. Ten a mano Bs 148 en efectivo.',
+    );
+    expect(
+      orderStatusMessage('DELIVERY_EN_ROUTE', { ...order, cash: '45.5' })?.body,
+    ).toBe(
+      'Pedido #68 de Mr. Pollo va hacia tu dirección. Ten a mano Bs 45.50 en efectivo.',
     );
     expect(
       orderStatusMessage('READY', {
