@@ -365,7 +365,8 @@
                           "fill": "$piedra",
                           "content": "Pollo, poleras, una tienda…",
                           "fontFamily": "$font",
-                          "fontSize": 16
+                          "fontSize": 16,
+                          "fontWeight": "normal"
                         }
                       ]
                     }
@@ -418,7 +419,8 @@
                           "fill": "$blanco",
                           "content": "Llega en 12 a 18 minutos",
                           "fontFamily": "$font",
-                          "fontSize": 16
+                          "fontSize": 16,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -453,7 +455,8 @@
                               "fill": "$blanco",
                               "content": "Confirmado",
                               "fontFamily": "$font",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -481,7 +484,8 @@
                               "fill": "$blanco",
                               "content": "Preparando",
                               "fontFamily": "$font",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -538,7 +542,8 @@
                               "fill": "#FFFFFF",
                               "content": "Entregado",
                               "fontFamily": "$font",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -681,7 +686,8 @@
                               "content": "Nueva colección de poleras",
                               "lineHeight": 1.35,
                               "fontFamily": "$font",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -772,7 +778,8 @@
                               "content": "Combo familiar a Bs 99",
                               "lineHeight": 1.35,
                               "fontFamily": "$font",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -981,7 +988,8 @@
                               "width": "fill_container",
                               "content": "Pollos y comida",
                               "fontFamily": "$font",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "frame",
@@ -1122,7 +1130,8 @@
                               "width": "fill_container",
                               "content": "Ropa y accesorios",
                               "fontFamily": "$font",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "frame",
@@ -1264,7 +1273,8 @@
                               "width": "fill_container",
                               "content": "Todo para tu bebé",
                               "fontFamily": "$font",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "frame",
@@ -1499,7 +1509,8 @@
                           "width": "fill_container",
                           "content": "Sucursal Equipetrol",
                           "fontFamily": "$font",
-                          "fontSize": 14
+                          "fontSize": 14,
+                          "fontWeight": "normal"
                         }
                       ]
                     }
@@ -1856,7 +1867,8 @@
                           "content": "Con arroz blanco o chaufa, papa y plátano",
                           "lineHeight": 1.4,
                           "fontFamily": "$font",
-                          "fontSize": 13
+                          "fontSize": 13,
+                          "fontWeight": "normal"
                         },
                         {
                           "type": "text",
@@ -1968,7 +1980,8 @@
                           "content": "8 presas, papas grandes y Coca-Cola 2 L",
                           "lineHeight": 1.4,
                           "fontFamily": "$font",
-                          "fontSize": 13
+                          "fontSize": 13,
+                          "fontWeight": "normal"
                         },
                         {
                           "type": "text",
@@ -2387,7 +2400,8 @@
                       "fill": "$piedra",
                       "content": "Mr. Pollo, Sucursal Equipetrol",
                       "fontFamily": "$font",
-                      "fontSize": 14
+                      "fontSize": 14,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -2492,7 +2506,8 @@
                           "width": "fill_container",
                           "content": "Económico, con arroz chaufa",
                           "fontFamily": "$font",
-                          "fontSize": 13
+                          "fontSize": 13,
+                          "fontWeight": "normal"
                         },
                         {
                           "type": "text",
@@ -2636,7 +2651,8 @@
                           "width": "fill_container",
                           "content": "500 ml",
                           "fontFamily": "$font",
-                          "fontSize": 13
+                          "fontSize": 13,
+                          "fontWeight": "normal"
                         },
                         {
                           "type": "text",
@@ -3063,7 +3079,8 @@
                       "fill": "$piedra",
                       "content": "Envío",
                       "fontFamily": "$font",
-                      "fontSize": 15
+                      "fontSize": 15,
+                      "fontWeight": "normal"
                     },
                     {
                       "type": "text",
@@ -3771,7 +3788,8 @@
                       "fill": "$piedra",
                       "content": "Productos",
                       "fontFamily": "$font",
-                      "fontSize": 15
+                      "fontSize": 15,
+                      "fontWeight": "normal"
                     },
                     {
                       "type": "text",
@@ -3799,7 +3817,8 @@
                       "fill": "$piedra",
                       "content": "Envío",
                       "fontFamily": "$font",
-                      "fontSize": 15
+                      "fontSize": 15,
+                      "fontWeight": "normal"
                     },
                     {
                       "type": "text",
@@ -4093,7 +4112,8 @@
                               "fill": "$piedra",
                               "content": "Vence en",
                               "fontFamily": "$font",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -4979,7 +4999,8 @@
                           "fill": "$blanco",
                           "content": "Llega en 12 a 18 minutos",
                           "fontFamily": "$font",
-                          "fontSize": 16
+                          "fontSize": 16,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -5014,7 +5035,8 @@
                               "fill": "$blanco",
                               "content": "Confirmado",
                               "fontFamily": "$font",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -5042,7 +5064,8 @@
                               "fill": "$blanco",
                               "content": "Preparando",
                               "fontFamily": "$font",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -5099,7 +5122,8 @@
                               "fill": "#FFFFFF",
                               "content": "Entregado",
                               "fontFamily": "$font",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             }
                           ]
                         }
@@ -5286,7 +5310,8 @@
                               "fill": "$piedra",
                               "content": "1 Pollo a la Broaster, Económico",
                               "fontFamily": "$font",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5323,7 +5348,8 @@
                               "fill": "$piedra",
                               "content": "1 Coca-Cola personal",
                               "fontFamily": "$font",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -5360,7 +5386,8 @@
                               "fill": "$piedra",
                               "content": "Envío",
                               "fontFamily": "$font",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -6919,7 +6946,7 @@
                               "type": "text",
                               "id": "eWUvQ",
                               "name": "Current Meta",
-                              "fill": "#FFFFFF",
+                              "fill": "$blanco",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
                               "content": "Pedido #67 de Mr. Pollo",
@@ -7050,10 +7077,10 @@
                                   "type": "frame",
                                   "id": "L0m4Zk",
                                   "name": "Store Logo",
-                                  "width": 48,
-                                  "height": 48,
+                                  "width": 44,
+                                  "height": 44,
                                   "fill": "#7A3E9D",
-                                  "cornerRadius": 14,
+                                  "cornerRadius": 12,
                                   "justifyContent": "center",
                                   "alignItems": "center",
                                   "children": [
@@ -7120,8 +7147,8 @@
                               "id": "P0HDNX",
                               "name": "Past Foot",
                               "width": "fill_container",
-                              "justifyContent": "space_between",
-                              "alignItems": "center",
+                              "layout": "vertical",
+                              "gap": 8,
                               "children": [
                                 {
                                   "type": "frame",
@@ -7154,37 +7181,69 @@
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "BjDY1",
-                                  "name": "Repeat Button",
-                                  "height": 44,
-                                  "fill": "$primario-suave",
-                                  "cornerRadius": 12,
-                                  "gap": 6,
-                                  "padding": [
-                                    0,
-                                    14
-                                  ],
+                                  "id": "w7l7st",
+                                  "name": "Row Actions",
+                                  "gap": 4,
                                   "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "icon",
-                                      "id": "uCstQ",
-                                      "name": "Repeat Icon",
-                                      "width": 16,
-                                      "height": 16,
-                                      "icon": "rotate-ccw",
-                                      "library": "lucide",
-                                      "fill": "$primario"
+                                      "type": "frame",
+                                      "id": "BjDY1",
+                                      "name": "Repeat Button",
+                                      "height": 44,
+                                      "fill": "$primario-suave",
+                                      "cornerRadius": 12,
+                                      "gap": 6,
+                                      "padding": [
+                                        0,
+                                        14
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "uCstQ",
+                                          "name": "Repeat Icon",
+                                          "width": 16,
+                                          "height": 16,
+                                          "icon": "rotate-ccw",
+                                          "library": "lucide",
+                                          "fill": "$primario"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "zAp0l",
+                                          "name": "Repeat Label",
+                                          "fill": "$primario",
+                                          "content": "Repetir pedido",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        }
+                                      ]
                                     },
                                     {
-                                      "type": "text",
-                                      "id": "zAp0l",
-                                      "name": "Repeat Label",
-                                      "fill": "$primario",
-                                      "content": "Repetir pedido",
-                                      "fontFamily": "$font",
-                                      "fontSize": 14,
-                                      "fontWeight": "600"
+                                      "type": "frame",
+                                      "id": "KsrWb",
+                                      "name": "Remove Button",
+                                      "height": 44,
+                                      "padding": [
+                                        0,
+                                        8
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "Ins9R",
+                                          "name": "Remove Label",
+                                          "fill": "$piedra",
+                                          "content": "Quitar",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -7220,10 +7279,10 @@
                                   "type": "frame",
                                   "id": "FFk7F",
                                   "name": "Store Logo",
-                                  "width": 48,
-                                  "height": 48,
+                                  "width": 44,
+                                  "height": 44,
                                   "fill": "#C8102E",
-                                  "cornerRadius": 14,
+                                  "cornerRadius": 12,
                                   "justifyContent": "center",
                                   "alignItems": "center",
                                   "children": [
@@ -7290,8 +7349,8 @@
                               "id": "A3gcJY",
                               "name": "Past Foot",
                               "width": "fill_container",
-                              "justifyContent": "space_between",
-                              "alignItems": "center",
+                              "layout": "vertical",
+                              "gap": 8,
                               "children": [
                                 {
                                   "type": "frame",
@@ -7324,37 +7383,69 @@
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "ndyCx",
-                                  "name": "Repeat Button",
-                                  "height": 44,
-                                  "fill": "$primario-suave",
-                                  "cornerRadius": 12,
-                                  "gap": 6,
-                                  "padding": [
-                                    0,
-                                    14
-                                  ],
+                                  "id": "z9HtC",
+                                  "name": "Row Actions",
+                                  "gap": 4,
                                   "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "icon",
-                                      "id": "EGAR8",
-                                      "name": "Repeat Icon",
-                                      "width": 16,
-                                      "height": 16,
-                                      "icon": "rotate-ccw",
-                                      "library": "lucide",
-                                      "fill": "$primario"
+                                      "type": "frame",
+                                      "id": "ndyCx",
+                                      "name": "Repeat Button",
+                                      "height": 44,
+                                      "fill": "$primario-suave",
+                                      "cornerRadius": 12,
+                                      "gap": 6,
+                                      "padding": [
+                                        0,
+                                        14
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "EGAR8",
+                                          "name": "Repeat Icon",
+                                          "width": 16,
+                                          "height": 16,
+                                          "icon": "rotate-ccw",
+                                          "library": "lucide",
+                                          "fill": "$primario"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "lgMxN",
+                                          "name": "Repeat Label",
+                                          "fill": "$primario",
+                                          "content": "Repetir pedido",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        }
+                                      ]
                                     },
                                     {
-                                      "type": "text",
-                                      "id": "lgMxN",
-                                      "name": "Repeat Label",
-                                      "fill": "$primario",
-                                      "content": "Repetir pedido",
-                                      "fontFamily": "$font",
-                                      "fontSize": 14,
-                                      "fontWeight": "600"
+                                      "type": "frame",
+                                      "id": "o97J8",
+                                      "name": "Remove Button",
+                                      "height": 44,
+                                      "padding": [
+                                        0,
+                                        8
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "w78hTE",
+                                          "name": "Remove Label",
+                                          "fill": "$piedra",
+                                          "content": "Quitar",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -7387,10 +7478,10 @@
                                   "type": "frame",
                                   "id": "DguiP",
                                   "name": "Store Logo",
-                                  "width": 48,
-                                  "height": 48,
+                                  "width": 44,
+                                  "height": 44,
                                   "fill": "#C8102E",
-                                  "cornerRadius": 14,
+                                  "cornerRadius": 12,
                                   "justifyContent": "center",
                                   "alignItems": "center",
                                   "children": [
@@ -7457,8 +7548,8 @@
                               "id": "owkoR",
                               "name": "Past Foot",
                               "width": "fill_container",
-                              "justifyContent": "space_between",
-                              "alignItems": "center",
+                              "layout": "vertical",
+                              "gap": 8,
                               "children": [
                                 {
                                   "type": "frame",
@@ -7491,37 +7582,69 @@
                                 },
                                 {
                                   "type": "frame",
-                                  "id": "naxVx",
-                                  "name": "Repeat Button",
-                                  "height": 44,
-                                  "fill": "$primario-suave",
-                                  "cornerRadius": 12,
-                                  "gap": 6,
-                                  "padding": [
-                                    0,
-                                    14
-                                  ],
+                                  "id": "h8taa",
+                                  "name": "Row Actions",
+                                  "gap": 4,
                                   "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "icon",
-                                      "id": "FLXTU",
-                                      "name": "Repeat Icon",
-                                      "width": 16,
-                                      "height": 16,
-                                      "icon": "rotate-ccw",
-                                      "library": "lucide",
-                                      "fill": "$primario"
+                                      "type": "frame",
+                                      "id": "naxVx",
+                                      "name": "Repeat Button",
+                                      "height": 44,
+                                      "fill": "$primario-suave",
+                                      "cornerRadius": 12,
+                                      "gap": 6,
+                                      "padding": [
+                                        0,
+                                        14
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "FLXTU",
+                                          "name": "Repeat Icon",
+                                          "width": 16,
+                                          "height": 16,
+                                          "icon": "rotate-ccw",
+                                          "library": "lucide",
+                                          "fill": "$primario"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "ACwgG",
+                                          "name": "Repeat Label",
+                                          "fill": "$primario",
+                                          "content": "Repetir pedido",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        }
+                                      ]
                                     },
                                     {
-                                      "type": "text",
-                                      "id": "ACwgG",
-                                      "name": "Repeat Label",
-                                      "fill": "$primario",
-                                      "content": "Repetir pedido",
-                                      "fontFamily": "$font",
-                                      "fontSize": 14,
-                                      "fontWeight": "600"
+                                      "type": "frame",
+                                      "id": "BmtI0",
+                                      "name": "Remove Button",
+                                      "height": 44,
+                                      "padding": [
+                                        0,
+                                        8
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "QcPnj",
+                                          "name": "Remove Label",
+                                          "fill": "$piedra",
+                                          "content": "Quitar",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "500"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -7532,6 +7655,16 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "type": "text",
+                  "id": "zl6jH",
+                  "name": "App Version",
+                  "fill": "$piedra",
+                  "content": "Versión 1.0.1 (3)",
+                  "fontFamily": "$font",
+                  "fontSize": 12,
+                  "fontWeight": "normal"
                 }
               ]
             },
