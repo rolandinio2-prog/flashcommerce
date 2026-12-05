@@ -1,6 +1,6 @@
 {
   "name": "mobile-driver",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "M1: FastPay Repartidor (Capacitor shell around apps/driver static export)",
   "scripts": {
@@ -13,6 +13,7 @@
     "@capacitor-community/background-geolocation": "1.3.1",
     "@capacitor-community/keep-awake": "8.0.1",
     "@capacitor/android": "8.6.2",
+    "@capacitor/app": "8.1.1",
     "@capacitor/core": "8.6.2",
     "@capacitor/ios": "8.6.2",
     "@capacitor/push-notifications": "8.1.3",

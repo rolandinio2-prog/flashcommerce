@@ -20,3 +20,4 @@
 .fp-setting-card>div{flex:1;min-width:0}.fp-setting-card strong{font-size:14px}.fp-setting-card p{margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--fp-muted)}
 .fp-setting-gear{display:grid;place-items:center;min-width:44px;height:44px;border-radius:12px;border:1px solid #fcd34d;background:#fffbeb;color:#92400e}
 .fp-setting-gear:active{background:#fef3c7}
+.fp-app-version{margin-top:16px;font-size:12px;font-variant-numeric:tabular-nums}

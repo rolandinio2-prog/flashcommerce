@@ -7,6 +7,7 @@ import { Icon } from "./fp-icons";
 import { orderMoney } from "./order-product-card";
 import { storeInitials, getCustomerOrderStatusLabel, getCustomerPaymentStatusLabel } from "./customer-order-labels";
 import { useOrdersVault } from "./orders-vault-context";
+import AppVersionLabel from "../../_shared/app-version-label";
 
 /** Mis pedidos: the order in progress, earlier orders and customer recovery. Moved unchanged out of FlashMenuClient (composition phase 6c). */
 export default function OrdersVaultDialog() {
@@ -135,8 +136,7 @@ export default function OrdersVaultDialog() {
         {customerRecoveryError && <p role="alert" className={vaultStyles.error}>{customerRecoveryError}</p>}
         {customerRecoveryMessage && <p role="status" className={vaultStyles.ok}>{customerRecoveryMessage}</p>}
       </section>
-
-
+      <AppVersionLabel className={vaultStyles.version} />
     </OrdersDialog>
   );
 }
