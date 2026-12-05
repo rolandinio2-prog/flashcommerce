@@ -3154,7 +3154,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
                         type="button"
                         disabled={tableContext !== null}
                         onClick={openTableSelector}
-                        className="mt-2 w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-left outline-none transition hover:border-zinc-950 disabled:cursor-default disabled:border-emerald-200 disabled:bg-emerald-50"
+                        className="mt-2 w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-left outline-none transition hover:border-zinc-950 focus-visible:border-zinc-950 focus-visible:ring-2 focus-visible:ring-zinc-950/20 disabled:cursor-default disabled:border-emerald-200 disabled:bg-emerald-50"
                       >
                         {selectedDiningTable ? (
                           <div className="flex items-center justify-between gap-4">
@@ -3636,7 +3636,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
                                 </div>
 
                                 <span
-                                  className={`rounded-full px-2 py-1 text-[10px] font-bold ${
+                                  className={`rounded-full px-2 py-1 text-xs font-bold ${
                                     available
                                       ? "bg-green-100 text-green-700"
                                       : "bg-zinc-200 text-zinc-600"
