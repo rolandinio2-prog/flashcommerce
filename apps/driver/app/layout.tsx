@@ -14,6 +14,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  // White header/card surface (light only).
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({

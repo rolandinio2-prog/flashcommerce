@@ -60,6 +60,7 @@ function playNoticeAlert() {
 import DriverWorkspace from './driver-workspace';
 import {FlashApiError} from '../../lib/flash-api';
 import DriverTrackingMap from "./driver-tracking-map";
+import { formatMoney } from "@/lib/money";
 import { resolveDriverLocation, readTrackingIntent } from "@/lib/driver-tracking-state";
 const TRACKING_INTENT_KEY = "flashdelivery.driver.trackingIntent.v1";
 
@@ -1138,9 +1139,7 @@ export function DriverSessionClient({
         payment.amount
     ) {
       setDeliveriesMessage(
-        `El monto recibido debe ser igual o mayor a ${payment.currency} ${payment.amount.toFixed(
-          2,
-        )}.`,
+        `El monto recibido debe ser igual o mayor a ${formatMoney(payment.amount, payment.currency)}.`,
       );
 
       return;
