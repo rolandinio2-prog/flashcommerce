@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import QRCode from "react-qr-code";
 
 import { type PublicLive, livePublic } from "../../../lib/live-api";
+import { formatMoney } from "../../../lib/money";
 
 /**
  * Live Social: a full-screen QR to the live page, for the seller to show in the TikTok/YouTube/Facebook
@@ -41,7 +42,7 @@ export default function LiveQr({ tenant, branch }: { tenant: string; branch: str
       <p className="text-2xl font-black">Escanea y compra en vivo</p>
       {pinned && (
         <p className="rounded-2xl bg-red-600 px-6 py-3 text-2xl font-black text-white">
-          {pinned.name}{pinned.price != null ? ` · Bs ${pinned.price.toFixed(2)}` : ""}
+          {pinned.name}{pinned.price != null ? ` · ${formatMoney(pinned.price)}` : ""}
         </p>
       )}
       <p className="break-all text-sm text-zinc-500">{url.replace(/^https?:\/\//, "")}</p>

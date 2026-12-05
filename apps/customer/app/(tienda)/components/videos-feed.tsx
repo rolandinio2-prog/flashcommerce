@@ -2,14 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { formatMoney } from "../../../lib/money";
 import { type ProductVideo, ProductVideoPlayer, trackVideo } from "./product-video";
 
 interface FeedVideo extends ProductVideo {
   title: string | null;
   product: { id: string; name: string; imageUrl: string | null; price: number; currency: string; available: boolean };
 }
-
-const money = (n: number, c: string) => `${c === "BOB" ? "Bs" : c} ${n.toFixed(2)}`;
 
 /** R5c: vertical, swipeable product videos with a buy button (Reels/TikTok style). */
 export default function VideosFeed({ tenant, branch }: { tenant: string; branch: string }) {
@@ -94,7 +93,7 @@ export default function VideosFeed({ tenant, branch }: { tenant: string; branch:
                 )}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-bold">{v.product.name}</span>
-                  <span className="block font-black text-red-700">{money(v.product.price, v.product.currency)}</span>
+                  <span className="block font-black text-red-700">{formatMoney(v.product.price, v.product.currency)}</span>
                 </span>
                 {v.product.available ? (
                   <a
