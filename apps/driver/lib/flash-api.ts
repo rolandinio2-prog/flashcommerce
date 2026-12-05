@@ -15,6 +15,9 @@ export type DriverSession = {
     phone: string;
     status: string;
     passwordChangeRequired: boolean;
+    /** Sent by the API since the driver redesign; older APIs leave them out. */
+    vehiclePlate?: string | null;
+    branches?: string[];
   };
   credential: {
     expiresAt: string | null;

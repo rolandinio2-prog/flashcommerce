@@ -92,4 +92,13 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
   - «Cancelar» en el cobro y el código;
   - el aviso «Esperando que cocina marque el pedido listo…» ocupa el lugar del botón mientras el pedido no está listo.
   Se quitaron los mensajes que solo repetían lo que se ve: «Acceso validado correctamente» y el conteo de entregas activas.
+- Paso a código, parte 3 (2026-12-05, rama `feat/driver-redesign-p3`): `Nuevo envío asignado`, `Entregas con envío nuevo`, `Avisos`, `Mi cuenta` y `Ruta`, más la API. Validador: APROBADO CON OBSERVACIONES. Corregido:
+  - el aviso a pantalla completa pone el foco en «Aceptar entrega», mantiene el foco dentro, Escape equivale a «Más tarde» y al cerrar el foco vuelve al encabezado;
+  - la tarjeta de respaldo conserva el número de pedido en el título;
+  - «Tienda» muestra solo sucursales activas.
+  API: `/driver/me` devuelve `vehiclePlate` y `branches`; el aviso es «Nuevo envío asignado, pedido #62», con la ruta en frases y «Bs 66». Suite e2e completa: 28 pasan y 2 omitidas.
+  Quedan como están:
+  - si la aceptación falla, el aviso igual se cierra y abre el detalle, donde se ve el error y el botón «Aceptar entrega»;
+  - los avisos guardados antes del cambio conservan «→» y «Bs 158.00»;
+  - «Notificaciones» y la versión solo se ven en la app instalada.
 - Nodos D1: componente `Tab Bar Repartidor` (czjne), `Ingreso` (p23eXJ), `Primer ingreso` (RbSLy), `Entregas` (XTuUb) y `Entregas sin entregas` (S3jZaC).

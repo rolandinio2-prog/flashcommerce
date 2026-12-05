@@ -34,6 +34,39 @@ export class DriverDeliveryService {
     private readonly routing: DeliveryRoutingService,
   ) {}
 
+  /** «Mi cuenta»: the driver's plate and the branches they deliver for (enabled ones first). */
+  async getDriverProfile(tenantIdInput: unknown, driverIdInput: unknown) {
+    const tenantId = requireUuid(tenantIdInput, 'tenantId');
+    const driverId = requireUuid(driverIdInput, 'driverId');
+    const result = await this.databaseService.query<{
+      vehicle_plate: string | null;
+      branch_name: string | null;
+    }>(
+      `
+        select drv.vehicle_plate, b.name as branch_name
+        from public.delivery_drivers drv
+        left join public.delivery_driver_branches db
+          on db.tenant_id = drv.tenant_id
+         and db.driver_id = drv.id
+         and db.status = 'ENABLED'
+        left join public.branches b
+          on b.tenant_id = db.tenant_id
+         and b.id = db.branch_id
+         and b.status = 'ACTIVE'
+        where drv.tenant_id = $1::uuid
+          and drv.id = $2::uuid
+        order by b.name
+      `,
+      [tenantId, driverId],
+    );
+    return {
+      vehiclePlate: result.rows[0]?.vehicle_plate ?? null,
+      branches: result.rows
+        .map((row) => row.branch_name)
+        .filter((name): name is string => Boolean(name)),
+    };
+  }
+
   async getDriverActiveDeliveries(
     tenantIdInput: unknown,
     driverIdInput: unknown,

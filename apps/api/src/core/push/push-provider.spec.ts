@@ -82,6 +82,19 @@ describe('push provider', () => {
     });
   });
 
+  it('writes whole cash amounts without decimals', () => {
+    const m = assignedMessage('d-2', 'Sucursal', {
+      order_number: '72',
+      pickup: null,
+      address: 'Calle Libertad 310',
+      cash: '66.00',
+      currency: 'BOB',
+    });
+    expect(m.body).toBe(
+      'Recoge en Sucursal. Lleva a Calle Libertad 310. Cobra Bs 66 al entregar. Toca para verlo y aceptarlo.',
+    );
+  });
+
   it('builds a glanceable assignment notice', () => {
     const m = assignedMessage('d-1', 'Sucursal', {
       order_number: '62',
@@ -90,9 +103,9 @@ describe('push provider', () => {
       cash: '45.5',
       currency: 'BOB',
     });
-    expect(m.title).toBe('Nuevo envío asignado · Pedido #62');
+    expect(m.title).toBe('Nuevo envío asignado, pedido #62');
     expect(m.body).toBe(
-      'Recoge en Mr. Pollo Central → Lleva a Av. Busch 123. Cobra Bs 45.50 al entregar. Toca para verlo y aceptarlo.',
+      'Recoge en Mr. Pollo Central. Lleva a Av. Busch 123. Cobra Bs 45.50 al entregar. Toca para verlo y aceptarlo.',
     );
     expect(m.data).toEqual({
       kind: 'DELIVERY_ASSIGNED',

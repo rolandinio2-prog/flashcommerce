@@ -79,3 +79,25 @@
 .fp-bottom-nav [aria-current=page]{background:var(--primario-suave);color:var(--primario-texto)}
 .fp-tel{display:inline-flex;align-items:center;min-height:44px;color:var(--primario-texto);font-weight:600}
 .fp-change-line.short{color:var(--primario-texto)}
+/* Rediseño v3, parte 3 (Pencil «Nuevo envío asignado» itenH, «Entregas con envío nuevo» w9glkh, «Avisos» Qt6q8, «Mi cuenta» E6NYpE, «Ruta» cQlaX). */
+.fp-incoming.full{align-items:stretch;padding:0;background:var(--fondo)}
+.fp-incoming-screen{display:flex;flex-direction:column;gap:14px;width:min(520px,100%);margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));overflow-y:auto}
+.fp-incoming-alert{display:flex;align-items:center;gap:10px;margin:0;padding:12px 16px;border-radius:14px;background:var(--primario-suave);color:var(--primario-texto);font-size:15px;font-weight:600}
+.fp-incoming-actions{margin-top:auto;display:grid;gap:10px}
+.fp-later{min-height:52px;border:1px solid var(--linea);border-radius:14px;background:var(--blanco);color:var(--tinta);font-size:16px;font-weight:600}
+.fp-primary.fp-accept{flex:1;margin:0;min-height:52px;border-radius:14px;font-size:15px}
+.fp-notice{border:0;border-radius:20px}.fp-notice h2{font-size:16px}
+.fp-account{display:grid;gap:14px;max-width:680px;margin:0 auto}
+.fp-card-list{margin:0;padding:4px 16px;background:var(--blanco);border-radius:20px}
+.fp-card-list>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--linea)}.fp-card-list>div:last-child{border-bottom:0}
+.fp-card-list dt{display:inline-flex;align-items:center;gap:12px;font-size:15px;color:var(--piedra)}.fp-card-list dd{margin:0;font-size:16px;font-weight:600;color:var(--tinta);text-align:right}
+.fp-card-list dd.ok{color:var(--ok)}.fp-card-list dd.off{color:var(--primario-texto)}
+.fp-card-list dt svg{color:var(--tinta)}
+.fp-chip-button.fp-logout{background:var(--blanco);border:1px solid var(--linea);color:var(--primario-texto)}
+.fp-account .fp-app-version{text-align:center;margin-top:0}
+.fp-route-dest strong{display:block;font-size:18px;font-weight:700;color:var(--tinta)}.fp-route-dest p{margin-top:4px}
+.fp-maps{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;margin-top:12px;border-radius:14px;background:var(--tinta);color:var(--blanco);font-size:17px;font-weight:600;text-decoration:none}
+.fp-notice .fp-badge{background:var(--fondo);color:var(--tinta)}
+.fp-primary.fp-accept{white-space:nowrap;padding:0 10px}
+.fp-delivery .fp-contact .fp-chip-button{padding:0 10px}
+.fp-map-legend{font-size:13px;color:var(--piedra);margin-top:8px}

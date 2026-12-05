@@ -65,11 +65,15 @@ export class DriverController {
   }
 
   @Get('me')
-  getAuthenticatedDriver(
+  async getAuthenticatedDriver(
     @Req()
     request: DriverAuthenticatedRequest,
   ) {
     const identity = this.requireIdentity(request);
+    const profile = await this.driverDeliveries.getDriverProfile(
+      identity.tenantId,
+      identity.driverId,
+    );
 
     return {
       authenticated: true,
@@ -89,6 +93,8 @@ export class DriverController {
 
         status: 'ACTIVE',
         passwordChangeRequired: identity.passwordChangeRequired,
+        vehiclePlate: profile.vehiclePlate,
+        branches: profile.branches,
       },
 
       credential: {
