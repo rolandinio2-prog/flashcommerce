@@ -43,7 +43,6 @@ import { pickupDateError } from "../../../lib/pickup-date-validation";
 import {
   FlashApiError, getCustomerRecoveryProfile, registerCustomerRecovery, updateCustomerRecoveryName, normalizeRecoveryContactPhone, recoveryAccessError, type CustomerRecoveryProfile,
   addCartItem,
-  autocompleteDeliveryAddress,
   createCart,
   createOrder,
   quoteDeliveryCheckout,
@@ -64,11 +63,8 @@ import {
   linkCustomerRecoveryOrders,
   logoutCustomerRecovery,
   removeCartItem,
-  resolveDeliveryAddress,
   updateCartItem,
   type CreatedOrder,
-  type DeliveryAddressLocation,
-  type DeliveryAddressSuggestion,
   type FlashCart,
   type FlashOrderFulfillmentInput,
   type FlashOrderType,
@@ -84,6 +80,7 @@ import {
 import TableReservationClient from "./table-reservation-client";
 import { buildOrderVaultEntry, useOrderVault, type CustomerOrderVaultEntry } from "./use-order-vault";
 import { useTableSelection } from "./use-table-selection";
+import { useDeliveryAddress } from "./use-delivery-address";
 
 // Only shown in specific flows (delivery address map, QR payment): loaded on demand.
 const DeliveryAddressMap = dynamic(() => import("./delivery-address-map"));
@@ -399,26 +396,14 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     tableSelectorOpen, setTableSelectorOpen, loadDiningTables, openTableSelector, selectedDiningTable, diningTableZones,
   } = useTableSelection(catalog.tenant.code, catalog.branch.code, setOrderType, getErrorMessage);
 
-  const [deliveryAddress, setDeliveryAddress] = useState("");
-
-  const [deliveryAddressSuggestions, setDeliveryAddressSuggestions] =
-    useState<DeliveryAddressSuggestion[]>([]);
-
-  const [deliveryAddressSearching, setDeliveryAddressSearching] =
-    useState(false);
-
-  const [deliveryAddressResolving, setDeliveryAddressResolving] =
-    useState(false);
-
-  const [deliveryAddressError, setDeliveryAddressError] =
-    useState<string | null>(null);
-
-  const [selectedDeliveryAddress, setSelectedDeliveryAddress] =
-    useState<DeliveryAddressLocation | null>(null);
+  const {
+    deliveryAddress, setDeliveryAddress, deliveryAddressSuggestions, setDeliveryAddressSuggestions,
+    deliveryAddressSearching, setDeliveryAddressSearching, deliveryAddressResolving, setDeliveryAddressResolving,
+    deliveryAddressError, setDeliveryAddressError, selectedDeliveryAddress, setSelectedDeliveryAddress,
+    deliveryMapOpen, setDeliveryMapOpen, handleDeliveryAddressChange, selectDeliveryAddressSuggestion,
+  } = useDeliveryAddress(catalog.tenant.code, catalog.branch.code, orderType, getErrorMessage);
 
   const [customerNotes, setCustomerNotes] = useState("");
-
-  const [deliveryMapOpen, setDeliveryMapOpen] = useState(false);
 
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
@@ -1144,134 +1129,6 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     setTablesError(null);
   }
 
-  // =========================================================
-  // 4.4 DIRECCION DE DELIVERY
-  //
-  // Buscamos sugerencias solamente a partir de 3 caracteres.
-  // Una direccion queda valida para checkout solo despues de
-  // resolver una sugerencia y conservar su placeId + lat/lng.
-  // =========================================================
-
-  useResetOnChange([orderType, deliveryAddress, selectedDeliveryAddress, catalog.tenant.code, catalog.branch.code], () => {
-    const input = deliveryAddress.trim();
-    setDeliveryAddressSearching(false);
-    if (orderType !== "DELIVERY" || (selectedDeliveryAddress && selectedDeliveryAddress.formattedAddress.trim() === input) || input.length < 3) {
-      setDeliveryAddressSuggestions([]);
-      setDeliveryAddressError(null);
-    }
-  });
-  useEffect(() => {
-    if (orderType !== "DELIVERY") {
-      return;
-    }
-
-    const normalizedInput = deliveryAddress.trim();
-
-    if (
-      selectedDeliveryAddress &&
-      selectedDeliveryAddress.formattedAddress.trim() === normalizedInput
-    ) {
-      return;
-    }
-
-    if (normalizedInput.length < 3) {
-      return;
-    }
-
-    const controller = new AbortController();
-
-    const timerId = window.setTimeout(() => {
-      setDeliveryAddressSearching(true);
-      setDeliveryAddressError(null);
-
-      void autocompleteDeliveryAddress(
-        catalog.tenant.code,
-        catalog.branch.code,
-        normalizedInput,
-        controller.signal,
-      )
-        .then((response) => {
-          if (controller.signal.aborted) {
-            return;
-          }
-
-          setDeliveryAddressSuggestions(response.suggestions);
-        })
-        .catch((error: unknown) => {
-          if (controller.signal.aborted) {
-            return;
-          }
-
-          const message = getErrorMessage(error);
-
-          setDeliveryAddressSuggestions([]);
-
-          setDeliveryAddressError(
-            message === "Delivery is not enabled for this branch"
-              ? "Delivery todavía no está disponible en esta sucursal."
-              : "No pudimos mostrar sugerencias. Puedes elegir el punto en el mapa o escribir la dirección completa y pulsar Calcular envío.",
-          );
-        })
-        .finally(() => {
-          if (!controller.signal.aborted) {
-            setDeliveryAddressSearching(false);
-          }
-        });
-    }, 350);
-
-    return () => {
-      window.clearTimeout(timerId);
-      controller.abort();
-    };
-  }, [
-    orderType,
-    deliveryAddress,
-    selectedDeliveryAddress,
-    catalog.tenant.code,
-    catalog.branch.code,
-  ]);
-
-  function handleDeliveryAddressChange(value: string) {
-    setDeliveryAddress(value);
-    setSelectedDeliveryAddress(null);
-    setDeliveryAddressSuggestions([]);
-    setDeliveryAddressError(null);
-  }
-
-  async function selectDeliveryAddressSuggestion(
-    suggestion: DeliveryAddressSuggestion,
-  ) {
-    setDeliveryAddressResolving(true);
-    setDeliveryAddressError(null);
-
-    try {
-      const response = await resolveDeliveryAddress(
-        catalog.tenant.code,
-        catalog.branch.code,
-        suggestion.placeId,
-      );
-
-      setDeliveryAddress(response.location.formattedAddress);
-      setSelectedDeliveryAddress(response.location);
-      if (response.location.requiresMapConfirmation) {
-        setDeliveryAddressError("Encontramos una ubicación aproximada. Ajusta el punto de entrega en el mapa.");
-        setDeliveryMapOpen(true);
-      }
-      setDeliveryAddressSuggestions([]);
-    } catch (error) {
-      const message = getErrorMessage(error);
-
-      setSelectedDeliveryAddress(null);
-
-      setDeliveryAddressError(
-        message === "Delivery is not enabled for this branch"
-          ? "Delivery todavía no está disponible en esta sucursal."
-          : "No pudimos verificar esa dirección. Intenta nuevamente.",
-      );
-    } finally {
-      setDeliveryAddressResolving(false);
-    }
-  }
   function startReservationPreorder(reservation: TableReservation) {
     setReservationPreorder(reservation);
     setOrderType("DINE_IN");
