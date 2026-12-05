@@ -54,7 +54,6 @@ import {
   enrollCustomerRecovery,
   getCart,
   getCustomerRecoveryOrders,
-  getDiningTableContext,
   getDiningTables,
   geocodeDeliveryAddress,
   getOrderDeliveryLocation,
@@ -70,8 +69,6 @@ import {
   type CreatedOrder,
   type DeliveryAddressLocation,
   type DeliveryAddressSuggestion,
-  type DiningTable,
-  type DiningTableContextResponse,
   type FlashCart,
   type FlashOrderFulfillmentInput,
   type FlashOrderType,
@@ -86,6 +83,7 @@ import {
 
 import TableReservationClient from "./table-reservation-client";
 import { buildOrderVaultEntry, useOrderVault, type CustomerOrderVaultEntry } from "./use-order-vault";
+import { useTableSelection } from "./use-table-selection";
 
 // Only shown in specific flows (delivery address map, QR payment): loaded on demand.
 const DeliveryAddressMap = dynamic(() => import("./delivery-address-map"));
@@ -395,38 +393,11 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
 
   const [customerPhone, setCustomerPhone] = useState("");
 
-  const [tableCode, setTableCode] = useState("");
-
-  const [tableContextToken, setTableContextToken] = useState<string | null>(
-    null,
-  );
-
-  const [tableContext, setTableContext] =
-    useState<DiningTableContextResponse | null>(null);
-
-  const [reservationPreorder, setReservationPreorder] =
-    useState<TableReservation | null>(null);
-
-  const [tableContextLoading, setTableContextLoading] = useState(false);
-
-  const [tableContextError, setTableContextError] = useState<string | null>(
-    null,
-  );
-
-  // =========================================================
-  // 2.2 DISPONIBILIDAD DE MESAS
-  //
-  // La lista se obtiene desde GET /api/v1/tables.
-  // Las mesas OCCUPIED se muestran, pero no pueden elegirse.
-  // =========================================================
-
-  const [diningTables, setDiningTables] = useState<DiningTable[]>([]);
-
-  const [tablesLoading, setTablesLoading] = useState(false);
-
-  const [tablesError, setTablesError] = useState<string | null>(null);
-
-  const [tableSelectorOpen, setTableSelectorOpen] = useState(false);
+  const {
+    tableCode, setTableCode, tableContextToken, tableContext, reservationPreorder, setReservationPreorder,
+    tableContextLoading, tableContextError, diningTables, setDiningTables, tablesLoading, tablesError, setTablesError,
+    tableSelectorOpen, setTableSelectorOpen, loadDiningTables, openTableSelector, selectedDiningTable, diningTableZones,
+  } = useTableSelection(catalog.tenant.code, catalog.branch.code, setOrderType, getErrorMessage);
 
   const [deliveryAddress, setDeliveryAddress] = useState("");
 
@@ -1152,63 +1123,6 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   }
 
   // =========================================================
-  // 4.3 MESAS - CONSULTA DE DISPONIBILIDAD
-  // =========================================================
-
-  async function loadDiningTables() {
-    setTablesLoading(true);
-    setTablesError(null);
-
-    try {
-      const result = await getDiningTables(
-        catalog.tenant.code,
-        catalog.branch.code,
-      );
-
-      setDiningTables(result.tables);
-
-      // Si la mesa seleccionada dejó de estar disponible,
-      // limpiamos la selección para no permitir continuar
-      // con información obsoleta.
-      if (tableCode && !tableContext) {
-        const selected = result.tables.find(
-          (table) => table.code === tableCode,
-        );
-
-        if (!selected || selected.availability !== "AVAILABLE") {
-          setTableCode("");
-        }
-      }
-
-      return result;
-    } catch (error) {
-      setTablesError(getErrorMessage(error));
-
-      throw error;
-    } finally {
-      setTablesLoading(false);
-    }
-  }
-
-  function openTableSelector() {
-    if (tableContext) {
-      return;
-    }
-
-    setTableSelectorOpen(true);
-    setTablesError(null);
-
-    void loadDiningTables().catch(() => undefined);
-  }
-
-  const selectedDiningTable =
-    diningTables.find((table) => table.code === tableCode) ?? null;
-
-  const diningTableZones = Array.from(
-    new Set(diningTables.map((table) => table.zone || "Sin zona")),
-  );
-
-  // =========================================================
   // 4.3 LIMPIAR FORMULARIO DE FULFILLMENT
   // =========================================================
 
@@ -1368,83 +1282,6 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     setCheckoutError(null);
     setCartError(null);
   }
-
-  // =========================================================
-  // 4.4 QR CONTEXTUAL DE MESA
-  //
-  // El token se valida siempre contra el backend. Cuando es
-  // válido, la mesa queda identificada y no puede cambiarse
-  // manualmente desde este menú.
-  // =========================================================
-
-  useEffect(() => {
-    const contextToken = new URLSearchParams(window.location.search)
-      .get("tableContext")
-      ?.trim();
-
-    if (!contextToken) {
-      return;
-    }
-
-    let cancelled = false;
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- starts loading a table context read from window.location (browser-only; SSR-safe)
-    setTableContextLoading(true);
-    setTableContextError(null);
-
-    void getDiningTableContext(contextToken)
-      .then((context) => {
-        if (cancelled) {
-          return;
-        }
-
-        if (
-          context.tenant !== catalog.tenant.code ||
-          context.branch !== catalog.branch.code
-        ) {
-          throw new Error("El QR pertenece a otra sucursal.");
-        }
-
-        setTableContextToken(contextToken);
-        setTableContext(context);
-        setTableCode(context.table.code);
-        setOrderType("DINE_IN");
-
-        setDiningTables((current) => [
-          context.table,
-          ...current.filter((table) => table.id !== context.table.id),
-        ]);
-
-        // El QR identifica solo la mesa/sesion fisica.
-        // La propiedad del pedido sigue siendo del navegador
-        // mediante su propio trackingToken persistido.
-        // Nunca adoptar ni borrar aqui el pedido de otro cliente.
-      })
-      .catch(() => {
-        if (cancelled) {
-          return;
-        }
-
-        setTableContextToken(null);
-        setTableContext(null);
-        setTableCode("");
-        setTableContextError(
-          "El código QR de esta mesa no es válido o ya venció. Solicita al personal un QR actualizado.",
-        );
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setTableContextLoading(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    catalog.tenant.code,
-    catalog.branch.code,
-  ]);
 
   // =========================================================
   // 5. RESTAURAR CARRITO AL ENTRAR / F5
