@@ -4,7 +4,7 @@ import { type PendingCartAction, createCartActionQueue } from "./cart-action-que
 
 import OrderConfirmation from './order-confirmation';
 import Link from "next/link";
-import DeliveryAddressMap from './delivery-address-map';
+import dynamic from 'next/dynamic';
 import RemoteDraftCard from './remote-draft-card';
 import { clearCheckoutDraft } from '../../../lib/checkout-draft';
 import CustomerPageZoomGuard from '../../_shared/customer-page-zoom-guard';
@@ -23,7 +23,6 @@ import { orderConfirmationCopy } from "../../../lib/checkout-presentation";
 import { OrderCart } from "./order-cart";
 import LiveBanner from "./live-banner";
 import StoreInfoBar from "./store-info-bar";
-import QrPaymentPanel from './qr-payment-panel';
 import CategoryTabs from "./category-tabs";
 import { followOrderOnThisPhone } from "../../../lib/customer-push";
 import { orderMoney } from "./order-product-card";
@@ -38,7 +37,7 @@ function storeInitials(name: string) {
   const words = name.trim().split(/\s+/).filter(Boolean);
   return (words.length > 1 ? words[0][0] + words[1][0] : words[0]?.slice(0, 2) ?? "").toUpperCase();
 }
-import { useEffect, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { pickupDateError } from "../../../lib/pickup-date-validation";
 
 import {
@@ -86,6 +85,10 @@ import {
 } from "../../../lib/flash-api";
 
 import TableReservationClient from "./table-reservation-client";
+
+// Only shown in specific flows (delivery address map, QR payment): loaded on demand.
+const DeliveryAddressMap = dynamic(() => import("./delivery-address-map"));
+const QrPaymentPanel = dynamic(() => import("./qr-payment-panel"));
 
 // =========================================================
 // FLASH MENU - TIPOS LOCALES
@@ -2707,12 +2710,14 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     setOrderModalOpen(false);
   }
 
-  const normalizedSearch = catalogSearch.trim().toLocaleLowerCase("es");
-  const visibleCategories = catalog.categories.map((category) => ({
+  // Deferred: typing stays responsive while the (possibly large) catalog is filtered.
+  const deferredSearch = useDeferredValue(catalogSearch);
+  const normalizedSearch = deferredSearch.trim().toLocaleLowerCase("es");
+  const visibleCategories = useMemo(() => catalog.categories.map((category) => ({
     ...category,
     products: category.products.filter((product) => !product.presentationParentId && !product.garnishParentId && (
       `${product.name} ${product.description ?? ""}`.toLocaleLowerCase("es").includes(normalizedSearch) || category.products.some(child => child.presentationParentId === product.id && `${child.name} ${child.presentationLabel ?? ""}`.toLocaleLowerCase("es").includes(normalizedSearch)))),
-  })).filter((category) => category.products.length > 0);
+  })).filter((category) => category.products.length > 0), [catalog.categories, normalizedSearch]);
   const cartItems = Object.values(cart);
 
   const totalItems = cartItems.reduce(
