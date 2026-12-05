@@ -39,6 +39,7 @@ interface CapacitorGlobal {
 
 interface PushPlugin {
   requestPermissions: () => Promise<{ receive: string }>;
+  checkPermissions?: () => Promise<{ receive: string }>;
   register: () => Promise<void>;
   createChannel?: (c: { id: string; name: string; description?: string; importance: number; visibility?: number; sound?: string; vibration?: boolean; lights?: boolean; lightColor?: string }) => Promise<void>;
   deleteChannel?: (c: { id: string }) => Promise<void>;
@@ -153,6 +154,17 @@ export async function startPush(
     await push.register();
   } catch {
     // No push on this phone: the screen keeps refreshing on its own.
+  }
+}
+
+/** «Mi cuenta»: whether the phone lets the app show notices (null on the web or when unknown). */
+export async function notificationsAllowed(): Promise<boolean | null> {
+  const push = cap()?.Plugins?.PushNotifications;
+  if (!isNativeApp() || !push?.checkPermissions) return null;
+  try {
+    return (await push.checkPermissions()).receive === "granted";
+  } catch {
+    return null;
   }
 }
 

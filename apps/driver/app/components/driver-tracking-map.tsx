@@ -85,8 +85,8 @@ export default function DriverTrackingMap({tenantCode,deliveryId,currentLocation
 
   return <>
     <div data-driver-interactive-map="true" ref={containerRef} style={{height:"min(360px, 65svh)",minHeight:240,width:"100%",maxWidth:"100%",minWidth:0,borderRadius:20,overflow:"hidden",touchAction:"none",overscrollBehavior:"contain"}} aria-label="Mapa de recorrido y ruta restante" />
-    <p>{branchOrigin ? (tenantCode === 'POLLO001' ? "Mr. Pollo · " : "S: ")+branchOrigin.name+" · " : ""}D: Punto de entrega{currentLocation ? " · YO: Tu ubicación" : " · Esperando GPS del repartidor"}</p>
-    <p><span style={{color:"#2563eb"}}>{!((navigation?.revision??0)>0)&&baseRoute?.route?'Azul: ruta inicial sucursal → cliente':'Azul: recorrido GPS validado'}</span> · <span style={{color:"#15803d"}}>Verde: ruta restante</span></p>
+    <p className="fp-map-legend">{branchOrigin ? `S: ${tenantCode === 'POLLO001' ? "Mr. Pollo, " : ""}${branchOrigin.name}. ` : ""}D: punto de entrega. {currentLocation ? "YO: tu ubicación." : "Esperando el GPS del repartidor."}</p>
+    <p className="fp-map-legend"><span style={{color:"#2563eb"}}>{!((navigation?.revision??0)>0)&&baseRoute?.route?'Azul: ruta inicial de la sucursal al cliente.':'Azul: recorrido GPS validado.'}</span> <span style={{color:"#15803d"}}>Verde: ruta restante.</span></p>
     <p>Recorrido validado: {journey?.distanceMeters != null ? `${Math.floor(journey.distanceMeters)} m` : "pendiente"}</p>
     {journey && !journey.complete ? <p role="status">Historial demasiado extenso para validarlo completo. Distancia no disponible.</p> : null}
     {journey && journey.gaps>0 ? <p>Hay intervalos sin GPS validado. Esos tramos no se suman a la distancia.</p> : null}

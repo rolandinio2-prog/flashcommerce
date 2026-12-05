@@ -92,7 +92,12 @@ export function orderStatusMessage(
   };
 }
 
-/** "Nuevo envío asignado · Pedido #62" + pickup → destination (+ cash to collect). */
+/** "Nuevo envío asignado, pedido #62" + pickup, destination (+ cash to collect). */
+/** «66» for whole amounts, «45.50» otherwise (same as the apps' money format). */
+function noticeAmount(value: number): string {
+  return Number.isInteger(value) ? String(value) : value.toFixed(2);
+}
+
 export function assignedMessage(
   deliveryId: string,
   branchName: string | null,
@@ -104,19 +109,19 @@ export function assignedMessage(
     currency: string | null;
   },
 ): PushMessage {
-  const order = info?.order_number ? ` · Pedido #${info.order_number}` : '';
+  const order = info?.order_number ? `, pedido #${info.order_number}` : '';
   const pickup = info?.pickup || branchName;
   const route = [
-    pickup ? `Recoge en ${pickup}` : null,
-    info?.address ? `Lleva a ${info.address}` : null,
+    pickup ? `Recoge en ${pickup}.` : null,
+    info?.address ? `Lleva a ${info.address}.` : null,
   ]
     .filter(Boolean)
-    .join(' → ');
+    .join(' ');
   const cash =
     info?.cash && Number(info.cash) > 0
-      ? ` Cobra ${info.currency === 'BOB' || !info.currency ? 'Bs' : info.currency} ${Number(info.cash).toFixed(2)} al entregar.`
+      ? ` Cobra ${info.currency === 'BOB' || !info.currency ? 'Bs' : info.currency} ${noticeAmount(Number(info.cash))} al entregar.`
       : '';
-  const body = `${route ? route + '.' : 'Tienes un envío nuevo.'}${cash} Toca para verlo y aceptarlo.`;
+  const body = `${route || 'Tienes un envío nuevo.'}${cash} Toca para verlo y aceptarlo.`;
   return {
     title: `Nuevo envío asignado${order}`.slice(0, 120),
     body: body.slice(0, 300),

@@ -137,7 +137,14 @@ test('push: assigning a delivery notifies the driver phone', async ({ request })
     // Glanceable notice: the title carries the order number.
     const [sent] = await sentFor(assignedDelivery!);
     expect(sent).toMatchObject({ kind: 'DELIVERY_ASSIGNED', status: 'SENT' });
-    expect(sent.title).toMatch(/^Nuevo envío asignado · Pedido #\d+$/);
+    expect(sent.title).toMatch(/^Nuevo envío asignado, pedido #\d+$/);
+
+    // «Mi cuenta»: the session carries the plate (null when unset) and the branches the driver serves.
+    const meResponse = await request.get(`${env.apiUrl}/api/v1/driver/me`, { headers: driverHeaders });
+    expect(meResponse.status()).toBe(200);
+    const me = (await meResponse.json()) as { driver: { vehiclePlate: string | null; branches: string[] } };
+    expect(me.driver).toHaveProperty('vehiclePlate');
+    expect(Array.isArray(me.driver.branches) && me.driver.branches.length > 0).toBe(true);
 
     // The app's "Avisos" screen lists it once, with its order number, for this driver only.
     const noticesResponse = await request.get(`${env.apiUrl}/api/v1/driver/notices`, { headers: driverHeaders });
