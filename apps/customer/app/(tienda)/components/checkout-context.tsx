@@ -17,7 +17,7 @@ import type {
 } from "../../../lib/flash-api";
 
 /**
- * What the checkout panel reads from FlashMenuClient: state, actions and derived values.
+ * What the checkout panel and the table selector read from FlashMenuClient: state, actions and derived values.
  * FlashMenuClient still owns the state (its hooks); the panel reads it through this context
  * instead of a long prop list (composition phase 6).
  */
@@ -88,6 +88,11 @@ export interface CheckoutValue {
   showSauces: () => void;
   submitOrder: (intent?: "quote" | "confirm") => Promise<void>;
   tableContext: DiningTableContextResponse | null;
+  diningTables: DiningTable[];
+  diningTableZones: string[];
+  tableCode: string;
+  setTableCode: Dispatch<SetStateAction<string>>;
+  setTableSelectorOpen: Dispatch<SetStateAction<boolean>>;
   tablesError: string | null;
   tablesLoading: boolean;
   totalAmount: number;
