@@ -8686,40 +8686,6 @@
                               "fontFamily": "$font",
                               "fontSize": 17,
                               "fontWeight": "500"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "a5Z7n",
-                              "name": "Show Button",
-                              "height": 44,
-                              "gap": 6,
-                              "padding": [
-                                0,
-                                4
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "icon",
-                                  "id": "Q8HRMg",
-                                  "name": "Eye",
-                                  "width": 20,
-                                  "height": 20,
-                                  "icon": "eye",
-                                  "library": "lucide",
-                                  "fill": "$primario-texto"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "ZKQAI",
-                                  "name": "Show Label",
-                                  "fill": "$primario-texto",
-                                  "content": "Ver",
-                                  "fontFamily": "$font",
-                                  "fontSize": 15,
-                                  "fontWeight": "600"
-                                }
-                              ]
                             }
                           ]
                         }
