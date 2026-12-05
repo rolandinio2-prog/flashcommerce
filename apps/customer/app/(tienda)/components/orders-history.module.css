@@ -3,7 +3,7 @@
 @font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-Medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
 @font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
 @font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
-.dialog, .entryWrap { --primario: #D62828; --primario-suave: #FBEAEA; --primario-claro: #FFFFFF; --tinta: #141820; --piedra: #5B6170; --linea: #E2E4E9; --fondo: #F2F3F5; --ok: #0A7A45; }
+.dialog, .entryWrap { --primario: #D62828; --primario-suave: #FBEAEA; --primario-texto: #B71F1F; --primario-claro: #FFFFFF; --tinta: #141820; --piedra: #5B6170; --linea: #E2E4E9; --fondo: #F2F3F5; --ok: #0A7A45; }
 .dialog { margin: auto; border: 0; padding: 0; width: min(100%, 500px); max-width: 100%; height: min(90dvh, 860px); max-height: 100dvh; border-radius: 20px; background: #fff; color: var(--tinta); font-family: FastPayPoppins, Poppins, Arial, sans-serif; font-variant-numeric: tabular-nums; }
 .dialog::backdrop { background: #0007; }
 .shell { display: flex; flex-direction: column; height: 100%; min-height: 0; }
@@ -42,7 +42,7 @@
 .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--tinta); }
 .status[data-order-state="COMPLETED"] { color: var(--ok); }
 .rowActions { display: inline-flex; gap: 4px; }
-.secondary { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--primario-suave); color: var(--primario); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.secondary { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--primario-suave); color: var(--primario-texto); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .remove { min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--piedra); font: inherit; font-size: 14px; cursor: pointer; }
 /* Recovery: phone, then the 6-digit code. */
 .recovery { display: grid; gap: 12px; padding-top: 4px; }

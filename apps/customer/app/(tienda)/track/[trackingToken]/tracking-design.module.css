@@ -85,7 +85,7 @@
 @media(max-width:350px) { .summaryToggle { padding:8px; }.inlineTop { font-size:11px; gap:4px; }.inlineAmount { font-size:12px; }.inlineStatus { font-size:11px; }.inlineMeta small { font-size:9px; } }
 
 /* ===== Design v3, Seguimiento (JoCwX) ===== */
-.v3 { --primario: #D62828; --primario-suave: #FBEAEA; --tinta: #141820; --piedra: #5B6170; --linea: #E2E4E9; --fondo: #F2F3F5;
+.v3 { --primario: #D62828; --primario-suave: #FBEAEA; --primario-texto: #B71F1F; --tinta: #141820; --piedra: #5B6170; --linea: #E2E4E9; --fondo: #F2F3F5;
   padding: 0; background: #fff; color: var(--tinta); font-variant-numeric: tabular-nums; }
 .v3 .shell { position: relative; max-width: 560px; margin: 0 auto; padding: 0; }
 .v3.mapExpanded .shell { padding: 0; background: #fff; }
@@ -113,7 +113,7 @@
 .liveNote { margin: -12px 0 0; font-size: 13px; color: var(--piedra); }
 .block h2 { margin: 0 0 12px; font-size: 18px; font-weight: 600; }
 .rider { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--linea); border-radius: 14px; }
-.rider > span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--primario-suave); color: var(--primario); font-size: 20px; font-weight: 700; }
+.rider > span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--primario-suave); color: var(--primario-texto); font-size: 20px; font-weight: 700; }
 .rider strong { display: block; font-size: 16px; font-weight: 600; }
 .rider small { display: block; font-size: 13px; font-weight: 500; margin-top: 2px; }
 .orderBox { display: grid; gap: 10px; padding: 16px; border-radius: 14px; background: var(--fondo); font-size: 14px; }
@@ -128,7 +128,7 @@
 .facts > div { display: flex; justify-content: space-between; gap: 12px; }
 .facts dt { color: var(--piedra); }
 .facts dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
-.backButton { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; background: var(--primario-suave); color: var(--primario); font-size: 15px; font-weight: 600; text-decoration: none; }
+.backButton { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; background: var(--primario-suave); color: var(--primario-texto); font-size: 15px; font-weight: 600; text-decoration: none; }
 .backButton:focus-visible, .backFloating:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
 .v3 .warning { margin: 0; }
 .mapTop > div:first-child { border-radius: 0; min-height: 0; }

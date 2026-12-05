@@ -311,12 +311,19 @@ export class PushService {
         : '';
     if (!PLATFORMS.has(platform))
       throw new BadRequestException('platform must be ANDROID or IOS');
-    const order = await this.db.query<{ id: string; tenant_id: string }>(
-      `select id::text, tenant_id::text from public.orders where tracking_token = $1::uuid`,
+    const order = await this.db.query<{
+      id: string;
+      tenant_id: string;
+      status: string;
+      recent: boolean;
+    }>(
+      `select id::text, tenant_id::text, status,
+              updated_at > now() - interval '2 minutes' as recent
+         from public.orders where tracking_token = $1::uuid`,
       [trackingTokenInput],
     );
     if (!order.rows[0]) throw new NotFoundException('Pedido no encontrado.');
-    await this.db.withTransaction(async (client) => {
+    const subscription = await this.db.withTransaction(async (client) => {
       // A token belongs to one phone; a customer phone is not tied to one business.
       const device = await client.query<{ id: string }>(
         `insert into public.push_devices (tenant_id, audience, driver_id, platform, token)
@@ -328,18 +335,37 @@ export class PushService {
          returning id::text`,
         [platform, token],
       );
-      await client.query(
+      const inserted = await client.query(
         `insert into public.push_order_subscriptions (tenant_id, order_id, device_id)
          values ($1::uuid, $2::uuid, $3::uuid)
-         on conflict (order_id, device_id) do nothing`,
+         on conflict (order_id, device_id) do nothing
+         returning order_id`,
         [order.rows[0].tenant_id, order.rows[0].id, device.rows[0].id],
       );
+      return { deviceId: device.rows[0].id, isNew: inserted.rows.length > 0 };
     });
+    // A cash order is confirmed in the same instant it is placed, before the phone could subscribe:
+    // the first subscription to a just-confirmed order gets that notice, on that phone only.
+    const current = order.rows[0];
+    if (
+      subscription.isNew &&
+      current.status === 'CONFIRMED' &&
+      current.recent
+    ) {
+      void this.sendOrderStatus(current.id, 'CONFIRMED', subscription.deviceId);
+    }
     return { subscribed: true, pushEnabled: pushProvider() !== null };
   }
 
-  /** Etapa 4: an order (or its delivery) reached a milestone; tell its subscribed phones. Never throws. */
-  async sendOrderStatus(orderId: string, status: string): Promise<void> {
+  /**
+   * Etapa 4: an order (or its delivery) reached a milestone; tell its subscribed phones
+   * (or only `onlyDeviceId`). Never throws.
+   */
+  async sendOrderStatus(
+    orderId: string,
+    status: string,
+    onlyDeviceId?: string,
+  ): Promise<void> {
     try {
       const provider = pushProvider();
       if (!provider) return;
@@ -373,8 +399,12 @@ export class PushService {
         `select d.id::text, d.token, d.platform
            from public.push_order_subscriptions s
            join public.push_devices d on d.id = s.device_id and d.status = 'ACTIVE'
-          where s.order_id = $1::uuid`,
-        [orderId],
+          where s.order_id = $1::uuid
+            and ($2::uuid is null or (d.id = $2::uuid
+              -- the late catch-up notice never repeats one the outbox already sent to this phone
+              and not exists (select 1 from public.push_messages m
+                               where m.device_id = d.id and m.kind = 'ORDER_STATUS' and m.title = $3)))`,
+        [orderId, onlyDeviceId ?? null, message.title],
       );
       await this.sendToDevices(
         provider,

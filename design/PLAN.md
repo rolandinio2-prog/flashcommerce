@@ -12,7 +12,8 @@ Diseños: `design/fastpay-app.pen`, página "App clientes".
 | Nombre | Hex | Uso |
 |---|---|---|
 | primario | #D62828 | Marca, acciones principales, banda del pedido en curso (5.0:1 sobre blanco; el blanco encima también da 5.0:1) |
-| primario-suave | #FBEAEA | Fondos de acciones secundarias, pestaña activa (el primario encima da 4.3:1: ver «Pendiente de decidir») |
+| primario-suave | #FBEAEA | Fondos de acciones secundarias, pestaña activa y opción elegida |
+| primario-texto | #B71F1F | Texto e iconos rojos sobre primario-suave (5.6:1; 6.5:1 sobre blanco) |
 | rojo | #D62828 | Igual al primario: etiqueta «En vivo», tiempo urgente, avisos |
 | tinta | #141820 | Texto principal y precios (en negrita) |
 | piedra | #5B6170 | Texto secundario e iconos (4.8–6.2:1; AAA pediría 7:1, opcional) |
@@ -24,7 +25,7 @@ Cambio del 2026-12-03, pedido por el usuario: el azul #0234B4 pasó a rojo #D628
 
 Colores que no son tokens y están permitidos: el color de marca de cada tienda (#C8102E para Mr. Pollo), la barra de estado simulada, los fondos oscuros de En vivo y el rojo oscuro de los mensajes de error (#A1121F sobre #FDECEE, 6.5:1) en Mis pedidos.
 
-Pendiente de decidir (usuario): el texto primario sobre primario-suave da 4.3:1 y no llega al 4.5:1 de AA a 14 px. Opciones: oscurecer solo el texto de los botones secundarios (por ejemplo #B71F1F, 5.9:1 sobre #FBEAEA) o aclarar el fondo suave. Cualquiera de las dos cambia un token.
+Decisión del 2026-12-05 (usuario): el texto primario sobre primario-suave daba 4.3:1 (no llegaba a AA). Se agregó el token `primario-texto` #B71F1F solo para texto e iconos rojos sobre ese fondo; el rojo de marca y los botones llenos no cambian. Aplicado en Pencil (25 nodos) y en el código (15 reglas).
 
 Tipografía: Poppins (identidad de la marca), una sola familia. Escala 34 / 28 / 26 / 20 / 18 / 16 / 15 / 14 / 13 / 12; mínimo 12 px. Precios y totales con `font-variant-numeric: tabular-nums`. La barra de estado usa Inter porque simula el sistema operativo; no es parte de la app.
 

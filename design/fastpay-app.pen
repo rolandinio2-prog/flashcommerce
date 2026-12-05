@@ -2149,7 +2149,7 @@
                                   "height": 20,
                                   "icon": "plus",
                                   "library": "lucide",
-                                  "fill": "$primario"
+                                  "fill": "$primario-texto"
                                 }
                               ]
                             }
@@ -2241,7 +2241,7 @@
                                   "height": 20,
                                   "icon": "plus",
                                   "library": "lucide",
-                                  "fill": "$primario"
+                                  "fill": "$primario-texto"
                                 }
                               ]
                             }
@@ -2840,7 +2840,7 @@
                                   "height": 20,
                                   "icon": "plus",
                                   "library": "lucide",
-                                  "fill": "$primario"
+                                  "fill": "$primario-texto"
                                 }
                               ]
                             }
@@ -2923,7 +2923,7 @@
                                   "height": 20,
                                   "icon": "plus",
                                   "library": "lucide",
-                                  "fill": "$primario"
+                                  "fill": "$primario-texto"
                                 }
                               ]
                             }
@@ -3006,7 +3006,7 @@
                                   "height": 20,
                                   "icon": "plus",
                                   "library": "lucide",
-                                  "fill": "$primario"
+                                  "fill": "$primario-texto"
                                 }
                               ]
                             }
@@ -3278,13 +3278,13 @@
                           "height": 22,
                           "icon": "bike",
                           "library": "lucide",
-                          "fill": "$primario"
+                          "fill": "$primario-texto"
                         },
                         {
                           "type": "text",
                           "id": "ZghJ4",
                           "name": "Mode Label",
-                          "fill": "$primario",
+                          "fill": "$primario-texto",
                           "content": "Delivery",
                           "fontFamily": "$font",
                           "fontSize": 15,
@@ -3632,7 +3632,7 @@
                       "height": 22,
                       "icon": "qr-code",
                       "library": "lucide",
-                      "fill": "$primario"
+                      "fill": "$primario-texto"
                     },
                     {
                       "type": "frame",
@@ -3646,7 +3646,7 @@
                           "type": "text",
                           "id": "jxKom",
                           "name": "Pay Label",
-                          "fill": "$primario",
+                          "fill": "$primario-texto",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
                           "content": "Pago QR",
@@ -4182,7 +4182,7 @@
                               "type": "text",
                               "id": "z6KcPK",
                               "name": "Step Number Label",
-                              "fill": "$primario",
+                              "fill": "$primario-texto",
                               "content": "1",
                               "fontFamily": "$font",
                               "fontSize": 13,
@@ -4228,7 +4228,7 @@
                               "type": "text",
                               "id": "r5hu5O",
                               "name": "Step Number Label",
-                              "fill": "$primario",
+                              "fill": "$primario-texto",
                               "content": "2",
                               "fontFamily": "$font",
                               "fontSize": 13,
@@ -4274,7 +4274,7 @@
                               "type": "text",
                               "id": "im6wT",
                               "name": "Step Number Label",
-                              "fill": "$primario",
+                              "fill": "$primario-texto",
                               "content": "3",
                               "fontFamily": "$font",
                               "fontSize": 13,
@@ -4319,13 +4319,13 @@
                       "height": 20,
                       "icon": "download",
                       "library": "lucide",
-                      "fill": "$primario"
+                      "fill": "$primario-texto"
                     },
                     {
                       "type": "text",
                       "id": "ucCy8",
                       "name": "Save Label",
-                      "fill": "$primario",
+                      "fill": "$primario-texto",
                       "content": "Guardar QR en la galería",
                       "fontFamily": "$font",
                       "fontSize": 15,
@@ -4681,13 +4681,13 @@
                           "height": 20,
                           "icon": "banknote",
                           "library": "lucide",
-                          "fill": "$primario"
+                          "fill": "$primario-texto"
                         },
                         {
                           "type": "text",
                           "id": "K9Mfe",
                           "name": "Cash Label",
-                          "fill": "$primario",
+                          "fill": "$primario-texto",
                           "content": "Pagar en efectivo al recibir",
                           "fontFamily": "$font",
                           "fontSize": 16,
@@ -5175,7 +5175,7 @@
                               "type": "text",
                               "id": "OTr5s",
                               "name": "Avatar Initial",
-                              "fill": "$primario",
+                              "fill": "$primario-texto",
                               "content": "C",
                               "fontFamily": "$font",
                               "fontSize": 20,
@@ -5461,13 +5461,13 @@
                       "height": 20,
                       "icon": "message-circle",
                       "library": "lucide",
-                      "fill": "$primario"
+                      "fill": "$primario-texto"
                     },
                     {
                       "type": "text",
                       "id": "GU2qP",
                       "name": "Help Label",
-                      "fill": "$primario",
+                      "fill": "$primario-texto",
                       "content": "¿Problemas con tu pedido?",
                       "fontFamily": "$font",
                       "fontSize": 15,
@@ -7208,13 +7208,13 @@
                                           "height": 16,
                                           "icon": "rotate-ccw",
                                           "library": "lucide",
-                                          "fill": "$primario"
+                                          "fill": "$primario-texto"
                                         },
                                         {
                                           "type": "text",
                                           "id": "zAp0l",
                                           "name": "Repeat Label",
-                                          "fill": "$primario",
+                                          "fill": "$primario-texto",
                                           "content": "Repetir pedido",
                                           "fontFamily": "$font",
                                           "fontSize": 14,
@@ -7410,13 +7410,13 @@
                                           "height": 16,
                                           "icon": "rotate-ccw",
                                           "library": "lucide",
-                                          "fill": "$primario"
+                                          "fill": "$primario-texto"
                                         },
                                         {
                                           "type": "text",
                                           "id": "lgMxN",
                                           "name": "Repeat Label",
-                                          "fill": "$primario",
+                                          "fill": "$primario-texto",
                                           "content": "Repetir pedido",
                                           "fontFamily": "$font",
                                           "fontSize": 14,
@@ -7609,13 +7609,13 @@
                                           "height": 16,
                                           "icon": "rotate-ccw",
                                           "library": "lucide",
-                                          "fill": "$primario"
+                                          "fill": "$primario-texto"
                                         },
                                         {
                                           "type": "text",
                                           "id": "ACwgG",
                                           "name": "Repeat Label",
-                                          "fill": "$primario",
+                                          "fill": "$primario-texto",
                                           "content": "Repetir pedido",
                                           "fontFamily": "$font",
                                           "fontSize": 14,
@@ -8054,6 +8054,10 @@
     "primario-suave": {
       "type": "color",
       "value": "#FBEAEA"
+    },
+    "primario-texto": {
+      "type": "color",
+      "value": "#B71F1F"
     }
   },
   "fileToken": "d8dfc473-911e-425d-bb66-17f32d039343"
