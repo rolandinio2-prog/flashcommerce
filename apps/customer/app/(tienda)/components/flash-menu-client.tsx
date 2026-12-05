@@ -7,15 +7,10 @@ import { clearCheckoutDraft } from '../../../lib/checkout-draft';
 import CustomerPageZoomGuard from '../../_shared/customer-page-zoom-guard';
 import { useDeliveryQuote } from './use-delivery-quote';
 import vaultStyles from "./orders-history.module.css";
-import { CatalogSection } from './catalog-section';
-import { SauceCounter, SauceSelector, type SauceSummary } from './sauce-selector';
+import type { SauceSummary } from './sauce-selector';
 import { useAutomaticDeliveryQuote } from '../../../lib/use-automatic-delivery-quote';
 import { orderConfirmationCopy } from "../../../lib/checkout-presentation";
 import { OrderCart } from "./order-cart";
-import LiveBanner from "./live-banner";
-import StoreInfoBar from "./store-info-bar";
-import CategoryTabs from "./category-tabs";
-import { ProductRow } from "./product-row";
 import { Icon } from "./fp-icons";
 import orderStyles from "./order-design.module.css";
 import storeStyles from "./store-page.module.css";
@@ -53,8 +48,11 @@ import { OrdersVaultContext, type OrdersVaultValue } from "./orders-vault-contex
 import OrdersVaultDialog from "./orders-vault-dialog";
 import { OrderTrackingContext, type OrderTrackingValue } from "./order-tracking-context";
 import OrderTrackingModal from "./order-tracking-modal";
-import { storeInitials, getCustomerOrderStatusLabel } from "./customer-order-labels";
-import { cartLineKey, type Product } from "./cart-model";
+import StoreHeader from "./store-header";
+import { CatalogContext, type CatalogValue } from "./catalog-context";
+import StoreCatalog from "./store-catalog";
+import { getCustomerOrderStatusLabel } from "./customer-order-labels";
+import type { Product } from "./cart-model";
 
 // Only shown in specific flows (delivery address map, QR payment): loaded on demand.
 const DeliveryAddressMap = dynamic(() => import("./delivery-address-map"));
@@ -63,7 +61,7 @@ const DeliveryAddressMap = dynamic(() => import("./delivery-address-map"));
 // FLASH MENU - TIPOS LOCALES
 // =========================================================
 
-interface Category {
+export interface Category {
   id: string;
   name: string;
   slug: string;
@@ -1253,38 +1251,6 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     retryablePayment,
   );
 
-  function renderCategory(category: Category, showTitle = true) {
-    return (<section className={orderStyles.category} id={`menu-category-${category.id}`} key={category.id}>
-              {showTitle && <h2 className="mb-4 text-xl font-bold">{category.name.trim().toLocaleLowerCase("es") === "guarniciones" ? "Guarniciones (Extras)" : category.name}</h2>}
-
-              {/* Design v3: rows for main dishes, a two-column grid for sides and drinks; sizes and rice in a sheet. */}
-              <div className={["guarniciones", "bebidas", "jugos"].includes(category.name.trim().toLocaleLowerCase("es")) ? orderStyles.tileGrid : orderStyles.rowList} role="region" aria-label={"Productos de " + category.name}>
-                {category.products.map((product) => {
-                  const cartItem = cart[product.id];
-
-                  return (
-                    <ProductRow
-                      variant={["guarniciones", "bebidas", "jugos"].includes(category.name.trim().toLocaleLowerCase("es")) ? "tile" : "row"}
-                      requiresRice={category.slug === 'pollos'}
-                      riceQuantities={Object.fromEntries(Object.entries(cart).map(([key,item]) => [key,item.quantity]))}
-                      totalQuantities={Object.values(cart).reduce<Record<string,number>>((counts,item)=>{const id=item.product.baseProductId ?? item.product.id;counts[id]=(counts[id] ?? 0)+item.quantity;return counts;},{})}
-                      presentations={catalog.categories.flatMap(group => group.products).filter(child => child.presentationParentId === product.id).sort((a,b) => (a.presentationSortOrder ?? 0) - (b.presentationSortOrder ?? 0)).map(child => ({product:child,label:child.presentationLabel ?? child.name,quantity:cart[child.id]?.quantity ?? 0}))}
-                      onAddPresentation={(id,rice) => {const selected=findCatalogProduct(id);if(selected)void addProduct(selected,rice);}}
-                      onDecreasePresentation={(id,rice) => void decreaseProduct(cartLineKey(id,rice))}
-                      key={product.id}
-                      product={product}
-                      quantity={cartItem?.quantity ?? 0}
-                      ready={cartReady && !draftRestoring && !cartUncertain}
-                      busy={cartLoading} pendingActions={pendingCartActions}
-                      onAdd={() => void addProduct(product)}
-                      onDecrease={() => void decreaseProduct(product.id)}
-                    />
-                  );
-                })}
-              </div>
-            </section>);
-  }
-
   function showSauces() {
     setCatalogSearch('');
     setCartOpen(false);
@@ -1439,6 +1405,26 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     tableContext,
   };
 
+  // Everything the catalog reads, handed over through CatalogContext.
+  const catalogValue: CatalogValue = {
+    catalog,
+    cart,
+    visibleCategories,
+    normalizedSearch,
+    sauceProducts,
+    sauceRevealRequest,
+    sauceSummary,
+    cartItems,
+    cartReady,
+    draftRestoring,
+    cartUncertain,
+    cartLoading,
+    pendingCartActions,
+    findCatalogProduct,
+    addProduct,
+    decreaseProduct,
+  };
+
   return (
     <main data-customer-order-page="true" className={`${orderStyles.scope} min-h-screen bg-white pb-28`}>
       <CustomerPageZoomGuard />
@@ -1453,98 +1439,16 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
         }}
       />}
 
-      <header className={storeStyles.header}>
-        <div className={storeStyles.headerInner}>
-          {/* Design v3 "Store Identity": the store's logo next to its name; actions stay FastPay blue. */}
-          <div className={storeStyles.identity}>
-            {catalog.tenant.logoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element -- business logo served by the API
-              <img src={catalog.tenant.logoUrl} alt="" width={56} height={56} className={storeStyles.logo} fetchPriority="high" />
-            ) : (
-              <span aria-hidden="true" className={storeStyles.logoText} style={catalog.tenant.code === "POLLO001" ? { background: "#c8102e" } : undefined}>{storeInitials(catalog.tenant.name)}</span>
-            )}
-            <div className={storeStyles.titleBlock}>
-              <h1 className={storeStyles.name}>{catalog.tenant.name}</h1>
-              <p className={storeStyles.branch}>{catalog.branch.name}</p>
-            </div>
-          </div>
-
-          {/* Etapa 1: open/closed, how it delivers and how it can be paid. */}
-          <StoreInfoBar tenant={catalog.tenant.code} branch={catalog.branch.code} />
-
-          {/* Live Social: live now or the next scheduled live (only when the business has Live). */}
-          <LiveBanner tenant={catalog.tenant.code} branch={catalog.branch.code} />
-
-          {/* R5c: product videos feed. */}
-          {catalog.categories.some((c) => c.products.some((p) => p.video)) && (
-            <a
-              href={`/videos/${encodeURIComponent(catalog.tenant.code)}/${encodeURIComponent(catalog.branch.code)}`}
-              className="mt-4 flex items-center justify-between rounded-2xl bg-zinc-950 px-4 py-3 font-bold text-white"
-            >
-              <span>▶ Mira los productos en video</span>
-              <span aria-hidden="true">›</span>
-            </a>
-          )}
-
-          {reservationPreorder && (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-sky-700">
-                  Pedido anticipado para tu reserva
-                </p>
-                <p className="mt-1 font-bold text-sky-950">
-                  {reservationPreorder.reservationCode} ·{" "}
-                  {reservationPreorder.table.code} ·{" "}
-                  {formatOrderDateTime(reservationPreorder.reservedFor)}
-                </p>
-                <p className="mt-1 text-sm text-sky-800">
-                  Agrega productos al carrito. La mesa no se ocupará hasta el
-                  check-in.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setReservationPreorder(null);
-                  resetFulfillmentForm();
-                }}
-                className="rounded-xl border border-sky-300 bg-white px-4 py-2 text-sm font-bold text-sky-900"
-              >
-                Cancelar pedido anticipado
-              </button>
-            </div>
-          )}
-
-          {tableContextLoading && (
-            <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
-              Identificando la mesa del código QR...
-            </div>
-          )}
-
-          {tableContext && (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-                  Pedido desde la mesa
-                </p>
-                <p className="mt-1 text-lg font-black text-emerald-950">
-                  {tableContext.table.code} · {tableContext.table.name}
-                </p>
-              </div>
-
-              <span className="rounded-full bg-emerald-200 px-3 py-1 text-xs font-bold text-emerald-900">
-                Mesa identificada
-              </span>
-            </div>
-          )}
-
-          {tableContextError && (
-            <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
-              {tableContextError}
-            </div>
-          )}
-        </div>
-      </header>
+      <StoreHeader
+        catalog={catalog}
+        reservationPreorder={reservationPreorder}
+        setReservationPreorder={setReservationPreorder}
+        resetFulfillmentForm={resetFulfillmentForm}
+        formatOrderDateTime={formatOrderDateTime}
+        tableContextLoading={tableContextLoading}
+        tableContext={tableContext}
+        tableContextError={tableContextError}
+      />
 
       {/* =====================================================
           ERROR GLOBAL DEL CARRITO / TRACKING
@@ -1571,35 +1475,9 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
           CATÁLOGO
       ====================================================== */}
 
-      {/* Audit mockup v2: categories pinned while scrolling (same grouping as the sections below). */}
-      <CategoryTabs tabs={[
-        ...visibleCategories.filter(category => !['guarniciones','bebidas','jugos','salsas'].includes(category.slug)).map(category => ({ id: `menu-category-${category.id}`, label: category.name })),
-        ...visibleCategories.filter(category => category.slug === 'guarniciones').slice(0, 1).map(category => ({ id: `menu-category-${category.id}`, label: 'Guarniciones' })),
-        ...visibleCategories.filter(category => ['bebidas','jugos'].includes(category.slug)).slice(0, 1).map(category => ({ id: `menu-category-${category.id}`, label: 'Bebidas y jugos' })),
-        ...(sauceProducts.length > 0 ? [{ id: 'menu-sauces', label: 'Salsas' }] : []),
-      ]} />
-
-      <div id="order-catalog" tabIndex={-1} className={`mx-auto max-w-6xl px-5 py-8 ${orderStyles.catalogAnchor} ${orderStyles.catalogCompact}`}>
-        {visibleCategories.length === 0 && <p className={orderStyles.empty} role="status">{normalizedSearch ? "No encontramos productos con esa búsqueda." : "El menú estará disponible pronto."}</p>}
-        <div className="space-y-10">
-          {visibleCategories.filter(category => !['guarniciones','bebidas','jugos','salsas'].includes(category.slug)).map(category => renderCategory(category))}
-          {/* Design v3: sides and drinks are plain sections with a tile grid, no bordered panel. */}
-          {visibleCategories.some(category => category.slug === 'guarniciones') && <div>
-            <h2 className="mb-4 text-xl font-bold">Guarniciones</h2>
-            {visibleCategories.filter(category => category.slug === 'guarniciones').map(category => renderCategory(category, false))}
-          </div>}
-          {visibleCategories.some(category => ['bebidas','jugos'].includes(category.slug)) && <div>
-            <h2 className="mb-4 text-xl font-bold">Bebidas y jugos</h2>
-            {visibleCategories.filter(category => ['bebidas','jugos'].includes(category.slug)).map(category => renderCategory(category, false))}
-          </div>}
-          {sauceProducts.length > 0 && <div id="menu-sauces" tabIndex={-1} className={orderStyles.catalogAnchor}>
-            <CatalogSection title="Salsas" revealRequest={sauceRevealRequest || (normalizedSearch ? 1 : 0)} summary={<SauceCounter summary={sauceSummary} />}>
-              <SauceSelector includedQuantities={Object.fromEntries(cartItems.map(item => [item.product.baseProductId ?? item.product.id, item.includedQuantity ?? 0]))} products={sauceProducts} summary={sauceSummary} quantities={Object.fromEntries(cartItems.map(item => [item.product.baseProductId ?? item.product.id,item.quantity]))}
-                ready={cartReady && !draftRestoring && !cartUncertain} busy={cartLoading} pendingActions={pendingCartActions} onAdd={product => { const original = findCatalogProduct(product.id); if (original) void addProduct(original); }} onDecrease={id => void decreaseProduct(id)} />
-            </CatalogSection>
-          </div>}
-        </div>
-      </div>
+      <CatalogContext value={catalogValue}>
+        <StoreCatalog />
+      </CatalogContext>
 
       {/* =====================================================
           BARRA INFERIOR DEL CARRITO
