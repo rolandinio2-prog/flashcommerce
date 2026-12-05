@@ -75,7 +75,7 @@ Pega en el chat nuevo: «Lee `design/HANDOFF.md` y `design/PLAN.md` y continúa 
    - Mis pedidos y la recuperación;
    - el carrito y el catálogo.
 2. Avisos al cliente: corregido el 2026-12-05 que los pedidos en efectivo no enviaran «confirmado» (el teléfono se suscribía después de la confirmación). Falta desplegarlo (API) junto con el contraste y las reservas.
-3. Fase 3: rediseño de la app del repartidor en Pencil. Va en su propia página o archivo, e incluye la etiqueta de versión en «Mi cuenta». Fase 4: Ops/Admin.
+3. Fase 3: rediseño de la app del repartidor en Pencil, página «App repartidor» (gJgKV). D1 dibujado y validado: `Tab Bar Repartidor` (czjne), `Ingreso` (p23eXJ), `Primer ingreso` (RbSLy), `Entregas` (XTuUb) y `Entregas sin entregas` (S3jZaC). Siguen D2 y D3 (ver PLAN.md); «Mi cuenta» lleva la etiqueta de versión. Fase 4: Ops/Admin.
 4. Quitar los « · » que quedan en pantallas anteriores al v3. La lista está en PLAN.md.
 5. Mejoras opcionales:
    - gris secundario a 7:1 (AAA);
