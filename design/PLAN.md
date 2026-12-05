@@ -23,7 +23,7 @@ Diseños: `design/fastpay-app.pen`, página "App clientes".
 
 Cambio del 2026-12-03, pedido por el usuario: el azul #0234B4 pasó a rojo #D62828, en Pencil y en el código. Los precios dejaron de ser rojos y van en tinta. Las variables `azul`/`azul-suave` se llaman ahora `primario`/`primario-suave`; en el código, `--primario`. El texto claro sobre la banda pasó de #C9D6F7 a #F9D4D4 y después a blanco (#F9D4D4 daba 3.3:1).
 
-Colores que no son tokens y están permitidos: el color de marca de cada tienda (#C8102E para Mr. Pollo), la barra de estado simulada, los fondos oscuros de En vivo y el rojo oscuro de los mensajes de error (#A1121F sobre #FDECEE, 6.5:1) en Mis pedidos.
+Colores que no son tokens y están permitidos: el color de marca de cada tienda (#C8102E para Mr. Pollo), la barra de estado simulada, los fondos oscuros de En vivo y el rojo oscuro de los mensajes de error (#A1121F sobre #FDECEE, 6.5:1) en Mis pedidos, y el borde de los campos del repartidor (#8A909C, 1.5 px, 3.2:1 sobre blanco; `linea` no llega a 3:1).
 
 Decisión del 2026-12-05 (usuario): el texto primario sobre primario-suave daba 4.3:1 (no llegaba a AA). Se agregó el token `primario-texto` #B71F1F solo para texto e iconos rojos sobre ese fondo; el rojo de marca y los botones llenos no cambian. Aplicado en Pencil (25 nodos) y en el código (15 reglas).
 
@@ -64,3 +64,14 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
 - Sincronización del 2026-12-05 (diseño igual al código publicado en S39): en `Mis pedidos` (t1cYg) se agregaron «Quitar» junto al botón de cada pedido anterior (el estado pasa a su propia fila), la etiqueta «Versión 1.0.1 (3)» al final (12 px, piedra; en el código solo se ve en la app nativa), el texto de la banda con `$blanco` en vez de #FFFFFF, y logos de 44 px con radio 12 como en el código. Validador: aprobado con observaciones, corregidas. La etiqueta de versión de la app del repartidor («Mi cuenta», bajo «Cerrar sesión») se dibujará con la fase 3.
 - En `table-reservation-client.tsx` el dinero usa `formatMoney` y ya no hay « · » (reservas de mesa).
 - Pendiente: las vistas no cambian la URL (Atrás sale de /tiendas). Quedan « · » en pantallas anteriores al v3: `checkout-draft-card.tsx`, `checkout-panel.tsx` y `store-header.tsx` (código y nombre de mesa), `table-selector-dialog.tsx`, `flash-menu-client.tsx`, `live-banner.tsx`, `live-qr.tsx`, `order-product-card.tsx` (nombre con arroz), `sauce-selector.tsx`, `saved-orders-entry.tsx`, `tracking-map-client.tsx`; revisar antes las pruebas e2e que usan esos textos.
+
+## Fase 3: app del repartidor (plan aprobado por el usuario el 2026-12-05)
+- Brief: repartidor en moto, al sol, con el teléfono en el soporte o en una mano, a veces con guantes; mira de reojo entre semáforos. Tarea principal: saber qué hacer ahora con la entrega y hacerlo con un toque.
+- Tokens y tipografía: los mismos de la app de clientes (tabla de arriba, Poppins). Diferencias por el uso: acciones principales de 56 px de alto (no 44), texto base de 16 px, contraste alto para exteriores.
+- Elemento memorable: la barra de próximo paso, fija abajo al alcance del pulgar, con la única acción que toca («Recogí el pedido», «Llegué», «Cobrar Bs 158», «Entregar») y el paso actual en grande encima. El resto queda sobrio.
+- Estructura: dirección y cliente arriba en filas con íconos (sin « · »); el monto a cobrar en efectivo siempre visible y grande; el mapa vive en la pestaña Ruta.
+- Página «App repartidor» en `design/fastpay-app.pen`. Lotes: D1 Ingreso, Primer ingreso y Entregas (vacía y con una asignada); D2 entrega activa (Recoger, En camino, Llegué), Cobro en efectivo, Código de entrega y Ruta; D3 Nuevo envío asignado (pantalla completa y tarjeta), Avisos y Mi cuenta (versión y ajustes).
+- Datos reales: Rolando Soliz (RSV01), Mr. Pollo Sucursal Equipetrol, pedido #71 por Bs 158 en efectivo, placa STG-160A.
+- El usuario pidió ajustar después según lo que digan los repartidores al probarlo.
+- Validación D1 (2026-12-05): APROBADO CON OBSERVACIONES. Corregido: radio de los segmentos de progreso 3 → 8 y caja del ícono vacío 20 → 14. El borde #8A909C de los campos queda como color permitido (arriba).
+- Nodos D1: componente `Tab Bar Repartidor` (czjne), `Ingreso` (p23eXJ), `Primer ingreso` (RbSLy), `Entregas` (XTuUb) y `Entregas sin entregas` (S3jZaC).
