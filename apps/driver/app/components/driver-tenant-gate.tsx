@@ -80,6 +80,7 @@ export function DriverTenantGate() {
             onChange={(e) => setDraft(e.target.value)}
             autoCapitalize="characters"
             autoComplete="off"
+            spellCheck={false}
             placeholder="Ej.: POLLO001"
             maxLength={40}
             required

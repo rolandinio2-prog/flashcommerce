@@ -1,11 +1,12 @@
 "use client";
 import { useResetOnChange } from '../../lib/use-reset-on-change';
+import { formatMoney } from '../../lib/money';
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import type {DriverActiveDelivery,DriverNotice,DriverSession} from '../../lib/flash-api';
 type Item=DriverActiveDelivery;
 export type LifecycleAction='accept'|'pickup'|'en-route'|'arrive';
 export type DriverWorkspaceProps={session:DriverSession;items:Item[];loading:boolean;busyId:string|null;needsRefresh:boolean;message:string;notice:string;selectedId:string|null;tracking:boolean;trackingMessage:string;map:ReactNode;lastLocationAt?:string;onRefresh:()=>Promise<unknown>;onAction:(item:Item,action:LifecycleAction)=>Promise<unknown>;onCash:(item:Item,amount:string)=>Promise<boolean|void>;onDeliver:(item:Item,pod:string)=>Promise<boolean|void>;onSelect:(id:string)=>void;onStartGPS:()=>void;onStopGPS:()=>void;onLogout:()=>Promise<unknown>;openRequest?:{id:string;seq:number}|null;loadNotices?:()=>Promise<DriverNotice[]>;incoming?:{deliveryId:string|null;title:string;body:string}|null;onIncoming?:(open:boolean)=>void};
-const money=(n:number,c='BOB')=>`${c==='BOB'?'Bs':c} ${n.toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+const money=formatMoney;
 const labels:Record<string,string>={ASSIGNED:'Por aceptar',ACCEPTED:'Aceptado',PICKED_UP:'Recogido',EN_ROUTE:'En camino',ARRIVED:'En destino',DELIVERED:'Entregado',CANCELLED:'Cancelado',PAID:'Pagado',NOT_REQUIRED:'Sin cobro pendiente',AWAITING_CONFIRMATION:'Pago pendiente',PENDING:'Pendiente',READY:'Listo para recoger'};
 function label(value:string){return labels[value]??'Pendiente de actualización';}
 function status(item:Item){return item.delivery.status==='ACCEPTED'?(item.order.status==='READY'?'Listo para recoger':'Esperando preparación'):label(item.delivery.status);}
