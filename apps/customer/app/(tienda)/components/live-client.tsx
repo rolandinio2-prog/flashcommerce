@@ -170,7 +170,7 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
             <p>Para comentar, ingresa con tu celular en <a href={menuHref}>Mis pedidos</a> de la tienda y vuelve aquí.</p>
           ) : (
             <form onSubmit={submit}>
-              <input aria-label="Escribe una pregunta" maxLength={280} required value={text} onChange={(e) => setText(e.target.value)} placeholder="Escribe una pregunta" />
+              <input aria-label="Escribe una pregunta" autoComplete="off" maxLength={280} required value={text} onChange={(e) => setText(e.target.value)} placeholder="Escribe una pregunta" />
               <button type="submit" aria-label="Enviar"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" /></svg></button>
             </form>
           )

@@ -3398,7 +3398,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
                     id="customerNotes"
                     value={customerNotes}
                     onChange={(event) => setCustomerNotes(event.target.value)}
-                    placeholder="Ej.: sin picante, llamar al llegar..."
+                    placeholder="Ej.: sin picante, llamar al llegar…"
                     rows={2}
                     className="mt-2 w-full resize-none rounded-xl border border-zinc-300 bg-white px-4 py-3 outline-none focus:border-zinc-950"
                   />
@@ -3575,7 +3575,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
                   onClick={() => void loadDiningTables().catch(() => undefined)}
                   className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-semibold disabled:opacity-50"
                 >
-                  {tablesLoading ? "Actualizando..." : "Actualizar"}
+                  {tablesLoading ? "Actualizando…" : "Actualizar"}
                 </button>
               </div>
 
@@ -4057,7 +4057,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
                           ? getCustomerDeliveryStatusLabel(
                               deliveryLocation.delivery.status,
                             )
-                          : "Consultando delivery..."}
+                          : "Consultando delivery…"}
                       </p>
                     </div>
 
@@ -4109,7 +4109,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
                     <p className="mt-3 text-sm text-sky-800">
                       {deliveryLocation
                         ? "La ubicacion del repartidor aun no esta disponible."
-                        : "Consultando la ubicacion del repartidor..."}
+                        : "Consultando la ubicación del repartidor…"}
                     </p>
                   )}
 
