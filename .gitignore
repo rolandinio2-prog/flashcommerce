@@ -55,3 +55,7 @@ Downloads/
 /FASTDELIVERY_*.md
 /FASTDELIVERY_*.txt
 /.sf/
+
+# Python
+__pycache__/
+*.pyc
