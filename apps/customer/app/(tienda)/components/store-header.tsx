@@ -1,0 +1,130 @@
+"use client";
+import type { Dispatch, SetStateAction } from "react";
+
+import LiveBanner from "./live-banner";
+import StoreInfoBar from "./store-info-bar";
+import storeStyles from "./store-page.module.css";
+import { storeInitials } from "./customer-order-labels";
+import type { Catalog } from "./flash-menu-client";
+import type { DiningTableContextResponse, TableReservation } from "../../../lib/flash-api";
+
+interface StoreHeaderProps {
+  catalog: Catalog;
+  reservationPreorder: TableReservation | null;
+  setReservationPreorder: Dispatch<SetStateAction<TableReservation | null>>;
+  resetFulfillmentForm: () => void;
+  formatOrderDateTime: (value: string) => string;
+  tableContextLoading: boolean;
+  tableContext: DiningTableContextResponse | null;
+  tableContextError: string | null;
+}
+
+/**
+ * Store header: logo and name, open/closed info, live banner, video feed link and the
+ * reservation preorder / table QR notices. Moved unchanged out of FlashMenuClient (composition phase 7).
+ */
+export default function StoreHeader({
+  catalog,
+  reservationPreorder,
+  setReservationPreorder,
+  resetFulfillmentForm,
+  formatOrderDateTime,
+  tableContextLoading,
+  tableContext,
+  tableContextError,
+}: StoreHeaderProps) {
+  return (
+    <header className={storeStyles.header}>
+      <div className={storeStyles.headerInner}>
+        {/* Design v3 "Store Identity": the store's logo next to its name; actions stay FastPay blue. */}
+        <div className={storeStyles.identity}>
+          {catalog.tenant.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- business logo served by the API
+            <img src={catalog.tenant.logoUrl} alt="" width={56} height={56} className={storeStyles.logo} fetchPriority="high" />
+          ) : (
+            <span aria-hidden="true" className={storeStyles.logoText} style={catalog.tenant.code === "POLLO001" ? { background: "#c8102e" } : undefined}>{storeInitials(catalog.tenant.name)}</span>
+          )}
+          <div className={storeStyles.titleBlock}>
+            <h1 className={storeStyles.name}>{catalog.tenant.name}</h1>
+            <p className={storeStyles.branch}>{catalog.branch.name}</p>
+          </div>
+        </div>
+
+        {/* Etapa 1: open/closed, how it delivers and how it can be paid. */}
+        <StoreInfoBar tenant={catalog.tenant.code} branch={catalog.branch.code} />
+
+        {/* Live Social: live now or the next scheduled live (only when the business has Live). */}
+        <LiveBanner tenant={catalog.tenant.code} branch={catalog.branch.code} />
+
+        {/* R5c: product videos feed. */}
+        {catalog.categories.some((c) => c.products.some((p) => p.video)) && (
+          <a
+            href={`/videos/${encodeURIComponent(catalog.tenant.code)}/${encodeURIComponent(catalog.branch.code)}`}
+            className="mt-4 flex items-center justify-between rounded-2xl bg-zinc-950 px-4 py-3 font-bold text-white"
+          >
+            <span>▶ Mira los productos en video</span>
+            <span aria-hidden="true">›</span>
+          </a>
+        )}
+
+        {reservationPreorder && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-sky-700">
+                Pedido anticipado para tu reserva
+              </p>
+              <p className="mt-1 font-bold text-sky-950">
+                {reservationPreorder.reservationCode} ·{" "}
+                {reservationPreorder.table.code} ·{" "}
+                {formatOrderDateTime(reservationPreorder.reservedFor)}
+              </p>
+              <p className="mt-1 text-sm text-sky-800">
+                Agrega productos al carrito. La mesa no se ocupará hasta el
+                check-in.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setReservationPreorder(null);
+                resetFulfillmentForm();
+              }}
+              className="rounded-xl border border-sky-300 bg-white px-4 py-2 text-sm font-bold text-sky-900"
+            >
+              Cancelar pedido anticipado
+            </button>
+          </div>
+        )}
+
+        {tableContextLoading && (
+          <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
+            Identificando la mesa del código QR...
+          </div>
+        )}
+
+        {tableContext && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                Pedido desde la mesa
+              </p>
+              <p className="mt-1 text-lg font-black text-emerald-950">
+                {tableContext.table.code} · {tableContext.table.name}
+              </p>
+            </div>
+
+            <span className="rounded-full bg-emerald-200 px-3 py-1 text-xs font-bold text-emerald-900">
+              Mesa identificada
+            </span>
+          </div>
+        )}
+
+        {tableContextError && (
+          <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+            {tableContextError}
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}
