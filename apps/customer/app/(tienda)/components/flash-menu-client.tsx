@@ -47,9 +47,6 @@ import {
   createOrder,
   quoteDeliveryCheckout,
   type DeliveryCheckoutPreview,
-  createQrPayment,
-  createCashOnDeliveryPayment,
-  getPublicBranchServices,
   getCart,
   getDiningTables,
   geocodeDeliveryAddress,
@@ -64,7 +61,6 @@ import {
   type FlashOrderFulfillmentInput,
   type FlashOrderType,
   type OrderPaymentStatus,
-  type PaymentAttempt,
   type PublicDeliveryLocation,
   type PublicDeliveryPod,
   type TableReservation,
@@ -77,6 +73,7 @@ import { useOrderVault, type CustomerOrderVaultEntry } from "./use-order-vault";
 import { useTableSelection } from "./use-table-selection";
 import { useDeliveryAddress } from "./use-delivery-address";
 import { useCustomerAccount } from "./use-customer-account";
+import { useOrderPayment } from "./use-order-payment";
 
 // Only shown in specific flows (delivery address map, QR payment): loaded on demand.
 const DeliveryAddressMap = dynamic(() => import("./delivery-address-map"));
@@ -409,15 +406,13 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     null,
   );
 
-  const [orderPayment, setOrderPayment] = useState<PaymentAttempt | null>(null);
-  // Delivery orders: QR now, or cash to the driver where the branch allows it.
-  const [paymentChoice, setPaymentChoice] = useState<'QR' | 'CASH'>('QR');
-  const [cashOnDeliveryAvailable, setCashOnDeliveryAvailable] = useState(false);
-
-  const [paymentBusy, setPaymentBusy] = useState(false);
-
-  const [paymentError, setPaymentError] = useState<string | null>(null);
-  const [qrContact, setQrContact] = useState<{ token: string; phone: string } | null>(null);
+  const {
+    orderPayment, setOrderPayment, paymentChoice, setPaymentChoice, cashOnDeliveryAvailable,
+    paymentBusy, paymentError, setPaymentError, qrContact, setQrContact, prepareQrPayment, prepareCashPayment,
+  } = useOrderPayment({
+    tenantCode: catalog.tenant.code, branchCode: catalog.branch.code,
+    checkoutOpen, orderType, completedOrder, setCompletedOrder, getErrorMessage,
+  });
 
   const [deliveryLocation, setDeliveryLocation] =
     useState<PublicDeliveryLocation | null>(null);
@@ -722,77 +717,6 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     }
   }
 
-  async function prepareQrPayment(trackingToken: string, phoneInput?: string) {
-    const phone = (phoneInput ?? (
-      completedOrder?.trackingToken === trackingToken
-        ? completedOrder.fulfillment.customerPhone || (qrContact?.token === trackingToken ? qrContact.phone : '')
-        : ''
-    )).trim();
-    if (!/^\+?[0-9 ()-]{7,25}$/.test(phone) || !/^[0-9]{7,15}$/.test(phone.replace(/\D/g, ''))) {
-      setPaymentError('Ingresa un teléfono válido de 7 a 15 dígitos para generar el QR.');
-      return;
-    }
-    setPaymentBusy(true);
-    setPaymentError(null);
-
-    try {
-      const result = await createQrPayment(trackingToken, phone);
-
-      setOrderPayment(result.payment);
-
-      setCompletedOrder((currentOrder) => {
-        if (!currentOrder || currentOrder.trackingToken !== trackingToken) {
-          return currentOrder;
-        }
-
-        return {
-          ...currentOrder,
-          fulfillment: { ...currentOrder.fulfillment, customerPhone: currentOrder.fulfillment.customerPhone || phone },
-          status: result.order.status,
-          paymentStatus: result.order.paymentStatus,
-          orderOrigin: result.order.orderOrigin,
-        };
-      });
-    } catch (error) {
-      setPaymentError(getErrorMessage(error));
-    } finally {
-      setPaymentBusy(false);
-    }
-  }
-
-  /** Cash on delivery: the order goes to the kitchen and the driver collects the total. */
-  async function prepareCashPayment(trackingToken: string) {
-    setPaymentBusy(true);
-    setPaymentError(null);
-    try {
-      const result = await createCashOnDeliveryPayment(trackingToken, crypto.randomUUID());
-      setOrderPayment(result.payment);
-      setCompletedOrder((currentOrder) =>
-        currentOrder && currentOrder.trackingToken === trackingToken
-          ? { ...currentOrder, status: result.order.status, paymentStatus: result.order.paymentStatus, orderOrigin: result.order.orderOrigin }
-          : currentOrder,
-      );
-    } catch (error) {
-      setPaymentError(`No pudimos registrar el pago en efectivo (${getErrorMessage(error)}). Puedes pagar con QR.`);
-    } finally {
-      setPaymentBusy(false);
-    }
-  }
-
-  // Whether this branch takes cash on delivery, checked when the customer picks delivery.
-  useEffect(() => {
-    if (!checkoutOpen || orderType !== 'DELIVERY') return;
-    const controller = new AbortController();
-    getPublicBranchServices(catalog.tenant.code, catalog.branch.code, controller.signal)
-      .then((r) => {
-        const allowed = Boolean(r.cashOnDelivery);
-        setCashOnDeliveryAvailable(allowed);
-        if (!allowed) setPaymentChoice('QR');
-      })
-      .catch(() => { if (!controller.signal.aborted) { setCashOnDeliveryAvailable(false); setPaymentChoice('QR'); } });
-    return () => controller.abort();
-  }, [checkoutOpen, orderType, catalog.tenant.code, catalog.branch.code]);
-
   // =========================================================
   // 4.1 FORMATO DE FECHA/HORA PARA EL CLIENTE
   // =========================================================
@@ -971,7 +895,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     // Al entrar o hacer F5 mostramos inicialmente
     // el pedido activo. El polling NO vuelve a abrirlo.
     setOrderModalOpen(true);
-  }, [orderStorageKey]);
+  }, [orderStorageKey, setOrderPayment, setPaymentError]);
 
   useEffect(() => {
     const storedAdditionalSource =
@@ -1491,7 +1415,6 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
         return;
       }
 
-      // eslint-disable-next-line react-hooks/purity -- existing behavior: compares with the current time (pickup minimum / QR expiry)
       if (scheduledDate.getTime() <= Date.now()) {
         setCheckoutError("La fecha y hora de retiro debe ser futura.");
 
