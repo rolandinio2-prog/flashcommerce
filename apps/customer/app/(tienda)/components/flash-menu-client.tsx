@@ -8,12 +8,9 @@ import RemoteDraftCard from './remote-draft-card';
 import { clearCheckoutDraft } from '../../../lib/checkout-draft';
 import CustomerPageZoomGuard from '../../_shared/customer-page-zoom-guard';
 import { useDeliveryQuote } from './use-delivery-quote';
-import OrdersDialog from "./orders-dialog";
 import vaultStyles from "./orders-history.module.css";
 import { CatalogSection } from './catalog-section';
 import { SauceCounter, SauceSelector, type SauceSummary } from './sauce-selector';
-import RecoveryCodeInput from './recovery-code-input';
-import RecoveryLogin from './recovery-login';
 import { useAutomaticDeliveryQuote } from '../../../lib/use-automatic-delivery-quote';
 import { orderConfirmationCopy } from "../../../lib/checkout-presentation";
 import { OrderCart } from "./order-cart";
@@ -27,11 +24,6 @@ import orderStyles from "./order-design.module.css";
 import storeStyles from "./store-page.module.css";
 import { formatMoney } from "../../../lib/money";
 
-/** "Mr. Pollo" → "MP", "Boutique Lisbeth" → "BL". */
-function storeInitials(name: string) {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  return (words.length > 1 ? words[0][0] + words[1][0] : words[0]?.slice(0, 2) ?? "").toUpperCase();
-}
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { pickupDateError } from "../../../lib/pickup-date-validation";
 
@@ -43,7 +35,6 @@ import {
   getOrderTracking,
   type CreatedOrder,
   type FlashOrderType,
-  type OrderPaymentStatus,
   type PublicDeliveryLocation,
   type PublicDeliveryPod,
   type TableReservation,
@@ -61,6 +52,9 @@ import { useCart } from "./use-cart";
 import { CheckoutContext, type CheckoutValue } from "./checkout-context";
 import CheckoutPanel from "./checkout-panel";
 import TableSelectorDialog from "./table-selector-dialog";
+import { OrdersVaultContext, type OrdersVaultValue } from "./orders-vault-context";
+import OrdersVaultDialog from "./orders-vault-dialog";
+import { storeInitials, getCustomerOrderStatusLabel, getCustomerOrderStatusMessage, getCustomerPaymentStatusLabel } from "./customer-order-labels";
 import { cartLineKey, type Product } from "./cart-model";
 
 // Only shown in specific flows (delivery address map, QR payment): loaded on demand.
@@ -97,110 +91,6 @@ export interface Catalog {
 
 interface FlashMenuClientProps {
   catalog: Catalog;
-}
-
-// =========================================================
-// ESTADOS DEL PEDIDO - TEXTOS PARA EL CLIENTE
-//
-// El backend seguirá trabajando con:
-// PENDING, CONFIRMED, PREPARING, READY, etc.
-//
-// Aquí solamente traducimos esos estados técnicos
-// a textos amigables para mostrar en pantalla.
-// =========================================================
-
-function getCustomerOrderStatusLabel(status: string): string {
-  switch (status) {
-    case "PENDING":
-      return "Pedido recibido";
-
-    case "CONFIRMED":
-      return "Pedido confirmado";
-
-    case "PREPARING":
-      return "En preparación";
-
-    case "READY":
-      return "Listo";
-
-    case "COMPLETED":
-      return "Pedido entregado";
-
-    case "CANCELLED":
-      return "Pedido cancelado";
-
-    default:
-      return status;
-  }
-}
-
-function getCustomerOrderStatusMessage(
-  status: string,
-  paymentStatus?: OrderPaymentStatus,
-): string {
-  switch (status) {
-    case "PENDING":
-      if (
-        paymentStatus === "PENDING" ||
-        paymentStatus === "AWAITING_CONFIRMATION"
-      ) {
-        return "Tu pedido empezará a prepararse cuando confirmemos el pago.";
-      }
-
-      return "Recibimos tu pedido y estamos esperando confirmarlo.";
-
-    case "CONFIRMED":
-      return "Tu pedido fue confirmado por el restaurante.";
-
-    case "PREPARING":
-      return "Estamos preparando tu pedido.";
-
-    case "READY":
-      return "Tu pedido está listo.";
-
-    case "COMPLETED":
-      return "Tu pedido fue completado.";
-
-    case "CANCELLED":
-      return "Este pedido fue cancelado.";
-
-    default:
-      return "";
-  }
-}
-
-function getCustomerPaymentStatusLabel(status: OrderPaymentStatus): string {
-  switch (status) {
-    case "NOT_REQUIRED":
-      return "No requerido";
-
-    case "PENDING":
-      return "Pendiente";
-
-    case "AWAITING_CONFIRMATION":
-      return "Esperando confirmación";
-
-    case "PAID":
-      return "Pagado";
-
-    case "FAILED":
-      return "Fallido";
-
-    case "EXPIRED":
-      return "Expirado";
-
-    case "CANCELLED":
-      return "Cancelado";
-
-    case "REFUND_PENDING":
-      return "Reembolso pendiente";
-
-    case "REFUNDED":
-      return "Reembolsado";
-
-    case "REVIEW_REQUIRED":
-      return "Revisión requerida";
-  }
 }
 
 // =========================================================
@@ -1491,6 +1381,33 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     totalAmount,
   };
 
+  // Everything the Mis pedidos dialog reads, handed over through OrdersVaultContext.
+  const ordersVaultValue: OrdersVaultValue = {
+    catalog,
+    checkoutProfile,
+    customerRecoveryAuthenticated,
+    customerRecoveryBusy,
+    customerRecoveryError,
+    customerRecoveryMessage,
+    customerRecoveryPhone,
+    customerRecoveryPin,
+    customerRecoverySelectedTrackingToken,
+    handleEnrollCustomerRecovery,
+    handleLoginCustomerRecovery,
+    handleLogoutCustomerRecovery,
+    openOrderVaultEntry,
+    orderVault,
+    orderVaultBusy,
+    orderVaultError,
+    removeOrderVaultEntry,
+    setCustomerRecoveryError,
+    setCustomerRecoveryMessage,
+    setCustomerRecoveryPhone,
+    setCustomerRecoveryPin,
+    setCustomerRecoverySelectedTrackingToken,
+    setOrderVaultOpen,
+  };
+
   return (
     <main data-customer-order-page="true" className={`${orderStyles.scope} min-h-screen bg-white pb-28`}>
       <CustomerPageZoomGuard />
@@ -1779,107 +1696,9 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
       </div>
 
       {orderVaultOpen && (
-        <OrdersDialog onClose={() => {setOrderVaultOpen(false); setCustomerRecoveryPin('');}}>
-          {(() => {
-            // Design v3 Mis pedidos (t1cYg): the order in progress as a band, earlier orders as rows.
-            const active = orderVault.filter(entry => entry.status !== 'COMPLETED' && entry.status !== 'CANCELLED');
-            const past = orderVault.filter(entry => !active.includes(entry));
-            const logo = <span aria-hidden="true" className={vaultStyles.logo} style={catalog.tenant.code === "POLLO001" ? { background: "#c8102e" } : undefined}>{storeInitials(catalog.tenant.name)}</span>;
-            const when = (iso: string) => new Date(iso).toLocaleDateString("es-BO", { day: "numeric", month: "long", timeZone: catalog.branch.timezone });
-            // Design v3 wording: "Entregado", "Retirado en tienda", "Cancelado, sin cobro".
-            const pastStatus = (entry: typeof orderVault[number]) => entry.status === 'CANCELLED'
-              ? (entry.paymentStatus === 'REFUNDED' || entry.paymentStatus === 'REFUND_PENDING' ? `Cancelado, ${getCustomerPaymentStatusLabel(entry.paymentStatus).toLowerCase()}` : 'Cancelado, sin cobro')
-              : entry.status === 'COMPLETED' ? (entry.orderType === 'DELIVERY' ? 'Entregado' : entry.orderType === 'DINE_IN' ? 'Servido en el local' : 'Retirado en tienda')
-              : `${getCustomerOrderStatusLabel(entry.status)}, ${getCustomerPaymentStatusLabel(entry.paymentStatus).toLowerCase()}`;
-            const related = (entry: typeof orderVault[number]) => entry.orderGroup ? orderVault.filter(c => c.trackingToken !== entry.trackingToken && c.orderGroup === entry.orderGroup) : [];
-            const groupNote = (entry: typeof orderVault[number]) => related(entry).length > 0
-              ? <p className={vaultStyles.group} data-order-group-related="true">Va junto con {related(entry).map(c => `#${c.orderNumber}`).join(", ")}</p> : null;
-            return <>
-              {orderVaultBusy && <p className={vaultStyles.note} role="status">Actualizando pedidos…</p>}
-              {orderVaultError && <p className={vaultStyles.error} role="alert">{orderVaultError}</p>}
-              {!orderVaultBusy && orderVault.length === 0 && <div className={vaultStyles.empty}>
-                <h3>Aún no hay pedidos aquí</h3>
-                <p>Si pediste desde otro celular o navegador, recupéralos con tu número y tu código.</p>
-              </div>}
-              {active.length > 0 && <section aria-labelledby="vault-current-title" className={vaultStyles.section}>
-                <h3 id="vault-current-title">En curso</h3>
-                {active.map(entry => <article key={entry.trackingToken} className={vaultStyles.band}>
-                  <p className={vaultStyles.bandOrder}>Pedido #{entry.orderNumber} de {catalog.tenant.name}</p>
-                  <p className={vaultStyles.bandStatus}>{getCustomerOrderStatusLabel(entry.status)}</p>
-                  <p className={vaultStyles.bandNote}>{getCustomerPaymentStatusLabel(entry.paymentStatus)}, {orderMoney(entry.total, entry.currency)}</p>
-                  {groupNote(entry)}
-                  <button type="button" disabled={orderVaultBusy} onClick={() => void openOrderVaultEntry(entry)} className={vaultStyles.bandButton}>Ver seguimiento<Icon name="chevron" size={18} /></button>
-                </article>)}
-              </section>}
-              {past.length > 0 && <section aria-labelledby="vault-past-title" className={vaultStyles.section}>
-                <h3 id="vault-past-title">Anteriores</h3>
-                <ul className={vaultStyles.rows}>
-                  {past.map(entry => <li key={entry.trackingToken} className={vaultStyles.row}>
-                    <div className={vaultStyles.rowTop}>
-                      {logo}
-                      <div className={vaultStyles.rowText}>
-                        <strong>{catalog.tenant.name}</strong>
-                        <span>Pedido #{entry.orderNumber}, {when(entry.createdAt)}</span>
-                      </div>
-                      <b className={entry.status === 'CANCELLED' ? vaultStyles.amountMuted : vaultStyles.amount}>{orderMoney(entry.total, entry.currency)}</b>
-                    </div>
-                    {groupNote(entry)}
-                    <div className={vaultStyles.rowBottom}>
-                      <span className={vaultStyles.status} data-order-state={entry.status}>
-                        <Icon name={entry.status === 'CANCELLED' ? 'cancel' : entry.status === 'COMPLETED' ? 'check' : 'timer'} size={16} />
-                        {pastStatus(entry)}
-                      </span>
-                      <span className={vaultStyles.rowActions}>
-                        <button type="button" disabled={orderVaultBusy} onClick={() => void openOrderVaultEntry(entry)} className={vaultStyles.secondary}>Ver pedido</button>
-                        <button type="button" disabled={orderVaultBusy} aria-label={`Quitar el pedido #${entry.orderNumber} de Mis pedidos`} className={vaultStyles.remove}
-                          onClick={() => { if (window.confirm(`¿Quitar el pedido #${entry.orderNumber} de Mis pedidos?\n\nEl pedido no se borra del restaurante.`)) removeOrderVaultEntry(entry.trackingToken); }}>Quitar</button>
-                      </span>
-                    </div>
-                  </li>)}
-                </ul>
-              </section>}
-            </>;
-          })()}
-
-          <section className={vaultStyles.recovery} aria-label="Recuperar mis pedidos">
-            {customerRecoveryAuthenticated ? <div className={vaultStyles.recoveryOn}>
-              <Icon name="check" size={22} />
-              <div>
-                <h3>Tus pedidos están protegidos</h3>
-                {checkoutProfile && <p>{checkoutProfile.fullName ? `${checkoutProfile.fullName}, ` : ''}{checkoutProfile.phone}</p>}
-                <p>Puedes verlos en otro celular con tu número y tu código.</p>
-                <button type="button" disabled={customerRecoveryBusy} onClick={() => void handleLogoutCustomerRecovery()} className={vaultStyles.link}>Salir en este celular</button>
-              </div>
-            </div> : <>
-              <RecoveryLogin phone={customerRecoveryPhone} code={customerRecoveryPin} busy={customerRecoveryBusy}
-                onPhone={value => { setCustomerRecoveryPhone(value); setCustomerRecoveryPin(''); setCustomerRecoveryError(null); setCustomerRecoveryMessage(null); }}
-                onCode={value => { setCustomerRecoveryPin(value); setCustomerRecoveryError(null); setCustomerRecoveryMessage(null); }}
-                onSubmit={() => void handleLoginCustomerRecovery()} />
-              {orderVault.length > 0 && <details className={vaultStyles.enroll}>
-                <summary>¿Aún no tienes código? Actívalo con un pedido</summary>
-                <p>Elige un pedido y escribe el celular y el código que usaste al pedir.</p>
-                <label>Pedido
-                  <select value={customerRecoverySelectedTrackingToken || orderVault[0]?.trackingToken || ""} onChange={(event) => setCustomerRecoverySelectedTrackingToken(event.target.value)}>
-                    {orderVault.map(entry => <option key={entry.trackingToken} value={entry.trackingToken}>Pedido #{entry.orderNumber}</option>)}
-                  </select>
-                </label>
-                <label>Celular
-                  <input type="tel" autoComplete="tel" value={customerRecoveryPhone} onChange={(event) => { setCustomerRecoveryPhone(event.target.value); setCustomerRecoveryError(null); setCustomerRecoveryMessage(null); }} />
-                </label>
-                <div className={vaultStyles.enrollCode}>
-                  <label htmlFor="order-recovery-code">Código de recuperación</label>
-                  <RecoveryCodeInput id="order-recovery-code" value={customerRecoveryPin} disabled={customerRecoveryBusy} boxed
-                    onChange={value => { setCustomerRecoveryPin(value); setCustomerRecoveryError(null); setCustomerRecoveryMessage(null); }}/>
-                </div>
-                <button type="button" disabled={customerRecoveryBusy} onClick={() => void handleEnrollCustomerRecovery()} className={vaultStyles.primary}>Activar recuperación</button>
-              </details>}
-            </>}
-            {customerRecoveryError && <p role="alert" className={vaultStyles.error}>{customerRecoveryError}</p>}
-            {customerRecoveryMessage && <p role="status" className={vaultStyles.ok}>{customerRecoveryMessage}</p>}
-          </section>
-
-
-        </OrdersDialog>
+        <OrdersVaultContext value={ordersVaultValue}>
+          <OrdersVaultDialog />
+        </OrdersVaultContext>
       )}
 
       {/* =====================================================
