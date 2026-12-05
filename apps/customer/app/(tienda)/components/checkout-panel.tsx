@@ -224,7 +224,7 @@ export default function CheckoutPanel() {
 
                 {tablesLoading && (
                   <p className="mt-2 text-xs text-zinc-500">
-                    Consultando disponibilidad...
+                    Consultando disponibilidad…
                   </p>
                 )}
 
