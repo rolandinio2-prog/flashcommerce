@@ -1,6 +1,5 @@
 "use client";
 import { useResetOnChange } from '../../../lib/use-reset-on-change';
-import { type PendingCartAction, createCartActionQueue } from "./cart-action-queue";
 
 import OrderConfirmation from './order-confirmation';
 import Link from "next/link";
@@ -36,21 +35,16 @@ function storeInitials(name: string) {
   const words = name.trim().split(/\s+/).filter(Boolean);
   return (words.length > 1 ? words[0][0] + words[1][0] : words[0]?.slice(0, 2) ?? "").toUpperCase();
 }
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { pickupDateError } from "../../../lib/pickup-date-validation";
 
 import {
-  addCartItem,
-  createCart,
   getCart,
   getOrderDeliveryLocation,
   getOrderDeliveryPod,
   getOrderPayment,
   getOrderTracking,
-  removeCartItem,
-  updateCartItem,
   type CreatedOrder,
-  type FlashCart,
   type FlashOrderType,
   type OrderPaymentStatus,
   type PublicDeliveryLocation,
@@ -66,6 +60,8 @@ import { useDeliveryAddress } from "./use-delivery-address";
 import { useCustomerAccount } from "./use-customer-account";
 import { useOrderPayment } from "./use-order-payment";
 import { useOrderSubmission } from "./use-order-submission";
+import { useCart } from "./use-cart";
+import { cartLineKey, type Product } from "./cart-model";
 
 // Only shown in specific flows (delivery address map, QR payment): loaded on demand.
 const DeliveryAddressMap = dynamic(() => import("./delivery-address-map"));
@@ -74,35 +70,6 @@ const QrPaymentPanel = dynamic(() => import("./qr-payment-panel"));
 // =========================================================
 // FLASH MENU - TIPOS LOCALES
 // =========================================================
-
-type IncludedRice = 'WHITE' | 'CHAUFA' | '';
-function cartLineKey(id: string, rice: IncludedRice = '') { return rice ? `${id}:${rice}` : id; }
-interface Product {
-  baseProductId?: string;
-  riceChoice?: IncludedRice;
-  hasGarnishes?: boolean;
-  garnishParentId?: string | null;
-  garnishLabel?: string | null;
-  garnishImageUrl?: string | null;
-  garnishSortOrder?: number;
-
-  hasPresentations?: boolean;
-  presentationParentId?: string | null;
-  presentationLabel?: string | null;
-  presentationSortOrder?: number;
-
-  id: string;
-  sku: string | null;
-  name: string;
-  description: string | null;
-  imageUrl: string | null;
-  video?: import("./product-video").ProductVideo | null;
-  price: number;
-  currency: string;
-  available: boolean;
-  availableQuantity: number | null;
-  preparationMinutes: number;
-}
 
 interface Category {
   id: string;
@@ -127,16 +94,6 @@ interface Catalog {
 
   categories: Category[];
 }
-
-interface CartItem {
-  lineTotal?: number;
-  includedQuantity?: number;
-  product: Product;
-  quantity: number;
-}
-
-
-
 
 interface FlashMenuClientProps {
   catalog: Catalog;
@@ -292,28 +249,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   // 1. ESTADO DEL CARRITO
   // =========================================================
 
-  const [cart, updateCart] = useState<Record<string, CartItem>>({});
-  const cartSnapshot = useRef<Record<string, CartItem>>({});
-  function setCart(value: Record<string, CartItem>) { cartSnapshot.current = value; updateCart(value); }
-
   const [draftRestoring,setDraftRestoring]=useState(true);
-  const [cartToken, updateCartToken] = useState<string | null>(null);
-  const cartTokenRef = useRef<string | null>(null);
-  function setCartToken(value: string | null) { cartTokenRef.current = value; updateCartToken(value); }
-
-  const [cartReady, setCartReady] = useState(false);
-
-  const [cartLoading, setCartBusy] = useState(false);
-  const [pendingCartActions, setPendingCartActions] = useState<PendingCartAction[]>([]);
-  const [cartUncertain, setCartUncertain] = useState(false);
-  const cartBusy = cartLoading || cartUncertain || pendingCartActions.length > 0;
-
-  const [cartError, setCartError] = useState<string | null>(null);
-  const [cartActions] = useState(() => createCartActionQueue(setPendingCartActions, (_error, cancelled) => {
-    setCartUncertain(true);
-    setCartError('No pudimos confirmar el último cambio. Actualiza el pedido antes de continuar.' + (cancelled ? ' Las otras acciones pendientes no se enviaron.' : ''));
-  }));
-  useEffect(() => { cartActions.resume(); return () => cartActions.pause(); }, [cartActions]);
   useEffect(() => { rememberLiveOrigin(); }, []);
   // R5c: "Comprar" from the video feed opens the menu at that product (?producto=<id>).
   const catalogLoaded = Boolean(catalog);
@@ -328,7 +264,6 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   const [cartOpen, setCartOpen] = useState(false);
   const [catalogSearch, setCatalogSearch] = useState("");
   const [sauceRevealRequest, setSauceRevealRequest] = useState(0);
-  const [serverSauces, setServerSauces] = useState<SauceSummary | null>(null);
 
   // =========================================================
   // 2. ESTADO DEL CHECKOUT / PEDIDO
@@ -339,6 +274,34 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   const [orderType, setOrderType] = useState<FlashOrderType | null>(null);
 
   const [orderBusy, setOrderBusy] = useState(false);
+
+  const {
+    cart,
+    setCart,
+    cartToken,
+    setCartToken,
+    cartReady,
+    cartLoading,
+    cartUncertain,
+    pendingCartActions,
+    cartBusy,
+    cartError,
+    setCartError,
+    cartActions,
+    serverSauces,
+    storageKey,
+    applyServerCart,
+    refreshCartAfterError,
+    addProduct,
+    decreaseProduct,
+    removeProduct,
+  } = useCart({
+    catalog,
+    draftRestoring,
+    orderBusy,
+    findCatalogProduct,
+    getErrorMessage,
+  });
 
   // =========================================================
   // 2.1 DATOS DE FULFILLMENT DEL CHECKOUT
@@ -496,7 +459,6 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   });
 
 
-  const storageKey = `flashcommerce.cartToken:${catalog.tenant.code}:${catalog.branch.code}`;
 
   const orderStorageKey = `flashcommerce.orderTracking:${catalog.tenant.code}:${catalog.branch.code}`;
 
@@ -596,68 +558,6 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
         `No se pudo compartir el acceso: ${getErrorMessage(error)}`,
       );
     }
-  }
-
-  function applyServerCart(serverCart: FlashCart) {
-    const nextCart: Record<string, CartItem> = {};
-
-    for (const item of serverCart.items) {
-      const catalogProduct = findCatalogProduct(item.product.id);
-
-      if (!catalogProduct) {
-        continue;
-      }
-
-      nextCart[cartLineKey(item.product.id,item.riceChoice)] = {
-        product: {
-          ...catalogProduct,
-          id: cartLineKey(item.product.id,item.riceChoice),
-          baseProductId: item.product.id,
-          riceChoice: item.riceChoice,
-          name: item.product.name,
-
-          // El precio del carrito viene del backend.
-          price: item.unitPrice,
-          currency: item.currency,
-        },
-
-        quantity: item.quantity,
-        lineTotal: item.lineTotal,
-        includedQuantity: item.includedQuantity,
-      };
-    }
-
-    setCart(nextCart);
-    setServerSauces(serverCart.summary.sauces ?? null);
-  }
-
-  async function syncCart(token: string) {
-    const serverCart = await getCart(token);
-
-    applyServerCart(serverCart);
-
-    return serverCart;
-  }
-
-  async function createNewCartToken() {
-    const createdCart = await createCart(
-      catalog.tenant.code,
-      catalog.branch.code,
-    );
-
-    window.localStorage.setItem(storageKey, createdCart.token);
-
-    setCartToken(createdCart.token);
-
-    return createdCart.token;
-  }
-
-  async function ensureCartToken() {
-    if (cartTokenRef.current) {
-      return cartTokenRef.current;
-    }
-
-    return createNewCartToken();
   }
 
   function getErrorMessage(error: unknown) {
@@ -782,73 +682,6 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   // 5. RESTAURAR CARRITO AL ENTRAR / F5
   // =========================================================
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function restoreCart() {
-      const storedToken = window.localStorage.getItem(storageKey);
-
-      if (!storedToken) {
-        setCartReady(true);
-        return;
-      }
-
-      setCartBusy(true);
-      setCartError(null);
-
-      try {
-        const serverCart = await getCart(storedToken);
-
-        if (cancelled) {
-          return;
-        }
-
-        const expired =
-          serverCart.status !== "OPEN" ||
-          new Date(serverCart.expiresAt).getTime() <= Date.now();
-
-        if (expired) {
-          window.localStorage.removeItem(storageKey);
-
-          setCartToken(null);
-          setCart({});
-
-          return;
-        }
-
-        setCartToken(storedToken);
-        applyServerCart(serverCart);
-      } catch (error) {
-        if (cancelled) {
-          return;
-        }
-
-        const message = getErrorMessage(error);
-
-        if (message === "Cart not found") {
-          window.localStorage.removeItem(storageKey);
-
-          setCartToken(null);
-          setCart({});
-        } else {
-          setCartToken(storedToken);
-
-          setCartError(`No se pudo recuperar el carrito: ${message}`);
-        }
-      } finally {
-        if (!cancelled) {
-          setCartBusy(false);
-          setCartReady(true);
-        }
-      }
-    }
-
-    void restoreCart();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [storageKey]);
 
   // =========================================================
   // 6. RESTAURAR TOKEN DEL PEDIDO AL ENTRAR / F5
@@ -1203,51 +1036,6 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   // =========================================================
   // 8. OPERACIONES DEL CARRITO
   // =========================================================
-
-  function canChangeCart() { return cartReady && !draftRestoring && !cartLoading && !cartUncertain && !orderBusy; }
-
-  async function refreshCartAfterError() {
-    if (cartLoading || cartActions.isBusy()) return;
-    setCartBusy(true);
-    try {
-      if (cartTokenRef.current) await syncCart(cartTokenRef.current);
-      setCartUncertain(false); setCartError(null); cartActions.resume();
-    } catch (error) { setCartError('No se pudo actualizar el pedido: ' + getErrorMessage(error)); }
-    finally { setCartBusy(false); }
-  }
-
-  function addProduct(product: Product, rice: IncludedRice = '') {
-    if (!canChangeCart()) return;
-    const accepted = cartActions.enqueue(cartLineKey(product.id, rice), 'add', async () => {
-      const token = await ensureCartToken();
-      await addCartItem(token, product.id, 1, rice);
-      await syncCart(token);
-    });
-    if (accepted) setCartError(null);
-  }
-
-  function decreaseProduct(productId: string) {
-    if (!canChangeCart()) return;
-    const accepted = cartActions.enqueue(productId, 'decrease', async () => {
-      const existing = cartSnapshot.current[productId], token = cartTokenRef.current;
-      if (!existing || !token) return;
-      if (existing.quantity <= 1) await removeCartItem(token, existing.product.baseProductId ?? productId, existing.product.riceChoice);
-      else await updateCartItem(token, existing.product.baseProductId ?? productId, existing.quantity - 1, existing.product.riceChoice);
-      await syncCart(token);
-    });
-    if (accepted) setCartError(null);
-  }
-
-  function removeProduct(productId: string) {
-    if (!canChangeCart()) return;
-    const accepted = cartActions.enqueue(productId, 'remove', async () => {
-      const item = cartSnapshot.current[productId], token = cartTokenRef.current;
-      if (!item || !token) return;
-      await removeCartItem(token, item.product.baseProductId ?? productId, item.product.riceChoice);
-      await syncCart(token);
-    });
-    if (accepted) setCartError(null);
-  }
 
   // =========================================================
   // 9. CREAR PEDIDO
