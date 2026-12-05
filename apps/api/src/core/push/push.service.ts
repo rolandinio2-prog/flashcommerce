@@ -45,7 +45,7 @@ export function orderStatusMessage(
   const delivery = o.order_type === 'DELIVERY';
   const cash =
     o.cash && Number(o.cash) > 0
-      ? ` Ten a mano ${o.currency === 'BOB' ? 'Bs' : o.currency} ${Number(o.cash).toFixed(2)} en efectivo.`
+      ? ` Ten a mano ${o.currency === 'BOB' ? 'Bs' : o.currency} ${noticeAmount(Number(o.cash))} en efectivo.`
       : '';
   const texts: Record<string, [string, string]> = {
     CONFIRMED: [

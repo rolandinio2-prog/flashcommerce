@@ -374,7 +374,7 @@ export class LiveAuctionsService
           : cents(Number(a.current_price) + Number(a.min_increment));
       if (amount < min)
         throw new ConflictException(
-          `La puja mínima ahora es Bs ${min.toFixed(2)}.`,
+          `La puja mínima ahora es Bs ${Number.isInteger(min) ? min : min.toFixed(2)}.`,
         );
       if (amount > Math.max(min * 20, min + 10_000))
         throw new BadRequestException('Revisa el monto: es demasiado alto.');
