@@ -1,5 +1,7 @@
 packages:
   - "apps/*"
+  # Mobile apps have their own workspace and lockfile: install them from their folder.
+  - "!apps/mobile-*"
   - "packages/*"
 
 allowBuilds:
