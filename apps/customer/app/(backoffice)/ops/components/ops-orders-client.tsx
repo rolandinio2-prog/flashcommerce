@@ -27,6 +27,68 @@ import OpsReservationsPanel from "./ops-reservations-panel";
 import OpsCourierPanel from "../../../(delivery)/_components/ops-courier-panel";
 import OpsLivePanel from "./ops-live-panel";
 import OpsVideosPanel from "./ops-videos-panel";
+import CommercialLinksPanel from "./commercial-links-panel";
+import { formatMoney } from "../../../../lib/money";
+import s from "./ops-w2.module.css";
+
+const ROLE_LABELS: Record<string, string> = {
+  ADMIN: "Administración",
+  MANAGER: "Encargado",
+  CASHIER: "Caja",
+  KITCHEN: "Cocina",
+  WAITER: "Mesero",
+};
+
+/** An order waiting this long (minutes) without being ready is shown as late. */
+const LATE_AFTER_MINUTES = 15;
+/** Cards shown per column before «Ver N más». */
+const COLUMN_PREVIEW = 6;
+
+type TypeFilter = "ALL" | "DELIVERY" | "TAKEAWAY" | "DINE_IN";
+const TYPE_FILTERS: { value: TypeFilter; label: string; also?: string }[] = [
+  { value: "ALL", label: "Todos" },
+  { value: "DELIVERY", label: "Envío" },
+  { value: "TAKEAWAY", label: "Para llevar", also: "PICKUP" },
+  { value: "DINE_IN", label: "En el local" },
+];
+
+const NAV_ICON_PATHS: Record<string, string[]> = {
+  orders: ["M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2", "M9 2h6v4H9z", "M9 12h6", "M9 16h6"],
+  cash: ["M2 6h20v12H2z", "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M6 12h.01", "M18 12h.01"],
+  tables: ["M3 9h18", "M5 9v11", "M19 9v11", "M12 4v5"],
+  calendar: ["M3 6h18v15H3z", "M16 3v4", "M8 3v4", "M3 11h18"],
+  truck: ["M14 18V6H2v12h2", "M14 9h4l4 4v5h-2", "M9 18h6", "M6.5 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", "M17.5 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"],
+  live: ["M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", "M16.2 7.8a6 6 0 0 1 0 8.4", "M7.8 16.2a6 6 0 0 1 0-8.4"],
+  video: ["M2 6h14v12H2z", "M16 10l6-4v12l-6-4"],
+  map: ["M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z", "M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"],
+  settings: ["M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"],
+  qr: ["M3 3h7v7H3z", "M14 3h7v7h-7z", "M3 14h7v7H3z", "M14 14h3v3h-3z", "M20 14v.01", "M14 20h.01", "M20 20h1v1"],
+  clock: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M12 6v6l4 2"],
+  search: ["M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z", "M21 21l-4.3-4.3"],
+};
+
+function NavIcon({ name, size = 20 }: { name: string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {(NAV_ICON_PATHS[name] ?? []).map((d) => <path key={d} d={d} />)}
+    </svg>
+  );
+}
+
+/** «18 min», «2 h 5 min», «3 días». */
+function formatWait(minutes: number) {
+  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 24 * 60) {
+    const rest = minutes % 60;
+    return `${Math.floor(minutes / 60)} h${rest ? ` ${rest} min` : ""}`;
+  }
+  const days = Math.floor(minutes / (24 * 60));
+  return days === 1 ? "1 día" : `${days} días`;
+}
+
+function initials(text: string) {
+  return text.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ ]/g, " ").trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "FP";
+}
 
 // =========================================================
 // KDS - DATOS DE FULFILLMENT
@@ -61,32 +123,22 @@ interface OpsOrdersClientProps {
   tenantCode: string;
   branchCode: string;
   operator: StaffSessionUser;
+  onLogout: () => void;
 }
 
 interface StatusColumn {
   status: OperationalOrderStatus;
   title: string;
+  hint: string;
 }
 
-type OpsTab = "ORDERS" | "TABLES" | "RESERVATIONS" | "CASH" | "COURIER" | "LIVE" | "VIDEOS";
+type OpsTab = "ORDERS" | "TABLES" | "RESERVATIONS" | "CASH" | "COURIER" | "LIVE" | "VIDEOS" | "LINKS";
 
 const STATUS_COLUMNS: StatusColumn[] = [
-  {
-    status: "PENDING",
-    title: "Pendientes",
-  },
-  {
-    status: "CONFIRMED",
-    title: "Confirmados",
-  },
-  {
-    status: "PREPARING",
-    title: "En preparación",
-  },
-  {
-    status: "READY",
-    title: "Listos",
-  },
+  { status: "PENDING", title: "Por confirmar pago", hint: "Esperan el pago o tu revisión." },
+  { status: "CONFIRMED", title: "Confirmados", hint: "Pagados, listos para cocinar." },
+  { status: "PREPARING", title: "En preparación", hint: "En cocina, marca listo al terminar." },
+  { status: "READY", title: "Listos", hint: "Esperan al cliente o al repartidor." },
 ];
 
 // =========================================================
@@ -96,7 +148,7 @@ const STATUS_COLUMNS: StatusColumn[] = [
 function getOrderTypeLabel(orderType: string) {
   switch (orderType) {
     case "DINE_IN":
-      return "Consumo en local";
+      return "En el local";
 
     case "TAKEAWAY":
       return "Para llevar";
@@ -105,7 +157,7 @@ function getOrderTypeLabel(orderType: string) {
       return "Recoger programado";
 
     case "DELIVERY":
-      return "Delivery";
+      return "Envío";
 
     default:
       return orderType;
@@ -228,7 +280,7 @@ function getActionLabel(status: OperationalOrderStatus) {
       return "Iniciar preparación";
 
     case "PREPARING":
-      return "Marcar como listo";
+      return "Marcar listo";
 
     case "READY":
       return "Completar pedido";
@@ -290,7 +342,12 @@ export default function OpsOrdersClient({
   tenantCode,
   branchCode,
   operator,
+  onLogout,
 }: OpsOrdersClientProps) {
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>("ALL");
+  const [search, setSearch] = useState("");
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [now, setNow] = useState(() => Date.now());
   const [orders, setOrders] = useState<OperationalOrderWithFulfillment[]>([]);
 
   const [loading, setLoading] = useState(true);
@@ -349,6 +406,7 @@ export default function OpsOrdersClient({
       const result = await getOperationalOrders(tenantCode, branchCode);
 
       setOrders(result.orders);
+      setNow(Date.now());
     } catch (error) {
       setCapabilities(null);
       setOrders([]);
@@ -405,7 +463,7 @@ export default function OpsOrdersClient({
       nextStatus === "COMPLETED"
     ) {
       setError(
-        "El pedido Delivery se completa desde la app del repartidor después de validar la entrega.",
+        "El envío se completa desde la app del repartidor después de validar la entrega.",
       );
 
       return;
@@ -446,7 +504,7 @@ export default function OpsOrdersClient({
     const delivery = order.delivery;
 
     if (!delivery) {
-      setError("No se encontró el Delivery vinculado al pedido");
+      setError("No se encontró el envío de este pedido");
       return;
     }
 
@@ -593,144 +651,78 @@ export default function OpsOrdersClient({
   // =======================================================
 
   return (
-    <main className="min-h-screen bg-zinc-100 text-zinc-950">
-      <header className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-5 px-6 py-5">
+    <main className={s.shell}>
+      <aside className={s.franja} aria-label="Operaciones">
+        <div className={s.brand}>
+          <span className={s.logo} aria-hidden="true">{initials(tenantCode)}</span>
           <div>
-            <p className="text-sm font-semibold uppercase tracking-widest text-zinc-500">
-              Flash Commerce
-            </p>
-
-            <h1 className="text-2xl font-bold">
-              Operaciones ·{" "}
-              {activeTab === "ORDERS"
-                ? "KDS"
-                : activeTab === "TABLES"
-                  ? "Mesas"
-                  : activeTab === "CASH" ? "Caja" : activeTab === "COURIER" ? "Envíos" : activeTab === "LIVE" ? "En vivo" : activeTab === "VIDEOS" ? "Videos" : "Reservas"}
-            </h1>
-
-            <p className="mt-1 text-sm text-zinc-500">
-              {tenantCode} · {branchCode}
-            </p>
-          </div>
-
-          <div className="text-right">
-            <p className="text-sm text-zinc-500">Pedidos activos</p>
-
-            <p className="mt-1 text-xs text-zinc-400">
-              Actualización automática · 5 s
-            </p>
-
-            <p className="text-2xl font-bold">{orders.length}</p>
-
-            {activeTab === "ORDERS" && (
-              <button
-                type="button"
-                disabled={loading || busyOrderId !== null}
-                onClick={() => void loadOrders()}
-                className="mt-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold disabled:opacity-50"
-              >
-                Actualizar
-              </button>
-            )}
+            <p className={s.brandName}>{tenantCode}</p>
+            <p className={s.brandBranch}>Sucursal {branchCode}</p>
           </div>
         </div>
-      </header>
 
-      {capabilities?.subscription && <SubscriptionNotice notice={capabilities.subscription} />}
+        <nav className={s.nav} aria-label="Secciones">
+          {[
+            { tab: "ORDERS" as const, label: "Pedidos", icon: "orders", show: true, count: orders.length },
+            { tab: "CASH" as const, label: "Caja", icon: "cash", show: capabilities?.permissions.includes("payments.read") ?? false },
+            { tab: "TABLES" as const, label: "Mesas", icon: "tables", show: capabilities?.permissions.includes("tables.read") ?? false },
+            { tab: "RESERVATIONS" as const, label: "Reservas", icon: "calendar", show: capabilities?.permissions.includes("reservations.read") ?? false },
+            { tab: "COURIER" as const, label: "Envíos", icon: "truck", show: (capabilities?.permissions.includes("courier.read") ?? false) && (capabilities?.products?.includes("DELIVERY") ?? true) },
+            { tab: "LIVE" as const, label: "En vivo", icon: "live", show: (capabilities?.permissions.includes("live.manage") ?? false) && (capabilities?.products?.includes("LIVE") ?? false) },
+            { tab: "VIDEOS" as const, label: "Videos", icon: "video", show: (capabilities?.permissions.includes("videos.manage") ?? false) && (capabilities?.products?.includes("COMMERCE") ?? true) },
+          ].filter((item) => item.show).map((item) => (
+            <button
+              key={item.tab}
+              type="button"
+              aria-label={item.count ? `${item.label}, ${item.count} activos` : item.label}
+              aria-current={activeTab === item.tab ? "page" : undefined}
+              onClick={() => setActiveTab(item.tab)}
+              className={s.navItem}
+            >
+              <span className={s.navIcon}><NavIcon name={item.icon} />{item.label}</span>
+              {item.count ? <span className={s.count} aria-hidden="true">{item.count}</span> : null}
+            </button>
+          ))}
+        </nav>
 
-      <div className="border-b border-zinc-200 bg-white">
-        <nav className="mx-auto flex flex-wrap max-w-[1600px] gap-2 px-6 py-3">
-          <button
-            type="button"
-            onClick={() => setActiveTab("ORDERS")}
-            className={`rounded-xl px-5 py-3 text-sm font-bold transition ${
-              activeTab === "ORDERS"
-                ? "bg-zinc-950 text-white"
-                : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
-            }`}
-          >
-            Pedidos
-          </button>
-
-          {capabilities?.permissions.includes("payments.read") && (
-            <button type="button" onClick={() => setActiveTab("CASH")} aria-pressed={activeTab === "CASH"} className="rounded-xl border px-4 py-3 font-bold">Caja</button>
+        <nav className={s.navSecondary} aria-label="Otras páginas">
+          {(operator.role === "ADMIN" || operator.role === "MANAGER" || operator.role === "CASHIER") && (
+            <a href="/tracking" className={s.navItem}><span className={s.navIcon}><NavIcon name="map" />Seguimiento</span></a>
           )}
-          {capabilities?.permissions.includes("tables.read") && (
-          <button
-            type="button"
-            onClick={() => setActiveTab("TABLES")}
-            className={`rounded-xl px-5 py-3 text-sm font-bold transition ${
-              activeTab === "TABLES"
-                ? "bg-zinc-950 text-white"
-                : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
-            }`}
-          >
-            Mesas
-          </button>
-          )}
-
-          {capabilities?.permissions.includes("reservations.read") && (
-          <button
-            type="button"
-            onClick={() => setActiveTab("RESERVATIONS")}
-            className={`rounded-xl px-5 py-3 text-sm font-bold transition ${
-              activeTab === "RESERVATIONS"
-                ? "bg-zinc-950 text-white"
-                : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
-            }`}
-          >
-            Reservas
-          </button>
-          )}
-
-          {capabilities?.permissions.includes("courier.read") && (capabilities.products?.includes("DELIVERY") ?? true) && (
-          <button
-            type="button"
-            onClick={() => setActiveTab("COURIER")}
-            className={`rounded-xl px-5 py-3 text-sm font-bold transition ${
-              activeTab === "COURIER"
-                ? "bg-zinc-950 text-white"
-                : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
-            }`}
-          >
-            Envíos
-          </button>
-          )}
-
-          {capabilities?.permissions.includes("live.manage") && capabilities.products?.includes("LIVE") && (
-          <button
-            type="button"
-            onClick={() => setActiveTab("LIVE")}
-            className={`rounded-xl px-5 py-3 text-sm font-bold transition ${
-              activeTab === "LIVE"
-                ? "bg-zinc-950 text-white"
-                : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
-            }`}
-          >
-            En vivo
-          </button>
-          )}
-
-          {capabilities?.permissions.includes("videos.manage") && (capabilities.products?.includes("COMMERCE") ?? true) && (
-          <button
-            type="button"
-            onClick={() => setActiveTab("VIDEOS")}
-            className={`rounded-xl px-5 py-3 text-sm font-bold transition ${
-              activeTab === "VIDEOS"
-                ? "bg-zinc-950 text-white"
-                : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
-            }`}
-          >
-            Videos
-          </button>
+          {(operator.role === "ADMIN" || operator.role === "MANAGER") && (
+            <a href="/admin" className={s.navItem}><span className={s.navIcon}><NavIcon name="settings" />Administración</span></a>
           )}
         </nav>
-      </div>
+
+        {(operator.role === "ADMIN" || operator.role === "MANAGER") && (
+          <div className={s.navFoot}>
+            <button
+              type="button"
+              aria-current={activeTab === "LINKS" ? "page" : undefined}
+              onClick={() => setActiveTab("LINKS")}
+              className={s.navItem}
+            >
+              <span className={s.navIcon}><NavIcon name="qr" />Enlaces y QR</span>
+            </button>
+          </div>
+        )}
+
+        <div className={s.user}>
+          <div>
+            <p className={s.userName}>{operator.displayName}</p>
+            <p className={s.userRole}>{ROLE_LABELS[operator.role] ?? operator.role}</p>
+          </div>
+          <button type="button" onClick={onLogout} className={s.logout} aria-label="Cerrar sesión" title="Cerrar sesión">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+          </button>
+        </div>
+      </aside>
+
+      <div className={s.content}>
+      {capabilities?.subscription && <SubscriptionNotice notice={capabilities.subscription} />}
 
       {error && (
-        <div className="mx-auto max-w-[1600px] px-6 pt-5">
+        <div className="pb-4">
           <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">
             {error}
           </div>
@@ -738,18 +730,17 @@ export default function OpsOrdersClient({
       )}
 
       {cashReceipt && (
-        <div className="mx-auto max-w-[1600px] px-6 pt-5">
+        <div className="pb-4">
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-green-900">
             <div>
               <p className="font-bold">
-                Pago en efectivo registrado · Pedido #{cashReceipt.orderNumber}
+                Cobro en efectivo registrado del pedido #{cashReceipt.orderNumber}
               </p>
 
-              <p className="mt-1 text-sm">
-                Total {cashReceipt.currency} {cashReceipt.total.toFixed(2)} ·
-                Recibido {cashReceipt.currency}{" "}
-                {cashReceipt.received.toFixed(2)} · Cambio{" "}
-                {cashReceipt.currency} {cashReceipt.change.toFixed(2)}
+              <p className="mt-1 text-sm tabular-nums">
+                Total {formatMoney(cashReceipt.total, cashReceipt.currency)}, recibido{" "}
+                {formatMoney(cashReceipt.received, cashReceipt.currency)}, cambio{" "}
+                {formatMoney(cashReceipt.change, cashReceipt.currency)}
               </p>
 
               {cashReceipt.transactionId && (
@@ -762,7 +753,7 @@ export default function OpsOrdersClient({
             <button
               type="button"
               onClick={() => setCashReceipt(null)}
-              className="rounded-lg border border-green-300 bg-white px-3 py-2 text-sm font-bold"
+              className="rounded-lg border border-green-300 bg-white min-h-11 px-3 py-2 text-sm font-bold"
             >
               Cerrar
             </button>
@@ -770,7 +761,7 @@ export default function OpsOrdersClient({
         </div>
       )}
 
-      <div className="mx-auto max-w-[1600px] px-6 py-6">
+      <div>
         {activeTab === "CASH" && capabilities?.permissions.includes("payments.read") ? (
           <>
             {capabilities.permissions.includes('orders.create') && <OpsPosCheckout onComplete={async()=>{setCashSummaryRevision(value=>value+1);await loadOrders();}} />}
@@ -798,38 +789,70 @@ export default function OpsOrdersClient({
             tenantCode={tenantCode}
             branchCode={branchCode}
           />
-        ) : loading ? (
-          <div className="rounded-2xl border border-zinc-200 bg-white p-8 text-center">
-            Cargando pedidos...
-          </div>
+        ) : activeTab === "LINKS" && (operator.role === "ADMIN" || operator.role === "MANAGER") ? (
+          <CommercialLinksPanel key={`${tenantCode}:${branchCode}:${operator.sessionId}`} />
         ) : (
-          <div className="grid gap-5 xl:grid-cols-4">
+          <>
+          <div className={s.head}>
+            <div>
+              <h1 className={s.title}>Pedidos de hoy</h1>
+              <p className={s.subtitle}>Se actualiza solo cada 5 segundos.</p>
+            </div>
+            <div className={s.tools}>
+              <div className={s.filters} role="group" aria-label="Tipo de pedido">
+                {TYPE_FILTERS.map((f) => (
+                  <button key={f.value} type="button" className={s.filter} aria-pressed={typeFilter === f.value} onClick={() => setTypeFilter(f.value)}>
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+              <div className={s.searchBox}>
+              <NavIcon name="search" size={18} />
+              <input
+                type="search"
+                className={s.search}
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Número o cliente"
+                aria-label="Buscar pedido por número o cliente"
+              />
+              </div>
+            </div>
+          </div>
+          {loading ? (
+            <div className={s.empty}>Cargando pedidos...</div>
+          ) : (
+          <div className={s.board}>
             {STATUS_COLUMNS.map((column) => {
+              const term = search.trim().toLowerCase();
               const columnOrders = orders.filter(
-                (order) => order.status === column.status,
+                (order) =>
+                  order.status === column.status &&
+                  (typeFilter === "ALL" || order.orderType === typeFilter || TYPE_FILTERS.some((f) => f.value === typeFilter && f.also === order.orderType)) &&
+                  (!term ||
+                    String(order.orderNumber).toLowerCase().includes(term.replace(/^#/, "")) ||
+                    (order.fulfillment?.customerName ?? "").toLowerCase().includes(term)),
               );
+              const open = expanded[column.status] ?? false;
+              const visibleOrders = open ? columnOrders : columnOrders.slice(0, COLUMN_PREVIEW);
+              const hidden = columnOrders.length - visibleOrders.length;
 
               return (
-                <section
-                  key={column.status}
-                  className="min-h-80 rounded-2xl border border-zinc-200 bg-zinc-50 p-4"
-                >
-                  <div className="mb-4 flex items-center justify-between">
-                    <h2 className="text-lg font-bold">{column.title}</h2>
-
-                    <span className="rounded-full bg-zinc-200 px-3 py-1 text-sm font-bold">
-                      {columnOrders.length}
-                    </span>
+                <section key={column.status} className={s.column} aria-labelledby={`col-${column.status}`}>
+                  <div className={s.columnHead}>
+                    <h2 id={`col-${column.status}`} className={s.columnTitle}>{column.title}</h2>
+                    <span className={s.columnCount}>{columnOrders.length}</span>
                   </div>
+                  <p className={s.columnHint}>{column.hint}</p>
 
-                  <div className="space-y-4">
+                  <div className="space-y-3">
                     {columnOrders.length === 0 && (
-                      <div className="rounded-xl border border-dashed border-zinc-300 p-6 text-center text-sm text-zinc-500">
-                        Sin pedidos
-                      </div>
+                      <div className={s.empty}>Sin pedidos</div>
                     )}
 
-                    {columnOrders.map((order) => {
+                    {visibleOrders.map((order) => {
+                      const waitMinutes = Math.max(0, Math.floor((now - new Date(order.createdAt).getTime()) / 60000));
+                      const late = order.status !== "READY" && waitMinutes >= LATE_AFTER_MINUTES;
                       const fulfillment = order.fulfillment;
 
                       // =====================================================
@@ -882,7 +905,7 @@ export default function OpsOrdersClient({
                       return (
                         <article
                           key={order.id}
-                          className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm"
+                          className={`${s.card} ${late ? s.late : ""}`}
                         >
                           {operationalDelivery?.isShared ? (
                             <div
@@ -890,7 +913,7 @@ export default function OpsOrdersClient({
                               data-ops-shared-delivery="true"
                             >
                               <p className="font-bold">
-                                Entrega conjunta ·{" "}
+                                Entrega conjunta de{" "}
                                 {operationalDelivery.memberCount} pedidos
                               </p>
 
@@ -917,21 +940,25 @@ export default function OpsOrdersClient({
 
                           <div className="flex items-start justify-between gap-4">
                             <div>
-                              <p className="text-2xl font-bold">
+                              <p className={s.orderNumber}>
                                 #{order.orderNumber}
                               </p>
 
-                              <p className="mt-1 text-sm font-semibold text-zinc-600">
+                              <p className="mt-1 whitespace-nowrap text-sm font-semibold text-[var(--piedra)]">
                                 {getOrderTypeLabel(order.orderType)}
                               </p>
                             </div>
 
-                            <div className="text-right">
+                            <div className="flex flex-col items-end gap-1 text-right">
+                              <span className={s.wait} title={late ? "Pedido atrasado" : undefined}>
+                                <NavIcon name="clock" size={14} />
+                                {formatWait(waitMinutes)}{late ? ", atrasado" : ""}
+                              </span>
                               <p className="font-bold">
-                                {order.currency} {order.total.toFixed(2)}
+                                {formatMoney(order.total, order.currency)}
                               </p>
 
-                              <p className="mt-1 text-xs text-zinc-500">
+                              <p className="text-xs text-[var(--piedra)]">
                                 Pedido: {formatBoliviaTime(order.createdAt)}
                               </p>
                             </div>
@@ -950,7 +977,7 @@ export default function OpsOrdersClient({
                           >
                             <div className="flex items-center justify-between gap-3">
                               <div>
-                                <p className="text-xs font-bold uppercase tracking-wide text-zinc-500">
+                                <p className="text-xs font-bold text-zinc-500">
                                   Pago
                                 </p>
 
@@ -985,7 +1012,7 @@ export default function OpsOrdersClient({
                             )}
                             {order.cashOnDelivery && !paymentVerified && (
                               <p className="mt-2 text-xs font-medium text-amber-900">
-                                El repartidor cobra {order.currency} {order.total.toFixed(2)} al
+                                El repartidor cobra {formatMoney(order.total, order.currency)} al
                                 entregar. Puedes preparar el pedido.
                               </p>
                             )}
@@ -999,7 +1026,7 @@ export default function OpsOrdersClient({
                               className="mt-3 w-full rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-50"
                             >
                               {order.paymentStatus === "AWAITING_CONFIRMATION"
-                                ? "Cobrar en efectivo · cancelará el QR"
+                                ? "Cobrar en efectivo y anular el QR"
                                 : "Cobrar en efectivo"}
                             </button>
                           )}
@@ -1007,7 +1034,7 @@ export default function OpsOrdersClient({
                           {order.reservation && (
                             <div className="mt-4 rounded-xl border border-sky-200 bg-sky-50 p-3">
                               <div className="flex items-center justify-between gap-3">
-                                <p className="text-xs font-bold uppercase tracking-wide text-sky-700">
+                                <p className="text-xs font-bold text-sky-700">
                                   Pedido anticipado
                                 </p>
                                 <span className="rounded-full bg-white px-2 py-1 text-xs font-bold text-sky-800">
@@ -1036,7 +1063,7 @@ export default function OpsOrdersClient({
                               {order.orderType === "PICKUP" &&
                                 fulfillment.scheduledFor && (
                                   <div className="mb-3">
-                                    <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                                    <p className="text-xs font-semibold text-zinc-500">
                                       Retiro programado
                                     </p>
 
@@ -1051,7 +1078,7 @@ export default function OpsOrdersClient({
                               {order.orderType === "DINE_IN" &&
                                 fulfillment.tableCode && (
                                   <div className="mb-3">
-                                    <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                                    <p className="text-xs font-semibold text-zinc-500">
                                       Mesa
                                     </p>
 
@@ -1093,12 +1120,11 @@ export default function OpsOrdersClient({
                                 className="flex justify-between gap-3 text-sm"
                               >
                                 <span>
-                                  <strong>{item.quantity}×</strong> {item.name}
+                                  <strong>{item.quantity}</strong> {item.name}
                                 </span>
 
                                 <span className="text-zinc-500">
-                                  {order.currency}{" "}
-                                  {Number(item.lineTotal).toFixed(2)}
+                                  {formatMoney(Number(item.lineTotal), order.currency)}
                                 </span>
                               </div>
                             ))}
@@ -1110,7 +1136,7 @@ export default function OpsOrdersClient({
 
                           {fulfillment?.customerNotes && (
                             <div className="mt-4 rounded-xl border border-zinc-200 p-3">
-                              <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                              <p className="text-xs font-semibold text-zinc-500">
                                 Nota
                               </p>
 
@@ -1130,7 +1156,7 @@ export default function OpsOrdersClient({
                                 <p className="text-xs font-semibold text-zinc-600">
                                   Repartidor: {operationalDriver.name ?? operationalDriver.code}
                                   {operationalDriver.name && operationalDriver.code
-                                    ? ` · ${operationalDriver.code}`
+                                    ? ` (${operationalDriver.code})`
                                     : ""}
                                 </p>
                               )}
@@ -1142,7 +1168,7 @@ export default function OpsOrdersClient({
                                   onClick={() =>
                                     void handoffDeliveryToDriver(order)
                                   }
-                                  className="w-full rounded-xl bg-zinc-950 px-4 py-3 text-sm font-bold text-white disabled:bg-zinc-400"
+                                  className="w-full rounded-xl bg-[var(--tinta)] px-4 py-3 text-sm font-bold text-white disabled:bg-zinc-400"
                                 >
                                   {handoffBusy
                                     ? "Entregando al repartidor..."
@@ -1186,7 +1212,7 @@ export default function OpsOrdersClient({
                                 preparationLocked
                               }
                               onClick={() => void advanceOrder(order)}
-                              className="mt-5 w-full rounded-xl bg-zinc-950 px-4 py-3 text-sm font-bold text-white disabled:bg-zinc-400"
+                              className="mt-5 w-full rounded-xl bg-[var(--tinta)] px-4 py-3 text-sm font-bold text-white disabled:bg-zinc-400"
                             >
                               {!capabilities?.orderStatuses.includes(getNextStatus(order.status) ?? "") ? "Acción no disponible para tu rol" : busyOrderId === order.id
                                 ? "Actualizando..."
@@ -1208,10 +1234,22 @@ export default function OpsOrdersClient({
                       );
                     })}
                   </div>
+                  {(hidden > 0 || open) && columnOrders.length > COLUMN_PREVIEW && (
+                    <button
+                      type="button"
+                      className={s.more}
+                      aria-expanded={open}
+                      onClick={() => setExpanded((value) => ({ ...value, [column.status]: !open }))}
+                    >
+                      {open ? "Ver menos" : `Ver ${hidden} más`}
+                    </button>
+                  )}
                 </section>
               );
             })}
           </div>
+          )}
+          </>
         )}
       </div>
       {cashOrder && (
@@ -1235,7 +1273,7 @@ export default function OpsOrdersClient({
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-zinc-500">
+                <p className="text-xs font-semibold text-zinc-500">
                   Caja presencial
                 </p>
 
@@ -1251,7 +1289,7 @@ export default function OpsOrdersClient({
                 type="button"
                 disabled={cashBusy}
                 onClick={closeCashPayment}
-                className="rounded-lg border border-zinc-300 px-3 py-2 text-sm font-bold disabled:opacity-50"
+                className="rounded-lg border border-zinc-300 min-h-11 px-3 py-2 text-sm font-bold disabled:opacity-50"
                 aria-label="Cerrar cobro"
               >
                 Cerrar
@@ -1263,8 +1301,8 @@ export default function OpsOrdersClient({
               <div className="flex items-center justify-between gap-4">
                 <span className="text-sm text-zinc-600">Total del pedido</span>
 
-                <strong className="text-xl">
-                  {cashOrder.currency} {cashOrder.total.toFixed(2)}
+                <strong className="text-xl tabular-nums">
+                  {formatMoney(cashOrder.total, cashOrder.currency)}
                 </strong>
               </div>
 
@@ -1310,8 +1348,8 @@ export default function OpsOrdersClient({
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-sm font-bold">Cambio a entregar</span>
 
-                  <strong className="text-xl">
-                    {cashOrder.currency} {calculatedCashChange.toFixed(2)}
+                  <strong className="text-xl tabular-nums">
+                    {formatMoney(calculatedCashChange, cashOrder.currency)}
                   </strong>
                 </div>
               )}
@@ -1319,17 +1357,17 @@ export default function OpsOrdersClient({
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <div className="rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3">
-                <span className="text-xs font-bold uppercase tracking-wide text-zinc-500">
+                <span className="text-xs font-bold text-zinc-500">
                   Operador de caja
                 </span>
                 <p className="mt-1 font-black">{operator.displayName}</p>
-                <p className="mt-1 font-mono text-xs text-zinc-500">
-                  {operator.userCode} · {operator.role}
+                <p className="mt-1 text-xs text-zinc-500">
+                  {operator.userCode}, {ROLE_LABELS[operator.role] ?? operator.role}
                 </p>
               </div>
 
               <label className="block">
-                <span className="text-sm font-bold">Caja o terminal</span>
+                <span className="text-sm font-bold">Referencia del terminal</span>
 
                 <input
                   type="text"
@@ -1348,9 +1386,9 @@ export default function OpsOrdersClient({
 
             {cashReview && <div role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
               <p className="font-bold">Revisa antes de confirmar</p>
-              <p>Recibido: {cashOrder.currency} {parsedCashReceived.toFixed(2)} · Cambio: {cashOrder.currency} {calculatedCashChange?.toFixed(2)}</p>
+              <p>Recibido {formatMoney(parsedCashReceived, cashOrder.currency)}, cambio {formatMoney(calculatedCashChange ?? 0, cashOrder.currency)}</p>
               <p>Confirma únicamente después de recibir el dinero. Se cobra el pedido completo.</p>
-              <button type="button" disabled={cashBusy} onClick={() => setCashReview(false)} className="mt-3 rounded-lg border px-3 py-2 font-bold">Corregir importe</button>
+              <button type="button" disabled={cashBusy} onClick={() => setCashReview(false)} className="mt-3 min-h-11 rounded-lg border px-3 py-2 font-bold">Corregir importe</button>
             </div>}
             {cashError && (
               <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
@@ -1375,7 +1413,7 @@ export default function OpsOrdersClient({
                   calculatedCashChange === null ||
                   terminalReference.trim().length < 2
                 }
-                className="rounded-xl bg-zinc-950 px-4 py-3 font-bold text-white disabled:bg-zinc-400"
+                className="rounded-xl bg-[var(--tinta)] px-4 py-3 font-bold text-white disabled:bg-zinc-400"
               >
                 {cashBusy ? "Registrando..." : cashReview ? "Confirmar efectivo" : "Revisar cobro"}
               </button>
@@ -1383,6 +1421,7 @@ export default function OpsOrdersClient({
           </form>
         </div>
       )}
+      </div>
     </main>
   );
 }
