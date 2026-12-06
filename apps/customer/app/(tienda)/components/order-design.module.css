@@ -1,4 +1,4 @@
-/* Design v3 tokens (design/PLAN.md): primario red for actions; primario-texto for red text on primario-suave; prices in tinta. */
+/* Design v3 tokens (design/app/PLAN.md): primario red for actions; primario-texto for red text on primario-suave; prices in tinta. */
 .scope {
   --primario: #D62828; --primario-hover: #B91F1F; --primario-pressed: #9C1A1A; --primario-suave: #FBEAEA; --primario-texto: #B71F1F;
   --rojo: #D62828; --tinta: #141820; --piedra: #5b6170; --linea: #e2e4e9; --fondo: #f2f3f5; --blanco: #fff; --ok: #0a7a45;
@@ -473,7 +473,7 @@
 .thumbnail img[src^="/api/v1/catalog/images/"] { object-fit: contain; object-position: center; background: #fff; }
 .image:has(img[src^="/api/v1/catalog/images/"]) { background: #fff; padding: 8px; }
 
-/* ===== Design v3 (design/fastpay-app.pen "Carrito" hIQpG, "Tienda" R9etNd) ===== */
+/* ===== Design v3 (design/app/fastpay-app.pen "Carrito" hIQpG, "Tienda" R9etNd) ===== */
 /* Quantity: outlined capsule with blue − and + (44 px each). */
 .stepper { border: 1px solid var(--linea); border-radius: 22px; gap: 0; background: var(--blanco); width: max-content; }
 .stepper button { border-radius: 22px; background: transparent; color: var(--primario); font-size: 20px; font-weight: 600; }

@@ -1,4 +1,4 @@
-/* FastPay customer app home, design v3 (design/fastpay-app.pen, design/PLAN.md).
+/* FastPay customer app home, design v3 (design/app/fastpay-app.pen, design/app/PLAN.md).
    Tokens, Poppins, radii 20/14/12/8, no shadows, rows with dividers, 44 px targets. */
 @font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
 @font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-Medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }

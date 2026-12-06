@@ -13,7 +13,7 @@ import { formatMoney } from '../../../lib/money';
 import { Icon as FpIcon, type IconName } from './fp-icons';
 import s from './store-directory.module.css';
 
-/* Design v3 (design/fastpay-app.pen): Inicio EV2df, Buscar vz2My, Mis pedidos t1cYg. */
+/* Design v3 (design/app/fastpay-app.pen): Inicio EV2df, Buscar vz2My, Mis pedidos t1cYg. */
 
 const CATEGORY_LABELS: Record<BusinessCategory, string> = {
   COMIDA: 'Comida', MERCADO: 'Mercado', FARMACIA: 'Farmacia', ROPA: 'Ropa',

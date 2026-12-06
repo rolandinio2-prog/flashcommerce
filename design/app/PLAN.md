@@ -1,7 +1,7 @@
 # FastPay — plan de diseño de la app de clientes (rediseño v3)
 
 Fuente de reglas: skill `frontend-design`. Validación: agente `design-validator` (`.claude/agents/design-validator.md`).
-Diseños: `design/fastpay-app.pen`, página "App clientes".
+Diseños: `design/app/fastpay-app.pen`, página "App clientes".
 
 ## Brief
 - Producto: marketplace boliviano de tiendas locales (comida, ropa, bebés), pago QR del BCP o efectivo al recibir, delivery en moto, ventas en vivo.
@@ -70,7 +70,7 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
 - Tokens y tipografía: los mismos de la app de clientes (tabla de arriba, Poppins). Diferencias por el uso: acciones principales de 56 px de alto (no 44), texto base de 16 px, contraste alto para exteriores.
 - Elemento memorable: la barra de próximo paso, fija abajo al alcance del pulgar, con la única acción que toca («Recogí el pedido», «Llegué», «Cobrar Bs 158», «Entregar») y el paso actual en grande encima. El resto queda sobrio.
 - Estructura: dirección y cliente arriba en filas con íconos (sin « · »); el monto a cobrar en efectivo siempre visible y grande; el mapa vive en la pestaña Ruta.
-- Página «App repartidor» en `design/fastpay-app.pen`. Lotes: D1 Ingreso, Primer ingreso y Entregas (vacía y con una asignada); D2 entrega activa (Recoger, En camino, Llegué), Cobro en efectivo, Código de entrega y Ruta; D3 Nuevo envío asignado (pantalla completa y tarjeta), Avisos y Mi cuenta (versión y ajustes).
+- Página «App repartidor» en `design/app/fastpay-app.pen`. Lotes: D1 Ingreso, Primer ingreso y Entregas (vacía y con una asignada); D2 entrega activa (Recoger, En camino, Llegué), Cobro en efectivo, Código de entrega y Ruta; D3 Nuevo envío asignado (pantalla completa y tarjeta), Avisos y Mi cuenta (versión y ajustes).
 - Datos reales: Rolando Soliz (RSV01), Mr. Pollo Sucursal Equipetrol, pedido #71 por Bs 158 en efectivo, placa STG-160A.
 - El usuario pidió ajustar después según lo que digan los repartidores al probarlo.
 - Validación D1 (2026-12-05): APROBADO CON OBSERVACIONES. Corregido: radio de los segmentos de progreso 3 → 8 y caja del ícono vacío 20 → 14. El borde #8A909C de los campos queda como color permitido (arriba).

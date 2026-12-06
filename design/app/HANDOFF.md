@@ -1,8 +1,10 @@
 # Traspaso: rediseño UX/UI de FastPay (Pencil y código)
 
-Pega en el chat nuevo: «Lee `design/HANDOFF.md` y `design/PLAN.md` y continúa con la fase 4 (Ops/Admin)», o con el pendiente que elijas.
+Pega en el chat nuevo: «Lee `design/app/HANDOFF.md` y `design/app/PLAN.md` y continúa con la fase 4 (Ops/Admin)», o con el pendiente que elijas.
 
-> Rediseño web (Ops/Admin, consola de plataforma y tienda en computadora): tiene su propio apartado en [`design/web/PLAN.md`](web/PLAN.md) y su archivo `design/web/fastpay-web.pen`. Usa los mismos tokens y reglas que este documento.
+> Rediseño web (Ops/Admin, consola de plataforma y tienda en computadora): tiene su propio apartado en [`design/web/PLAN.md`](../web/PLAN.md) y su archivo `design/web/fastpay-web.pen`. Usa los mismos tokens y reglas que este documento.
+>
+> Plataforma (consola de FastPay y personalización de tiendas): apartado propio en [`design/platform/PLAN.md`](../platform/PLAN.md) y su archivo `design/platform/fastpay-platform.pen`.
 
 ## Contexto
 - Proyecto: `C:\Projects\FlashCommerce` (FastPay: app de clientes, app del repartidor, Ops/Admin, API). Responder siempre en español.
@@ -35,7 +37,7 @@ Pega en el chat nuevo: «Lee `design/HANDOFF.md` y `design/PLAN.md` y continúa 
 - **Agente `design-validator`** (`.claude/agents/design-validator.md`): valida cada lote y cada paso a código, en solo lectura.
 
 ## Pencil
-- Documento: `file:///c%3A/Projects/FlashCommerce/design/fastpay-app.pen`, páginas «App clientes» y «App repartidor» (gJgKV).
+- Documento: `file:///c%3A/Projects/FlashCommerce/design/app/fastpay-app.pen`, páginas «App clientes» y «App repartidor» (gJgKV).
 - Se lee y se escribe solo con las herramientas MCP de Pencil, nunca con Read, Grep ni Bash.
 - Variables: los tokens de `tokens.json` (desde el 2026-12-05 incluye `primario-texto` #B71F1F para texto rojo sobre primario-suave) y la tabla de PLAN.md. Primario rojo #D62828 desde el 2026-12-03. Siempre como `$primario`, `$tinta`…, nunca hex sueltos.
 - Componentes: `Status Bar` (c5NW1B) y `Tab Bar` (p7NGn). La pestaña activa lleva fondo primario-suave con radio 14 y el icono y el texto en primario 600.
