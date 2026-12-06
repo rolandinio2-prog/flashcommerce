@@ -129,6 +129,31 @@ Queda para el código:
   - Una tarjeta sola en su fila es aceptable.
   - El diálogo del producto es el de W1 en los tres estilos.
 
+### W2 Ops (2026-12-06): RECHAZADO, corregido, APROBADO CON OBSERVACIONES
+- Página «W2 Ops» (ANaSH):
+  - componente `Ops Franja` ZPR7f;
+  - `Ops, pedidos` Hdevd;
+  - `Ops, pedido abierto` mmwm7 (panel DaPaB);
+  - `Ops, caja` T8GitK;
+  - `Ops, envíos` S189u.
+- Corregido:
+  - #70 ahora tiene «Entregar al repartidor» (p99NKp).
+  - Caja tiene el campo «Referencia del terminal» (ueOu4) y el botón dice «Revisar cobro de Bs 123»; la confirmación del efectivo viene después, como hoy.
+  - Subtítulo de «En preparación».
+  - Contador de Pedidos en 10.
+  - El #74 se ve igual en el tablero y en el panel.
+  - Filtros y secciones a 44 px.
+  - En Caja, el seleccionado se marca con borde `$tinta`; el rojo queda solo para el atraso.
+  - En el resumen de Envíos, «En camino» pasó a «Con repartidor».
+- Pendiente:
+  - La columna «Cobro» de Envíos mezcla montos y estados.
+  - Al pasar a código: foco visible y números tabulares.
+- Decide el usuario:
+  - si se queda «Cancelar pedido»;
+  - si «Conductores» pasa a «Repartidores»;
+  - si #E6F2EC se registra como `ok-suave`;
+  - si el panel necesita una acción para aprobar el QR.
+
 ## 6. Paso a código
 
 ### W1 + W1b (2026-12-06)
@@ -174,3 +199,36 @@ Queda para el código:
 - Libreta usa el «+» redondo en lugar de «Agregar» a todo el ancho.
 - El producto estrella es el primer plato principal disponible con foto.
 - En el pedido lateral, «−» con cantidad 1 quita la línea; no hay ícono de papelera.
+
+### W2 Ops, primera parte (2026-12-06)
+- Hecho en código:
+  - La barra lateral clara (`ops-w2.module.css`). A partir de 1024 px es una columna fija; en pantallas chicas es una fila que se desplaza. Muestra Pedidos con su contador, las pestañas según los permisos, Seguimiento, Administración, «Enlaces y QR» (antes era un panel arriba; ahora es una pestaña) y el usuario con «Cerrar sesión».
+  - El tablero «Pedidos de hoy»:
+    - filtros Todos, Envío, Para llevar y En el local;
+    - búsqueda por número o cliente;
+    - cuatro columnas con subtítulo y contador;
+    - «Ver N más» a partir de 6 tarjetas por columna.
+  - En cada tarjeta, el tiempo de espera. A partir de 15 minutos sin estar listo, el pedido se marca como atrasado con borde `$primario`.
+  - Dinero en «Bs N» con `tabular-nums` y foco visible.
+  - En el diálogo de cobro, el campo se llama «Referencia del terminal». El flujo «Revisar cobro» y «Confirmar efectivo» se mantiene.
+  - Se cargan los archivos de Poppins locales.
+- Desvíos (pendientes para una segunda parte):
+  - No hay panel lateral del pedido; la tarjeta sigue mostrando todo el detalle.
+  - Caja y Envíos mantienen su diseño interno actual.
+  - El contador de Envíos no se muestra porque no hay ese dato en Ops.
+  - «Cancelar pedido» no se agrega porque no hay API.
+  - «Conductores» sigue con su nombre actual.
+- Validación del código (primera pasada): RECHAZADO. Lo que se corrigió:
+  - El filtro «Para llevar» ahora usa TAKEAWAY.
+  - Se quitaron los « · » y `font-mono`.
+  - Se arregló la clase `font-boldst`.
+  - Copy igual al diseño: «Envío», «En el local», «Marcar listo» y los textos de ayuda de las columnas.
+  - La franja tiene íconos y mide 240 px; «Enlaces y QR» está al pie.
+  - Los filtros van en un contenedor blanco; el buscador mide 260 px y tiene lupa.
+  - La espera tiene reloj y se muestra en 14/600.
+  - Los botones del diálogo miden 44 px y el total y el cambio usan `tabular-nums`.
+  - A 390 px, la franja tiene un degradado que indica que se puede desplazar.
+- Desvío: la marca muestra los códigos del negocio y de la sucursal, porque Ops no recibe sus nombres.
+- Validación del código (segunda pasada): APROBADO CON OBSERVACIONES.
+  - Corregido después: «Para llevar» ahora incluye también «Recoger programado» (PICKUP), y dos mensajes que decían «Delivery» ahora dicen «envío».
+  - Pendiente para el panel del pedido: a 1440 px, el texto de las tarjetas se parte en dos líneas.

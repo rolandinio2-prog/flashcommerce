@@ -14,8 +14,6 @@ import {
   type StaffSessionUser,
 } from "../../../../lib/flash-api";
 
-import CommercialLinksPanel from "./commercial-links-panel";
-
 import OpsOrdersClient from "./ops-orders-client";
 
 interface OpsSessionClientProps {
@@ -599,55 +597,11 @@ export default function OpsSessionClient({
   }
 
   return (
-    <>
-      <div className="border-b border-zinc-800 bg-zinc-950 text-white">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-6 py-3 text-sm">
-          <div>
-            <span className="font-black">{sessionUser.displayName}</span>
-            <span className="ml-2 text-zinc-400">
-              {sessionUser.userCode} · {sessionUser.role}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {(sessionUser.role === "ADMIN" ||
-              sessionUser.role === "MANAGER" ||
-              sessionUser.role === "CASHIER") && (
-              <a
-                href="/tracking"
-                className="rounded-lg border border-zinc-700 px-3 py-2 font-bold hover:bg-zinc-800"
-              >
-                Seguimiento
-              </a>
-            )}
-
-            {(sessionUser.role === "ADMIN" || sessionUser.role === "MANAGER") && (
-              <a
-                href="/admin"
-                className="rounded-lg border border-zinc-700 px-3 py-2 font-bold hover:bg-zinc-800"
-              >
-                Administración
-              </a>
-            )}
-            <button
-              type="button"
-              onClick={() => void handleLogout()}
-              className="rounded-lg border border-zinc-700 px-3 py-2 font-bold hover:bg-zinc-800"
-            >
-              Cerrar sesión
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {(sessionUser.role === "ADMIN" || sessionUser.role === "MANAGER") && (
-        <CommercialLinksPanel key={`${sessionUser.tenantCode}:${sessionUser.branchCode}:${sessionUser.sessionId}`} />
-      )}
-      <OpsOrdersClient
-        tenantCode={sessionUser.tenantCode}
-        branchCode={sessionUser.branchCode}
-        operator={sessionUser}
-      />
-    </>
+    <OpsOrdersClient
+      tenantCode={sessionUser.tenantCode}
+      branchCode={sessionUser.branchCode}
+      operator={sessionUser}
+      onLogout={() => void handleLogout()}
+    />
   );
 }
