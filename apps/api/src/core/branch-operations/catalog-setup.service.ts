@@ -15,6 +15,7 @@ import {
 } from './branch-operations.service';
 
 export const MAX_IMAGE_BYTES = 512_000;
+const STORE_LAYOUTS: readonly string[] = ['VITRINA', 'MOSTRADOR', 'LIBRETA'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const imageUrl = (id: string) => `/api/v1/catalog/images/${id}`;
 
@@ -306,12 +307,49 @@ export class CatalogSetupService {
   }
 
   async getBranding(p: StaffSessionPrincipal) {
-    const r = await this.db.query<{ logo_image_id: string | null }>(
-      'select logo_image_id::text from public.tenant_branding where tenant_id=$1::uuid',
+    const r = await this.db.query<{
+      logo_image_id: string | null;
+      store_layout: string;
+    }>(
+      'select logo_image_id::text, store_layout from public.tenant_branding where tenant_id=$1::uuid',
       [p.tenantId],
     );
     const id = r.rows[0]?.logo_image_id;
-    return { logoUrl: id ? imageUrl(id) : null };
+    return {
+      logoUrl: id ? imageUrl(id) : null,
+      storeLayout: r.rows[0]?.store_layout ?? 'VITRINA',
+    };
+  }
+
+  /** W1: the business chooses how its store looks on a computer. */
+  async setStoreLayout(p: StaffSessionPrincipal, input: unknown) {
+    const v = objectInput(input, ['storeLayout']);
+    const layout = v.storeLayout;
+    if (typeof layout !== 'string' || !STORE_LAYOUTS.includes(layout)) {
+      throw new BadRequestException('Elige Vitrina, Mostrador o Libreta.');
+    }
+    return this.db.withTransaction(async (c) => {
+      await this.operations.authorize(c, p, true);
+      const before = await c.query<{ store_layout: string }>(
+        'select store_layout from public.tenant_branding where tenant_id=$1::uuid for update',
+        [p.tenantId],
+      );
+      await c.query(
+        `insert into public.tenant_branding (tenant_id, store_layout) values ($1::uuid,$2)
+         on conflict (tenant_id) do update set store_layout=excluded.store_layout, updated_at=now()`,
+        [p.tenantId, layout],
+      );
+      await this.operations.audit(
+        c,
+        p,
+        'STORE_LAYOUT_SET',
+        null,
+        'Configuración del catálogo',
+        { storeLayout: before.rows[0]?.store_layout ?? 'VITRINA' },
+        { storeLayout: layout },
+      );
+      return { storeLayout: layout };
+    });
   }
 
   async setLogo(p: StaffSessionPrincipal, input: unknown) {

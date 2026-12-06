@@ -2,6 +2,8 @@
 
 Pega en el chat nuevo: «Lee `design/HANDOFF.md` y `design/PLAN.md` y continúa con la fase 4 (Ops/Admin)», o con el pendiente que elijas.
 
+> Rediseño web (Ops/Admin, consola de plataforma y tienda en computadora): tiene su propio apartado en [`design/web/PLAN.md`](web/PLAN.md) y su archivo `design/web/fastpay-web.pen`. Usa los mismos tokens y reglas que este documento.
+
 ## Contexto
 - Proyecto: `C:\Projects\FlashCommerce` (FastPay: app de clientes, app del repartidor, Ops/Admin, API). Responder siempre en español.
 - El rediseño v3 de la app de clientes está en Pencil, pasado a código y en producción (S37 a S40, 2026-12-03 a 2026-12-05).

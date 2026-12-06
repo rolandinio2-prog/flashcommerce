@@ -100,12 +100,14 @@ export class CatalogService {
       branch_name: string;
       timezone: string;
       logo_image_id: string | null;
+      store_layout: string | null;
     }>(
       `
         select
           t.code as tenant_code,
           t.name as tenant_name,
           (select tb.logo_image_id::text from public.tenant_branding tb where tb.tenant_id = t.id) as logo_image_id,
+          (select tb.store_layout from public.tenant_branding tb where tb.tenant_id = t.id) as store_layout,
           b.code as branch_code,
           b.name as branch_name,
           b.timezone
@@ -289,6 +291,8 @@ export class CatalogService {
         logoUrl: branch.logo_image_id
           ? `/api/v1/catalog/images/${branch.logo_image_id}`
           : null,
+        // W1: how the store looks on a computer; VITRINA when the business never chose one.
+        storeLayout: branch.store_layout ?? 'VITRINA',
       },
       branch: {
         code: branch.branch_code,

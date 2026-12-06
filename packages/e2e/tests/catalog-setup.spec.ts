@@ -107,6 +107,14 @@ test('catalog setup: categories, product photo and logo for a new business', asy
     expect(image.headers()['content-type']).toBe('image/png');
     expect(image.headers()['cache-control']).toContain('immutable');
 
+    // W1: the store style for computers starts as Vitrina; the admin changes it and the store gets it.
+    expect((catalog.tenant as { storeLayout?: string }).storeLayout).toBe('VITRINA');
+    expect(await (await request.get(cfg('/branding'), { headers: admin })).json()).toMatchObject({ storeLayout: 'VITRINA' });
+    expect((await request.patch(cfg('/branding/store-layout'), { headers: admin, data: { storeLayout: 'NEON' } })).status()).toBe(400);
+    expect(await (await request.patch(cfg('/branding/store-layout'), { headers: admin, data: { storeLayout: 'LIBRETA' } })).json()).toEqual({ storeLayout: 'LIBRETA' });
+    const restyled = (await (await request.get(api(`/catalog?tenant=${code}&branch=CENTRAL`))).json()) as { tenant: { storeLayout: string; logoUrl: string | null } };
+    expect(restyled.tenant).toMatchObject({ storeLayout: 'LIBRETA', logoUrl: `/api/v1/catalog/images/${logo.id}` });
+
     // Hiding a category hides it from the store.
     await request.patch(cfg(`/categories/${blusas.id}`), { headers: admin, data: { active: false } });
     const after = (await (await request.get(api(`/catalog?tenant=${code}&branch=CENTRAL`))).json()) as { categories: { name: string }[] };
