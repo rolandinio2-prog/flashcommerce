@@ -114,3 +114,9 @@ textarea.input { padding: 10px 14px; }
   .row > .grow { flex-basis: 160px; }
   .sections { width: auto; }
 }
+
+/* Team */
+@media (min-width: 1180px) { .gridTeam { grid-template-columns: minmax(0, 1fr) 360px; } }
+.avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--fondo); display: grid; place-items: center; font-size: 13px; font-weight: 600; flex: none; }
+.chipMuted { background: var(--fondo); color: var(--piedra); }
+.chipBusy { background: var(--fondo); color: var(--tinta); }

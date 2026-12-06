@@ -1,12 +1,6 @@
-import OpsUsersClient from "../../ops/components/ops-users-client";
+import { redirect } from "next/navigation";
 
-export default function AdminOperatorsPage() {
-  return (
-    <OpsUsersClient
-      tenantCode="POLLO001"
-      branchCode="SUC001"
-      returnHref="/admin"
-      returnLabel="Volver a administración"
-    />
-  );
+/** W4: people are managed in Administración › Equipo. */
+export default function Page() {
+  redirect("/admin?section=team&team=operators");
 }

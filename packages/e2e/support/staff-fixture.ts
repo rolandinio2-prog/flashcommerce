@@ -271,6 +271,10 @@ export class StaffFixture {
         await this.client.query(`delete from public.delivery_drivers where id = any($1::uuid[])`, [ids]);
       }
       if (this.created.length) {
+        // Users a test created through the UI reference the fixture admin as created_by.
+        const made = await this.client.query<{ id: string }>(
+          `select id::text from public.staff_users where created_by_user_id = any($1::uuid[])`, [this.created]);
+        this.created.push(...made.rows.map((r) => r.id));
         // Sessions and memberships cascade from staff_users.
         await this.client.query(`delete from public.staff_sessions where user_id = any($1::uuid[])`, [this.created]);
         await this.client.query(`delete from public.staff_users where id = any($1::uuid[])`, [this.created]);

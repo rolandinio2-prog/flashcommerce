@@ -10,19 +10,17 @@ import {
   type OperationsCapabilities,
   type StaffSessionUser,
 } from "../../../../lib/flash-api";
-import OpsDriversClient from "../../ops/components/ops-drivers-client";
 import OpsStrip from "../../ops/components/ops-strip";
-import OpsUsersClient from "../../ops/components/ops-users-client";
 import w2 from "../../ops/components/ops-w2.module.css";
 import AdminBranchLocationPanel from "./admin-branch-location-panel";
 import AdminBranchOperationsPanel from "./admin-branch-operations-panel";
 import AdminCatalogSetup from "./admin-catalog-setup";
 import AdminDevQrPaymentClient from "./admin-dev-qr-payment-client";
 import AdminProductsSection from "./admin-products-section";
+import AdminTeam, { type TeamTab } from "./admin-team";
 import s from "./admin.module.css";
 
 type Section = "catalog" | "products" | "branch" | "team" | "tests";
-type Team = "operators" | "drivers";
 
 const SECTIONS: { id: Section; label: string; adminOnly: boolean }[] = [
   { id: "catalog", label: "Catálogo", adminOnly: true },
@@ -46,7 +44,7 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [section, setSection] = useState<Section | null>(readSection);
-  const [team, setTeam] = useState<Team | null>(null);
+  const [team, setTeam] = useState<TeamTab | null>(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("team") === "drivers" ? "drivers" : null));
 
   useEffect(() => {
     let cancelled = false;
@@ -101,7 +99,7 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
 
   const sections = SECTIONS.filter((x) => (!x.adminOnly || isAdmin) && (x.id !== "tests" || testsEnabled));
   const current: Section = section && sections.some((x) => x.id === section) ? section : sections[0].id;
-  const teamTab: Team = isAdmin ? team ?? "operators" : "drivers";
+  const teamTab: TeamTab = isAdmin ? team ?? "operators" : "drivers";
 
   function go(next: Section) {
     setSection(next);
@@ -145,9 +143,7 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
                 <button type="button" className={s.filter} aria-pressed={teamTab === "drivers"} onClick={() => setTeam("drivers")}>Repartidores</button>
               </div>
             )}
-            {teamTab === "operators"
-              ? <OpsUsersClient tenantCode={tenantCode} branchCode={branchCode} embedded />
-              : <OpsDriversClient tenantCode={tenantCode} branchCode={branchCode} embedded />}
+            <AdminTeam key={teamTab} tab={teamTab} isAdmin={isAdmin} currentUserId={user.userId} />
           </div>
         )}
         {current === "tests" && <AdminDevQrPaymentClient />}

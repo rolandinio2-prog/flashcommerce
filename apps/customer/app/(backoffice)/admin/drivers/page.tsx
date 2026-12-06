@@ -1,12 +1,6 @@
-import OpsDriversClient from "../../ops/components/ops-drivers-client";
+import { redirect } from "next/navigation";
 
-export default function AdminDriversPage() {
-  return (
-    <OpsDriversClient
-      tenantCode="POLLO001"
-      branchCode="SUC001"
-      returnHref="/admin"
-      returnLabel="Volver a administración"
-    />
-  );
+/** W4: people are managed in Administración › Equipo. */
+export default function Page() {
+  redirect("/admin?section=team&team=drivers");
 }
