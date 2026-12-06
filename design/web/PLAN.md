@@ -321,3 +321,8 @@ Queda para el código:
   - La franja no muestra el contador de Pedidos.
 - Pendiente de decidir: el catálogo real tiene combos antiguos como productos sueltos (68 filas). Se podrían agrupar bajo su producto.
 - La prueba `catalog-setup.spec.ts` ahora busca «Logo y estilo de la tienda» y el botón «Agregar».
+
+### W4 Administración, paso a código, parte 2 (2026-12-06): Equipo
+- Equipo › Operadores y Equipo › Repartidores usan el diseño `Administración, equipo` (ap7fh): tabla con persona, rol o vehículo y estado, el botón «Nueva clave» y el menú de la fila; el formulario a la derecha; las credenciales se muestran una sola vez.
+- /admin/operators y /admin/drivers redirigen a `/admin?section=team&team=…`. Se quitaron los componentes viejos `ops-users-client.tsx` y `ops-drivers-client.tsx`.
+- Nueva prueba `admin-team.spec.ts`. El fixture de e2e ahora borra también los usuarios que el admin de prueba creó desde la pantalla.
