@@ -643,3 +643,46 @@
 .checkoutContact .contactAutoFailure { justify-content: flex-end; margin-top: 8px; }
 .checkoutContact .contactAutoFailure button { border-radius: 12px; font-size: 14px; font-weight: 600; }
 .checkoutPanel .primary:disabled { background: var(--fondo); color: var(--piedra); }
+
+/* Web redesign W1/W1b: product rows and tiles for each store style on a computer (store-page.module.css has the rest). */
+@media (min-width: 1024px) {
+  .vitrina .thumbnail > span, .mostrador .thumbnail > span, .libreta .thumbnail > span { width: 100%; height: 100%; display: grid; place-items: center; background: var(--primario-suave); color: var(--primario-texto); font-size: 14px; font-weight: 600; }
+  .sheet { margin: auto; border-radius: 20px; width: min(100% - 48px, 560px); }
+
+  .vitrina .rowList { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); grid-auto-rows: 202px; gap: 16px; }
+  .vitrina .rowList > .productRow:first-child { grid-row: span 2; }
+  .vitrina .rowList > .productRow:only-child { grid-column: 1 / -1; }
+  .vitrina .productRow { position: relative; padding: 0; border: 0; border-radius: 20px; overflow: hidden; background: var(--tinta); }
+  .vitrina .rowPhoto { position: absolute; inset: 0; width: auto; height: auto; flex: none; }
+  .vitrina .rowPhoto .thumbnail { width: 100%; height: 100%; border-radius: 0; }
+  .vitrina .rowPhoto .thumbnail img { object-fit: cover; background: none; }
+  .vitrina .rowInfo { position: absolute; inset: auto 0 0 0; z-index: 1; padding: 48px 84px 20px 24px; background: linear-gradient(180deg, #14182000 0%, #141820B3 35%, #141820F0 100%); }
+  .vitrina .productRow .rowName { font-size: 22px; color: var(--blanco); }
+  .vitrina .productRow .rowDesc { font-size: 14px; color: var(--sobre-oscuro); }
+  .vitrina .productRow .rowPrice { font-size: 20px; color: var(--blanco); }
+  .vitrina .productRow .rowNote { color: var(--sobre-oscuro); }
+  .vitrina .rowAdd { z-index: 2; right: 20px; bottom: 20px; border: 0; border-radius: 12px; }
+  .vitrina .tile .thumbnail { height: 180px; border-radius: 14px; }
+
+  .mostrador .productRow { flex-direction: row-reverse; align-items: center; gap: 20px; padding: 16px 0; }
+  .mostrador .rowPhoto, .mostrador .rowPhoto .thumbnail { flex: 0 0 112px; width: 112px; height: 112px; border-radius: 14px; }
+  .mostrador .rowName { font-size: 18px; }
+  .mostrador .rowDesc { font-size: 14px; }
+  .mostrador .tile .thumbnail { height: 160px; border-radius: 14px; }
+
+  .libreta .rowList { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .libreta .productRow { flex-direction: column-reverse; justify-content: flex-end; gap: 0; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: var(--blanco); }
+  .libreta .rowPhoto { flex: none; width: 100%; height: 180px; }
+  .libreta .rowPhoto .thumbnail { width: 100%; height: 100%; border-radius: 0; }
+  .libreta .rowInfo { padding: 16px; }
+  .libreta .tileGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .libreta .tile { padding-bottom: 16px; border-radius: 14px; overflow: hidden; background: var(--blanco); }
+  .libreta .tile .thumbnail { height: 180px; border-radius: 0; }
+  .libreta .tile > :not(:first-child) { margin-inline: 16px; }
+}
+@media (min-width: 1024px) {
+  .mostrador .catalogCompact { max-width: none; padding-inline: 56px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .libreta .rowList, .libreta .tileGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

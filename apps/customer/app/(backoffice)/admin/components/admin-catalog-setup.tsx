@@ -11,6 +11,8 @@ import {
   getCatalogCategories,
   setCatalogLogo,
   setCatalogProductImage,
+  setStoreLayout,
+  type StoreLayoutValue,
   updateCatalogCategory,
   uploadCatalogImage,
 } from "../../../../lib/flash-api";
@@ -222,6 +224,54 @@ function ProductPhotos({ revision }: { revision: number }) {
   );
 }
 
+const STORE_LAYOUTS: { value: StoreLayoutValue; name: string; detail: string; preview: string[] }[] = [
+  { value: "VITRINA", name: "Vitrina", detail: "Portada oscura con tu producto estrella y fotos grandes. Es la que usamos si no eliges otra.", preview: ["bg-zinc-900 h-5", "bg-zinc-300 h-3 w-2/3", "bg-zinc-300 h-3 w-1/3"] },
+  { value: "MOSTRADOR", name: "Mostrador", detail: "Una foto a todo el ancho, el menú en lista y el pedido siempre a la vista.", preview: ["bg-zinc-400 h-5 w-3/4", "bg-zinc-200 h-2 w-3/4", "bg-zinc-200 h-2 w-3/4"] },
+  { value: "LIBRETA", name: "Libreta", detail: "Categorías a la izquierda, tarjetas de productos y el pedido a la derecha.", preview: ["bg-zinc-200 h-2 w-1/4", "bg-zinc-300 h-5 w-1/2", "bg-zinc-200 h-2 w-1/4"] },
+];
+
+/** W1: how the store looks on a computer. On a phone it always looks the same. */
+function StoreLayoutPicker() {
+  const [layout, setLayout] = useState<StoreLayoutValue | undefined>(undefined);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    getCatalogBranding().then((b) => setLayout(b.storeLayout ?? "VITRINA"), (e: unknown) => setError(message(e)));
+  }, []);
+  async function choose(value: StoreLayoutValue) {
+    if (value === layout || saving) return;
+    const previous = layout;
+    setLayout(value); setSaving(true); setError(null); setNotice(null);
+    try {
+      setLayout((await setStoreLayout(value)).storeLayout);
+      setNotice(`Tu tienda en computadora ahora usa el estilo ${STORE_LAYOUTS.find((l) => l.value === value)?.name}.`);
+    } catch (e) {
+      setLayout(previous); setError(message(e));
+    } finally { setSaving(false); }
+  }
+  return (
+    <fieldset disabled={layout === undefined || saving} aria-busy={saving}>
+      <legend className="mb-1 font-black">Estilo de la tienda</legend>
+      <p className="mb-3 text-sm text-zinc-600">Cómo ven tu tienda los compradores en una computadora. En el celular se ve igual con cualquier estilo.</p>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {STORE_LAYOUTS.map((l) => (
+          <label key={l.value} className={`flex cursor-pointer flex-col gap-2 rounded-xl border-2 p-3 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 ${layout === l.value ? "border-zinc-950 bg-zinc-50" : "border-zinc-200"}`}>
+            <input type="radio" name="store-layout" value={l.value} checked={layout === l.value} onChange={() => void choose(l.value)} className="sr-only" />
+            <span aria-hidden="true" className="flex h-16 flex-col gap-1 rounded-lg border border-zinc-200 bg-white p-2">
+              {l.preview.map((c, i) => <span key={i} className={`block rounded ${c.includes("w-") ? c : `${c} w-full`}`} />)}
+            </span>
+            <span className="font-bold">{l.name}{layout === l.value && <span className="ml-2 text-xs font-bold text-emerald-700">En uso</span>}</span>
+            <span className="text-sm text-zinc-600">{l.detail}</span>
+          </label>
+        ))}
+      </div>
+      <p role="status" className="mt-2 text-sm text-emerald-700">{notice}</p>
+      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+    </fieldset>
+  );
+}
+
 /** R4c: what a new business needs to start selling: logo, categories and product photos. */
 export default function AdminCatalogSetup() {
   const [revision, setRevision] = useState(0);
@@ -235,6 +285,7 @@ export default function AdminCatalogSetup() {
         <h3 className="mb-2 font-black">Logo</h3>
         <Logo />
       </div>
+      <StoreLayoutPicker />
       <div>
         <h3 className="mb-2 font-black">Categorías</h3>
         <Categories onChanged={() => setRevision((r) => r + 1)} />

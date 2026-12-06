@@ -82,6 +82,12 @@ export class CatalogSetupController {
   setLogo(@Req() r: StaffAuthenticatedRequest, @Body() body: unknown) {
     return this.setup.setLogo(r.staff, body);
   }
+
+  @Patch('branding/store-layout')
+  @OperationPermission('configuration.write')
+  setStoreLayout(@Req() r: StaffAuthenticatedRequest, @Body() body: unknown) {
+    return this.setup.setStoreLayout(r.staff, body);
+  }
 }
 
 /** Public product photos and logos. */

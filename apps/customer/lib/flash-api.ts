@@ -2069,7 +2069,9 @@ export function updateCatalogCategory(id:string,value:{name?:string;active?:bool
 /** Uploads an image already resized in the browser (see lib/image-resize.ts). */
 export function uploadCatalogImage(image:Blob){return apiRequest<{id:string;url:string}>(CONFIG+'/images',{method:'POST',body:image,headers:{'Content-Type':image.type}});}
 export function setCatalogProductImage(productId:string,imageId:string|null){return apiRequest<{imageUrl:string|null}>(CONFIG+'/products/'+encodeURIComponent(productId)+'/image',{method:'PATCH',body:JSON.stringify({imageId})});}
-export function getCatalogBranding(signal?:AbortSignal){return apiRequest<{logoUrl:string|null}>(CONFIG+'/branding',{cache:'no-store',signal});}
+export type StoreLayoutValue='VITRINA'|'MOSTRADOR'|'LIBRETA';
+export function getCatalogBranding(signal?:AbortSignal){return apiRequest<{logoUrl:string|null;storeLayout?:StoreLayoutValue}>(CONFIG+'/branding',{cache:'no-store',signal});}
+export function setStoreLayout(storeLayout:StoreLayoutValue){return apiRequest<{storeLayout:StoreLayoutValue}>(CONFIG+'/branding/store-layout',{method:'PATCH',body:JSON.stringify({storeLayout})});}
 export function setCatalogLogo(imageId:string|null){return apiRequest<{logoUrl:string|null}>(CONFIG+'/branding/logo',{method:'PATCH',body:JSON.stringify({imageId})});}
 export function getBranchServices(signal?:AbortSignal){return apiRequest<BranchServices>('/api/v1/ops/branch-configuration/services',{cache:'no-store',signal});}
 export function saveBranchPayments(value:{cashOnDelivery:boolean;reason:string}){return apiRequest<{cashOnDelivery:boolean}>('/api/v1/ops/branch-configuration/payments',{method:'PATCH',body:JSON.stringify(value)});}

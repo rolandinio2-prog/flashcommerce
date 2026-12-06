@@ -51,6 +51,7 @@ import OrderTrackingModal from "./order-tracking-modal";
 import StoreHeader from "./store-header";
 import { CatalogContext, type CatalogValue } from "./catalog-context";
 import StoreCatalog from "./store-catalog";
+import { DesktopOrder, StoreCover, storeLayoutOf } from "./store-desktop";
 import { getCustomerOrderStatusLabel } from "./customer-order-labels";
 import type { Product } from "./cart-model";
 
@@ -74,6 +75,8 @@ export interface Catalog {
     code: string;
     name: string;
     logoUrl?: string | null;
+    /** W1: how the store looks on a computer (VITRINA, MOSTRADOR or LIBRETA). */
+    storeLayout?: string | null;
   };
 
   branch: {
@@ -1425,8 +1428,24 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     decreaseProduct,
   };
 
+  const storeLayout = storeLayoutOf(catalog.tenant.storeLayout);
+  const layoutClass = { VITRINA: "vitrina", MOSTRADOR: "mostrador", LIBRETA: "libreta" }[storeLayout];
+  const cartCurrency = cartItems[0]?.product.currency ?? "BOB";
+  const continueToCheckout = () => {
+    if (cartActions.isBusy() || cartUncertain || cartLoading) return;
+    setCartOpen(false);
+    setCheckoutOpen(true);
+    if (tableContext) {
+      setOrderType("DINE_IN");
+      setTableCode(tableContext.table.code);
+    } else if (reservationPreorder) {
+      setOrderType("DINE_IN");
+      setTableCode(reservationPreorder.table.code);
+    }
+  };
+
   return (
-    <main data-customer-order-page="true" className={`${orderStyles.scope} min-h-screen bg-white pb-28`}>
+    <main data-customer-order-page="true" data-store-layout={storeLayout} className={`${orderStyles.scope} ${storeStyles[layoutClass]} ${orderStyles[layoutClass]} min-h-screen bg-white pb-28`}>
       <CustomerPageZoomGuard />
 
       {deliveryMapOpen && checkoutOpen && orderType === 'DELIVERY' && <DeliveryAddressMap
@@ -1475,16 +1494,25 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
           CATÁLOGO
       ====================================================== */}
 
-      <CatalogContext value={catalogValue}>
-        <StoreCatalog />
-      </CatalogContext>
+      <div className={storeStyles.storeBody}>
+        <StoreCover layout={storeLayout} catalog={catalog} />
+        <CatalogContext value={catalogValue}>
+          <StoreCatalog />
+        </CatalogContext>
+        {storeLayout !== "VITRINA" && <DesktopOrder
+          items={cartItems} total={totalAmount} currency={cartCurrency}
+          ready={cartReady && !draftRestoring && !cartUncertain} busy={cartBusy} pendingActions={pendingCartActions}
+          onAdd={(product) => { const original = findCatalogProduct(product.baseProductId ?? product.id); if (original) void addProduct(original, product.riceChoice); }}
+          onDecrease={(id) => void decreaseProduct(id)} onRemove={(id) => void removeProduct(id)}
+          onContinue={continueToCheckout} />}
+      </div>
 
       {/* =====================================================
           BARRA INFERIOR DEL CARRITO
       ====================================================== */}
 
       {totalItems > 0 && (
-        <div className={storeStyles.cartBar}>
+        <div className={`${storeStyles.cartBar} ${storeLayout !== "VITRINA" ? storeStyles.cartBarMobileOnly : ""}`}>
           <button type="button" className={storeStyles.cartButton} onClick={() => setCartOpen(true)}>
             <span className={storeStyles.cartCount}>
               <span className={storeStyles.cartBadge} aria-hidden="true">{totalItems}</span>
@@ -1506,18 +1534,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
         onClose={() => setCartOpen(false)}
         onAdd={(product) => { const original = findCatalogProduct(product.baseProductId ?? product.id); if (original) void addProduct(original,product.riceChoice); }}
         onDecrease={(id) => void decreaseProduct(id)} onRemove={(id) => void removeProduct(id)}
-        onContinue={() => {
-          if (cartActions.isBusy() || cartUncertain || cartLoading) return;
-          setCartOpen(false);
-          setCheckoutOpen(true);
-          if (tableContext) {
-            setOrderType("DINE_IN");
-            setTableCode(tableContext.table.code);
-          } else if (reservationPreorder) {
-            setOrderType("DINE_IN");
-            setTableCode(reservationPreorder.table.code);
-          }
-        }}
+        onContinue={continueToCheckout}
       />}
 
       {/* =====================================================

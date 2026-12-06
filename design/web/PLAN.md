@@ -1,0 +1,176 @@
+# Rediseño web de FastPay: Ops/Admin, consola de plataforma y tienda en computadora
+
+Apartado hermano de `design/PLAN.md`. Valen sus tokens, reglas de calidad, validador y flujo por lotes; aquí solo va lo propio de la web.
+
+- Archivo Pencil: `design/web/fastpay-web.pen`, con las mismas variables (`$primario`, `$tinta`, `$piedra`, `$linea`, `$fondo`, `$blanco`, `$ok`, `$primario-suave`, `$primario-texto`, `$font` = Poppins).
+- Guías oficiales de Pencil: `guide/web-app.md` para Ops/Admin y la consola, y `guide/landing-page.md` para la tienda.
+- Tamaños de pantalla: 1440 × 900 como base; se revisa a 1280 y 1024. La tienda también se revisa a 768.
+- Capturas del estado actual (2026-12-05, stack local, 1440 px): `design/web/diagnostico/*.png`.
+
+## 1. Inventario (estado actual)
+
+| Pantalla | Ruta | Captura | Lo que se ve |
+|---|---|---|---|
+| Operaciones (KDS) | `/ops` | `ops.png` | Barra negra. Tarjeta «Enlaces y QR» encima del título. Pestañas Pedidos, Caja, Mesas, Reservas, Envíos y Videos. Tablero de 4 columnas sin límite: la página mide **24 649 px** de alto con 75 pedidos. Montos «BOB 360.00». |
+| Seguimiento | `/tracking` | `tracking.png` | Rótulos en mayúsculas («EN REPARTO»), «Pago: PAID» en inglés, fechas «28/9/26, 11:22 a. m.», texto técnico «confirmados con POD». |
+| Administración | `/admin` | `admin.png` | Una sola página de **7218 px**: catálogo, fotos de ~60 productos, operación de la sucursal, datos del local, usuarios y simulación de pagos QR, todo seguido. |
+| Repartidores | `/admin/drivers` | `admin-drivers.png` | Formulario y lista lado a lado. Código en monoespaciada, enlaces azules fuera de la marca. |
+| Operadores | `/admin/operators` (y `/ops/users`, que redirige aquí) | `admin-operators.png` | Mismo esquema que repartidores. |
+| Consola de plataforma | `/platform` | `platform-login.png`, `platform.png` | Columna estrecha centrada en 1440 px, fuente del sistema (no Poppins), «FLASHCOMMERCE CLOUD» en mayúsculas, separadores « · ». |
+| Tienda (menú) | `/`, `/menu/POLLO001/SUC001` | `store-home.png`, `store-menu.png` | La versión móvil estirada a 1100 px: lista de pollos con foto pequeña, sin portada ni carrito visible al lado. Jugos sin foto. «Jugo de maracuyá · Jarra». |
+| Tienda (lista y marca) | `/tiendas`, `/menu/POLLO001` | `store-tiendas.png`, `store-menu-tenant.png` | Directorio y selección de sucursal. |
+| En vivo y videos | `/live/...`, `/videos/...` | `store-live.png`, `store-videos.png` | Heredan la versión móvil. |
+
+## 2. Brief: quién lo usa y qué le duele
+
+**Cocina y caja (Ops, rol MANAGER/ADMIN).** Está de pie, frente a una pantalla o una tablet, con las manos ocupadas. Necesita ver en 2 segundos qué pedidos están esperando y cuál es el próximo.
+- El tablero crece hacia abajo sin fin. Los pedidos antiguos «Confirmados» (61) tapan los nuevos.
+- Cada tarjeta repite cuadros de colores (pago, cliente, origen): mucho texto antes del botón.
+- Los montos usan «BOB 360.00» en lugar de «Bs 360».
+- La tarjeta «Enlaces y QR» ocupa el primer lugar, aunque se usa una vez.
+
+**Seguimiento (despachador).** Quiere saber qué envío va tarde y dónde está el repartidor.
+- No hay mapa ni alerta de atraso; los estados aparecen en inglés («PAID») y las siglas no se explican («POD»).
+
+**Administrador del negocio.** Entra pocas veces para cambiar el catálogo, los horarios, las fotos y el personal.
+- Todo está en una sola página larga, sin navegación. Encontrar «Datos de la sucursal» obliga a recorrer 60 productos.
+- La herramienta de desarrollo (simulación QR) se ve igual que lo demás.
+
+**Operador de plataforma (FastPay).** Da de alta negocios, precios y suscripciones.
+- Usa otra tipografía y otro estilo; parece otro producto. Hay mucho espacio vacío y ningún dato del estado de cada negocio.
+
+**Comprador en la tienda web (computadora).** Llega desde un enlace o un QR, quiere antojarse y pedir rápido.
+- La página es la app del celular estirada. No hay portada con la marca y la comida, el carrito no está a la vista y las fotos son pequeñas o faltan.
+
+Tono común a todas las pantallas: español de Bolivia, «Bs 21», las mismas palabras que la app (pedido, envío, repartidor), sin mayúsculas sostenidas ni « · ».
+
+## 3. Direcciones visuales (elige una)
+
+Todas usan Poppins y los tokens actuales; cambian la estructura y el carácter, no la marca.
+
+### A. Mostrador
+Ops como una barra de pedidos de cocina. Una franja lateral de `$tinta` con la navegación (Pedidos, Caja, Mesas, Envíos, Catálogo, Equipo). Las columnas tienen alto fijo y su propio desplazamiento, y en cada una manda el número del pedido en grande con su tiempo de espera. Un pedido atrasado se pinta con `$primario-suave`. Admin pasa a secciones con su propio menú. La tienda abre con una portada a todo el ancho con la mejor foto del negocio, y tiene un carrito fijo a la derecha.
+- Fuerte: lo más legible a 2 metros y el cambio más grande frente a hoy.
+- Riesgo: requiere más trabajo de código en Ops (desplazamiento por columna, cálculo de atraso).
+
+### B. Libreta
+Claro y sereno: fondo `$fondo`, contenido en hojas blancas sin sombras, navegación superior delgada. Ops muestra una lista agrupada por estado, con la fila del pedido y su acción a la derecha, en lugar de un tablero. La tienda es una carta de dos columnas: categorías fijas a la izquierda y productos con fotos grandes a la derecha.
+- Fuerte: es la más rápida de pasar a código y la más parecida a la app actual.
+- Riesgo: es la menos «impactante» de las tres.
+
+### C. Vitrina
+La tienda es la protagonista. Tiene una portada oscura de `$tinta` con la foto del producto estrella, precio grande y un solo botón rojo. Los productos están en una cuadrícula de fotos grandes con diferentes tamaños (el destacado ocupa dos espacios) y el carrito se abre como panel lateral. Ops y Admin comparten la estructura de A pero en claro.
+- Fuerte: lo más vistoso para los compradores, lo que pediste para las tiendas.
+- Riesgo: depende de que cada negocio tenga buenas fotos; los productos sin foto necesitan un diseño propio.
+
+**Recomendación:** C para la tienda y A para Ops/Admin y la consola. Comparten la franja de navegación y las reglas, y cada público recibe lo que necesita: impacto para el comprador y lectura rápida para la cocina.
+
+### Decisión del usuario (2026-12-05)
+- La dirección principal es **C. Vitrina**: tienda con portada oscura y cuadrícula de fotos; Ops, Admin y consola con el tablero y la franja lateral en claro.
+- **Plus de configuración:** cada negocio elige en Administración el estilo de su tienda en computadora:
+  - Vitrina (C), que es la predeterminada;
+  - Mostrador (A): foto a todo el ancho con el pedido siempre a la derecha;
+  - Libreta (B): carta en tarjetas con las categorías a la izquierda.
+- Reglas del plus:
+  - Los tres estilos usan los mismos datos, tokens y textos; solo cambia la composición.
+  - El celular no cambia.
+- Bocetos en `fastpay-web.pen`, página «Direcciones»: `A Mostrador, tienda`, `B Libreta, tienda`, `C Vitrina, tienda`, `A Mostrador, Ops`, `B Libreta, Ops` y `C Vitrina, Ops`.
+- Lo que necesita en código:
+  - un campo nuevo por negocio, `storeLayout`, con los valores `VITRINA`, `MOSTRADOR` y `LIBRETA` y `VITRINA` como predeterminado;
+  - que la API lo entregue en el menú público;
+  - un selector con vista previa en Administración.
+
+## 4. Lotes
+- W1: tienda en computadora, estilo Vitrina (portada, menú, producto, carrito, producto sin foto).
+- W1b: los estilos Mostrador y Libreta sobre las mismas piezas de W1.
+- W4 incluye «Estilo de la tienda» en Administración, con las tres opciones y su vista previa.
+- W2: Ops (tablero de pedidos y detalle), Caja y Envíos.
+- W3: Seguimiento con mapa y atrasos.
+- W4: Administración por secciones (catálogo, sucursal, equipo).
+- W5: Consola de plataforma.
+
+Cada lote sigue el mismo ciclo: dibujar, validar con el validador, aprobación del usuario y paso a código.
+
+## 5. Notas de validación
+
+### W1 Vitrina (2026-12-05), primera pasada: RECHAZADO
+Corregido:
+- Las categorías miden 44 px de alto y tienen radio 12.
+- Las fichas sin foto dicen «Jugo de maracuyá», «Jugo de piña» y «Limonada».
+- El botón del carrito dice «Tu pedido, Bs 79».
+- Cada línea del panel tiene −/+ de 44 px; la primera usa un ícono de papelera cuando la cantidad es 1.
+- El diálogo del producto se acortó a 500 px.
+
+Excepciones de color permitidas solo sobre la portada `$tinta`:
+- `#C9CCD3`, texto secundario;
+- `#7BD8A6`, «Recibiendo pedidos».
+
+Los dos colores tienen contraste de 4,5:1 o más y no son tokens de la marca.
+
+«desde Bs 21» en Broaster y Parrilla coincide con el menú actual.
+
+Segunda pasada: **APROBADO CON OBSERVACIONES**, sin fallos nuevos.
+
+Pantallas de W1 en la página «W1 Tienda Vitrina» (X89Vp2): `Vitrina, inicio` hwGfK, `Vitrina, producto` nM39E (diálogo BxrRW) y `Vitrina, tu pedido` hrhch (panel a0Otp).
+
+Queda para el código:
+- el foco visible;
+- las cifras con `tabular-nums`;
+- la revisión a 1280, 1024 y 768;
+- que la pantalla de pago mantenga QR y «Efectivo al recibir».
+
+### W1b Estilos tienda (2026-12-05): RECHAZADO, luego corregido
+- Pantallas en la página «W1b Estilos tienda» (FcWgn): `Mostrador, inicio` JnXqw (pedido fijo Vfx81) y `Libreta, inicio` XRgqy.
+- Corregido:
+  - En Libreta, el precio y «Agregar» se tapaban. Ahora el precio va en su línea y debajo «Agregar» a todo el ancho, con 44 px de alto. Lo comprobé en la captura de Pollos y Bebidas.
+  - El subtítulo del pedido en Mostrador dice «Revisa tu pedido antes de pagar.», igual que Libreta.
+- Decisiones:
+  - Los botones del pie son blancos con borde en Mostrador (fondo blanco) y grises sin borde en Libreta (fondo `$fondo`), para contrastar con el fondo de cada estilo.
+  - Una tarjeta sola en su fila es aceptable.
+  - El diálogo del producto es el de W1 en los tres estilos.
+
+## 6. Paso a código
+
+### W1 + W1b (2026-12-06)
+
+**Datos**
+- `tenant_branding.store_layout` admite `VITRINA` (predeterminado), `MOSTRADOR` y `LIBRETA`. Migración: `20261212000100_tenant_store_layout_v1.sql`.
+- El cambio queda en la auditoría como `STORE_LAYOUT_SET`.
+- La API entrega el estilo como `tenant.storeLayout` en el menú público. Administración lo cambia con `PATCH ops/branch-configuration/branding/store-layout`, que pide el permiso `configuration.write`.
+
+**Tienda**
+- Componentes nuevos en `store-desktop.tsx`:
+  - `StoreCover`: la portada de Vitrina y la de Mostrador.
+  - `DesktopOrder`: el pedido a la vista en Mostrador y Libreta.
+- Los estilos están en `store-page.module.css` y `order-design.module.css`, solo a partir de 1024 px. El celular no cambia.
+- Libreta pone 2 tarjetas por fila entre 1024 y 1279 px.
+
+**Administración**
+- «Estilo de la tienda» en «Catálogo de la tienda», debajo del logo.
+
+**Pruebas**
+- `catalog-setup.spec.ts` comprueba:
+  - que el estilo predeterminado sea Vitrina;
+  - que un valor inválido dé 400;
+  - que el cambio llegue al menú público.
+
+**Validación**
+- El validador lo rechazó la primera vez. Corregido:
+  - Libreta a 1024 px;
+  - el logo en la portada de Mostrador;
+  - en Mostrador, la portada se muestra aunque no haya producto con foto (queda en `$tinta`);
+  - en Mostrador, el mismo margen izquierdo de 56 px;
+  - más fondo oscuro detrás del texto de las tarjetas de Vitrina;
+  - la fila del pedido en `1 / -1`.
+
+**Desvíos aceptados por el validador**
+- La cabecera actual se mantiene en los tres estilos, por los avisos de mesa y de pedido anticipado. En Mostrador, el logo y el nombre pasan a la portada.
+- `#C9CCD3` y `#7BD8A6` también se usan en la cabecera oscura de Vitrina, que tiene el mismo fondo `$tinta`.
+- Vitrina conserva la barra inferior y el carrito lateral que ya existían.
+- El detalle del producto es la hoja que ya existía, centrada a 560 px, sin la columna de foto grande.
+- En Mostrador:
+  - las guarniciones y las bebidas siguen como fichas;
+  - el precio va bajo la descripción.
+- Libreta usa el «+» redondo en lugar de «Agregar» a todo el ancho.
+- El producto estrella es el primer plato principal disponible con foto.
+- En el pedido lateral, «−» con cantidad 1 quita la línea; no hay ícono de papelera.

@@ -12,7 +12,10 @@ This skill is the FastPay layer on top of the official pen.dev skill. The offici
 1. Read `design/HANDOFF.md` (state, node ids, pending items) and `design/PLAN.md` (brief, tokens, rules, validation notes). They are the source of truth; this skill does not repeat their content.
 2. Load the screen rules: the user skill `frontend-design`. `canvas-design` is only for static marketing pieces, never for app screens.
 3. Read the official Pencil skill with the MCP tool `read_skill`: `SKILL.md`, then `execute.md`, `pen-schema.md` and the guide for the task (`guide/mobile-app.md` for the customer and driver apps, `guide/web-app.md` for Ops/Admin, `guide/code.md` or `code-website.md` for design-to-code).
-4. `get_app_state` to find the document. FastPay's is `file:///c%3A/Projects/FlashCommerce/design/fastpay-app.pen`, page «App clientes». Driver and Ops/Admin go on their own page or file (see HANDOFF «Próximos lotes»).
+4. `get_app_state` to find the document. FastPay has two:
+   - `file:///c%3A/Projects/FlashCommerce/design/fastpay-app.pen`: mobile apps, pages «App clientes» and «App repartidor». Rules in `design/PLAN.md`.
+   - `file:///c%3A/Projects/FlashCommerce/design/web/fastpay-web.pen`: Ops/Admin, platform console and the desktop store. Rules in `design/web/PLAN.md` (read it too; it adds the web brief and desktop sizes). Use `guide/web-app.md` (and `guide/landing-page.md` for the store).
+   `execute` acts on the open document that matches `uri` only if Pencil has it open; check `get_app_state` first, and never run a write on a document you did not mean.
 
 Never open a `.pen` file with Read, Grep or Bash: only the MCP tools.
 
