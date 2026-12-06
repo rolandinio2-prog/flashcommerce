@@ -20,7 +20,14 @@ export interface TenantSummary {
   staffCount: number;
   paidUntil: string | null;
   storeSubdomain: string | null;
-  subscription: { state: SubscriptionState; daysLeft: number } | null;
+  businessCategory?: string;
+  /** Override or the sum of the active products' prices. */
+  monthlyAmount: number;
+  /** An active user with the ADMIN role exists. */
+  hasAdmin: boolean;
+  /** Closed commission months still to collect. */
+  commissionDue: number;
+  subscription: { state: SubscriptionState; daysLeft: number; suspendsOn: string } | null;
 }
 export interface TenantDetail {
   id: string;

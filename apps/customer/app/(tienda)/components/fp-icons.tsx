@@ -1,4 +1,4 @@
-/* Lucide-style outline icons of design v3 (design/fastpay-app.pen), drawn with currentColor. */
+/* Lucide-style outline icons of design v3 (design/app/fastpay-app.pen), drawn with currentColor. */
 const ICONS = {
   home: 'M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4.3-4.3',

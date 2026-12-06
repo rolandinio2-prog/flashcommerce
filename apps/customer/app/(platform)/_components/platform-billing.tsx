@@ -1,544 +1,729 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
 import {
   type CommissionOverview,
   type CommissionStatement,
+  type DomainList,
   type PaymentMethod,
   type PlatformProduct,
   type PriceList,
   type Subscription,
-  type SubscriptionState,
+  type TenantDetail,
   type VideoSettings,
-  type CustomDomain,
-  type DomainList,
   platformApi,
 } from "../_lib/platform-api";
 import { platformError } from "./platform-errors";
+import { Field, Icon, PRODUCT_LABEL, Switch, longDate, money, s, shortDate } from "./platform-ui";
 
-const input = "w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm focus:border-zinc-900 focus:outline-none";
-const primary = "rounded-lg bg-zinc-950 px-4 py-2 text-sm font-bold text-white disabled:opacity-50";
-const secondary = "rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-bold disabled:opacity-50";
-const bs = (n: number) => `Bs ${n.toFixed(2)}`;
-const fmtDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("es-BO", { day: "2-digit", month: "short", year: "numeric" });
-
-export const STATE_LABEL: Record<SubscriptionState, string> = {
-  ACTIVE: "Al día",
-  DUE_SOON: "Por vencer",
-  GRACE: "Vencida · en gracia",
-  OVERDUE: "Vencida",
-};
-export const STATE_STYLE: Record<SubscriptionState, string> = {
-  ACTIVE: "bg-emerald-100 text-emerald-800",
-  DUE_SOON: "bg-amber-100 text-amber-800",
-  GRACE: "bg-orange-100 text-orange-800",
-  OVERDUE: "bg-red-100 text-red-800",
-};
 const METHOD_LABEL: Record<PaymentMethod, string> = { CASH: "Efectivo", TRANSFER: "Transferencia", QR: "QR", OTHER: "Otro" };
-const PRODUCT_LABEL: Record<PlatformProduct, string> = { COMMERCE: "Comercio", DELIVERY: "Delivery", LIVE: "Live" };
+const METHODS = Object.keys(METHOD_LABEL) as PaymentMethod[];
 
-function Field({ title, children }: { title: string; children: React.ReactNode }) {
+/** Today in Bolivia, as the API counts it (billing-rules.ts todayIn). */
+const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/La_Paz" }).format(new Date());
+const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
+const addDays = (d: string, n: number) => iso(Date.parse(`${d}T00:00:00Z`) + n * 86_400_000);
+function addMonths(d: string, months: number) {
+  const m = +d.slice(5, 7) - 1 + months;
+  const year = +d.slice(0, 4) + Math.floor(m / 12);
+  const month = ((m % 12) + 12) % 12;
+  const day = Math.min(+d.slice(8, 10), new Date(Date.UTC(year, month + 1, 0)).getUTCDate());
+  return iso(Date.UTC(year, month, day));
+}
+/** Same rule as the API (extendPaidUntil): an expired business starts over from today. */
+const extendPaidUntil = (paidUntil: string, months: number) =>
+  paidUntil >= today() ? addMonths(paidUntil, months) : addDays(addMonths(today(), months), -1);
+
+function useLoad<T>(load: () => Promise<T>, deps: unknown[]) {
+  const [data, setData] = useState<T | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    load().then((d) => alive && setData(d), (e: unknown) => alive && setError(platformError(e)));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- callers pass the ids the request depends on
+  }, deps);
+  return [data, setData, error, setError] as const;
+}
+
+export function Card({ title, help, children, id }: { title: string; help?: string; children: ReactNode; id?: string }) {
+  const titleId = id ?? `card-${title.replace(/\W+/g, "-").toLowerCase()}`;
   return (
-    <label className="block space-y-1">
-      <span className="text-xs font-bold uppercase tracking-wide text-zinc-500">{title}</span>
+    <section className={s.card} aria-labelledby={titleId}>
+      <div className={s.cardHead}>
+        <h2 id={titleId} className={s.cardTitle}>{title}</h2>
+        {help && <p className={s.help}>{help}</p>}
+      </div>
       {children}
-    </label>
+    </section>
   );
 }
 
-/** Monthly price of each product; a business pays the sum of its active products. */
-export function PriceEditor({ onClose }: { onClose: () => void }) {
-  const [list, setList] = useState<PriceList | null>(null);
-  const [draft, setDraft] = useState<Record<string, string>>({});
-  const [rates, setRates] = useState<Record<string, string>>({});
+const Loading = ({ error, what }: { error: string | null; what: string }) => (
+  <div className={s.cardBody}>{error ? <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p> : <p role="status" className={s.help}>Cargando {what}…</p>}</div>
+);
+
+export function SidePanel({ title, help, onClose, children }: { title: string; help?: string; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return onClose();
+      if (e.key !== "Tab" || !ref.current) return;
+      const f = ref.current.querySelectorAll<HTMLElement>("button:not([disabled]), input:not([disabled]), select, textarea, a[href]");
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, [onClose]);
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    return () => { if (opener?.isConnected) opener.focus(); };
+  }, []);
+  return (
+    <>
+      <div className={s.scrim} onClick={onClose} aria-hidden="true" />
+      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="panel-title" className={s.panel}>
+        <div className={s.row} style={{ alignItems: "flex-start" }}>
+          <div className={s.grow}>
+            <h2 id="panel-title" className={s.title} style={{ fontSize: 22 }}>{title}</h2>
+            {help && <p className={s.help} style={{ fontSize: 14 }}>{help}</p>}
+          </div>
+          <button type="button" className={s.iconBtn} aria-label="Cerrar" onClick={onClose} autoFocus><Icon name="x" /></button>
+        </div>
+        {children}
+      </div>
+    </>
+  );
+}
+
+function Options<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
+  return (
+    <div className={s.field} role="group" aria-labelledby={`opt-${label.replace(/W+/g, "-")}`}>
+      <span id={`opt-${label.replace(/W+/g, "-")}`}>{label}</span>
+      <div className={s.segmented}>
+        {options.map(([v, l]) => (
+          <button key={v} type="button" className={s.option} aria-pressed={value === v} onClick={() => onChange(v)}>{l}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** P2 «Registrar pago»: months, amount, method and reference, with the resulting paid-until date. */
+function PaymentPanel({ tenantId, tenantName, sub, onClose, onSaved }: { tenantId: string; tenantName: string; sub: Subscription; onClose: () => void; onSaved: (s: Subscription) => void }) {
+  const [months, setMonths] = useState("1");
+  const [other, setOther] = useState(false);
+  const [amount, setAmount] = useState(String(sub.monthlyAmount));
+  const [method, setMethod] = useState<PaymentMethod>("TRANSFER");
+  const [reference, setReference] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const n = Number(months);
+  const validMonths = Number.isInteger(n) && n >= 1 && n <= 24;
+  const validAmount = amount.trim() !== "" && Number(amount) >= 0;
+  const pickMonths = (m: string) => { setMonths(m); setAmount(String(Math.round(sub.monthlyAmount * Number(m) * 100) / 100)); };
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!validMonths || !validAmount) return;
+    setBusy(true);
+    setError(null);
+    try {
+      onSaved(await platformApi.recordPayment(tenantId, { months: n, amount: Number(amount), method, reference: reference.trim() || undefined }));
+    } catch (err) {
+      setError(platformError(err));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <SidePanel title="Registrar pago" help={`${tenantName}. Monto mensual ${money(sub.monthlyAmount)}.`} onClose={onClose}>
+      <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 24, flex: 1 }}>
+        <div className={s.field} role="group" aria-labelledby="months-label">
+          <span id="months-label">Meses que paga</span>
+          <div className={s.segmented}>
+            {["1", "3", "6", "12"].map((m) => (
+              <button key={m} type="button" className={s.option} aria-pressed={!other && months === m} onClick={() => { setOther(false); pickMonths(m); }}>{m}</button>
+            ))}
+            <button type="button" className={s.option} aria-pressed={other} onClick={() => setOther(true)}>Otro</button>
+          </div>
+          {other && (
+            <input className={s.input} aria-label="Cantidad de meses" inputMode="numeric" value={months} aria-invalid={!validMonths} aria-describedby={validMonths ? undefined : "months-error"} onChange={(e) => pickMonths(e.target.value.replace(/\D/g, ""))} />
+          )}
+          {other && !validMonths && <span id="months-error" className={s.fieldError}>De 1 a 24 meses.</span>}
+        </div>
+        <Field label="Monto recibido (Bs)" error={validAmount ? null : "Escribe el monto que recibiste."} help="Puedes cambiarlo si cobraste otro monto. Queda registrado tal cual.">
+          <input className={s.input} inputMode="decimal" value={amount} aria-invalid={!validAmount} onChange={(e) => setAmount(e.target.value.replace(",", "."))} />
+        </Field>
+        <Options label="Forma de pago" value={method} options={METHODS.map((m) => [m, m === "OTHER" ? "Otra" : METHOD_LABEL[m]])} onChange={setMethod} />
+        <Field label="Referencia (opcional)" help="Número de transferencia o recibo. No incluyas datos de tarjetas.">
+          <input className={s.input} value={reference} maxLength={120} onChange={(e) => setReference(e.target.value)} />
+        </Field>
+        {validMonths && sub.paidUntil && (
+          <div className={s.result} role="status">
+            <p className={s.resultTitle}>Quedará pagado hasta el {longDate(extendPaidUntil(sub.paidUntil, n))}</p>
+            <p>{sub.paidUntil < today() ? "Como ya venció, el mes se cuenta desde hoy. " : ""}{sub.state === "GRACE" || sub.state === "OVERDUE" ? "El negocio sale de gracia al guardar; si fue un error, puedes anular el pago." : "Si fue un error, puedes anular el pago."}</p>
+          </div>
+        )}
+        {error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
+        <div className={s.panelFoot}>
+          <button type="button" className={s.btn} onClick={onClose}>Cancelar</button>
+          <button type="submit" className={s.btnPrimary} disabled={busy || !validMonths || !validAmount}>
+            {busy ? "Registrando…" : `Registrar pago de ${validAmount ? money(Number(amount)) : "Bs 0"}`}
+          </button>
+        </div>
+      </form>
+    </SidePanel>
+  );
+}
+
+/** Asks a reason before an action (void a payment, waive a commission, suspend). */
+export function ReasonPanel({ title, help, action, danger, onClose, onConfirm }: { title: string; help: string; action: string; danger?: boolean; onClose: () => void; onConfirm: (reason: string) => Promise<void> }) {
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <SidePanel title={title} help={help} onClose={onClose}>
+      <form
+        style={{ display: "flex", flexDirection: "column", gap: 24, flex: 1 }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!reason.trim()) return;
+          setBusy(true);
+          setError(null);
+          onConfirm(reason.trim()).catch((err: unknown) => { setError(platformError(err)); setBusy(false); });
+        }}
+      >
+        <Field label="Motivo" help="Queda en la actividad del negocio.">
+          <input className={s.input} required maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
+        </Field>
+        {error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
+        <div className={s.panelFoot}>
+          <button type="button" className={s.btn} onClick={onClose}>Cancelar</button>
+          <button type="submit" className={danger ? s.btnPrimary : s.btnDark} disabled={busy || !reason.trim()}>{busy ? "Guardando…" : action}</button>
+        </div>
+      </form>
+    </SidePanel>
+  );
+}
+
+/** Starts billing (or edits it): paid-until date and an optional monthly amount of its own. */
+function AssignPanel({ tenantId, sub, onClose, onSaved }: { tenantId: string; sub: Subscription; onClose: () => void; onSaved: (s: Subscription) => void }) {
+  const [paidUntil, setPaidUntil] = useState(sub.paidUntil ?? addDays(addMonths(today(), 1), -1));
+  const [own, setOwn] = useState(sub.monthlyPriceOverride == null ? "" : String(sub.monthlyPriceOverride));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <SidePanel title={sub.exempt ? "Empezar a cobrar" : "Cambiar fecha o monto"} help="El negocio se cobra desde la fecha que elijas." onClose={onClose}>
+      <form
+        style={{ display: "flex", flexDirection: "column", gap: 24, flex: 1 }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          setBusy(true);
+          setError(null);
+          platformApi.assignSubscription(tenantId, { paidUntil, monthlyPriceOverride: own.trim() === "" ? null : Number(own) }).then(onSaved, (err: unknown) => { setError(platformError(err)); setBusy(false); });
+        }}
+      >
+        <Field label="Pagado hasta (incluido)"><input className={s.input} type="date" required value={paidUntil} onChange={(e) => setPaidUntil(e.target.value)} /></Field>
+        <Field label="Monto propio por mes (opcional)" help={`Si lo dejas vacío, paga la suma de sus productos: ${money(sub.monthlyAmount)}.`}>
+          <input className={s.input} inputMode="decimal" value={own} onChange={(e) => setOwn(e.target.value.replace(",", "."))} />
+        </Field>
+        {error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
+        <div className={s.panelFoot}>
+          <button type="button" className={s.btn} onClick={onClose}>Cancelar</button>
+          <button type="submit" className={s.btnDark} disabled={busy}>{busy ? "Guardando…" : "Guardar"}</button>
+        </div>
+      </form>
+    </SidePanel>
+  );
+}
+
+export type SubscriptionPanel = "pay" | "assign" | null;
+
+/** P2 «Suscripción»: state band, facts and payments (only the latest can be voided). */
+export function SubscriptionCard({ tenant, prices, panel, setPanel, onChanged }: {
+  tenant: TenantDetail;
+  prices: PriceList | null;
+  panel: SubscriptionPanel;
+  setPanel: (p: SubscriptionPanel) => void;
+  onChanged: (sub: Subscription) => void;
+}) {
+  const [sub, setSub, error] = useLoad(() => platformApi.getSubscription(tenant.id), [tenant.id]);
+  const [voiding, setVoiding] = useState<string | null>(null);
+  const saved = (next: Subscription) => {
+    setSub(next);
+    setPanel(null);
+    setVoiding(null);
+    onChanged(next);
+  };
+
+  if (!sub) return <Card title="Suscripción"><Loading error={error} what="la suscripción" /></Card>;
+  const active = (Object.keys(tenant.products) as PlatformProduct[]).filter((p) => tenant.products[p]);
+  const breakdown = sub.monthlyPriceOverride != null
+    ? "Monto propio del negocio"
+    : prices ? active.map((p) => `${PRODUCT_LABEL[p]} ${money(prices.prices[p] ?? 0)}`).join(", ") : "";
+  const latest = sub.payments.find((p) => !p.voidedAt);
+
+  let band: ReactNode = null;
+  if (sub.exempt) band = <div className={s.band} style={{ background: "var(--fondo)" }}><Icon name="alert" />Exento: no se cobra ni se suspende solo.</div>;
+  else if (sub.state === "GRACE")
+    band = <div className={`${s.band} ${s.bad}`}><Icon name="alert" />Venció el {longDate(sub.paidUntil!)}. Si no registras un pago, el negocio se suspende el {longDate(sub.suspendsOn!)} y su tienda deja de recibir pedidos.</div>;
+  else if (sub.state === "OVERDUE")
+    band = <div className={`${s.band} ${s.bad}`}><Icon name="alert" />Venció el {longDate(sub.paidUntil!)} y el negocio está suspendido. Al registrar un pago se reactiva.</div>;
+  else if (sub.state === "DUE_SOON")
+    band = <div className={s.band} style={{ background: "var(--fondo)" }}><Icon name="alert" />Vence en {sub.daysLeft} {sub.daysLeft === 1 ? "día" : "días"}, el {longDate(sub.paidUntil!)}.</div>;
+
+  return (
+    <Card title="Suscripción">
+      {band}
+      <div className={s.facts}>
+        <div>
+          <p className={s.factLabel}>Pagado hasta</p>
+          <p className={s.factValue}>{sub.paidUntil ? longDate(sub.paidUntil) : "Sin fecha"}</p>
+          <p className={s.help}>{sub.daysLeft == null ? "Exento" : sub.daysLeft >= 0 ? `Faltan ${sub.daysLeft} días` : `Hace ${-sub.daysLeft} días`}</p>
+        </div>
+        <div>
+          <p className={s.factLabel}>Monto mensual</p>
+          <p className={s.factValue}>{money(sub.monthlyAmount)}</p>
+          <p className={s.help}>{breakdown}</p>
+        </div>
+        <div>
+          <p className={s.factLabel}>Último pago</p>
+          <p className={s.factValue}>{latest ? money(latest.amount) : "Ninguno"}</p>
+          <p className={s.help}>{latest ? `${latest.months} ${latest.months === 1 ? "mes" : "meses"}, el ${longDate(latest.createdAt)}` : "Todavía no hay pagos"}</p>
+        </div>
+      </div>
+      <div className={s.cardBody} style={{ paddingTop: 0 }}>
+        <div className={s.row} style={{ flexWrap: "wrap" }}>
+          <button type="button" className={s.btn} onClick={() => setPanel("assign")}>{sub.exempt ? "Empezar a cobrar" : "Cambiar fecha o monto"}</button>
+        </div>
+      </div>
+      {sub.payments.length > 0 && (
+        <>
+          <h3 className={s.subHead}>Pagos</h3>
+          <div style={{ overflowX: "auto" }}>
+            <table className={s.innerTable}>
+              <thead><tr><th>Fecha</th><th>Periodo</th><th>Forma de pago</th><th className={s.wideOnly}>Registró</th><th className={s.num}>Monto</th><th><span className="sr-only">Acciones</span></th></tr></thead>
+              <tbody>
+                {sub.payments.map((p) => (
+                  <tr key={p.id} className={p.voidedAt ? s.voided : undefined}>
+                    <td>{shortDate(p.createdAt)}</td>
+                    <td>{p.voidedAt ? `Anulado: ${p.voidReason ?? "sin motivo"}` : `${p.months} ${p.months === 1 ? "mes" : "meses"}, hasta el ${longDate(p.paidUntilAfter)}`}</td>
+                    <td>{METHOD_LABEL[p.method]}{p.reference ? `, ${p.reference}` : ""}</td>
+                    <td className={s.wideOnly}>{p.operator ?? "Sin dato"}</td>
+                    <td className={s.num}>{money(p.amount)}</td>
+                    <td className={s.num}>
+                      {latest?.id === p.id && !sub.exempt && <button type="button" className={`${s.btnQuiet} ${s.btnDanger}`} onClick={() => setVoiding(p.id)}>Anular</button>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+      {panel === "pay" && !sub.exempt && <PaymentPanel tenantId={tenant.id} tenantName={tenant.name} sub={sub} onClose={() => setPanel(null)} onSaved={saved} />}
+      {panel === "pay" && sub.exempt && <AssignPanel tenantId={tenant.id} sub={sub} onClose={() => setPanel(null)} onSaved={saved} />}
+      {panel === "assign" && <AssignPanel tenantId={tenant.id} sub={sub} onClose={() => setPanel(null)} onSaved={saved} />}
+      {voiding && latest && (
+        <ReasonPanel
+          title={`Anular el pago de ${money(latest.amount)}`}
+          help={`El negocio vuelve a quedar pagado hasta el ${longDate(latest.paidUntilBefore)}.`}
+          action="Anular pago"
+          danger
+          onClose={() => setVoiding(null)}
+          onConfirm={async (reason) => saved(await platformApi.voidPayment(tenant.id, voiding, reason))}
+        />
+      )}
+    </Card>
+  );
+}
+
+const COMMISSION_CHIP: Record<CommissionStatement["status"], [string, string]> = {
+  OPEN: ["Mes en curso", ""],
+  DUE: ["Por cobrar", s.chipBad],
+  PAID: ["Cobrada", s.chipOk],
+  WAIVED: ["No se cobra", s.chipMuted],
+};
+const monthName = (period: string) => {
+  const m = new Date(`${period}T12:00:00`).toLocaleDateString("es-BO", { month: "long" });
+  return m.charAt(0).toUpperCase() + m.slice(1);
+};
+
+/** Collects one closed month: method and reference. */
+function CollectPanel({ statement, onClose, onConfirm }: { statement: CommissionStatement; onClose: () => void; onConfirm: (method: PaymentMethod, reference?: string) => Promise<void> }) {
+  const [method, setMethod] = useState<PaymentMethod>("TRANSFER");
+  const [reference, setReference] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <SidePanel title={`Registrar cobro de ${monthName(statement.period).toLowerCase()}`} help={`Comisión de ${money(statement.totalCommission)} sobre ${money(statement.storeSales + statement.liveSales)} en ventas.`} onClose={onClose}>
+      <form
+        style={{ display: "flex", flexDirection: "column", gap: 24, flex: 1 }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          setBusy(true);
+          setError(null);
+          onConfirm(method, reference.trim() || undefined).catch((err: unknown) => { setError(platformError(err)); setBusy(false); });
+        }}
+      >
+        <Options label="Forma de pago" value={method} options={METHODS.map((m) => [m, m === "OTHER" ? "Otra" : METHOD_LABEL[m]])} onChange={setMethod} />
+        <Field label="Referencia (opcional)" help="Número de transferencia o recibo."><input className={s.input} value={reference} maxLength={120} onChange={(e) => setReference(e.target.value)} /></Field>
+        {error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
+        <div className={s.panelFoot}>
+          <button type="button" className={s.btn} onClick={onClose}>Cancelar</button>
+          <button type="submit" className={s.btnPrimary} disabled={busy}>{busy ? "Registrando…" : `Registrar cobro de ${money(statement.totalCommission)}`}</button>
+        </div>
+      </form>
+    </SidePanel>
+  );
+}
+
+/** P2 «Comisiones»: current month estimate and closed months to collect or waive. */
+export function CommissionsCard({ tenantId, onChanged }: { tenantId: string; onChanged: () => void }) {
+  const [data, setData, error] = useLoad(() => platformApi.getCommissions(tenantId), [tenantId]);
+  const [collecting, setCollecting] = useState<CommissionStatement | null>(null);
+  const [waiving, setWaiving] = useState<CommissionStatement | null>(null);
+  const [rates, setRates] = useState(false);
+
+  if (!data) return <Card title="Comisiones"><Loading error={error} what="las comisiones" /></Card>;
+  const c = data.current;
+  const done = (d: CommissionOverview) => { setData(d); setCollecting(null); setWaiving(null); onChanged(); };
+  const help = `${c.storeRate} % de las ventas en línea pagadas${c.liveRate !== c.storeRate ? ` (${c.liveRate} % en vivo)` : ""}, sin el costo del envío. Las ventas en el local no pagan comisión.`;
+
+  return (
+    <Card title="Comisiones" help={help}>
+      {!data.billed && <div className={s.band} style={{ background: "var(--fondo)" }}>Sin suscripción: se muestra lo que generaría, pero no se cierran meses ni se cobra.</div>}
+      <div className={s.facts}>
+        <div>
+          <p className={s.factLabel}>{monthName(c.period)}, hasta hoy</p>
+          <p className={s.factValue}>{money(c.totalCommission)}</p>
+          <p className={s.help}>Estimado. Se cierra el 1 de {new Date(`${addMonths(c.period, 1)}T12:00:00`).toLocaleDateString("es-BO", { month: "long" })}.</p>
+        </div>
+        <div>
+          <p className={s.factLabel}>Ventas en línea</p>
+          <p className={s.factValue}>{money(c.storeSales + c.liveSales)}</p>
+          <p className={s.help}>{c.orderCount} {c.orderCount === 1 ? "pedido pagado" : "pedidos pagados"}</p>
+        </div>
+      </div>
+      {data.statements.length > 0 && (
+        <div style={{ overflowX: "auto" }}>
+          <table className={s.innerTable}>
+            <thead><tr><th>Mes</th><th className={s.num}>Pedidos</th><th className={s.num}>Ventas</th><th className={s.num}>Comisión</th><th>Estado</th><th><span className="sr-only">Acciones</span></th></tr></thead>
+            <tbody>
+              {data.statements.map((st) => {
+                const [label, chip] = COMMISSION_CHIP[st.status];
+                return (
+                  <tr key={st.period}>
+                    <td>{monthName(st.period)}</td>
+                    <td className={s.num}>{st.orderCount}</td>
+                    <td className={s.num}>{money(st.storeSales + st.liveSales)}</td>
+                    <td className={s.num}>{money(st.totalCommission)}</td>
+                    <td><span className={`${s.chip} ${chip}`} title={st.status === "WAIVED" ? st.waiveReason ?? undefined : undefined}>{label}</span></td>
+                    <td>
+                      {st.status === "DUE" && st.id && (
+                        <div className={s.actions}>
+                          <button type="button" className={s.btnQuiet} onClick={() => setWaiving(st)}>No cobrar</button>
+                          <button type="button" className={s.btnOutline} onClick={() => setCollecting(st)}>Registrar cobro</button>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {data.billed && (
+        <div className={s.cardBody} style={{ paddingTop: 16 }}>
+          <button type="button" className={s.btn} style={{ alignSelf: "flex-start" }} onClick={() => setRates(true)}>
+            {data.overrides.commerce != null || data.overrides.live != null ? "Cambiar comisión propia" : "Poner una comisión propia"}
+          </button>
+        </div>
+      )}
+      {collecting?.id && (
+        <CollectPanel statement={collecting} onClose={() => setCollecting(null)} onConfirm={async (method, reference) => done(await platformApi.resolveCommission(tenantId, collecting.id!, { action: "PAY", method, reference }))} />
+      )}
+      {waiving?.id && (
+        <ReasonPanel
+          title={`No cobrar ${monthName(waiving.period).toLowerCase()}`}
+          help={`La comisión de ${money(waiving.totalCommission)} queda como «No se cobra».`}
+          action="No cobrar"
+          onClose={() => setWaiving(null)}
+          onConfirm={async (reason) => done(await platformApi.resolveCommission(tenantId, waiving.id!, { action: "WAIVE", reason }))}
+        />
+      )}
+      {rates && <RatesPanel data={data} tenantId={tenantId} onClose={() => setRates(false)} onSaved={done} />}
+    </Card>
+  );
+}
+
+function RatesPanel({ data, tenantId, onClose, onSaved }: { data: CommissionOverview; tenantId: string; onClose: () => void; onSaved: (d: CommissionOverview) => void }) {
+  const [commerce, setCommerce] = useState(data.overrides.commerce == null ? "" : String(data.overrides.commerce));
+  const [live, setLive] = useState(data.overrides.live == null ? "" : String(data.overrides.live));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <SidePanel title="Comisión propia" help="Vacío usa la comisión normal. Se aplica a los meses que aún no se cerraron." onClose={onClose}>
+      <form
+        style={{ display: "flex", flexDirection: "column", gap: 24, flex: 1 }}
+        onSubmit={(e) => {
+          e.preventDefault();
+          setBusy(true);
+          setError(null);
+          platformApi.setCommissionOverrides(tenantId, { commerce: commerce === "" ? null : Number(commerce), live: live === "" ? null : Number(live) })
+            .then(onSaved, (err: unknown) => { setError(platformError(err)); setBusy(false); });
+        }}
+      >
+        <Field label="Ventas de la tienda (%)"><input className={s.input} inputMode="decimal" value={commerce} placeholder={`Normal: ${data.current.storeRate}`} onChange={(e) => setCommerce(e.target.value.replace(",", "."))} /></Field>
+        <Field label="Ventas en vivo (%)"><input className={s.input} inputMode="decimal" value={live} placeholder={`Normal: ${data.current.liveRate}`} onChange={(e) => setLive(e.target.value.replace(",", "."))} /></Field>
+        {error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
+        <div className={s.panelFoot}>
+          <button type="button" className={s.btn} onClick={onClose}>Cancelar</button>
+          <button type="submit" className={s.btnDark} disabled={busy}>{busy ? "Guardando…" : "Guardar comisión"}</button>
+        </div>
+      </form>
+    </SidePanel>
+  );
+}
+
+/** P2 «Productos contratados»: one switch per product with its monthly price. */
+export function ProductsCard({ tenant, prices, onSaved }: { tenant: TenantDetail; prices: PriceList | null; onSaved: (t: TenantDetail) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const active = (Object.keys(tenant.products) as PlatformProduct[]).filter((p) => tenant.products[p]);
+  async function toggle(p: PlatformProduct, on: boolean) {
+    const next = on ? [...active, p] : active.filter((x) => x !== p);
+    if (!next.length) return setError("Un negocio necesita al menos un producto. Para cortarlo, suspéndelo.");
+    setBusy(true);
+    setError(null);
+    try {
+      onSaved(await platformApi.setProducts(tenant.id, next));
+    } catch (e) {
+      setError(platformError(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Card title="Productos contratados" help="Cambia lo que el negocio puede usar y su monto mensual.">
+      <div className={s.cardBody}>
+        <div className={s.list}>
+          {(Object.keys(PRODUCT_LABEL) as PlatformProduct[]).map((p) => (
+            <div key={p} className={s.listRow}>
+              <div className={s.grow}>
+                <p className={s.rowName}>{PRODUCT_LABEL[p]}{prices ? `, ${money(prices.prices[p] ?? 0)} al mes` : ""}</p>
+                <p className={s.help}>{{ COMMERCE: "Tienda, pedidos y caja", DELIVERY: "Envíos con repartidores propios", LIVE: "Transmisiones y videos en vivo" }[p]}</p>
+              </div>
+              <Switch checked={tenant.products[p]} label={PRODUCT_LABEL[p]} disabled={busy} onChange={(v) => void toggle(p, v)} />
+            </div>
+          ))}
+        </div>
+        {error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
+      </div>
+    </Card>
+  );
+}
+
+const storeUrl = (sub: string) => {
+  const staging = typeof window !== "undefined" && window.location.hostname.startsWith("staging");
+  return `${sub}${staging ? "-staging" : ""}.fastpay.com.bo`;
+};
+
+/** P2 «Tienda»: subdomain, own domain and product videos. */
+export function StoreCard({ tenant, onSaved }: { tenant: TenantDetail; onSaved: (t: TenantDetail) => void }) {
+  const [domains, setDomains] = useLoad(() => platformApi.getDomains(tenant.id), [tenant.id]);
+  const [videos, setVideos] = useLoad(() => platformApi.getVideoSettings(tenant.id), [tenant.id]);
+  const [panel, setPanel] = useState<"subdomain" | "domain" | "videos" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const domain = domains?.domains[0];
+  const DOMAIN_STATE = { PENDING: "esperando el DNS", ACTIVE: "activo", FAILED: "rechazado" } as const;
+
+  async function toggleVideos(v: VideoSettings) {
+    setBusy(true);
+    setError(null);
+    try {
+      setVideos(await platformApi.setVideoSettings(tenant.id, { enabled: !v.enabled }));
+    } catch (e) {
+      setError(platformError(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const rows: [string, string, ReactNode][] = [
+    ["Subdominio", tenant.storeSubdomain ? storeUrl(tenant.storeSubdomain) : "Sin subdominio", <button key="s" type="button" className={s.btn} onClick={() => setPanel("subdomain")}>{tenant.storeSubdomain ? "Cambiar" : "Agregar"}</button>],
+    ["Dominio propio", domains ? (domain ? `${domain.hostname}, ${DOMAIN_STATE[domain.status]}` : domains.provider ? "Sin dominio propio" : "No disponible en la plataforma") : "Cargando…",
+      domains?.provider ? <button key="d" type="button" className={s.btn} onClick={() => setPanel("domain")}>{domain ? "Revisar" : "Agregar"}</button> : null],
+    ["Videos de productos", videos ? (videos.enabled ? `Activados, ${videos.used} de ${videos.limit}` : "Desactivados") : "Cargando…",
+      videos ? <button key="v" type="button" className={s.btn} disabled={busy} onClick={() => void toggleVideos(videos)}>{videos.enabled ? "Desactivar" : "Activar"}</button> : null],
+  ];
+
+  return (
+    <Card title="Tienda">
+      <div className={s.cardBody}>
+        <div className={s.list}>
+          {rows.map(([label, value, action]) => (
+            <div key={label} className={s.listRow}>
+              <div className={s.grow}><p className={s.label}>{label}</p><p className={s.value}>{value}</p></div>
+              {action}
+            </div>
+          ))}
+        </div>
+        {error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
+      </div>
+      {panel === "subdomain" && <SubdomainPanel tenant={tenant} onClose={() => setPanel(null)} onSaved={(t) => { setPanel(null); onSaved(t); }} />}
+      {panel === "domain" && domains && <DomainPanel tenantId={tenant.id} data={domains} onClose={() => setPanel(null)} onChange={setDomains} />}
+    </Card>
+  );
+}
+
+function SubdomainPanel({ tenant, onClose, onSaved }: { tenant: TenantDetail; onClose: () => void; onSaved: (t: TenantDetail) => void }) {
+  const [value, setValue] = useState(tenant.storeSubdomain ?? "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const save = (sub: string | null) => {
+    setBusy(true);
+    setError(null);
+    platformApi.setSubdomain(tenant.id, sub).then(onSaved, (err: unknown) => { setError(platformError(err)); setBusy(false); });
+  };
+  return (
+    <SidePanel title="Subdominio de la tienda" help="La dirección donde los clientes abren la tienda." onClose={onClose}>
+      <form style={{ display: "flex", flexDirection: "column", gap: 24, flex: 1 }} onSubmit={(e) => { e.preventDefault(); save(value.trim() || null); }}>
+        <Field label="Subdominio" error={error} help={`Minúsculas, números y guion. Quedará ${storeUrl(value || "subdominio")}.`}>
+          <input className={s.input} value={value} maxLength={40} aria-invalid={!!error} placeholder={tenant.code.toLowerCase()} onChange={(e) => setValue(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} />
+        </Field>
+        <div className={s.panelFoot}>
+          {tenant.storeSubdomain && <button type="button" className={`${s.btnQuiet} ${s.btnDanger}`} disabled={busy} onClick={() => save(null)}>Quitar</button>}
+          <button type="button" className={s.btn} onClick={onClose}>Cancelar</button>
+          <button type="submit" className={s.btnDark} disabled={busy || value === (tenant.storeSubdomain ?? "")}>{busy ? "Guardando…" : "Guardar"}</button>
+        </div>
+      </form>
+    </SidePanel>
+  );
+}
+
+const PURPOSE = { routing: "Apunta el dominio a FastPay", ownership: "Demuestra que el dominio es del negocio", certificate: "Permite el certificado HTTPS" } as const;
+
+function DomainPanel({ tenantId, data, onClose, onChange }: { tenantId: string; data: DomainList; onClose: () => void; onChange: (d: DomainList) => void }) {
+  const [hostname, setHostname] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<string | null>(null);
+  const run = (action: () => Promise<DomainList>) => {
+    setBusy(true);
+    setError(null);
+    action().then((d) => { onChange(d); setBusy(false); }, (err: unknown) => { setError(platformError(err)); setBusy(false); });
+  };
+  return (
+    <SidePanel title="Dominio propio" help="Recomendado: un subdominio como tienda.minegocio.com, con un registro CNAME." onClose={onClose}>
+      {data.domains.map((d) => (
+        <div key={d.id} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <p className={s.rowName}>{d.hostname}</p>
+          <p className={s.help}>{d.status === "ACTIVE" ? "Activo: la tienda ya abre en este dominio." : d.status === "FAILED" ? d.error ?? "Rechazado." : "Esperando el DNS. El negocio debe agregar estos registros:"}</p>
+          {d.status !== "ACTIVE" && d.dnsRecords.map((r) => (
+            <div key={`${r.type}${r.name}`} className={s.credRow} style={{ flexDirection: "column", alignItems: "stretch", gap: 2 }}>
+              <p className={s.label}>{r.type}, {PURPOSE[r.purpose]}</p>
+              <p className={s.value}>{r.name}</p>
+              <p className={s.value}>{r.value}</p>
+            </div>
+          ))}
+          <div className={s.row}>
+            {d.status !== "ACTIVE" && <button type="button" className={s.btn} disabled={busy} onClick={() => run(() => platformApi.checkDomain(tenantId, d.id))}>Verificar ahora</button>}
+            <button type="button" className={`${s.btnQuiet} ${s.btnDanger}`} disabled={busy} onClick={() => setRemoving(d.id)}>Quitar</button>
+          </div>
+          {removing === d.id && (
+            <div className={s.result} role="group" aria-label={`Quitar ${d.hostname}`}>
+              <p className={s.resultTitle}>¿Quitar {d.hostname}?</p>
+              <p>La tienda dejará de abrir en ese dominio.</p>
+              <div className={s.row}>
+                <button type="button" className={s.btn} onClick={() => setRemoving(null)}>Cancelar</button>
+                <button type="button" className={s.btnPrimary} disabled={busy} autoFocus onClick={() => { setRemoving(null); run(() => platformApi.removeDomain(tenantId, d.id)); }}>Quitar dominio</button>
+              </div>
+            </div>
+          )}
+        </div>
+      ))}
+      {data.domains.length < data.max && (
+        <form style={{ display: "flex", flexDirection: "column", gap: 12 }} onSubmit={(e) => { e.preventDefault(); run(() => platformApi.addDomain(tenantId, hostname)); setHostname(""); }}>
+          <Field label="Dominio del negocio"><input className={s.input} value={hostname} required maxLength={253} placeholder="tienda.minegocio.com" onChange={(e) => setHostname(e.target.value)} /></Field>
+          <button type="submit" className={s.btnDark} style={{ alignSelf: "flex-start" }} disabled={busy || !hostname.trim()}>Agregar dominio</button>
+        </form>
+      )}
+      {error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
+    </SidePanel>
+  );
+}
+
+/** «Precios»: monthly price per product and the normal commission rates. */
+export function PricesPage() {
+  const [list, setList, error, setError] = useLoad(() => platformApi.getPrices(), []);
+  const [draft, setDraft] = useState<Record<string, string> | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const values = draft ?? (list ? {
+    ...Object.fromEntries(Object.entries(list.prices).map(([k, v]) => [k, String(v)])),
+    RATE_COMMERCE: String(list.commissionRates?.COMMERCE ?? 0),
+    RATE_LIVE: String(list.commissionRates?.LIVE ?? 0),
+  } : null);
 
-  useEffect(() => {
-    platformApi.getPrices().then(
-      (p) => {
-        setList(p);
-        setDraft(Object.fromEntries(Object.entries(p.prices).map(([k, v]) => [k, String(v)])));
-        setRates(Object.fromEntries(Object.entries(p.commissionRates ?? {}).map(([k, v]) => [k, String(v)])));
-      },
-      (e: unknown) => setError(platformError(e)),
-    );
-  }, []);
-
-  async function save() {
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    if (!values) return;
     setBusy(true);
     setError(null);
     setNotice(null);
     try {
       const saved = await platformApi.setPrices(
-        Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, Number(v)])) as Record<PlatformProduct, number>,
-        { COMMERCE: Number(rates.COMMERCE ?? 0), LIVE: Number(rates.LIVE ?? 0) },
+        { COMMERCE: Number(values.COMMERCE), DELIVERY: Number(values.DELIVERY), LIVE: Number(values.LIVE) },
+        { COMMERCE: Number(values.RATE_COMMERCE), LIVE: Number(values.RATE_LIVE) },
       );
       setList(saved);
-      setNotice("Precios y comisiones guardados. Las comisiones se aplican a los meses que aún no se cerraron.");
-    } catch (e) {
-      setError(platformError(e));
+      setDraft(null);
+      setNotice("Precios guardados. Las comisiones nuevas se aplican a los meses que aún no se cerraron.");
+    } catch (err) {
+      setError(platformError(err));
     } finally {
       setBusy(false);
     }
   }
+  const set = (k: string) => (e: { target: { value: string } }) => setDraft({ ...values!, [k]: e.target.value.replace(",", ".") });
 
   return (
-    <section className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-black">Precios mensuales por producto</h2>
-        <button type="button" className={secondary} onClick={onClose}>Cerrar</button>
-      </div>
-      {!list && !error && <p>Cargando…</p>}
-      {list && (
-        <div className="grid gap-3 sm:grid-cols-2">
-          {(Object.keys(PRODUCT_LABEL) as PlatformProduct[]).map((p) => (
-            <Field key={p} title={`${PRODUCT_LABEL[p]} (Bs por mes)`}>
-              <input className={input} type="number" min={0} step="0.5" value={draft[p] ?? ""} onChange={(e) => setDraft((d) => ({ ...d, [p]: e.target.value }))} />
-            </Field>
-          ))}
+    <>
+      <div className={s.pageHead}>
+        <div className={s.grow}>
+          <h1 className={s.title}>Precios</h1>
+          <p className={s.subtitle}>Cada negocio paga la suma de sus productos, salvo que tenga un monto propio, más la comisión de sus ventas en línea.</p>
         </div>
-      )}
-      {list && (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field title="Comisión por ventas de tienda (%)">
-            <input className={input} type="number" min={0} max={50} step="0.1" value={rates.COMMERCE ?? ""} onChange={(e) => setRates((d) => ({ ...d, COMMERCE: e.target.value }))} />
-          </Field>
-          <Field title="Comisión por ventas en vivo (%)">
-            <input className={input} type="number" min={0} max={50} step="0.1" value={rates.LIVE ?? ""} onChange={(e) => setRates((d) => ({ ...d, LIVE: e.target.value }))} />
-          </Field>
-        </div>
-      )}
-      <p className="text-xs text-zinc-500">Cada negocio paga la suma de sus productos activos, salvo que tenga un precio especial, más la comisión sobre sus ventas en línea pagadas (sin envío).</p>
-      {notice && <p role="status" className="text-sm text-emerald-700">{notice}</p>}
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      <button type="button" className={primary} disabled={busy || !list} onClick={() => void save()}>Guardar precios</button>
-    </section>
-  );
-}
-
-const COMMISSION_STATUS: Record<CommissionStatement["status"], [string, string]> = {
-  OPEN: ["Mes en curso", "bg-zinc-100 text-zinc-700"],
-  DUE: ["Por cobrar", "bg-amber-100 text-amber-800"],
-  PAID: ["Pagada", "bg-emerald-100 text-emerald-800"],
-  WAIVED: ["Condonada", "bg-zinc-100 text-zinc-600"],
-};
-const monthLabel = (period: string) => new Date(`${period}T12:00:00`).toLocaleDateString("es-BO", { month: "long", year: "numeric" });
-
-/** R4e: commission on online sales. Current month estimate, closed months to collect, and special rates. */
-export function CommissionsSection({ tenantId, onChanged }: { tenantId: string; onChanged: () => void }) {
-  const [data, setData] = useState<CommissionOverview | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [commerce, setCommerce] = useState("");
-  const [live, setLive] = useState("");
-  const [method, setMethod] = useState<PaymentMethod>("TRANSFER");
-  const [reference, setReference] = useState("");
-
-  useEffect(() => {
-    let alive = true;
-    platformApi.getCommissions(tenantId).then(
-      (d) => {
-        if (!alive) return;
-        setData(d);
-        setCommerce(d.overrides.commerce == null ? "" : String(d.overrides.commerce));
-        setLive(d.overrides.live == null ? "" : String(d.overrides.live));
-      },
-      (e: unknown) => alive && setError(platformError(e)),
-    );
-    return () => {
-      alive = false;
-    };
-  }, [tenantId]);
-
-  async function run(action: () => Promise<CommissionOverview>) {
-    setBusy(true);
-    setError(null);
-    try {
-      setData(await action());
-      onChanged();
-    } catch (e) {
-      setError(platformError(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (!data) return <div>{error ? <p role="alert" className="text-sm text-red-700">{error}</p> : <p className="text-sm">Cargando comisiones…</p>}</div>;
-  const rows = [data.current, ...data.statements];
-  const billed = data.billed;
-
-  return (
-    <div className="space-y-3">
-      <h3 className="font-black">Comisiones por ventas</h3>
-      {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-      {!billed && <p className="text-sm text-zinc-600">Sin suscripción: se muestra lo que generaría, pero no se cierran meses ni se cobra.</p>}
-      <table className="w-full text-left text-sm">
-        <thead className="text-xs uppercase text-zinc-500">
-          <tr><th className="py-1">Mes</th><th>Tienda</th><th>En vivo</th><th>Comisión</th><th>Estado</th><th /></tr>
-        </thead>
-        <tbody>
-          {rows.map((s) => {
-            const [label, style] = COMMISSION_STATUS[s.status];
-            return (
-              <tr key={s.period} className="border-t border-zinc-100 align-top">
-                <td className="py-2 capitalize">{monthLabel(s.period)}<br /><span className="text-xs text-zinc-500">{s.orderCount} pedidos</span></td>
-                <td>{bs(s.storeSales)}<br /><span className="text-xs text-zinc-500">{s.storeRate}% = {bs(s.storeCommission)}</span></td>
-                <td>{bs(s.liveSales)}<br /><span className="text-xs text-zinc-500">{s.liveRate}% = {bs(s.liveCommission)}</span></td>
-                <td className="font-bold">{bs(s.totalCommission)}</td>
-                <td>
-                  <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${style}`}>{label}</span>
-                  {s.status === "DUE" && s.dueDate && <span className="block text-xs text-zinc-500">vence {fmtDate(s.dueDate)}</span>}
-                  {s.status === "PAID" && s.method && <span className="block text-xs text-zinc-500">{METHOD_LABEL[s.method]}{s.reference ? ` · ${s.reference}` : ""}</span>}
-                  {s.status === "WAIVED" && <span className="block text-xs text-zinc-500">{s.waiveReason}</span>}
-                </td>
-                <td className="text-right">
-                  {s.status === "DUE" && s.id && (
-                    <div className="flex flex-col items-end gap-1">
-                      <button type="button" className={primary} disabled={busy} onClick={() => void run(() => platformApi.resolveCommission(tenantId, s.id!, { action: "PAY", method, reference: reference || undefined })).then(() => setReference(""))}>Registrar pago</button>
-                      <button type="button" className="text-xs font-bold underline" disabled={busy} onClick={() => { const reason = window.prompt("Motivo para condonar esta comisión:"); if (reason?.trim()) void run(() => platformApi.resolveCommission(tenantId, s.id!, { action: "WAIVE", reason })); }}>Condonar</button>
-                    </div>
-                  )}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      {data.statements.some((s) => s.status === "DUE") && (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field title="Forma de pago de la comisión">
-            <select className={input} value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>
-              {(Object.keys(METHOD_LABEL) as PaymentMethod[]).map((m) => <option key={m} value={m}>{METHOD_LABEL[m]}</option>)}
-            </select>
-          </Field>
-          <Field title="Referencia (opcional)"><input className={input} value={reference} maxLength={120} onChange={(e) => setReference(e.target.value)} placeholder="N.º de transferencia o recibo" /></Field>
-        </div>
-      )}
-      <p className="text-xs text-zinc-500">Cuenta las ventas en línea pagadas, sin envío y sin ventas de Caja. Un mes cerrado vence 10 días después; impago {GRACE_HINT}, el negocio se suspende solo.</p>
-      {billed && (
-        <form
-          className="grid gap-3 rounded-xl bg-zinc-50 p-4 sm:grid-cols-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void run(() => platformApi.setCommissionOverrides(tenantId, { commerce: commerce === "" ? null : Number(commerce), live: live === "" ? null : Number(live) }));
-          }}
-        >
-          <Field title="Comisión especial tienda (%)"><input className={input} type="number" min={0} max={50} step="0.1" value={commerce} placeholder="Normal" onChange={(e) => setCommerce(e.target.value)} /></Field>
-          <Field title="Comisión especial en vivo (%)"><input className={input} type="number" min={0} max={50} step="0.1" value={live} placeholder="Normal" onChange={(e) => setLive(e.target.value)} /></Field>
-          <div className="flex items-end"><button type="submit" className={secondary} disabled={busy}>Guardar comisión especial</button></div>
-        </form>
-      )}
-    </div>
-  );
-}
-
-const GRACE_HINT = "7 días después de vencer";
-
-const DOMAIN_STATUS: Record<CustomDomain["status"], [string, string]> = {
-  PENDING: ["Esperando DNS", "bg-amber-100 text-amber-800"],
-  ACTIVE: ["Activo", "bg-emerald-100 text-emerald-800"],
-  FAILED: ["Rechazado", "bg-red-100 text-red-800"],
-};
-const PURPOSE: Record<CustomDomain["dnsRecords"][number]["purpose"], string> = {
-  routing: "Apunta el dominio a la plataforma",
-  ownership: "Demuestra que el dominio es del negocio",
-  certificate: "Permite emitir el certificado HTTPS",
-};
-
-/** The business's own domains: what to add in its DNS, and the state of each. */
-export function DomainsSection({ tenantId }: { tenantId: string }) {
-  const [data, setData] = useState<DomainList | null>(null);
-  const [hostname, setHostname] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    let alive = true;
-    platformApi.getDomains(tenantId).then((d) => alive && setData(d), (e: unknown) => alive && setError(platformError(e)));
-    return () => {
-      alive = false;
-    };
-  }, [tenantId]);
-
-  async function run(action: () => Promise<DomainList>) {
-    setBusy(true);
-    setError(null);
-    try {
-      setData(await action());
-    } catch (e) {
-      setError(platformError(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (!data) return <div>{error ? <p role="alert" className="text-sm text-red-700">{error}</p> : <p className="text-sm">Cargando dominios…</p>}</div>;
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-black">Dominio propio</h3>
-        <span className="text-xs text-zinc-500">{data.provider === "CLOUDFLARE" ? "Cloudflare for SaaS" : data.provider === "SIMULATED" ? "Modo de pruebas" : "No disponible en la plataforma"}</span>
       </div>
-      {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-      {data.domains.map((d) => {
-        const [label, style] = DOMAIN_STATUS[d.status];
-        return (
-          <div key={d.id} className="space-y-2 rounded-xl border border-zinc-200 p-3 text-sm">
-            <div className="flex flex-wrap items-center gap-2">
-              <a className="font-mono font-bold underline" href={d.url} target="_blank" rel="noreferrer">{d.hostname}</a>
-              <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${style}`}>{label}</span>
-              {d.lastCheckedAt && <span className="text-xs text-zinc-500">revisado {new Date(d.lastCheckedAt).toLocaleString("es-BO")}</span>}
-            </div>
-            {d.status !== "ACTIVE" && (
-              <>
-                <p className="text-zinc-600">El negocio debe agregar en el DNS de su dominio:</p>
-                <table className="w-full text-left text-xs">
-                  <thead className="text-zinc-500"><tr><th className="py-1">Tipo</th><th>Nombre</th><th>Valor</th><th>Para qué</th></tr></thead>
-                  <tbody>
-                    {d.dnsRecords.map((r) => (
-                      <tr key={`${r.type}${r.name}${r.value}`} className="border-t border-zinc-100 align-top">
-                        <td className="py-1 font-bold">{r.type}</td>
-                        <td className="break-all font-mono">{r.name}</td>
-                        <td className="break-all font-mono">{r.value}</td>
-                        <td>{PURPOSE[r.purpose]}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </>
-            )}
-            {d.error && <p className="text-xs text-red-700">{d.error}</p>}
-            <div className="flex gap-2">
-              {d.status !== "ACTIVE" && <button type="button" className={secondary} disabled={busy} onClick={() => void run(() => platformApi.checkDomain(tenantId, d.id))}>Verificar ahora</button>}
-              <button type="button" className={secondary} disabled={busy} onClick={() => { if (window.confirm(`¿Quitar ${d.hostname}? La tienda dejará de abrir en ese dominio.`)) void run(() => platformApi.removeDomain(tenantId, d.id)); }}>Quitar</button>
-            </div>
-          </div>
-        );
-      })}
-      {data.provider && data.domains.length < data.max && (
-        <form
-          className="flex flex-wrap items-end gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void run(() => platformApi.addDomain(tenantId, hostname)).then(() => setHostname(""));
-          }}
-        >
-          <Field title="Dominio del negocio"><input className={input} value={hostname} required maxLength={253} placeholder="tienda.minegocio.com" onChange={(e) => setHostname(e.target.value)} /></Field>
-          <button type="submit" className={secondary} disabled={busy || !hostname.trim()}>Agregar dominio</button>
-        </form>
-      )}
-      <p className="text-xs text-zinc-500">Recomendado: un subdominio como <b>tienda.minegocio.com</b> (un CNAME). Para usar el dominio raíz (minegocio.com) su DNS debe aceptar CNAME en la raíz (por ejemplo, Cloudflare).</p>
-    </div>
-  );
-}
-
-/** R5c: whether the business can upload product videos, how many, and what they use. */
-export function VideosSection({ tenantId }: { tenantId: string }) {
-  const [v, setV] = useState<VideoSettings | null>(null);
-  const [limit, setLimit] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    let alive = true;
-    platformApi.getVideoSettings(tenantId).then(
-      (s) => {
-        if (!alive) return;
-        setV(s);
-        setLimit(String(s.limit));
-      },
-      (e: unknown) => alive && setError(platformError(e)),
-    );
-    return () => {
-      alive = false;
-    };
-  }, [tenantId]);
-
-  async function save(body: { enabled?: boolean; limit?: number }) {
-    setBusy(true);
-    setError(null);
-    try {
-      const s = await platformApi.setVideoSettings(tenantId, body);
-      setV(s);
-      setLimit(String(s.limit));
-    } catch (e) {
-      setError(platformError(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (!v) return <div>{error ? <p role="alert" className="text-sm text-red-700">{error}</p> : <p className="text-sm">Cargando videos…</p>}</div>;
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-black">Videos de productos</h3>
-        <span className="text-xs text-zinc-500">{v.provider === "CLOUDFLARE" ? "Cloudflare Stream" : v.provider === "SIMULATED" ? "Modo de pruebas" : "No disponible en la plataforma"}</span>
-      </div>
-      {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-      <dl className="grid grid-cols-[11rem_1fr] gap-y-1 text-sm">
-        <dt className="font-bold">Videos</dt><dd>{v.used} de {v.limit}</dd>
-        <dt className="font-bold">Minutos guardados</dt><dd>{v.storedMinutes}</dd>
-        <dt className="font-bold">Vistas</dt><dd>{v.views} · {v.adds} clics en Comprar</dd>
-      </dl>
-      <div className="flex flex-wrap items-end gap-2">
-        <button type="button" className={secondary} disabled={busy} onClick={() => void save({ enabled: !v.enabled })}>{v.enabled ? "Desactivar videos" : "Activar videos"}</button>
-        <Field title="Límite de videos"><input className={input} type="number" min={0} max={500} value={limit} onChange={(e) => setLimit(e.target.value)} /></Field>
-        <button type="button" className={secondary} disabled={busy || limit === String(v.limit)} onClick={() => void save({ limit: Number(limit) })}>Guardar límite</button>
-      </div>
-    </div>
-  );
-}
-
-/** The business's subscription: start/edit, record payments, void the last one, or make it exempt. */
-export function SubscriptionSection({ tenantId, onChanged }: { tenantId: string; onChanged: () => void }) {
-  const [sub, setSub] = useState<Subscription | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [paidUntil, setPaidUntil] = useState("");
-  const [override, setOverride] = useState("");
-  const [months, setMonths] = useState("1");
-  const [amount, setAmount] = useState("");
-  const [method, setMethod] = useState<PaymentMethod>("TRANSFER");
-  const [reference, setReference] = useState("");
-  const [voidReason, setVoidReason] = useState("");
-  const [editing, setEditing] = useState(false);
-
-  useEffect(() => {
-    let alive = true;
-    platformApi.getSubscription(tenantId).then(
-      (s) => {
-        if (!alive) return;
-        setSub(s);
-        setPaidUntil(s.paidUntil ?? "");
-        setOverride(s.monthlyPriceOverride == null ? "" : String(s.monthlyPriceOverride));
-        setAmount(String(s.monthlyAmount));
-      },
-      (e: unknown) => alive && setError(platformError(e)),
-    );
-    return () => {
-      alive = false;
-    };
-  }, [tenantId]);
-
-  async function run(action: () => Promise<Subscription>) {
-    setBusy(true);
-    setError(null);
-    try {
-      const next = await action();
-      setSub(next);
-      setPaidUntil(next.paidUntil ?? "");
-      setAmount(String(next.monthlyAmount * Number(months || 1)));
-      setEditing(false);
-      onChanged();
-    } catch (e) {
-      setError(platformError(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (!sub) return <div>{error ? <p role="alert" className="text-sm text-red-700">{error}</p> : <p className="text-sm">Cargando suscripción…</p>}</div>;
-  const latest = sub.payments.find((p) => !p.voidedAt);
-  const assignForm = (
-    <form
-      className="grid gap-3 rounded-xl bg-zinc-50 p-4 sm:grid-cols-2"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void run(() => platformApi.assignSubscription(tenantId, { paidUntil, monthlyPriceOverride: override === "" ? null : Number(override) }));
-      }}
-    >
-      <Field title="Pagado hasta (incluido)"><input className={input} type="date" required value={paidUntil} onChange={(e) => setPaidUntil(e.target.value)} /></Field>
-      <Field title="Precio especial por mes (opcional)"><input className={input} type="number" min={0} step="0.5" value={override} placeholder={`Normal: ${bs(sub.monthlyAmount)}`} onChange={(e) => setOverride(e.target.value)} /></Field>
-      <div className="flex gap-2 sm:col-span-2">
-        <button type="submit" className={primary} disabled={busy}>{sub.exempt ? "Empezar a cobrar" : "Guardar"}</button>
-        {!sub.exempt && <button type="button" className={secondary} onClick={() => setEditing(false)}>Cancelar</button>}
-      </div>
-    </form>
-  );
-
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-black">Suscripción</h3>
-        {sub.state && <span className={`rounded-full px-3 py-1 text-xs font-bold ${STATE_STYLE[sub.state]}`}>{STATE_LABEL[sub.state]}</span>}
-      </div>
-      {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-
-      {sub.exempt ? (
-        <>
-          <p className="text-sm text-zinc-600">Sin suscripción: este negocio no se cobra ni se suspende solo. Asigna hasta qué fecha está pagado para empezar a cobrarle ({bs(sub.monthlyAmount)} por mes).</p>
-          {assignForm}
-        </>
-      ) : (
-        <>
-          <dl className="grid grid-cols-[11rem_1fr] gap-y-1 text-sm">
-            <dt className="font-bold">Pagado hasta</dt>
-            <dd>{fmtDate(sub.paidUntil!)} {sub.daysLeft! >= 0 ? `(faltan ${sub.daysLeft} días)` : `(venció hace ${-sub.daysLeft!} días)`}</dd>
-            <dt className="font-bold">Se suspende el</dt>
-            <dd>{fmtDate(sub.suspendsOn!)} si no paga ({sub.graceDays} días de gracia)</dd>
-            <dt className="font-bold">Cuota mensual</dt>
-            <dd>{bs(sub.monthlyAmount)}{sub.monthlyPriceOverride != null ? " · precio especial" : ""}</dd>
-          </dl>
-          {editing ? assignForm : (
-            <div className="flex gap-2">
-              <button type="button" className={secondary} onClick={() => setEditing(true)}>Editar fecha o precio</button>
-              <button type="button" className={secondary} disabled={busy} onClick={() => { if (window.confirm("¿Dejar este negocio sin suscripción? No se le cobrará ni suspenderá.")) void run(() => platformApi.exemptSubscription(tenantId)); }}>Quitar suscripción</button>
-            </div>
-          )}
-
-          <form
-            className="grid gap-3 rounded-xl border border-zinc-200 p-4 sm:grid-cols-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void run(() => platformApi.recordPayment(tenantId, { months: Number(months), amount: Number(amount), method, reference: reference || undefined })).then(() => setReference(""));
-            }}
-          >
-            <h4 className="font-black sm:col-span-2">Registrar pago</h4>
-            <Field title="Meses que paga">
-              <input className={input} type="number" min={1} max={24} required value={months} onChange={(e) => { setMonths(e.target.value); setAmount(String(sub.monthlyAmount * Number(e.target.value || 0))); }} />
-            </Field>
-            <Field title="Monto recibido (Bs)"><input className={input} type="number" min={0} step="0.5" required value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
-            <Field title="Forma de pago">
-              <select className={input} value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>
-                {(Object.keys(METHOD_LABEL) as PaymentMethod[]).map((m) => <option key={m} value={m}>{METHOD_LABEL[m]}</option>)}
-              </select>
-            </Field>
-            <Field title="Referencia (opcional)"><input className={input} value={reference} maxLength={120} onChange={(e) => setReference(e.target.value)} placeholder="N.º de transferencia o recibo" /></Field>
-            <div className="sm:col-span-2"><button type="submit" className={primary} disabled={busy}>Registrar pago</button></div>
-          </form>
-        </>
-      )}
-
-      {sub.payments.length > 0 && (
-        <div>
-          <h4 className="mb-1 font-black">Pagos</h4>
-          <table className="w-full text-left text-sm">
-            <thead className="text-xs uppercase text-zinc-500"><tr><th className="py-1">Fecha</th><th>Monto</th><th>Meses</th><th>Forma</th><th>Cubre hasta</th><th /></tr></thead>
-            <tbody>
-              {sub.payments.map((p) => (
-                <tr key={p.id} className={`border-t border-zinc-100 ${p.voidedAt ? "text-zinc-400 line-through" : ""}`}>
-                  <td className="py-1">{new Date(p.createdAt).toLocaleDateString("es-BO")}</td>
-                  <td>{bs(p.amount)}</td>
-                  <td>{p.months}</td>
-                  <td>{METHOD_LABEL[p.method]}{p.reference ? ` · ${p.reference}` : ""}</td>
-                  <td>{fmtDate(p.paidUntilAfter)}</td>
-                  <td className="no-underline">{p.voidedAt ? `Anulado: ${p.voidReason ?? ""}` : ""}</td>
-                </tr>
+      {!values ? <Loading error={error} what="los precios" /> : (
+        <form onSubmit={save} className={s.card} style={{ maxWidth: 720 }} aria-labelledby="prices-title">
+          <div className={s.cardHead}><h2 id="prices-title" className={s.cardTitle}>Precios mensuales por producto</h2></div>
+          <div className={s.cardBody}>
+            <div className={s.grid2}>
+              {(Object.keys(PRODUCT_LABEL) as PlatformProduct[]).map((p) => (
+                <Field key={p} label={`${PRODUCT_LABEL[p]} (Bs por mes)`}><input className={s.input} inputMode="decimal" value={values[p] ?? ""} onChange={set(p)} /></Field>
               ))}
-            </tbody>
-          </table>
-          {latest && !sub.exempt && (
-            <div className="mt-2 flex flex-wrap items-end gap-2">
-              <Field title="Anular el último pago (motivo)"><input className={input} value={voidReason} onChange={(e) => setVoidReason(e.target.value)} maxLength={300} placeholder="Ej.: monto equivocado" /></Field>
-              <button type="button" className={secondary} disabled={busy || !voidReason.trim()} onClick={() => void run(() => platformApi.voidPayment(tenantId, latest.id, voidReason)).then(() => setVoidReason(""))}>Anular</button>
             </div>
-          )}
-        </div>
+            <div className={s.grid2}>
+              <Field label="Comisión de la tienda (%)"><input className={s.input} inputMode="decimal" value={values.RATE_COMMERCE} onChange={set("RATE_COMMERCE")} /></Field>
+              <Field label="Comisión en vivo (%)"><input className={s.input} inputMode="decimal" value={values.RATE_LIVE} onChange={set("RATE_LIVE")} /></Field>
+            </div>
+            {notice && <p role="status" className={`${s.notice} ${s.ok}`}>{notice}</p>}
+            {error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
+            <div className={s.actions}><button type="submit" className={s.btnPrimary} disabled={busy || !draft}>{busy ? "Guardando…" : "Guardar precios"}</button></div>
+          </div>
+        </form>
       )}
-    </div>
+    </>
   );
 }

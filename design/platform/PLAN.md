@@ -1,0 +1,140 @@
+# Plataforma FastPay: consola y personalización de tiendas
+
+Apartado hermano de `design/app/PLAN.md` y `design/web/PLAN.md`. Valen sus tokens, reglas de calidad, validador y flujo por lotes; aquí va solo lo propio de la plataforma.
+
+- Archivo Pencil: `design/platform/fastpay-platform.pen`, con las mismas variables (`$primario`, `$tinta`, `$piedra`, `$linea`, `$fondo`, `$blanco`, `$ok`, `$ok-suave`, `$primario-suave`, `$primario-texto`, `$font` = Poppins).
+- Guía oficial de Pencil: `guide/web-app.md`. Base 1440 × 900; se revisa a 1280 y 1024. Las vistas previas de la tienda también se revisan a 390.
+- Reemplaza al lote W5 «Consola de plataforma» de `design/web/PLAN.md`.
+
+Estado: **decisiones cerradas** (2026-12-06, el usuario aprobó las propuestas). Lote en curso: P1.
+
+### Decisiones (2026-12-06)
+1. Personaliza el dueño desde Administración. El operador de FastPay puede hacer lo mismo desde la consola para dejar lista una tienda nueva; el cambio queda auditado con su nombre.
+2. Primera versión: logo, color de marca, foto de portada, estilo (Vitrina, Mostrador o Libreta), mensaje de bienvenida corto, horarios visibles, redes y WhatsApp. Después: tipografía, dominio propio administrado por el dueño, páginas propias. Nunca: pago, seguimiento, textos legales y colores de estado.
+3. Color libre con verificación de contraste. Si no se lee sobre blanco, se ofrece la versión más oscura que sí cumple (4.5:1) y no se publica el original.
+4. Borrador con vista previa (computadora y celular) y botón «Publicar». Hasta publicar, la tienda no cambia.
+5. En la primera versión ninguna opción de personalización depende del plan. Los productos contratados (Comercio, Delivery, Live) siguen siendo lo que cambia entre planes.
+6. Sí hay alta guiada para negocios nuevos (lote P4).
+
+## 1. Qué hay hoy (código)
+
+**Consola `/platform`** (operador de FastPay, sesión propia):
+- Negocios: lista, alta, detalle, primer administrador, estado (activo o suspendido), subdominio, rubro y productos contratados (Comercio, Delivery, Live).
+- Cobro: precios de planes, suscripción por negocio, pagos registrados y anulados, comisiones con ajustes, suspensión automática por falta de pago.
+- Dominios propios: alta y verificación.
+- Videos: activar o no los videos de producto por negocio.
+- Aspecto: columna angosta centrada, fuente del sistema, «FLASHCOMMERCE CLOUD» en mayúsculas, separadores « · ». Parece otro producto (`design/web/diagnostico/platform*.png`).
+
+**Personalización que el dueño ya hace en Administración** (`tenant_branding`, auditado):
+- Logo.
+- Estilo de la tienda en computadora: Vitrina (por defecto), Mostrador o Libreta. En el celular la tienda es igual en los tres.
+- Fotos de productos, categorías visibles y orden.
+
+**Lo que no existe:** color de marca, portada, textos propios (bienvenida, mensaje del local), redes sociales, horarios visibles en la tienda, vista previa y borrador.
+
+## 2. Quién lo usa
+
+**Operador de FastPay.** Da de alta negocios, cobra la suscripción y resuelve problemas. Necesita ver de un vistazo qué negocios deben, cuáles están suspendidos y cuáles no terminaron de configurarse.
+
+**Dueño o administrador del negocio.** Quiere que su tienda se vea como su marca sin saber de diseño, y sin miedo a romperla. Entra pocas veces; cada cambio debe poder verse antes de publicarse.
+
+**Comprador.** No usa estas pantallas, pero es quien ve el resultado: la tienda tiene que seguir siendo legible, rápida y con el pago y el seguimiento de siempre.
+
+## 3. Principio
+
+Las tiendas cambian de identidad, pero no de funcionamiento. El negocio elige su logo, sus fotos, su color y su estilo dentro de límites que FastPay garantiza: contraste legible, botones de pago y seguimiento en su lugar, los mismos textos para pedido, envío y repartidor.
+
+## 4. Decisiones abiertas (para el usuario)
+
+1. **Reparto de responsabilidades.** ¿La personalización la hace solo el dueño desde Administración, o el operador de FastPay también puede editarla desde la consola (por ejemplo, para dejar lista una tienda nueva)?
+2. **Qué se puede personalizar en la primera versión.** Propuesta:
+   - Sí: logo, color de marca, foto de portada, estilo (Vitrina, Mostrador o Libreta), mensaje de bienvenida corto, horarios visibles, enlaces a redes y WhatsApp.
+   - Después: tipografía, dominio propio administrado por el dueño, páginas propias.
+   - Nunca: el pago, el seguimiento del pedido, los textos legales y los colores de estado.
+3. **Color de marca.** ¿Un color libre con verificación de contraste (si no se lee, FastPay lo oscurece o lo rechaza), o una paleta cerrada de unos 8 colores probados?
+4. **Vista previa y publicación.** ¿Los cambios se aplican al guardar (como hoy) o hay un borrador con vista previa (computadora y celular) y un botón «Publicar»?
+5. **Planes.** ¿Alguna opción depende del plan contratado (por ejemplo, portada o dominio propio solo en un plan mayor)?
+6. **Alta guiada.** ¿Un negocio nuevo pasa por un asistente de pasos (datos, logo, color, primera sucursal, primeros productos) antes de abrir su tienda?
+
+## 5. Lotes propuestos (después de decidir)
+
+- P1: Consola, inicio y lista de negocios con su estado (al día, debe, suspendido, sin terminar).
+- P2: Consola, detalle del negocio (productos contratados, suscripción y pagos, comisiones, dominio, videos).
+- P3: Personalización de la tienda en Administración, con vista previa.
+- P4: Alta guiada de un negocio nuevo (si se aprueba la decisión 6).
+
+Cada lote sigue el flujo de siempre: diseño, validador, aprobación del usuario y recién entonces código.
+
+## 6. Notas de validación
+
+### P1 Consola (2026-12-06): APROBADO CON OBSERVACIONES, corregido
+- Página «P1 Consola» en `fastpay-platform.pen`: `Plataforma, negocios` (OfimC), `Plataforma, negocios 1024` (BeDUl), `Plataforma, ingreso` (raG19), `Plataforma, sin negocios` (Vb905), `Plataforma, error de carga` (i9Vnvf).
+- Corregido:
+  - «Salir» a 44 px;
+  - la suspensión es al octavo día después del vencimiento (GRACE dura mientras `daysLeft >= -7`), así que el ejemplo dice «se suspende el 9 de diciembre» y la nota al pie lo explica;
+  - «Sin terminar» con borde punteado para distinguirlo de «Vence pronto»;
+  - bordes de campo en `$piedra`;
+  - versión a 1024 sin Rubro ni Sucursales y con la búsqueda debajo de los filtros;
+  - subtítulo del error;
+  - en el ingreso, los campos se marcan con `$primario-texto` cuando hay error.
+- Reglas para el código:
+  - el foco visible es un anillo de 3 px en `$tinta` en botones, campos y filtros (como en Administración);
+  - «Sin terminar» cubre al negocio sin suscripción (`subscription: null`) o sin primer administrador.
+- Desvío pendiente de API: `list()` no devuelve el monto mensual ni la deuda. P1 necesita el monto (suma de los productos contratados o el monto propio del negocio) y si el negocio tiene administrador.
+- Datos de ejemplo: solo «Venta de Pollos Piloto» (POLLO001) es real; los demás negocios y montos ilustran los estados.
+
+### P2 Detalle (2026-12-06): APROBADO CON OBSERVACIONES, corregido
+- Página «P2 Detalle»: `Plataforma, negocio` (Z3ykqc) y `Plataforma, registrar pago` (dCM5B), con «Restaurante El Tropero» en gracia.
+- Corregido:
+  - la fecha del resultado del pago: si el negocio ya venció, la API cuenta el mes desde hoy (pagado hasta el 5 de enero);
+  - la actividad en tercera persona con su autor («Rolando Soliz registró un pago»), porque la leen otros operadores;
+  - fechas de ejemplo de los pagos coherentes con la regla de la API;
+  - comisiones con «No cobrar» junto a «Registrar cobro» y una fila «No se cobra» (WAIVED).
+- Reglas para el código:
+  - «Más acciones» del negocio: Cambiar monto mensual (monto propio), Marcar exento, Suspender o Reactivar, Crear primer administrador.
+  - Si hay monto propio, el dato «Monto mensual» dice «Monto propio» en vez del desglose por producto. Un negocio exento muestra «Exento» en lugar de la banda y los datos de pago.
+  - «No cobrar» pide un motivo. Los errores de los campos del panel van debajo de cada campo en `$primario-texto`, como en el ingreso.
+  - A 1024 px la columna lateral pasa debajo de la principal. Todos los botones de texto («Anular», «Cambiar», «Revisar», «No cobrar») tienen 44 px de alto.
+- Confirmado en la API: las ventas en el local (POS) y los envíos solos no pagan comisión (`COMMISSIONED_ORIGINS`).
+
+### P3 Tienda (2026-12-06): APROBADO CON OBSERVACIONES, corregido
+- Página «P3 Tienda»: `Administración, tienda` (V7FXm) y `Administración, tienda, color que no se lee` (HcaXW). «Tienda» es una sección nueva de Administración, entre «Productos y precios» y «Sucursal»; reemplaza a la tarjeta «Logo y estilo de la tienda» de Catálogo.
+- Corregido:
+  - pestañas y botones «+» de la vista previa a 44 px;
+  - el número de cambios coincide con los chips «Sin publicar»;
+  - el aviso de contraste explica el problema (texto blanco encima y fondo blanco) y pide elegir: «Usar #8A6E00» o «Elegir otro color»; no se cambia solo;
+  - el logo nunca se tiñe con el color de marca;
+  - grises claros sobre `$tinta` con `$linea`;
+  - radios de las miniaturas de estilo a 8.
+- Reglas para el código:
+  - «Publicar cambios» deshabilitado usa `aria-disabled` y su motivo está escrito en la barra («Para publicar, elige un color que se lea bien»).
+  - El contraste se calcula contra blanco (texto blanco sobre el color y el color sobre blanco); mínimo 4.5:1. La sugerencia es el mismo tono oscurecido hasta llegar a 4.5:1.
+  - La franja de Administración sigue mostrando las iniciales del negocio en `$primario`, como en el código actual (OpsStrip).
+  - Borrador: los cambios se guardan como borrador al salir de cada campo; «Descartar» vuelve a lo publicado; «Publicar cambios» aplica todo junto y queda auditado.
+- Desvío de API: hoy `tenant_branding` solo guarda logo y estilo. Faltan color, portada, mensaje, horarios visibles, redes y WhatsApp, y el par borrador/publicado.
+
+### P4 Alta (2026-12-06): APROBADO CON OBSERVACIONES, corregido
+- Página «P4 Alta»: `Plataforma, nuevo negocio, paso 1` (lZdSz), `paso 2` (o3WxYk), `paso 4` (Jtjyf), `revisar` (tIa0B) y `Plataforma, negocio creado` (oMknk). El paso 3 (Primera sucursal) repite el patrón de campos y no se dibujó; por defecto propone «Sucursal Central», CENTRAL, hora de Bolivia (America/La_Paz), como la API.
+- Corregido:
+  - la tarjeta de credenciales es la de W4 Equipo (borde de 2 px en `$tinta`, valores 18/700, «Listo, ya la entregué») y es la única salida de la pantalla de éxito;
+  - título del éxito «Listo, Heladería Frutal ya está en FastPay»;
+  - el error de ejemplo es uno que la API devuelve («Falta el apellido»); el teléfono es opcional;
+  - ayuda del código (2 a 30 letras o números, con guion) y del subdominio (minúsculas, números y guion);
+  - la nota de la revisión explica el orden real de guardado.
+- Reglas para el código:
+  - orden de llamadas: `create()` (negocio, sucursal, productos, administrador); después subdominio, rubro y cobro (mes de prueba = pagado hasta hoy + 1 mes − 1 día; exento = sin suscripción). Si un paso falla, la pantalla de éxito lo dice y enlaza al detalle (P2) para terminarlo;
+  - si falla el administrador, el éxito no muestra credenciales y ofrece «Agregar administrador» en el detalle;
+  - con «Registrar el primer pago ahora», después de «Listo, ya la entregué» se abre el panel «Registrar pago» de P2 (dCM5B);
+  - el negocio nuevo aparece en la lista como «Sin terminar» mientras no tenga productos o administrador.
+- La decisión 6 pedía también logo, color y primeros productos: quedan fuera del alta para que sea corta; los hace el dueño en Administración (P3 y Catálogo) y aparecen en «Lo que sigue».
+
+## Paso a código
+
+### P1 + P2 (2026-12-06, rama feat/platform-console-p1p2)
+
+- API: `list()` devuelve `monthlyAmount`, `hasAdmin`, `commissionDue` y `subscription` con `suspendsOn`.
+- Validador (código vs OfimC, BeDUl, raG19, Vb905, i9Vnvf, Z3ykqc, dCM5B): APROBADO CON OBSERVACIONES. Corregido: foco atrapado y devuelto en el panel lateral, «Quitar» dominio con confirmación propia en vez de `window.confirm`, texto aprobado de «Registrar pago» en gracia, grupos con `aria-labelledby` y errores ligados con `aria-describedby`.
+- Desvío: no hay «Cobros» en la barra; las comisiones viven en el detalle.
+- Desvío: «Necesitan atención» suma el caso «Comisiones por cobrar» con «Ver comisiones».
+- Desvío: los filtros con 0 negocios se ocultan y existe «Exentos» (negocios sin suscripción).
+- Desvío: «Nuevo negocio» es un formulario provisional hasta P4.

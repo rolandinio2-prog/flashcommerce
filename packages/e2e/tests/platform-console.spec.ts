@@ -81,9 +81,8 @@ test('platform console: page signs in and lists businesses', async ({ page }) =>
     await page.getByLabel('Correo').fill(email);
     await page.getByLabel('Contraseña').fill(password);
     await page.getByRole('button', { name: 'Entrar' }).click();
-    await expect(page.getByRole('heading', { name: 'Consola de plataforma' })).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByRole('heading', { name: 'Negocios' })).toBeVisible();
-    await page.getByRole('button', { name: 'Nuevo', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Negocios', exact: true })).toBeVisible({ timeout: 20_000 });
+    await page.getByRole('button', { name: 'Nuevo negocio' }).click();
     await expect(page.getByRole('heading', { name: 'Nuevo negocio' })).toBeVisible();
     expect(errors).toEqual([]);
   });

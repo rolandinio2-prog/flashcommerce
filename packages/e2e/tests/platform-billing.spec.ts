@@ -93,7 +93,8 @@ test('platform billing: console shows prices and the subscription section', asyn
     await page.getByRole('button', { name: 'Entrar' }).click();
     await page.getByRole('button', { name: 'Precios' }).click();
     await expect(page.getByRole('heading', { name: 'Precios mensuales por producto' })).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Venta de Pollos|Negocio|Cobro/ }).first().click();
+    await page.getByRole('button', { name: 'Negocios', exact: true }).click();
+    await page.getByRole('table').getByRole('button', { name: /Venta de Pollos|Negocio|Cobro/ }).first().click();
     await expect(page.getByRole('heading', { name: 'Suscripción' })).toBeVisible();
     expect(errors).toEqual([]);
   });

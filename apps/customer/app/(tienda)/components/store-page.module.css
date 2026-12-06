@@ -1,4 +1,4 @@
-/* Store page, design v3 (design/fastpay-app.pen "Tienda" R9etNd): header, facts, category tabs, cart bar.
+/* Store page, design v3 (design/app/fastpay-app.pen "Tienda" R9etNd): header, facts, category tabs, cart bar.
    Tokens come from .scope in order-design.module.css. */
 
 .header { background: var(--blanco); }

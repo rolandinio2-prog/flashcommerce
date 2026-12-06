@@ -1,6 +1,6 @@
 # Rediseño web de FastPay: Ops/Admin, consola de plataforma y tienda en computadora
 
-Apartado hermano de `design/PLAN.md`. Valen sus tokens, reglas de calidad, validador y flujo por lotes; aquí solo va lo propio de la web.
+Apartado hermano de `design/app/PLAN.md`. Valen sus tokens, reglas de calidad, validador y flujo por lotes; aquí solo va lo propio de la web.
 
 - Archivo Pencil: `design/web/fastpay-web.pen`, con las mismas variables (`$primario`, `$tinta`, `$piedra`, `$linea`, `$fondo`, `$blanco`, `$ok`, `$primario-suave`, `$primario-texto`, `$font` = Poppins).
 - Guías oficiales de Pencil: `guide/web-app.md` para Ops/Admin y la consola, y `guide/landing-page.md` para la tienda.
@@ -87,7 +87,7 @@ La tienda es la protagonista. Tiene una portada oscura de `$tinta` con la foto d
 - W2: Ops (tablero de pedidos y detalle), Caja y Envíos.
 - W3: Seguimiento con mapa y atrasos.
 - W4: Administración por secciones (catálogo, sucursal, equipo).
-- W5: Consola de plataforma.
+- W5: Consola de plataforma. Pasó a su propio apartado: `design/platform/PLAN.md`.
 
 Cada lote sigue el mismo ciclo: dibujar, validar con el validador, aprobación del usuario y paso a código.
 
