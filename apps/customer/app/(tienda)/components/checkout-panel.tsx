@@ -104,7 +104,7 @@ export default function CheckoutPanel() {
               Contexto verificado
             </p>
             <p className="mt-1 font-bold text-emerald-950">
-              {tableContext.table.code} · {tableContext.table.name}
+              {tableContext.table.code}, {tableContext.table.name}
             </p>
             <p className="mt-1 text-sm text-emerald-800">
               El pedido se agregará a la sesión actual de esta mesa.
@@ -118,8 +118,8 @@ export default function CheckoutPanel() {
               Reserva verificada
             </p>
             <p className="mt-1 font-bold text-sky-950">
-              {reservationPreorder.reservationCode} ·{" "}
-              {reservationPreorder.table.code} ·{" "}
+              {reservationPreorder.reservationCode},{" "}
+              {reservationPreorder.table.code},{" "}
               {reservationPreorder.table.name}
             </p>
             <p className="mt-1 text-sm text-sky-800">
@@ -163,8 +163,8 @@ export default function CheckoutPanel() {
                           {reservationPreorder.table.name}
                         </p>
                         <p className="mt-1 text-xs text-zinc-500">
-                          {reservationPreorder.table.code} ·{" "}
-                          {reservationPreorder.partySize} personas ·{" "}
+                          {reservationPreorder.table.code},{" "}
+                          {reservationPreorder.partySize} personas,{" "}
                           {formatOrderDateTime(
                             reservationPreorder.reservedFor,
                           )}
@@ -191,10 +191,10 @@ export default function CheckoutPanel() {
 
                           <p className="mt-1 text-xs text-zinc-500">
                             {selectedDiningTable.code}
-                            {" · "}
+                            {", "}
                             {selectedDiningTable.capacity} personas
                             {selectedDiningTable.zone
-                              ? ` · ${selectedDiningTable.zone}`
+                              ? `, ${selectedDiningTable.zone}`
                               : ""}
                           </p>
                         </div>

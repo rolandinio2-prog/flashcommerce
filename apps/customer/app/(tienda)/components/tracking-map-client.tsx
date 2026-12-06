@@ -807,7 +807,7 @@ const fcG4102Progress = fcG4114GuardProgress(
       style={{touchAction:"none",overscrollBehavior:"contain"}}
       aria-label="Mapa del seguimiento del delivery"
     />
-    <p style={{fontSize:12,margin:"6px 0",color:"#475569"}}>{branchOrigin ? (tenantCode === 'POLLO001' ? "Mr. Pollo · " : "S: ") + branchOrigin.name + " · " : ""}{destination ? "D: Punto de entrega" : ""}{driverPosition ? " · R: Repartidor" : ""}</p>
+    <p style={{fontSize:12,margin:"6px 0",color:"#475569"}}>{branchOrigin ? `S: ${tenantCode === 'POLLO001' ? "Mr. Pollo, " : ""}${branchOrigin.name}. ` : ""}{destination ? "D: punto de entrega." : ""}{driverPosition ? " R: repartidor." : ""}</p>
     {loadError ? <p role="alert">{loadError}</p> : null}
     </>
   );

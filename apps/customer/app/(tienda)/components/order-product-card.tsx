@@ -162,7 +162,7 @@ export function OrderProductCard({ product, quantity, ready, busy, pendingAction
         {requiresRice && !rice && <span>Elige tu arroz</span>}
       </p>}
       {(!configurable || selected) && <div className={styles.action}>
-        {chosenQuantity > 0 ? <QuantityStepper name={`${chosen.name}${requiresRice && rice ? rice === "WHITE" ? " · Arroz blanco" : " · Arroz chaufa" : ""}`} quantity={chosenQuantity} adding={adding} decreasing={decreasing} disabled={!ready || busy || selectionBlocked} increaseDisabled={cannotIncrease(chosen, stockQuantity)} onDecrease={decrease} onIncrease={increase} /> :
+        {chosenQuantity > 0 ? <QuantityStepper name={`${chosen.name}${requiresRice && rice ? rice === "WHITE" ? " con arroz blanco" : " con arroz chaufa" : ""}`} quantity={chosenQuantity} adding={adding} decreasing={decreasing} disabled={!ready || busy || selectionBlocked} increaseDisabled={cannotIncrease(chosen, stockQuantity)} onDecrease={decrease} onIncrease={increase} /> :
           <OrderButton aria-label={`Agregar ${chosen.name} al pedido`} disabled={selectionBlocked || cannotIncrease(chosen, stockQuantity) || !ready || busy || adding} aria-busy={adding} onClick={increase}>{adding ? "Guardando…" : !(configurable?presentations.some(p=>!cannotIncrease(p.product,0)):!cannotIncrease(product,0)) ? "No disponible" : selectionBlocked ? (requiresRice && selected ? "Elige tu arroz" : "Elige un tamaño") : compact ? "Agregar" : selected ? `Agregar ${selected.label} al pedido` : "Agregar al pedido"}</OrderButton>}
       </div>}
     </div>
