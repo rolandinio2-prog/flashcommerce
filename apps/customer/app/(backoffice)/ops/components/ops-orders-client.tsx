@@ -349,6 +349,19 @@ export default function OpsOrdersClient({
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [now, setNow] = useState(() => Date.now());
   const [orders, setOrders] = useState<OperationalOrderWithFulfillment[]>([]);
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  const selectedOrder = orders.find((order) => order.id === selectedOrderId) ?? null;
+  const panelOpener = useRef<HTMLElement | null>(null);
+  function openOrder(id: string, opener: HTMLElement) {
+    panelOpener.current = opener;
+    setSelectedOrderId(id);
+  }
+  function closeOrder() {
+    setSelectedOrderId(null);
+    const opener = panelOpener.current;
+    panelOpener.current = null;
+    window.setTimeout(() => opener?.focus(), 0);
+  }
 
   const [loading, setLoading] = useState(true);
   const [capabilities, setCapabilities] = useState<OperationsCapabilities | null>(null);
@@ -646,6 +659,404 @@ export default function OpsOrdersClient({
       setCashBusy(false);
     }
   }
+  function renderOrder(order: OperationalOrderWithFulfillment, detail: boolean) {
+                      const waitMinutes = Math.max(0, Math.floor((now - new Date(order.createdAt).getTime()) / 60000));
+                      const late = order.status !== "READY" && waitMinutes >= LATE_AFTER_MINUTES;
+                      const fulfillment = order.fulfillment;
+
+                      // =====================================================
+                      // MOSTRAR FULFILLMENT SÓLO SI EXISTE INFORMACIÓN REAL
+                      // =====================================================
+
+                      const hasFulfillmentData = Boolean(
+                        fulfillment &&
+                        (fulfillment.scheduledFor ||
+                          fulfillment.customerName ||
+                          fulfillment.customerPhone ||
+                          fulfillment.tableCode ||
+                          fulfillment.deliveryAddress),
+                      );
+
+                      const preparationLocked =
+                        isAdvanceOrderPreparationLocked(order);
+
+                      const paymentLocked = isAdvanceOrderPaymentLocked(order);
+
+                      const paymentVerified = isOrderPaymentVerified(order);
+
+                      const isReadyDelivery =
+                        order.orderType === "DELIVERY" &&
+                        order.status === "READY";
+
+                      const operationalDelivery = order.delivery;
+
+                      const memberOrders =
+                        operationalDelivery?.isShared
+                          ? orders
+                              .filter(
+                                (candidate) =>
+                                  candidate.delivery?.id ===
+                                  operationalDelivery.id,
+                              )
+                              .map(
+                                (candidate) =>
+                                  candidate.orderNumber,
+                              )
+                          : [];
+
+                      const operationalDriver =
+                        operationalDelivery?.assignment?.driver ?? null;
+
+                      const handoffBusy =
+                        operationalDelivery !== null &&
+                        busyHandoffDeliveryId === operationalDelivery?.id;
+
+                      return (
+                        <article
+                          key={order.id}
+                          className={detail ? s.detail : `${s.card} ${late ? s.late : ""}`}
+                        >
+                          {detail && operationalDelivery?.isShared ? (
+                            <div
+                              className="mb-4 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900"
+                              data-ops-shared-delivery="true"
+                            >
+                              <p className="font-bold">
+                                Entrega conjunta de{" "}
+                                {operationalDelivery.memberCount} pedidos
+                              </p>
+
+                              <p className="mt-1">
+                                Pedidos:{" "}
+                                {memberOrders
+                                  .map((number) => `#${number}`)
+                                  .join(", ")}
+                              </p>
+
+                              <p className="mt-1 text-xs">
+                                Rol de este pedido:{" "}
+                                {operationalDelivery.relationshipRole ===
+                                "PRIMARY"
+                                  ? "Principal"
+                                  : "Adicional"}
+                              </p>
+                            </div>
+                          ) : null}
+
+                          {/* =================================
+                                  CABECERA DEL PEDIDO
+                              ================================= */}
+
+                          <div className="flex items-start justify-between gap-4">
+                            <div>
+                              {detail ? (
+                                <h2 className={s.orderNumber}>Pedido #{order.orderNumber}</h2>
+                              ) : (
+                                <button type="button" className={`${s.orderNumber} ${s.openOrder}`} onClick={(event) => openOrder(order.id, event.currentTarget)} aria-label={`Ver el pedido #${order.orderNumber}`}>
+                                  #{order.orderNumber}
+                                </button>
+                              )}
+
+                              <p className="mt-1 whitespace-nowrap text-sm font-semibold text-[var(--piedra)]">
+                                {getOrderTypeLabel(order.orderType)}
+                              </p>
+                            </div>
+
+                            <div className="flex flex-col items-end gap-1 text-right">
+                              <span className={s.wait} title={late ? "Pedido atrasado" : undefined}>
+                                <NavIcon name="clock" size={14} />
+                                {formatWait(waitMinutes)}{late ? ", atrasado" : ""}
+                              </span>
+                              <p className="font-bold">
+                                {formatMoney(order.total, order.currency)}
+                              </p>
+
+                              <p className="text-xs text-[var(--piedra)]">
+                                Pedido a las {formatBoliviaTime(order.createdAt)}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div
+                            className={`mt-4 rounded-xl border p-3 ${
+                              paymentVerified
+                                ? "border-green-200 bg-green-50"
+                                : order.paymentStatus === "FAILED" ||
+                                    order.paymentStatus === "CANCELLED" ||
+                                    order.paymentStatus === "REVIEW_REQUIRED"
+                                  ? "border-red-200 bg-red-50"
+                                  : "border-amber-200 bg-amber-50"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-3">
+                              <div>
+                                <p className="text-xs font-bold text-zinc-500">
+                                  Pago
+                                </p>
+
+                                <p
+                                  className={`mt-1 font-bold ${
+                                    paymentVerified
+                                      ? "text-green-800"
+                                      : order.paymentStatus === "FAILED" ||
+                                          order.paymentStatus === "CANCELLED" ||
+                                          order.paymentStatus ===
+                                            "REVIEW_REQUIRED"
+                                        ? "text-red-800"
+                                        : "text-amber-800"
+                                  }`}
+                                >
+                                  {order.cashOnDelivery && !paymentVerified
+                                    ? "Efectivo al recibir"
+                                    : getPaymentStatusLabel(order.paymentStatus)}
+                                </p>
+                              </div>
+
+                              <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-zinc-700">
+                                {getOrderOriginLabel(order.orderOrigin)}
+                              </span>
+                            </div>
+
+                            {paymentLocked && (
+                              <p className="mt-2 text-xs font-medium text-amber-800">
+                                Preparación bloqueada hasta recibir la
+                                confirmación automática de fondos.
+                              </p>
+                            )}
+                            {order.cashOnDelivery && !paymentVerified && (
+                              <p className="mt-2 text-xs font-medium text-amber-900">
+                                El repartidor cobra {formatMoney(order.total, order.currency)} al
+                                entregar. Puedes preparar el pedido.
+                              </p>
+                            )}
+                          </div>
+
+                          {canOperateCash && canReceiveCashPayment(order) && (
+                            <button
+                              type="button"
+                              disabled={busyOrderId !== null || cashBusy}
+                              onClick={() => openCashPayment(order)}
+                              className="mt-3 w-full rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-50"
+                            >
+                              {order.paymentStatus === "AWAITING_CONFIRMATION"
+                                ? "Cobrar en efectivo y anular el QR"
+                                : "Cobrar en efectivo"}
+                            </button>
+                          )}
+
+                          {order.reservation && (detail ? (
+                            <div className="mt-4 rounded-xl border border-sky-200 bg-sky-50 p-3">
+                              <div className="flex items-center justify-between gap-3">
+                                <p className="text-xs font-bold text-sky-700">
+                                  Pedido anticipado
+                                </p>
+                                <span className="rounded-full bg-white px-2 py-1 text-xs font-bold text-sky-800">
+                                  Reserva {order.reservation.reservationCode}
+                                </span>
+                              </div>
+                              <p className="mt-2 text-lg font-black text-sky-950">
+                                Preparar para las{" "}
+                                {formatBoliviaTime(
+                                  order.reservation.reservedFor,
+                                )}
+                              </p>
+                              <p className="mt-1 text-xs text-sky-800">
+                                Se vinculará a la sesión de mesa durante el
+                                check-in.
+                              </p>
+                            </div>
+                          ) : (
+                            <p className="mt-3 text-sm font-semibold text-[var(--piedra)]">
+                              Anticipado para las {formatBoliviaTime(order.reservation.reservedFor)}
+                            </p>
+                          ))}
+
+                          {/* =================================
+                                  FULFILLMENT
+                              ================================= */}
+
+                          {detail && hasFulfillmentData && fulfillment && (
+                            <div className="mt-4 rounded-xl border border-zinc-200 bg-zinc-50 p-3">
+                              {order.orderType === "PICKUP" &&
+                                fulfillment.scheduledFor && (
+                                  <div className="mb-3">
+                                    <p className="text-xs font-semibold text-zinc-500">
+                                      Retiro programado
+                                    </p>
+
+                                    <p className="mt-1 text-xl font-bold">
+                                      {formatBoliviaTime(
+                                        fulfillment.scheduledFor,
+                                      )}
+                                    </p>
+                                  </div>
+                                )}
+
+                              {order.orderType === "DINE_IN" &&
+                                fulfillment.tableCode && (
+                                  <div className="mb-3">
+                                    <p className="text-xs font-semibold text-zinc-500">
+                                      Mesa
+                                    </p>
+
+                                    <p className="mt-1 text-xl font-bold">
+                                      {fulfillment.tableCode}
+                                    </p>
+                                  </div>
+                                )}
+
+                              {(fulfillment.customerName ||
+                                fulfillment.customerPhone) && (
+                                <div className="space-y-1 text-sm">
+                                  {fulfillment.customerName && (
+                                    <p className="font-semibold">
+                                      {fulfillment.customerName}
+                                    </p>
+                                  )}
+
+                                  {fulfillment.customerPhone && (
+                                    <p className="text-zinc-600">
+                                      Tel. {fulfillment.customerPhone}
+                                    </p>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          <div className="my-4 border-t border-zinc-200" />
+
+                          {/* =================================
+                                  PRODUCTOS
+                              ================================= */}
+
+                          <div className="space-y-2">
+                            {(detail ? order.items : order.items.slice(0, 3)).map((item, index) => (
+                              <div
+                                key={`${item.productId}-${index}`}
+                                className="flex justify-between gap-3 text-sm"
+                              >
+                                <span>
+                                  <strong>{item.quantity}</strong> {item.name}
+                                </span>
+
+                                <span className="text-zinc-500">
+                                  {formatMoney(Number(item.lineTotal), order.currency)}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                          {!detail && order.items.length > 3 && (
+                            <button type="button" className={s.moreItems} onClick={(event) => openOrder(order.id, event.currentTarget)}>
+                              Y {order.items.length - 3} productos más
+                            </button>
+                          )}
+
+
+                          {/* =================================
+                                  NOTAS DEL CLIENTE
+                              ================================= */}
+
+                          {detail && fulfillment?.customerNotes && (
+                            <div className="mt-4 rounded-xl border border-zinc-200 p-3">
+                              <p className="text-xs font-semibold text-zinc-500">
+                                Nota
+                              </p>
+
+                              <p className="mt-1 text-sm">
+                                {fulfillment.customerNotes}
+                              </p>
+                            </div>
+                          )}
+
+                          {/* =================================
+                                  ACCIÓN OPERATIVA
+                              ================================= */}
+
+                          {isReadyDelivery ? (
+                            <div className="mt-5 space-y-3">
+                              {operationalDriver && (
+                                <p className="text-xs font-semibold text-zinc-600">
+                                  Repartidor: {operationalDriver.name ?? operationalDriver.code}
+                                  {operationalDriver.name && operationalDriver.code
+                                    ? ` (${operationalDriver.code})`
+                                    : ""}
+                                </p>
+                              )}
+
+                              {operationalDelivery?.status === "ACCEPTED" ? (
+                                <button
+                                  type="button"
+                                  disabled={handoffBusy}
+                                  onClick={() =>
+                                    void handoffDeliveryToDriver(order)
+                                  }
+                                  className="w-full rounded-xl bg-[var(--tinta)] px-4 py-3 text-sm font-bold text-white disabled:bg-zinc-400"
+                                >
+                                  {handoffBusy
+                                    ? "Entregando al repartidor..."
+                                    : "Entregar al repartidor"}
+                                </button>
+                              ) : operationalDelivery?.status === "ASSIGNED" ? (
+                                <button
+                                  type="button"
+                                  disabled
+                                  className="w-full rounded-xl bg-zinc-400 px-4 py-3 text-sm font-bold text-white"
+                                >
+                                  Esperando aceptación del repartidor
+                                </button>
+                              ) : operationalDelivery?.status ===
+                                  "WAITING_ASSIGNMENT" ||
+                                operationalDelivery?.status === "CREATED" ? (
+                                <button
+                                  type="button"
+                                  disabled
+                                  className="w-full rounded-xl bg-zinc-400 px-4 py-3 text-sm font-bold text-white"
+                                >
+                                  Buscando repartidor
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled
+                                  className="w-full rounded-xl bg-zinc-400 px-4 py-3 text-sm font-bold text-white"
+                                >
+                                  Actualizando despacho...
+                                </button>
+                              )}
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={
+                                !capabilities?.orderStatuses.includes(getNextStatus(order.status) ?? "") ||
+                                busyOrderId === order.id ||
+                                paymentLocked ||
+                                preparationLocked
+                              }
+                              onClick={() => void advanceOrder(order)}
+                              className="mt-5 w-full rounded-xl bg-[var(--tinta)] px-4 py-3 text-sm font-bold text-white disabled:bg-zinc-400"
+                            >
+                              {!capabilities?.orderStatuses.includes(getNextStatus(order.status) ?? "") ? "Acción no disponible para tu rol" : busyOrderId === order.id
+                                ? "Actualizando..."
+                                : paymentLocked
+                                  ? "Esperando confirmación del pago"
+                                  : preparationLocked
+                                    ? `Preparación disponible desde ${formatBoliviaTime(
+                                        new Date(
+                                          new Date(
+                                            order.reservation!.reservedFor,
+                                          ).getTime() -
+                                            60 * 60 * 1000,
+                                        ).toISOString(),
+                                      )}`
+                                    : getActionLabel(order.status)}
+                            </button>
+                          )}
+                        </article>
+                      );
+  }
+
   // =======================================================
   // 8. INTERFAZ KDS
   // =======================================================
@@ -764,6 +1175,12 @@ export default function OpsOrdersClient({
       <div>
         {activeTab === "CASH" && capabilities?.permissions.includes("payments.read") ? (
           <>
+            <div className={s.head}>
+              <div>
+                <h1 className={s.title}>Caja</h1>
+                <p className={s.subtitle}>Cobra los pedidos del local y registra ventas en el mostrador.</p>
+              </div>
+            </div>
             {capabilities.permissions.includes('orders.create') && <OpsPosCheckout onComplete={async()=>{setCashSummaryRevision(value=>value+1);await loadOrders();}} />}
             <OpsCashWorkbench orders={orders} canCollect={canOperateCash} busy={cashBusy || busyOrderId !== null} onCollect={openCashPayment} />
             <OpsCashPanel key={cashSummaryRevision} canReconcile={capabilities.permissions.includes("payments.reconcile")} />
@@ -851,387 +1268,7 @@ export default function OpsOrdersClient({
                     )}
 
                     {visibleOrders.map((order) => {
-                      const waitMinutes = Math.max(0, Math.floor((now - new Date(order.createdAt).getTime()) / 60000));
-                      const late = order.status !== "READY" && waitMinutes >= LATE_AFTER_MINUTES;
-                      const fulfillment = order.fulfillment;
-
-                      // =====================================================
-                      // MOSTRAR FULFILLMENT SÓLO SI EXISTE INFORMACIÓN REAL
-                      // =====================================================
-
-                      const hasFulfillmentData = Boolean(
-                        fulfillment &&
-                        (fulfillment.scheduledFor ||
-                          fulfillment.customerName ||
-                          fulfillment.customerPhone ||
-                          fulfillment.tableCode ||
-                          fulfillment.deliveryAddress),
-                      );
-
-                      const preparationLocked =
-                        isAdvanceOrderPreparationLocked(order);
-
-                      const paymentLocked = isAdvanceOrderPaymentLocked(order);
-
-                      const paymentVerified = isOrderPaymentVerified(order);
-
-                      const isReadyDelivery =
-                        order.orderType === "DELIVERY" &&
-                        order.status === "READY";
-
-                      const operationalDelivery = order.delivery;
-
-                      const memberOrders =
-                        operationalDelivery?.isShared
-                          ? orders
-                              .filter(
-                                (candidate) =>
-                                  candidate.delivery?.id ===
-                                  operationalDelivery.id,
-                              )
-                              .map(
-                                (candidate) =>
-                                  candidate.orderNumber,
-                              )
-                          : [];
-
-                      const operationalDriver =
-                        operationalDelivery?.assignment?.driver ?? null;
-
-                      const handoffBusy =
-                        operationalDelivery !== null &&
-                        busyHandoffDeliveryId === operationalDelivery?.id;
-
-                      return (
-                        <article
-                          key={order.id}
-                          className={`${s.card} ${late ? s.late : ""}`}
-                        >
-                          {operationalDelivery?.isShared ? (
-                            <div
-                              className="mb-4 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900"
-                              data-ops-shared-delivery="true"
-                            >
-                              <p className="font-bold">
-                                Entrega conjunta de{" "}
-                                {operationalDelivery.memberCount} pedidos
-                              </p>
-
-                              <p className="mt-1">
-                                Pedidos:{" "}
-                                {memberOrders
-                                  .map((number) => `#${number}`)
-                                  .join(", ")}
-                              </p>
-
-                              <p className="mt-1 text-xs">
-                                Rol de este pedido:{" "}
-                                {operationalDelivery.relationshipRole ===
-                                "PRIMARY"
-                                  ? "Principal"
-                                  : "Adicional"}
-                              </p>
-                            </div>
-                          ) : null}
-
-                          {/* =================================
-                                  CABECERA DEL PEDIDO
-                              ================================= */}
-
-                          <div className="flex items-start justify-between gap-4">
-                            <div>
-                              <p className={s.orderNumber}>
-                                #{order.orderNumber}
-                              </p>
-
-                              <p className="mt-1 whitespace-nowrap text-sm font-semibold text-[var(--piedra)]">
-                                {getOrderTypeLabel(order.orderType)}
-                              </p>
-                            </div>
-
-                            <div className="flex flex-col items-end gap-1 text-right">
-                              <span className={s.wait} title={late ? "Pedido atrasado" : undefined}>
-                                <NavIcon name="clock" size={14} />
-                                {formatWait(waitMinutes)}{late ? ", atrasado" : ""}
-                              </span>
-                              <p className="font-bold">
-                                {formatMoney(order.total, order.currency)}
-                              </p>
-
-                              <p className="text-xs text-[var(--piedra)]">
-                                Pedido: {formatBoliviaTime(order.createdAt)}
-                              </p>
-                            </div>
-                          </div>
-
-                          <div
-                            className={`mt-4 rounded-xl border p-3 ${
-                              paymentVerified
-                                ? "border-green-200 bg-green-50"
-                                : order.paymentStatus === "FAILED" ||
-                                    order.paymentStatus === "CANCELLED" ||
-                                    order.paymentStatus === "REVIEW_REQUIRED"
-                                  ? "border-red-200 bg-red-50"
-                                  : "border-amber-200 bg-amber-50"
-                            }`}
-                          >
-                            <div className="flex items-center justify-between gap-3">
-                              <div>
-                                <p className="text-xs font-bold text-zinc-500">
-                                  Pago
-                                </p>
-
-                                <p
-                                  className={`mt-1 font-bold ${
-                                    paymentVerified
-                                      ? "text-green-800"
-                                      : order.paymentStatus === "FAILED" ||
-                                          order.paymentStatus === "CANCELLED" ||
-                                          order.paymentStatus ===
-                                            "REVIEW_REQUIRED"
-                                        ? "text-red-800"
-                                        : "text-amber-800"
-                                  }`}
-                                >
-                                  {order.cashOnDelivery && !paymentVerified
-                                    ? "Efectivo al recibir"
-                                    : getPaymentStatusLabel(order.paymentStatus)}
-                                </p>
-                              </div>
-
-                              <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-zinc-700">
-                                {getOrderOriginLabel(order.orderOrigin)}
-                              </span>
-                            </div>
-
-                            {paymentLocked && (
-                              <p className="mt-2 text-xs font-medium text-amber-800">
-                                Preparación bloqueada hasta recibir la
-                                confirmación automática de fondos.
-                              </p>
-                            )}
-                            {order.cashOnDelivery && !paymentVerified && (
-                              <p className="mt-2 text-xs font-medium text-amber-900">
-                                El repartidor cobra {formatMoney(order.total, order.currency)} al
-                                entregar. Puedes preparar el pedido.
-                              </p>
-                            )}
-                          </div>
-
-                          {canOperateCash && canReceiveCashPayment(order) && (
-                            <button
-                              type="button"
-                              disabled={busyOrderId !== null || cashBusy}
-                              onClick={() => openCashPayment(order)}
-                              className="mt-3 w-full rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-50"
-                            >
-                              {order.paymentStatus === "AWAITING_CONFIRMATION"
-                                ? "Cobrar en efectivo y anular el QR"
-                                : "Cobrar en efectivo"}
-                            </button>
-                          )}
-
-                          {order.reservation && (
-                            <div className="mt-4 rounded-xl border border-sky-200 bg-sky-50 p-3">
-                              <div className="flex items-center justify-between gap-3">
-                                <p className="text-xs font-bold text-sky-700">
-                                  Pedido anticipado
-                                </p>
-                                <span className="rounded-full bg-white px-2 py-1 text-xs font-bold text-sky-800">
-                                  Reserva {order.reservation.reservationCode}
-                                </span>
-                              </div>
-                              <p className="mt-2 text-lg font-black text-sky-950">
-                                Preparar para las{" "}
-                                {formatBoliviaTime(
-                                  order.reservation.reservedFor,
-                                )}
-                              </p>
-                              <p className="mt-1 text-xs text-sky-800">
-                                Se vinculará a la sesión de mesa durante el
-                                check-in.
-                              </p>
-                            </div>
-                          )}
-
-                          {/* =================================
-                                  FULFILLMENT
-                              ================================= */}
-
-                          {hasFulfillmentData && fulfillment && (
-                            <div className="mt-4 rounded-xl border border-zinc-200 bg-zinc-50 p-3">
-                              {order.orderType === "PICKUP" &&
-                                fulfillment.scheduledFor && (
-                                  <div className="mb-3">
-                                    <p className="text-xs font-semibold text-zinc-500">
-                                      Retiro programado
-                                    </p>
-
-                                    <p className="mt-1 text-xl font-bold">
-                                      {formatBoliviaTime(
-                                        fulfillment.scheduledFor,
-                                      )}
-                                    </p>
-                                  </div>
-                                )}
-
-                              {order.orderType === "DINE_IN" &&
-                                fulfillment.tableCode && (
-                                  <div className="mb-3">
-                                    <p className="text-xs font-semibold text-zinc-500">
-                                      Mesa
-                                    </p>
-
-                                    <p className="mt-1 text-xl font-bold">
-                                      {fulfillment.tableCode}
-                                    </p>
-                                  </div>
-                                )}
-
-                              {(fulfillment.customerName ||
-                                fulfillment.customerPhone) && (
-                                <div className="space-y-1 text-sm">
-                                  {fulfillment.customerName && (
-                                    <p className="font-semibold">
-                                      {fulfillment.customerName}
-                                    </p>
-                                  )}
-
-                                  {fulfillment.customerPhone && (
-                                    <p className="text-zinc-600">
-                                      Tel. {fulfillment.customerPhone}
-                                    </p>
-                                  )}
-                                </div>
-                              )}
-                            </div>
-                          )}
-
-                          <div className="my-4 border-t border-zinc-200" />
-
-                          {/* =================================
-                                  PRODUCTOS
-                              ================================= */}
-
-                          <div className="space-y-2">
-                            {order.items.map((item, index) => (
-                              <div
-                                key={`${item.productId}-${index}`}
-                                className="flex justify-between gap-3 text-sm"
-                              >
-                                <span>
-                                  <strong>{item.quantity}</strong> {item.name}
-                                </span>
-
-                                <span className="text-zinc-500">
-                                  {formatMoney(Number(item.lineTotal), order.currency)}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-
-                          {/* =================================
-                                  NOTAS DEL CLIENTE
-                              ================================= */}
-
-                          {fulfillment?.customerNotes && (
-                            <div className="mt-4 rounded-xl border border-zinc-200 p-3">
-                              <p className="text-xs font-semibold text-zinc-500">
-                                Nota
-                              </p>
-
-                              <p className="mt-1 text-sm">
-                                {fulfillment.customerNotes}
-                              </p>
-                            </div>
-                          )}
-
-                          {/* =================================
-                                  ACCIÓN OPERATIVA
-                              ================================= */}
-
-                          {isReadyDelivery ? (
-                            <div className="mt-5 space-y-3">
-                              {operationalDriver && (
-                                <p className="text-xs font-semibold text-zinc-600">
-                                  Repartidor: {operationalDriver.name ?? operationalDriver.code}
-                                  {operationalDriver.name && operationalDriver.code
-                                    ? ` (${operationalDriver.code})`
-                                    : ""}
-                                </p>
-                              )}
-
-                              {operationalDelivery?.status === "ACCEPTED" ? (
-                                <button
-                                  type="button"
-                                  disabled={handoffBusy}
-                                  onClick={() =>
-                                    void handoffDeliveryToDriver(order)
-                                  }
-                                  className="w-full rounded-xl bg-[var(--tinta)] px-4 py-3 text-sm font-bold text-white disabled:bg-zinc-400"
-                                >
-                                  {handoffBusy
-                                    ? "Entregando al repartidor..."
-                                    : "Entregar al repartidor"}
-                                </button>
-                              ) : operationalDelivery?.status === "ASSIGNED" ? (
-                                <button
-                                  type="button"
-                                  disabled
-                                  className="w-full rounded-xl bg-zinc-400 px-4 py-3 text-sm font-bold text-white"
-                                >
-                                  Esperando aceptación del repartidor
-                                </button>
-                              ) : operationalDelivery?.status ===
-                                  "WAITING_ASSIGNMENT" ||
-                                operationalDelivery?.status === "CREATED" ? (
-                                <button
-                                  type="button"
-                                  disabled
-                                  className="w-full rounded-xl bg-zinc-400 px-4 py-3 text-sm font-bold text-white"
-                                >
-                                  Buscando repartidor
-                                </button>
-                              ) : (
-                                <button
-                                  type="button"
-                                  disabled
-                                  className="w-full rounded-xl bg-zinc-400 px-4 py-3 text-sm font-bold text-white"
-                                >
-                                  Actualizando despacho...
-                                </button>
-                              )}
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              disabled={
-                                !capabilities?.orderStatuses.includes(getNextStatus(order.status) ?? "") ||
-                                busyOrderId === order.id ||
-                                paymentLocked ||
-                                preparationLocked
-                              }
-                              onClick={() => void advanceOrder(order)}
-                              className="mt-5 w-full rounded-xl bg-[var(--tinta)] px-4 py-3 text-sm font-bold text-white disabled:bg-zinc-400"
-                            >
-                              {!capabilities?.orderStatuses.includes(getNextStatus(order.status) ?? "") ? "Acción no disponible para tu rol" : busyOrderId === order.id
-                                ? "Actualizando..."
-                                : paymentLocked
-                                  ? "Esperando confirmación del pago"
-                                  : preparationLocked
-                                    ? `Preparación disponible desde ${formatBoliviaTime(
-                                        new Date(
-                                          new Date(
-                                            order.reservation!.reservedFor,
-                                          ).getTime() -
-                                            60 * 60 * 1000,
-                                        ).toISOString(),
-                                      )}`
-                                    : getActionLabel(order.status)}
-                            </button>
-                          )}
-                        </article>
-                      );
+                      return renderOrder(order, false);
                     })}
                   </div>
                   {(hidden > 0 || open) && columnOrders.length > COLUMN_PREVIEW && (
@@ -1252,6 +1289,35 @@ export default function OpsOrdersClient({
           </>
         )}
       </div>
+      {selectedOrder && activeTab === "ORDERS" && !cashOrder && (
+        <div
+          className={s.scrim}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeOrder();
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") { closeOrder(); return; }
+            if (event.key !== "Tab") return;
+            const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex=\"-1\"])"));
+            if (items.length === 0) return;
+            const first = items[0], last = items[items.length - 1];
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+          }}
+        >
+          <section className={s.panel} role="dialog" aria-modal="true" aria-label={`Pedido #${selectedOrder.orderNumber}`}>
+            <div className={s.panelHead}>
+              <p className={s.panelStatus}>
+                {STATUS_COLUMNS.find((c) => c.status === selectedOrder.status)?.title ?? ""}
+              </p>
+              <button type="button" className={s.panelClose} onClick={closeOrder} aria-label="Cerrar el pedido" autoFocus>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+              </button>
+            </div>
+            {renderOrder(selectedOrder, true)}
+          </section>
+        </div>
+      )}
       {cashOrder && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"

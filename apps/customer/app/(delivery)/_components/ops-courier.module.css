@@ -1,0 +1,8 @@
+/* W2 «Ops, envíos»: title and sub-sections (tokens come from the Ops shell). */
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.title { font-size: 26px; font-weight: 700; line-height: 1.2; margin: 0; }
+.subtitle { font-size: 13px; color: var(--piedra, #5B6170); margin: 4px 0 0; }
+.sections { display: flex; gap: 4px; padding: 4px; border-radius: 12px; border: 1px solid var(--linea, #E2E4E9); background: var(--blanco, #fff); overflow-x: auto; max-width: 100%; }
+.section { flex: none; min-height: 44px; padding: 0 14px; border-radius: 8px; border: 0; background: transparent; color: var(--tinta, #141820); font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.section[aria-pressed="true"] { background: var(--tinta, #141820); color: var(--blanco, #fff); }
+.newButton { min-height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--primario, #D62828); color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }

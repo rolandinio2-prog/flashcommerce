@@ -111,7 +111,7 @@ test('courier: Ops "Envíos" tab creates a request from the form', async ({ page
     await page.getByLabel('Latitud destino').fill(String(point!.latitude));
     await page.getByLabel('Longitud destino').fill(String(point!.longitude));
     await page.getByRole('button', { name: 'Calcular tarifa' }).click();
-    await expect(page.getByText(/Bs \d+\.\d{2}/).first()).toBeVisible();
+    await expect(page.getByText(/Bs \d+(\.\d{2})?, zona/).first()).toBeVisible();
     await page.getByRole('button', { name: 'Crear envío' }).click();
     const status = page.getByRole('status').filter({ hasText: /Envío #\d+ creado/ });
     await expect(status).toBeVisible();

@@ -1,5 +1,6 @@
 "use client";
 import { useResetOnChange } from '../../../../lib/use-reset-on-change';
+import { formatMoney } from '../../../../lib/money';
 import OpsCashClosing from './ops-cash-closing';
 
 import { useEffect, useRef, useState } from 'react';
@@ -64,14 +65,14 @@ export default function OpsCashPanel({canReconcile}: {canReconcile: boolean}) {
         {data.totals.length === 0 && <p>No hay cobros registrados para esta fecha.</p>}
         {data.totals.map(row => <article key={row.currency + row.category} className="rounded-xl border bg-white p-5">
           <h3 className="font-semibold">{categoryNames[row.category] ?? row.category}</h3>
-          <p className="mt-2 text-2xl font-bold">{row.currency} {row.amount}</p><p className="text-sm text-zinc-600">{row.count} registros</p>
+          <p className="mt-2 text-2xl font-bold">{formatMoney(Number(row.amount), row.currency)}</p><p className="text-sm text-zinc-600">{row.count} registros</p>
         </article>)}
       </div>
       <div className="rounded-2xl border bg-white p-5">
-        <h3 className="font-bold">Pagos pendientes de revisión · {data.reviewRequiredCount}</h3>
+        <h3 className="font-bold">Pagos por revisar, {data.reviewRequiredCount}</h3>
         <p className="mt-1 text-sm text-zinc-600">Incluye pedidos de otras fechas. Mostramos hasta {data.limit}; no se marcan como pagados manualmente.</p>
         {data.reviewRequired.map(row => <div key={row.orderNumber} className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
-          <span>Pedido #{row.orderNumber} · {row.currency} {row.total}</span>
+          <span>Pedido #{row.orderNumber}, {formatMoney(Number(row.total), row.currency)}</span>
           {canReconcile && <button type="button" disabled={busy || loading} onClick={() => setSelected(row.orderNumber)} className="rounded-lg border px-3 py-2 font-semibold disabled:opacity-50">Revisar pedido #{row.orderNumber}</button>}
         </div>)}
         {data.reviewRequired.length === 0 && <p className="mt-3">Sin pedidos en revisión.</p>}
