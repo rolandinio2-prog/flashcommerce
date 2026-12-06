@@ -56,6 +56,7 @@ test.describe('smoke: staff pages', () => {
     ['/ops', /Operaciones|Pedidos/i],
     ['/ops/delivery-monitor', /Delivery Monitor/i],
     ['/admin', /Administraci|Admin/i],
+    ['/tracking', /En reparto, \d+/],
   ] as const) {
     test(`${path} renders for a manager`, async ({ page, context }) => {
       await context.addCookies([{ name: STAFF_SESSION_COOKIE, value: token, url: env.baseUrl, httpOnly: true, sameSite: 'Lax' }]);

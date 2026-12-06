@@ -251,3 +251,35 @@ Queda para el código:
   - El efectivo se cobra en el diálogo existente.
   - Envíos no tiene el resumen de arriba porque no hay endpoint para eso.
   - Los nombres de producto con « · » vienen del catálogo.
+
+### W3 Seguimiento (2026-12-06): APROBADO CON OBSERVACIONES, corregido
+- Página «W3 Seguimiento» (LHjqV):
+  - `Seguimiento, en reparto` Z2KrLv, con la lista vGkCA, el mapa J9v1T6 y el detalle YAVbn;
+  - `Seguimiento, entregados` t9YMUy;
+  - los estados vacío, sin señal GPS y sin coordenadas en dGviB.
+- Corregido:
+  - botón «Actualizar» con la hora de la última actualización;
+  - distancia cotizada, total Bs 140, forma de pago y teléfonos en el detalle;
+  - en la leyenda, la tienda se marca con un cuadrado y «A tiempo» en `$ok`;
+  - estados vacío y de error.
+- Para el código hace falta ampliar la API de seguimiento:
+  - coordenadas de la tienda, del último GPS y del destino;
+  - teléfono del repartidor.
+- Regla de atraso: un envío va tarde cuando han pasado más de `eta.maxMinutes` desde que se recogió (`pickedUpAt`), o desde la asignación si todavía no se recogió.
+- El tiempo de entrega se cuenta desde `createdAt` hasta `deliveredAt`.
+
+### W3 Seguimiento, paso a código (2026-12-06): RECHAZADO, corregido
+- API: `GET /staff/tracking/deliveries` agrega `origin` (punto de salida de la sucursal), `destination.point`, `latestGps.point` y `driver.phone`, y lista también los envíos ASSIGNED y ACCEPTED. Prueba e2e: `staff-tracking.spec.ts`. Se agregó `/tracking` a las pruebas de humo.
+- La franja lateral ahora es el componente compartido `ops-strip.tsx`. Ops abre directo una sección con `/ops?tab=`.
+- Lo que rechazó el validador y quedó corregido:
+  - «Ver seguimiento» es el botón principal (tinta) y «Llamar al repartidor» el secundario.
+  - Tarjeta de la lista: número en 18/700, el cliente y luego una línea con la llegada, el repartidor y la antigüedad del GPS.
+  - Columnas de entregados: Pedido, Cliente, Repartidor, Dirección, Entregado, Tiempo, Prueba. Se marca «N min, tarde» y se agregó «Ver los N envíos restantes».
+  - Los pasos van en horizontal debajo del detalle, con «En destino» y «Pendiente».
+  - Cabecera «Pedido #N, cliente» con un resumen en texto.
+  - La hora en formato de 24 h.
+  - Textos de los estados vacío y de error, y el subtítulo, iguales al diseño.
+- Desvíos:
+  - La franja de Seguimiento no muestra el contador de Pedidos. Para eso habría que traer también la lista de pedidos.
+  - A 390 px la franja de arriba se desplaza en horizontal, igual que en Ops.
+  - Un envío que va tarde también se marca en el chip de la lista («Va tarde»), además de en la línea de llegada.
