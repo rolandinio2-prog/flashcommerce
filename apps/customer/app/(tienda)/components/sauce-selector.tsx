@@ -43,7 +43,7 @@ export function SauceSelector({ products, quantities, includedQuantities, summar
           <div className={styles.sauceCompactName}><strong>{product.name.replace(/^Salsa\s+/i, '')}</strong>
             {quantity>0 && <div className={styles.sauceAllocation}>
               {free>0 && <span className={styles.sauceIncludedBadge} aria-label={`${product.name}: ${free} gratis`}>{free} gratis</span>}
-              {extra>0 && <span className={styles.sauceExtraBadge} aria-label={`${product.name}: ${extra} adicionales`}>{extra} {extra===1?'extra':'extras'} · {orderMoney(extra * product.price, product.currency)}</span>}
+              {extra>0 && <span className={styles.sauceExtraBadge} aria-label={`${product.name}: ${extra} adicionales`}>{extra} {extra===1?'extra':'extras'}, {orderMoney(extra * product.price, product.currency)}</span>}
             </div>}
           </div>
         <div className={styles.stepper} role="group" aria-label={`Cantidad de ${product.name}`}>

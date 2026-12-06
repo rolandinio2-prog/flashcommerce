@@ -74,8 +74,8 @@ export default function StoreHeader({
                 Pedido anticipado para tu reserva
               </p>
               <p className="mt-1 font-bold text-sky-950">
-                {reservationPreorder.reservationCode} ·{" "}
-                {reservationPreorder.table.code} ·{" "}
+                {reservationPreorder.reservationCode},{" "}
+                {reservationPreorder.table.code},{" "}
                 {formatOrderDateTime(reservationPreorder.reservedFor)}
               </p>
               <p className="mt-1 text-sm text-sky-800">
@@ -109,7 +109,7 @@ export default function StoreHeader({
                 Pedido desde la mesa
               </p>
               <p className="mt-1 text-lg font-black text-emerald-950">
-                {tableContext.table.code} · {tableContext.table.name}
+                {tableContext.table.code}, {tableContext.table.name}
               </p>
             </div>
 

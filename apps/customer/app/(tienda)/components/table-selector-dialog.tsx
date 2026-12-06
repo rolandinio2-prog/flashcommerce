@@ -70,7 +70,7 @@ export default function TableSelectorDialog() {
               }
             </span>{" "}
             disponibles
-            {" · "}
+            {", "}
             <span className="font-semibold">
               {
                 diningTables.filter(

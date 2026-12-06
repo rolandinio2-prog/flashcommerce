@@ -42,7 +42,7 @@ export default function LiveQr({ tenant, branch }: { tenant: string; branch: str
       <p className="text-2xl font-black">Escanea y compra en vivo</p>
       {pinned && (
         <p className="rounded-2xl bg-red-600 px-6 py-3 text-2xl font-black text-white">
-          {pinned.name}{pinned.price != null ? ` · ${formatMoney(pinned.price)}` : ""}
+          {pinned.name}{pinned.price != null ? `, ${formatMoney(pinned.price)}` : ""}
         </p>
       )}
       <p className="break-all text-sm text-zinc-500">{url.replace(/^https?:\/\//, "")}</p>

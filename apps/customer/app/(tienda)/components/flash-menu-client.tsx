@@ -1622,7 +1622,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
             className="rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm font-semibold shadow-sm"
           >
             Ver pedido #{completedOrder.orderNumber}
-            {" · "}
+            {": "}
             {getCustomerOrderStatusLabel(completedOrder.status)}
           </button>
         </div>

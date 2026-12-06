@@ -29,13 +29,13 @@ export default function SavedOrdersEntry() {
     <p className="mt-2 text-sm leading-6 text-zinc-600">Recupera una compra en preparación o consulta un pedido ya confirmado en este navegador.</p>
     {drafts.length>0&&<div className="mt-4 space-y-3"><h3 className="font-bold">Pedidos por terminar</h3>{drafts.map(draft=><a key={draft.tenant+':'+draft.branch}
       href={'/menu/'+encodeURIComponent(draft.tenant)+'/'+encodeURIComponent(draft.branch)} className="block rounded-xl border border-red-200 p-4 text-red-700">
-      <strong>Continuar mi pedido</strong><span className="block text-sm">Comercio {draft.tenant} · Sucursal {draft.branch}</span>
-      <span className="block text-sm">{draft.items.map(item=>item.quantity+' × '+item.name).join(' · ')}</span></a>)}</div>}
+      <strong>Continuar mi pedido</strong><span className="block text-sm">Comercio {draft.tenant}, sucursal {draft.branch}</span>
+      <span className="block text-sm">{draft.items.map(item=>item.quantity+' × '+item.name).join(', ')}</span></a>)}</div>}
     <ul className="mt-4 space-y-3">
       {entries.map(entry => <li key={entry.href}>
         <a href={entry.href} className="block rounded-xl bg-red-700 px-4 py-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2">
           Retomar pedido
-          <span className="mt-1 block break-words text-sm font-normal">Comercio {entry.tenant} · Sucursal {entry.branch}</span>
+          <span className="mt-1 block break-words text-sm font-normal">Comercio {entry.tenant}, sucursal {entry.branch}</span>
         </a>
       </li>)}
     </ul>

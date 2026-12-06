@@ -83,7 +83,7 @@ Pega en el chat nuevo: «Lee `design/HANDOFF.md` y `design/PLAN.md` y continúa 
 ## Pendientes
 1. Publicar la app del repartidor 1.0.2 (4) en las tiendas: iOS por Codemagic (`ios-driver`, TestFlight) y Android con un AAB firmado. Al subirla, etiquetar `mobile-driver-v1.0.2+4`. Antes de Play Store, agregar la huella de la llave de publicación a `assetlinks.json`.
 2. Fase 4: rediseño de Ops/Admin en Pencil, en su propia página.
-3. Quitar los « · » que quedan en pantallas de clientes anteriores al v3. La lista está en PLAN.md.
+3. Rediseño de la tienda web para computadora: el usuario quiere que las tiendas web que ven los compradores sean mucho más impactantes (2026-12-06). Va junto con la fase 4.
 4. Cargar la placa de RSV01 en Ops (sin placa, «Mi cuenta» oculta la fila).
 5. Pruebas manuales que quedan en el A13: un pedido en efectivo con el rediseño del repartidor (paso «cobrar», «Faltan Bs …», cambio), el QR que vence y se regenera, mesas y el QR de mesa.
 6. Ajustes del repartidor según lo que digan los repartidores al usarlo.

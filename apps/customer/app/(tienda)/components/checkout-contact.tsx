@@ -3,7 +3,7 @@ import { useId } from 'react';
 import RecoveryCodeInput from './recovery-code-input';
 import styles from './order-design.module.css';
 
-export default function CheckoutContact({ name, phone, onName, onPhone, disabled, pin, onPin, saved, samePhone, saving, error, onRetry, retryDisabled, pending, message, savedHint = "Recuperación activada · Delivery, Retiro y Retiro programado.", namePlaceholder = "¿Quién recibirá el pedido?", mode="register", onMode, editing=false, onEdit, onCancelEdit, onSaveEdit }: {
+export default function CheckoutContact({ name, phone, onName, onPhone, disabled, pin, onPin, saved, samePhone, saving, error, onRetry, retryDisabled, pending, message, savedHint = "Recuperación activada para Delivery, Retiro y Retiro programado.", namePlaceholder = "¿Quién recibirá el pedido?", mode="register", onMode, editing=false, onEdit, onCancelEdit, onSaveEdit }: {
   mode?: 'recover'|'register'; onMode?: (mode:'recover'|'register')=>void;
   editing?: boolean; onEdit?: ()=>void; onCancelEdit?: ()=>void; onSaveEdit?: ()=>void;
   pin: string; onPin: (value: string) => void; saved: boolean; samePhone: boolean;

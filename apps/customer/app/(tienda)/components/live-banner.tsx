@@ -33,7 +33,7 @@ export default function LiveBanner({ tenant, branch }: { tenant: string; branch:
   return (
     <a href={href} className="mt-4 flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white px-4 py-3">
       <span className="rounded-md bg-zinc-100 px-2 py-1 text-xs font-black tracking-wide text-zinc-700">PRÓXIMO VIVO</span>
-      <span className="min-w-0 flex-1 truncate"><b className="capitalize">{liveDate(next.scheduledFor)}</b> · {next.title}</span>
+      <span className="min-w-0 flex-1 truncate"><b className="capitalize">{liveDate(next.scheduledFor)}</b>: {next.title}</span>
       <span className="text-sm text-zinc-500">›</span>
     </a>
   );
