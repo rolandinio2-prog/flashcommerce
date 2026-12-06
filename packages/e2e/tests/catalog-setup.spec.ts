@@ -130,9 +130,9 @@ test('catalog setup: Admin page uploads a logo from a file', async ({ page, cont
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/admin');
-    await expect(page.getByRole('heading', { name: 'Catálogo de la tienda' })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('heading', { name: 'Logo y estilo de la tienda' })).toBeVisible({ timeout: 20_000 });
     await page.getByLabel('Nueva categoría').fill('Pantalones');
-    await page.getByRole('button', { name: 'Agregar categoría' }).click();
+    await page.getByRole('button', { name: 'Agregar', exact: true }).click();
     await expect(page.getByText('Pantalones')).toBeVisible();
     await page.getByLabel('Subir logo').setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: png([16, 185, 129]) });
     await expect(page.getByRole('img', { name: 'Logo del negocio' })).toBeVisible({ timeout: 15_000 });

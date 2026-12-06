@@ -283,3 +283,41 @@ Queda para el código:
   - La franja de Seguimiento no muestra el contador de Pedidos. Para eso habría que traer también la lista de pedidos.
   - A 390 px la franja de arriba se desplaza en horizontal, igual que en Ops.
   - Un envío que va tarde también se marca en el chip de la lista («Va tarde»), además de en la línea de llegada.
+
+### W4 Administración (2026-12-06): APROBADO CON OBSERVACIONES, corregido
+- Página «W4 Administración» (Swh83). La Administración pasa de una página larga a 4 secciones: Catálogo, Productos y precios, Sucursal y Equipo. Usa la franja de Ops con «Administración» marcada.
+  - `Administración, catálogo` tFzhA: logo, «Estilo de la tienda» (Vitrina, Mostrador, Libreta, con vista previa y «En uso») y categorías con mostrar u ocultar. El menú «…» de cada categoría (y91cKk) tiene Renombrar, Subir y Bajar.
+  - `Administración, productos` fexsz: tabla con foto, categoría, presentaciones y precios, interruptor de disponible y Editar. El menú «…» (N0u6B) tiene Cambiar foto y Eliminar.
+  - `Administración, sucursal` r53Gm: retiro, delivery y mesas en Activo, Pausado o Apagado; efectivo al recibir; motivo del cambio; ubicación con mapa y coordenadas.
+  - `Administración, equipo` ap7fh: tabla de operadores (y pestaña de repartidores) y el formulario «Nuevo operador» con carnet y correo.
+  - `Administración, estados` Xzr6d: pagos de prueba (solo con la simulación QR encendida) con su resultado, encargado sin permiso, cambios sin guardar, error y conflicto.
+  - `Administración, formularios` L8MXmo: nuevo producto con presentaciones, eliminación bloqueada y confirmada, credenciales generadas.
+- `ok-suave` (#E6F2EC) quedó registrado como variable del documento.
+- Corregido tras el validador: textos cortados en productos y en el mapa; las acciones que el código ya tiene (eliminar producto, ordenar y renombrar categorías, carnet y correo del operador, credenciales, resultado del pago simulado); los textos de error del código.
+- Para el código:
+  - los interruptores (44 × 26) tienen que ser pulsables en toda su celda o tener 44 px de alto;
+  - los botones «…» llevan `aria-label` con el nombre de la fila;
+  - «Pausado» equivale a DRAINING (deja de recibir pedidos nuevos y termina los pendientes);
+  - un encargado solo ve Equipo con los repartidores.
+
+### W4 Administración, paso a código, parte 1 (2026-12-06): APROBADO CON OBSERVACIONES, corregido
+- `/admin` usa la franja de Ops con «Administración» marcada y 5 secciones: Catálogo, Productos y precios, Sucursal, Equipo y Pagos de prueba. Cada una se abre directo con `?section=catalog|products|branch|team|tests`.
+- Quién ve qué:
+  - Pagos de prueba solo aparece cuando la API dice que la simulación QR está encendida.
+  - Un encargado solo ve Equipo, con los repartidores.
+- Archivos: `admin-home-client.tsx`, `admin.module.css`, `admin-catalog-setup.tsx` (también `RowMenu` y `FileButton`), `admin-products-section.tsx` (nuevo), `admin-branch-operations-panel.tsx` (solo servicios), `admin-dev-qr-payment-client.tsx`. `admin-product-lifecycle.tsx` cambió solo de estilo.
+- Operadores y repartidores tienen un modo `embedded` para mostrarse dentro de Equipo.
+- Corregido tras el validador:
+  - las etiquetas de las presentaciones ya no empiezan con un separador;
+  - el bloque del logo a 390 px;
+  - la pestaña activa se desplaza hasta verse;
+  - el foco de los menús;
+  - el interruptor de disponible tiene un `title` que explica que pide un motivo.
+- Desvíos aceptados:
+  - Equipo conserva el estilo interno anterior; se rediseña en la parte 2.
+  - El panel de ubicación conserva su módulo de estilos, con el título y los textos nuevos.
+  - La API no entrega la descripción del producto, así que solo se ve «Sin foto todavía.».
+  - El interruptor de disponible abre el panel de edición, porque todo cambio pide un motivo.
+  - La franja no muestra el contador de Pedidos.
+- Pendiente de decidir: el catálogo real tiene combos antiguos como productos sueltos (68 filas). Se podrían agrupar bajo su producto.
+- La prueba `catalog-setup.spec.ts` ahora busca «Logo y estilo de la tienda» y el botón «Agregar».
