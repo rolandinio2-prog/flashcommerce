@@ -35,12 +35,12 @@ export default function OpsCashClosing({date,summaryRevision}:{date:string;summa
   const different=valid&&data&&Number(counted)!==Number(data.expectedCash);
   return <section aria-labelledby="daily-closing-title" className="rounded-2xl border bg-white p-4 sm:p-5">
     <h3 id="daily-closing-title" className="text-xl font-bold">Cierre diario de caja</h3>
-    <p className="mt-2 text-sm text-zinc-600">Un cierre por sucursal y día · horario de Bolivia. Compara el efectivo de ventas con el dinero contado, descontando el fondo de cambio. QR se informa por separado.</p>
+    <p className="mt-2 text-sm text-zinc-600">Un cierre por sucursal y día, en horario de Bolivia. Compara el efectivo de ventas con el dinero contado, descontando el fondo de cambio. QR se informa por separado.</p>
     <button type="button" disabled={busy||loading||!date} onClick={()=>setRevision(r=>r+1)} className="mt-3 rounded-lg border px-4 py-3 font-semibold disabled:opacity-50">Consultar cierre</button>
     {loading&&<p role="status" className="mt-3">Consultando cierre…</p>}
     {error&&<p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-red-800">{error}</p>}
     {data?.closing?<div className="mt-4 space-y-3 rounded-xl bg-green-50 p-4">
-      <h4 className="font-bold">Caja cerrada · {data.date}</h4>
+      <h4 className="font-bold">Caja cerrada el {data.date}</h4>
       <dl className="grid grid-cols-2 gap-2 break-words text-sm">
         <dt>Efectivo esperado</dt><dd>Bs {data.closing.expectedCash}</dd><dt>Efectivo contado</dt><dd>Bs {data.closing.countedCash}</dd>
         <dt>Diferencia</dt><dd>Bs {data.closing.difference}</dd><dt>Responsable</dt><dd>{data.closing.actorCode}</dd>
@@ -48,10 +48,10 @@ export default function OpsCashClosing({date,summaryRevision}:{date:string;summa
       </dl>
       <p className="break-words">{data.closing.note||'Sin observaciones.'}</p>
       <h4 className="font-semibold">Cobros registrados al cerrar</h4>
-      {data.closing.snapshot.totals.map(r=><p key={r.currency+r.category} className="break-words">{r.category==='QR'?'QR confirmado':r.category==='LOCAL_CASH'?'Efectivo local':r.category} · {r.currency} {r.amount} · {r.count} registros</p>)}
+      {data.closing.snapshot.totals.map(r=><p key={r.currency+r.category} className="break-words">{r.category==='QR'?'QR confirmado':r.category==='LOCAL_CASH'?'Efectivo local':r.category}: {r.currency==='BOB'?'Bs':r.currency} {r.amount}, {r.count} registros</p>)}
       {data.changedAfterClosing&&<p role="status" className="rounded-lg bg-amber-50 p-3 text-amber-900">Se registraron cambios después del cierre. Variación del efectivo: Bs {data.cashChangeAfterClosing}. El cierre original permanece intacto; compara el resumen actualizado.</p>}
     </div>:data&&<div className="mt-4 space-y-4">
-      <p className="font-bold">Efectivo esperado de ventas · Bs {data.expectedCash}</p>
+      <p className="font-bold">Efectivo esperado de ventas: Bs {data.expectedCash}</p>
       {data.blocked&&<p role="alert">Hay inconsistencias o devoluciones que requieren revisión antes de cerrar.</p>}
       {data.future&&<p>No se puede cerrar una fecha futura.</p>}
       {data.canClose&&<>

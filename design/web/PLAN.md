@@ -232,3 +232,22 @@ Queda para el código:
 - Validación del código (segunda pasada): APROBADO CON OBSERVACIONES.
   - Corregido después: «Para llevar» ahora incluye también «Recoger programado» (PICKUP), y dos mensajes que decían «Delivery» ahora dicen «envío».
   - Pendiente para el panel del pedido: a 1440 px, el texto de las tarjetas se parte en dos líneas.
+
+### W2 Ops, segunda parte (2026-12-06)
+- Hecho en código:
+  - **Panel del pedido.** La tarjeta muestra hasta 3 productos y «Y N productos más». El número del pedido abre un panel lateral con todo el detalle y todas las acciones. Se cierra con la X, con Escape o tocando fuera; mientras está abierto retiene el foco y al cerrarse lo devuelve al número que lo abrió.
+  - **Caja.** Título propio, lista «Por cobrar» y el detalle del pedido con el botón «Revisar cobro de Bs N».
+  - **Envíos.** Título, botón «Nuevo envío» y barra de secciones. Montos en «Bs N» y encabezados de tabla sin mayúsculas.
+  - Se quitaron los « · » de Caja y Envíos.
+- Validación: APROBADO CON OBSERVACIONES. Corregido después:
+  - «Y N productos más» mide 44 px;
+  - el panel retiene el foco y lo devuelve al cerrar;
+  - el texto de los botones de Caja y de Envíos;
+  - el subtítulo de Envíos;
+  - en la tarjeta, «Pedido a las HH:MM».
+- Desvíos aceptados:
+  - El panel usa el contenido de la tarjeta, no la estructura de DaPaB. No hay datos de historial ni de dirección en Ops.
+  - «Nueva venta» sigue en su tarjeta actual.
+  - El efectivo se cobra en el diálogo existente.
+  - Envíos no tiene el resumen de arriba porque no hay endpoint para eso.
+  - Los nombres de producto con « · » vienen del catálogo.

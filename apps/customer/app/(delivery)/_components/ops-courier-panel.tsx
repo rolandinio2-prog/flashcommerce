@@ -1,5 +1,7 @@
 "use client";
 
+import { formatMoney } from "../../../lib/money";
+import c from "./ops-courier.module.css";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
 import AdminBranchMap, { type BranchPoint } from "../../_shared/admin-branch-map";
@@ -17,10 +19,10 @@ import { ClientStatements, DriverPayouts } from "./ops-courier-settlements";
 type Section = "NEW" | "LIST" | "CASH" | "CLIENTS" | "RATES" | "STATEMENTS" | "PAYOUTS";
 
 const input = "w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm";
-const label = "text-xs font-bold uppercase tracking-wide text-zinc-500";
+const label = "text-xs font-semibold text-zinc-500";
 const primary = "rounded-xl bg-zinc-950 px-5 py-3 text-sm font-bold text-white disabled:opacity-50";
 const secondary = "rounded-xl border border-zinc-300 bg-white px-4 py-2 text-sm font-bold disabled:opacity-50";
-const money = (n: number) => `Bs ${n.toFixed(2)}`;
+const money = (n: number) => formatMoney(n);
 const message = (e: unknown) => (e instanceof Error ? e.message : "No se pudo completar la operación.");
 
 function Field({ title, children }: { title: string; children: React.ReactNode }) {
@@ -71,15 +73,18 @@ export default function OpsCourierPanel({ tenantCode, canManage }: { tenantCode:
 
   return (
     <section className="space-y-5">
-      <nav className="flex flex-wrap gap-2 print:hidden">
+      <div className={c.head}>
+        <div>
+          <h1 className={c.title}>Envíos</h1>
+          <p className={c.subtitle}>Pedidos de la tienda y encargos de clientes que lleva un repartidor.</p>
+        </div>
+        {section !== "NEW" && (
+          <button type="button" className={c.newButton} onClick={() => setSection("NEW")}>Nuevo envío</button>
+        )}
+      </div>
+      <nav className={`${c.sections} print:hidden`} aria-label="Secciones de envíos">
         {tabs.map(([key, text]) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={section === key}
-            onClick={() => setSection(key)}
-            className={`rounded-xl px-4 py-2 text-sm font-bold ${section === key ? "bg-zinc-950 text-white" : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"}`}
-          >
+          <button key={key} type="button" aria-pressed={section === key} onClick={() => setSection(key)} className={c.section}>
             {text}
           </button>
         ))}
@@ -252,7 +257,7 @@ function NewRequest({ tenantCode, origin, clients }: { tenantCode: string; origi
               <p className={label}>Tarifa</p>
               {quote ? (
                 <p className="text-sm">
-                  <b className="text-xl">{money(quote.fee)}</b> · {quote.zone.name} · {(quote.distanceMeters / 1000).toFixed(1)} km · {quote.eta.minMinutes}–{quote.eta.maxMinutes} min
+                  <b className="text-xl">{money(quote.fee)}</b>, zona {quote.zone.name}, {(quote.distanceMeters / 1000).toFixed(1)} km, llega en {quote.eta.minMinutes} a {quote.eta.maxMinutes} min
                 </p>
               ) : (
                 <p className="text-sm text-zinc-500">Marca el destino y calcula la tarifa.</p>
@@ -275,7 +280,7 @@ function NewRequest({ tenantCode, origin, clients }: { tenantCode: string; origi
         {created && (
           <p role="status" className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900">
             Envío #{created.orderNumber} creado ({money(created.fee)}
-            {created.collectAmount > 0 ? ` · cobrar ${money(created.collectAmount)} al destinatario` : ""}). Ya está en el monitor de delivery. ·{" "}
+            {created.collectAmount > 0 ? `, cobrar ${money(created.collectAmount)} al destinatario` : ""}). Ya está en el monitor de envíos.{" "}
             <a className="font-bold underline" href={`/track/${created.trackingToken}`} target="_blank" rel="noreferrer">Ver seguimiento</a>
           </p>
         )}
@@ -333,7 +338,7 @@ function RequestList() {
                 <td>
                   {r.collectAmount > 0 ? (
                     <span className={r.paymentStatus === "PAID" ? "text-green-800" : "text-amber-800"}>
-                      {money(r.collectAmount)} · {r.paymentStatus === "PAID" ? "cobrado" : "por cobrar"}
+                      {money(r.collectAmount)}, {r.paymentStatus === "PAID" ? "cobrado" : "por cobrar"}
                     </span>
                   ) : (
                     "—"
@@ -408,7 +413,7 @@ function Clients({ tenantCode, origin, clients, onChanged }: { tenantCode: strin
               <li key={c.id} className="flex items-center justify-between gap-3 py-3">
                 <div>
                   <p className="font-bold">{c.name} <span className="text-xs text-zinc-400">{c.code}</span></p>
-                  <p className="text-xs text-zinc-500">{c.billingMode === "PERIODIC" ? "Liquidación periódica" : "Paga por envío"} · {c.status === "ACTIVE" ? "Activo" : "Inactivo"}</p>
+                  <p className="text-xs text-zinc-500">{c.billingMode === "PERIODIC" ? "Liquidación periódica" : "Paga por envío"}, {c.status === "ACTIVE" ? "Activo" : "Inactivo"}</p>
                 </div>
                 <div className="flex gap-2">
                   <button type="button" className={secondary} onClick={() => edit(c)}>Editar</button>
