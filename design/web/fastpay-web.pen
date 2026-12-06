@@ -22678,6 +22678,3002 @@
           ]
         }
       ]
+    },
+    {
+      "type": "page",
+      "id": "LHjqV",
+      "name": "W3 Seguimiento",
+      "children": [
+        {
+          "type": "frame",
+          "id": "Z2KrLv",
+          "x": 0,
+          "y": 0,
+          "name": "Seguimiento, en reparto",
+          "clip": true,
+          "width": 1440,
+          "height": 900,
+          "fill": "$fondo",
+          "children": [
+            {
+              "id": "LfFU7",
+              "type": "ref",
+              "ref": "ZPR7f",
+              "name": "Franja",
+              "height": "fill_container",
+              "descendants": {
+                "hLEQc": {
+                  "fill": "$primario-suave"
+                },
+                "u8yoc": {
+                  "fill": "$primario-texto"
+                },
+                "blKXm": {
+                  "fill": "$primario-texto",
+                  "fontWeight": "600"
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "R70Iiz",
+              "name": "Contenido",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 20,
+              "padding": [
+                24,
+                28
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "DsJNS",
+                  "name": "Encabezado",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "FyjkK",
+                      "name": "Títulos",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "suywA",
+                          "name": "Título",
+                          "fill": "$tinta",
+                          "content": "Seguimiento",
+                          "fontFamily": "Poppins",
+                          "fontSize": 26,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "E1liF",
+                          "name": "Subtítulo",
+                          "fill": "$piedra",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Envíos en camino y dónde está cada repartidor. Última actualización 11:15.",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Zhv6E",
+                      "name": "Pestañas",
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "gap": 4,
+                      "padding": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Kx41J",
+                          "name": "Pestaña En reparto, 3",
+                          "height": 44,
+                          "fill": "$tinta",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "yW91V",
+                              "name": "Txt En reparto, 3",
+                              "fill": "$blanco",
+                              "content": "En reparto, 3",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "gelB2",
+                          "name": "Pestaña Entregados hoy, 12",
+                          "height": 44,
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "t308YZ",
+                              "name": "Txt Entregados hoy, 12",
+                              "fill": "$tinta",
+                              "content": "Entregados hoy, 12",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ZV1cd",
+                      "name": "Buscador",
+                      "width": 220,
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "stroke": "#8A909C",
+                      "strokeWidth": 1,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "okUtN",
+                          "name": "Lupa",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "search",
+                          "library": "lucide",
+                          "fill": "$piedra"
+                        },
+                        {
+                          "type": "text",
+                          "id": "r4Hvzc",
+                          "name": "Placeholder",
+                          "fill": "$piedra",
+                          "content": "Pedido, cliente o repartidor",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "BVKsd",
+                      "name": "Actualizar",
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "uCSW0",
+                          "name": "Ícono actualizar",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "refresh-cw",
+                          "library": "lucide",
+                          "fill": "$tinta"
+                        },
+                        {
+                          "type": "text",
+                          "id": "j3oUN",
+                          "name": "Txt actualizar",
+                          "fill": "$tinta",
+                          "content": "Actualizar",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "qrci2",
+                  "name": "Cuerpo",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "vGkCA",
+                      "name": "Lista envíos",
+                      "width": 400,
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "bwSic",
+                          "name": "Envío 74",
+                          "width": "fill_container",
+                          "fill": "$fondo",
+                          "cornerRadius": 14,
+                          "stroke": "$tinta",
+                          "strokeWidth": 2,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "padding": 16,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "bOaqJ",
+                              "name": "Fila 74",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "DpLmd",
+                                  "name": "Num 74",
+                                  "fill": "$tinta",
+                                  "content": "#74",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 18,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "ow8s7",
+                                  "name": "Cliente 74",
+                                  "fill": "$tinta",
+                                  "content": "Carla Pérez",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "pqvMq",
+                                  "name": "Esp 74",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Jfe0t",
+                                  "name": "Estado 74",
+                                  "height": 28,
+                                  "fill": "$primario-suave",
+                                  "cornerRadius": 8,
+                                  "gap": 4,
+                                  "padding": [
+                                    0,
+                                    8
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "wpWpl",
+                                      "name": "Reloj 74",
+                                      "width": 14,
+                                      "height": 14,
+                                      "icon": "timer",
+                                      "library": "lucide",
+                                      "fill": "$primario-texto"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "t71OAI",
+                                      "name": "Txt estado 74",
+                                      "fill": "$primario-texto",
+                                      "content": "Va tarde, 12 min",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "l5wtt",
+                              "name": "Dirección 74",
+                              "fill": "$piedra",
+                              "content": "Av. Banzer, 4.º anillo, casa 12",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Zupc0",
+                              "name": "Repartidor 74",
+                              "fill": "$piedra",
+                              "content": "En camino, Juan Rojas, GPS hace 20 s",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "S84zF",
+                          "name": "Envío 70",
+                          "width": "fill_container",
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "padding": 16,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "SPGcZ",
+                              "name": "Fila 70",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Dizr5",
+                                  "name": "Num 70",
+                                  "fill": "$tinta",
+                                  "content": "#70",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 18,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "BzzqU",
+                                  "name": "Cliente 70",
+                                  "fill": "$tinta",
+                                  "content": "Diego Suárez",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "kEfjz",
+                                  "name": "Esp 70",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "QRMEW",
+                                  "name": "Estado 70",
+                                  "height": 28,
+                                  "fill": "$fondo",
+                                  "cornerRadius": 8,
+                                  "gap": 4,
+                                  "padding": [
+                                    0,
+                                    8
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "IYXMO",
+                                      "name": "Txt estado 70",
+                                      "fill": "$tinta",
+                                      "content": "Va a recoger",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "IITDB",
+                              "name": "Dirección 70",
+                              "fill": "$piedra",
+                              "content": "Calle Libertad 310",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Uhugr",
+                              "name": "Repartidor 70",
+                              "fill": "$piedra",
+                              "content": "Llega en 15 a 25 min. Marco Vaca, GPS hace 45 s",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "JC2M2",
+                          "name": "Envío 68",
+                          "width": "fill_container",
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "gap": 6,
+                          "padding": 16,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "cQKWG",
+                              "name": "Fila 68",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "V2eFHs",
+                                  "name": "Num 68",
+                                  "fill": "$tinta",
+                                  "content": "#68",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 18,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "mL5u4",
+                                  "name": "Cliente 68",
+                                  "fill": "$tinta",
+                                  "content": "Ana Méndez",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "ik9W3",
+                                  "name": "Esp 68",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "p9NPtl",
+                                  "name": "Estado 68",
+                                  "height": 28,
+                                  "fill": "$fondo",
+                                  "cornerRadius": 8,
+                                  "gap": 4,
+                                  "padding": [
+                                    0,
+                                    8
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "b4MTER",
+                                      "name": "Txt estado 68",
+                                      "fill": "$tinta",
+                                      "content": "En camino",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "J123c",
+                              "name": "Dirección 68",
+                              "fill": "$piedra",
+                              "content": "Barrio Equipetrol, calle 9",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "r1cH4",
+                              "name": "Repartidor 68",
+                              "fill": "$piedra",
+                              "content": "Llega en 5 a 10 min. Luis Flores, GPS hace 1 min",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "EGgad",
+                      "name": "Mapa y detalle",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "J9v1T6",
+                          "name": "Mapa",
+                          "clip": true,
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": "$fondo",
+                          "cornerRadius": 14,
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "layout": "none",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 8,
+                              "id": "VrbRL",
+                              "x": 20,
+                              "y": 20,
+                              "name": "Manzana 0",
+                              "fill": "$blanco",
+                              "width": 180,
+                              "height": 110
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 8,
+                              "id": "lGKRe",
+                              "x": 220,
+                              "y": 20,
+                              "name": "Manzana 1",
+                              "fill": "$blanco",
+                              "width": 230,
+                              "height": 110
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 8,
+                              "id": "T3kf7",
+                              "x": 470,
+                              "y": 20,
+                              "name": "Manzana 2",
+                              "fill": "$blanco",
+                              "width": 160,
+                              "height": 110
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 8,
+                              "id": "fAYfT",
+                              "x": 650,
+                              "y": 20,
+                              "name": "Manzana 3",
+                              "fill": "$blanco",
+                              "width": 200,
+                              "height": 110
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 8,
+                              "id": "odXLy",
+                              "x": 20,
+                              "y": 150,
+                              "name": "Manzana 4",
+                              "fill": "$blanco",
+                              "width": 120,
+                              "height": 150
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 8,
+                              "id": "L7KCC",
+                              "x": 160,
+                              "y": 150,
+                              "name": "Manzana 5",
+                              "fill": "$blanco",
+                              "width": 210,
+                              "height": 150
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 8,
+                              "id": "oX0Vh",
+                              "x": 390,
+                              "y": 150,
+                              "name": "Manzana 6",
+                              "fill": "$blanco",
+                              "width": 170,
+                              "height": 150
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 8,
+                              "id": "DXK9A",
+                              "x": 580,
+                              "y": 150,
+                              "name": "Manzana 7",
+                              "fill": "$blanco",
+                              "width": 270,
+                              "height": 150
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 8,
+                              "id": "rtQMt",
+                              "x": 20,
+                              "y": 320,
+                              "name": "Manzana 8",
+                              "fill": "$blanco",
+                              "width": 200,
+                              "height": 200
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 8,
+                              "id": "xXnY0",
+                              "x": 240,
+                              "y": 320,
+                              "name": "Manzana 9",
+                              "fill": "$blanco",
+                              "width": 150,
+                              "height": 200
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 8,
+                              "id": "pJpwn",
+                              "x": 410,
+                              "y": 320,
+                              "name": "Manzana 10",
+                              "fill": "$blanco",
+                              "width": 240,
+                              "height": 200
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 8,
+                              "id": "XgM4u",
+                              "x": 670,
+                              "y": 320,
+                              "name": "Manzana 11",
+                              "fill": "$blanco",
+                              "width": 180,
+                              "height": 200
+                            },
+                            {
+                              "type": "path",
+                              "id": "nX5q0",
+                              "x": 120,
+                              "y": 95,
+                              "name": "Ruta 74",
+                              "geometry": "M0 0l0 100 250 0 0 200 180 0",
+                              "viewBox": [
+                                0,
+                                0,
+                                430,
+                                300
+                              ],
+                              "width": 430,
+                              "height": 300,
+                              "stroke": "$primario",
+                              "strokeWidth": 4
+                            },
+                            {
+                              "type": "frame",
+                              "id": "S9fYm",
+                              "x": 100,
+                              "y": 72,
+                              "name": "Pin tienda",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "$tinta",
+                              "cornerRadius": 10,
+                              "stroke": "$blanco",
+                              "strokeWidth": 3,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "fr5VD",
+                                  "name": "Ícono Pin tienda",
+                                  "width": 18,
+                                  "height": 18,
+                                  "icon": "store",
+                                  "library": "lucide",
+                                  "fill": "$blanco"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "S4tc3",
+                              "x": 352,
+                              "y": 177,
+                              "name": "Pin repartidor 74",
+                              "width": 36,
+                              "height": 36,
+                              "fill": "$primario",
+                              "cornerRadius": 18,
+                              "stroke": "$blanco",
+                              "strokeWidth": 3,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "weSNN",
+                                  "name": "Ícono Pin repartidor 74",
+                                  "width": 18,
+                                  "height": 18,
+                                  "icon": "bike",
+                                  "library": "lucide",
+                                  "fill": "$blanco"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "AKX7c",
+                              "x": 532,
+                              "y": 377,
+                              "name": "Pin destino 74",
+                              "width": 36,
+                              "height": 36,
+                              "fill": "$tinta",
+                              "cornerRadius": 18,
+                              "stroke": "$blanco",
+                              "strokeWidth": 3,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "X08m4K",
+                                  "name": "Ícono Pin destino 74",
+                                  "width": 18,
+                                  "height": 18,
+                                  "icon": "map-pin",
+                                  "library": "lucide",
+                                  "fill": "$blanco"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "J5Dqge",
+                              "x": 180,
+                              "y": 250,
+                              "name": "Pin repartidor 68",
+                              "width": 36,
+                              "height": 36,
+                              "fill": "$ok",
+                              "cornerRadius": 18,
+                              "stroke": "$blanco",
+                              "strokeWidth": 3,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "Z1SMOH",
+                                  "name": "Ícono Pin repartidor 68",
+                                  "width": 18,
+                                  "height": 18,
+                                  "icon": "bike",
+                                  "library": "lucide",
+                                  "fill": "$blanco"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "QhSFO",
+                              "x": 700,
+                              "y": 120,
+                              "name": "Pin repartidor 70",
+                              "width": 36,
+                              "height": 36,
+                              "fill": "$piedra",
+                              "cornerRadius": 18,
+                              "stroke": "$blanco",
+                              "strokeWidth": 3,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "KhDwp",
+                                  "name": "Ícono Pin repartidor 70",
+                                  "width": 18,
+                                  "height": 18,
+                                  "icon": "bike",
+                                  "library": "lucide",
+                                  "fill": "$blanco"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "pHchV",
+                              "x": 394,
+                              "y": 181,
+                              "name": "Etiqueta 74",
+                              "height": 28,
+                              "fill": "$primario",
+                              "cornerRadius": 8,
+                              "padding": [
+                                0,
+                                8
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "tjFzF",
+                                  "name": "Txt Etiqueta 74",
+                                  "fill": "$blanco",
+                                  "content": "#74, va tarde",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 12,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "crfeh",
+                              "x": 222,
+                              "y": 254,
+                              "name": "Etiqueta 68",
+                              "height": 28,
+                              "fill": "$tinta",
+                              "cornerRadius": 8,
+                              "padding": [
+                                0,
+                                8
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "s9CPtU",
+                                  "name": "Txt Etiqueta 68",
+                                  "fill": "$blanco",
+                                  "content": "#68",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 12,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "hXcZE",
+                              "x": 742,
+                              "y": 124,
+                              "name": "Etiqueta 70",
+                              "height": 28,
+                              "fill": "$tinta",
+                              "cornerRadius": 8,
+                              "padding": [
+                                0,
+                                8
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "S4dwDA",
+                                  "name": "Txt Etiqueta 70",
+                                  "fill": "$blanco",
+                                  "content": "#70",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 12,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Yqbw2",
+                              "x": 20,
+                              "y": 20,
+                              "name": "Leyenda",
+                              "fill": "$blanco",
+                              "cornerRadius": 12,
+                              "stroke": "$linea",
+                              "strokeWidth": 1,
+                              "gap": 16,
+                              "padding": [
+                                8,
+                                12
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "VyTRx",
+                                  "name": "Ley Tienda",
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": 3,
+                                      "id": "qjErY",
+                                      "name": "Punto Tienda",
+                                      "fill": "$tinta",
+                                      "width": 10,
+                                      "height": 10
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "p67Kt",
+                                      "name": "Txt ley Tienda",
+                                      "fill": "$piedra",
+                                      "content": "Tienda",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Uw02b",
+                                  "name": "Ley Va tarde",
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "FFuUN",
+                                      "name": "Punto Va tarde",
+                                      "fill": "$primario",
+                                      "width": 10,
+                                      "height": 10
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "GpGo4",
+                                      "name": "Txt ley Va tarde",
+                                      "fill": "$piedra",
+                                      "content": "Va tarde",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "G5F7IY",
+                                  "name": "Ley A tiempo",
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "u4yDyh",
+                                      "name": "Punto A tiempo",
+                                      "fill": "$ok",
+                                      "width": 10,
+                                      "height": 10
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "zIz6t",
+                                      "name": "Txt ley A tiempo",
+                                      "fill": "$piedra",
+                                      "content": "A tiempo",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "WCHQv",
+                                  "name": "Ley Va a recoger",
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "edva5",
+                                      "name": "Punto Va a recoger",
+                                      "fill": "$piedra",
+                                      "width": 10,
+                                      "height": 10
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "tr5vL",
+                                      "name": "Txt ley Va a recoger",
+                                      "fill": "$piedra",
+                                      "content": "Va a recoger",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "YAVbn",
+                          "name": "Detalle 74",
+                          "width": "fill_container",
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "gap": 14,
+                          "padding": 20,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "BsgSE",
+                              "name": "Cabecera detalle",
+                              "width": "fill_container",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "bgu2q",
+                                  "name": "Títulos detalle",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Z8GWQ5",
+                                      "name": "Título detalle",
+                                      "fill": "$tinta",
+                                      "content": "Pedido #74, Carla Pérez",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 18,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "AYP4t",
+                                      "name": "Resumen detalle",
+                                      "fill": "$piedra",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Envío de Bs 140, pagado con QR. Salió hace 57 min y se esperaba en 24 a 45 min (4,2 km). Repartidor Juan Rojas, 72121289. Cliente 76543210.",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "b3LntQ",
+                                  "name": "Llamar repartidor",
+                                  "height": 44,
+                                  "fill": "$blanco",
+                                  "cornerRadius": 12,
+                                  "stroke": "$linea",
+                                  "strokeWidth": 1,
+                                  "gap": 8,
+                                  "padding": [
+                                    0,
+                                    16
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "Fboqq",
+                                      "name": "Ícono llamar",
+                                      "width": 18,
+                                      "height": 18,
+                                      "icon": "phone",
+                                      "library": "lucide",
+                                      "fill": "$tinta"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "Y0sQDk",
+                                      "name": "Txt llamar",
+                                      "fill": "$tinta",
+                                      "content": "Llamar al repartidor",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Vz6ji",
+                                  "name": "Ver seguimiento",
+                                  "height": 44,
+                                  "fill": "$tinta",
+                                  "cornerRadius": 12,
+                                  "padding": [
+                                    0,
+                                    16
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Hv6Mj",
+                                      "name": "Txt ver",
+                                      "fill": "$blanco",
+                                      "content": "Ver seguimiento",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "bZp9X",
+                              "name": "Línea de tiempo",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "y5tA9I",
+                                  "name": "Paso Asignado",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": 2,
+                                      "id": "iZg9O",
+                                      "name": "Barra Asignado",
+                                      "fill": "$tinta",
+                                      "width": "fill_container",
+                                      "height": 4
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "O983XY",
+                                      "name": "Txt paso Asignado",
+                                      "fill": "$tinta",
+                                      "content": "Asignado",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 13,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "o56246",
+                                      "name": "Hora Asignado",
+                                      "fill": "$piedra",
+                                      "content": "11:03",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "LWoFW",
+                                  "name": "Paso Aceptado",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": 2,
+                                      "id": "wfdgm",
+                                      "name": "Barra Aceptado",
+                                      "fill": "$tinta",
+                                      "width": "fill_container",
+                                      "height": 4
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "BE3GI",
+                                      "name": "Txt paso Aceptado",
+                                      "fill": "$tinta",
+                                      "content": "Aceptado",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 13,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "SzupQ",
+                                      "name": "Hora Aceptado",
+                                      "fill": "$piedra",
+                                      "content": "11:04",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Ej5aG",
+                                  "name": "Paso Recogido",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": 2,
+                                      "id": "u3ORzo",
+                                      "name": "Barra Recogido",
+                                      "fill": "$tinta",
+                                      "width": "fill_container",
+                                      "height": 4
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "SsGr8",
+                                      "name": "Txt paso Recogido",
+                                      "fill": "$tinta",
+                                      "content": "Recogido",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 13,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "y7SeS",
+                                      "name": "Hora Recogido",
+                                      "fill": "$piedra",
+                                      "content": "11:12",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "hZ2QI",
+                                  "name": "Paso En camino",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": 2,
+                                      "id": "m1ZDGh",
+                                      "name": "Barra En camino",
+                                      "fill": "$tinta",
+                                      "width": "fill_container",
+                                      "height": 4
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "JGOhE",
+                                      "name": "Txt paso En camino",
+                                      "fill": "$tinta",
+                                      "content": "En camino",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 13,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "LgiYl",
+                                      "name": "Hora En camino",
+                                      "fill": "$piedra",
+                                      "content": "11:13",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "QjPj9",
+                                  "name": "Paso En destino",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": 2,
+                                      "id": "ULctv",
+                                      "name": "Barra En destino",
+                                      "fill": "$linea",
+                                      "width": "fill_container",
+                                      "height": 4
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "PVliK",
+                                      "name": "Txt paso En destino",
+                                      "fill": "$piedra",
+                                      "content": "En destino",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 13,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "iPWLk",
+                                      "name": "Hora En destino",
+                                      "fill": "$piedra",
+                                      "content": "Pendiente",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "n1s2d1",
+                                  "name": "Paso Entregado",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 6,
+                                  "children": [
+                                    {
+                                      "type": "rectangle",
+                                      "cornerRadius": 2,
+                                      "id": "udAXN",
+                                      "name": "Barra Entregado",
+                                      "fill": "$linea",
+                                      "width": "fill_container",
+                                      "height": 4
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "dYgW5",
+                                      "name": "Txt paso Entregado",
+                                      "fill": "$piedra",
+                                      "content": "Entregado",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 13,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "ucNxQ",
+                                      "name": "Hora Entregado",
+                                      "fill": "$piedra",
+                                      "content": "Pendiente",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "t9YMUy",
+          "x": 1540,
+          "y": 0,
+          "name": "Seguimiento, entregados",
+          "clip": true,
+          "width": 1440,
+          "height": 900,
+          "fill": "$fondo",
+          "children": [
+            {
+              "id": "ueiJq",
+              "type": "ref",
+              "ref": "ZPR7f",
+              "name": "Franja",
+              "height": "fill_container",
+              "descendants": {
+                "hLEQc": {
+                  "fill": "$primario-suave"
+                },
+                "u8yoc": {
+                  "fill": "$primario-texto"
+                },
+                "blKXm": {
+                  "fill": "$primario-texto",
+                  "fontWeight": "600"
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "pxDMY",
+              "name": "Contenido",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 20,
+              "padding": [
+                24,
+                28
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "OwOHJ",
+                  "name": "Encabezado",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Cbp4t",
+                      "name": "Títulos",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "q1vAOa",
+                          "name": "Título",
+                          "fill": "$tinta",
+                          "content": "Seguimiento",
+                          "fontFamily": "Poppins",
+                          "fontSize": 26,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "mw4O9",
+                          "name": "Subtítulo",
+                          "fill": "$piedra",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Envíos entregados hoy, con la hora y la prueba de entrega. Última actualización 11:15.",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "i840PR",
+                      "name": "Pestañas",
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "gap": 4,
+                      "padding": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "qHkEi",
+                          "name": "Pestaña En reparto, 3",
+                          "height": 44,
+                          "fill": "$blanco",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "mELu0",
+                              "name": "Txt En reparto, 3",
+                              "fill": "$tinta",
+                              "content": "En reparto, 3",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "JNsdC",
+                          "name": "Pestaña Entregados hoy, 12",
+                          "height": 44,
+                          "fill": "$tinta",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "K3XsUD",
+                              "name": "Txt Entregados hoy, 12",
+                              "fill": "$blanco",
+                              "content": "Entregados hoy, 12",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "F9soc",
+                      "name": "Buscador",
+                      "width": 220,
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "stroke": "#8A909C",
+                      "strokeWidth": 1,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "u5czA",
+                          "name": "Lupa",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "search",
+                          "library": "lucide",
+                          "fill": "$piedra"
+                        },
+                        {
+                          "type": "text",
+                          "id": "zec1R",
+                          "name": "Placeholder",
+                          "fill": "$piedra",
+                          "content": "Pedido, cliente o repartidor",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ZRNNo",
+                      "name": "Actualizar",
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "w1i1ku",
+                          "name": "Ícono actualizar",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "refresh-cw",
+                          "library": "lucide",
+                          "fill": "$tinta"
+                        },
+                        {
+                          "type": "text",
+                          "id": "GF61A",
+                          "name": "Txt actualizar",
+                          "fill": "$tinta",
+                          "content": "Actualizar",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "HqAjh",
+                  "name": "Cuerpo",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Frd97",
+                      "name": "Tabla entregados",
+                      "clip": true,
+                      "width": "fill_container",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "mgrCm",
+                          "name": "Cabecera tabla",
+                          "width": "fill_container",
+                          "height": 44,
+                          "fill": "$fondo",
+                          "gap": 12,
+                          "padding": [
+                            0,
+                            20
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "c9Ptx",
+                              "name": "Cabecera tabla Pedido",
+                              "width": 90,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "nqhdq",
+                                  "name": "Txt Cabecera tabla 0",
+                                  "fill": "$piedra",
+                                  "content": "Pedido",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Pjte3",
+                              "name": "Cabecera tabla Cliente",
+                              "width": 170,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "p4dFoR",
+                                  "name": "Txt Cabecera tabla 1",
+                                  "fill": "$piedra",
+                                  "content": "Cliente",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "q3BMQT",
+                              "name": "Cabecera tabla Repartidor",
+                              "width": 160,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "QxszZ",
+                                  "name": "Txt Cabecera tabla 2",
+                                  "fill": "$piedra",
+                                  "content": "Repartidor",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "W3FZF",
+                              "name": "Cabecera tabla Dirección",
+                              "width": "fill_container",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "mwWZh",
+                                  "name": "Txt Cabecera tabla 3",
+                                  "fill": "$piedra",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Dirección",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "R0nJNV",
+                              "name": "Cabecera tabla Entregado",
+                              "width": 120,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "b2Oe4",
+                                  "name": "Txt Cabecera tabla 4",
+                                  "fill": "$piedra",
+                                  "content": "Entregado",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "qfQiz",
+                              "name": "Cabecera tabla Tiempo",
+                              "width": 150,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "YX7U2",
+                                  "name": "Txt Cabecera tabla 5",
+                                  "fill": "$piedra",
+                                  "content": "Tiempo",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "LUAet",
+                              "name": "Cabecera tabla Prueba",
+                              "width": 150,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "zI89Y",
+                                  "name": "Txt Cabecera tabla 6",
+                                  "fill": "$piedra",
+                                  "content": "Prueba",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "sg4ra",
+                          "name": "Fila #73",
+                          "width": "fill_container",
+                          "height": 56,
+                          "stroke": "$linea",
+                          "strokeWidth": {
+                            "top": 1
+                          },
+                          "gap": 12,
+                          "padding": [
+                            0,
+                            20
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Lb6PC",
+                              "name": "Fila #73 Pedido",
+                              "width": 90,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ccf3Z",
+                                  "name": "Txt Fila #73 0",
+                                  "fill": "$tinta",
+                                  "content": "#73",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "pGBgZ",
+                              "name": "Fila #73 Cliente",
+                              "width": 170,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "YAbyW",
+                                  "name": "Txt Fila #73 1",
+                                  "fill": "$tinta",
+                                  "content": "Rocío Áñez",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "WZOSo",
+                              "name": "Fila #73 Repartidor",
+                              "width": 160,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ZleIe",
+                                  "name": "Txt Fila #73 2",
+                                  "fill": "$tinta",
+                                  "content": "Juan Rojas",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "eROQC",
+                              "name": "Fila #73 Dirección",
+                              "width": "fill_container",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "G1icA",
+                                  "name": "Txt Fila #73 3",
+                                  "fill": "$tinta",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Calle Sucre 455",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "XQz2e",
+                              "name": "Fila #73 Entregado",
+                              "width": 120,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "a8FoU",
+                                  "name": "Txt Fila #73 4",
+                                  "fill": "$tinta",
+                                  "content": "11:02",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "GQFeL",
+                              "name": "Fila #73 Tiempo",
+                              "width": 150,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Boqes",
+                                  "name": "Chip Fila #73 5",
+                                  "height": 28,
+                                  "fill": "$fondo",
+                                  "cornerRadius": 8,
+                                  "gap": 4,
+                                  "padding": [
+                                    0,
+                                    8
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "BS4hF",
+                                      "name": "Txt chip Fila #73 5",
+                                      "fill": "$tinta",
+                                      "content": "31 min",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "XjZWp",
+                              "name": "Fila #73 Prueba",
+                              "width": 150,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "s6KzVE",
+                                  "name": "Chip Fila #73 6",
+                                  "height": 28,
+                                  "fill": "#E6F2EC",
+                                  "cornerRadius": 8,
+                                  "gap": 4,
+                                  "padding": [
+                                    0,
+                                    8
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "S1RQw",
+                                      "name": "Ícono Fila #73 6",
+                                      "width": 14,
+                                      "height": 14,
+                                      "icon": "circle-check",
+                                      "library": "lucide",
+                                      "fill": "$ok"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "uz7d3",
+                                      "name": "Txt chip Fila #73 6",
+                                      "fill": "$ok",
+                                      "content": "Código verificado",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "mJXkJ",
+                          "name": "Fila #72",
+                          "width": "fill_container",
+                          "height": 56,
+                          "stroke": "$linea",
+                          "strokeWidth": {
+                            "top": 1
+                          },
+                          "gap": 12,
+                          "padding": [
+                            0,
+                            20
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "ZNKMM",
+                              "name": "Fila #72 Pedido",
+                              "width": 90,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Pf8Mn",
+                                  "name": "Txt Fila #72 0",
+                                  "fill": "$tinta",
+                                  "content": "#72",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "o812k",
+                              "name": "Fila #72 Cliente",
+                              "width": 170,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "HRUbN",
+                                  "name": "Txt Fila #72 1",
+                                  "fill": "$tinta",
+                                  "content": "Pablo Gutiérrez",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "K2e4qY",
+                              "name": "Fila #72 Repartidor",
+                              "width": 160,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "SCb6z",
+                                  "name": "Txt Fila #72 2",
+                                  "fill": "$tinta",
+                                  "content": "Luis Flores",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "U2VGZK",
+                              "name": "Fila #72 Dirección",
+                              "width": "fill_container",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "FrwWh",
+                                  "name": "Txt Fila #72 3",
+                                  "fill": "$tinta",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Av. Paraguá, 3.er anillo",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "sVzho",
+                              "name": "Fila #72 Entregado",
+                              "width": 120,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "PnZhF",
+                                  "name": "Txt Fila #72 4",
+                                  "fill": "$tinta",
+                                  "content": "10:48",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "zjSXc",
+                              "name": "Fila #72 Tiempo",
+                              "width": 150,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "AvvtU",
+                                  "name": "Chip Fila #72 5",
+                                  "height": 28,
+                                  "fill": "$primario-suave",
+                                  "cornerRadius": 8,
+                                  "gap": 4,
+                                  "padding": [
+                                    0,
+                                    8
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Sja6L",
+                                      "name": "Txt chip Fila #72 5",
+                                      "fill": "$primario-texto",
+                                      "content": "52 min, tarde",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "H8rBCz",
+                              "name": "Fila #72 Prueba",
+                              "width": 150,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "HDQ6n",
+                                  "name": "Chip Fila #72 6",
+                                  "height": 28,
+                                  "fill": "#E6F2EC",
+                                  "cornerRadius": 8,
+                                  "gap": 4,
+                                  "padding": [
+                                    0,
+                                    8
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "fv2O2",
+                                      "name": "Ícono Fila #72 6",
+                                      "width": 14,
+                                      "height": 14,
+                                      "icon": "circle-check",
+                                      "library": "lucide",
+                                      "fill": "$ok"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "M9R6R",
+                                      "name": "Txt chip Fila #72 6",
+                                      "fill": "$ok",
+                                      "content": "Código verificado",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "KqMHc",
+                          "name": "Fila #71",
+                          "width": "fill_container",
+                          "height": 56,
+                          "stroke": "$linea",
+                          "strokeWidth": {
+                            "top": 1
+                          },
+                          "gap": 12,
+                          "padding": [
+                            0,
+                            20
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "gs1Do",
+                              "name": "Fila #71 Pedido",
+                              "width": 90,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "pZLOR",
+                                  "name": "Txt Fila #71 0",
+                                  "fill": "$tinta",
+                                  "content": "#71",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "e44yVc",
+                              "name": "Fila #71 Cliente",
+                              "width": 170,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "KgHlu",
+                                  "name": "Txt Fila #71 1",
+                                  "fill": "$tinta",
+                                  "content": "Fernanda Rivero",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Ao2by",
+                              "name": "Fila #71 Repartidor",
+                              "width": 160,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "an3OK",
+                                  "name": "Txt Fila #71 2",
+                                  "fill": "$tinta",
+                                  "content": "Marco Vaca",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "vDpdF",
+                              "name": "Fila #71 Dirección",
+                              "width": "fill_container",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "F6D0Q",
+                                  "name": "Txt Fila #71 3",
+                                  "fill": "$tinta",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Barrio Hamacas, calle 4",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Kz9ZZ",
+                              "name": "Fila #71 Entregado",
+                              "width": 120,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "mtQm2",
+                                  "name": "Txt Fila #71 4",
+                                  "fill": "$tinta",
+                                  "content": "10:21",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "a6Qup",
+                              "name": "Fila #71 Tiempo",
+                              "width": 150,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "qzgCB",
+                                  "name": "Chip Fila #71 5",
+                                  "height": 28,
+                                  "fill": "$fondo",
+                                  "cornerRadius": 8,
+                                  "gap": 4,
+                                  "padding": [
+                                    0,
+                                    8
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "wtQaF",
+                                      "name": "Txt chip Fila #71 5",
+                                      "fill": "$tinta",
+                                      "content": "28 min",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "DLRKv",
+                              "name": "Fila #71 Prueba",
+                              "width": 150,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "A9PVdi",
+                                  "name": "Chip Fila #71 6",
+                                  "height": 28,
+                                  "fill": "#E6F2EC",
+                                  "cornerRadius": 8,
+                                  "gap": 4,
+                                  "padding": [
+                                    0,
+                                    8
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "hMvnF",
+                                      "name": "Ícono Fila #71 6",
+                                      "width": 14,
+                                      "height": 14,
+                                      "icon": "circle-check",
+                                      "library": "lucide",
+                                      "fill": "$ok"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "S4sMx",
+                                      "name": "Txt chip Fila #71 6",
+                                      "fill": "$ok",
+                                      "content": "Código verificado",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "BKbBs",
+                          "name": "Fila #69",
+                          "width": "fill_container",
+                          "height": 56,
+                          "stroke": "$linea",
+                          "strokeWidth": {
+                            "top": 1
+                          },
+                          "gap": 12,
+                          "padding": [
+                            0,
+                            20
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "UsIMQ",
+                              "name": "Fila #69 Pedido",
+                              "width": 90,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "jbkoI",
+                                  "name": "Txt Fila #69 0",
+                                  "fill": "$tinta",
+                                  "content": "#69",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "tMCUV",
+                              "name": "Fila #69 Cliente",
+                              "width": 170,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "vUbYV",
+                                  "name": "Txt Fila #69 1",
+                                  "fill": "$tinta",
+                                  "content": "Jorge Salvatierra",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "DlII9",
+                              "name": "Fila #69 Repartidor",
+                              "width": 160,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "h024O",
+                                  "name": "Txt Fila #69 2",
+                                  "fill": "$tinta",
+                                  "content": "Juan Rojas",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "tEOOL",
+                              "name": "Fila #69 Dirección",
+                              "width": "fill_container",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "U6iPH",
+                                  "name": "Txt Fila #69 3",
+                                  "fill": "$tinta",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Urb. Las Palmas, casa 8",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "z6RIEg",
+                              "name": "Fila #69 Entregado",
+                              "width": 120,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "dRsHK",
+                                  "name": "Txt Fila #69 4",
+                                  "fill": "$tinta",
+                                  "content": "09:55",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "r7aj1",
+                              "name": "Fila #69 Tiempo",
+                              "width": 150,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "r3ZcD",
+                                  "name": "Chip Fila #69 5",
+                                  "height": 28,
+                                  "fill": "$fondo",
+                                  "cornerRadius": 8,
+                                  "gap": 4,
+                                  "padding": [
+                                    0,
+                                    8
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "sTLD6",
+                                      "name": "Txt chip Fila #69 5",
+                                      "fill": "$tinta",
+                                      "content": "35 min",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "tIlkd",
+                              "name": "Fila #69 Prueba",
+                              "width": 150,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "gdWFl",
+                                  "name": "Chip Fila #69 6",
+                                  "height": 28,
+                                  "fill": "$fondo",
+                                  "cornerRadius": 8,
+                                  "gap": 4,
+                                  "padding": [
+                                    0,
+                                    8
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "WKgbT",
+                                      "name": "Txt chip Fila #69 6",
+                                      "fill": "$piedra",
+                                      "content": "Sin código",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "A67JXM",
+                          "name": "Fila #67",
+                          "width": "fill_container",
+                          "height": 56,
+                          "stroke": "$linea",
+                          "strokeWidth": {
+                            "top": 1
+                          },
+                          "gap": 12,
+                          "padding": [
+                            0,
+                            20
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "IDEqU",
+                              "name": "Fila #67 Pedido",
+                              "width": 90,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "s1kLj2",
+                                  "name": "Txt Fila #67 0",
+                                  "fill": "$tinta",
+                                  "content": "#67",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "V7q0a0",
+                              "name": "Fila #67 Cliente",
+                              "width": 170,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "txiSC",
+                                  "name": "Txt Fila #67 1",
+                                  "fill": "$tinta",
+                                  "content": "Lucía Montaño",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "OSGqS",
+                              "name": "Fila #67 Repartidor",
+                              "width": 160,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ppEjc",
+                                  "name": "Txt Fila #67 2",
+                                  "fill": "$tinta",
+                                  "content": "Luis Flores",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "B7Ncgz",
+                              "name": "Fila #67 Dirección",
+                              "width": "fill_container",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "E4yQvV",
+                                  "name": "Txt Fila #67 3",
+                                  "fill": "$tinta",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Av. Cristo Redentor 2100",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "f02oB",
+                              "name": "Fila #67 Entregado",
+                              "width": 120,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "lxWoZ",
+                                  "name": "Txt Fila #67 4",
+                                  "fill": "$tinta",
+                                  "content": "09:30",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "PY4ku",
+                              "name": "Fila #67 Tiempo",
+                              "width": 150,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "kfKw9",
+                                  "name": "Chip Fila #67 5",
+                                  "height": 28,
+                                  "fill": "$fondo",
+                                  "cornerRadius": 8,
+                                  "gap": 4,
+                                  "padding": [
+                                    0,
+                                    8
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "ReKsE",
+                                      "name": "Txt chip Fila #67 5",
+                                      "fill": "$tinta",
+                                      "content": "22 min",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "XGB7m",
+                              "name": "Fila #67 Prueba",
+                              "width": 150,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "hu0JF",
+                                  "name": "Chip Fila #67 6",
+                                  "height": 28,
+                                  "fill": "#E6F2EC",
+                                  "cornerRadius": 8,
+                                  "gap": 4,
+                                  "padding": [
+                                    0,
+                                    8
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "CwEjM",
+                                      "name": "Ícono Fila #67 6",
+                                      "width": 14,
+                                      "height": 14,
+                                      "icon": "circle-check",
+                                      "library": "lucide",
+                                      "fill": "$ok"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "mV8SA",
+                                      "name": "Txt chip Fila #67 6",
+                                      "fill": "$ok",
+                                      "content": "Código verificado",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ZjaX0",
+                          "name": "Pie tabla",
+                          "width": "fill_container",
+                          "height": 56,
+                          "stroke": "$linea",
+                          "strokeWidth": {
+                            "top": 1
+                          },
+                          "padding": [
+                            0,
+                            20
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "se7AX",
+                              "name": "Txt pie",
+                              "fill": "$tinta",
+                              "content": "Ver los 7 envíos restantes",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "dGviB",
+          "x": 0,
+          "y": 1000,
+          "name": "Estados vacío y sin señal",
+          "width": 560,
+          "fill": "$fondo",
+          "layout": "vertical",
+          "gap": 16,
+          "padding": 24,
+          "children": [
+            {
+              "type": "frame",
+              "id": "S73fd",
+              "name": "Sin envíos",
+              "width": "fill_container",
+              "fill": "$blanco",
+              "cornerRadius": 14,
+              "stroke": "$linea",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "gap": 8,
+              "padding": 24,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "AD4gE",
+                  "name": "Ícono vacío",
+                  "width": 28,
+                  "height": 28,
+                  "icon": "bike",
+                  "library": "lucide",
+                  "fill": "$piedra"
+                },
+                {
+                  "type": "text",
+                  "id": "hMWxz",
+                  "name": "Título vacío",
+                  "fill": "$tinta",
+                  "content": "No hay envíos en camino ahora",
+                  "fontFamily": "Poppins",
+                  "fontSize": 16,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "xH8dJ",
+                  "name": "Texto vacío",
+                  "fill": "$piedra",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Cuando un repartidor recoja un pedido, aparece aquí con su ubicación.",
+                  "textAlign": "center",
+                  "fontFamily": "Poppins",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "hEYAa",
+                  "name": "Ver entregados",
+                  "height": 44,
+                  "fill": "$tinta",
+                  "cornerRadius": 12,
+                  "padding": [
+                    0,
+                    16
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "HFexd",
+                      "name": "Txt ver entregados",
+                      "fill": "$blanco",
+                      "content": "Ver entregados hoy",
+                      "fontFamily": "Poppins",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "hIGWb",
+              "name": "Sin señal GPS",
+              "width": "fill_container",
+              "fill": "$blanco",
+              "cornerRadius": 14,
+              "stroke": "$linea",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "gap": 6,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "frH9k",
+                  "name": "Fila sin señal",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "gBy5Y",
+                      "name": "Num sin señal",
+                      "fill": "$tinta",
+                      "content": "#68",
+                      "fontFamily": "Poppins",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "w0Co2M",
+                      "name": "Cliente sin señal",
+                      "fill": "$tinta",
+                      "content": "Ana Méndez",
+                      "fontFamily": "Poppins",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "Ej1NV",
+                  "name": "Aviso sin señal",
+                  "fill": "$primario-texto",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Sin señal del repartidor hace 3 min. Llama a Luis Flores para saber dónde está.",
+                  "fontFamily": "Poppins",
+                  "fontSize": 13,
+                  "fontWeight": "600"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Wapu5",
+              "name": "Mapa sin coordenadas",
+              "width": "fill_container",
+              "height": 80,
+              "fill": "$blanco",
+              "cornerRadius": 14,
+              "stroke": "$linea",
+              "strokeWidth": 1,
+              "padding": 16,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "XkT4e",
+                  "name": "Txt mapa sin coordenadas",
+                  "fill": "$piedra",
+                  "content": "Este envío no tiene ubicación en el mapa. Revisa la dirección en la lista.",
+                  "fontFamily": "Poppins",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "variables": {

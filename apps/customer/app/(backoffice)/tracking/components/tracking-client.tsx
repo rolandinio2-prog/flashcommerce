@@ -1,274 +1,124 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
+  getOperationsCapabilities,
   getStaffSession,
   getStaffTrackingDeliveries,
   logoutStaff,
+  type OperationsCapabilities,
+  type OrderPaymentStatus,
   type StaffSessionUser,
   type StaffTrackingDelivery,
-  type StaffTrackingDeliveryStatus,
   type StaffTrackingResponse,
 } from "../../../../lib/flash-api";
+import { formatMoney } from "../../../../lib/money";
+import OpsStrip, { NavIcon } from "../../ops/components/ops-strip";
+import w2 from "../../ops/components/ops-w2.module.css";
+import TrackingOpsMap, { type MapDriver } from "./tracking-ops-map";
+import s from "./tracking.module.css";
 
 type TrackingTab = "ACTIVE" | "DELIVERED";
 
+const SIGNAL_LOST_SECONDS = 120;
+
 function canViewTracking(user: StaffSessionUser) {
-  return (
-    user.role === "ADMIN" ||
-    user.role === "MANAGER" ||
-    user.role === "CASHIER"
-  );
+  return user.role === "ADMIN" || user.role === "MANAGER" || user.role === "CASHIER";
 }
 
-function canOpenAdministration(user: StaffSessionUser) {
-  return user.role === "ADMIN" || user.role === "MANAGER";
-}
-
-function statusLabel(status: StaffTrackingDeliveryStatus) {
-  switch (status) {
+function statusLabel(d: StaffTrackingDelivery) {
+  switch (d.status) {
+    case "ASSIGNED":
+    case "ACCEPTED":
+      return "Va a recoger";
     case "PICKED_UP":
-      return "Entregado al repartidor";
+      return "Recogido";
     case "EN_ROUTE":
       return "En camino";
     case "ARRIVED":
-      return "Repartidor en destino";
+      return "En destino";
     case "DELIVERED":
-      return "Entregado al cliente";
+      return "Entregado";
   }
 }
 
-function statusClass(status: StaffTrackingDeliveryStatus) {
-  switch (status) {
-    case "PICKED_UP":
-      return "bg-sky-100 text-sky-800";
-    case "EN_ROUTE":
-      return "bg-blue-100 text-blue-800";
-    case "ARRIVED":
-      return "bg-amber-100 text-amber-900";
-    case "DELIVERED":
-      return "bg-emerald-100 text-emerald-800";
-  }
+const PAYMENT_LABELS: Partial<Record<OrderPaymentStatus, string>> = {
+  PAID: "Pagado",
+  PENDING: "Cobrar al entregar",
+  AWAITING_CONFIRMATION: "Pago por confirmar",
+  NOT_REQUIRED: "Sin cobro",
+  FAILED: "Pago fallido",
+};
+
+const minutesSince = (iso: string | null | undefined, now: number) => {
+  if (!iso) return null;
+  const t = new Date(iso).getTime();
+  return Number.isNaN(t) ? null : Math.max(0, Math.floor((now - t) / 60000));
+};
+
+/**
+ * Approved W3 rule: a delivery is late when the time since pickup (or since assignment, while it
+ * is not picked up yet) passes the quote's maximum ETA. Otherwise it shows the minutes left.
+ */
+function timing(d: StaffTrackingDelivery, now: number) {
+  const max = d.quote.eta.maxMinutes;
+  const min = d.quote.eta.minMinutes;
+  const elapsed = minutesSince(d.timeline.pickedUpAt ?? d.assignment?.assignedAt, now);
+  if (max === null || elapsed === null) return { late: false, label: null as string | null };
+  if (elapsed > max) return { late: true, label: `Va tarde, ${elapsed - max} min` };
+  const from = Math.max(0, (min ?? max) - elapsed);
+  const to = Math.max(1, max - elapsed);
+  return { late: false, label: from === to || from === 0 ? `Llega en ${to} min` : `Llega en ${from} a ${to} min` };
 }
 
-function formatDateTime(value: string | null | undefined) {
-  if (!value) return "—";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
-
-  return new Intl.DateTimeFormat("es-BO", {
-    dateStyle: "short",
-    timeStyle: "short",
-  }).format(date);
+function minutesBetween(from: string | null | undefined, to: string | null | undefined) {
+  if (!from || !to) return null;
+  return Math.round((new Date(to).getTime() - new Date(from).getTime()) / 60000);
 }
 
-function formatMoney(currency: string, value: number) {
-  return new Intl.NumberFormat("es-BO", {
-    style: "currency",
-    currency: currency || "BOB",
-    maximumFractionDigits: 2,
-  }).format(value);
+function gpsAge(d: StaffTrackingDelivery, now: number) {
+  const iso = d.latestGps?.capturedAt ?? d.latestGps?.receivedAt;
+  if (!iso) return { seconds: null as number | null, label: "sin GPS todavía" };
+  const seconds = Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000));
+  return { seconds, label: seconds < 60 ? `GPS hace ${seconds} s` : `GPS hace ${Math.floor(seconds / 60)} min` };
 }
 
-function formatGpsAge(delivery: StaffTrackingDelivery) {
-  const value =
-    delivery.latestGps?.capturedAt ??
-    delivery.latestGps?.receivedAt;
+const time = (iso: string | null | undefined) =>
+  iso ? new Intl.DateTimeFormat("es-BO", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso)) : "";
 
-  if (!value) {
-    return { label: "Sin ubicación GPS", stale: true };
-  }
-
-  const timestamp = new Date(value).getTime();
-
-  if (Number.isNaN(timestamp)) {
-    return { label: "GPS sin hora válida", stale: true };
-  }
-
-  const seconds = Math.max(
-    0,
-    Math.round((Date.now() - timestamp) / 1000),
-  );
-
-  if (seconds < 60) {
-    return {
-      label: `GPS hace ${seconds} s`,
-      stale: seconds > 30,
-    };
-  }
-
-  return {
-    label: `GPS hace ${Math.floor(seconds / 60)} min`,
-    stale: true,
-  };
-}
-
-function timelineRows(delivery: StaffTrackingDelivery) {
+function steps(d: StaffTrackingDelivery) {
   return [
-    { label: "Asignado", value: delivery.assignment?.assignedAt },
-    { label: "Aceptado", value: delivery.assignment?.acceptedAt },
-    { label: "Recogido", value: delivery.timeline.pickedUpAt },
-    { label: "En camino", value: delivery.timeline.enRouteAt },
-    { label: "En destino", value: delivery.timeline.arrivedAt },
-    { label: "Entregado", value: delivery.timeline.deliveredAt },
+    { label: "Asignado", at: d.assignment?.assignedAt },
+    { label: "Aceptado", at: d.assignment?.acceptedAt },
+    { label: "Recogido", at: d.timeline.pickedUpAt },
+    { label: "En camino", at: d.timeline.enRouteAt },
+    { label: "En destino", at: d.timeline.arrivedAt },
+    { label: "Entregado", at: d.timeline.deliveredAt },
   ];
 }
 
-function DeliveryCard({ delivery }: { delivery: StaffTrackingDelivery }) {
-  const gps = formatGpsAge(delivery);
-
-  return (
-    <article className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-xl font-black">
-              Pedido #{delivery.order.orderNumber}
-            </h3>
-            <span
-              className={`rounded-full px-2.5 py-1 text-xs font-black ${statusClass(
-                delivery.status,
-              )}`}
-            >
-              {statusLabel(delivery.status)}
-            </span>
-          </div>
-          <p className="mt-1 text-sm text-zinc-500">
-            {delivery.recipient.name} · {delivery.recipient.phone}
-          </p>
-        </div>
-
-        <div className="text-right">
-          <p className="text-sm font-black">
-            {formatMoney(delivery.order.currency, delivery.order.total)}
-          </p>
-          <p className="mt-1 text-xs text-zinc-500">
-            Pago: {delivery.order.paymentStatus}
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-4 grid gap-3 md:grid-cols-2">
-        <div className="rounded-xl bg-zinc-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-widest text-zinc-500">
-            Entrega
-          </p>
-          <p className="mt-2 text-sm font-semibold">
-            {delivery.destination.address}
-          </p>
-
-          {delivery.destination.reference && (
-            <p className="mt-1 text-xs text-zinc-500">
-              Ref.: {delivery.destination.reference}
-            </p>
-          )}
-
-          <p className="mt-3 text-sm">
-            <span className="font-bold">Repartidor:</span>{" "}
-            {delivery.assignment?.driver?.name ?? "Sin repartidor"}
-          </p>
-
-          {delivery.assignment?.driver?.code && (
-            <p className="mt-1 text-xs text-zinc-500">
-              {delivery.assignment.driver.code}
-            </p>
-          )}
-
-          {delivery.status !== "DELIVERED" ? (
-            <div
-              className={`mt-3 rounded-lg px-3 py-2 text-xs font-bold ${
-                gps.stale
-                  ? "bg-amber-50 text-amber-900"
-                  : "bg-emerald-50 text-emerald-800"
-              }`}
-            >
-              {gps.label}
-            </div>
-          ) : (
-            <div className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800">
-              Código de entrega verificado ✓
-            </div>
-          )}
-        </div>
-
-        <div className="rounded-xl bg-zinc-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-widest text-zinc-500">
-            Línea de tiempo
-          </p>
-          <div className="mt-3 space-y-2 text-sm">
-            {timelineRows(delivery).map((row) => (
-              <div
-                key={row.label}
-                className="flex items-center justify-between gap-4"
-              >
-                <span className="text-zinc-600">{row.label}</span>
-                <span className="font-semibold">
-                  {formatDateTime(row.value)}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="text-xs text-zinc-500">
-          {delivery.quote.distanceMeters !== null && (
-            <span>
-              Distancia cotizada:{" "}
-              {(delivery.quote.distanceMeters / 1000).toFixed(1)} km
-            </span>
-          )}
-          {delivery.quote.eta.minMinutes !== null &&
-            delivery.quote.eta.maxMinutes !== null && (
-              <span className="ml-3">
-                ETA inicial: {delivery.quote.eta.minMinutes}–
-                {delivery.quote.eta.maxMinutes} min
-              </span>
-            )}
-        </div>
-
-        <a
-          href={`/track/${delivery.trackingToken}`}
-          className="rounded-xl bg-zinc-950 px-4 py-2.5 text-sm font-black text-white"
-        >
-          Ver seguimiento
-        </a>
-      </div>
-    </article>
-  );
-}
-
 export default function TrackingClient() {
-  const [sessionUser, setSessionUser] =
-    useState<StaffSessionUser | null>(null);
-  const [data, setData] =
-    useState<StaffTrackingResponse | null>(null);
+  const [user, setUser] = useState<StaffSessionUser | null>(null);
+  const [capabilities, setCapabilities] = useState<OperationsCapabilities | null>(null);
+  const [data, setData] = useState<StaffTrackingResponse | null>(null);
   const [tab, setTab] = useState<TrackingTab>("ACTIVE");
   const [search, setSearch] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const [shown, setShown] = useState(10);
 
   const loadTracking = useCallback(async (showBusy: boolean) => {
     if (showBusy) setRefreshing(true);
-
     try {
-      const response = await getStaffTrackingDeliveries();
-      setData(response);
+      setData(await getStaffTrackingDeliveries());
+      setNow(Date.now());
       setError(null);
-    } catch (loadError) {
-      setError(
-        loadError instanceof Error
-          ? loadError.message
-          : "No se pudo cargar el seguimiento",
-      );
+    } catch {
+      setError("No se pudo cargar el seguimiento. Revisa la conexión y toca Actualizar.");
     } finally {
       if (showBusy) setRefreshing(false);
     }
@@ -276,251 +126,219 @@ export default function TrackingClient() {
 
   useEffect(() => {
     let cancelled = false;
-
-    async function boot() {
+    (async () => {
       try {
         const session = await getStaffSession();
         if (cancelled) return;
-
         if (session.user.passwordChangeRequired) {
           window.location.href = "/ops";
           return;
         }
-
-        setSessionUser(session.user);
-
+        setUser(session.user);
         if (canViewTracking(session.user)) {
-          const response = await getStaffTrackingDeliveries();
-          if (!cancelled) setData(response);
+          const [tracking, caps] = await Promise.all([getStaffTrackingDeliveries(), getOperationsCapabilities().catch(() => null)]);
+          if (cancelled) return;
+          setData(tracking);
+          setCapabilities(caps);
+          setNow(Date.now());
         }
-      } catch (bootError) {
-        if (!cancelled) {
-          setError(
-            bootError instanceof Error
-              ? bootError.message
-              : "No se pudo iniciar Seguimiento",
-          );
-        }
+      } catch (e) {
+        if (!cancelled) setError(e instanceof Error && /401|sesi/i.test(e.message) ? "Tu sesión terminó. Vuelve a entrar desde Pedidos." : "No se pudo abrir Seguimiento. Revisa la conexión y recarga la página.");
       } finally {
         if (!cancelled) setLoading(false);
       }
-    }
-
-    void boot();
-    return () => {
-      cancelled = true;
-    };
+    })();
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {
-    if (!sessionUser || !canViewTracking(sessionUser)) return;
-
-    const timer = window.setInterval(() => {
-      void loadTracking(false);
-    }, 10_000);
-
+    if (!user || !canViewTracking(user)) return;
+    const timer = window.setInterval(() => void loadTracking(false), 10_000);
     return () => window.clearInterval(timer);
-  }, [loadTracking, sessionUser]);
+  }, [loadTracking, user]);
 
-  const visibleDeliveries = useMemo(() => {
-    const source =
-      tab === "ACTIVE" ? data?.active ?? [] : data?.delivered ?? [];
-    const query = search.trim().toLowerCase();
-
-    if (!query) return source;
-
-    return source.filter((delivery) =>
-      [
-        delivery.order.orderNumber,
-        delivery.recipient.name,
-        delivery.recipient.phone,
-        delivery.destination.address,
-        delivery.assignment?.driver?.name ?? "",
-        delivery.assignment?.driver?.code ?? "",
-      ].some((value) => value.toLowerCase().includes(query)),
+  const visible = useMemo(() => {
+    const source = tab === "ACTIVE" ? data?.active ?? [] : data?.delivered ?? [];
+    const q = search.trim().toLowerCase();
+    if (!q) return source;
+    return source.filter((d) =>
+      [d.order.orderNumber, d.recipient.name, d.recipient.phone, d.destination.address, d.assignment?.driver?.name ?? "", d.assignment?.driver?.code ?? ""]
+        .some((v) => v.toLowerCase().includes(q)),
     );
   }, [data, search, tab]);
 
-  async function handleLogout() {
-    try {
-      await logoutStaff();
-    } catch {
-      // La sesión ya puede estar vencida.
-    }
+  const selected = tab === "ACTIVE" ? visible.find((d) => d.id === selectedId) ?? visible[0] ?? null : null;
 
+  const drivers = useMemo<MapDriver[]>(() => (data?.active ?? []).flatMap((d) => {
+    const point = d.latestGps?.point;
+    if (!point) return [];
+    const tone: MapDriver["tone"] = d.status === "ASSIGNED" || d.status === "ACCEPTED" ? "pickup" : timing(d, now).late ? "late" : "ontime";
+    return [{ id: d.id, label: `#${d.order.orderNumber}`, point, tone }];
+  }), [data, now]);
+
+  async function handleLogout() {
+    try { await logoutStaff(); } catch { /* the session may already be gone */ }
     window.location.href = "/ops";
   }
 
   if (loading) {
+    return <main className={w2.shell}><div className={w2.content}><p className={w2.subtitle}>Cargando seguimiento…</p></div></main>;
+  }
+
+  if (!user || !canViewTracking(user)) {
     return (
-      <main className="min-h-screen bg-zinc-100 px-6 py-16 text-zinc-950">
-        <div className="mx-auto max-w-6xl rounded-2xl border border-zinc-200 bg-white p-8 text-center">
-          Cargando seguimiento...
+      <main className={w2.shell}>
+        <div className={w2.content}>
+          <h1 className={w2.title}>Seguimiento</h1>
+          <p className={w2.subtitle}>{error ?? "Tu usuario no puede ver el seguimiento de envíos. Pide acceso a quien administra la tienda."}</p>
+          <div className={s.actions}><a href="/ops" className={s.secondary}>Volver a Pedidos</a></div>
         </div>
       </main>
     );
   }
 
-  if (!sessionUser || !canViewTracking(sessionUser)) {
-    return (
-      <main className="min-h-screen bg-zinc-100 px-6 py-16 text-zinc-950">
-        <div className="mx-auto max-w-xl rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm">
-          <p className="text-sm font-semibold uppercase tracking-widest text-zinc-500">
-            Flash Commerce · FlashDelivery
-          </p>
-          <h1 className="mt-1 text-3xl font-black">Seguimiento</h1>
-          <p className="mt-4 text-sm text-zinc-600">
-            {error ??
-              "Tu usuario no tiene permisos para consultar el seguimiento de entregas."}
-          </p>
-          <a
-            href="/ops"
-            className="mt-6 inline-flex rounded-xl bg-zinc-950 px-4 py-3 text-sm font-black text-white"
-          >
-            Volver a Operaciones
-          </a>
-        </div>
-      </main>
-    );
-  }
+  const activeCount = data?.summary.active ?? 0;
+  const deliveredCount = data?.summary.delivered ?? 0;
 
   return (
-    <main className="min-h-screen bg-zinc-100 text-zinc-950">
-      <header className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-6">
+    <div className={w2.shell}>
+      <OpsStrip tenantCode={user.tenantCode} branchCode={user.branchCode} operator={user} capabilities={capabilities} ordersCount={0} active="TRACKING" onLogout={() => void handleLogout()} />
+
+      <main className={w2.content}>
+        <header className={w2.head}>
           <div>
-            <p className="text-sm font-semibold uppercase tracking-widest text-zinc-500">
-              Flash Commerce · FlashDelivery
-            </p>
-            <h1 className="text-3xl font-black">Seguimiento de pedidos</h1>
-            <p className="mt-1 text-sm text-zinc-500">
-              {sessionUser.tenantCode} · {sessionUser.branchCode} ·{" "}
-              {sessionUser.displayName} · {sessionUser.role}
-            </p>
+            <h1 className={w2.title}>Seguimiento</h1>
+            <p className={w2.subtitle}>Envíos en camino y dónde está cada repartidor.{data ? ` Última actualización ${time(data.generatedAt)}.` : ""}</p>
           </div>
+          <div className={w2.tools}>
+            <div className={w2.filters} role="group" aria-label="Envíos">
+              <button type="button" className={w2.filter} aria-pressed={tab === "ACTIVE"} onClick={() => setTab("ACTIVE")}>En reparto, {activeCount}</button>
+              <button type="button" className={w2.filter} aria-pressed={tab === "DELIVERED"} onClick={() => setTab("DELIVERED")}>Entregados hoy, {deliveredCount}</button>
+            </div>
+            <label className={w2.searchBox}>
+              <NavIcon name="search" size={18} />
+              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Pedido, cliente o repartidor" aria-label="Buscar envío" className={w2.search} />
+            </label>
+            <button type="button" className={s.refresh} onClick={() => void loadTracking(true)} disabled={refreshing}>{refreshing ? "Actualizando…" : "Actualizar"}</button>
+          </div>
+        </header>
 
-          <div className="flex flex-wrap gap-2">
-            <a
-              href="/ops"
-              className="rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm font-black"
-            >
-              Operaciones / KDS
-            </a>
-            {canOpenAdministration(sessionUser) && (
-              <a
-                href="/admin"
-                className="rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm font-black"
-              >
-                Administración
-              </a>
+        {error && <p className={s.error} role="alert">{error}</p>}
+
+        {tab === "ACTIVE" ? (
+          visible.length === 0 ? (
+            <div className={s.empty}>
+              <p className={s.emptyTitle}>{search ? "Ningún envío coincide con la búsqueda" : "No hay envíos en camino ahora"}</p>
+              <p className={s.emptyText}>{search ? "Revisa el número de pedido o el nombre." : "Cuando un repartidor recoja un pedido, aparece aquí con su ubicación."}</p>
+              {!search && deliveredCount > 0 && <button type="button" className={s.refresh} onClick={() => setTab("DELIVERED")}>Ver entregados hoy</button>}
+            </div>
+          ) : (
+            <div className={s.layout}>
+              <ul className={s.list} aria-label="Envíos en reparto">
+                {visible.map((d) => {
+                  const t = timing(d, now);
+                  const gps = gpsAge(d, now);
+                  const lost = gps.seconds !== null && gps.seconds > SIGNAL_LOST_SECONDS;
+                  return (
+                    <li key={d.id}>
+                      <button type="button" className={s.item} aria-current={selected?.id === d.id ? "true" : undefined} onClick={() => setSelectedId(d.id)}>
+                        <span className={s.itemTop}>
+                          <span className={s.itemNumber}>#{d.order.orderNumber}</span>
+                          <span className={`${s.chip} ${t.late ? s.chipLate : d.status === "ASSIGNED" || d.status === "ACCEPTED" ? s.chipNeutral : s.chipOk}`}>{t.late ? "Va tarde" : statusLabel(d)}</span>
+                        </span>
+                        <span className={s.itemDriver}>{d.recipient.name}</span>
+                        <span className={s.itemLine}>
+                          {t.label && <span className={t.late ? s.lateText : undefined}>{t.label}, </span>}
+                          {d.assignment?.driver?.name ?? "Sin repartidor"}{lost ? "" : `, ${gps.label}`}
+                        </span>
+                        {lost && <span className={s.signalLost}>Sin señal hace {Math.floor((gps.seconds ?? 0) / 60)} min, llama al repartidor</span>}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <div className={s.side}>
+                <TrackingOpsMap origin={data?.origin ?? null} drivers={drivers} destination={selected?.destination.point ?? null} selectedId={selected?.id ?? null} />
+                {selected && <DeliveryDetail d={selected} now={now} />}
+              </div>
+            </div>
+          )
+        ) : visible.length === 0 ? (
+          <div className={s.empty}>
+            <p className={s.emptyTitle}>{search ? "Ningún envío coincide con la búsqueda" : "Todavía no hay entregas hoy"}</p>
+            <p className={s.emptyText}>Las entregas confirmadas aparecen aquí con su tiempo total.</p>
+          </div>
+        ) : (
+          <div className={s.tableWrap}>
+            <table className={s.table}>
+              <thead>
+                <tr><th>Pedido</th><th>Cliente</th><th>Repartidor</th><th>Dirección</th><th>Entregado</th><th>Tiempo</th><th>Prueba</th></tr>
+              </thead>
+              <tbody>
+                {visible.slice(0, shown).map((d) => {
+                  const ride = minutesBetween(d.timeline.pickedUpAt ?? d.assignment?.assignedAt, d.timeline.deliveredAt);
+                  const lateRide = ride !== null && d.quote.eta.maxMinutes !== null && ride > d.quote.eta.maxMinutes;
+                  const total = d.timeline.deliveredAt ? Math.round((new Date(d.timeline.deliveredAt).getTime() - new Date(d.createdAt).getTime()) / 60000) : null;
+                  return (
+                    <tr key={d.id}>
+                      <td><a href={`/track/${d.trackingToken}`}>#{d.order.orderNumber}</a></td>
+                      <td>{d.recipient.name}</td>
+                      <td>{d.assignment?.driver?.name ?? "Sin repartidor"}</td>
+                      <td className={s.addressCell}>{d.destination.address}</td>
+                      <td>{time(d.timeline.deliveredAt)}</td>
+                      <td className={lateRide ? s.lateText : undefined}>{total !== null ? `${total} min${lateRide ? ", tarde" : ""}` : ""}</td>
+                      <td><span className={`${s.chip} ${d.podVerified ? s.chipOk : s.chipNeutral}`}>{d.podVerified ? "Código verificado" : "Sin código"}</span></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            {visible.length > shown && (
+              <button type="button" className={s.moreRows} onClick={() => setShown(visible.length)}>Ver los {visible.length - shown} envíos restantes</button>
             )}
-            <button
-              type="button"
-              onClick={() => void handleLogout()}
-              className="rounded-xl bg-zinc-950 px-4 py-3 text-sm font-black text-white"
-            >
-              Cerrar sesión
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <section className="mx-auto max-w-7xl px-6 py-8">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
-            <p className="text-xs font-bold uppercase tracking-widest text-zinc-500">
-              En reparto
-            </p>
-            <p className="mt-2 text-3xl font-black">
-              {data?.summary.active ?? 0}
-            </p>
-            <p className="mt-1 text-sm text-zinc-500">
-              Desde que el repartidor recoge el pedido hasta la entrega.
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
-            <p className="text-xs font-bold uppercase tracking-widest text-zinc-500">
-              Entregados recientes
-            </p>
-            <p className="mt-2 text-3xl font-black">
-              {data?.summary.delivered ?? 0}
-            </p>
-            <p className="mt-1 text-sm text-zinc-500">
-              Últimos 100 Delivery confirmados con POD.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setTab("ACTIVE")}
-              className={`rounded-xl px-4 py-3 text-sm font-black ${
-                tab === "ACTIVE"
-                  ? "bg-zinc-950 text-white"
-                  : "border border-zinc-300 bg-white"
-              }`}
-            >
-              En reparto ({data?.summary.active ?? 0})
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab("DELIVERED")}
-              className={`rounded-xl px-4 py-3 text-sm font-black ${
-                tab === "DELIVERED"
-                  ? "bg-zinc-950 text-white"
-                  : "border border-zinc-300 bg-white"
-              }`}
-            >
-              Entregados ({data?.summary.delivered ?? 0})
-            </button>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Pedido, cliente o repartidor"
-              className="min-w-[260px] rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm outline-none focus:border-zinc-700"
-            />
-            <button
-              type="button"
-              onClick={() => void loadTracking(true)}
-              disabled={refreshing}
-              className="rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm font-black disabled:text-zinc-400"
-            >
-              {refreshing ? "Actualizando..." : "Actualizar"}
-            </button>
-          </div>
-        </div>
-
-        {error && (
-          <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
-            {error}
           </div>
         )}
 
-        <div className="mt-5 space-y-4">
-          {visibleDeliveries.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-zinc-300 bg-white px-6 py-12 text-center text-sm text-zinc-500">
-              {tab === "ACTIVE"
-                ? "No hay pedidos actualmente en reparto."
-                : "No hay entregas completadas para mostrar."}
-            </div>
-          ) : (
-            visibleDeliveries.map((delivery) => (
-              <DeliveryCard key={delivery.id} delivery={delivery} />
-            ))
-          )}
-        </div>
+        <p className={s.foot}>Solo lectura. El repartidor cambia el estado desde su app.</p>
+      </main>
+    </div>
+  );
+}
 
-        <p className="mt-6 text-xs text-zinc-500">
-          Actualización automática cada 10 s. Seguimiento es de solo lectura; los estados logísticos se actualizan únicamente desde FlashDelivery Driver.
-        </p>
-      </section>
-    </main>
+function DeliveryDetail({ d, now }: { d: StaffTrackingDelivery; now: number }) {
+  const t = timing(d, now);
+  const driver = d.assignment?.driver;
+  const payment = PAYMENT_LABELS[d.order.paymentStatus] ?? d.order.paymentStatus;
+  const km = d.quote.distanceMeters !== null ? `, ${(d.quote.distanceMeters / 1000).toFixed(1)} km` : "";
+  return (
+    <section className={s.detail} aria-label={`Pedido ${d.order.orderNumber}`}>
+      <div className={s.detailTop}>
+        <div>
+          <div className={s.detailHead}>
+            <h2 className={s.detailTitle}>Pedido #{d.order.orderNumber}, {d.recipient.name}</h2>
+            {t.label && <span className={`${s.chip} ${t.late ? s.chipLate : s.chipOk}`}>{t.label}</span>}
+          </div>
+          <p className={s.summary}>
+            {formatMoney(d.order.total, d.order.currency)}, {payment.toLowerCase()}{km}. {d.destination.address}{d.destination.reference ? `, ${d.destination.reference}` : ""}.
+          </p>
+          <p className={s.summary}>
+            Cliente {d.recipient.phone}. Repartidor {driver?.name ?? "sin asignar"}{driver?.phone ? `, ${driver.phone}` : ""}.
+          </p>
+        </div>
+        <div className={s.actions}>
+          {driver?.phone && <a href={`tel:${driver.phone}`} className={s.secondary}>Llamar al repartidor</a>}
+          <a href={`/track/${d.trackingToken}`} className={s.primary}>Ver seguimiento</a>
+        </div>
+      </div>
+      <ol className={s.steps} aria-label="Pasos del envío">
+        {steps(d).map((st) => (
+          <li key={st.label} className={`${s.step} ${st.at ? s.stepDone : ""}`}>
+            <span className={s.stepLabel}>{st.label}</span>
+            <span className={s.stepTime}>{st.at ? time(st.at) : "Pendiente"}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

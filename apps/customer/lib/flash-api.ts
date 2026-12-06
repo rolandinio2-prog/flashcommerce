@@ -150,7 +150,12 @@ export interface CreatedDeliveryDriverCredentials {
   };
 }
 
+/** A point on the map, WGS84. */
+export type MapPoint = { latitude: number; longitude: number };
+
 export type StaffTrackingDeliveryStatus =
+  | "ASSIGNED"
+  | "ACCEPTED"
   | "PICKED_UP"
   | "EN_ROUTE"
   | "ARRIVED"
@@ -169,7 +174,7 @@ export interface StaffTrackingDelivery {
     total: number;
   };
   recipient: { name: string; phone: string };
-  destination: { address: string; reference: string | null };
+  destination: { address: string; reference: string | null; point?: MapPoint | null };
   quote: {
     deliveryFee: number;
     distanceMeters: number | null;
@@ -182,7 +187,7 @@ export interface StaffTrackingDelivery {
     assignedAt: string | null;
     acceptedAt: string | null;
     completedAt: string | null;
-    driver: { id: string; code: string | null; name: string | null } | null;
+    driver: { id: string; code: string | null; name: string | null; phone?: string | null } | null;
   } | null;
   timeline: {
     pickedUpAt: string | null;
@@ -190,7 +195,7 @@ export interface StaffTrackingDelivery {
     arrivedAt: string | null;
     deliveredAt: string | null;
   };
-  latestGps: { capturedAt: string | null; receivedAt: string | null } | null;
+  latestGps: { capturedAt: string | null; receivedAt: string | null; point?: MapPoint | null } | null;
   podVerified: boolean;
   createdAt: string;
   updatedAt: string;
@@ -199,6 +204,8 @@ export interface StaffTrackingDelivery {
 export interface StaffTrackingResponse {
   tenant: { id: string; code: string };
   branch: { id: string; code: string };
+  /** Branch delivery origin (W3 map); missing on an older API. */
+  origin?: MapPoint | null;
   generatedAt: string;
   summary: { active: number; delivered: number };
   active: StaffTrackingDelivery[];

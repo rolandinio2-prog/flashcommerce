@@ -4,7 +4,10 @@ import { DatabaseService } from '../database/database.service';
 import type { StaffSessionPrincipal } from './staff.types';
 
 type TrackingDeliveryStatus =
-  'PICKED_UP' | 'EN_ROUTE' | 'ARRIVED' | 'DELIVERED';
+  'ASSIGNED' | 'ACCEPTED' | 'PICKED_UP' | 'EN_ROUTE' | 'ARRIVED' | 'DELIVERED';
+
+const coord = (lat: string | null, lng: string | null) =>
+  lat !== null && lng !== null ? { latitude: Number(lat), longitude: Number(lng) } : null;
 
 interface TrackingDeliveryRow {
   delivery_id: string;
@@ -49,6 +52,11 @@ interface TrackingDeliveryRow {
 
   gps_captured_at: string | Date | null;
   gps_received_at: string | Date | null;
+  gps_latitude: string | null;
+  gps_longitude: string | null;
+  destination_latitude: string | null;
+  destination_longitude: string | null;
+  driver_phone: string | null;
 }
 
 @Injectable()
@@ -58,7 +66,7 @@ export class StaffTrackingService {
   async getBranchTracking(staff: StaffSessionPrincipal) {
     const active = await this.queryDeliveries(
       staff,
-      ['PICKED_UP', 'EN_ROUTE', 'ARRIVED'],
+      ['ASSIGNED', 'ACCEPTED', 'PICKED_UP', 'EN_ROUTE', 'ARRIVED'],
       200,
     );
 
@@ -75,6 +83,8 @@ export class StaffTrackingService {
         code: staff.branchCode,
       },
 
+      origin: await this.branchOrigin(staff),
+
       generatedAt: new Date().toISOString(),
 
       summary: {
@@ -85,6 +95,16 @@ export class StaffTrackingService {
       active,
       delivered,
     };
+  }
+
+  private async branchOrigin(staff: StaffSessionPrincipal) {
+    const result = await this.databaseService.query<{ lat: string | null; lng: string | null }>(
+      `select delivery_origin_latitude::text as lat, delivery_origin_longitude::text as lng
+         from public.branches where tenant_id = $1::uuid and id = $2::uuid`,
+      [staff.tenantId, staff.branchId],
+    );
+    const row = result.rows[0];
+    return row ? coord(row.lat, row.lng) : null;
   }
 
   private async queryDeliveries(
@@ -129,6 +149,9 @@ export class StaffTrackingService {
             drv.id::text as driver_id,
             drv.code as driver_code,
             drv.display_name as driver_name,
+            drv.phone as driver_phone,
+            gis.ST_Y(d.destination::gis.geometry)::text as destination_latitude,
+            gis.ST_X(d.destination::gis.geometry)::text as destination_longitude,
 
             delivery_times.picked_up_at,
             delivery_times.en_route_at,
@@ -136,7 +159,9 @@ export class StaffTrackingService {
             delivery_times.delivered_at,
 
             latest_location.captured_at as gps_captured_at,
-            latest_location.received_at as gps_received_at
+            latest_location.received_at as gps_received_at,
+            latest_location.latitude as gps_latitude,
+            latest_location.longitude as gps_longitude
 
           from public.deliveries d
 
@@ -206,7 +231,9 @@ export class StaffTrackingService {
           left join lateral (
             select
               l.captured_at,
-              l.received_at
+              l.received_at,
+              gis.ST_Y(l.position::gis.geometry)::text as latitude,
+              gis.ST_X(l.position::gis.geometry)::text as longitude
 
             from public.delivery_driver_locations l
 
@@ -263,6 +290,7 @@ export class StaffTrackingService {
       destination: {
         address: row.address_text,
         reference: row.address_reference,
+        point: coord(row.destination_latitude, row.destination_longitude),
       },
 
       quote: {
@@ -287,6 +315,7 @@ export class StaffTrackingService {
                   id: row.driver_id,
                   code: row.driver_code,
                   name: row.driver_name,
+                  phone: row.driver_phone,
                 }
               : null,
           }
@@ -304,6 +333,7 @@ export class StaffTrackingService {
           ? {
               capturedAt: row.gps_captured_at,
               receivedAt: row.gps_received_at,
+              point: coord(row.gps_latitude, row.gps_longitude),
             }
           : null,
 
