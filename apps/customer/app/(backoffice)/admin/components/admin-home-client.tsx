@@ -2,226 +2,156 @@
 
 import { useEffect, useState } from "react";
 
-import AdminBranchOperationsPanel from './admin-branch-operations-panel';
-import AdminCatalogSetup from './admin-catalog-setup';
-import AdminBranchLocationPanel from './admin-branch-location-panel';
-
-import AdminDevQrPaymentClient from "./admin-dev-qr-payment-client";
-
 import {
+  getAdminDevQrPaymentStatus,
+  getOperationsCapabilities,
   getStaffSession,
   logoutStaff,
+  type OperationsCapabilities,
   type StaffSessionUser,
 } from "../../../../lib/flash-api";
+import OpsDriversClient from "../../ops/components/ops-drivers-client";
+import OpsStrip from "../../ops/components/ops-strip";
+import OpsUsersClient from "../../ops/components/ops-users-client";
+import w2 from "../../ops/components/ops-w2.module.css";
+import AdminBranchLocationPanel from "./admin-branch-location-panel";
+import AdminBranchOperationsPanel from "./admin-branch-operations-panel";
+import AdminCatalogSetup from "./admin-catalog-setup";
+import AdminDevQrPaymentClient from "./admin-dev-qr-payment-client";
+import AdminProductsSection from "./admin-products-section";
+import s from "./admin.module.css";
 
-interface AdminHomeClientProps {
-  tenantCode: string;
-  branchCode: string;
+type Section = "catalog" | "products" | "branch" | "team" | "tests";
+type Team = "operators" | "drivers";
+
+const SECTIONS: { id: Section; label: string; adminOnly: boolean }[] = [
+  { id: "catalog", label: "Catálogo", adminOnly: true },
+  { id: "products", label: "Productos y precios", adminOnly: true },
+  { id: "branch", label: "Sucursal", adminOnly: true },
+  { id: "team", label: "Equipo", adminOnly: false },
+  { id: "tests", label: "Pagos de prueba", adminOnly: true },
+];
+
+function readSection(): Section | null {
+  if (typeof window === "undefined") return null;
+  const value = new URLSearchParams(window.location.search).get("section");
+  return SECTIONS.some((x) => x.id === value) ? (value as Section) : null;
 }
 
-export default function AdminHomeClient({
-  tenantCode,
-  branchCode,
-}: AdminHomeClientProps) {
-  const [sessionUser, setSessionUser] = useState<StaffSessionUser | null>(null);
+/** W4: Administración split into sections, inside the shared Ops side strip. */
+export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode: string; branchCode: string }) {
+  const [user, setUser] = useState<StaffSessionUser | null>(null);
+  const [capabilities, setCapabilities] = useState<OperationsCapabilities | null>(null);
+  const [testsEnabled, setTestsEnabled] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [section, setSection] = useState<Section | null>(readSection);
+  const [team, setTeam] = useState<Team | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-
-    async function loadSession() {
+    (async () => {
       try {
         const session = await getStaffSession();
-
-        if (!cancelled) {
-          if (session.user.passwordChangeRequired) {
-            window.location.href = "/ops";
-            return;
-          }
-
-          setSessionUser(session.user);
+        if (cancelled) return;
+        if (session.user.passwordChangeRequired) {
+          window.location.href = "/ops";
+          return;
         }
-      } catch (loadError) {
-        if (!cancelled) {
-          setError(
-            loadError instanceof Error
-              ? loadError.message
-              : "No se pudo verificar la sesión administrativa",
-          );
-        }
+        setUser(session.user);
+        const [caps, dev] = await Promise.all([
+          getOperationsCapabilities().catch(() => null),
+          session.user.role === "ADMIN" ? getAdminDevQrPaymentStatus().catch(() => ({ enabled: false })) : Promise.resolve({ enabled: false }),
+        ]);
+        if (cancelled) return;
+        setCapabilities(caps);
+        setTestsEnabled(dev.enabled === true);
+      } catch {
+        if (!cancelled) setError("Necesitas iniciar sesión con un usuario autorizado.");
       } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
+        if (!cancelled) setLoading(false);
       }
-    }
-
-    void loadSession();
-
-    return () => {
-      cancelled = true;
-    };
+    })();
+    return () => { cancelled = true; };
   }, []);
 
   async function handleLogout() {
-    try {
-      await logoutStaff();
-    } catch {
-      // Una sesión vencida ya está efectivamente cerrada.
-    }
-
+    try { await logoutStaff(); } catch { /* an expired session is already closed */ }
     window.location.href = "/ops";
   }
 
   if (loading) {
+    return <main className={w2.shell}><div className={w2.content}><p className={w2.subtitle}>Cargando administración…</p></div></main>;
+  }
+
+  const isAdmin = user?.role === "ADMIN";
+  const canOpen = isAdmin || user?.role === "MANAGER";
+
+  if (!user || !canOpen) {
     return (
-      <main className="min-h-screen bg-zinc-100 px-6 py-16 text-zinc-950">
-        <div className="mx-auto max-w-5xl rounded-2xl border border-zinc-200 bg-white p-8 text-center">
-          Cargando administración...
+      <main className={w2.shell}>
+        <div className={w2.content}>
+          <h1 className={w2.title}>Administración</h1>
+          <p className={w2.subtitle}>{error ?? "Tu usuario no puede abrir Administración. Pide acceso a quien administra la tienda."}</p>
+          <p style={{ marginTop: 16 }}><a href="/ops" className={s.btn}>Volver a Pedidos</a></p>
         </div>
       </main>
     );
   }
 
-  if (!sessionUser) {
-    return (
-      <main className="min-h-screen bg-zinc-100 px-6 py-16 text-zinc-950">
-        <div className="mx-auto max-w-xl rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm">
-          <p className="text-sm font-semibold uppercase tracking-widest text-zinc-500">
-            Flash Commerce
-          </p>
-          <h1 className="mt-1 text-3xl font-black">Administración</h1>
-          <p className="mt-4 text-sm text-zinc-600">
-            {error ?? "Necesitas iniciar sesión con un usuario autorizado."}
-          </p>
-          <a
-            href="/ops"
-            className="mt-6 inline-flex rounded-xl bg-zinc-950 px-4 py-3 text-sm font-black text-white"
-          >
-            Ir al acceso de operadores
-          </a>
-        </div>
-      </main>
-    );
-  }
+  const sections = SECTIONS.filter((x) => (!x.adminOnly || isAdmin) && (x.id !== "tests" || testsEnabled));
+  const current: Section = section && sections.some((x) => x.id === section) ? section : sections[0].id;
+  const teamTab: Team = isAdmin ? team ?? "operators" : "drivers";
 
-  const canManageOperators = sessionUser.role === "ADMIN";
-  const canManageDrivers =
-    sessionUser.role === "ADMIN" || sessionUser.role === "MANAGER";
-
-  if (!canManageOperators && !canManageDrivers) {
-    return (
-      <main className="min-h-screen bg-zinc-100 px-6 py-16 text-zinc-950">
-        <div className="mx-auto max-w-xl rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm">
-          <p className="text-sm font-semibold uppercase tracking-widest text-zinc-500">
-            Flash Commerce
-          </p>
-          <h1 className="mt-1 text-3xl font-black">Administración</h1>
-          <p className="mt-4 text-sm text-zinc-600">
-            Tu rol {sessionUser.role} no tiene permisos administrativos.
-          </p>
-          <a
-            href="/ops"
-            className="mt-6 inline-flex rounded-xl bg-zinc-950 px-4 py-3 text-sm font-black text-white"
-          >
-            Volver a Operaciones
-          </a>
-        </div>
-      </main>
-    );
+  function go(next: Section) {
+    setSection(next);
+    const url = new URL(window.location.href);
+    url.searchParams.set("section", next);
+    window.history.replaceState(null, "", url);
   }
 
   return (
-    <main className="min-h-screen bg-zinc-100 text-zinc-950">
-      <header className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6">
+    <div className={w2.shell}>
+      <OpsStrip tenantCode={user.tenantCode} branchCode={user.branchCode} operator={user} capabilities={capabilities} ordersCount={0} active="ADMIN" onLogout={() => void handleLogout()} />
+      <main className={w2.content}>
+        <header className={w2.head} style={{ marginBottom: 16 }}>
           <div>
-            <p className="text-sm font-semibold uppercase tracking-widest text-zinc-500">
-              Flash Commerce
-            </p>
-            <h1 className="text-3xl font-black">Administración</h1>
-            <p className="mt-1 text-sm text-zinc-500">
-              {sessionUser.tenantCode} · {sessionUser.branchCode} · {sessionUser.displayName} · {sessionUser.role}
-            </p>
+            <h1 className={w2.title}>Administración</h1>
+            <p className={w2.subtitle}>{isAdmin ? "Lo que ven tus compradores y cómo trabaja tu sucursal. Los cambios se guardan por sección." : "Como encargado puedes gestionar a los repartidores. Lo demás lo cambia quien administra la tienda."}</p>
           </div>
+        </header>
 
-          <div className="flex flex-wrap gap-2">
-            <a
-              href="/ops"
-              className="rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm font-black"
-            >
-              Operaciones / KDS
-            </a>
-            <a
-              href="/tracking"
-              className="rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm font-black"
-            >
-              Seguimiento
-            </a>
-            <button
-              type="button"
-              onClick={() => void handleLogout()}
-              className="rounded-xl bg-zinc-950 px-4 py-3 text-sm font-black text-white"
-            >
-              Cerrar sesión
-            </button>
+        {sections.length > 1 && (
+          <nav className={s.sections} aria-label="Secciones de Administración">
+            {sections.map((x) => (
+              <button key={x.id} type="button" className={s.section} aria-current={current === x.id ? "page" : undefined} ref={current === x.id ? (el) => el?.scrollIntoView({ block: "nearest", inline: "nearest" }) : undefined} onClick={() => go(x.id)}>{x.label}</button>
+            ))}
+          </nav>
+        )}
+
+        {current === "catalog" && <AdminCatalogSetup key={"catalog:" + user.tenantCode} tenantCode={user.tenantCode} />}
+        {current === "products" && <AdminProductsSection key={"products:" + user.tenantCode} />}
+        {current === "branch" && (
+          <div className={`${s.grid} ${s.gridBranch}`}>
+            <AdminBranchOperationsPanel key={user.tenantCode + ":" + user.branchCode} />
+            <AdminBranchLocationPanel tenantCode={user.tenantCode} branchCode={user.branchCode} />
           </div>
-        </div>
-      </header>
-
-      <section className="mx-auto max-w-6xl px-6 py-8">
-        {canManageOperators && <AdminCatalogSetup key={"catalog:"+sessionUser.tenantCode} />}
-        {canManageOperators && <AdminBranchOperationsPanel key={sessionUser.tenantCode+":"+sessionUser.branchCode} />}
-        {canManageOperators && <AdminBranchLocationPanel tenantCode={sessionUser.tenantCode} branchCode={sessionUser.branchCode} />}
-
-        <div className="mb-6">
-          <h2 className="text-xl font-black">Usuarios y operadores del sistema</h2>
-          <p className="mt-2 max-w-3xl text-sm text-zinc-600">
-            Este módulo concentra la administración de las personas que trabajan en el sistema. Operaciones queda dedicado a pedidos, cocina, mesas y reservas.
-          </p>
-        </div>
-
-        <div className="grid gap-5 md:grid-cols-2">
-          {canManageOperators && (
-            <a
-              href="/admin/operators"
-              className="group rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-zinc-400 hover:shadow-md"
-            >
-              <p className="text-xs font-bold uppercase tracking-widest text-zinc-500">
-                Personal interno
-              </p>
-              <h3 className="mt-2 text-2xl font-black">Operadores</h3>
-              <p className="mt-3 text-sm leading-6 text-zinc-600">
-                Administradores, encargados, cajeros, cocina/KDS y meseros. Crea usuarios, entrega credenciales, regenera accesos y activa o desactiva cuentas.
-              </p>
-              <div className="mt-6 text-sm font-black group-hover:underline">
-                Administrar operadores →
+        )}
+        {current === "team" && (
+          <div>
+            {isAdmin && (
+              <div className={s.filters} role="group" aria-label="Equipo" style={{ width: "fit-content", marginBottom: 16 }}>
+                <button type="button" className={s.filter} aria-pressed={teamTab === "operators"} onClick={() => setTeam("operators")}>Operadores</button>
+                <button type="button" className={s.filter} aria-pressed={teamTab === "drivers"} onClick={() => setTeam("drivers")}>Repartidores</button>
               </div>
-            </a>
-          )}
-
-          {canManageDrivers && (
-            <a
-              href="/admin/drivers"
-              className="group rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-zinc-400 hover:shadow-md"
-            >
-              <p className="text-xs font-bold uppercase tracking-widest text-zinc-500">
-                FlashDelivery
-              </p>
-              <h3 className="mt-2 text-2xl font-black">Repartidores</h3>
-              <p className="mt-3 text-sm leading-6 text-zinc-600">
-                Registra datos personales, teléfono, correo y placa del vehículo. Administra credenciales y disponibilidad para la asignación automática.
-              </p>
-              <div className="mt-6 text-sm font-black group-hover:underline">
-                Administrar repartidores →
-              </div>
-            </a>
-          )}
-        </div>
-
-        <AdminDevQrPaymentClient />
-      </section>
-    </main>
+            )}
+            {teamTab === "operators"
+              ? <OpsUsersClient tenantCode={tenantCode} branchCode={branchCode} embedded />
+              : <OpsDriversClient tenantCode={tenantCode} branchCode={branchCode} embedded />}
+          </div>
+        )}
+        {current === "tests" && <AdminDevQrPaymentClient />}
+      </main>
+    </div>
   );
 }

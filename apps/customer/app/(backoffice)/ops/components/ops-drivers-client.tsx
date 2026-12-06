@@ -18,6 +18,8 @@ interface OpsDriversClientProps {
   branchCode: string;
   returnHref?: string;
   returnLabel?: string;
+  /** W4: shown inside Administración › Equipo, without its own page header. */
+  embedded?: boolean;
 }
 
 interface DriverCredentialNotice {
@@ -52,6 +54,7 @@ export default function OpsDriversClient({
   branchCode,
   returnHref = "/ops",
   returnLabel = "Volver a operaciones",
+  embedded = false,
 }: OpsDriversClientProps) {
   const [sessionUser, setSessionUser] = useState<StaffSessionUser | null>(null);
   const [drivers, setDrivers] = useState<DeliveryAdminDriverSummary[]>([]);
@@ -266,6 +269,7 @@ export default function OpsDriversClient({
   }
 
   if (loading) {
+    if (embedded) return <p role="status" className="text-sm text-zinc-600">Cargando…</p>;
     return (
       <main className="min-h-screen bg-zinc-100 px-6 py-16 text-zinc-950">
         <div className="mx-auto max-w-6xl rounded-2xl border border-zinc-200 bg-white p-8 text-center">
@@ -276,8 +280,8 @@ export default function OpsDriversClient({
   }
 
   return (
-    <main className="min-h-screen bg-zinc-100 text-zinc-950">
-      <header className="border-b border-zinc-200 bg-white">
+    <main className={embedded ? "text-zinc-950" : "min-h-screen bg-zinc-100 text-zinc-950"}>
+      {!embedded && <header className="border-b border-zinc-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5">
           <div>
             <p className="text-sm font-semibold uppercase tracking-widest text-zinc-500">
@@ -296,9 +300,9 @@ export default function OpsDriversClient({
             {returnLabel}
           </a>
         </div>
-      </header>
+      </header>}
 
-      <div className="mx-auto grid max-w-6xl gap-6 px-6 py-6 lg:grid-cols-[390px_1fr]">
+      <div className={embedded ? "grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:[&>*:first-child]:order-2" : "mx-auto grid max-w-6xl gap-6 px-6 py-6 lg:grid-cols-[390px_1fr]"}>
         <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
           <div className="flex items-start justify-between gap-3">
             <div>

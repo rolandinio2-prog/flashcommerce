@@ -50,7 +50,7 @@ export default function OpsStrip({ tenantCode, branchCode, operator, capabilitie
   operator: StaffSessionUser;
   capabilities: OperationsCapabilities | null;
   ordersCount: number;
-  active: OpsTab | "TRACKING";
+  active: OpsTab | "TRACKING" | "ADMIN";
   onSelect?: (tab: OpsTab) => void;
   onLogout: () => void;
 }) {
@@ -98,7 +98,7 @@ export default function OpsStrip({ tenantCode, branchCode, operator, capabilitie
           <a href="/tracking" aria-current={active === "TRACKING" ? "page" : undefined} className={s.navItem}><span className={s.navIcon}><NavIcon name="map" />Seguimiento</span></a>
         )}
         {(operator.role === "ADMIN" || operator.role === "MANAGER") && (
-          <a href="/admin" className={s.navItem}><span className={s.navIcon}><NavIcon name="settings" />Administración</span></a>
+          <a href="/admin" aria-current={active === "ADMIN" ? "page" : undefined} className={s.navItem}><span className={s.navIcon}><NavIcon name="settings" />Administración</span></a>
         )}
       </nav>
 

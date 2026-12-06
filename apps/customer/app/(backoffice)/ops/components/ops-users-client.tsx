@@ -19,6 +19,8 @@ interface OpsUsersClientProps {
   branchCode: string;
   returnHref?: string;
   returnLabel?: string;
+  /** W4: shown inside Administración › Equipo, without its own page header. */
+  embedded?: boolean;
 }
 
 const ROLE_OPTIONS: Array<{ value: StaffRole; label: string }> = [
@@ -38,6 +40,7 @@ export default function OpsUsersClient({
   branchCode,
   returnHref = "/ops",
   returnLabel = "Volver a operaciones",
+  embedded = false,
 }: OpsUsersClientProps) {
   const [sessionUser, setSessionUser] = useState<StaffSessionUser | null>(null);
   const [users, setUsers] = useState<StaffUserSummary[]>([]);
@@ -187,6 +190,7 @@ export default function OpsUsersClient({
   }
 
   if (loading) {
+    if (embedded) return <p role="status" className="text-sm text-zinc-600">Cargando…</p>;
     return (
       <main className="min-h-screen bg-zinc-100 px-6 py-16 text-zinc-950">
         <div className="mx-auto max-w-5xl rounded-2xl border border-zinc-200 bg-white p-8 text-center">
@@ -197,8 +201,8 @@ export default function OpsUsersClient({
   }
 
   return (
-    <main className="min-h-screen bg-zinc-100 text-zinc-950">
-      <header className="border-b border-zinc-200 bg-white">
+    <main className={embedded ? "text-zinc-950" : "min-h-screen bg-zinc-100 text-zinc-950"}>
+      {!embedded && <header className="border-b border-zinc-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5">
           <div>
             <p className="text-sm font-semibold uppercase tracking-widest text-zinc-500">
@@ -217,9 +221,9 @@ export default function OpsUsersClient({
             {returnLabel}
           </a>
         </div>
-      </header>
+      </header>}
 
-      <div className="mx-auto grid max-w-6xl gap-6 px-6 py-6 lg:grid-cols-[380px_1fr]">
+      <div className={embedded ? "grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:[&>*:first-child]:order-2" : "mx-auto grid max-w-6xl gap-6 px-6 py-6 lg:grid-cols-[380px_1fr]"}>
         <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
           <h2 className="text-lg font-black">Nuevo usuario</h2>
           <p className="mt-1 text-sm text-zinc-500">

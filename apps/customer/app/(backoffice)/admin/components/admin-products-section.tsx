@@ -1,0 +1,196 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+
+import {
+  type BranchCatalogProduct,
+  getBranchCatalog,
+  saveBranchCatalogProduct,
+  setCatalogProductImage,
+} from "../../../../lib/flash-api";
+import { formatMoney } from "../../../../lib/money";
+import { CATALOG_CHANGED, FileButton, Icon, RowMenu } from "./admin-catalog-setup";
+import AdminProductLifecycle from "./admin-product-lifecycle";
+import s from "./admin.module.css";
+
+type Row = { product: BranchCatalogProduct; sizes: BranchCatalogProduct[] };
+type Draft = { id: string; label: string; price: string; available: boolean; revision: string; priceLocked: boolean };
+
+const sizeLabel = (parent: BranchCatalogProduct, child: BranchCatalogProduct) =>
+  child.name.startsWith(parent.name) ? child.name.slice(parent.name.length).replace(/^[^\p{L}\p{N}]+/u, "") || child.name : child.name;
+
+function priceText(row: Row) {
+  const list = row.sizes.length ? row.sizes : [row.product];
+  return list.map((p) => `${row.sizes.length ? sizeLabel(row.product, p) + " " : ""}${formatMoney(Number(p.price), p.currency)}`).join(", ");
+}
+const isAvailable = (row: Row) => (row.sizes.length ? row.sizes.some((p) => p.available) : row.product.available);
+
+/** W4 «Productos y precios»: table with photo, sizes and prices, availability, edit, photo and delete. */
+export default function AdminProductsSection() {
+  const [products, setProducts] = useState<BranchCatalogProduct[] | null>(null);
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<string | null>(null);
+  const [editing, setEditing] = useState<{ row: Row; drafts: Draft[] } | null>(null);
+  const [reason, setReason] = useState("");
+  const [lifecycle, setLifecycle] = useState<{ product: BranchCatalogProduct | null } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const load = useCallback(() => getBranchCatalog().then((r) => setProducts(r.products), () => setError("No pudimos cargar los productos. Verifica tu sesión de administrador y recarga la página.")), []);
+  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const refresh = () => void load();
+    window.addEventListener(CATALOG_CHANGED, refresh);
+    return () => window.removeEventListener(CATALOG_CHANGED, refresh);
+  }, [load]);
+
+  const rows = useMemo<Row[]>(() => {
+    const all = products ?? [];
+    return all.filter((p) => !p.parentId).map((p) => ({ product: p, sizes: all.filter((c) => c.parentId === p.id) }));
+  }, [products]);
+  const categories = useMemo(() => [...new Set(rows.map((r) => r.product.category))], [rows]);
+  const visible = rows.filter((r) => (!category || r.product.category === category)
+    && (r.product.name + " " + r.product.category).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+
+  function openEdit(row: Row, available?: boolean) {
+    const list = row.sizes.length ? row.sizes : [row.product];
+    setEditing({ row, drafts: list.map((p) => ({ id: p.id, label: row.sizes.length ? sizeLabel(row.product, p) : "Precio", price: p.price, available: available ?? p.available, revision: p.revision, priceLocked: p.priceLocked })) });
+    setReason(""); setNotice(null); setError(null);
+  }
+
+  async function saveEdit() {
+    if (!editing || busy || reason.trim().length < 5) return;
+    setBusy(true); setError(null);
+    try {
+      for (const d of editing.drafts) {
+        const before = (products ?? []).find((p) => p.id === d.id);
+        if (before && before.price === d.price && before.available === d.available) continue;
+        await saveBranchCatalogProduct(d.id, { revision: d.revision, price: d.price, available: d.available, reason });
+      }
+      setNotice(`${editing.row.product.name} quedó guardado. Los pedidos anteriores conservan sus datos.`);
+      setEditing(null); setReason("");
+      await load();
+    } catch {
+      setError("No pudimos confirmar el guardado. Recarga la página y revisa si el cambio quedó antes de volver a guardar.");
+    } finally { setBusy(false); }
+  }
+
+  async function setPhoto(product: BranchCatalogProduct, imageId: string | null) {
+    setError(null); setNotice(null);
+    await setCatalogProductImage(product.id, imageId);
+    await load();
+  }
+
+  return (
+    <div>
+      <div className={s.toolbar}>
+        <label className={s.searchBox}>
+          <Icon name="search" />
+          <input type="search" className={s.search} placeholder="Nombre o categoría" aria-label="Buscar producto" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </label>
+        {categories.length > 1 && (
+          <div className={s.filters} role="group" aria-label="Categoría">
+            <button type="button" className={s.filter} aria-pressed={category === null} onClick={() => setCategory(null)}>Todas, {rows.length}</button>
+            {categories.map((c) => (
+              <button key={c} type="button" className={s.filter} aria-pressed={category === c} onClick={() => setCategory(c)}>{c}, {rows.filter((r) => r.product.category === c).length}</button>
+            ))}
+          </div>
+        )}
+        <span className={s.spacer} />
+        <button type="button" className={s.btnPrimary} disabled={busy || !!lifecycle} onClick={() => { setEditing(null); setLifecycle({ product: null }); }}>
+          <Icon name="plus" />Nuevo producto
+        </button>
+      </div>
+
+      {error && <p role="alert" className={`${s.notice} ${s.bad}`} style={{ marginBottom: 16 }}>{error}</p>}
+      {notice && <p role="status" className={`${s.notice} ${s.ok}`} style={{ marginBottom: 16 }}>{notice}</p>}
+
+      {lifecycle && (
+        <AdminProductLifecycle product={lifecycle.product} onClose={() => setLifecycle(null)} onSaved={(m) => { setLifecycle(null); setNotice(m); void load(); window.dispatchEvent(new Event(CATALOG_CHANGED)); }} />
+      )}
+
+      {editing && (
+        <form className={s.panel} aria-labelledby="edit-product-title" onSubmit={(e) => { e.preventDefault(); void saveEdit(); }}>
+          <div className={s.cardHead}>
+            <h2 id="edit-product-title" className={s.cardTitle}>Editar {editing.row.product.name}</h2>
+            <p className={s.help}>{editing.row.product.category}. Los precios van en bolivianos.</p>
+          </div>
+          <fieldset disabled={busy} style={{ border: 0, margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 12 }}>
+            {editing.drafts.map((d, i) => (
+              <div key={d.id} className={s.priceRow}>
+                <span className={s.itemName}>{d.label}</span>
+                <label className={s.label}>Precio (Bs)
+                  <input className={s.input} required inputMode="decimal" readOnly={d.priceLocked} value={d.price}
+                    onChange={(e) => setEditing({ ...editing, drafts: editing.drafts.map((x, n) => n === i ? { ...x, price: e.target.value.replace(",", ".") } : x) })} />
+                </label>
+                <label className={s.check}>
+                  <input type="checkbox" checked={d.available} onChange={(e) => setEditing({ ...editing, drafts: editing.drafts.map((x, n) => n === i ? { ...x, available: e.target.checked } : x) })} />
+                  Disponible
+                </label>
+              </div>
+            ))}
+            {editing.drafts.some((d) => d.priceLocked) && <p className={s.help}>Salsas: dos incluidas y Bs 7 por cada adicional.</p>}
+            <label className={s.label}>Motivo del cambio
+              <input className={s.input} required minLength={5} maxLength={200} placeholder="Ej.: subió el precio del pollo" value={reason} onChange={(e) => setReason(e.target.value)} />
+            </label>
+            <p className={s.help}>No incluyas datos personales. El cambio se registra para esta sucursal.</p>
+          </fieldset>
+          <div className={s.end}>
+            <button type="button" className={s.btn} disabled={busy} onClick={() => setEditing(null)}>Cancelar</button>
+            <button type="submit" className={s.btnPrimary} disabled={busy || reason.trim().length < 5}>{busy ? "Guardando…" : "Guardar cambios"}</button>
+          </div>
+        </form>
+      )}
+
+      {products === null && !error ? <p role="status" className={s.help}>Cargando productos…</p> : rows.length === 0 ? (
+        <div className={s.card}><p className={s.help}>Todavía no hay productos. Crea el primero con «Nuevo producto».</p></div>
+      ) : (
+        <div className={s.tableWrap}>
+          <table className={s.table}>
+            <thead>
+              <tr><th>Foto</th><th>Producto</th><th>Categoría</th><th>Presentaciones y precios</th><th>Disponible</th><th><span className="sr-only">Acciones</span></th></tr>
+            </thead>
+            <tbody>
+              {visible.map((row) => {
+                const p = row.product;
+                const on = isAvailable(row);
+                return (
+                  <tr key={p.id}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- served by the API, already resized */}
+                    <td><span className={s.thumb}>{p.imageUrl ? <img src={p.imageUrl} alt="" /> : <Icon name="image" />}</span></td>
+                    <td>
+                      <p className={s.itemName}>{p.name}</p>
+                      {!p.imageUrl && <p className={s.help}>Sin foto todavía.</p>}
+                    </td>
+                    <td>{p.category}</td>
+                    <td>{priceText(row)}</td>
+                    <td>
+                      <button type="button" className={s.switchCell} title="Para cambiarlo te pedimos un motivo" aria-label={`${p.name}: ${on ? "disponible, toca para marcar agotado" : "agotado, toca para marcar disponible"}`} onClick={() => openEdit(row, !on)}>
+                        <span className={`${s.switch} ${on ? s.switchOn : ""}`} aria-hidden="true" />
+                        <span className={on ? "" : s.soldOut}>{on ? "Sí" : "Agotado"}</span>
+                      </button>
+                    </td>
+                    <td>
+                      <div className={s.rowActions}>
+                        <button type="button" className={s.btn} aria-label={`Editar ${p.name}`} onClick={() => openEdit(row)}>Editar</button>
+                        <FileButton label={p.imageUrl ? `Cambiar foto de ${p.name}` : `Subir foto de ${p.name}`} className={`${s.btn} sr-only`} onError={() => setError("No se pudo subir la foto. Prueba con una imagen JPG o PNG.")} onUploaded={(id) => setPhoto(p, id)} />
+                        <RowMenu label={`Más acciones de ${p.name}`} items={[
+                          { label: p.imageUrl ? "Cambiar foto" : "Subir foto", icon: "image", onSelect: () => (document.querySelector(`input[aria-label="${CSS.escape(`${p.imageUrl ? "Cambiar" : "Subir"} foto de ${p.name}`)}"]`) as HTMLInputElement | null)?.click() },
+                          ...(p.imageUrl ? [{ label: "Quitar foto", icon: "x" as const, onSelect: () => void setPhoto(p, null).catch(() => setError("No se pudo quitar la foto.")) }] : []),
+                          { label: "Eliminar", icon: "trash", danger: true, onSelect: () => { setEditing(null); setLifecycle({ product: p }); } },
+                        ]} />
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {visible.length === 0 && <p className={s.help} style={{ padding: 20 }}>No hay productos para esta búsqueda.</p>}
+        </div>
+      )}
+      <p className={s.help} style={{ marginTop: 16 }}>Un producto agotado sigue en la tienda pero no se puede pedir.</p>
+    </div>
+  );
+}
