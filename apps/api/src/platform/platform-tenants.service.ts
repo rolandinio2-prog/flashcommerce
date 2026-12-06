@@ -7,7 +7,12 @@ import {
 
 import { DatabaseService } from '../core/database/database.service';
 import { StaffService } from '../core/staff/staff.service';
-import { subscriptionState, todayIn } from './billing-rules';
+import {
+  addDays,
+  GRACE_DAYS,
+  subscriptionState,
+  todayIn,
+} from './billing-rules';
 import { subdomainProblem } from './store-domains';
 import { BUSINESS_CATEGORIES } from '../commerce/catalog/marketplace.service';
 import type { PlatformPrincipal } from './platform-auth.service';
@@ -98,6 +103,9 @@ export class PlatformTenantsService {
       paid_until: string | null;
       store_subdomain: string | null;
       business_category: string;
+      monthly_amount: string;
+      has_admin: boolean;
+      commission_due: string;
     }>(
       `select t.id::text, t.code, t.name, t.status, t.created_at::text,
               (select count(*)::int from public.branches b where b.tenant_id=t.id) as branches,
@@ -105,7 +113,16 @@ export class PlatformTenantsService {
               (select count(*)::int from public.staff_users u where u.tenant_id=t.id) as staff,
               (select s.paid_until::text from public.tenant_subscriptions s where s.tenant_id=t.id) as paid_until,
               t.store_subdomain,
-              t.business_category
+              t.business_category,
+              coalesce(
+                (select s.monthly_price_override from public.tenant_subscriptions s where s.tenant_id=t.id),
+                (select coalesce(sum(pp.monthly_price), 0) from public.tenant_products p
+                   join public.platform_product_prices pp on pp.product=p.product
+                  where p.tenant_id=t.id and p.status='ACTIVE'))::text as monthly_amount,
+              exists (select 1 from public.staff_user_branches ub join public.staff_users u on u.id=ub.user_id
+                       where ub.tenant_id=t.id and ub.role='ADMIN' and u.status='ACTIVE') as has_admin,
+              (select coalesce(sum(c.total_commission), 0) from public.tenant_commission_statements c
+                where c.tenant_id=t.id and c.status='DUE')::text as commission_due
          from public.tenants t order by t.created_at desc`,
     );
     const today = todayIn();
@@ -122,8 +139,14 @@ export class PlatformTenantsService {
         paidUntil: t.paid_until,
         storeSubdomain: t.store_subdomain,
         businessCategory: t.business_category,
+        monthlyAmount: Number(t.monthly_amount),
+        hasAdmin: t.has_admin,
+        commissionDue: Number(t.commission_due),
         subscription: t.paid_until
-          ? subscriptionState(t.paid_until, today)
+          ? {
+              ...subscriptionState(t.paid_until, today),
+              suspendsOn: addDays(t.paid_until, GRACE_DAYS + 1),
+            }
           : null,
       })),
     };
