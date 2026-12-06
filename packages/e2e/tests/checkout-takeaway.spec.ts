@@ -8,7 +8,11 @@ import { STAFF_SESSION_COOKIE, StaffFixture } from '../support/staff-fixture';
  * cart -> checkout -> first-time customer registration -> take-away -> QR
  * payment -> simulated QR payment (Admin dev tool) -> order confirmed.
  * Safety net for refactors of the menu/checkout component.
+ * Runs at phone width: the phone layout is the same for every store style (W1), while on a
+ * computer Mostrador and Libreta show the order beside the menu and have no «Ver mi pedido».
  */
+test.use({ viewport: { width: 390, height: 844 } });
+
 test('checkout: take-away order with simulated QR payment', async ({ page, request }) => {
   test.setTimeout(150_000);
   const errors: string[] = [];
