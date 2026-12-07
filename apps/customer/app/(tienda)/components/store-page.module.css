@@ -16,7 +16,7 @@
 .factOk, .factOk svg { color: var(--ok); }
 .factOff, .factOff svg { color: var(--piedra); }
 
-.tabs { position: sticky; top: 0; z-index: 30; background: var(--blanco); border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+.tabs { position: sticky; top: var(--safe-top, 0px); z-index: 30; background: var(--blanco); border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
 .tabsInner { max-width: 1152px; margin: 0 auto; display: flex; gap: 22px; overflow-x: auto; padding: 0 20px; scrollbar-width: none; }
 .tab { flex-shrink: 0; min-height: 48px; padding: 0; border: 0; border-bottom: 3px solid transparent; background: none; font: inherit; font-size: 15px; font-weight: 500; color: var(--piedra); cursor: pointer; }
 .tab[aria-current='true'] { color: var(--primario); font-weight: 600; border-bottom-color: var(--primario); }
@@ -89,7 +89,7 @@
   .coverBranch { margin: 6px 0 0; font-size: 16px; color: var(--sobre-oscuro); }
   .mostrador .tabsInner { max-width: none; padding: 0 56px; gap: 32px; }
   .mostrador .tab { min-height: 56px; }
-  .mostrador .desktopOrder { display: flex; grid-column: 2; grid-row: 1 / -1; position: sticky; top: 0; align-self: start; max-height: 100vh; padding: 32px; }
+  .mostrador .desktopOrder { display: flex; grid-column: 2; grid-row: 1 / -1; position: sticky; top: var(--safe-top, 0px); align-self: start; max-height: 100vh; padding: 32px; }
 
   /* Libreta: categories in a column, product cards and the order on the right. */
   main.libreta { background: var(--fondo); }

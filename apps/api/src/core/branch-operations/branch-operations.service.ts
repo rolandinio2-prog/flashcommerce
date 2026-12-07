@@ -11,6 +11,7 @@ import { DatabaseService } from '../database/database.service';
 import type { StaffSessionPrincipal } from '../staff/staff.types';
 import {
   defaultStates,
+  offersReservations,
   parseStates,
   SERVICE_KEYS,
   SERVICE_LABELS,
@@ -242,6 +243,7 @@ export class BranchOperationsService {
     const r = await this.db.query<{
       delivery_enabled: boolean;
       cash_on_delivery_enabled: boolean;
+      business_category: string;
       states: ServiceStates | null;
       prep_minutes: number | null;
       fee_from: string | null;
@@ -249,7 +251,7 @@ export class BranchOperationsService {
       eta_min: number | null;
       eta_max: number | null;
     }>(
-      `select b.delivery_enabled,b.cash_on_delivery_enabled,s.states,b.delivery_default_prep_minutes as prep_minutes,
+      `select b.delivery_enabled,b.cash_on_delivery_enabled,t.business_category,s.states,b.delivery_default_prep_minutes as prep_minutes,
           z.fee_from::text as fee_from,z.minimum_order::text as minimum_order,z.eta_min,z.eta_max
    from public.branches b join public.tenants t on t.id=b.tenant_id
    left join public.branch_service_settings s on s.tenant_id=b.tenant_id and s.branch_id=b.id
@@ -265,7 +267,9 @@ export class BranchOperationsService {
     const available = Object.fromEntries(
       SERVICE_KEYS.map((k) => [
         k,
-        states[k] === 'ENABLED' && (k !== 'DELIVERY' || row.delivery_enabled),
+        states[k] === 'ENABLED' &&
+          (k !== 'DELIVERY' || row.delivery_enabled) &&
+          (k !== 'RESERVATIONS' || offersReservations(row.business_category)),
       ]),
     ) as Record<ServiceKey, boolean>;
     return {

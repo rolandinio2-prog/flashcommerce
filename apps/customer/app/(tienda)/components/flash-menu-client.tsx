@@ -25,6 +25,7 @@ import {
   getOrderDeliveryPod,
   getOrderPayment,
   getOrderTracking,
+  getPublicBranchServices,
   type CreatedOrder,
   type FlashOrderType,
   type PublicDeliveryLocation,
@@ -148,6 +149,15 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
 
   const [draftRestoring,setDraftRestoring]=useState(true);
   useEffect(() => { rememberLiveOrigin(); }, []);
+  // Table reservations only where the API offers them (restaurants with the service on); hidden until known.
+  const [reservationsOffered, setReservationsOffered] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    getPublicBranchServices(catalog.tenant.code, catalog.branch.code, controller.signal)
+      .then((r) => setReservationsOffered(r.available.RESERVATIONS === true))
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [catalog.tenant.code, catalog.branch.code]);
   // R5c: "Comprar" from the video feed opens the menu at that product (?producto=<id>).
   const catalogLoaded = Boolean(catalog);
   useEffect(() => {
@@ -1588,7 +1598,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
         </button>
       </div>
 
-      {!tableContext && (
+      {!tableContext && reservationsOffered && (
         <section className={orderStyles.reservationEntry} aria-labelledby="reserve-tables-title">
           <div><h2 id="reserve-tables-title">Reserva de mesas</h2><p>Elige cuándo venir y disfruta en el local.</p></div>
           <TableReservationClient
