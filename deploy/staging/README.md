@@ -51,3 +51,8 @@ Detener/eliminar el stack y el volumen `fastpay-staging-postgres-v1-data` (con a
   Sin el encabezado `Cf-Access-Jwt-Assertion` responde 403.
 - Cloudflare: hostnames públicos del túnel → `http://localhost:80`; aplicación Access con la política de correo.
 - `fastpay-staging-customer-v1` (localhost) sigue existiendo solo para el runner de tests.
+
+## Límite de logins en los tests (2026-12-07)
+La API de staging corre con `NODE_ENV=production`. Para que la suite completa no choque con el límite de
+logins (429), el servicio `api` de `/opt/fastpay/staging-v1/compose.json` lleva `FLASH_DEPLOYMENT=staging` y
+`FLASH_E2E_NO_THROTTLE=1`. La API solo apaga el límite si ve las dos; producción no tiene ninguna.
