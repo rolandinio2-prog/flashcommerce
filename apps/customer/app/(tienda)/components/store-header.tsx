@@ -1,10 +1,12 @@
 "use client";
-import type { Dispatch, SetStateAction } from "react";
+import { useSyncExternalStore, type Dispatch, type SetStateAction } from "react";
 
 import LiveBanner from "./live-banner";
 import StoreInfoBar from "./store-info-bar";
 import storeStyles from "./store-page.module.css";
 import { storeInitials } from "./customer-order-labels";
+import { Icon } from "./fp-icons";
+import { customStoreHost, storeSubdomainFromHost } from "../../../lib/store-host";
 import type { Catalog } from "./flash-menu-client";
 import type { DiningTableContextResponse, TableReservation } from "../../../lib/flash-api";
 
@@ -23,6 +25,11 @@ interface StoreHeaderProps {
  * Store header: logo and name, open/closed info, live banner, video feed link and the
  * reservation preorder / table QR notices. Moved unchanged out of FlashMenuClient (composition phase 7).
  */
+const noSubscribe = () => () => {};
+/** Inside FastPay (app or app.fastpay.com.bo), not on the business's own address. False while rendering on the server. */
+const insideFastPay = () =>
+  !storeSubdomainFromHost(window.location.host) && !customStoreHost(window.location.host);
+
 export default function StoreHeader({
   catalog,
   reservationPreorder,
@@ -33,9 +40,18 @@ export default function StoreHeader({
   tableContext,
   tableContextError,
 }: StoreHeaderProps) {
+  // Back to the store list, only when the customer came from it: not on the business's own address
+  // and not when ordering from a table QR.
+  const showBack = useSyncExternalStore(noSubscribe, insideFastPay, () => false) && !tableContext;
   return (
     <header className={storeStyles.header}>
       <div className={storeStyles.headerInner}>
+        {showBack && (
+          <a href="/tiendas" className={storeStyles.backToStores}>
+            <Icon name="back" size={20} />
+            Tiendas
+          </a>
+        )}
         {/* Design v3 "Store Identity": the store's logo next to its name; actions stay FastPay blue. */}
         <div className={storeStyles.identity}>
           {catalog.tenant.logoUrl ? (
