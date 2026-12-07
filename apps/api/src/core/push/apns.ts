@@ -27,7 +27,7 @@ export function apnsConfig(
   const c = {
     keyId: (env.APNS_KEY_ID || '').trim(),
     teamId: (env.APNS_TEAM_ID || '').trim(),
-    privateKey: (env.APNS_PRIVATE_KEY || '').replace(/\n/g, '\n').trim(),
+    privateKey: (env.APNS_PRIVATE_KEY || '').replace(/\\n/g, '\n').trim(),
     host: (env.APNS_HOST || 'api.push.apple.com').trim(),
     driverTopic: (env.APNS_DRIVER_TOPIC || 'bo.com.fastpay.repartidor').trim(),
     customerTopic: (env.APNS_CUSTOMER_TOPIC || 'bo.com.fastpay.app').trim(),
