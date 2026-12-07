@@ -1,6 +1,6 @@
 # Traspaso: rediseño UX/UI de FastPay (Pencil y código)
 
-Pega en el chat nuevo: «Lee `design/app/HANDOFF.md` y `design/app/PLAN.md` y continúa con la fase 4 (Ops/Admin)», o con el pendiente que elijas.
+Pega en el chat nuevo: «Lee `design/app/HANDOFF.md` y continúa con el pendiente que elijas». Los rediseños web (W1 a W4) y de plataforma (P1 a P4) ya están en producción.
 
 > Rediseño web (Ops/Admin, consola de plataforma y tienda en computadora): tiene su propio apartado en [`design/web/PLAN.md`](../web/PLAN.md) y su archivo `design/web/fastpay-web.pen`. Usa los mismos tokens y reglas que este documento.
 >
@@ -80,14 +80,14 @@ Pega en el chat nuevo: «Lee `design/app/HANDOFF.md` y `design/app/PLAN.md` y co
 - `npx cap sync` cambia los saltos de línea de `capacitor.build.gradle`, `capacitor.settings.gradle` y `Package.swift`. Si no hay otro cambio, se restauran con `git checkout --`.
 
 ## Producción
-- Al 2026-12-06: API en S42 (`0ea17e8`), web del repartidor en S41 (`89440ed`), tienda en S40 (`fc8a2e8`) y Ops/Admin en S39 (`0e60440`). 65 migraciones. Las versiones anteriores quedan detenidas para poder volver atrás.
-- Staging en v43. Procedimiento: ver la memoria del entorno y `deploy/production/cutover.py` (cada release lleva su `release-sNN.json` en `/opt/fastpay/releases/prod-sNN-…`).
-- En la suite e2e completa de staging fallan siempre platform-console, product-videos y store-subdomain por el límite de logins (429). Pasan corridas solas.
+- Al 2026-12-07: API, tienda y Ops/Admin (backoffice) en S52 (`89d288c`); web del repartidor en S41 (`89440ed`). 67 migraciones. Las versiones anteriores quedan detenidas para poder volver atrás.
+- Staging en v53. Las migraciones de staging se aplican como `supabase_admin` (`docker exec -u postgres fastpay-staging-postgres-v1 psql -U supabase_admin`); en producción las aplica `cutover.py`. Procedimiento: ver la memoria del entorno y `deploy/production/cutover.py` (cada release lleva su `release-sNN.json` en `/opt/fastpay/releases/prod-sNN-…`).
+- Staging apaga el límite de logins para la suite e2e con `FLASH_DEPLOYMENT=staging` y `FLASH_E2E_NO_THROTTLE=1` en el servicio `api` (ver `deploy/staging/README.md`). Antes fallaban platform-console, product-videos y store-subdomain por 429.
 
 ## Pendientes
 1. Publicar la app del repartidor 1.0.2 (4) en las tiendas: iOS por Codemagic (`ios-driver`, TestFlight) y Android con un AAB firmado. Al subirla, etiquetar `mobile-driver-v1.0.2+4`. Antes de Play Store, agregar la huella de la llave de publicación a `assetlinks.json`.
-2. Fase 4: rediseño de Ops/Admin en Pencil, en su propia página.
-3. Rediseño de la tienda web para computadora: el usuario quiere que las tiendas web que ven los compradores sean mucho más impactantes (2026-12-06). Va junto con la fase 4.
+2. Restos del rediseño web (ver los desvíos en `design/web/PLAN.md`): panel lateral del pedido en Ops, interior de Caja y Envíos, «Cancelar pedido» (falta API), «Conductores» o «Repartidores», combos antiguos sueltos en el catálogo.
+3. Plataforma (ver `design/platform/PLAN.md`): que el operador edite la tienda de un negocio desde la consola; la barra superior de la consola no cabe a 360 px.
 4. Cargar la placa de RSV01 en Ops (sin placa, «Mi cuenta» oculta la fila).
 5. Pruebas manuales que quedan en el A13: un pedido en efectivo con el rediseño del repartidor (paso «cobrar», «Faltan Bs …», cambio), el QR que vence y se regenera, mesas y el QR de mesa.
 6. Ajustes del repartidor según lo que digan los repartidores al usarlo.
@@ -101,7 +101,7 @@ Pega en el chat nuevo: «Lee `design/app/HANDOFF.md` y `design/app/PLAN.md` y co
 ## Entorno local
 - API: `NODE_ENV=development pnpm start:dev` en `apps/api`. Para la suite e2e completa hace falta `FLASH_E2E_NO_THROTTLE=1`, y `FLASH_PUSH_PROVIDER=simulated` para las pruebas de avisos. Si corre desde `dist` (`node dist/main`), hay que recompilar (`npx nest build`) y reiniciarla para que tome cambios.
 - Cliente: `pnpm dev`, puerto 3000. Repartidor: `pnpm dev`, puerto 3002. Solo puede correr un `next dev` por carpeta.
-- Supabase corre en Docker Desktop, con 65 migraciones. Las pruebas e2e están en `packages/e2e`.
+- Supabase corre en Docker Desktop, con 67 migraciones (se aplican con `pnpm exec supabase migration up --local`). Las pruebas e2e están en `packages/e2e`.
 
 ## Datos reales para los diseños
 - Mr. Pollo, Sucursal Equipetrol:

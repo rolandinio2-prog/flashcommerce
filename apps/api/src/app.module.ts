@@ -36,10 +36,12 @@ import { VideosModule } from './videos/videos.module';
           blockDuration: 60_000,
         },
       ],
-      // The local e2e suite signs in many times from one IP. Never honoured in production.
+      // The e2e suite signs in many times from one IP. Honoured locally and in staging (which runs
+      // with NODE_ENV=production but declares FLASH_DEPLOYMENT=staging); never in production.
       skipIf: () =>
-        process.env.NODE_ENV !== 'production' &&
-        process.env.FLASH_E2E_NO_THROTTLE === '1',
+        process.env.FLASH_E2E_NO_THROTTLE === '1' &&
+        (process.env.NODE_ENV !== 'production' ||
+          process.env.FLASH_DEPLOYMENT === 'staging'),
     }),
 
     DatabaseModule,
