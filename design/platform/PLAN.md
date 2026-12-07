@@ -138,3 +138,12 @@ Cada lote sigue el flujo de siempre: diseño, validador, aprobación del usuario
 - Desvío: «Necesitan atención» suma el caso «Comisiones por cobrar» con «Ver comisiones».
 - Desvío: los filtros con 0 negocios se ocultan y existe «Exentos» (negocios sin suscripción).
 - Desvío: «Nuevo negocio» es un formulario provisional hasta P4.
+
+### P4 (2026-12-06, rama feat/platform-onboarding-p4)
+
+- `NewBusinessWizard` (platform-onboarding.tsx) reemplaza el formulario provisional. API: si falla el administrador después de crear el negocio, `create()` responde con `initialAdmin: null` y `adminError` en vez de un error, y el éxito ofrece «Agregar administrador».
+- «Registrar el primer pago ahora» asigna la suscripción pagada hasta ayer y abre «Registrar pago» en el detalle; si el operador lo cierra sin pagar, el negocio queda «En gracia» y aparece en «Necesitan atención».
+- `Field` ahora usa `htmlFor` y liga ayuda y error con `aria-describedby` (antes el nombre accesible incluía la ayuda). Afecta a toda la consola.
+- Validador: APROBADO CON OBSERVACIONES. Corregido: texto del éxito cuando algo falla, «Sin terminar» por falta de administrador, rubros en 2 columnas y pasos compactos bajo 600 px, cifras tabulares, «Carnet de identidad (opcional)», el código ya no acepta guion bajo, `.srOnly` completo.
+- Desvío: el paso 3 no estaba dibujado; sigue el patrón de campos. El resumen se oculta bajo 1280 px y bajo 1100 px los pasos van en una fila.
+- Pendiente fuera de P4: la barra superior de la consola no cabe a 360 px (la consola es de escritorio).

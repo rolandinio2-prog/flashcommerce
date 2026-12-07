@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  HttpException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -283,12 +284,25 @@ export class PlatformTenantsService {
       });
       return id;
     });
-    const admin = await this.createInitialAdmin(
-      actor,
-      tenantId,
-      input.admin ?? {},
-    );
-    return { ...(await this.get(tenantId)), initialAdmin: admin };
+    // The business is already created: an admin failure is reported, not thrown,
+    // so the console can say so and offer to add the admin from the detail.
+    let admin: Awaited<
+      ReturnType<PlatformTenantsService['createInitialAdmin']>
+    > | null = null;
+    let adminError: string | null = null;
+    try {
+      admin = await this.createInitialAdmin(actor, tenantId, input.admin ?? {});
+    } catch (e) {
+      const body: unknown =
+        e instanceof HttpException ? e.getResponse() : undefined;
+      const msg =
+        typeof body === 'object' && body !== null && 'message' in body
+          ? body.message
+          : undefined;
+      adminError =
+        typeof msg === 'string' ? msg : 'No se pudo crear el administrador.';
+    }
+    return { ...(await this.get(tenantId)), initialAdmin: admin, adminError };
   }
 
   /** First ADMIN of the business's first branch; the temporary password is shown once. */

@@ -6,7 +6,6 @@ import {
   type AdminPerson,
   type InitialAdmin,
   type PlatformOperator,
-  type PlatformProduct,
   type PriceList,
   type TenantDetail,
   type TenantStatus,
@@ -14,6 +13,7 @@ import {
   platformApi,
 } from "../_lib/platform-api";
 import { CommissionsCard, PricesPage, ProductsCard, ReasonPanel, SidePanel, StoreCard, SubscriptionCard, type SubscriptionPanel, Card } from "./platform-billing";
+import { NewBusinessWizard } from "./platform-onboarding";
 import { platformError } from "./platform-errors";
 import {
   BUSINESS_STATE, type BusinessState, CATEGORY_LABEL, Credentials, Field, Icon, Menu, PRODUCT_LABEL, businessState, initials, longDate, money, s,
@@ -408,56 +408,6 @@ function BusinessPage({ id, go, payFirst, onPaid }: { id: string; go: (v: View) 
   );
 }
 
-/* ------------------------------------------------------------------ new business (until P4) */
-
-function NewBusinessPage({ go }: { go: (v: View) => void }) {
-  const [form, setForm] = useState({ code: "", name: "", branchCode: "CENTRAL", branchName: "Sucursal Central" });
-  const [products, setProducts] = useState<PlatformProduct[]>(["COMMERCE"]);
-  const [created, setCreated] = useState<(TenantDetail & { initialAdmin: InitialAdmin }) | null>(null);
-  const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }));
-  const toggle = (p: PlatformProduct) => setProducts((cur) => (cur.includes(p) ? cur.filter((x) => x !== p) : [...cur, p]));
-
-  if (created)
-    return (
-      <div style={{ maxWidth: 640, display: "flex", flexDirection: "column", gap: 20 }}>
-        <h1 className={s.title}>Listo, {created.name} ya está en FastPay</h1>
-        <Credentials admin={created.initialAdmin} onDone={() => go({ page: "business", id: created.id })} />
-      </div>
-    );
-  return (
-    <>
-      <button type="button" className={s.back} onClick={() => go({ page: "list" })}><Icon name="back" size={18} />Negocios</button>
-      <div className={s.card} style={{ maxWidth: 720 }}>
-        <div className={s.cardHead}><h1 className={s.title} style={{ fontSize: 24 }}>Nuevo negocio</h1></div>
-        <div className={s.cardBody}>
-          <div className={s.grid2}>
-            <Field label="Nombre del negocio" help="Como lo conocen sus clientes."><input className={s.input} required maxLength={150} value={form.name} onChange={set("name")} /></Field>
-            <Field label="Código" help="De 2 a 30 letras o números; puedes usar guion. No se puede cambiar después."><input className={s.input} required maxLength={30} value={form.code} onChange={(e) => setForm((f) => ({ ...f, code: e.target.value.toUpperCase() }))} /></Field>
-            <Field label="Nombre de la sucursal"><input className={s.input} required maxLength={150} value={form.branchName} onChange={set("branchName")} /></Field>
-            <Field label="Código de la sucursal"><input className={s.input} required maxLength={30} value={form.branchCode} onChange={(e) => setForm((f) => ({ ...f, branchCode: e.target.value.toUpperCase() }))} /></Field>
-          </div>
-          <div className={s.field} role="group" aria-label="Productos contratados">
-            Productos contratados
-            <div className={s.segmented}>
-              {(Object.keys(PRODUCT_LABEL) as PlatformProduct[]).map((p) => (
-                <button key={p} type="button" className={s.option} aria-pressed={products.includes(p)} onClick={() => toggle(p)}>{PRODUCT_LABEL[p]}</button>
-              ))}
-            </div>
-          </div>
-          <h2 className={s.cardTitle}>Administrador del negocio</h2>
-          <AdminForm
-            submitLabel="Crear negocio"
-            onSubmit={async (admin) => {
-              if (!products.length) throw new Error("Elige al menos un producto.");
-              setCreated(await platformApi.createTenant({ ...form, timezone: "America/La_Paz", products, admin }));
-            }}
-          />
-        </div>
-      </div>
-    </>
-  );
-}
-
 /* ------------------------------------------------------------------ sign-in */
 
 function Login({ onDone }: { onDone: (op: PlatformOperator) => void }) {
@@ -571,7 +521,7 @@ function Console({ operator, onLogout }: { operator: PlatformOperator; onLogout:
       <main className={s.body}>
         {view.page === "list" && <BusinessesPage go={go} onPay={(id) => { go({ page: "business", id }); setPayFirst(true); }} />}
         {view.page === "prices" && <PricesPage />}
-        {view.page === "new" && <NewBusinessPage go={go} />}
+        {view.page === "new" && <NewBusinessWizard onCancel={() => go({ page: "list" })} onOpen={(id, pay) => { go({ page: "business", id }); setPayFirst(pay); }} />}
         {view.page === "business" && <BusinessPage key={view.id} id={view.id} go={go} payFirst={payFirst} onPaid={() => setPayFirst(false)} />}
       </main>
     </div>

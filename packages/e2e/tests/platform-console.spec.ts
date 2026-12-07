@@ -87,3 +87,48 @@ test('platform console: page signs in and lists businesses', async ({ page }) =>
     expect(errors).toEqual([]);
   });
 });
+
+/** P4: the guided setup creates a business with subdomain, category and a trial month, and shows the credentials once. */
+test('platform console: guided setup creates a business', async ({ page }) => {
+  await withOperator(async ({ email, password }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const code = `E2EW${randomBytes(3).toString('hex').toUpperCase()}`;
+    const name = `Heladería ${code}`;
+    await page.goto('/platform?ver=nuevo');
+    await page.getByLabel('Correo').fill(email);
+    await page.getByLabel('Contraseña').fill(password);
+    await page.getByRole('button', { name: 'Entrar' }).click();
+    await expect(page.getByRole('heading', { name: 'El negocio' })).toBeVisible({ timeout: 20_000 });
+
+    // Step 1 checks its fields before moving on.
+    await page.getByRole('button', { name: 'Seguir con productos' }).click();
+    await expect(page.getByText('Escribe el nombre del negocio.')).toBeVisible();
+    await page.getByLabel('Nombre del negocio').fill(name);
+    await page.getByLabel('Código', { exact: true }).fill(code);
+    await expect(page.getByLabel('Subdominio de la tienda')).toHaveValue(code.toLowerCase());
+    await page.getByRole('button', { name: 'Comida' }).click();
+    await page.getByRole('button', { name: 'Seguir con productos' }).click();
+
+    await page.getByRole('checkbox', { name: /Delivery/ }).check();
+    await page.getByRole('button', { name: 'Seguir con la sucursal' }).click();
+    await page.getByRole('button', { name: 'Seguir con el administrador' }).click();
+
+    await page.getByLabel('Nombre', { exact: true }).fill('Lucía');
+    await page.getByRole('button', { name: 'Revisar', exact: true }).click();
+    await expect(page.getByText('Falta el apellido.')).toBeVisible();
+    await page.getByLabel('Apellido').fill('Prueba');
+    await page.getByRole('button', { name: 'Revisar', exact: true }).click();
+
+    await expect(page.getByRole('heading', { name: 'Revisa antes de crear' })).toBeVisible();
+    await expect(page.getByText(`Tienda en ${code.toLowerCase()}.fastpay.com.bo`)).toBeVisible();
+    await page.getByRole('button', { name: 'Crear negocio' }).click();
+
+    await expect(page.getByRole('heading', { name: `Listo, ${name} ya está en FastPay` })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText('Clave temporal', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Listo, ya la entregué' }).click();
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(/Pagado hasta/).first()).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+});

@@ -21,10 +21,10 @@ const METHOD_LABEL: Record<PaymentMethod, string> = { CASH: "Efectivo", TRANSFER
 const METHODS = Object.keys(METHOD_LABEL) as PaymentMethod[];
 
 /** Today in Bolivia, as the API counts it (billing-rules.ts todayIn). */
-const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/La_Paz" }).format(new Date());
+export const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/La_Paz" }).format(new Date());
 const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
-const addDays = (d: string, n: number) => iso(Date.parse(`${d}T00:00:00Z`) + n * 86_400_000);
-function addMonths(d: string, months: number) {
+export const addDays = (d: string, n: number) => iso(Date.parse(`${d}T00:00:00Z`) + n * 86_400_000);
+export function addMonths(d: string, months: number) {
   const m = +d.slice(5, 7) - 1 + months;
   const year = +d.slice(0, 4) + Math.floor(m / 12);
   const month = ((m % 12) + 12) % 12;
