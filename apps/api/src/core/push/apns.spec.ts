@@ -12,7 +12,8 @@ const env = {
   FLASH_PUSH_PROVIDER: 'fcm',
   APNS_KEY_ID: 'ABC123DEFG',
   APNS_TEAM_ID: 'TEAM123456',
-  APNS_PRIVATE_KEY: privateKey.replace(/\n/g, '\n'),
+  // As in the env file: one line, newlines written as a backslash and "n".
+  APNS_PRIVATE_KEY: privateKey.replace(/\n/g, '\\n'),
 };
 
 describe('apns', () => {
@@ -20,6 +21,8 @@ describe('apns', () => {
     expect(apnsConfig({})).toBeNull();
     expect(apnsConfig({ ...env, APNS_HOST: 'evil.example.com' })).toBeNull();
     const c = apnsConfig(env)!;
+    expect(env.APNS_PRIVATE_KEY).not.toContain('\n');
+    expect(c.privateKey).toBe(privateKey.trim());
     expect(c.host).toBe('api.push.apple.com');
     expect(c.driverTopic).toBe('bo.com.fastpay.repartidor');
     expect(pushProvider(env)).toBe('FCM');
