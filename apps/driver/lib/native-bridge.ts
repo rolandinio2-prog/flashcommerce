@@ -137,11 +137,15 @@ export async function startPush(
     // notification tone. Android fixes a channel's settings when it is first created, so a change needs a
     // new channel id (the API sends to "deliveries_v2"): max importance (banner on top), content shown on
     // the lock screen, vibration and the LED in FastPay blue. The first channel is removed.
-    await push.deleteChannel?.({ id: "deliveries" }).catch(() => undefined);
-    await push.createChannel?.({
-      id: "deliveries_v2", name: "Envíos asignados", description: "Avisos de envíos nuevos para aceptar",
-      importance: 5, visibility: 1, vibration: true, lights: true, lightColor: "#0234B4",
-    });
+    // Channels exist only on Android: on iOS the plugin rejects these calls, which used to stop
+    // registration before the token reached the API.
+    if (platform === "ANDROID") {
+      await push.deleteChannel?.({ id: "deliveries" }).catch(() => undefined);
+      await push.createChannel?.({
+        id: "deliveries_v2", name: "Envíos asignados", description: "Avisos de envíos nuevos para aceptar",
+        importance: 5, visibility: 1, vibration: true, lights: true, lightColor: "#0234B4",
+      });
+    }
     pushListeners = await Promise.all([
       push.addListener("registration", ({ value }) => {
         if (!value) return;
