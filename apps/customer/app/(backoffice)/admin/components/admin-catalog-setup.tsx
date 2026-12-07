@@ -5,10 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   type CatalogCategory,
   createCatalogCategory,
-  getCatalogBranding,
   getCatalogCategories,
-  setCatalogLogo,
-  setStoreLayout,
   type StoreLayoutValue,
   updateCatalogCategory,
   uploadCatalogImage,
@@ -90,13 +87,13 @@ export function FileButton({ label, className, disabled, onUploaded, onError }: 
   );
 }
 
-const STORE_LAYOUTS: { value: StoreLayoutValue; name: string; detail: string }[] = [
+export const STORE_LAYOUTS: { value: StoreLayoutValue; name: string; detail: string }[] = [
   { value: "VITRINA", name: "Vitrina", detail: "Portada oscura con tu producto estrella y fotos grandes." },
   { value: "MOSTRADOR", name: "Mostrador", detail: "Foto a todo el ancho, menú en lista y el pedido siempre a la vista." },
   { value: "LIBRETA", name: "Libreta", detail: "Categorías a la izquierda, tarjetas de productos y el pedido a la derecha." },
 ];
 
-function Preview({ value }: { value: StoreLayoutValue }) {
+export function Preview({ value }: { value: StoreLayoutValue }) {
   if (value === "VITRINA") return (
     <span className={s.preview} aria-hidden="true"><span className={s.pDark} /><span className={s.previewRow}><span className={s.pb} /><span className={s.pThin} /><span className={s.pThin} /></span></span>
   );
@@ -105,64 +102,6 @@ function Preview({ value }: { value: StoreLayoutValue }) {
   );
   return (
     <span className={s.preview} aria-hidden="true"><span className={s.previewRow}><span className={s.pSide} /><span className={s.previewCol}><span className={s.previewRow}><span className={s.pb} /><span className={s.pb} /></span><span className={s.previewRow}><span className={s.pb} /><span className={s.pb} /></span></span><span className={s.pOrder} /></span></span>
-  );
-}
-
-function LogoAndStyle({ tenantCode }: { tenantCode: string }) {
-  const [logo, setLogo] = useState<string | null | undefined>(undefined);
-  const [saved, setSaved] = useState<StoreLayoutValue | undefined>(undefined);
-  const [layout, setLayout] = useState<StoreLayoutValue | undefined>(undefined);
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    getCatalogBranding().then((b) => { setLogo(b.logoUrl); setSaved(b.storeLayout ?? "VITRINA"); setLayout(b.storeLayout ?? "VITRINA"); }, (e: unknown) => setError(message(e)));
-  }, []);
-
-  async function run(action: () => Promise<void>) {
-    setBusy(true); setError(null); setNotice(null);
-    try { await action(); } catch (e) { setError(message(e)); } finally { setBusy(false); }
-  }
-
-  const initials = tenantCode.replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase() || "FP";
-  return (
-    <section className={s.card} aria-labelledby="logo-style-title">
-      <div className={s.cardHead}>
-        <h2 id="logo-style-title" className={s.cardTitle}>Logo y estilo de la tienda</h2>
-        <p className={s.help}>Cómo ven tu tienda los compradores en una computadora. En el celular se ve igual con cualquier estilo.</p>
-      </div>
-      <div className={s.row}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- served by the API, already resized */}
-        <span className={s.logo}>{logo ? <img src={logo} alt="Logo del negocio" /> : initials}</span>
-        <div className={s.grow}>
-          <p className={s.itemName}>Logo del negocio</p>
-          <p className={s.help}>{logo ? "PNG o JPG cuadrado. Se reduce antes de subir." : "Todavía no tienes logo. Mientras tanto mostramos tus iniciales."}</p>
-        </div>
-        {logo && <button type="button" className={s.btn} disabled={busy} onClick={() => void run(async () => setLogo((await setCatalogLogo(null)).logoUrl))}>Quitar logo</button>}
-        <FileButton label={logo ? "Cambiar logo" : "Subir logo"} disabled={busy} onError={(e) => setError(message(e))} onUploaded={async (id) => { setError(null); setNotice(null); setLogo((await setCatalogLogo(id)).logoUrl); }} />
-      </div>
-      <fieldset className={s.styles} disabled={layout === undefined || busy}>
-        <legend className="sr-only">Estilo de la tienda</legend>
-        {STORE_LAYOUTS.map((l) => (
-          <label key={l.value} className={s.styleOption}>
-            <input type="radio" name="store-layout" value={l.value} checked={layout === l.value} onChange={() => { setLayout(l.value); setNotice(null); }} className="sr-only" />
-            <Preview value={l.value} />
-            <span className={s.styleName}>{l.name}{saved === l.value && <span className={`${s.chip} ${s.chipOk}`}>En uso</span>}</span>
-            <span className={s.help}>{l.detail}</span>
-          </label>
-        ))}
-      </fieldset>
-      <div className={s.row}>
-        <p className={`${s.help} ${s.grow}`}>El estilo se aplica al guardar. Vitrina es la que usamos si no eliges otra.</p>
-        <button type="button" className={s.btnPrimary} disabled={busy || !layout || layout === saved} onClick={() => void run(async () => {
-          const value = (await setStoreLayout(layout!)).storeLayout;
-          setSaved(value); setLayout(value);
-          setNotice(`Tu tienda en computadora ahora usa el estilo ${STORE_LAYOUTS.find((x) => x.value === value)?.name}.`);
-        })}>Guardar estilo</button>
-      </div>
-      {notice && <p role="status" className={`${s.notice} ${s.ok}`}>{notice}</p>}
-      {error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
-    </section>
   );
 }
 
@@ -229,11 +168,10 @@ function Categories() {
   );
 }
 
-/** W4 «Catálogo»: logo, store style and categories. Product photos moved to «Productos y precios». */
-export default function AdminCatalogSetup({ tenantCode }: { tenantCode: string }) {
+/** W4 «Catálogo»: categories. Logo and store style moved to «Tienda» (P3); product photos to «Productos y precios». */
+export default function AdminCatalogSetup() {
   return (
-    <div className={`${s.grid} ${s.gridCatalog}`}>
-      <LogoAndStyle tenantCode={tenantCode} />
+    <div className={s.grid}>
       <Categories />
     </div>
   );

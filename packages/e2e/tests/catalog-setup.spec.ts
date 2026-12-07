@@ -122,20 +122,74 @@ test('catalog setup: categories, product photo and logo for a new business', asy
   });
 });
 
-test('catalog setup: Admin page uploads a logo from a file', async ({ page, context, request }) => {
+/** P3: the store design is a draft until it is published; an unreadable brand color cannot be published. */
+test('store design: draft, contrast check, publish and discard', async ({ request }) => {
   await withOperator(async ({ email, password }) => {
     const platform = await platformLogin(request, email, password);
-    const { token } = await newBusiness(request, platform);
+    const { code, admin } = await newBusiness(request, platform);
+    const design = (p = '') => api(`/ops/branch-configuration/store-design${p}`);
+    const store = async () => ((await (await request.get(api(`/catalog?tenant=${code}&branch=CENTRAL`))).json()) as { tenant: Record<string, unknown> }).tenant;
+
+    expect(await (await request.get(design(), { headers: admin })).json()).toMatchObject({ changed: [], draft: { storeLayout: 'VITRINA', brandColor: null } });
+    expect((await request.patch(design('/draft'), { headers: admin, data: { brandColor: 'rojo' } })).status()).toBe(400);
+    expect((await request.patch(design('/draft'), { headers: admin, data: { theme: 'x' } })).status()).toBe(400);
+    expect((await request.patch(design('/draft'), { headers: admin, data: { whatsapp: '123' } })).status()).toBe(400);
+
+    // A light yellow does not read on white: the draft keeps it, publishing is refused and a darker shade is offered.
+    const yellow = (await (await request.patch(design('/draft'), { headers: admin, data: { brandColor: '#ffd84d', welcomeMessage: '  Hola  mundo ', whatsapp: '70012345', instagram: '@tienda.bo' } })).json()) as { suggestedColor: string; changed: string[]; draft: Record<string, unknown> };
+    expect(yellow.draft).toMatchObject({ brandColor: '#FFD84D', welcomeMessage: 'Hola mundo', whatsapp: '+59170012345', instagram: 'tienda.bo' });
+    expect(yellow.changed.sort()).toEqual(['brandColor', 'instagram', 'welcomeMessage', 'whatsapp']);
+    expect(yellow.suggestedColor).toMatch(/^#[0-9A-F]{6}$/);
+    expect((await store()).brandColor).toBeNull();
+    const refused = await request.post(design('/publish'), { headers: admin, data: {} });
+    expect(refused.status()).toBe(400);
+    expect(await refused.text()).toContain('elige un color que se lea bien');
+
+    // The suggested shade publishes, and only then the store changes.
+    await request.patch(design('/draft'), { headers: admin, data: { brandColor: yellow.suggestedColor } });
+    const published = await request.post(design('/publish'), { headers: admin, data: {} });
+    expect(published.status(), await published.text()).toBe(201);
+    expect(await published.json()).toMatchObject({ changed: [] });
+    expect(await store()).toMatchObject({ brandColor: yellow.suggestedColor, welcomeMessage: 'Hola mundo', whatsapp: '+59170012345', instagram: 'tienda.bo' });
+
+    // A value equal to the published one leaves the draft; discard brings back what is published.
+    expect(await (await request.patch(design('/draft'), { headers: admin, data: { welcomeMessage: 'Hola mundo' } })).json()).toMatchObject({ changed: [] });
+    await request.patch(design('/draft'), { headers: admin, data: { storeLayout: 'LIBRETA' } });
+    expect(await (await request.delete(design('/draft'), { headers: admin, data: {} })).json()).toMatchObject({ changed: [], draft: { storeLayout: 'VITRINA' } });
+    expect((await request.post(design('/publish'), { headers: admin, data: {} })).status()).toBe(400);
+  });
+});
+
+test('store design: Admin «Tienda» uploads a logo, fixes the color and publishes', async ({ page, context, request }) => {
+  await withOperator(async ({ email, password }) => {
+    const platform = await platformLogin(request, email, password);
+    const { code, token } = await newBusiness(request, platform);
     await context.addCookies([{ name: STAFF_SESSION_COOKIE, value: token, url: env.baseUrl, httpOnly: true, sameSite: 'Lax' }]);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/admin');
-    await expect(page.getByRole('heading', { name: 'Logo y estilo de la tienda' })).toBeVisible({ timeout: 20_000 });
     await page.getByLabel('Nueva categoría').fill('Pantalones');
     await page.getByRole('button', { name: 'Agregar', exact: true }).click();
-    await expect(page.getByText('Pantalones')).toBeVisible();
+    await expect(page.getByText('Pantalones')).toBeVisible({ timeout: 20_000 });
+
+    await page.getByRole('button', { name: 'Tienda', exact: true }).click();
+    await expect(page.getByText('Tu tienda está al día')).toBeVisible({ timeout: 20_000 });
     await page.getByLabel('Subir logo').setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: png([16, 185, 129]) });
     await expect(page.getByRole('img', { name: 'Logo del negocio' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('Tienes 1 cambio sin publicar')).toBeVisible();
+
+    await page.getByLabel('Código del color').fill('#FFD84D');
+    await page.getByLabel('Código del color').blur();
+    await expect(page.getByText('Este color no se lee bien.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Publicar cambios' })).toHaveAttribute('aria-disabled', 'true');
+    await page.getByRole('button', { name: /^Usar #/ }).click();
+    await expect(page.getByText(/Se lee bien en botones y precios/)).toBeVisible();
+
+    await page.getByRole('button', { name: 'Publicar cambios' }).click();
+    await expect(page.getByText('Listo, tu tienda ya muestra los cambios.')).toBeVisible();
+    const tenant = ((await (await request.get(api(`/catalog?tenant=${code}&branch=CENTRAL`))).json()) as { tenant: { logoUrl: string | null; brandColor: string | null } }).tenant;
+    expect(tenant.logoUrl?.startsWith('/api/v1/catalog/images/')).toBe(true);
+    expect(tenant.brandColor).toMatch(/^#[0-9A-F]{6}$/);
     expect(errors).toEqual([]);
   });
 });

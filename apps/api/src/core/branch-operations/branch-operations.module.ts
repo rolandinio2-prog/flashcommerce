@@ -24,7 +24,9 @@ import { ProductLifecycleService } from './product-lifecycle.service';
 import {
   CatalogImagesController,
   CatalogSetupController,
+  StoreDesignController,
 } from './catalog-setup.controller';
+import { StoreDesignService } from './store-design.service';
 import { CatalogSetupService } from './catalog-setup.service';
 @Controller('ops/branch-configuration')
 @OperationsAccess()
@@ -111,11 +113,13 @@ export class PublicBranchServicesController {
     PublicBranchServicesController,
     CatalogSetupController,
     CatalogImagesController,
+    StoreDesignController,
   ],
   providers: [
     BranchOperationsService,
     ProductLifecycleService,
     CatalogSetupService,
+    StoreDesignService,
   ],
 })
 export class BranchOperationsModule {}

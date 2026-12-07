@@ -147,3 +147,14 @@ Cada lote sigue el flujo de siempre: diseño, validador, aprobación del usuario
 - Validador: APROBADO CON OBSERVACIONES. Corregido: texto del éxito cuando algo falla, «Sin terminar» por falta de administrador, rubros en 2 columnas y pasos compactos bajo 600 px, cifras tabulares, «Carnet de identidad (opcional)», el código ya no acepta guion bajo, `.srOnly` completo.
 - Desvío: el paso 3 no estaba dibujado; sigue el patrón de campos. El resumen se oculta bajo 1280 px y bajo 1100 px los pasos van en una fila.
 - Pendiente fuera de P4: la barra superior de la consola no cabe a 360 px (la consola es de escritorio).
+
+### P3 (2026-12-06, rama feat/store-branding-p3)
+
+- Migración `20261213000100_tenant_store_design_v1.sql`: `tenant_branding` suma color, portada, mensaje, horarios visibles, WhatsApp, Instagram, Facebook, `draft` (jsonb) y `published_at`; auditoría `STORE_PUBLISHED`.
+- API `ops/branch-configuration/store-design`: leer, `PATCH draft`, `DELETE draft`, `POST publish`. Un valor igual al publicado sale del borrador. Publicar se rechaza si el color queda bajo 4.5:1 contra blanco; la sugerencia es el mismo tono oscurecido. La tienda pública (`/catalog`) solo lee lo publicado.
+- Administración: sección «Tienda» (entre «Productos y precios» y «Sucursal»); «Catálogo» queda solo con categorías. Tienda pública: el color reemplaza al rojo en botones y precios; con portada, Vitrina abre con el negocio y «Ver el menú»; franja con mensaje, horarios y enlaces bajo el encabezado.
+- Validador: APROBADO CON OBSERVACIONES. Corregido: nombre del producto debajo del «+» en la vista previa, muestras de color con nombre, «Publicar cambios» se oculta sin cambios y su motivo va ligado con `aria-describedby`, enlaces de contacto juntos en el celular.
+- Desvío: «Horarios y contacto» se guarda con «Guardar» en cada fila (no al salir del campo), porque cada fila se abre con «Editar».
+- Desvío: el ejemplo del diseño sugiere #8A6E00; el cálculo real da otro tono (por ejemplo #887223 para #FFD84D). La regla se cumple.
+- Desvío: el texto del logo dice «PNG o JPG cuadrado. Se reduce antes de subir.» (el límite real es 512 KB tras reducir, no 2 MB).
+- Pendiente: que el operador de FastPay edite la tienda desde la consola (decisión 1).
