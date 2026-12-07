@@ -8010,6 +8010,130 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "TtkUu",
+          "x": 5610,
+          "y": 0,
+          "name": "Tienda sin portada (encabezado)",
+          "clip": true,
+          "width": 390,
+          "fill": "$blanco",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "ECycB",
+              "type": "ref",
+              "ref": "c5NW1B",
+              "name": "Status Bar",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "FZ1V3",
+              "name": "Store Top Bar",
+              "width": "fill_container",
+              "padding": [
+                8,
+                20
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "fvp7H",
+                  "name": "Back Button",
+                  "width": 44,
+                  "height": 44,
+                  "fill": "$fondo",
+                  "cornerRadius": 22,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "Bj67D",
+                      "name": "Button Icon",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "arrow-left",
+                      "library": "lucide",
+                      "fill": "$tinta"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "d0Jv8",
+              "name": "Store Identity",
+              "width": "fill_container",
+              "gap": 12,
+              "padding": [
+                8,
+                20,
+                20,
+                20
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "y1fuj0",
+                  "name": "Logo",
+                  "width": 56,
+                  "height": 56,
+                  "fill": "$primario",
+                  "cornerRadius": 14,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "B1KON",
+                      "name": "Logo Initials",
+                      "fill": "$blanco",
+                      "content": "BL",
+                      "fontFamily": "Inter",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "pJ9i2",
+                  "name": "Title Block",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "h87Isi",
+                      "name": "Store Name",
+                      "fill": "$tinta",
+                      "content": "Boutique Lisbeth",
+                      "fontFamily": "Inter",
+                      "fontSize": 28,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Z6Edqj",
+                      "name": "Branch Name",
+                      "fill": "$piedra",
+                      "content": "Central",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },

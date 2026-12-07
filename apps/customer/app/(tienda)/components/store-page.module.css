@@ -5,9 +5,9 @@
 .headerInner { max-width: 1152px; margin: 0 auto; padding: 18px 20px 16px; display: flex; flex-direction: column; gap: 14px; }
 .identity { display: flex; align-items: center; gap: 14px; }
 /* Back to the store list: a 44 px target, aligned with the content edge. */
-.backToStores { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -8px 0 -6px -10px; padding: 0 12px 0 8px; border-radius: 12px; color: inherit; font-size: 15px; font-weight: 600; text-decoration: none; }
-.backToStores:hover { background: var(--fondo); }
-.vitrina .backToStores:hover { background: rgb(255 255 255 / 0.12); }
+.backToStores { align-self: flex-start; display: grid; place-items: center; width: 44px; height: 44px; margin: -8px 0 -2px; border-radius: 22px; background: var(--fondo); color: var(--tinta); text-decoration: none; }
+.backToStores:hover { background: var(--linea); }
+.vitrina .backToStores { background: var(--blanco); }
 .backToStores:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
 .logo { width: 56px; height: 56px; border-radius: 14px; flex-shrink: 0; object-fit: contain; background: var(--blanco); border: 1px solid var(--linea); }
 .logoText { width: 56px; height: 56px; border-radius: 14px; flex-shrink: 0; display: grid; place-items: center; color: var(--blanco); font-size: 18px; font-weight: 700; background: var(--primario); }

@@ -47,9 +47,9 @@ export default function StoreHeader({
     <header className={storeStyles.header}>
       <div className={storeStyles.headerInner}>
         {showBack && (
-          <a href="/tiendas" className={storeStyles.backToStores}>
+          // Design v3 "Tienda sin portada" Back Button: 44 px round button with the arrow only.
+          <a href="/tiendas" className={storeStyles.backToStores} aria-label="Volver a tiendas" title="Volver a tiendas">
             <Icon name="back" size={20} />
-            Tiendas
           </a>
         )}
         {/* Design v3 "Store Identity": the store's logo next to its name; actions stay FastPay blue. */}
