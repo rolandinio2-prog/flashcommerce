@@ -19,6 +19,10 @@ export const SERVICE_LABELS: Record<ServiceKey, string> = {
   DINE_IN: 'Consumo en local',
   RESERVATIONS: 'Reservas de mesas',
 };
+/** Table reservations only make sense for restaurants: other businesses never offer them. */
+export const offersReservations = (
+  businessCategory: string | null | undefined,
+) => businessCategory === 'COMIDA';
 export const defaultStates = (): ServiceStates =>
   Object.fromEntries(SERVICE_KEYS.map((k) => [k, 'ENABLED'])) as ServiceStates;
 export function parseStates(value: unknown): ServiceStates {
@@ -65,8 +69,11 @@ export async function lockBranchAdmission(
   branchId: string,
   required: ServiceKey[],
 ) {
-  const branch = await client.query<{ delivery_enabled: boolean }>(
-    `select b.delivery_enabled from public.branches b join public.tenants t on t.id=b.tenant_id
+  const branch = await client.query<{
+    delivery_enabled: boolean;
+    business_category: string;
+  }>(
+    `select b.delivery_enabled, t.business_category from public.branches b join public.tenants t on t.id=b.tenant_id
     where b.tenant_id=$1::uuid and b.id=$2::uuid and b.status='ACTIVE' and t.status='ACTIVE' for share of b,t`,
     [tenantId, branchId],
   );
@@ -80,7 +87,9 @@ export async function lockBranchAdmission(
   for (const key of required)
     if (
       states[key] !== 'ENABLED' ||
-      (key === 'DELIVERY' && !branch.rows[0].delivery_enabled)
+      (key === 'DELIVERY' && !branch.rows[0].delivery_enabled) ||
+      (key === 'RESERVATIONS' &&
+        !offersReservations(branch.rows[0].business_category))
     )
       throw new ConflictException(
         `${SERVICE_LABELS[key]} no acepta nuevas solicitudes. Tus pedidos existentes se conservan.`,

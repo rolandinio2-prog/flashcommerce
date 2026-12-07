@@ -23,6 +23,16 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* iPhone status bar (clock, battery). With viewport-fit=cover the FastPay app draws under it:
+   pages start below it and a solid strip keeps scrolled content from showing behind the clock.
+   --safe-top is 0 in a normal browser tab, so nothing changes there. */
+:root { --safe-top: env(safe-area-inset-top, 0px); }
+body { padding-top: var(--safe-top); }
+body::before {
+  content: ""; position: fixed; top: 0; left: 0; right: 0; height: var(--safe-top); z-index: 2147483000;
+  background: #fff; pointer-events: none;
+}
+
 /* ENTRY04C: the Customer menu owns page gestures; map SDKs keep map zoom. */
 html[data-customer-page-zoom="fixed"], html[data-customer-page-zoom="fixed"] body { touch-action: pan-x pan-y; }
 @media (pointer: coarse) {
