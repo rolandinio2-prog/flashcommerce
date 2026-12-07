@@ -17,6 +17,7 @@ import {
   fcmTokenIsDead,
   pushProvider,
 } from './push-provider';
+import { apnsConfig, sendApns } from './apns';
 
 const PLATFORMS = new Set(['ANDROID', 'IOS']);
 
@@ -441,6 +442,7 @@ export class PushService {
         device.token,
         message,
         device.platform === 'IOS' ? 'IOS' : 'ANDROID',
+        driverId ? 'DRIVER' : 'CUSTOMER',
       );
       if (result.ok) sent++;
       else if (result.unregistered) {
@@ -477,8 +479,12 @@ export class PushService {
     token: string,
     message: PushMessage,
     platform: 'ANDROID' | 'IOS',
+    audience: 'DRIVER' | 'CUSTOMER',
   ): Promise<PushSendResult> {
     if (provider === 'SIMULATED') return { ok: true };
+    // iOS apps register their APNs device token: they go straight to Apple.
+    const apns = platform === 'IOS' ? apnsConfig() : null;
+    if (apns) return sendApns(apns, token, message, audience);
     const config = fcmConfig();
     if (!config)
       return { ok: false, unregistered: false, error: 'FCM not configured' };

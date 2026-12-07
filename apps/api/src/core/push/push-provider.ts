@@ -1,5 +1,7 @@
 import { createSign } from 'node:crypto';
 
+import { apnsConfig } from './apns';
+
 /**
  * M2 push. FLASH_PUSH_PROVIDER picks the sender:
  *  - "fcm": Firebase Cloud Messaging HTTP v1 (Android, and iOS through APNs). Needs FCM_PROJECT_ID,
@@ -37,7 +39,8 @@ export function pushProvider(
 ): PushProviderName | null {
   const name = (env.FLASH_PUSH_PROVIDER || '').trim().toLowerCase();
   if (name === 'simulated') return 'SIMULATED';
-  if (name === 'fcm' && fcmConfig(env)) return 'FCM';
+  // "fcm" = real push: Android through FCM, iOS through APNs (either may be configured alone).
+  if (name === 'fcm' && (fcmConfig(env) || apnsConfig(env))) return 'FCM';
   return null;
 }
 

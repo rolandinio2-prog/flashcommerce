@@ -92,7 +92,7 @@ export async function needsBatteryExemption(): Promise<boolean> {
 /** M2: true when Android 14+ still blocks the full-screen "incoming delivery" notice. false on the web. */
 export async function needsFullScreenPermission(): Promise<boolean> {
   const plugin = cap()?.Plugins?.BatteryOptimization;
-  if (!pushBuilt || !isNativeApp() || !plugin?.canUseFullScreen) return false;
+  if (!androidPushBuilt || !isNativeApp() || !plugin?.canUseFullScreen) return false;
   try {
     return !(await plugin.canUseFullScreen()).allowed;
   } catch {
@@ -107,10 +107,12 @@ export const openBatterySettings = () =>
   cap()?.Plugins?.BatteryOptimization?.openSettings().catch(() => undefined) ?? Promise.resolve();
 
 /**
- * M2 push. Only in an app build made with Firebase (build-web sets NEXT_PUBLIC_FLASH_PUSH=1 when
- * android/app/google-services.json exists): without it, registering would crash the app.
+ * M2 push. On Android only in an app build made with Firebase (build-web sets NEXT_PUBLIC_FLASH_PUSH=1
+ * when android/app/google-services.json exists): without it, registering would crash the app. iOS uses
+ * APNs directly (the token goes to the API, which sends through Apple) and needs nothing in the build.
  */
-const pushBuilt = process.env.NEXT_PUBLIC_FLASH_PUSH === "1";
+const androidPushBuilt = process.env.NEXT_PUBLIC_FLASH_PUSH === "1";
+const pushBuiltFor = (platform: string | undefined) => platform === "ios" || androidPushBuilt;
 let pushToken: string | null = null;
 let pushListeners: Array<{ remove: () => Promise<void> }> = [];
 
@@ -127,7 +129,7 @@ export async function startPush(
 ): Promise<void> {
   const c = cap();
   const push = c?.Plugins?.PushNotifications;
-  if (!pushBuilt || !isNativeApp() || !push || pushListeners.length) return;
+  if (!pushBuiltFor(c?.getPlatform?.()) || !isNativeApp() || !push || pushListeners.length) return;
   const platform: PushPlatform = c?.getPlatform?.() === "ios" ? "IOS" : "ANDROID";
   try {
     if ((await push.requestPermissions()).receive !== "granted") return;

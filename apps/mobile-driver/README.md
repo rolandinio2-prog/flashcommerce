@@ -51,6 +51,9 @@ No Mac needed: `ios/` is committed and [codemagic.yaml](../../codemagic.yaml) bu
 - Location: Info.plist has the when-in-use/always texts and `UIBackgroundModes=location` (background GPS).
 - The web view origin on iOS is `capacitor://localhost` (Android: `https://localhost`); the API CORS already allows it.
   The Google Maps key used on iOS must accept that origin (`FLASH_MAPS_KEY` in the Codemagic group `fastpay_ios`).
-- Push on iOS is not wired yet (needs an APNs key in Firebase, the iOS app in Firebase and the FCM token bridge);
-  iOS builds therefore have `push=off`.
+- Push on iOS goes straight to Apple: the app registers its APNs device token (AppDelegate forwards it to the
+  push plugin, `App.entitlements` has `aps-environment=production`) and the API sends with the team's .p8 key:
+  `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_PRIVATE_KEY` (and `FLASH_PUSH_PROVIDER=fcm`). `APNS_HOST` defaults to
+  production (TestFlight/App Store); use `api.sandbox.push.apple.com` for builds installed from Xcode.
+  The App ID `bo.com.fastpay.repartidor` needs the Push Notifications and Time Sensitive capabilities.
 - Icons/splash: `node resources/branding/generate-icons.cjs resources/branding/fastpay-logo.png apps/mobile-driver apps/mobile-customer`.
