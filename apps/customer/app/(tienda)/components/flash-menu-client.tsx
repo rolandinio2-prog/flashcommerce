@@ -51,7 +51,7 @@ import OrderTrackingModal from "./order-tracking-modal";
 import StoreHeader from "./store-header";
 import { CatalogContext, type CatalogValue } from "./catalog-context";
 import StoreCatalog from "./store-catalog";
-import { DesktopOrder, StoreCover, storeLayoutOf } from "./store-desktop";
+import { DesktopOrder, StoreContact, StoreCover, brandStyle, storeLayoutOf } from "./store-desktop";
 import { getCustomerOrderStatusLabel } from "./customer-order-labels";
 import type { Product } from "./cart-model";
 
@@ -77,6 +77,14 @@ export interface Catalog {
     logoUrl?: string | null;
     /** W1: how the store looks on a computer (VITRINA, MOSTRADOR or LIBRETA). */
     storeLayout?: string | null;
+    /** P3: published in Administración, Tienda. */
+    brandColor?: string | null;
+    coverUrl?: string | null;
+    welcomeMessage?: string | null;
+    visibleHours?: string | null;
+    whatsapp?: string | null;
+    instagram?: string | null;
+    facebook?: string | null;
   };
 
   branch: {
@@ -1445,7 +1453,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   };
 
   return (
-    <main data-customer-order-page="true" data-store-layout={storeLayout} className={`${orderStyles.scope} ${storeStyles[layoutClass]} ${orderStyles[layoutClass]} min-h-screen bg-white pb-28`}>
+    <main data-customer-order-page="true" data-store-layout={storeLayout} style={brandStyle(catalog.tenant.brandColor)} className={`${orderStyles.scope} ${storeStyles[layoutClass]} ${orderStyles[layoutClass]} min-h-screen bg-white pb-28`}>
       <CustomerPageZoomGuard />
 
       {deliveryMapOpen && checkoutOpen && orderType === 'DELIVERY' && <DeliveryAddressMap
@@ -1468,6 +1476,8 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
         tableContext={tableContext}
         tableContextError={tableContextError}
       />
+
+      <StoreContact catalog={catalog} layout={storeLayout} />
 
       {/* =====================================================
           ERROR GLOBAL DEL CARRITO / TRACKING

@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Headers,
   Param,
@@ -19,6 +20,7 @@ import {
 } from '../operations/operations-access';
 import type { StaffAuthenticatedRequest } from '../staff/staff.types';
 import { CatalogSetupService } from './catalog-setup.service';
+import { StoreDesignService } from './store-design.service';
 
 /** R4c: a business ADMIN sets up categories, product photos and the logo. */
 @Controller('ops/branch-configuration')
@@ -105,5 +107,38 @@ export class CatalogImagesController {
     // Shown by the store and Ops pages, which may be on another subdomain.
     res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
     res.send(img.bytes);
+  }
+}
+
+/** P3 «Tienda»: draft, discard and publish of how the store looks. */
+@Controller('ops/branch-configuration/store-design')
+@OperationsAccess()
+export class StoreDesignController {
+  constructor(private readonly design: StoreDesignService) {}
+
+  @Get()
+  @OperationPermission('configuration.read')
+  get(@Req() r: StaffAuthenticatedRequest) {
+    return this.design.get(r.staff);
+  }
+
+  @Patch('draft')
+  @OperationPermission('configuration.write')
+  @Throttle({ default: { limit: 120, ttl: 60_000 } })
+  saveDraft(@Req() r: StaffAuthenticatedRequest, @Body() body: unknown) {
+    return this.design.saveDraft(r.staff, body);
+  }
+
+  @Delete('draft')
+  @OperationPermission('configuration.write')
+  discard(@Req() r: StaffAuthenticatedRequest) {
+    return this.design.discard(r.staff);
+  }
+
+  @Post('publish')
+  @OperationPermission('configuration.write')
+  @Throttle({ default: { limit: 15, ttl: 60_000 } })
+  publish(@Req() r: StaffAuthenticatedRequest) {
+    return this.design.publish(r.staff);
   }
 }

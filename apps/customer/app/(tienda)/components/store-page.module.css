@@ -106,3 +106,13 @@
 @media (min-width: 1024px) and (max-width: 1279px) {
   .libreta .storeBody { grid-template-columns: 168px minmax(0, 1fr) 300px; gap: 24px; }
 }
+
+/* P3: welcome message, visible hours and contact links published in Administración, Tienda. */
+.storeContact { max-width: 1152px; margin: 0 auto; padding: 16px 20px 0; display: flex; flex-direction: column; gap: 8px; }
+.contactMessage { margin: 0; font-size: 15px; line-height: 1.5; color: var(--tinta); }
+.contactRow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.contactHours { margin: 0; font-size: 14px; color: var(--piedra); }
+.contactLink { display: inline-flex; align-items: center; min-height: 44px; color: var(--primario-texto); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.contactLink:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; border-radius: 4px; }
+@media (min-width: 1024px) { .contactInCover .contactMessage, .contactInCover .contactHours { display: none; } }
+.contactLinks { display: inline-flex; flex-wrap: wrap; gap: 0 16px; }

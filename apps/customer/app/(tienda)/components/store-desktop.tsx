@@ -1,5 +1,7 @@
 "use client";
 
+import type { CSSProperties } from "react";
+
 import { isCartActionPending, type PendingCartAction } from "./cart-action-queue";
 import { OrderButton, ProductPhoto, QuantityStepper, cannotIncrease, type OrderProduct } from "./order-product-card";
 import { formatMoney } from "../../../lib/money";
@@ -34,13 +36,56 @@ function openProduct(id: string) {
 }
 
 /** Vitrina: dark cover with the star product. Mostrador: full-width photo with the store name. Only on a computer. */
+/** P3: the published brand color replaces FastPay red for actions; it always reads well on white (4.5:1). */
+export function brandStyle(color: string | null | undefined): CSSProperties | undefined {
+  if (!color || !/^#[0-9A-Fa-f]{6}$/.test(color)) return undefined;
+  return {
+    "--primario": color,
+    "--primario-hover": `color-mix(in srgb, ${color} 85%, black)`,
+    "--primario-pressed": `color-mix(in srgb, ${color} 72%, black)`,
+    "--primario-suave": `color-mix(in srgb, ${color} 10%, white)`,
+    "--primario-texto": `color-mix(in srgb, ${color} 85%, black)`,
+  } as CSSProperties;
+}
+
+const waLink = (n: string) => `https://wa.me/${n.replace(/D/g, "")}`;
+
+/** P3: welcome message, visible hours and contact links the business published. */
+export function StoreContact({ catalog, layout }: { catalog: Catalog; layout: StoreLayout }) {
+  const t = catalog.tenant;
+  const links = [
+    t.whatsapp && { href: waLink(t.whatsapp), label: "WhatsApp", detail: t.whatsapp },
+    t.instagram && { href: `https://instagram.com/${t.instagram}`, label: "Instagram", detail: `@${t.instagram}` },
+    t.facebook && { href: `https://facebook.com/${t.facebook}`, label: "Facebook", detail: t.facebook },
+  ].filter(Boolean) as { href: string; label: string; detail: string }[];
+  if (!t.welcomeMessage && !t.visibleHours && !links.length) return null;
+  return (
+    <section className={`${s.storeContact} ${layout === "VITRINA" && t.coverUrl ? s.contactInCover : ""}`} aria-label={`Sobre ${t.name}`}>
+      {t.welcomeMessage && <p className={s.contactMessage}>{t.welcomeMessage}</p>}
+      {(t.visibleHours || links.length > 0) && (
+        <div className={s.contactRow}>
+          {t.visibleHours && <p className={s.contactHours}>{t.visibleHours}</p>}
+          {links.length > 0 && (
+            <span className={s.contactLinks}>
+              {links.map((l) => (
+                <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" className={s.contactLink} aria-label={`${l.label}: ${l.detail} (se abre en otra pestaña)`}>{l.label}</a>
+              ))}
+            </span>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function StoreCover({ layout, catalog }: { layout: StoreLayout; catalog: Catalog }) {
   const star = starProduct(catalog);
+  const cover = catalog.tenant.coverUrl;
   // Mostrador always has its cover (the header hides the logo and name there); without photos it is plain $tinta.
   if (layout === "MOSTRADOR") return (
     <section className={s.coverMostrador} aria-label={catalog.tenant.name}>
       {/* eslint-disable-next-line @next/next/no-img-element -- tenant media served by the API */}
-      {star && <img src={star.product.imageUrl ?? ""} alt="" className={s.coverPhoto} fetchPriority="high" />}
+      {(cover || star) && <img src={cover ?? star?.product.imageUrl ?? ""} alt="" className={s.coverPhoto} fetchPriority="high" />}
       <div className={s.coverShade}>
         {catalog.tenant.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- business logo served by the API
@@ -53,7 +98,23 @@ export function StoreCover({ layout, catalog }: { layout: StoreLayout; catalog: 
       </div>
     </section>
   );
-  if (layout === "LIBRETA" || !star) return null;
+  if (layout === "LIBRETA") return null;
+  // P3: with a cover photo, Vitrina opens with the business itself instead of the star product.
+  if (cover) return (
+    <section className={s.coverVitrina} aria-labelledby="store-cover-title">
+      <div className={s.coverText}>
+        <h2 id="store-cover-title" className={s.coverTitle}>{catalog.tenant.name}</h2>
+        {catalog.tenant.welcomeMessage && <p className={s.coverDesc}>{catalog.tenant.welcomeMessage}</p>}
+        {catalog.tenant.visibleHours && <p className={s.coverDesc} style={{ fontSize: 15 }}>{catalog.tenant.visibleHours}</p>}
+        <div className={s.coverAction}>
+          <button type="button" className={s.coverButton} onClick={() => document.querySelector('[id^="menu-category-"]')?.scrollIntoView({ behavior: "smooth", block: "start" })}>Ver el menú</button>
+        </div>
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element -- tenant media served by the API */}
+      <img src={cover} alt="" className={s.coverStar} fetchPriority="high" />
+    </section>
+  );
+  if (!star) return null;
   const { product } = star;
   const price = `${star.from ? "desde " : ""}${formatMoney(star.price, product.currency)}`;
   return (

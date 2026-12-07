@@ -101,6 +101,15 @@ export class CatalogService {
       timezone: string;
       logo_image_id: string | null;
       store_layout: string | null;
+      design: {
+        brandColor: string | null;
+        coverImageId: string | null;
+        welcomeMessage: string | null;
+        visibleHours: string | null;
+        whatsapp: string | null;
+        instagram: string | null;
+        facebook: string | null;
+      } | null;
     }>(
       `
         select
@@ -108,6 +117,10 @@ export class CatalogService {
           t.name as tenant_name,
           (select tb.logo_image_id::text from public.tenant_branding tb where tb.tenant_id = t.id) as logo_image_id,
           (select tb.store_layout from public.tenant_branding tb where tb.tenant_id = t.id) as store_layout,
+          (select json_build_object('brandColor', tb.brand_color, 'coverImageId', tb.cover_image_id::text,
+             'welcomeMessage', tb.welcome_message, 'visibleHours', tb.visible_hours, 'whatsapp', tb.whatsapp,
+             'instagram', tb.instagram, 'facebook', tb.facebook)
+           from public.tenant_branding tb where tb.tenant_id = t.id) as design,
           b.code as branch_code,
           b.name as branch_name,
           b.timezone
@@ -293,6 +306,16 @@ export class CatalogService {
           : null,
         // W1: how the store looks on a computer; VITRINA when the business never chose one.
         storeLayout: branch.store_layout ?? 'VITRINA',
+        // P3: what the business published in Administración, Tienda (never the draft).
+        brandColor: branch.design?.brandColor ?? null,
+        coverUrl: branch.design?.coverImageId
+          ? `/api/v1/catalog/images/${branch.design.coverImageId}`
+          : null,
+        welcomeMessage: branch.design?.welcomeMessage ?? null,
+        visibleHours: branch.design?.visibleHours ?? null,
+        whatsapp: branch.design?.whatsapp ?? null,
+        instagram: branch.design?.instagram ?? null,
+        facebook: branch.design?.facebook ?? null,
       },
       branch: {
         code: branch.branch_code,

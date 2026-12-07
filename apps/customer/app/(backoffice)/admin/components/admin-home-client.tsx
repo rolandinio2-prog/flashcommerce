@@ -17,14 +17,16 @@ import AdminBranchOperationsPanel from "./admin-branch-operations-panel";
 import AdminCatalogSetup from "./admin-catalog-setup";
 import AdminDevQrPaymentClient from "./admin-dev-qr-payment-client";
 import AdminProductsSection from "./admin-products-section";
+import AdminStoreDesign from "./admin-store-design";
 import AdminTeam, { type TeamTab } from "./admin-team";
 import s from "./admin.module.css";
 
-type Section = "catalog" | "products" | "branch" | "team" | "tests";
+type Section = "catalog" | "products" | "store" | "branch" | "team" | "tests";
 
 const SECTIONS: { id: Section; label: string; adminOnly: boolean }[] = [
   { id: "catalog", label: "Catálogo", adminOnly: true },
   { id: "products", label: "Productos y precios", adminOnly: true },
+  { id: "store", label: "Tienda", adminOnly: true },
   { id: "branch", label: "Sucursal", adminOnly: true },
   { id: "team", label: "Equipo", adminOnly: false },
   { id: "tests", label: "Pagos de prueba", adminOnly: true },
@@ -127,7 +129,8 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
           </nav>
         )}
 
-        {current === "catalog" && <AdminCatalogSetup key={"catalog:" + user.tenantCode} tenantCode={user.tenantCode} />}
+        {current === "catalog" && <AdminCatalogSetup key={"catalog:" + user.tenantCode} />}
+        {current === "store" && <AdminStoreDesign key={"store:" + user.tenantCode} />}
         {current === "products" && <AdminProductsSection key={"products:" + user.tenantCode} />}
         {current === "branch" && (
           <div className={`${s.grid} ${s.gridBranch}`}>
