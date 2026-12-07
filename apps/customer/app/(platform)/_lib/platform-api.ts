@@ -85,7 +85,7 @@ export const platformApi = {
     timezone: string;
     products: PlatformProduct[];
     admin: AdminPerson;
-  }) => apiRequest<TenantDetail & { initialAdmin: InitialAdmin }>(`${BASE}/tenants`, json("POST", body)),
+  }) => apiRequest<TenantDetail & { initialAdmin: InitialAdmin | null; adminError: string | null }>(`${BASE}/tenants`, json("POST", body)),
   createInitialAdmin: (id: string, admin: AdminPerson) =>
     apiRequest<InitialAdmin>(`${BASE}/tenants/${id}/initial-admin`, json("POST", admin)),
   setStatus: (id: string, status: TenantStatus, reason: string) =>

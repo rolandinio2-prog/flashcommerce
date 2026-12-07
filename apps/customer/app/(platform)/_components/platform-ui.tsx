@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Children, cloneElement, isValidElement, type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import { formatMoney } from "../../../lib/money";
 import type { InitialAdmin, PlatformProduct, SubscriptionState, TenantSummary } from "../_lib/platform-api";
@@ -62,6 +62,7 @@ const PATHS: Record<string, string[]> = {
   x: ["M18 6 6 18", "M6 6l12 12"],
   store: ["M3 9l1.5-5h15L21 9", "M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z", "M5 13v8h14v-8"],
   chevron: ["M6 9l6 6 6-6"],
+  check: ["M20 6 9 17l-5-5"],
 };
 export function Icon({ name, size = 20 }: { name: keyof typeof PATHS | string; size?: number }) {
   return (
@@ -124,7 +125,7 @@ function CopyButton({ value }: { value: string }) {
 }
 
 /** One-time credentials, the same card as Administración, Equipo. */
-export function Credentials({ admin, onDone }: { admin: InitialAdmin; onDone: () => void }) {
+export function Credentials({ admin, after, onDone }: { admin: InitialAdmin; after?: ReactNode; onDone: () => void }) {
   return (
     <section className={s.credentials} aria-labelledby="credentials-title">
       <div>
@@ -141,6 +142,7 @@ export function Credentials({ admin, onDone }: { admin: InitialAdmin; onDone: ()
         </div>
       ))}
       <p className={s.help}>Entra en Administración de su sucursal {admin.branchCode} con el código de negocio {admin.tenantCode}.</p>
+      {after}
       <div className={s.actions}>
         <button type="button" className={s.btnPrimary} onClick={onDone}>Listo, ya la entregué</button>
       </div>
@@ -148,12 +150,23 @@ export function Credentials({ admin, onDone }: { admin: InitialAdmin; onDone: ()
   );
 }
 
+/** Gives the field's control (or the control inside a wrapper such as an affix) its id and description. */
+function wire(node: ReactNode, id: string, describedBy: string | undefined): ReactNode {
+  if (!isValidElement<{ children?: ReactNode; id?: string; "aria-describedby"?: string }>(node)) return node;
+  if (node.type === "input" || node.type === "select" || node.type === "textarea")
+    return cloneElement(node, { id, "aria-describedby": describedBy });
+  if (node.props.children === undefined) return node;
+  return cloneElement(node, {}, Children.map(node.props.children, (c) => wire(c, id, describedBy)));
+}
+
 export function Field({ label, error, help, children }: { label: string; error?: string | null; help?: string; children: ReactNode }) {
+  const id = useId();
+  const note = error || help ? `${id}-note` : undefined;
   return (
-    <label className={s.field}>
-      {label}
-      {children}
-      {error ? <span className={s.fieldError}>{error}</span> : help ? <span className={s.fieldHelp}>{help}</span> : null}
-    </label>
+    <div className={s.field}>
+      <label htmlFor={id}>{label}</label>
+      {wire(children, id, note)}
+      {error ? <span id={note} className={s.fieldError}>{error}</span> : help ? <span id={note} className={s.fieldHelp}>{help}</span> : null}
+    </div>
   );
 }
