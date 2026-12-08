@@ -41,8 +41,11 @@ begin
 end;
 $$;
 
-create trigger live_chat_messages_signal after insert or update on public.live_chat_messages
+create trigger live_chat_messages_signal after insert on public.live_chat_messages
   for each row execute function public.flashlive_signal_row_v1('chat');
+create trigger live_chat_messages_hidden_signal after update on public.live_chat_messages
+  for each row when (old.hidden_at is distinct from new.hidden_at)
+  execute function public.flashlive_signal_row_v1('chat');
 create trigger live_sessions_signal after update on public.live_sessions
   for each row
   when (old.status is distinct from new.status or old.pinned_product_id is distinct from new.pinned_product_id
