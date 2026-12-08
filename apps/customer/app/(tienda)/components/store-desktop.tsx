@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import { isCartActionPending, type PendingCartAction } from "./cart-action-queue";
 import { OrderButton, ProductPhoto, QuantityStepper, cannotIncrease, type OrderProduct } from "./order-product-card";
 import { formatMoney } from "../../../lib/money";
+import { browseLabel } from "../../../lib/store-wording";
 import type { Catalog } from "./flash-menu-client";
 import { storeInitials } from "./customer-order-labels";
 import s from "./store-page.module.css";
@@ -107,7 +108,7 @@ export function StoreCover({ layout, catalog }: { layout: StoreLayout; catalog: 
         {catalog.tenant.welcomeMessage && <p className={s.coverDesc}>{catalog.tenant.welcomeMessage}</p>}
         {catalog.tenant.visibleHours && <p className={s.coverDesc} style={{ fontSize: 15 }}>{catalog.tenant.visibleHours}</p>}
         <div className={s.coverAction}>
-          <button type="button" className={s.coverButton} onClick={() => document.querySelector('[id^="menu-category-"]')?.scrollIntoView({ behavior: "smooth", block: "start" })}>Ver el menú</button>
+          <button type="button" className={s.coverButton} onClick={() => document.querySelector('[id^="menu-category-"]')?.scrollIntoView({ behavior: "smooth", block: "start" })}>{browseLabel(catalog.tenant.businessCategory)}</button>
         </div>
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element -- tenant media served by the API */}

@@ -4,13 +4,16 @@ import { isCartActionPending, type PendingCartAction } from "./cart-action-queue
 import { useEffect, useRef, useState } from "react";
 import { OrderButton, ProductPhoto, QuantityStepper, cannotIncrease, type OrderProduct } from "./order-product-card";
 import { formatMoney } from "../../../lib/money";
+import { browseLabel } from "../../../lib/store-wording";
 import { Icon } from "./fp-icons";
 import { type SauceSummary } from './sauce-selector';
 import styles from "./order-design.module.css";
 
-export function OrderCart({ storeLabel, items, busy, ready, pendingActions = [], onRefresh, refreshing = false, total, currency, error, onClose, onAdd, onDecrease, onRemove, onContinue, sauceSummary, onChooseSauces, suggestions = [], onAddSuggestion }: {
+export function OrderCart({ storeLabel, businessCategory, items, busy, ready, pendingActions = [], onRefresh, refreshing = false, total, currency, error, onClose, onAdd, onDecrease, onRemove, onContinue, sauceSummary, onChooseSauces, suggestions = [], onAddSuggestion }: {
   /** Design v3: "Mr. Pollo, Sucursal Equipetrol" under the title. */
   storeLabel?: string;
+  /** COMIDA or another business: "Ver el menú" or "Ver productos". */
+  businessCategory?: string | null;
   pendingActions?: readonly PendingCartAction[]; onRefresh?: () => void; refreshing?: boolean;
   sauceSummary?: SauceSummary; onChooseSauces?: () => void;
   /** Audit mockup v2 "¿Algo más?": quick add-ons (sides, drinks) not yet in the order. */
@@ -108,7 +111,7 @@ export function OrderCart({ storeLabel, items, busy, ready, pendingActions = [],
             </li>)}
           </ul>
         </section>}
-        <button type="button" className={styles.secondary} onClick={onClose}>{items.length ? "Agregar más productos" : "Ver el menú"}</button>
+        <button type="button" className={styles.secondary} onClick={onClose}>{items.length ? "Agregar más productos" : browseLabel(businessCategory)}</button>
       </div>
       <footer className={styles.cartFooter}>
         <p className={styles.saveStatus} role="status">{busy ? <span className="sr-only">Actualizando el pedido</span> : ""}</p>

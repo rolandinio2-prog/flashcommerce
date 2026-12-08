@@ -11,7 +11,7 @@ import { DatabaseService } from '../database/database.service';
 import type { StaffSessionPrincipal } from '../staff/staff.types';
 import {
   defaultStates,
-  offersReservations,
+  serviceFitsBusiness,
   parseStates,
   SERVICE_KEYS,
   SERVICE_LABELS,
@@ -269,7 +269,7 @@ export class BranchOperationsService {
         k,
         states[k] === 'ENABLED' &&
           (k !== 'DELIVERY' || row.delivery_enabled) &&
-          (k !== 'RESERVATIONS' || offersReservations(row.business_category)),
+          serviceFitsBusiness(k, row.business_category),
       ]),
     ) as Record<ServiceKey, boolean>;
     return {
