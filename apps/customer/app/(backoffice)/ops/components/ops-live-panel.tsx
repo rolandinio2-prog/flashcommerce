@@ -4,6 +4,7 @@ import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useStat
 
 import { formatMoney } from "../../../../lib/money";
 import { type LiveAuction, type LiveChatMessage, type LiveSession, liveOps } from "../../../../lib/live-api";
+import { useLiveChanges } from "../../../../lib/live-realtime";
 import s from "./ops-live.module.css";
 
 /* W6 «En vivo» (design/web/fastpay-web.pen, page «W6 En vivo»): the Ops control room for live selling. */
@@ -245,12 +246,12 @@ function Chat({ session, ask }: { session: LiveSession; ask: Ask }) {
     let alive = true;
     const load = () => liveOps.chat(session.id, "0").then((r) => alive && setMessages(r.messages), (e: unknown) => alive && setError(message(e)));
     void load();
-    const t = session.status === "LIVE" ? setInterval(() => void load(), 3000) : undefined;
     return () => {
       alive = false;
-      if (t) clearInterval(t);
     };
   }, [session.id, session.status, tick]);
+  // L4: new messages arrive as soon as they are written (every 3 s only while realtime is down).
+  useLiveChanges(session.status === "LIVE" ? session.id : null, "chat", useCallback(() => setTick((n) => n + 1), []));
   const act = (fn: () => Promise<unknown>) => { setError(null); void fn().then(() => setTick((n) => n + 1), (e: unknown) => setError(message(e))); };
   const closed = !session.chatEnabled || session.status === "ENDED";
   const last = session.status === "LIVE" ? messages[messages.length - 1] : undefined;
@@ -307,12 +308,11 @@ function useAuctions(sessionId: string) {
         (e: unknown) => alive && setError(message(e)),
       );
     void load();
-    const t = setInterval(() => void load(), 3000);
     return () => {
       alive = false;
-      clearInterval(t);
     };
   }, [sessionId, tick]);
+  useLiveChanges(sessionId, "auction", useCallback(() => setTick((n) => n + 1), []));
   const act = (fn: () => Promise<unknown>) => { setError(null); return fn().then(() => { setTick((n) => n + 1); return true; }, (e: unknown) => { setError(message(e)); return false; }); };
   return { list, offset, error, act };
 }
