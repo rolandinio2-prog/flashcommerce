@@ -30,8 +30,21 @@ test('live selling: session, featured product, chat and moderation', async ({ re
     await request.patch(ops(`/sessions/${s.id}`), { headers: b.admin, data: { productIds: [b.productId] } });
     const pinned = await request.patch(ops(`/sessions/${s.id}`), { headers: b.admin, data: { pinnedProductId: b.productId } });
     expect(await pinned.json()).toMatchObject({ pinnedProductId: b.productId, products: [{ id: b.productId, price: 90, available: true }] });
+    // L3: a phone follows the store and asks for this live before it starts.
+    const phone = { token: `e2e-push-${b.code}`, platform: 'ANDROID' };
+    const fstate = () => request.post(api('/live/follows/state'), { headers: origin, data: { tenant: b.code, ...phone, sessionId: s.id } }).then((r) => r.json());
+    expect(await fstate()).toEqual({ following: false, reminding: false });
+    expect(await (await request.post(api('/live/follows'), { headers: origin, data: { tenant: b.code, ...phone, follow: true, source: 'ORDER' } })).json()).toEqual({ following: true });
+    expect(await (await request.post(api(`/live/sessions/${s.id}/remind`), { headers: origin, data: { ...phone, on: true } })).json()).toEqual({ reminding: true });
+    expect(await fstate()).toEqual({ following: true, reminding: true });
+    expect(await (await request.get(ops('/sessions'), { headers: b.admin })).json()).toMatchObject({ followers: 1 });
+    expect((await request.post(api('/live/follows'), { headers: origin, data: { tenant: 'NOPE-NO-LIVE', ...phone, follow: true } })).status()).toBe(404);
     expect((await request.post(ops(`/sessions/${s.id}/start`), { headers: b.admin, data: {} })).status()).toBe(201);
     expect((await request.patch(ops(`/sessions/${s.id}`), { headers: b.admin, data: { scheduledFor: null } })).status()).toBe(409);
+    // L3: starting it notifies once (first live of the day reaches followers too); no new reminders now.
+    await expect.poll(async () => (await db.query('select start_notified_at is not null as n, followers_notified as f from public.live_sessions where id=$1', [s.id])).rows[0], { timeout: 10_000 }).toEqual({ n: true, f: true });
+    expect((await request.post(api(`/live/sessions/${s.id}/remind`), { headers: origin, data: { ...phone, on: true } })).status()).toBe(409);
+    expect(await (await request.post(api('/live/follows'), { headers: origin, data: { tenant: b.code, ...phone, follow: false } })).json()).toEqual({ following: false });
     // A second session cannot go live at the same time.
     const other = (await (await request.post(ops('/sessions'), { headers: b.admin, data: { title: 'Otro', videoUrl: 'https://youtu.be/dQw4w9WgXcQ' } })).json()) as { id: string };
     expect((await request.post(ops(`/sessions/${other.id}/start`), { headers: b.admin, data: {} })).status()).toBe(409);

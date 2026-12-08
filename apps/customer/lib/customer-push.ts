@@ -9,6 +9,7 @@
 type PushEvent = { value?: string; notification?: { data?: Record<string, unknown> } };
 type PushPlugin = {
   requestPermissions: () => Promise<{ receive: string }>;
+  checkPermissions?: () => Promise<{ receive: string }>;
   register: () => Promise<void>;
   createChannel?: (c: { id: string; name: string; description?: string; importance: number; visibility?: number; vibration?: boolean }) => Promise<void>;
   addListener: (event: string, cb: (e: PushEvent) => void) => Promise<{ remove: () => Promise<void> }>;
@@ -31,6 +32,7 @@ function phoneToken(push: PushPlugin): Promise<string | null> {
     try {
       if ((await push.requestPermissions()).receive !== 'granted') return null;
       await push.createChannel?.({ id: 'pedidos', name: 'Mis pedidos', description: 'Estado de tus pedidos', importance: 4, visibility: 1, vibration: true });
+      await push.createChannel?.({ id: 'vivos', name: 'Vivos de tiendas', description: 'Cuando una tienda que sigues empieza un vivo', importance: 4, visibility: 1, vibration: true });
       const token = new Promise<string | null>((resolve) => {
         const timer = window.setTimeout(() => resolve(null), 15_000);
         void push.addListener('registration', (e) => { window.clearTimeout(timer); resolve(e.value ?? null); });
@@ -74,10 +76,33 @@ export function listenToNoticeTaps(): () => void {
   try {
     void Promise.resolve(push.addListener('pushNotificationActionPerformed', (e) => {
       const url = e.notification?.data?.url;
-      if (typeof url === 'string' && url.startsWith('/track/')) window.location.assign(url);
+      if (typeof url === 'string' && (url.startsWith('/track/') || url.startsWith('/live/'))) window.location.assign(url);
     }))
       .then((h) => { remove = h?.remove; })
       .catch(() => undefined);
   } catch { /* no notification taps */ }
   return () => { void Promise.resolve().then(() => remove?.()).catch(() => undefined); };
+}
+
+/** L3: true inside the FastPay app, where live notices can be delivered. */
+export const canNotify = () => pushPlugin() !== null;
+
+export type Phone = { token: string; platform: 'IOS' | 'ANDROID' };
+
+/**
+ * L3: this phone's push identity. With `ask`, it asks for permission when needed; without it, it only
+ * answers when permission was already given (so a page can show the current state without a prompt).
+ */
+export async function thisPhone(ask: boolean): Promise<Phone | null> {
+  const push = pushPlugin();
+  if (!push) return null;
+  if (!ask) {
+    try {
+      if ((await push.checkPermissions?.())?.receive !== 'granted') return null;
+    } catch {
+      return null;
+    }
+  }
+  const token = await phoneToken(push);
+  return token ? { token, platform: cap()?.getPlatform?.() === 'ios' ? 'IOS' : 'ANDROID' } : null;
 }

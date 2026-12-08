@@ -1,0 +1,23 @@
+/* L3 «Seguir tienda» and live notices (design umUPa, LeSPP, Ax72X). */
+.follow, .following, .secondary, .danger { min-height: 44px; padding: 0 14px; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; white-space: nowrap; flex: none; }
+.follow { border: 0; background: var(--primario-suave, #FBEAEA); color: var(--primario-texto, #B71F1F); }
+.following, .secondary { border: 1px solid var(--linea, #E2E4E9); background: #fff; color: var(--tinta, #141820); }
+.danger { border: 0; background: var(--primario, #D62828); color: #fff; }
+.follow:disabled, .following:disabled { opacity: 0.5; cursor: default; }
+.follow:focus-visible, .following:focus-visible, .secondary:focus-visible, .danger:focus-visible { outline: 3px solid var(--primario, #D62828); outline-offset: 2px; }
+.follow, .following { margin-left: auto; }
+.toast { position: fixed; z-index: 60; left: 16px; right: 16px; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); max-width: 480px; margin: 0 auto !important; display: flex; align-items: center; gap: 10px; padding: 14px; border-radius: 14px; background: var(--tinta, #141820); color: #fff; font-size: 13px; line-height: 1.45; }
+.dialog { border: 0; border-radius: 20px; padding: 20px; width: min(360px, calc(100vw - 32px)); color: var(--tinta, #141820); font-family: inherit; }
+.dialog::backdrop { background: rgb(20 24 32 / 0.5); }
+.dialog h2 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+.dialog p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--piedra, #5B6170); }
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.optIn { display: flex; align-items: flex-start; gap: 4px; padding: 4px 14px 14px 4px; border-radius: 14px; background: var(--fondo, #F2F3F5); cursor: pointer; }
+.optIn input { flex: none; width: 22px; height: 22px; margin: 11px; accent-color: var(--primario, #D62828); cursor: pointer; }
+.optIn span { display: grid; gap: 2px; padding-top: 10px; }
+.optIn b { font-size: 14px; font-weight: 600; color: var(--tinta, #141820); }
+.optIn small { font-size: 13px; line-height: 1.45; color: var(--piedra, #5B6170); }
+.reminded { background: var(--ok-suave, #E6F2EC) !important; color: var(--ok, #0A7A45) !important; }
+.optIn input:focus-visible, .reminded:focus-visible { outline: 2px solid var(--tinta, #141820); outline-offset: 2px; }
+.optIn input:disabled { cursor: default; opacity: .6; }
+.note { margin: 0; font-size: 13px; color: var(--piedra, #5B6170); }

@@ -12,6 +12,7 @@ import { CustomerRecoveryService } from '../commerce/order/customer-recovery.ser
 import { DatabaseService } from '../core/database/database.service';
 import type { StaffSessionPrincipal } from '../core/staff/staff.types';
 import { embedUrl, parseVideoUrl, type VideoProvider } from './live-video';
+import { LiveFollowsService } from './live-follows.service';
 import { thumbnailUrl, VIEWER_ID, ViewerCounter } from './live-viewers';
 
 type Staff = Pick<StaffSessionPrincipal, 'tenantId' | 'branchId' | 'userId'>;
@@ -71,6 +72,7 @@ export class LiveService {
   constructor(
     private readonly db: DatabaseService,
     private readonly recovery: CustomerRecoveryService,
+    private readonly follows: LiveFollowsService,
   ) {}
 
   // ------------------------------------------------------------------ helpers
@@ -172,6 +174,8 @@ export class LiveService {
         ...this.view(s),
         featuredCount: s.featured,
       })),
+      // L3: phones that follow the store's lives.
+      followers: await this.follows.followers(staff.tenantId),
     };
   }
 
@@ -232,7 +236,7 @@ export class LiveService {
             'El vivo ya empezó: no se puede reprogramar.',
           );
         await c.query(
-          'update public.live_sessions set scheduled_for=$2::timestamptz, updated_at=now() where id=$1::uuid',
+          'update public.live_sessions set scheduled_for=$2::timestamptz, reminder_sent_at=null, updated_at=now() where id=$1::uuid',
           [s.id, scheduleDate(input.scheduledFor)],
         );
       }
@@ -320,7 +324,7 @@ export class LiveService {
 
   async start(staff: Staff, id: string) {
     await this.assertLiveProduct(this.db, staff.tenantId);
-    return this.db.withTransaction(async (c) => {
+    const started = await this.db.withTransaction(async (c) => {
       const s = await this.session(asDb(c), staff, id, true);
       if (s.status !== 'SCHEDULED')
         throw new ConflictException(
@@ -340,6 +344,9 @@ export class LiveService {
       );
       return this.detail(asDb(c), staff, s.id);
     });
+    // L3: after commit, tell the phones that asked (never blocks or fails the start).
+    void this.follows.notifyStart(started.id);
+    return started;
   }
 
   async end(staff: Staff, id: string) {

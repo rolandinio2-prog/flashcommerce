@@ -36245,6 +36245,52 @@
                           "fontFamily": "Poppins",
                           "fontSize": 13,
                           "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "AbW1f",
+                          "name": "Ayuda seguidores",
+                          "fill": "$piedra",
+                          "content": "Cuando inicias tu primer vivo del día, les llega un aviso al celular.",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "e1INH",
+                      "name": "Seguidores",
+                      "height": 44,
+                      "fill": "$fondo",
+                      "cornerRadius": 12,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        4
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "K5Xt2",
+                          "name": "Ícono",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "users",
+                          "library": "lucide",
+                          "fill": "$tinta"
+                        },
+                        {
+                          "type": "text",
+                          "id": "cQ2Sd",
+                          "name": "Txt seguidores",
+                          "fill": "$tinta",
+                          "content": "Te siguen 240 clientes",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600"
                         }
                       ]
                     },

@@ -2,6 +2,7 @@
 .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
 .title { font-size: 26px; font-weight: 700; line-height: 1.2; margin: 0; }
 .subtitle { font-size: 13px; color: var(--piedra); margin: 4px 0 0; }
+.followers { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: auto; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .body { display: grid; gap: 20px; align-items: start; }
 .col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
