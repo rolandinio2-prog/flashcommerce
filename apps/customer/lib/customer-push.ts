@@ -31,8 +31,11 @@ function phoneToken(push: PushPlugin): Promise<string | null> {
   tokenPromise ??= (async () => {
     try {
       if ((await push.requestPermissions()).receive !== 'granted') return null;
-      await push.createChannel?.({ id: 'pedidos', name: 'Mis pedidos', description: 'Estado de tus pedidos', importance: 4, visibility: 1, vibration: true });
-      await push.createChannel?.({ id: 'vivos', name: 'Vivos de tiendas', description: 'Cuando una tienda que sigues empieza un vivo', importance: 4, visibility: 1, vibration: true });
+      // Notification channels exist only on Android; on iOS the call rejects and must not stop the token.
+      if (cap()?.getPlatform?.() === 'android') {
+        await push.createChannel?.({ id: 'pedidos', name: 'Mis pedidos', description: 'Estado de tus pedidos', importance: 4, visibility: 1, vibration: true }).catch(() => undefined);
+        await push.createChannel?.({ id: 'vivos', name: 'Vivos de tiendas', description: 'Cuando una tienda que sigues empieza un vivo', importance: 4, visibility: 1, vibration: true }).catch(() => undefined);
+      }
       const token = new Promise<string | null>((resolve) => {
         const timer = window.setTimeout(() => resolve(null), 15_000);
         void push.addListener('registration', (e) => { window.clearTimeout(timer); resolve(e.value ?? null); });
@@ -44,7 +47,12 @@ function phoneToken(push: PushPlugin): Promise<string | null> {
       return null;
     }
   })();
-  return tokenPromise;
+  const pending = tokenPromise;
+  // A failed attempt (refused, timed out) is not remembered: the next tap asks again.
+  void pending.then((token) => {
+    if (!token && tokenPromise === pending) tokenPromise = null;
+  });
+  return pending;
 }
 
 /** This phone receives the updates of the order (no effect on the web). Never throws. */
