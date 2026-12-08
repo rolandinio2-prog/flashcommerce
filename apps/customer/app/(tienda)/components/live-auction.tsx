@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "react-qr-code";
 
 import { FlashApiError, type PaymentAttempt, createQrPayment, getOrderPayment } from "../../../lib/flash-api";
@@ -69,8 +69,13 @@ export default function LiveAuctionBox({ sessionId, menuHref }: { sessionId: str
   const [amount, setAmount] = useState("");
   const [offset, setOffset] = useState(0);
 
+  const current = useRef(sessionId);
+  useEffect(() => {
+    current.current = sessionId;
+  }, [sessionId]);
   const load = useCallback(() => {
     void livePublic.auction(sessionId).then((r) => {
+      if (current.current !== sessionId) return; // a late answer for the previous live
       if (r.auction) setOffset(Date.parse(r.auction.serverNow) - Date.now());
       setAuction(r.auction);
       setBids(r.bids);

@@ -43,6 +43,8 @@ function useLiveChat(sessionId: string | null) {
   const [notice, setNotice] = useState<string | null>(null);
   const [needLogin, setNeedLogin] = useState(false);
   const last = useRef("0");
+  // Total received, not capped like the list: the «mensajes nuevos» counter needs it.
+  const [received, setReceived] = useState(0);
   const poll = useCallback(async () => {
     if (!sessionId) return;
     try {
@@ -50,6 +52,7 @@ function useLiveChat(sessionId: string | null) {
       if (r.messages.length) {
         last.current = r.messages.at(-1)!.id;
         setMessages((m) => [...m, ...r.messages].slice(-200));
+        setReceived((n) => n + r.messages.length);
       }
     } catch {
       // Keep the chat as it is; the next signal or safety refresh retries.
@@ -71,7 +74,7 @@ function useLiveChat(sessionId: string | null) {
       return false;
     }
   }
-  return { messages, notice, needLogin, send };
+  return { messages, received, notice, needLogin, send };
 }
 
 /** L2: heartbeat while the live page is open and visible; returns how many are watching. */
@@ -118,13 +121,16 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
     livePublic.current(tenant, branch).then(setData, () => setData(null));
   }, [tenant, branch]);
   const s = data?.session ?? null;
+  const hasSession = Boolean(s);
   useEffect(() => {
     load();
+  }, [load]);
+  useEffect(() => {
     // Without a live there is nothing to listen to: look for a new one now and then.
-    if (s) return;
+    if (hasSession) return;
     const t = setInterval(load, 30_000);
     return () => clearInterval(t);
-  }, [load, s]);
+  }, [load, hasSession]);
   // L4: status, pinned product and featured list arrive as soon as they change.
   useLiveChanges(s?.id ?? null, "session", load, { fallbackMs: 10_000 });
   const chat = useLiveChat(s?.status === "LIVE" ? s.id : null);
@@ -133,17 +139,13 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
   const [unread, setUnread] = useState(0);
   const atEnd = useRef(true);
   const seen = useRef(0);
-  const reduce = useRef(false);
   useEffect(() => {
-    reduce.current = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  }, []);
-  useEffect(() => {
-    const added = chat.messages.length - seen.current;
-    seen.current = chat.messages.length;
+    const added = chat.received - seen.current;
+    seen.current = chat.received;
     if (added <= 0) return;
     if (atEnd.current) box.current?.scrollTo({ top: box.current.scrollHeight });
     else setUnread((n) => n + added);
-  }, [chat.messages.length]);
+  }, [chat.received]);
   function onChatScroll() {
     const el = box.current;
     if (!el) return;
@@ -151,7 +153,7 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
     if (atEnd.current) setUnread(0);
   }
   function toEnd() {
-    box.current?.scrollTo({ top: box.current.scrollHeight, behavior: reduce.current ? "auto" : "smooth" });
+    box.current?.scrollTo({ top: box.current.scrollHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     atEnd.current = true;
     setUnread(0);
   }

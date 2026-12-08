@@ -13,7 +13,8 @@ export type LiveChange = "chat" | "session" | "auction";
 type Listener = { on: (what: LiveChange) => void; status: (connected: boolean) => void };
 
 let client: RealtimeClient | null = null;
-const topics = new Map<string, { channel: RealtimeChannel; listeners: Set<Listener>; connected: boolean }>();
+type Topic = { channel: RealtimeChannel; listeners: Set<Listener>; connected: boolean; everConnected: boolean; leaving?: ReturnType<typeof setTimeout> };
+const topics = new Map<string, Topic>();
 
 function realtime() {
   if (client) return client;
@@ -31,7 +32,7 @@ function listen(sessionId: string, listener: Listener) {
   let entry = topics.get(topic);
   if (!entry) {
     const channel = rt.channel(topic, { config: { private: false } });
-    const created = { channel, listeners: new Set<Listener>(), connected: false };
+    const created: Topic = { channel, listeners: new Set<Listener>(), connected: false, everConnected: false };
     entry = created;
     topics.set(topic, created);
     channel
@@ -44,18 +45,26 @@ function listen(sessionId: string, listener: Listener) {
         if (connected === created.connected) return;
         created.connected = connected;
         for (const l of created.listeners) l.status(connected);
-        // After a reconnection the page may have missed signals: read everything once.
-        if (connected) for (const l of created.listeners) (["chat", "session", "auction"] as const).forEach((w) => l.on(w));
+        // After a reconnection the page may have missed signals: read everything once. The first
+        // connection needs nothing, each part already read its data when it mounted.
+        if (connected && created.everConnected) for (const l of created.listeners) (["chat", "session", "auction"] as const).forEach((w) => l.on(w));
+        if (connected) created.everConnected = true;
       });
   }
+  if (entry.leaving) clearTimeout(entry.leaving);
+  entry.leaving = undefined;
   entry.listeners.add(listener);
   listener.status(entry.connected);
   const own = entry;
   return () => {
     own.listeners.delete(listener);
     if (own.listeners.size) return;
-    topics.delete(topic);
-    void rt.removeChannel(own.channel);
+    // Leave a moment later: a part that mounts again right away (same live) keeps the same channel.
+    own.leaving = setTimeout(() => {
+      if (own.listeners.size || topics.get(topic) !== own) return;
+      topics.delete(topic);
+      void rt.removeChannel(own.channel);
+    }, 2000);
   };
 }
 
@@ -76,14 +85,18 @@ export function useLiveChanges(
   }, [refresh]);
   useEffect(() => {
     if (!sessionId) return;
-    // Signals can come in bursts (many bids): read at most once every 300 ms.
+    // Read at once, then at most once a second: bids come in bursts, and the topic is public, so
+    // anyone sending fake signals can make a page read the API no more than once a second.
     let pending: ReturnType<typeof setTimeout> | undefined;
+    let lastRun = 0;
     const run = () => {
       if (pending) return;
+      const wait = Math.max(0, lastRun + 1000 - Date.now());
       pending = setTimeout(() => {
         pending = undefined;
+        lastRun = Date.now();
         latest.current();
-      }, 300);
+      }, wait);
     };
     const stop = listen(sessionId, { on: (w) => w === what && run(), status: setConnected });
     return () => {
