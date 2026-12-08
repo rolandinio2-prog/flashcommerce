@@ -9,6 +9,7 @@ import { Icon } from "./fp-icons";
 import LiveAuctionBox from "./live-auction";
 import { RemindButton } from "./live-follow";
 import { canNotify } from "../../../lib/customer-push";
+import { useLiveChanges } from "../../../lib/live-realtime";
 import styles from "./live.module.css";
 
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]!.toUpperCase()).join("");
@@ -36,7 +37,7 @@ function ProductCard({ p, href, pinned = false }: { p: LiveProduct; href: string
   );
 }
 
-/** Live chat: polled messages over the video and the input bar at the bottom. */
+/** Live chat: messages over the video (read again when the live says the chat changed) and the input bar. */
 function useLiveChat(sessionId: string | null) {
   const [messages, setMessages] = useState<LiveChatMessage[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
@@ -51,14 +52,13 @@ function useLiveChat(sessionId: string | null) {
         setMessages((m) => [...m, ...r.messages].slice(-200));
       }
     } catch {
-      // Keep the chat as it is; the next poll retries.
+      // Keep the chat as it is; the next signal or safety refresh retries.
     }
   }, [sessionId]);
   useEffect(() => {
     void poll();
-    const t = setInterval(() => void poll(), 3000);
-    return () => clearInterval(t);
   }, [poll]);
+  useLiveChanges(sessionId, "chat", () => void poll());
   async function send(text: string) {
     setNotice(null);
     try {
@@ -101,6 +101,8 @@ function useWatching(sessionId: string | null, initial = 0) {
   return count;
 }
 
+const newMessages = (n: number) => (n === 1 ? "1 mensaje nuevo" : `${n} mensajes nuevos`);
+
 function daysLeft(iso: string) {
   const d = Math.round((new Date(iso).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86_400_000);
   return d > 1 ? `Faltan ${d} días.` : d === 1 ? "Es mañana." : d === 0 ? "Es hoy." : "Empieza en cualquier momento.";
@@ -115,18 +117,44 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
   const load = useCallback(() => {
     livePublic.current(tenant, branch).then(setData, () => setData(null));
   }, [tenant, branch]);
+  const s = data?.session ?? null;
   useEffect(() => {
     load();
-    // Status, pinned product and featured list change during the live.
-    const t = setInterval(load, 10_000);
+    // Without a live there is nothing to listen to: look for a new one now and then.
+    if (s) return;
+    const t = setInterval(load, 30_000);
     return () => clearInterval(t);
-  }, [load]);
-  const s = data?.session ?? null;
+  }, [load, s]);
+  // L4: status, pinned product and featured list arrive as soon as they change.
+  useLiveChanges(s?.id ?? null, "session", load, { fallbackMs: 10_000 });
   const chat = useLiveChat(s?.status === "LIVE" ? s.id : null);
   const viewers = useWatching(s?.status === "LIVE" ? s.id : null, s?.viewers ?? 0);
+  // L4 (CsRKV): stay at the newest message unless the customer scrolled up to read; then count the new ones.
+  const [unread, setUnread] = useState(0);
+  const atEnd = useRef(true);
+  const seen = useRef(0);
+  const reduce = useRef(false);
   useEffect(() => {
-    box.current?.scrollTo({ top: box.current.scrollHeight });
+    reduce.current = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }, []);
+  useEffect(() => {
+    const added = chat.messages.length - seen.current;
+    seen.current = chat.messages.length;
+    if (added <= 0) return;
+    if (atEnd.current) box.current?.scrollTo({ top: box.current.scrollHeight });
+    else setUnread((n) => n + added);
   }, [chat.messages.length]);
+  function onChatScroll() {
+    const el = box.current;
+    if (!el) return;
+    atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
+    if (atEnd.current) setUnread(0);
+  }
+  function toEnd() {
+    box.current?.scrollTo({ top: box.current.scrollHeight, behavior: reduce.current ? "auto" : "smooth" });
+    atEnd.current = true;
+    setUnread(0);
+  }
   const menuHref = `/menu/${encodeURIComponent(tenant)}/${encodeURIComponent(branch)}`;
   // R4e: a purchase started here is counted as a live sale.
   const buyHref = s?.status === "LIVE" ? `${menuHref}?live=${encodeURIComponent(s.id)}` : menuHref;
@@ -204,9 +232,14 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
         )}
         {live && <h2 className={styles.chatTitle}>Chat</h2>}
         {live && chat.messages.length > 0 && (
-          <ul ref={box} className={styles.chat} aria-live="polite" aria-label="Chat del vivo">
+          <ul ref={box} className={styles.chat} aria-live="polite" aria-label="Chat del vivo" onScroll={onChatScroll}>
             {chat.messages.slice(-30).map((m) => <li key={m.id}><b>{m.author}</b> {m.body}</li>)}
           </ul>
+        )}
+        {live && unread > 0 && (
+          <button type="button" className={styles.newMessages} onClick={toEnd} aria-label={`Ver ${newMessages(unread)}`}>
+            <Icon name="arrowDown" size={18} />{newMessages(unread)}
+          </button>
         )}
         {!s && (data.upcoming?.length ?? 0) > 0 && (
           <section className={styles.card} aria-labelledby="upcoming-title">

@@ -26,6 +26,8 @@
 .chat { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 132px; overflow-y: auto; align-content: end; mask-image: linear-gradient(#0000, #000 28px); }
 .chat li { justify-self: start; max-width: 100%; padding: 6px 10px; border-radius: 12px; background: #00000073; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
 .chat b { font-weight: 600; margin-right: 4px; }
+.newMessages { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--blanco, #fff); color: var(--tinta, #141820); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.newMessages:focus-visible { outline: 2px solid var(--blanco, #fff); outline-offset: 2px; }
 .card, .auction { border-radius: 20px; background: #fff; color: var(--tinta); padding: 14px; }
 .card h2 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
 .upcoming { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import QRCode from "react-qr-code";
 
 import { FlashApiError, type PaymentAttempt, createQrPayment, getOrderPayment } from "../../../lib/flash-api";
 import { formatMoney } from "../../../lib/money";
 import styles from "./live.module.css";
+import { useLiveChanges } from "../../../lib/live-realtime";
 import { type AuctionBid, type LiveAuction, type MyAuctionResult, livePublic } from "../../../lib/live-api";
 
 const bs = (n: number) => formatMoney(n);
@@ -68,24 +69,20 @@ export default function LiveAuctionBox({ sessionId, menuHref }: { sessionId: str
   const [amount, setAmount] = useState("");
   const [offset, setOffset] = useState(0);
 
-  useEffect(() => {
-    let alive = true;
-    const load = () =>
-      livePublic.auction(sessionId).then((r) => {
-        if (!alive) return;
-        if (r.auction) setOffset(Date.parse(r.auction.serverNow) - Date.now());
-        setAuction(r.auction);
-        setBids(r.bids);
-      }, () => undefined);
-    void load();
-    const t = setInterval(() => void load(), 1500);
-    const clock = setInterval(() => setNow(Date.now()), 250);
-    return () => {
-      alive = false;
-      clearInterval(t);
-      clearInterval(clock);
-    };
+  const load = useCallback(() => {
+    void livePublic.auction(sessionId).then((r) => {
+      if (r.auction) setOffset(Date.parse(r.auction.serverNow) - Date.now());
+      setAuction(r.auction);
+      setBids(r.bids);
+    }, () => undefined);
   }, [sessionId]);
+  useEffect(() => {
+    load();
+    const clock = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(clock);
+  }, [load]);
+  // L4: bids and the auction's start and end arrive at once; every 1.5 s only while realtime is down.
+  useLiveChanges(sessionId, "auction", load, { fallbackMs: 1500 });
 
   const closedId = auction?.status === "CLOSED" && auction.outcome !== "NO_BIDS" ? auction.id : null;
   useEffect(() => {

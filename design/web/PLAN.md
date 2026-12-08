@@ -305,6 +305,12 @@ Queda para el código:
 - Corregido tras el validador: «Cancelar» en la subasta preparada; resultados de subasta con etiqueta (Esperando pago, Sin ofertas, Pagada con pedido, No pagada); texto de pago vencido; diálogos y estados del chat que faltaban.
 - Decisiones: «Editar» un vivo programado se queda; en código se agrega `scheduledFor` a PATCH `live/sessions/:id`. «Pantalon» sin tilde es dato real del catálogo. Interruptores con `role="switch"` y fila completa pulsable.
 
+### L4 Vivo en tiempo real (2026-12-08): APROBADO CON OBSERVACIONES, corregido
+- Alcance: chat, producto fijado y subasta llegan al instante por Supabase Realtime (si se corta, vuelve a consultar cada 3 s). Único cambio visual: `En vivo, mensajes nuevos` CsRKV (copia de AeA89) con la píldora «3 mensajes nuevos» LR5zL debajo del chat cuando el cliente subió a leer mensajes anteriores.
+- El aviso «Video Bottom partially clipped» de Pencil es un falso positivo (posiciones desfasadas); la captura no recorta nada.
+- Corregido tras el validador: radio de la píldora a 22 (mitad de su alto) e ícono lucide `arrow-down` en vez de un trazo a mano.
+- Para el código: botón con nombre «Ver N mensajes nuevos», singular «1 mensaje nuevo», desaparece al llegar al final, desplazamiento respeta `prefers-reduced-motion`.
+
 ### L3 Seguir tienda y avisos de vivo (2026-12-07): APROBADO CON OBSERVACIONES, corregido
 - App: `Tienda, seguir` udg0w (botón «Seguir»), `Seguir, estados` umUPa (Seguir/Siguiendo, aviso, confirmación «¿Dejar de seguir…?», casilla marcada), `Seguimiento, avísame vivos` LeSPP (casilla desmarcada al terminar la compra), `En vivo, programado` UlZsH («Avisarme cuando empiece» + «Ver la tienda»), `En vivo, programado, avisado` Ax72X, `Avisos de vivo` DVQQD (maqueta de notificaciones). Nuevo token de app `ok-suave` #E6F2EC (igual que web).
 - Web: `Ops, en vivo` B6x8Zp muestra «Te siguen 240 clientes» y la ayuda del aviso.
