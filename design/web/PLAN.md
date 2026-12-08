@@ -300,6 +300,18 @@ Queda para el código:
   - «Pausado» equivale a DRAINING (deja de recibir pedidos nuevos y termina los pendientes);
   - un encargado solo ve Equipo con los repartidores.
 
+### W6 En vivo, sala de control Ops (2026-12-07): APROBADO CON OBSERVACIONES, corregido
+- Página «W6 En vivo» vKbEm: `Ops, en vivo` B6x8Zp (franja con «En vivo» marcado, transmisión, productos con fijado, subastas y chat con moderación), `Ops, en vivo formularios` vNgB2 (nuevo vivo, preparar subasta, lista de subastas), `Ops, en vivo estados` qp5Ht, `Ops, en vivo diálogos` N3q6Y (menú del mensaje y confirmaciones de terminar vivo, cancelar subasta y bloquear) y `Ops, en vivo chat estados` A7CD0i (chat vacío y cerrado).
+- Corregido tras el validador: «Cancelar» en la subasta preparada; resultados de subasta con etiqueta (Esperando pago, Sin ofertas, Pagada con pedido, No pagada); texto de pago vencido; diálogos y estados del chat que faltaban.
+- Decisiones: «Editar» un vivo programado se queda; en código se agrega `scheduledFor` a PATCH `live/sessions/:id`. «Pantalon» sin tilde es dato real del catálogo. Interruptores con `role="switch"` y fila completa pulsable.
+
+### W6 En vivo, paso a código (2026-12-07): APROBADO CON OBSERVACIONES, corregido
+- `ops-live-panel.tsx` rehecho con `ops-live.module.css`: «Tus vivos» por grupos, vivo actual, productos con interruptor y «Fijar», subasta en curso con cuenta regresiva, «Subastas del vivo» con resultados, chat con menú «…» y un diálogo de confirmación nativo para terminar, cancelar y bloquear. Se abre solo el vivo en curso (o el próximo programado).
+- API: PATCH `ops/live/sessions/:id` acepta `scheduledFor` (vacío o null quita la fecha) solo mientras está programado; si no, 409.
+- Desvíos aceptados: el detalle del producto muestra solo el precio; «Preparar subasta» se abre con un botón «Preparar»; el chat no aparece en un vivo programado; «Fijado» es un botón (quita el fijado) con aspecto de botón y no de etiqueta; etiquetas extra «En curso» y «Cancelada».
+- Corregido tras el validador: selector «Ahora / Programar» a 44 px, tabular-nums en precios, menú con flechas, Home/End y cierre al salir, tamaños de ayuda/aviso/vacío, peso de etiquetas, radio del menú a 14, `aria-describedby` solo cuando hay mensaje, anuncio de solo el último mensaje del chat, error genérico con qué hacer.
+- e2e `live-selling.spec.ts`: reprogramar, 409 tras iniciar, controles W6, diálogo y error de enlace de Instagram.
+
 ### W5 Administración, delivery (2026-12-07): APROBADO CON OBSERVACIONES, corregido
 - Motivo: ninguna pantalla activaba el delivery de una sucursal (`branches.delivery_enabled`) ni creaba `delivery_zones`; se hacía a mano en la base.
 - `Administración, delivery` yD5kn: pestaña «Delivery» nueva (después de Sucursal). Interruptor «Hacer envíos a domicilio», tabla «Zonas de envío» (zona, radio, tarifa, mínimo, tiempo, activa, «…»), mapa «Hasta dónde llegas» con un círculo por zona y el formulario «Nueva zona».

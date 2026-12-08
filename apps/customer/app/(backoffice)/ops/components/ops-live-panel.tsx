@@ -1,185 +1,481 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
+import { formatMoney } from "../../../../lib/money";
 import { type LiveAuction, type LiveChatMessage, type LiveSession, liveOps } from "../../../../lib/live-api";
+import s from "./ops-live.module.css";
 
-const input = "w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm";
-const primary = "rounded-xl bg-zinc-950 px-4 py-2 text-sm font-bold text-white disabled:opacity-40";
-const secondary = "rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm font-bold disabled:opacity-40";
-const card = "rounded-2xl border border-zinc-200 bg-white p-5";
-const message = (e: unknown) => (e instanceof Error ? e.message : "Ocurrió un error.");
-const STATUS: Record<LiveSession["status"], string> = { SCHEDULED: "Programado", LIVE: "En vivo", ENDED: "Terminado" };
+/* W6 «En vivo» (design/web/fastpay-web.pen, page «W6 En vivo»): the Ops control room for live selling. */
+
+const message = (e: unknown) => (e instanceof Error ? e.message : "No se pudo completar. Revisa tu conexión y vuelve a intentar.");
 const PROVIDER: Record<LiveSession["videoProvider"], string> = { YOUTUBE: "YouTube", FACEBOOK: "Facebook", TIKTOK: "TikTok" };
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const hour = (iso: string) => new Date(iso).toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit", hour12: false });
+const day = (iso: string) => cap(new Date(iso).toLocaleDateString("es-BO", { weekday: "long", day: "numeric", month: "long" }));
+const minutes = (ms: number) => Math.max(0, Math.round(ms / 60000));
+function length(ms: number) {
+  const m = minutes(ms);
+  return m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}` : `${m} min`;
+}
+function daysLeft(iso: string) {
+  const d = Math.floor((new Date(iso).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400000);
+  return d > 1 ? ` Faltan ${d} días.` : d === 1 ? " Es mañana." : d === 0 ? " Es hoy." : "";
+}
+/** The one-line summary under each live in «Tus vivos». */
+function itemMeta(v: LiveSession) {
+  if (v.status === "LIVE") return v.startedAt ? `Empezó a las ${hour(v.startedAt)}` : "En curso";
+  if (v.status === "SCHEDULED") return v.scheduledFor ? `${day(v.scheduledFor)}, ${hour(v.scheduledFor)}` : "Sin fecha";
+  const end = v.endedAt ?? v.createdAt;
+  return v.startedAt ? `${day(end)}, ${length(Date.parse(end) - Date.parse(v.startedAt))}` : day(end);
+}
 
-type CatalogItem = { id: string; name: string; price: number | null };
+type CatalogItem = { id: string; name: string; price: number | null; imageUrl: string | null };
 
 /** Root products of the branch catalog (public catalog endpoint, same data the store shows). */
 async function loadCatalog(tenant: string, branch: string): Promise<CatalogItem[]> {
   const res = await fetch(`/api/v1/catalog?tenant=${encodeURIComponent(tenant)}&branch=${encodeURIComponent(branch)}`, { cache: "no-store" });
   if (!res.ok) return [];
-  const data = (await res.json()) as { categories?: { products?: { id: string; name: string; price?: number | string | null; presentationParentId?: string | null }[] }[] };
+  const data = (await res.json()) as { categories?: { products?: { id: string; name: string; price?: number | string | null; imageUrl?: string | null; presentationParentId?: string | null }[] }[] };
   const out: CatalogItem[] = [];
   for (const c of data.categories ?? [])
     for (const p of c.products ?? [])
-      if (!p.presentationParentId) out.push({ id: p.id, name: p.name, price: p.price == null ? null : Number(p.price) });
+      if (!p.presentationParentId) out.push({ id: p.id, name: p.name, price: p.price == null ? null : Number(p.price), imageUrl: p.imageUrl ?? null });
   return out;
 }
 
-function NewSession({ onCreated }: { onCreated: (s: LiveSession) => void }) {
-  const [title, setTitle] = useState("");
-  const [videoUrl, setVideoUrl] = useState("");
+/* Icons (stroke 2, 18 px like the design). */
+const Icon = ({ d, size = 18 }: { d: ReactNode; size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
+);
+const IPlus = <Icon d={<path d="M12 5v14M5 12h14" />} />;
+const IStop = <Icon d={<rect x="6" y="6" width="12" height="12" rx="2" />} />;
+const IPlay = <Icon d={<path d="m7 4 13 8-13 8z" />} />;
+const ILink = <Icon d={<><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></>} />;
+const IQr = <Icon d={<><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" /></>} />;
+const IPin = <Icon d={<><path d="M12 17v5" /><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z" /></>} />;
+const IDots = <Icon size={20} d={<><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></>} />;
+const IEyeOff = <Icon d={<><path d="M3 3l18 18" /><path d="M10.6 5.1A10 10 0 0 1 22 12a17 17 0 0 1-3 3.9M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></>} />;
+const IBan = <Icon d={<><circle cx="12" cy="12" r="9" /><path d="m5.7 5.7 12.6 12.6" /></>} />;
+const IVideo = <Icon size={40} d={<><rect x="2" y="6" width="14" height="12" rx="2" /><path d="m16 10 6-3v10l-6-3" /></>} />;
+const IChat = <Icon size={24} d={<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />} />;
+const IChatOff = <Icon d={<><path d="M3 3l18 18" /><path d="M8.5 4.6A8 8 0 0 1 20 15.5M18 18a8 8 0 0 1-8.6 1.1L4 20l1-4.6A8 8 0 0 1 6 6" /></>} />;
+const IInfo = <Icon d={<><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>} />;
+
+/** One confirmation dialog for the whole panel: `ask` resolves true when the action button is pressed. */
+type Confirm = { title: string; body: string; ok: string; cancel: string };
+function useConfirm() {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [state, setState] = useState<(Confirm & { done: (v: boolean) => void }) | null>(null);
+  useEffect(() => {
+    if (state && ref.current && !ref.current.open) ref.current.showModal();
+  }, [state]);
+  const close = (v: boolean) => {
+    ref.current?.close();
+    state?.done(v);
+    setState(null);
+  };
+  const ask = useCallback((c: Confirm) => new Promise<boolean>((done) => setState({ ...c, done })), []);
+  const node = (
+    <dialog ref={ref} className={s.dialog} aria-labelledby="live-confirm-title" onCancel={(e) => { e.preventDefault(); close(false); }}>
+      {state && (
+        <>
+          <h2 id="live-confirm-title" className={s.dialogTitle}>{state.title}</h2>
+          <p className={s.help}>{state.body}</p>
+          <div className={s.actions}>
+            <button type="button" className={s.btn} autoFocus onClick={() => close(false)}>{state.cancel}</button>
+            <button type="button" className={s.btnDanger} onClick={() => close(true)}>{state.ok}</button>
+          </div>
+        </>
+      )}
+    </dialog>
+  );
+  return { ask, node };
+}
+type Ask = ReturnType<typeof useConfirm>["ask"];
+
+function Switch({ on, label, text, disabled, onChange }: { on: boolean; label?: string; text?: string; disabled?: boolean; onChange: () => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} aria-label={label} className={s.switchRow} disabled={disabled} onClick={onChange}>
+      <span className={s.switch} />
+      {text}
+    </button>
+  );
+}
+
+/* ---------- New / edit form ---------- */
+
+const VIDEO_HOST = /^https?:\/\/([\w-]+\.)*(youtube\.com|youtu\.be|facebook\.com|fb\.watch|tiktok\.com)\//i;
+function linkHelp(url: string): { error?: string; help?: string } {
+  const u = url.trim();
+  if (!u) return {};
+  if (!VIDEO_HOST.test(u))
+    return { error: /instagram\./i.test(u) ? "Pega un enlace de YouTube, Facebook o TikTok. Instagram no deja mostrar sus vivos." : "Pega un enlace de YouTube, Facebook o TikTok." };
+  if (/tiktok\.com/i.test(u)) return { help: "Es un vivo de TikTok: tus clientes verán un botón para abrirlo, porque TikTok no deja mostrarlo en la tienda." };
+  return { help: `Es un vivo de ${/facebook\.com|fb\.watch/i.test(u) ? "Facebook" : "YouTube"}: tus clientes lo verán dentro de la tienda.` };
+}
+const pad = (n: number) => String(n).padStart(2, "0");
+const toDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const toTime = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+function SessionForm({ editing, onDone, onCancel }: { editing: LiveSession | null; onDone: (v: LiveSession) => void; onCancel: () => void }) {
+  const when = editing?.scheduledFor ? new Date(editing.scheduledFor) : null;
+  const [title, setTitle] = useState(editing?.title ?? "");
+  const [videoUrl, setVideoUrl] = useState(editing?.videoUrl ?? "");
+  const [later, setLater] = useState(Boolean(when));
+  const [date, setDate] = useState(when ? toDay(when) : "");
+  const [time, setTime] = useState(when ? toTime(when) : "19:00");
+  const [touched, setTouched] = useState(false);
+  const [past, setPast] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const link = linkHelp(videoUrl);
+  const errors = {
+    title: !title.trim() ? "Escribe un título." : undefined,
+    link: !videoUrl.trim() ? "Pega el enlace del vivo." : link.error,
+    date: later && !date ? "Elige el día." : later && past ? "Elige un día y hora que todavía no pasó." : undefined,
+  };
+  const show = (k: keyof typeof errors) => (touched || (k === "link" && link.error) ? errors[k] : undefined);
   async function submit(e: FormEvent) {
     e.preventDefault();
+    setTouched(true);
+    const isPast = later && Boolean(date) && new Date(`${date}T${time || "00:00"}`).getTime() < Date.now();
+    setPast(isPast);
+    if (errors.title || errors.link || (later && !date) || isPast) return;
     setBusy(true);
     setError(null);
+    const scheduledFor = later ? new Date(`${date}T${time || "00:00"}`).toISOString() : null;
     try {
-      onCreated(await liveOps.create({ title, videoUrl }));
-      setTitle("");
-      setVideoUrl("");
+      onDone(editing
+        ? await liveOps.update(editing.id, { title: title.trim(), videoUrl: videoUrl.trim(), scheduledFor })
+        : await liveOps.create({ title: title.trim(), videoUrl: videoUrl.trim(), ...(scheduledFor ? { scheduledFor } : {}) }));
     } catch (err) {
       setError(message(err));
     } finally {
       setBusy(false);
     }
   }
+  const field = (id: string, label: string, k: keyof typeof errors | null, control: ReactNode, help?: string) => (
+    <div className={s.field}>
+      <label htmlFor={id}>{label}</label>
+      {control}
+      {k && show(k) ? <span id={`${id}-msg`} className={s.fieldError}>{show(k)}</span> : help ? <span id={`${id}-msg`} className={s.fieldHelp}>{help}</span> : null}
+    </div>
+  );
+  const aria = (id: string, k: keyof typeof errors, help?: string) => ({ id, "aria-invalid": Boolean(show(k)), "aria-describedby": show(k) || help ? `${id}-msg` : undefined });
   return (
-    <form onSubmit={submit} className={`${card} space-y-3`}>
-      <h2 className="text-lg font-black">Nuevo vivo</h2>
-      <label className="block text-sm font-bold">Título<input className={input} required maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ej.: Nueva colección de verano" /></label>
-      <label className="block text-sm font-bold">Link del vivo<input className={input} required maxLength={500} value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://www.youtube.com/live/… · facebook.com/… · tiktok.com/@…" /></label>
-      <p className="text-xs text-zinc-500">Transmite desde YouTube, Facebook o TikTok y pega aquí el link. TikTok no permite mostrar el video dentro de la tienda: tus clientes verán un botón para abrirlo.</p>
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      <button type="submit" className={primary} disabled={busy}>Crear vivo</button>
+    <form className={`${s.card} ${s.form}`} onSubmit={submit} noValidate aria-labelledby="live-form-title">
+      <div className={s.cardHead}>
+        <h2 id="live-form-title" className={s.cardTitle}>{editing ? `Editar ${editing.title}` : "Nuevo vivo"}</h2>
+        <p className={s.help}>Transmite desde YouTube, Facebook o TikTok y pega aquí el enlace.</p>
+      </div>
+      {field("live-title", "Título", "title", <input {...aria("live-title", "title")} className={s.input} maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ej.: Liquidación de invierno" />)}
+      {field("live-url", "Enlace del vivo", "link", <input {...aria("live-url", "link", link.help)} className={s.input} type="url" inputMode="url" maxLength={500} value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} placeholder="https://www.youtube.com/live/…" />, link.help)}
+      <div className={s.field} role="group" aria-labelledby="live-when">
+        <span id="live-when">¿Cuándo empieza?</span>
+        <div className={s.segmented}>
+          <button type="button" className={s.segment} aria-pressed={!later} onClick={() => setLater(false)}>Ahora</button>
+          <button type="button" className={s.segment} aria-pressed={later} onClick={() => setLater(true)}>Programar</button>
+        </div>
+      </div>
+      {later && (
+        <>
+          <div className={s.pair}>
+            {field("live-day", "Día", "date", <input {...aria("live-day", "date")} className={s.input} type="date" value={date} min={toDay(new Date())} onChange={(e) => { setDate(e.target.value); setPast(false); }} />)}
+            {field("live-hour", "Hora", null, <input id="live-hour" className={s.input} type="time" value={time} onChange={(e) => { setTime(e.target.value); setPast(false); }} />)}
+          </div>
+          <p className={s.help}>Tus clientes verán «Próximo vivo» con el día y la hora en tu tienda.</p>
+        </>
+      )}
+      {error && <p role="alert" className={s.alert}>{error}</p>}
+      <div className={s.actions}>
+        <button type="button" className={s.btn} onClick={onCancel}>Cancelar</button>
+        <button type="submit" className={s.btnPrimary} disabled={busy}>{editing ? "Guardar cambios" : "Crear vivo"}</button>
+      </div>
     </form>
   );
 }
 
-function Chat({ session }: { session: LiveSession }) {
-  const [messages, setMessages] = useState<LiveChatMessage[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [tick, setTick] = useState(0);
+/* ---------- Chat ---------- */
+
+function MessageMenu({ m, onHide, onBlock }: { m: LiveChatMessage; onHide: () => void; onBlock: () => void }) {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    let alive = true;
-    const load = () =>
-      liveOps.chat(session.id, "0").then(
-        (r) => alive && setMessages(r.messages),
-        (e: unknown) => alive && setError(message(e)),
-      );
-    void load();
-    const t = session.status === "LIVE" ? setInterval(() => void load(), 4000) : undefined;
-    return () => {
-      alive = false;
-      if (t) clearInterval(t);
-    };
-  }, [session.id, session.status, tick]);
-  const act = (fn: () => Promise<unknown>) => void fn().then(() => setTick((n) => n + 1), (e: unknown) => setError(message(e)));
+    if (!open) return;
+    wrap.current?.querySelector<HTMLButtonElement>("[role=menuitem]")?.focus();
+    const away = (e: MouseEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("mousedown", away);
+    return () => document.removeEventListener("mousedown", away);
+  }, [open]);
+  const canHide = !m.hidden, canBlock = Boolean(m.customerId) && !m.blocked;
+  if (!canHide && !canBlock) return null;
+  const pick = (fn: () => void) => { setOpen(false); fn(); };
   return (
-    <div className="space-y-2">
-      <h3 className="font-black">Chat {session.status === "LIVE" ? "(se actualiza solo)" : ""}</h3>
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      {messages.length === 0 ? (
-        <p className="text-sm text-zinc-500">Sin comentarios todavía.</p>
-      ) : (
-        <ul className="max-h-80 space-y-1 overflow-y-auto rounded-xl border border-zinc-200 p-2 text-sm">
-          {messages.map((m) => (
-            <li key={m.id} className={`flex items-start justify-between gap-2 rounded-lg px-2 py-1 ${m.hidden ? "text-zinc-400 line-through" : ""}`}>
-              <span><b>{m.author}:</b> {m.body}</span>
-              <span className="flex shrink-0 gap-1">
-                {!m.hidden && <button type="button" className={secondary} onClick={() => act(() => liveOps.hide(session.id, m.id))}>Ocultar</button>}
-                {m.customerId && !m.blocked && (
-                  <button type="button" className={secondary} onClick={() => { if (window.confirm(`¿Bloquear a ${m.author} en tus vivos? Se ocultan sus mensajes.`)) act(() => liveOps.block(session.id, m.customerId!)); }}>Bloquear</button>
-                )}
-                {m.blocked && <span className="text-xs text-red-700">bloqueado</span>}
-              </span>
-            </li>
-          ))}
-        </ul>
+    <div
+      className={s.menuWrap}
+      ref={wrap}
+      onBlur={(e) => { if (!wrap.current?.contains(e.relatedTarget as Node)) setOpen(false); }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") { setOpen(false); wrap.current?.querySelector<HTMLButtonElement>("button")?.focus(); return; }
+        const items = [...(wrap.current?.querySelectorAll<HTMLButtonElement>("[role=menuitem]") ?? [])];
+        if (!items.length) return;
+        const i = items.indexOf(document.activeElement as HTMLButtonElement);
+        const to = e.key === "ArrowDown" ? (i + 1) % items.length : e.key === "ArrowUp" ? (i - 1 + items.length) % items.length : e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : -1;
+        if (to >= 0) { e.preventDefault(); items[to].focus(); }
+      }}
+    >
+      <button type="button" className={s.iconBtn} aria-label={`Acciones del mensaje de ${m.author}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>{IDots}</button>
+      {open && (
+        <div className={s.menu} role="menu">
+          {canHide && <button type="button" role="menuitem" tabIndex={-1} className={s.menuItem} onClick={() => pick(onHide)}>{IEyeOff}Ocultar mensaje</button>}
+          {canBlock && <button type="button" role="menuitem" tabIndex={-1} className={`${s.menuItem} ${s.menuDanger}`} onClick={() => pick(onBlock)}>{IBan}Bloquear a {m.author}</button>}
+        </div>
       )}
     </div>
   );
 }
 
-const AUCTION_STATUS: Record<LiveAuction["status"], string> = { DRAFT: "Preparada", RUNNING: "En curso", CLOSED: "Cerrada", CANCELLED: "Cancelada" };
-const OUTCOME: Record<string, string> = { NO_BIDS: "Sin pujas", PENDING_PAYMENT: "Esperando pago", PAID: "Pagada", UNPAID: "No pagada" };
-
-/** R5b: auctions of a live session (one running at a time). */
-function AuctionsSection({ session }: { session: LiveSession }) {
-  const [list, setList] = useState<LiveAuction[]>([]);
+function Chat({ session, ask }: { session: LiveSession; ask: Ask }) {
+  const [messages, setMessages] = useState<LiveChatMessage[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
-  const products = session.products ?? [];
-  const [form, setForm] = useState({ productId: "", startPrice: "", minIncrement: "5", durationSeconds: "120", paymentMinutes: "30" });
   useEffect(() => {
     let alive = true;
-    const load = () => liveOps.auctions(session.id).then((r) => alive && setList(r.auctions), (e: unknown) => alive && setError(message(e)));
+    const load = () => liveOps.chat(session.id, "0").then((r) => alive && setMessages(r.messages), (e: unknown) => alive && setError(message(e)));
+    void load();
+    const t = session.status === "LIVE" ? setInterval(() => void load(), 3000) : undefined;
+    return () => {
+      alive = false;
+      if (t) clearInterval(t);
+    };
+  }, [session.id, session.status, tick]);
+  const act = (fn: () => Promise<unknown>) => { setError(null); void fn().then(() => setTick((n) => n + 1), (e: unknown) => setError(message(e))); };
+  const closed = !session.chatEnabled || session.status === "ENDED";
+  const last = session.status === "LIVE" ? messages[messages.length - 1] : undefined;
+  return (
+    <section className={s.card} aria-labelledby="live-chat-title">
+      <div className={s.cardHead}>
+        <h2 id="live-chat-title" className={s.cardTitle}>Chat</h2>
+        {messages.length > 0 && <p className={s.help}>{session.status === "LIVE" ? "Se actualiza solo. " : ""}Toca «…» para ocultar un mensaje o bloquear a alguien.</p>}
+      </div>
+      <p className={s.sr} aria-live="polite">{last && !last.hidden ? `${last.author}: ${last.body}` : ""}</p>
+      {error && <p role="alert" className={s.alert}>{error}</p>}
+      {closed && session.status === "LIVE" && <p className={s.notice}>{IChatOff}<span>Cerraste el chat: tus clientes ven el vivo pero no pueden escribir. Ábrelo con «Chat abierto».</span></p>}
+      {messages.length === 0 ? (
+        !closed && <div className={s.empty}>{IChat}<span>Sin comentarios todavía. Invita a tus seguidores a preguntar por los productos.</span></div>
+      ) : (
+        <ul className={s.chat}>
+          {messages.map((m) => (
+            <li key={m.id} className={s.msg}>
+              <div className={s.grow}>
+                <span className={s.author}>{m.author}</span>
+                <span className={s.at}>{hour(m.at)}</span>
+                {m.hidden ? <p className={s.hiddenMsg}>{m.blocked ? "Mensaje oculto: bloqueaste a esta persona" : "Mensaje oculto"}</p> : <p className={s.body1}>{m.body}</p>}
+              </div>
+              <MessageMenu
+                m={m}
+                onHide={() => act(() => liveOps.hide(session.id, m.id))}
+                onBlock={() => void ask({ title: `¿Bloquear a ${m.author}?`, body: "No podrá escribir en tus vivos y se ocultan sus mensajes.", ok: "Bloquear", cancel: "Volver" }).then((ok) => { if (ok) act(() => liveOps.block(session.id, m.customerId!)); })}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/* ---------- Auctions ---------- */
+
+function useAuctions(sessionId: string) {
+  const [list, setList] = useState<LiveAuction[]>([]);
+  const [offset, setOffset] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      liveOps.auctions(sessionId).then(
+        (r) => {
+          if (!alive) return;
+          setList(r.auctions);
+          const now = r.auctions[0]?.serverNow;
+          if (now) setOffset(Date.parse(now) - Date.now());
+        },
+        (e: unknown) => alive && setError(message(e)),
+      );
     void load();
     const t = setInterval(() => void load(), 3000);
     return () => {
       alive = false;
       clearInterval(t);
     };
-  }, [session.id, tick]);
-  const act = (fn: () => Promise<unknown>) => {
-    setError(null);
-    void fn().then(() => setTick((n) => n + 1), (e: unknown) => setError(message(e)));
+  }, [sessionId, tick]);
+  const act = (fn: () => Promise<unknown>) => { setError(null); return fn().then(() => { setTick((n) => n + 1); return true; }, (e: unknown) => { setError(message(e)); return false; }); };
+  return { list, offset, error, act };
+}
+
+function Countdown({ endsAt, offset }: { endsAt: string; offset: number }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const left = Math.max(0, Math.ceil((Date.parse(endsAt) - now - offset) / 1000));
+  return <span className={s.time}>{left > 0 ? `Quedan ${Math.floor(left / 60)}:${pad(left % 60)}` : "Cerrando…"}</span>;
+}
+
+const terms = (a: LiveAuction) => `Base ${formatMoney(a.startPrice)}, sube de a ${formatMoney(a.minIncrement)}`;
+function outcome(a: LiveAuction): [string, string, string] {
+  const won = a.winnerName && a.currentPrice != null ? `Ganó ${a.winnerName} con ${formatMoney(a.currentPrice)}.` : "";
+  if (a.status === "DRAFT") return [`${terms(a)}, ${a.durationSeconds} segundos.`, "", ""];
+  if (a.status === "RUNNING") return [`${terms(a)}.`, "En curso", s.tagLive];
+  if (a.status === "CANCELLED") return ["La cancelaste. No hubo ganador.", "Cancelada", ""];
+  switch (a.outcome) {
+    case "PENDING_PAYMENT": return [`${won} Tiene hasta las ${a.paymentDeadline ? hour(a.paymentDeadline) : "—"} para pagar.`, "Esperando pago", ""];
+    case "PAID": return [`${won} Ya pagó${a.orderNumber ? `: pedido #${a.orderNumber}` : ""}.`, "Pagada", s.tagOk];
+    case "UNPAID": return [`${won} No pagó a tiempo.`, "No pagada", s.tagBad];
+    default: return ["Nadie ofertó.", "Sin ofertas", ""];
+  }
+}
+
+const AUCTION_DEFAULTS = { productId: "", startPrice: "", minIncrement: "5", durationSeconds: "90", paymentMinutes: "30" };
+function AuctionForm({ session, onCreate, onCancel }: { session: LiveSession; onCreate: (b: Parameters<typeof liveOps.createAuction>[1]) => Promise<boolean>; onCancel: () => void }) {
+  const products = session.products ?? [];
+  const [f, setF] = useState({ ...AUCTION_DEFAULTS, productId: session.pinnedProductId ?? "" });
+  const [touched, setTouched] = useState(false);
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }));
+  const num = (v: string) => Number(v.replace(",", "."));
+  const errors: Partial<Record<keyof typeof f, string>> = {
+    productId: !f.productId ? "Elige un producto." : undefined,
+    startPrice: !(num(f.startPrice) >= 1) ? "Desde Bs 1." : undefined,
+    minIncrement: !(num(f.minIncrement) >= 0.5) ? "Desde Bs 0.50." : undefined,
+    durationSeconds: !(num(f.durationSeconds) >= 30 && num(f.durationSeconds) <= 3600) ? "Entre 30 y 3600." : undefined,
+    paymentMinutes: !(num(f.paymentMinutes) >= 5 && num(f.paymentMinutes) <= 1440) ? "Entre 5 y 1440." : undefined,
   };
-  const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setTouched(true);
+    if (Object.values(errors).some(Boolean)) return;
+    if (await onCreate({ productId: f.productId, startPrice: num(f.startPrice), minIncrement: num(f.minIncrement), durationSeconds: num(f.durationSeconds), paymentMinutes: num(f.paymentMinutes) })) onCancel();
+  }
+  const input = (k: keyof typeof f, label: string, help?: string) => {
+    const id = `auction-${k}`, err = touched ? errors[k] : undefined;
+    return (
+      <div className={s.field}>
+        <label htmlFor={id}>{label}</label>
+        <input id={id} className={s.input} inputMode="decimal" value={f[k]} onChange={set(k)} aria-invalid={Boolean(err)} aria-describedby={err || help ? `${id}-msg` : undefined} />
+        {err ? <span id={`${id}-msg`} className={s.fieldError}>{err}</span> : help ? <span id={`${id}-msg`} className={s.fieldHelp}>{help}</span> : null}
+      </div>
+    );
+  };
   return (
-    <div className="space-y-3">
-      <h3 className="font-black">Subastas</h3>
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      {session.status !== "ENDED" && (
-        <form
-          className="grid gap-2 rounded-xl bg-zinc-50 p-3 sm:grid-cols-5"
-          onSubmit={(e) => {
-            e.preventDefault();
-            act(() => liveOps.createAuction(session.id, { productId: form.productId, startPrice: Number(form.startPrice), minIncrement: Number(form.minIncrement), durationSeconds: Number(form.durationSeconds), paymentMinutes: Number(form.paymentMinutes) }));
-          }}
-        >
-          <label className="text-xs font-bold sm:col-span-2">Producto<select className={input} required value={form.productId} onChange={set("productId")}><option value="">Elige un producto destacado</option>{products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-          <label className="text-xs font-bold">Precio base (Bs)<input className={input} required type="number" min={1} step="0.5" value={form.startPrice} onChange={set("startPrice")} /></label>
-          <label className="text-xs font-bold">Incremento (Bs)<input className={input} required type="number" min={0.5} step="0.5" value={form.minIncrement} onChange={set("minIncrement")} /></label>
-          <label className="text-xs font-bold">Duración (seg)<input className={input} required type="number" min={30} max={3600} value={form.durationSeconds} onChange={set("durationSeconds")} /></label>
-          <label className="text-xs font-bold">Plazo de pago (min)<input className={input} required type="number" min={5} max={1440} value={form.paymentMinutes} onChange={set("paymentMinutes")} /></label>
-          <div className="flex items-end sm:col-span-4"><button type="submit" className={secondary} disabled={!products.length}>Preparar subasta</button></div>
-          <p className="text-xs text-zinc-500 sm:col-span-5">Si alguien puja en los últimos 15 segundos, la subasta se alarga 15 segundos. El ganador paga con QR dentro del plazo.</p>
-        </form>
-      )}
-      {list.length > 0 && (
-        <ul className="divide-y divide-zinc-100 rounded-xl border border-zinc-200 text-sm">
-          {list.map((a) => (
-            <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
-              <span>
-                <b>{a.product.name}</b> · {AUCTION_STATUS[a.status]}{a.outcome ? ` · ${OUTCOME[a.outcome]}` : ""}
-                <span className="block text-xs text-zinc-500">
-                  Base Bs {a.startPrice.toFixed(2)} · +Bs {a.minIncrement.toFixed(2)} · {a.bidCount} pujas
-                  {a.currentPrice != null ? ` · actual Bs ${a.currentPrice.toFixed(2)}` : ""}
-                  {a.winnerName ? ` · ganó ${a.winnerName}` : ""}{a.orderNumber ? ` · pedido #${a.orderNumber}` : ""}
-                </span>
-              </span>
-              <span className="flex gap-2">
-                {a.status === "DRAFT" && <button type="button" className={primary} disabled={session.status !== "LIVE"} onClick={() => act(() => liveOps.startAuction(a.id))}>Iniciar</button>}
-                {(a.status === "DRAFT" || a.status === "RUNNING") && <button type="button" className={secondary} onClick={() => { if (window.confirm("¿Cancelar esta subasta? No habrá ganador.")) act(() => liveOps.cancelAuction(a.id)); }}>Cancelar</button>}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+    <form className={s.form} onSubmit={submit} noValidate aria-labelledby="auction-form-title">
+      <div className={s.cardHead}>
+        <h3 id="auction-form-title" className={s.cardTitle}>Preparar subasta</h3>
+        <p className={s.help}>Elige un producto del vivo. La inicias cuando lo muestres en cámara.</p>
+      </div>
+      <div className={s.field}>
+        <label htmlFor="auction-productId">Producto</label>
+        <select id="auction-productId" className={s.input} value={f.productId} onChange={set("productId")} aria-invalid={Boolean(touched && errors.productId)} aria-describedby={(touched && errors.productId) || !products.length ? "auction-productId-msg" : undefined}>
+          <option value="">Elige un producto del vivo</option>
+          {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+        {touched && errors.productId ? <span id="auction-productId-msg" className={s.fieldError}>{errors.productId}</span> : !products.length ? <span id="auction-productId-msg" className={s.fieldHelp}>Primero enciende productos en «Productos del vivo».</span> : null}
+      </div>
+      <div className={s.pair}>{input("startPrice", "Precio base (Bs)")}{input("minIncrement", "Sube de a (Bs)")}</div>
+      <div className={s.pair}>{input("durationSeconds", "Dura (segundos)")}{input("paymentMinutes", "Plazo de pago (min)", "Si no paga a tiempo, la subasta queda como no pagada.")}</div>
+      <p className={s.help}>Si alguien ofrece en los últimos 15 segundos, la subasta se alarga 15 segundos más.</p>
+      <div className={s.actions}>
+        <button type="button" className={s.btn} onClick={onCancel}>Cancelar</button>
+        <button type="submit" className={s.btnPrimary}>Preparar subasta</button>
+      </div>
+    </form>
   );
 }
 
-function SessionPanel({ id, tenantCode, branchCode, onChanged }: { id: string; tenantCode: string; branchCode: string; onChanged: () => void }) {
-  const [s, setS] = useState<LiveSession | null>(null);
+function Auctions({ session, ask }: { session: LiveSession; ask: Ask }) {
+  const { list, offset, error, act } = useAuctions(session.id);
+  const [preparing, setPreparing] = useState(false);
+  const running = list.find((a) => a.status === "RUNNING");
+  const rest = list.filter((a) => a !== running);
+  const cancel = (a: LiveAuction) =>
+    void ask({ title: "¿Cancelar la subasta?", body: "No habrá ganador y las ofertas de esta subasta se descartan.", ok: "Cancelar subasta", cancel: "Volver" }).then((ok) => { if (ok) void act(() => liveOps.cancelAuction(a.id)); });
+  const open = session.status !== "ENDED";
+  if (!open && list.length === 0) return null;
+  return (
+    <>
+      {running && (
+        <section className={`${s.card} ${s.cardAuction}`} aria-labelledby="auction-running">
+          <div className={s.auctionHead}>
+            <h2 id="auction-running" className={`${s.cardTitle} ${s.grow}`}>Subasta en curso</h2>
+            {running.endsAt && <Countdown endsAt={running.endsAt} offset={offset} />}
+          </div>
+          <p className={s.help}>{running.product.name}. {terms(running)}.</p>
+          <div className={s.bid}>
+            <span className={s.bidLabel}>Oferta más alta</span>
+            <span className={s.bidValue}>{running.currentPrice != null ? formatMoney(running.currentPrice) : "Sin ofertas"}</span>
+            <span className={s.meta}>{running.bidCount ? `${running.winnerName ? `${running.winnerName}, ` : ""}${running.bidCount} ${running.bidCount === 1 ? "oferta" : "ofertas"}` : `Nadie ofertó todavía. Empieza en ${formatMoney(running.startPrice)}.`}</span>
+          </div>
+          <div className={s.row}><button type="button" className={s.btn} onClick={() => cancel(running)}>Cancelar subasta</button></div>
+        </section>
+      )}
+      <section className={s.card} aria-labelledby="auctions-title">
+        {preparing ? (
+          <AuctionForm session={session} onCreate={(b) => act(() => liveOps.createAuction(session.id, b))} onCancel={() => setPreparing(false)} />
+        ) : (
+          <div className={s.liveHead}>
+            <div className={`${s.cardHead} ${s.grow}`}>
+              <h2 id="auctions-title" className={s.cardTitle}>Subastas del vivo</h2>
+              <p className={s.help}>{rest.some((a) => a.status === "DRAFT") ? "Las preparadas esperan a que las inicies." : "Prepara una subasta y iníciala cuando muestres el producto."}</p>
+            </div>
+            {open && <button type="button" className={s.btn} onClick={() => setPreparing(true)}>{IPlus}Preparar</button>}
+          </div>
+        )}
+        {error && <p role="alert" className={s.alert}>{error}</p>}
+        {rest.length > 0 && (
+          <ul className={s.auctions}>
+            {rest.map((a) => {
+              const [text, tag, tone] = outcome(a);
+              return (
+                <li key={a.id} className={s.auction}>
+                  <div className={s.grow}>
+                    <div className={s.productName}>{a.product.name}</div>
+                    <div className={s.meta}>{text}</div>
+                  </div>
+                  {a.status === "DRAFT" ? (
+                    <span className={s.row}>
+                      <button type="button" className={s.btnPrimary} disabled={session.status !== "LIVE" || Boolean(running)} title={session.status !== "LIVE" ? "Inicia el vivo primero" : running ? "Ya hay una subasta en curso" : undefined} onClick={() => void act(() => liveOps.startAuction(a.id))}>Iniciar</button>
+                      <button type="button" className={s.btn} onClick={() => cancel(a)}>Cancelar</button>
+                    </span>
+                  ) : tag ? <span className={`${s.tag} ${tone}`}>{tag}</span> : null}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    </>
+  );
+}
+
+/* ---------- Selected live ---------- */
+
+function SessionView({ id, tenantCode, branchCode, ask, onChanged, onEdit }: { id: string; tenantCode: string; branchCode: string; ask: Ask; onChanged: () => void; onEdit: (v: LiveSession) => void }) {
+  const [v, setV] = useState<LiveSession | null>(null);
   const [catalog, setCatalog] = useState<CatalogItem[]>([]);
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 60000);
+    return () => clearInterval(t);
+  }, []);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
-    liveOps.get(id).then((x) => alive && setS(x), (e: unknown) => alive && setError(message(e)));
+    liveOps.get(id).then((x) => alive && setV(x), (e: unknown) => alive && setError(message(e)));
     void loadCatalog(tenantCode, branchCode).then((c) => alive && setCatalog(c));
     return () => {
       alive = false;
@@ -189,7 +485,7 @@ function SessionPanel({ id, tenantCode, branchCode, onChanged }: { id: string; t
     setBusy(true);
     setError(null);
     try {
-      setS(await fn());
+      setV(await fn());
       onChanged();
     } catch (e) {
       setError(message(e));
@@ -197,101 +493,181 @@ function SessionPanel({ id, tenantCode, branchCode, onChanged }: { id: string; t
       setBusy(false);
     }
   }
-  if (!s) return <section className={card}>{error ? <p role="alert">{error}</p> : <p>Cargando…</p>}</section>;
-  const featured = (s.products ?? []).map((p) => p.id);
-  const toggle = (pid: string) => run(() => liveOps.update(s.id, { productIds: featured.includes(pid) ? featured.filter((x) => x !== pid) : [...featured, pid] }));
+  if (!v) return <div className={s.col}><section className={s.card}>{error ? <p role="alert" className={s.alert}>{error}</p> : <p className={s.help}>Cargando…</p>}</section></div>;
+  const featured = (v.products ?? []).map((p) => p.id);
+  const toggle = (pid: string) => run(() => liveOps.update(v.id, { productIds: featured.includes(pid) ? featured.filter((x) => x !== pid) : [...featured, pid] }));
+  const pin = (pid: string | null) => run(() => liveOps.update(v.id, { pinnedProductId: pid }));
   const publicUrl = typeof window === "undefined" ? "" : `${window.location.origin.replace("//ops.", "//app.").replace("//admin.", "//app.")}/live/${tenantCode}/${branchCode}`;
+  const provider = PROVIDER[v.videoProvider];
+  const end = () => void ask({ title: "¿Terminar el vivo?", body: `Tu tienda deja de mostrarlo y el chat se cierra. Recuerda cortar también la transmisión en ${provider}.`, ok: "Terminar vivo", cancel: "Seguir en vivo" }).then((ok) => { if (ok) void run(() => liveOps.end(v.id)); });
+  const copy = () => void navigator.clipboard.writeText(publicUrl).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }, () => setError("No se pudo copiar. Copia el enlace a mano: " + publicUrl));
+  const meta =
+    v.status === "LIVE" ? `En ${provider}. ${v.startedAt ? `Empezó a las ${hour(v.startedAt)}, hace ${length(now - Date.parse(v.startedAt))}.` : ""}`
+    : v.status === "SCHEDULED" ? (v.scheduledFor ? `${day(v.scheduledFor)}, ${hour(v.scheduledFor)}.${daysLeft(v.scheduledFor)}` : "Sin fecha. Inícialo cuando empieces a transmitir.")
+    : `${day(v.endedAt ?? v.createdAt)}${v.startedAt && v.endedAt ? `, de ${hour(v.startedAt)} a ${hour(v.endedAt)}` : ""}. El chat está cerrado.`;
+  const tag = v.status === "LIVE" ? <span className={`${s.tag} ${s.tagLive}`}>En vivo</span> : <span className={s.tag}>{v.status === "SCHEDULED" ? "Programado" : "Terminado"}</span>;
+  const shown = v.status === "ENDED" ? catalog.filter((p) => featured.includes(p.id)) : catalog;
   return (
-    <section className={`${card} space-y-5`}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-black">{s.title}</h2>
-          <p className="text-sm text-zinc-500">{PROVIDER[s.videoProvider]} · <a className="underline" href={s.videoUrl} target="_blank" rel="noreferrer">abrir el vivo</a></p>
-        </div>
-        <span className={`rounded-full px-3 py-1 text-xs font-bold ${s.status === "LIVE" ? "bg-red-100 text-red-800" : "bg-zinc-100 text-zinc-700"}`}>{STATUS[s.status]}</span>
-      </div>
-      {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-      <div className="flex flex-wrap gap-2">
-        {s.status === "SCHEDULED" && <button type="button" className={primary} disabled={busy} onClick={() => void run(() => liveOps.start(s.id))}>Iniciar vivo</button>}
-        {s.status === "LIVE" && <button type="button" className={primary} disabled={busy} onClick={() => { if (window.confirm("¿Terminar el vivo? El chat se cierra.")) void run(() => liveOps.end(s.id)); }}>Terminar vivo</button>}
-        {s.status !== "ENDED" && (
-          <label className="flex items-center gap-2 text-sm font-bold">
-            <input type="checkbox" checked={s.chatEnabled} disabled={busy} onChange={(e) => void run(() => liveOps.update(s.id, { chatEnabled: e.target.checked }))} /> Chat abierto
-          </label>
-        )}
-      </div>
-      <p className="break-all text-sm">Comparte con tus clientes: <a className="font-mono font-bold underline" href={publicUrl} target="_blank" rel="noreferrer">{publicUrl}</a></p>
-      {s.status !== "ENDED" && (
-        <p className="text-sm">
-          <a className={secondary} href={`${publicUrl}/qr`} target="_blank" rel="noreferrer">Mostrar QR en pantalla ↗</a>{" "}
-          <span className="text-zinc-500">Ábrelo en otra pantalla o agrégalo como «fuente de navegador» en OBS/StreamYard: tus seguidores lo escanean y compran.</span>
-        </p>
-      )}
+    <>
+      <div className={s.col}>
+        <section className={s.card} aria-labelledby="live-title">
+          <div className={s.liveHead}>
+            <div className={`${s.cardHead} ${s.grow}`} style={{ gap: 4 }}>
+              {tag}
+              <h2 id="live-title" className={s.liveTitle}>{v.title}</h2>
+              <p className={s.help}>{meta}</p>
+            </div>
+            {v.status === "LIVE" && <button type="button" className={s.btnDanger} disabled={busy} onClick={end}>{IStop}Terminar vivo</button>}
+          </div>
+          {error && <p role="alert" className={s.alert}>{error}</p>}
+          {v.status === "SCHEDULED" && (
+            <>
+              <p className={s.help}>Cuando empieces a transmitir en {provider}, toca «Iniciar vivo»: tu tienda lo muestra al instante.</p>
+              <div className={s.row}>
+                <button type="button" className={s.btnDanger} disabled={busy} onClick={() => void run(() => liveOps.start(v.id))}>{IPlay}Iniciar vivo</button>
+                <button type="button" className={s.btn} disabled={busy} onClick={() => onEdit(v)}>Editar</button>
+              </div>
+            </>
+          )}
+          {v.status === "LIVE" && (
+            <>
+              <div className={s.preview}>
+                {v.embedUrl ? <iframe src={v.embedUrl} title={`Vista previa: ${v.title}`} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen /> : <>{IVideo}<a href={v.videoUrl} target="_blank" rel="noreferrer" style={{ color: "inherit" }}>Abrir el vivo en {provider}</a></>}
+              </div>
+              <Switch on={v.chatEnabled} text="Chat abierto" disabled={busy} onChange={() => void run(() => liveOps.update(v.id, { chatEnabled: !v.chatEnabled }))} />
+            </>
+          )}
+          {v.status !== "ENDED" && (
+            <>
+              <div className={s.row}>
+                <button type="button" className={s.btn} onClick={copy} aria-live="polite">{ILink}{copied ? "Enlace copiado" : "Copiar enlace"}</button>
+                <a className={s.btn} href={`${publicUrl}/qr`} target="_blank" rel="noreferrer">{IQr}QR en pantalla</a>
+              </div>
+              <p className={s.help}>Abre el QR en otra pantalla o agrégalo en OBS o StreamYard: tus seguidores lo escanean y compran.</p>
+            </>
+          )}
+          {v.status === "ENDED" && <p className={s.notice}>{IInfo}<span>Un vivo terminado ya no aparece en tu tienda. Para volver a transmitir, crea uno nuevo.</span></p>}
+        </section>
 
-      <div>
-        <h3 className="mb-2 font-black">Productos destacados</h3>
-        {s.status === "ENDED" ? (
-          <p className="text-sm text-zinc-500">{featured.length} productos destacados.</p>
-        ) : (
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {catalog.map((p) => {
-              const on = featured.includes(p.id);
-              return (
-                <li key={p.id} className={`flex items-center justify-between gap-2 rounded-xl border p-2 text-sm ${on ? "border-zinc-900" : "border-zinc-200"}`}>
-                  <label className="flex items-center gap-2"><input type="checkbox" checked={on} disabled={busy} onChange={() => void toggle(p.id)} />{p.name}{p.price != null && <span className="text-zinc-500"> · Bs {p.price.toFixed(2)}</span>}</label>
-                  {on && (
-                    <button type="button" className={secondary} disabled={busy} onClick={() => void run(() => liveOps.update(s.id, { pinnedProductId: s.pinnedProductId === p.id ? null : p.id }))}>
-                      {s.pinnedProductId === p.id ? "Fijado ★" : "Fijar"}
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        <p className="mt-1 text-xs text-zinc-500">El producto fijado aparece grande junto al video.</p>
-      </div>
-      <AuctionsSection session={s} />
-      <Chat session={s} />
-    </section>
-  );
-}
-
-/** R5a: live selling from Ops (ADMIN and MANAGER). */
-export default function OpsLivePanel({ tenantCode, branchCode }: { tenantCode: string; branchCode: string }) {
-  const [sessions, setSessions] = useState<LiveSession[]>([]);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [revision, setRevision] = useState(0);
-  useEffect(() => {
-    let alive = true;
-    liveOps.list().then((r) => alive && setSessions(r.sessions), (e: unknown) => alive && setError(message(e)));
-    return () => {
-      alive = false;
-    };
-  }, [revision]);
-  return (
-    <div className="grid gap-6 lg:grid-cols-[22rem_1fr]">
-      <div className="space-y-4">
-        <NewSession onCreated={(s) => { setSelected(s.id); setRevision((r) => r + 1); }} />
-        <section className={card}>
-          <h2 className="mb-2 text-lg font-black">Vivos</h2>
-          {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-          {sessions.length === 0 ? <p className="text-sm text-zinc-500">Todavía no creaste ningún vivo.</p> : (
-            <ul className="divide-y divide-zinc-100">
-              {sessions.map((s) => (
-                <li key={s.id}>
-                  <button type="button" aria-pressed={selected === s.id} onClick={() => setSelected(s.id)} className={`w-full py-2 text-left ${selected === s.id ? "font-black" : ""}`}>
-                    <span className="block">{s.title}</span>
-                    <span className="block text-xs text-zinc-500">{STATUS[s.status]} · {PROVIDER[s.videoProvider]} · {s.featuredCount ?? 0} productos</span>
-                  </button>
-                </li>
-              ))}
+        <section className={s.card} aria-labelledby="live-products">
+          <div className={s.cardHead}>
+            <h2 id="live-products" className={s.cardTitle}>Productos del vivo</h2>
+            <p className={s.help}>{v.status === "ENDED" ? `${featured.length} ${featured.length === 1 ? "producto estuvo" : "productos estuvieron"} en este vivo.` : "Los encendidos aparecen bajo el video. El fijado sale primero, en grande."}</p>
+          </div>
+          {shown.length > 0 && (
+            <ul className={s.products}>
+              {shown.map((p) => {
+                const on = featured.includes(p.id), pinned = v.pinnedProductId === p.id;
+                return (
+                  <li key={p.id} className={s.product}>
+                    {p.imageUrl ? <img className={s.photo} src={p.imageUrl} alt="" /> : <span className={s.photo} />}
+                    <div className={s.grow}>
+                      <div className={s.productName}>{p.name}</div>
+                      {p.price != null && <div className={s.meta}>{formatMoney(p.price)}</div>}
+                    </div>
+                    {v.status !== "ENDED" && (
+                      <>
+                        {on && (pinned
+                          ? <button type="button" className={s.btn} aria-pressed="true" disabled={busy} onClick={() => void pin(null)} title="Quitar el fijado">{IPin}Fijado</button>
+                          : <button type="button" className={s.btn} aria-pressed="false" disabled={busy} onClick={() => void pin(p.id)}>{IPin}Fijar</button>)}
+                        <Switch on={on} label={`Mostrar ${p.name} en el vivo`} disabled={busy} onChange={() => void toggle(p.id)} />
+                      </>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </section>
       </div>
-      <div>{selected ? <SessionPanel key={selected} id={selected} tenantCode={tenantCode} branchCode={branchCode} onChanged={() => setRevision((r) => r + 1)} /> : <p className="text-zinc-500">Crea un vivo o elige uno de la lista.</p>}</div>
+      <div className={`${s.col} ${s.side}`}>
+        <Auctions session={v} ask={ask} />
+        {v.status !== "SCHEDULED" && <Chat session={v} ask={ask} />}
+      </div>
+    </>
+  );
+}
+
+/* ---------- Panel ---------- */
+
+/** R5a: live selling from Ops (ADMIN and MANAGER). */
+export default function OpsLivePanel({ tenantCode, branchCode }: { tenantCode: string; branchCode: string }) {
+  const [sessions, setSessions] = useState<LiveSession[] | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [form, setForm] = useState<{ editing: LiveSession | null } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [revision, setRevision] = useState(0);
+  const [saved, setSaved] = useState(0);
+  const { ask, node: dialog } = useConfirm();
+  useEffect(() => {
+    let alive = true;
+    liveOps.list().then(
+      (r) => {
+        if (!alive) return;
+        setSessions(r.sessions);
+        setSelected((cur) => cur ?? (r.sessions.find((x) => x.status === "LIVE") ?? r.sessions.find((x) => x.status === "SCHEDULED") ?? r.sessions[0])?.id ?? null);
+      },
+      (e: unknown) => alive && setError(message(e)),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [revision]);
+  const groups: [string, LiveSession[]][] = [
+    ["Ahora", (sessions ?? []).filter((x) => x.status === "LIVE")],
+    ["Programados", (sessions ?? []).filter((x) => x.status === "SCHEDULED")],
+    ["Terminados", (sessions ?? []).filter((x) => x.status === "ENDED")],
+  ];
+  const done = (v: LiveSession) => { setForm(null); setSelected(v.id); setSaved((n) => n + 1); setRevision((r) => r + 1); };
+  const formView = form && <div className={s.col}><SessionForm key={form.editing?.id ?? "new"} editing={form.editing} onDone={done} onCancel={() => setForm(null)} /></div>;
+  return (
+    <div>
+      <div className={s.head}>
+        <div>
+          <h1 className={s.title}>En vivo</h1>
+          <p className={s.subtitle}>Lo que tus clientes ven en la tienda mientras transmites.</p>
+        </div>
+        {sessions && sessions.length > 0 && !form && <button type="button" className={s.btn} onClick={() => setForm({ editing: null })}>{IPlus}Nuevo vivo</button>}
+      </div>
+      {error && <p role="alert" className={s.alert}>{error}</p>}
+      {sessions && sessions.length === 0 ? (
+        formView ?? (
+          <section className={s.card} style={{ alignItems: "center", textAlign: "center", maxWidth: 420, margin: "0 auto" }}>
+            {IVideo}
+            <h2 className={s.cardTitle}>Todavía no hiciste vivos</h2>
+            <p className={s.help}>Transmite desde YouTube, Facebook o TikTok y tus clientes compran mientras te ven.</p>
+            <button type="button" className={s.btnPrimary} onClick={() => setForm({ editing: null })}>{IPlus}Nuevo vivo</button>
+          </section>
+        )
+      ) : sessions ? (
+        <div className={s.body}>
+          <nav className={s.card} aria-labelledby="live-list-title">
+            <h2 id="live-list-title" className={s.cardTitle}>Tus vivos</h2>
+            {groups.map(([label, items]) => items.length > 0 && (
+              <div key={label} className={s.col} style={{ gap: 8 }}>
+                <h3 className={s.group}>{label}</h3>
+                <ul className={s.list}>
+                  {items.map((x) => (
+                    <li key={x.id}>
+                      <button type="button" className={s.item} aria-current={!form && selected === x.id} onClick={() => { setForm(null); setSelected(x.id); }}>
+                        <span className={s.row} style={{ flexWrap: "nowrap" }}>
+                          <span className={`${s.itemName} ${s.grow}`}>{x.title}</span>
+                          {x.status === "LIVE" && <span className={`${s.tag} ${s.tagLive}`}>En vivo</span>}
+                        </span>
+                        <span className={s.meta}>{itemMeta(x)}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+          {formView ?? (selected && <SessionView key={`${selected}:${saved}`} id={selected} tenantCode={tenantCode} branchCode={branchCode} ask={ask} onChanged={() => setRevision((r) => r + 1)} onEdit={(v) => setForm({ editing: v })} />)}
+        </div>
+      ) : (
+        <p className={s.help}>Cargando…</p>
+      )}
+      {dialog}
     </div>
   );
 }
