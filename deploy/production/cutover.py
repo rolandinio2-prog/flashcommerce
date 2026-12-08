@@ -121,9 +121,14 @@ def migrate():
         if psql(f"select count(*) from supabase_migrations.schema_migrations where version='{version}'").strip() == '1':
             emit(f'MIGRATION_{version}=ALREADY_APPLIED'); continue
         sql = (RELEASE / f'supabase/migrations/{version}_{name}.sql').read_text()
-        psql('begin;\nset local role postgres;\n' + sql + '\nreset role;\n'
+        # Migrations run as postgres so their objects are owned like the rest of the schema. The realtime
+        # schema belongs to supabase_realtime_admin, which postgres cannot alter («must be owner of table
+        # messages»): a migration that touches realtime.* runs as supabase_admin instead.
+        as_admin = re.search(r'\b(on|alter table|policy\s+\w+\s+on)\s+realtime\.', sql, re.I) is not None
+        role, reset = ('', '\n') if as_admin else ('set local role postgres;\n', '\nreset role;\n')
+        psql('begin;\n' + role + sql + reset +
              f"insert into supabase_migrations.schema_migrations(version,name,statements) values ('{version}','{name}','{{}}');\ncommit;\n")
-        emit(f'MIGRATION_{version}=PASS')
+        emit(f'MIGRATION_{version}=PASS' + (' AS_SUPABASE_ADMIN' if as_admin else ''))
     assert migrations() == MIGRATION_COUNT
 
 def switch(a):
