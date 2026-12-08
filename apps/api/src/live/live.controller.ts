@@ -203,6 +203,12 @@ export class PublicLiveController {
     return this.live.current(tenant, branch);
   }
 
+  @Post('sessions/:id/watch')
+  @Throttle({ default: { limit: 12, ttl: 60_000 } })
+  watch(@Param('id') id: string, @Body() body: { viewer?: unknown }) {
+    return this.live.watch(id, body);
+  }
+
   @Get('sessions/:id/chat')
   @Header('Cache-Control', 'no-store')
   @Throttle({ default: { limit: 60, ttl: 60_000 } })

@@ -3,7 +3,7 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 
 import { FlashApiError } from "../../../lib/flash-api";
-import { type LiveChatMessage, type LiveProduct, type PublicLive, liveDate, livePublic } from "../../../lib/live-api";
+import { type LiveChatMessage, type LiveProduct, type PublicLive, liveDate, liveDay, livePublic, watching } from "../../../lib/live-api";
 import { formatMoney } from "../../../lib/money";
 import { Icon } from "./fp-icons";
 import LiveAuctionBox from "./live-auction";
@@ -72,6 +72,39 @@ function useLiveChat(sessionId: string | null) {
   return { messages, notice, needLogin, send };
 }
 
+/** L2: heartbeat while the live page is open and visible; returns how many are watching. */
+function useWatching(sessionId: string | null, initial = 0) {
+  const [count, setCount] = useState(initial);
+  useEffect(() => {
+    if (!sessionId) return;
+    let viewer = sessionStorage.getItem("fp-live-viewer");
+    if (!viewer) {
+      viewer = crypto.randomUUID();
+      sessionStorage.setItem("fp-live-viewer", viewer);
+    }
+    let alive = true;
+    const beat = () => {
+      if (document.visibilityState !== "visible") return;
+      livePublic.watch(sessionId, viewer!).then((r) => alive && setCount(r.viewers), () => undefined);
+    };
+    beat();
+    const t = setInterval(beat, 20_000);
+    document.addEventListener("visibilitychange", beat);
+    return () => {
+      alive = false;
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", beat);
+    };
+  }, [sessionId]);
+  return count;
+}
+
+function daysLeft(iso: string) {
+  const d = Math.round((new Date(iso).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86_400_000);
+  return d > 1 ? `Faltan ${d} días.` : d === 1 ? "Es mañana." : d === 0 ? "Es hoy." : "Empieza en cualquier momento.";
+}
+const longDay = (iso: string) => new Date(iso).toLocaleDateString("es-BO", { weekday: "long", day: "numeric", month: "long" }).replace(",", "");
+
 /** R5a + design v3 En vivo (AeA89): full-screen video with chat, auction and products on top. */
 export default function LiveClient({ tenant, branch }: { tenant: string; branch: string }) {
   const [data, setData] = useState<PublicLive | null | undefined>(undefined);
@@ -87,7 +120,8 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
     return () => clearInterval(t);
   }, [load]);
   const s = data?.session ?? null;
-  const chat = useLiveChat(s?.id ?? null);
+  const chat = useLiveChat(s?.status === "LIVE" ? s.id : null);
+  const viewers = useWatching(s?.status === "LIVE" ? s.id : null, s?.viewers ?? 0);
   useEffect(() => {
     box.current?.scrollTo({ top: box.current.scrollHeight });
   }, [chat.messages.length]);
@@ -101,6 +135,9 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
   const pinned = s?.pinnedProductId ? data.products.find((p) => p.id === s.pinnedProductId) : undefined;
   const others = data.products.filter((p) => p.id !== pinned?.id);
   const live = s?.status === "LIVE";
+  const scheduled = s?.status === "SCHEDULED";
+  const ended = s?.status === "ENDED";
+  const next = data.upcoming?.[0];
   const chatOpen = live && Boolean(s?.chatEnabled);
 
   async function submit(event: FormEvent) {
@@ -114,11 +151,11 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
         {live && s?.embedUrl ? (
           <iframe src={s.embedUrl} title={s.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
         ) : (
-          <div className={styles.videoEmpty}>
+          <div className={styles.videoEmpty} style={!live && s?.thumbnailUrl ? { backgroundImage: `url(${s.thumbnailUrl})` } : undefined}>
             {live && s ? <>
               <p>El vivo es en TikTok</p>
               <a href={s.externalUrl} target="_blank" rel="noreferrer">Ver en TikTok</a>
-            </> : <p>{s?.scheduledFor ? `Empieza el ${new Date(s.scheduledFor).toLocaleString("es-BO", { dateStyle: "medium", timeStyle: "short" })}` : s ? "El vivo empezará pronto" : "No hay ningún vivo en este momento"}</p>}
+            </> : !s && <p>No hay ningún vivo en este momento</p>}
           </div>
         )}
       </div>
@@ -132,14 +169,38 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
             : <span aria-hidden="true">{initials(data.tenant.name)}</span>}
           <div>
             <h1>{data.tenant.name}</h1>
-            <p>{s ? s.title : data.branch.name}</p>
+            {live && viewers > 0 ? (
+              <p className={styles.viewers}><Icon name="eye" size={14} />{watching(viewers)}<span className={styles.sr}>: {s!.title}</span></p>
+            ) : <p>{s ? s.title : data.branch.name}</p>}
           </div>
         </div>
-        {live && <span className={styles.tag}>En vivo</span>}
+        {live ? <span className={styles.tag}>En vivo</span> : s && <span className={styles.tagLight}>{scheduled ? "Programado" : "Terminado"}</span>}
+        {live && <a className={styles.topStore} href={buyHref} target="_blank" rel="noreferrer"><Icon name="store" size={18} />Ver la tienda</a>}
       </header>
 
       <div className={styles.bottom}>
-        {s && chat.messages.length > 0 && (
+        <div className={styles.side}>
+        {scheduled && s && (
+          <section className={styles.card} aria-labelledby="live-next-title">
+            <p className={styles.overline}>Próximo vivo</p>
+            <h2 id="live-next-title" className={styles.cardTitle}>{s.title}</h2>
+            {s.scheduledFor ? <>
+              <p className={styles.when}><Icon name="calendar" size={18} />{liveDay(s.scheduledFor)}</p>
+              <p className={styles.cardHelp}>{daysLeft(s.scheduledFor)} Vuelve a esta página a esa hora: el video aparece aquí solo.</p>
+            </> : <p className={styles.cardHelp}>Vuelve pronto: el video aparece aquí solo cuando empiece.</p>}
+            <a className={styles.cardButton} href={menuHref}>Ver la tienda</a>
+          </section>
+        )}
+        {ended && s && (
+          <section className={styles.card} aria-labelledby="live-ended-title">
+            <h2 id="live-ended-title" className={styles.cardTitle}>El vivo terminó</h2>
+            <p className={styles.cardHelp}>{s.endedAt ?? s.startedAt ? `${s.title} fue el ${longDay((s.endedAt ?? s.startedAt)!)}. ` : ""}Los productos siguen en la tienda.</p>
+            {next && <div className={styles.nextBox}><Icon name="calendar" size={18} /><div><small>Próximo vivo</small><b>{liveDay(next.scheduledFor)}</b></div></div>}
+            <a className={styles.cardButton} href={menuHref}>Ver la tienda</a>
+          </section>
+        )}
+        {live && <h2 className={styles.chatTitle}>Chat</h2>}
+        {live && chat.messages.length > 0 && (
           <ul ref={box} className={styles.chat} aria-live="polite" aria-label="Chat del vivo">
             {chat.messages.slice(-30).map((m) => <li key={m.id}><b>{m.author}</b> {m.body}</li>)}
           </ul>
@@ -153,18 +214,22 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
           </section>
         )}
         {live && s && <LiveAuctionBox sessionId={s.id} menuHref={menuHref} />}
+        </div>
+        {(scheduled || ended || live) && (pinned || others.length > 0) && (
+          <p className={`${styles.productsLabel} ${live ? styles.productsLabelLive : ""}`}>{scheduled ? "Lo que vas a ver" : ended ? "Se mostraron en el vivo" : "Productos del vivo"}</p>
+        )}
         {(pinned || others.length > 0) ? (
           <div className={styles.products} role="list" aria-label="Productos del vivo">
             {pinned && <div role="listitem"><ProductCard p={pinned} href={buyHref} pinned /></div>}
             {others.map((p) => <div role="listitem" key={p.id}><ProductCard p={p} href={buyHref} /></div>)}
             <div role="listitem"><a className={styles.storeLink} href={buyHref} target="_blank" rel="noreferrer">Ver toda la tienda</a></div>
           </div>
-        ) : (
+        ) : !scheduled && !ended && (
           <a className={styles.storeButton} href={buyHref} target="_blank" rel="noreferrer">Ver la tienda y comprar</a>
         )}
       </div>
 
-      {s && <div className={styles.inputBar}>
+      {live && s && <div className={styles.inputBar}>
         {chatOpen ? (
           chat.needLogin ? (
             <p>Para comentar, ingresa con tu celular en <a href={menuHref}>Mis pedidos</a> de la tienda y vuelve aquí.</p>
@@ -174,7 +239,7 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
               <button type="submit" aria-label="Enviar"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" /></svg></button>
             </form>
           )
-        ) : <p>{live ? "El chat está cerrado." : "El chat se abre cuando empiece el vivo."}</p>}
+        ) : <p>El chat está cerrado.</p>}
         {chat.notice && <p role="alert" className={styles.alert}>{chat.notice}</p>}
       </div>}
     </main>

@@ -40263,6 +40263,934 @@
               "height": 1
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "z4YfC",
+          "x": 0,
+          "y": 3200,
+          "name": "Tienda, en vivo escritorio",
+          "clip": true,
+          "width": 1440,
+          "height": 900,
+          "fill": "$tinta",
+          "gap": 24,
+          "padding": 24,
+          "children": [
+            {
+              "type": "frame",
+              "id": "Hp05K",
+              "name": "Columna video",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 16,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "tEtTp",
+                  "name": "Barra",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "saMJJ",
+                      "name": "Volver",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "#FFFFFF1F",
+                      "cornerRadius": 22,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "XYmp1",
+                          "name": "Ícono arrow-left",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "arrow-left",
+                          "library": "lucide",
+                          "fill": "$blanco"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "rAEHN",
+                      "name": "Logo",
+                      "width": 40,
+                      "height": 40,
+                      "fill": "#7A3E9D",
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "R2BXmp",
+                          "name": "Iniciales",
+                          "fill": "$blanco",
+                          "content": "BL",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "p6UZt",
+                      "name": "Tienda",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "W0O246",
+                          "name": "Nombre",
+                          "fill": "$blanco",
+                          "content": "Boutique Lisbeth",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "WZlsP",
+                          "name": "Mirando",
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "QpycH",
+                              "name": "Ícono eye",
+                              "width": 14,
+                              "height": 14,
+                              "icon": "eye",
+                              "library": "lucide",
+                              "fill": "#FFFFFFB3"
+                            },
+                            {
+                              "type": "text",
+                              "id": "IUDf1",
+                              "name": "Txt mirando",
+                              "fill": "#FFFFFFB3",
+                              "content": "128 mirando",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Vyk4C",
+                      "name": "Etiqueta En vivo",
+                      "height": 28,
+                      "fill": "$primario",
+                      "cornerRadius": 8,
+                      "gap": 6,
+                      "padding": [
+                        0,
+                        10
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "QfpXv",
+                          "name": "Punto",
+                          "fill": "$blanco",
+                          "width": 8,
+                          "height": 8
+                        },
+                        {
+                          "type": "text",
+                          "id": "r3IGRm",
+                          "name": "Txt",
+                          "fill": "$blanco",
+                          "content": "En vivo",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "u6NuR2",
+                      "name": "Botón Ver la tienda",
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "HU8aa",
+                          "name": "Ícono store",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "store",
+                          "library": "lucide",
+                          "fill": "$tinta"
+                        },
+                        {
+                          "type": "text",
+                          "id": "RGJDa",
+                          "name": "Txt",
+                          "fill": "$tinta",
+                          "content": "Ver la tienda",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "XrBxW",
+                  "name": "Video",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "https://images.unsplash.com/photo-1744135995007-f1dde493d241?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTYzMTI2NjV8&ixlib=rb-4.1.0&q=80&w=1080",
+                    "mode": "cover"
+                  },
+                  "cornerRadius": 20
+                },
+                {
+                  "type": "text",
+                  "id": "hgjfO",
+                  "name": "Productos título",
+                  "fill": "$blanco",
+                  "content": "Productos del vivo",
+                  "fontFamily": "$font",
+                  "fontSize": 16,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "frame",
+                  "id": "p86n7G",
+                  "name": "Productos",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "vZkjT",
+                      "name": "Producto Blusa ancha talla XXL",
+                      "width": 340,
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "stroke": "$primario",
+                      "gap": 10,
+                      "padding": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "wibRM",
+                          "name": "Foto",
+                          "width": 56,
+                          "height": 56,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "https://images.unsplash.com/photo-1744135995007-f1dde493d241?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTYzMTI2NjV8&ixlib=rb-4.1.0&q=80&w=1080",
+                            "mode": "cover"
+                          },
+                          "cornerRadius": 8
+                        },
+                        {
+                          "type": "frame",
+                          "id": "BFSVB",
+                          "name": "Texto",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "c1wxgW",
+                              "name": "Fijado",
+                              "fill": "$primario-texto",
+                              "content": "En cámara",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "c0iytD",
+                              "name": "Nombre",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Blusa ancha XXL",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "wwBvM",
+                              "name": "Precio",
+                              "fill": "$tinta",
+                              "content": "Bs 35",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "U6HdJh",
+                          "name": "Agregar",
+                          "width": 44,
+                          "height": 44,
+                          "fill": "$primario",
+                          "cornerRadius": 22,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "TLMVn",
+                              "name": "Ícono plus",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "$blanco"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "wRBgz",
+                      "name": "Producto Polera básica",
+                      "width": "fill_container",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "gap": 10,
+                      "padding": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "TtDHm",
+                          "name": "Foto",
+                          "width": 56,
+                          "height": 56,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "https://images.unsplash.com/photo-1744135995007-f1dde493d241?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTYzMTI2NjV8&ixlib=rb-4.1.0&q=80&w=1080",
+                            "mode": "cover"
+                          },
+                          "cornerRadius": 8
+                        },
+                        {
+                          "type": "frame",
+                          "id": "oIbRD",
+                          "name": "Texto",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "KoNIA",
+                              "name": "Nombre",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Polera básica",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "LPOMe",
+                              "name": "Precio",
+                              "fill": "$tinta",
+                              "content": "Bs 60",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "TGHhU",
+                          "name": "Agregar",
+                          "width": 44,
+                          "height": 44,
+                          "fill": "$primario",
+                          "cornerRadius": 22,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "EH7WV",
+                              "name": "Ícono plus",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "$blanco"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "w1w1mt",
+                      "name": "Producto Jean mom fit",
+                      "width": "fill_container",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "gap": 10,
+                      "padding": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Mg9bA",
+                          "name": "Foto",
+                          "width": 56,
+                          "height": 56,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "https://images.unsplash.com/photo-1744135995007-f1dde493d241?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTYzMTI2NjV8&ixlib=rb-4.1.0&q=80&w=1080",
+                            "mode": "cover"
+                          },
+                          "cornerRadius": 8
+                        },
+                        {
+                          "type": "frame",
+                          "id": "xsP7k",
+                          "name": "Texto",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "QJ0TY",
+                              "name": "Nombre",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Jean mom fit",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "j0NEKU",
+                              "name": "Precio",
+                              "fill": "$tinta",
+                              "content": "Bs 180",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "YX693",
+                          "name": "Agregar",
+                          "width": 44,
+                          "height": 44,
+                          "fill": "$primario",
+                          "cornerRadius": 22,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "knlxz",
+                              "name": "Ícono plus",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "$blanco"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "l0GWtb",
+                      "name": "Producto Vestido floral",
+                      "width": "fill_container",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "gap": 10,
+                      "padding": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "g4NXE",
+                          "name": "Foto",
+                          "width": 56,
+                          "height": 56,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "https://images.unsplash.com/photo-1744135995007-f1dde493d241?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTYzMTI2NjV8&ixlib=rb-4.1.0&q=80&w=1080",
+                            "mode": "cover"
+                          },
+                          "cornerRadius": 8
+                        },
+                        {
+                          "type": "frame",
+                          "id": "y3HWs4",
+                          "name": "Texto",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "c5K7h",
+                              "name": "Nombre",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Vestido floral",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "zPQdE",
+                              "name": "Precio",
+                              "fill": "$tinta",
+                              "content": "Bs 120",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Ym4Yx",
+                          "name": "Agregar",
+                          "width": 44,
+                          "height": 44,
+                          "fill": "$primario",
+                          "cornerRadius": 22,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "jz5dR",
+                              "name": "Ícono plus",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "$blanco"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "boa7o",
+              "name": "Columna chat",
+              "width": 380,
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 16,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "dlzuY",
+                  "name": "Subasta",
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "W4SmV8",
+                      "name": "Subasta encabezado",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "qqZbW",
+                          "name": "Foto",
+                          "width": 48,
+                          "height": 48,
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "https://images.unsplash.com/photo-1744135995007-f1dde493d241?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTYzMTI2NjV8&ixlib=rb-4.1.0&q=80&w=1080",
+                            "mode": "cover"
+                          },
+                          "cornerRadius": 8
+                        },
+                        {
+                          "type": "frame",
+                          "id": "pKyPB",
+                          "name": "Texto",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "IKZ6H",
+                              "name": "Título",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Subasta: blusa ancha talla XXL",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "KQ1mU",
+                              "name": "Oferta",
+                              "fill": "$piedra",
+                              "content": "Oferta actual Bs 60",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "xm6w2",
+                          "name": "Tiempo",
+                          "layout": "vertical",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "nzVXV",
+                              "name": "Reloj",
+                              "fill": "$tinta",
+                              "content": "0:42",
+                              "fontFamily": "$font",
+                              "fontSize": 20,
+                              "fontWeight": "700"
+                            },
+                            {
+                              "type": "text",
+                              "id": "VhooM",
+                              "name": "Quedan",
+                              "fill": "$piedra",
+                              "content": "quedan",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OnGF1",
+                      "name": "Botón Ofertar",
+                      "width": "fill_container",
+                      "height": 48,
+                      "fill": "$primario",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "F16J1",
+                          "name": "Txt",
+                          "fill": "$blanco",
+                          "content": "Ofertar Bs 65",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "FvFlF",
+                  "name": "Chat",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "fill": "#FFFFFF14",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 14,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "yCHxU",
+                      "name": "Chat título",
+                      "fill": "$blanco",
+                      "content": "Chat",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "RMA90",
+                      "name": "Mensajes",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 12,
+                      "justifyContent": "end",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Q9J90",
+                          "name": "Mensaje Carla",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "F6FYV6",
+                              "name": "Autor",
+                              "fill": "#FFFFFFB3",
+                              "content": "Carla",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "jyOIf",
+                              "name": "Texto",
+                              "fill": "$blanco",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "¿La blusa viene en color negro?",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "uQsZV",
+                          "name": "Mensaje Lisbeth",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Yw1rf",
+                              "name": "Autor",
+                              "fill": "#FFFFFFB3",
+                              "content": "Lisbeth",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Y3wcl",
+                              "name": "Texto",
+                              "fill": "$blanco",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Sí, en negro y blanco. Talla M y L.",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "QM56Q",
+                          "name": "Mensaje Diego",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "v6quD",
+                              "name": "Autor",
+                              "fill": "#FFFFFFB3",
+                              "content": "Diego",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "EAizg",
+                              "name": "Texto",
+                              "fill": "$blanco",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Ofrezco Bs 60",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Iea08",
+                          "name": "Mensaje Lucía",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "aYEhS",
+                              "name": "Autor",
+                              "fill": "#FFFFFFB3",
+                              "content": "Lucía",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "MgYSg",
+                              "name": "Texto",
+                              "fill": "$blanco",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "¿Hacen envío a Equipetrol?",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "QP6WP",
+                      "name": "Escribir",
+                      "width": "fill_container",
+                      "gap": 10,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "IdFyS",
+                          "name": "Campo",
+                          "width": "fill_container",
+                          "height": 48,
+                          "fill": "#FFFFFF1F",
+                          "cornerRadius": 20,
+                          "padding": [
+                            0,
+                            18
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "AHJGt",
+                              "name": "Placeholder",
+                              "fill": "#FFFFFFB3",
+                              "content": "Escribe una pregunta",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "yGdBp",
+                          "name": "Enviar",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "$blanco",
+                          "cornerRadius": 24,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "s8Uw6Q",
+                              "name": "Ícono send",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "send",
+                              "library": "lucide",
+                              "fill": "$primario"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     }

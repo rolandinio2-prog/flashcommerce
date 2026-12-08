@@ -20,6 +20,8 @@ export interface LiveSession {
   videoProvider: LiveProvider;
   videoUrl: string;
   embedUrl: string | null;
+  thumbnailUrl?: string | null;
+  viewers?: number;
   scheduledFor: string | null;
   startedAt: string | null;
   endedAt: string | null;
@@ -48,14 +50,27 @@ export interface PublicLive {
     videoProvider: LiveProvider;
     embedUrl: string | null;
     externalUrl: string;
+    thumbnailUrl?: string | null;
+    viewers?: number;
     scheduledFor: string | null;
     startedAt: string | null;
+    endedAt?: string | null;
     pinnedProductId: string | null;
     chatEnabled: boolean;
   } | null;
   products: LiveProduct[];
   /** Scheduled lives with a date, next first. */
   upcoming?: { id: string; title: string; scheduledFor: string }[];
+}
+
+/** «128 mirando»; nothing until someone is counted. */
+export const watching = (n?: number) => (n && n > 0 ? `${n} mirando` : "");
+
+/** «Sábado 14 de diciembre, 19:00». */
+export function liveDay(iso: string) {
+  const d = new Date(iso);
+  const day = d.toLocaleDateString("es-BO", { weekday: "long", day: "numeric", month: "long" }).replace(",", "");
+  return `${day.charAt(0).toUpperCase()}${day.slice(1)}, ${d.toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit", hour12: false })}`;
 }
 
 export const liveDate = (iso: string) =>
@@ -132,5 +147,6 @@ export const livePublic = {
   auction: (sessionId: string) =>
     apiRequest<{ auction: LiveAuction | null; bids: AuctionBid[] }>(`/api/v1/live/sessions/${sessionId}/auction`, { cache: "no-store" }),
   bid: (auctionId: string, amount: number) => apiRequest<AuctionBid>(`/api/v1/live/auctions/${auctionId}/bids`, post({ amount })),
+  watch: (sessionId: string, viewer: string) => apiRequest<{ viewers: number }>(`/api/v1/live/sessions/${sessionId}/watch`, post({ viewer })),
   me: (auctionId: string) => apiRequest<MyAuctionResult>(`/api/v1/live/auctions/${auctionId}/me`, { cache: "no-store" }),
 };

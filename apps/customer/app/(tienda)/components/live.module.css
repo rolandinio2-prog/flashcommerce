@@ -22,6 +22,7 @@
 .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
 /* Bottom stack over the video. */
 .bottom { position: relative; z-index: 2; display: grid; gap: 12px; padding: 96px 16px 12px; background: linear-gradient(#0000, #000000b3 30%); }
+.side { display: grid; gap: 12px; }
 .chat { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 132px; overflow-y: auto; align-content: end; mask-image: linear-gradient(#0000, #000 28px); }
 .chat li { justify-self: start; max-width: 100%; padding: 6px 10px; border-radius: 12px; background: #00000073; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
 .chat b { font-weight: 600; margin-right: 4px; }
@@ -105,3 +106,48 @@
 .more + .more { margin-top: -8px; }
 .store > div { min-width: 0; }
 .store h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* L2 (design: En vivo, programado UlZsH; En vivo, terminado sXsKW; Tienda, en vivo escritorio z4YfC). */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.viewers { display: inline-flex; align-items: center; gap: 4px; width: fit-content; margin-top: 2px !important; padding: 2px 8px; border-radius: 8px; background: #141820b3; font-size: 13px; }
+.tagLight { flex-shrink: 0; display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 8px; background: #fff; color: var(--tinta); font-size: 12px; font-weight: 600; }
+.videoEmpty { background-size: cover; background-position: center; }
+.card { display: grid; gap: 12px; padding: 16px; }
+.overline { margin: 0; font-size: 13px; color: var(--piedra); }
+.card h2.cardTitle, .cardTitle { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.3; }
+.when { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; }
+.cardHelp { margin: 0; font-size: 13px; line-height: 1.45; color: var(--piedra); }
+.cardButton { display: grid; place-items: center; min-height: 48px; border-radius: 14px; background: var(--primario); color: #fff; font-size: 15px; font-weight: 600; text-decoration: none; }
+.cardButton:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
+.nextBox { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; background: var(--fondo); }
+.nextBox div { display: grid; gap: 2px; }
+.nextBox small { font-size: 12px; color: var(--piedra); }
+.nextBox b { font-size: 14px; font-weight: 600; }
+.productsLabel { margin: 0; font-size: 13px; font-weight: 600; }
+.productsLabelLive { display: none; }
+
+/* Desktop: video and products on the left, auction and chat on the right. */
+@media (min-width: 1024px) {
+  .screen { max-width: none; width: 100%; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto minmax(0, 1fr) auto auto; column-gap: 24px; row-gap: 16px; padding: 24px; background: var(--tinta); }
+  .screen::after { content: ""; grid-column: 2; grid-row: 1 / 5; border-radius: 20px; background: #ffffff14; z-index: 0; }
+  .screen:not(:has(.inputBar))::after { display: none; }
+  .video { position: relative; inset: auto; grid-column: 1; grid-row: 2; border-radius: 20px; overflow: hidden; min-height: 420px; }
+  .top { position: relative; grid-column: 1; grid-row: 1; padding: 0; background: none; }
+  .round { background: #ffffff1f; }
+  .bottom { display: contents; }
+  .side { grid-column: 2; grid-row: 1 / 4; z-index: 1; min-height: 0; display: flex; flex-direction: column; gap: 16px; }
+  .chat { margin: auto 16px 0; min-height: 0; max-height: none; overflow-y: auto; mask-image: none; }
+  .chat li { background: none; padding: 0; }
+  .productsLabel, .productsLabelLive { display: block; grid-column: 1; grid-row: 3; color: #fff; font-size: 16px; }
+  .products { grid-column: 1; grid-row: 4; overflow-x: auto; }
+  .storeButton { grid-column: 1; grid-row: 4; }
+  .inputBar { grid-column: 2; grid-row: 4; z-index: 1; padding: 0 16px 16px; background: none; }
+  .videoEmpty { padding-top: 0; align-content: center; }
+}
+.topStore, .chatTitle { display: none; }
+@media (min-width: 1024px) {
+  .topStore { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 12px; background: #fff; color: var(--tinta); font-size: 14px; font-weight: 600; text-decoration: none; flex-shrink: 0; }
+  .topStore:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .chatTitle { display: block; margin: 16px 16px 0; font-size: 16px; font-weight: 600; }
+
+}

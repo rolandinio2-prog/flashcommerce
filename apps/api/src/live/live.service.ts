@@ -12,6 +12,7 @@ import { CustomerRecoveryService } from '../commerce/order/customer-recovery.ser
 import { DatabaseService } from '../core/database/database.service';
 import type { StaffSessionPrincipal } from '../core/staff/staff.types';
 import { embedUrl, parseVideoUrl, type VideoProvider } from './live-video';
+import { thumbnailUrl, VIEWER_ID, ViewerCounter } from './live-viewers';
 
 type Staff = Pick<StaffSessionPrincipal, 'tenantId' | 'branchId' | 'userId'>;
 type Db = Pick<DatabaseService, 'query'>;
@@ -66,6 +67,7 @@ export function scheduleDate(v: unknown): string | null {
 
 @Injectable()
 export class LiveService {
+  private readonly viewers = new ViewerCounter();
   constructor(
     private readonly db: DatabaseService,
     private readonly recovery: CustomerRecoveryService,
@@ -92,6 +94,8 @@ export class LiveService {
       videoProvider: s.video_provider,
       videoUrl: s.video_url,
       embedUrl: s.video_ref ? embedUrl(s.video_provider, s.video_ref) : null,
+      thumbnailUrl: thumbnailUrl(s.video_provider, s.video_ref),
+      viewers: s.status === 'LIVE' ? this.viewers.count(s.id) : 0,
       scheduledFor: s.scheduled_for,
       startedAt: s.started_at,
       endedAt: s.ended_at,
@@ -347,6 +351,7 @@ export class LiveService {
         "update public.live_sessions set status='ENDED', ended_at=now(), updated_at=now() where id=$1::uuid",
         [s.id],
       );
+      this.viewers.forget(s.id);
       return this.detail(asDb(c), staff, s.id);
     });
   }
@@ -437,9 +442,12 @@ export class LiveService {
     if (!b.rowCount)
       throw new NotFoundException('Este negocio no tiene vivos.');
     const { tenant_id, branch_id } = b.rows[0];
+    // L2: with nothing live or scheduled, the last live of the week shows as ended.
     const s = await this.db.query<SessionRow>(
-      `select ${SESSION_COLS} from public.live_sessions where tenant_id=$1::uuid and branch_id=$2::uuid and status in ('LIVE','SCHEDULED')
-        order by (status='LIVE') desc, coalesce(scheduled_for, created_at) limit 1`,
+      `select ${SESSION_COLS} from public.live_sessions where tenant_id=$1::uuid and branch_id=$2::uuid
+          and (status in ('LIVE','SCHEDULED') or (status='ENDED' and ended_at > now() - interval '7 days'))
+        order by case status when 'LIVE' then 0 when 'SCHEDULED' then 1 else 2 end,
+          case when status='ENDED' then null else coalesce(scheduled_for, created_at) end, ended_at desc limit 1`,
       [tenant_id, branch_id],
     );
     const base = {
@@ -481,13 +489,30 @@ export class LiveService {
         videoProvider: v.videoProvider,
         embedUrl: v.embedUrl,
         externalUrl: v.videoUrl,
+        thumbnailUrl: v.thumbnailUrl,
+        viewers: v.viewers,
         scheduledFor: v.scheduledFor,
         startedAt: v.startedAt,
+        endedAt: v.endedAt,
         pinnedProductId: v.pinnedProductId,
         chatEnabled: v.chatEnabled,
       },
       products: await this.products(this.db, tenant_id, branch_id, v.id),
     };
+  }
+
+  /** L2: heartbeat of an open live page; answers how many are watching. */
+  async watch(sessionId: string, input: { viewer?: unknown }) {
+    const id = uuid(sessionId, 'sessionId');
+    const viewer = input?.viewer;
+    if (typeof viewer !== 'string' || !VIEWER_ID.test(viewer))
+      throw new BadRequestException('viewer no es válido.');
+    const r = await this.db.query<{ live: boolean }>(
+      "select status='LIVE' as live from public.live_sessions where id=$1::uuid",
+      [id],
+    );
+    if (!r.rows[0]?.live) return { viewers: 0 };
+    return { viewers: this.viewers.touch(id, viewer) };
   }
 
   async publicMessages(sessionId: string, after?: string) {

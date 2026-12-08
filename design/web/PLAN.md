@@ -305,6 +305,14 @@ Queda para el código:
 - Corregido tras el validador: «Cancelar» en la subasta preparada; resultados de subasta con etiqueta (Esperando pago, Sin ofertas, Pagada con pedido, No pagada); texto de pago vencido; diálogos y estados del chat que faltaban.
 - Decisiones: «Editar» un vivo programado se queda; en código se agrega `scheduledFor` a PATCH `live/sessions/:id`. «Pantalon» sin tilde es dato real del catálogo. Interruptores con `role="switch"` y fila completa pulsable.
 
+### L2 Vivo en la tienda (2026-12-07): APROBADO CON OBSERVACIONES, corregido
+- App (`fastpay-app.pen`): `En vivo, programado` UlZsH, `En vivo, terminado` sXsKW, `Tienda, con vivo` f9PLgY (aviso ePEZh con miniatura y «128 mirando») y `Aviso próximo vivo (variante)` m0ZLj7. `En vivo` AeA89 ya mostraba «128 mirando».
+- Web: `Tienda, en vivo escritorio` z4YfC en la página «W6 En vivo» (video a la izquierda con productos; subasta y chat a la derecha).
+- Corregido tras el validador: color de marca de Boutique Lisbeth igual en app y web; el aviso dice «Empezó a las 19:00» en vez de repetir «En vivo»; tarjeta del producto en cámara más ancha; radio del campo de chat a 20; fecha corta en el aviso de próximo vivo.
+- Decisión: «Avisarme cuando empiece» queda para L3 (notificaciones); por ahora el programado solo ofrece «Ver la tienda».
+- Paso a código (APROBADO CON OBSERVACIONES, corregido): `live-client.tsx` (estados programado y terminado, «N mirando», escritorio ≥1024 en grilla con columna derecha `.side`), `live-banner.tsx` + `live-banner.module.css` (miniatura, hora de inicio, espectadores). API: `POST live/sessions/:id/watch` (latido cada 20 s por pestaña, cuenta en memoria con 45 s de vigencia), `thumbnailUrl` de YouTube y el último vivo terminado de la semana en `live/current`. Corregido tras el validador: solape de columna derecha en escritorio, «Empieza en cualquier momento» si se atrasó, `aria-label` del aviso, fecha sin coma.
+- Desvíos: la miniatura solo existe para YouTube (Facebook y TikTok muestran fondo oscuro); mientras hay vivo, el título se reemplaza por «N mirando» (queda para lectores de pantalla).
+
 ### W6 En vivo, paso a código (2026-12-07): APROBADO CON OBSERVACIONES, corregido
 - `ops-live-panel.tsx` rehecho con `ops-live.module.css`: «Tus vivos» por grupos, vivo actual, productos con interruptor y «Fijar», subasta en curso con cuenta regresiva, «Subastas del vivo» con resultados, chat con menú «…» y un diálogo de confirmación nativo para terminar, cancelar y bloquear. Se abre solo el vivo en curso (o el próximo programado).
 - API: PATCH `ops/live/sessions/:id` acepta `scheduledFor` (vacío o null quita la fecha) solo mientras está programado; si no, 409.

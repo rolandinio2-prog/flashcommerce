@@ -42,6 +42,13 @@ test('live selling: session, featured product, chat and moderation', async ({ re
     };
     expect(current.session).toMatchObject({ id: s.id, status: 'LIVE', pinnedProductId: b.productId });
     expect(current.products.map((p) => p.name)).toEqual(['Vestido rojo']);
+    // L2: viewers are counted per tab while the page sends heartbeats.
+    const watch = api(`/live/sessions/${s.id}/watch`);
+    expect((await request.post(watch, { headers: origin, data: { viewer: 'x' } })).status()).toBe(400);
+    expect(await (await request.post(watch, { headers: origin, data: { viewer: 'e2e-viewer-aaaaaaaaaaaa' } })).json()).toEqual({ viewers: 1 });
+    expect(await (await request.post(watch, { headers: origin, data: { viewer: 'e2e-viewer-bbbbbbbbbbbb' } })).json()).toEqual({ viewers: 2 });
+    const counted = (await (await request.get(api(`/live/current?tenant=${b.code}&branch=CENTRAL`))).json()) as { session: { viewers: number; thumbnailUrl: string } };
+    expect(counted.session).toMatchObject({ viewers: 2, thumbnailUrl: 'https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg' });
 
     // Chat: anonymous cannot write; a verified customer can; flood is limited.
     const chat = api(`/live/sessions/${s.id}/chat`);
@@ -66,6 +73,12 @@ test('live selling: session, featured product, chat and moderation', async ({ re
     expect(await (await request.post(ops(`/sessions/${s.id}/end`), { headers: b.admin, data: {} })).json()).toMatchObject({ status: 'ENDED' });
     const beto = await customerCookie(db, b.tenantId, 'Beto');
     expect((await request.post(chat, { headers: { ...origin, Cookie: beto.cookie }, data: { body: 'tarde' } })).status()).toBe(409);
+    expect(await (await request.post(watch, { headers: origin, data: { viewer: 'e2e-viewer-aaaaaaaaaaaa' } })).json()).toEqual({ viewers: 0 });
+    // L2: the other live is still scheduled, so the store shows it before the ended one.
+    await request.post(ops(`/sessions/${other.id}/end`), { headers: b.admin, data: {} });
+    const after = (await (await request.get(api(`/live/current?tenant=${b.code}&branch=CENTRAL`))).json()) as { session: { status: string; endedAt: string } };
+    expect(after.session.status).toBe('ENDED');
+    expect(after.session.endedAt).toBeTruthy();
   });
 });
 
@@ -81,8 +94,10 @@ test('live selling: store page shows the live and Ops shows the En vivo tab', as
 
     await page.goto(`/live/${b.code}/CENTRAL`);
     // Design v3 (AeA89): the store name is the heading; the live title and the tag sit beside it.
-    await expect(page.getByText('Gran remate', { exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('iframe[title="Gran remate"]')).toHaveCount(1, { timeout: 20_000 });
     await expect(page.getByText('En vivo', { exact: true })).toBeVisible();
+    // L2: this tab is counted.
+    await expect(page.getByText('1 mirando')).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('iframe[src*="youtube-nocookie.com/embed/dQw4w9WgXcQ"]')).toHaveCount(1);
     await expect(page.getByText('Ahora en el vivo')).toBeVisible();
 
