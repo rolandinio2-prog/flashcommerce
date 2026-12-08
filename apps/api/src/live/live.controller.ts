@@ -244,6 +244,13 @@ export class PublicLiveController {
     return this.live.current(tenant, branch);
   }
 
+  /** L4: short-lived pass to hear the live's private realtime topic (read only). */
+  @Post('sessions/:id/realtime')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  realtime(@Param('id') id: string) {
+    return this.live.realtimePass(id);
+  }
+
   @Post('sessions/:id/watch')
   @Throttle({ default: { limit: 12, ttl: 60_000 } })
   watch(@Param('id') id: string, @Body() body: { viewer?: unknown }) {

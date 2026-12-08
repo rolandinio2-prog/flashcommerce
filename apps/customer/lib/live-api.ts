@@ -147,6 +147,9 @@ export const livePublic = {
   auction: (sessionId: string) =>
     apiRequest<{ auction: LiveAuction | null; bids: AuctionBid[] }>(`/api/v1/live/sessions/${sessionId}/auction`, { cache: "no-store" }),
   bid: (auctionId: string, amount: number) => apiRequest<AuctionBid>(`/api/v1/live/auctions/${auctionId}/bids`, post({ amount })),
+  /** L4: pass to listen to the live's private realtime topic. */
+  realtime: (sessionId: string) =>
+    apiRequest<{ topic: string; accessToken: string; expiresAt: string }>(`/api/v1/live/sessions/${sessionId}/realtime`, post({})),
   watch: (sessionId: string, viewer: string) => apiRequest<{ viewers: number }>(`/api/v1/live/sessions/${sessionId}/watch`, post({ viewer })),
   me: (auctionId: string) => apiRequest<MyAuctionResult>(`/api/v1/live/auctions/${auctionId}/me`, { cache: "no-store" }),
 };
