@@ -119,7 +119,7 @@ const OPS = "/api/v1/ops/live";
 const post = (body?: unknown): RequestInit => ({ method: "POST", body: JSON.stringify(body ?? {}) });
 
 export const liveOps = {
-  list: () => apiRequest<{ sessions: LiveSession[] }>(`${OPS}/sessions`, { cache: "no-store" }),
+  list: () => apiRequest<{ sessions: LiveSession[]; followers?: number }>(`${OPS}/sessions`, { cache: "no-store" }),
   get: (id: string) => apiRequest<LiveSession>(`${OPS}/sessions/${id}`, { cache: "no-store" }),
   create: (body: { title: string; videoUrl: string; scheduledFor?: string }) =>
     apiRequest<LiveSession>(`${OPS}/sessions`, post(body)),
@@ -149,4 +149,15 @@ export const livePublic = {
   bid: (auctionId: string, amount: number) => apiRequest<AuctionBid>(`/api/v1/live/auctions/${auctionId}/bids`, post({ amount })),
   watch: (sessionId: string, viewer: string) => apiRequest<{ viewers: number }>(`/api/v1/live/sessions/${sessionId}/watch`, post({ viewer })),
   me: (auctionId: string) => apiRequest<MyAuctionResult>(`/api/v1/live/auctions/${auctionId}/me`, { cache: "no-store" }),
+};
+
+/** L3: follow a store's lives or ask for one live (FastPay app only: the phone is the follower). */
+type Phone = { token: string; platform: "IOS" | "ANDROID" };
+export const liveFollows = {
+  state: (tenant: string, phone: Phone, sessionId?: string) =>
+    apiRequest<{ following: boolean; reminding: boolean }>(`/api/v1/live/follows/state`, post({ tenant, ...phone, sessionId })),
+  follow: (tenant: string, phone: Phone, follow: boolean, source: "STORE" | "ORDER" | "LIVE" = "STORE") =>
+    apiRequest<{ following: boolean }>(`/api/v1/live/follows`, post({ tenant, ...phone, follow, source })),
+  remind: (sessionId: string, phone: Phone, on: boolean) =>
+    apiRequest<{ reminding: boolean }>(`/api/v1/live/sessions/${sessionId}/remind`, post({ ...phone, on })),
 };

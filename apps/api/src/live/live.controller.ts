@@ -20,6 +20,7 @@ import {
 } from '../core/operations/operations-access';
 import type { StaffAuthenticatedRequest } from '../core/staff/staff.types';
 import { LiveAuctionsService } from './live-auctions.service';
+import { LiveFollowsService } from './live-follows.service';
 import { LiveService } from './live.service';
 
 /** R5a: live sessions managed from Ops. */
@@ -171,7 +172,47 @@ export class PublicLiveController {
   constructor(
     private readonly live: LiveService,
     private readonly auctions: LiveAuctionsService,
+    private readonly follows: LiveFollowsService,
   ) {}
+
+  // L3: a phone with the FastPay app follows a store or asks for one live.
+  @Post('follows/state')
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  followState(
+    @Body()
+    body: {
+      tenant?: unknown;
+      token?: unknown;
+      platform?: unknown;
+      sessionId?: unknown;
+    },
+  ) {
+    return this.follows.state(body);
+  }
+
+  @Post('follows')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  follow(
+    @Body()
+    body: {
+      tenant?: unknown;
+      token?: unknown;
+      platform?: unknown;
+      follow?: unknown;
+      source?: unknown;
+    },
+  ) {
+    return this.follows.follow(body);
+  }
+
+  @Post('sessions/:id/remind')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  remind(
+    @Param('id') id: string,
+    @Body() body: { token?: unknown; platform?: unknown; on?: unknown },
+  ) {
+    return this.follows.remind(id, body);
+  }
 
   @Get('sessions/:id/auction')
   @Header('Cache-Control', 'no-store')

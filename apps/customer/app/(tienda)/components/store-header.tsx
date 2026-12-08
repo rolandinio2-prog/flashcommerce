@@ -2,6 +2,7 @@
 import { useSyncExternalStore, type Dispatch, type SetStateAction } from "react";
 
 import LiveBanner from "./live-banner";
+import { FollowStoreButton } from "./live-follow";
 import StoreInfoBar from "./store-info-bar";
 import storeStyles from "./store-page.module.css";
 import { storeInitials } from "./customer-order-labels";
@@ -64,6 +65,8 @@ export default function StoreHeader({
             <h1 className={storeStyles.name}>{catalog.tenant.name}</h1>
             <p className={storeStyles.branch}>{catalog.branch.name}</p>
           </div>
+          {/* L3: follow the store's lives (FastPay app only). */}
+          <FollowStoreButton tenant={catalog.tenant.code} branch={catalog.branch.code} store={catalog.tenant.name} />
         </div>
 
         {/* Etapa 1: open/closed, how it delivers and how it can be paid. */}

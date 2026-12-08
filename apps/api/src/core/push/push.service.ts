@@ -363,6 +363,54 @@ export class PushService {
     return { subscribed: true, pushEnabled: pushProvider() !== null };
   }
 
+  /** L3: this phone as a CUSTOMER device (created or refreshed); returns its id. */
+  async customerDevice(tokenInput: unknown, platformInput: unknown) {
+    const token = requireToken(tokenInput);
+    const platform =
+      typeof platformInput === 'string'
+        ? platformInput.trim().toUpperCase()
+        : '';
+    if (!PLATFORMS.has(platform))
+      throw new BadRequestException('platform must be ANDROID or IOS');
+    const device = await this.db.query<{ id: string }>(
+      `insert into public.push_devices (tenant_id, audience, driver_id, platform, token)
+       values (null, 'CUSTOMER', null, $1, $2)
+       on conflict (token) do update set
+         tenant_id = null, audience = 'CUSTOMER', driver_id = null,
+         platform = excluded.platform, status = 'ACTIVE', disabled_reason = null,
+         last_seen_at = now(), updated_at = now()
+       returning id::text`,
+      [platform, token],
+    );
+    return device.rows[0].id;
+  }
+
+  /** L3: a notice to customer phones that asked for it (live started, live reminder). Never throws. */
+  async sendToCustomers(
+    tenantId: string,
+    devices: { id: string; token: string; platform: string }[],
+    kind: string,
+    message: PushMessage,
+  ): Promise<number> {
+    try {
+      const provider = pushProvider();
+      if (!provider || !devices.length) return 0;
+      return await this.sendToDevices(
+        provider,
+        tenantId,
+        null,
+        devices,
+        kind,
+        message,
+      );
+    } catch (e: unknown) {
+      this.logger.warn(
+        `Push ${kind} failed: ${e instanceof Error ? e.message : String(e)}`,
+      );
+      return 0;
+    }
+  }
+
   /**
    * Etapa 4: an order (or its delivery) reached a milestone; tell its subscribed phones
    * (or only `onlyDeviceId`). Never throws.

@@ -13,6 +13,7 @@ import {
 } from "../../../../lib/flash-api";
 import { useEffect, useRef, useState } from "react";
 import { followOrderOnThisPhone } from "../../../../lib/customer-push";
+import { FollowFromOrder } from "../../components/live-follow";
 
 import {
   getOrderTracking,
@@ -185,6 +186,8 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
           {order.fulfillment.customerNotes&&<div><dt>Nota</dt><dd>{order.fulfillment.customerNotes}</dd></div>}
         </dl>
       </section>
+      {/* L3: opt in to the store's live notices (FastPay app only, starts unchecked). */}
+      <FollowFromOrder tenant={order.tenant.code} branch={order.branch.code} store={order.tenant.name||order.branch.name||order.branch.code} />
       <a className={styles.backButton} href={backHref}>Volver al pedido</a>
     </div>
   </div></main>;

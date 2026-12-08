@@ -7,6 +7,8 @@ import { type LiveChatMessage, type LiveProduct, type PublicLive, liveDate, live
 import { formatMoney } from "../../../lib/money";
 import { Icon } from "./fp-icons";
 import LiveAuctionBox from "./live-auction";
+import { RemindButton } from "./live-follow";
+import { canNotify } from "../../../lib/customer-push";
 import styles from "./live.module.css";
 
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]!.toUpperCase()).join("");
@@ -188,7 +190,8 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
               <p className={styles.when}><Icon name="calendar" size={18} />{liveDay(s.scheduledFor)}</p>
               <p className={styles.cardHelp}>{daysLeft(s.scheduledFor)} Vuelve a esta página a esa hora: el video aparece aquí solo.</p>
             </> : <p className={styles.cardHelp}>Vuelve pronto: el video aparece aquí solo cuando empiece.</p>}
-            <a className={styles.cardButton} href={menuHref}>Ver la tienda</a>
+            <RemindButton tenant={tenant} sessionId={s.id} className={styles.cardButton} />
+            <a className={canNotify() ? styles.cardButtonLine : styles.cardButton} href={menuHref}>Ver la tienda</a>
           </section>
         )}
         {ended && s && (

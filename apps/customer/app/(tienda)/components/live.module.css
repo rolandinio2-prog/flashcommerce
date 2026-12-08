@@ -151,3 +151,6 @@
   .chatTitle { display: block; margin: 16px 16px 0; font-size: 16px; font-weight: 600; }
 
 }
+/* L3: «Avisarme cuando empiece» is the main action; «Ver la tienda» becomes secondary in the app. */
+.card button.cardButton { width: 100%; border: 0; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.cardButtonLine { display: grid; place-items: center; min-height: 48px; border-radius: 14px; border: 1px solid var(--linea); background: #fff; color: var(--tinta); font-size: 15px; font-weight: 600; text-decoration: none; }

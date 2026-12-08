@@ -60,6 +60,7 @@ const IBan = <Icon d={<><circle cx="12" cy="12" r="9" /><path d="m5.7 5.7 12.6 1
 const IVideo = <Icon size={40} d={<><rect x="2" y="6" width="14" height="12" rx="2" /><path d="m16 10 6-3v10l-6-3" /></>} />;
 const IChat = <Icon size={24} d={<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />} />;
 const IChatOff = <Icon d={<><path d="M3 3l18 18" /><path d="M8.5 4.6A8 8 0 0 1 20 15.5M18 18a8 8 0 0 1-8.6 1.1L4 20l1-4.6A8 8 0 0 1 6 6" /></>} />;
+const IUsers = <Icon d={<><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" /></>} />;
 const IInfo = <Icon d={<><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>} />;
 
 /** One confirmation dialog for the whole panel: `ask` resolves true when the action button is pressed. */
@@ -593,6 +594,7 @@ function SessionView({ id, tenantCode, branchCode, ask, onChanged, onEdit }: { i
 /** R5a: live selling from Ops (ADMIN and MANAGER). */
 export default function OpsLivePanel({ tenantCode, branchCode }: { tenantCode: string; branchCode: string }) {
   const [sessions, setSessions] = useState<LiveSession[] | null>(null);
+  const [followers, setFollowers] = useState<number | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [form, setForm] = useState<{ editing: LiveSession | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -605,6 +607,7 @@ export default function OpsLivePanel({ tenantCode, branchCode }: { tenantCode: s
       (r) => {
         if (!alive) return;
         setSessions(r.sessions);
+        setFollowers(r.followers ?? null);
         setSelected((cur) => cur ?? (r.sessions.find((x) => x.status === "LIVE") ?? r.sessions.find((x) => x.status === "SCHEDULED") ?? r.sessions[0])?.id ?? null);
       },
       (e: unknown) => alive && setError(message(e)),
@@ -626,7 +629,9 @@ export default function OpsLivePanel({ tenantCode, branchCode }: { tenantCode: s
         <div>
           <h1 className={s.title}>En vivo</h1>
           <p className={s.subtitle}>Lo que tus clientes ven en la tienda mientras transmites.</p>
+          {followers !== null && <p className={s.subtitle}>Cuando inicias tu primer vivo del día, les llega un aviso al celular a quienes te siguen.</p>}
         </div>
+        {followers !== null && <span className={s.followers}>{IUsers}{followers === 1 ? "Te sigue 1 cliente" : `Te siguen ${followers} clientes`}</span>}
         {sessions && sessions.length > 0 && !form && <button type="button" className={s.btn} onClick={() => setForm({ editing: null })}>{IPlus}Nuevo vivo</button>}
       </div>
       {error && <p role="alert" className={s.alert}>{error}</p>}
