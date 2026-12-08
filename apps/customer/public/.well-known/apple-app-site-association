@@ -1,0 +1,17 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["5YXBYUZ6MU.bo.com.fastpay.app"],
+        "components": [
+          { "/": "/tiendas", "comment": "Tiendas" },
+          { "/": "/tiendas/*" },
+          { "/": "/menu/*", "comment": "Tienda" },
+          { "/": "/live/*", "comment": "En vivo" },
+          { "/": "/videos/*", "comment": "Videos" },
+          { "/": "/track/*", "comment": "Seguimiento del pedido" }
+        ]
+      }
+    ]
+  }
+}

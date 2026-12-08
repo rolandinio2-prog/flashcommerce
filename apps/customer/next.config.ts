@@ -18,6 +18,16 @@ const nextConfig: NextConfig = {
   assetPrefix,
   allowedDevOrigins: ["192.168.0.17", "127.0.0.1", "localhost"],
 
+  // M4 iOS: Apple reads this file (no extension) to let store links open the customer app; it must be JSON.
+  async headers() {
+    return [
+      {
+        source: "/.well-known/apple-app-site-association",
+        headers: [{ key: "Content-Type", value: "application/json" }],
+      },
+    ];
+  },
+
   async redirects() {
     return [
       {
