@@ -23,6 +23,13 @@ export const SERVICE_LABELS: Record<ServiceKey, string> = {
 export const offersReservations = (
   businessCategory: string | null | undefined,
 ) => businessCategory === 'COMIDA';
+/** Eating at the store and table reservations are restaurant services; other businesses never offer them. */
+export const serviceFitsBusiness = (
+  key: ServiceKey,
+  businessCategory: string | null | undefined,
+) =>
+  (key !== 'DINE_IN' && key !== 'RESERVATIONS') ||
+  offersReservations(businessCategory);
 export const defaultStates = (): ServiceStates =>
   Object.fromEntries(SERVICE_KEYS.map((k) => [k, 'ENABLED'])) as ServiceStates;
 export function parseStates(value: unknown): ServiceStates {
@@ -88,8 +95,7 @@ export async function lockBranchAdmission(
     if (
       states[key] !== 'ENABLED' ||
       (key === 'DELIVERY' && !branch.rows[0].delivery_enabled) ||
-      (key === 'RESERVATIONS' &&
-        !offersReservations(branch.rows[0].business_category))
+      !serviceFitsBusiness(key, branch.rows[0].business_category)
     )
       throw new ConflictException(
         `${SERVICE_LABELS[key]} no acepta nuevas solicitudes. Tus pedidos existentes se conservan.`,

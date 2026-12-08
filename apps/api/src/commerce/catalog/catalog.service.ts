@@ -96,6 +96,7 @@ export class CatalogService {
     const branchResult = await this.databaseService.query<{
       tenant_code: string;
       tenant_name: string;
+      business_category: string;
       branch_code: string;
       branch_name: string;
       timezone: string;
@@ -115,6 +116,7 @@ export class CatalogService {
         select
           t.code as tenant_code,
           t.name as tenant_name,
+          t.business_category,
           (select tb.logo_image_id::text from public.tenant_branding tb where tb.tenant_id = t.id) as logo_image_id,
           (select tb.store_layout from public.tenant_branding tb where tb.tenant_id = t.id) as store_layout,
           (select json_build_object('brandColor', tb.brand_color, 'coverImageId', tb.cover_image_id::text,
@@ -301,6 +303,8 @@ export class CatalogService {
       tenant: {
         code: branch.tenant_code,
         name: branch.tenant_name,
+        // COMIDA (restaurants) or another kind of business: decides the menu wording.
+        businessCategory: branch.business_category,
         logoUrl: branch.logo_image_id
           ? `/api/v1/catalog/images/${branch.logo_image_id}`
           : null,

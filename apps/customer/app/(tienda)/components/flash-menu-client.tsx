@@ -81,6 +81,8 @@ export interface Catalog {
     /** P3: published in Administración, Tienda. */
     brandColor?: string | null;
     coverUrl?: string | null;
+    /** COMIDA (restaurant) or another kind of business. */
+    businessCategory?: string | null;
     welcomeMessage?: string | null;
     visibleHours?: string | null;
     whatsapp?: string | null;
@@ -1546,6 +1548,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
       )}
       {cartOpen && <OrderCart
         storeLabel={`${catalog.tenant.name}, ${catalog.branch.name}`}
+        businessCategory={catalog.tenant.businessCategory}
         items={cartItems} busy={cartBusy} pendingActions={pendingCartActions} onRefresh={cartUncertain ? refreshCartAfterError : undefined} refreshing={cartLoading} ready={cartReady && !draftRestoring && !cartUncertain} total={totalAmount}
         sauceSummary={sauceSummary} onChooseSauces={showSauces}
         suggestions={catalog.categories.filter(category => ['guarniciones','bebidas','jugos'].includes(category.slug)).flatMap(category => category.products).filter(product => product.available && !product.hasPresentations && !cart[product.id]).slice(0, 8)}
