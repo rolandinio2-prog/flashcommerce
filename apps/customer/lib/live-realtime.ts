@@ -3,53 +3,94 @@
 import { RealtimeClient, type RealtimeChannel } from "@supabase/realtime-js";
 import { useEffect, useRef, useState } from "react";
 
+import { livePublic } from "./live-api";
+
 /*
  * L4: a live page hears at once that something changed. The database sends a signal without data on the
- * public topic «live:<session id>» (migration live_realtime_v1); the page then reads the change from the API.
- * One socket per tab, shared by every part of the page that listens to the same live.
+ * private topic «live:<session id>» (migrations live_realtime_v1 and live_realtime_private_v1); the page then
+ * reads the change from the API. To listen, the page gets a short-lived pass from the API; nobody but the
+ * database can send on the topic. One connection per live, shared by every part of the page that listens.
  */
 
 export type LiveChange = "chat" | "session" | "auction";
 type Listener = { on: (what: LiveChange) => void; status: (connected: boolean) => void };
 
-let client: RealtimeClient | null = null;
-type Topic = { channel: RealtimeChannel; listeners: Set<Listener>; connected: boolean; everConnected: boolean; leaving?: ReturnType<typeof setTimeout> };
+type Topic = {
+  listeners: Set<Listener>;
+  connected: boolean;
+  everConnected: boolean;
+  closed: boolean;
+  client?: RealtimeClient;
+  channel?: RealtimeChannel;
+  renew?: ReturnType<typeof setTimeout>;
+  leaving?: ReturnType<typeof setTimeout>;
+};
 const topics = new Map<string, Topic>();
 
-function realtime() {
-  if (client) return client;
+function config() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const key = (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)?.trim();
-  if (!url || !key) return null;
-  client = new RealtimeClient(`${url.replace(/\/+$/, "")}/realtime/v1`, { params: { apikey: key } });
-  return client;
+  return url && key ? { url: `${url.replace(/\/+$/, "")}/realtime/v1`, key } : null;
+}
+
+function setConnected(t: Topic, connected: boolean) {
+  if (connected === t.connected) return;
+  t.connected = connected;
+  for (const l of t.listeners) l.status(connected);
+  // After a reconnection the page may have missed signals: read everything once. The first
+  // connection needs nothing, each part already read its data when it mounted.
+  if (connected && t.everConnected) for (const l of t.listeners) (["chat", "session", "auction"] as const).forEach((w) => l.on(w));
+  if (connected) t.everConnected = true;
+}
+
+/** Gets a pass, then joins the topic; renews the pass before it ends. Retries quietly on errors. */
+async function connect(sessionId: string, t: Topic, cfg: { url: string; key: string }) {
+  if (t.closed) return;
+  let pass: { topic: string; accessToken: string; expiresAt: string };
+  try {
+    pass = await livePublic.realtime(sessionId);
+  } catch {
+    // Without a pass the page keeps its fallback refresh; try again in a while.
+    if (!t.closed) t.renew = setTimeout(() => void connect(sessionId, t, cfg), 30_000);
+    return;
+  }
+  if (t.closed) return;
+  if (!t.client) {
+    t.client = new RealtimeClient(cfg.url, { params: { apikey: cfg.key } });
+    await t.client.setAuth(pass.accessToken);
+    if (t.closed) return;
+    t.channel = t.client
+      .channel(pass.topic, { config: { private: true } })
+      .on("broadcast", { event: "CHANGED" }, (msg: { payload?: { what?: unknown } }) => {
+        const what = msg.payload?.what;
+        if (what === "chat" || what === "session" || what === "auction") for (const l of t.listeners) l.on(what);
+      })
+      .subscribe((status) => setConnected(t, status === "SUBSCRIBED"));
+  } else {
+    await t.client.setAuth(pass.accessToken);
+  }
+  const renewIn = Math.max(60_000, Date.parse(pass.expiresAt) - Date.now() - 10 * 60_000);
+  if (!t.closed) t.renew = setTimeout(() => void connect(sessionId, t, cfg), renewIn);
+}
+
+function close(t: Topic) {
+  t.closed = true;
+  if (t.renew) clearTimeout(t.renew);
+  const { client, channel } = t;
+  if (client && channel) void client.removeChannel(channel).finally(() => client.disconnect());
+  else client?.disconnect();
 }
 
 function listen(sessionId: string, listener: Listener) {
-  const rt = realtime();
-  if (!rt) return () => undefined;
+  const cfg = config();
+  if (!cfg) return () => undefined;
   const topic = `live:${sessionId}`;
   let entry = topics.get(topic);
   if (!entry) {
-    const channel = rt.channel(topic, { config: { private: false } });
-    const created: Topic = { channel, listeners: new Set<Listener>(), connected: false, everConnected: false };
+    const created: Topic = { listeners: new Set<Listener>(), connected: false, everConnected: false, closed: false };
     entry = created;
     topics.set(topic, created);
-    channel
-      .on("broadcast", { event: "CHANGED" }, (msg: { payload?: { what?: unknown } }) => {
-        const what = msg.payload?.what;
-        if (what === "chat" || what === "session" || what === "auction") for (const l of created.listeners) l.on(what);
-      })
-      .subscribe((status) => {
-        const connected = status === "SUBSCRIBED";
-        if (connected === created.connected) return;
-        created.connected = connected;
-        for (const l of created.listeners) l.status(connected);
-        // After a reconnection the page may have missed signals: read everything once. The first
-        // connection needs nothing, each part already read its data when it mounted.
-        if (connected && created.everConnected) for (const l of created.listeners) (["chat", "session", "auction"] as const).forEach((w) => l.on(w));
-        if (connected) created.everConnected = true;
-      });
+    void connect(sessionId, created, cfg);
   }
   if (entry.leaving) clearTimeout(entry.leaving);
   entry.leaving = undefined;
@@ -59,11 +100,11 @@ function listen(sessionId: string, listener: Listener) {
   return () => {
     own.listeners.delete(listener);
     if (own.listeners.size) return;
-    // Leave a moment later: a part that mounts again right away (same live) keeps the same channel.
+    // Leave a moment later: a part that mounts again right away (same live) keeps the same connection.
     own.leaving = setTimeout(() => {
       if (own.listeners.size || topics.get(topic) !== own) return;
       topics.delete(topic);
-      void rt.removeChannel(own.channel);
+      close(own);
     }, 2000);
   };
 }
@@ -85,8 +126,8 @@ export function useLiveChanges(
   }, [refresh]);
   useEffect(() => {
     if (!sessionId) return;
-    // Read at once, then at most once a second: bids come in bursts, and the topic is public, so
-    // anyone sending fake signals can make a page read the API no more than once a second.
+    // Read at once, then at most once a second: bids come in bursts, so
+    // a burst of signals never makes a page read the API more than once a second.
     let pending: ReturnType<typeof setTimeout> | undefined;
     let lastRun = 0;
     const run = () => {

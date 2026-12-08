@@ -51,13 +51,21 @@ export function apnsJwt(c: ApnsConfig, nowSeconds: number): string {
   return `${input}.${sig.toString('base64url')}`;
 }
 
-/** Alert payload: time-sensitive so a new delivery breaks through Focus; data keys at the top level. */
-export function apnsPayload(m: PushMessage) {
+/**
+ * Alert payload with the data keys at the top level. Only drivers' notices are time-sensitive (a new
+ * delivery breaks through Focus); customers' notices are promotional and respect Focus and Sleep.
+ */
+export function apnsPayload(
+  m: PushMessage,
+  audience: 'DRIVER' | 'CUSTOMER' = 'DRIVER',
+) {
   return {
     aps: {
       alert: { title: m.title, body: m.body },
       sound: 'default',
-      'interruption-level': 'time-sensitive',
+      ...(audience === 'DRIVER'
+        ? { 'interruption-level': 'time-sensitive' }
+        : {}),
       ...(m.tag ? { 'thread-id': m.tag } : {}),
     },
     ...m.data,
@@ -130,6 +138,6 @@ export async function sendApns(
     req.on('error', (e: Error) =>
       done({ ok: false, unregistered: false, error: `APNs: ${e.message}` }),
     );
-    req.end(JSON.stringify(apnsPayload(m)));
+    req.end(JSON.stringify(apnsPayload(m, audience)));
   });
 }

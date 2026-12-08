@@ -68,6 +68,15 @@ describe('apns', () => {
     });
   });
 
+  it('does not mark customer notices as time-sensitive', () => {
+    expect(
+      apnsPayload(
+        { title: 'Boutique Lisbeth está en vivo', body: 'x', data: {} },
+        'CUSTOMER',
+      ).aps,
+    ).not.toHaveProperty('interruption-level');
+  });
+
   it('recognizes dead tokens', () => {
     expect(apnsTokenIsDead(410, '{"reason":"Unregistered"}')).toBe(true);
     expect(apnsTokenIsDead(400, '{"reason":"BadDeviceToken"}')).toBe(true);

@@ -4,8 +4,10 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
+import { sign } from 'jsonwebtoken';
 import type { PoolClient } from 'pg';
 
 import { CustomerRecoveryService } from '../commerce/order/customer-recovery.service';
@@ -14,6 +16,9 @@ import type { StaffSessionPrincipal } from '../core/staff/staff.types';
 import { embedUrl, parseVideoUrl, type VideoProvider } from './live-video';
 import { LiveFollowsService } from './live-follows.service';
 import { thumbnailUrl, VIEWER_ID, ViewerCounter } from './live-viewers';
+
+/** A live page asks for a new realtime pass before this one ends. */
+const LIVE_REALTIME_TTL_SECONDS = 2 * 60 * 60;
 
 type Staff = Pick<StaffSessionPrincipal, 'tenantId' | 'branchId' | 'userId'>;
 type Db = Pick<DatabaseService, 'query'>;
@@ -509,6 +514,41 @@ export class LiveService {
   }
 
   /** L2: heartbeat of an open live page; answers how many are watching. */
+  /**
+   * L4: a token that lets a page listen to «live:<id>» on Supabase Realtime. Listen only: the policy
+   * of migration live_realtime_private_v1 allows reading that one topic and nobody but the database sends.
+   */
+  async realtimePass(sessionId: string) {
+    const id = uuid(sessionId, 'sessionId');
+    const r = await this.db.query<{ id: string }>(
+      'select id::text from public.live_sessions where id=$1::uuid',
+      [id],
+    );
+    if (!r.rows[0]) throw new NotFoundException('Vivo no encontrado.');
+    const secret = process.env.SUPABASE_JWT_SECRET?.trim();
+    if (!secret)
+      throw new ServiceUnavailableException('Realtime no está configurado.');
+    const topic = `live:${id}`;
+    const accessToken = sign(
+      { role: 'authenticated', live_topic: topic },
+      secret,
+      {
+        algorithm: 'HS256',
+        audience: 'authenticated',
+        expiresIn: LIVE_REALTIME_TTL_SECONDS,
+        issuer: 'flashcommerce-api',
+        subject: `live-viewer:${id}`,
+      },
+    );
+    return {
+      topic,
+      accessToken,
+      expiresAt: new Date(
+        Date.now() + LIVE_REALTIME_TTL_SECONDS * 1000,
+      ).toISOString(),
+    };
+  }
+
   async watch(sessionId: string, input: { viewer?: unknown }) {
     const id = uuid(sessionId, 'sessionId');
     const viewer = input?.viewer;
