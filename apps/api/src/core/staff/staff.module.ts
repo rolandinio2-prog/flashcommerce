@@ -1,5 +1,7 @@
 import { StaffBranchLocationController } from './staff-branch-location.controller';
 import { StaffBranchLocationService } from './staff-branch-location.service';
+import { StaffDeliveryZonesController } from './staff-delivery-zones.controller';
+import { StaffDeliveryZonesService } from './staff-delivery-zones.service';
 import { StaffCommercialLinksController } from './staff-commercial-links.controller';
 import { StaffCommercialLinksService } from './staff-commercial-links.service';
 import { Module } from '@nestjs/common';
@@ -18,6 +20,7 @@ import { StaffDriverService } from './staff-driver.service';
 @Module({
   controllers: [
     StaffBranchLocationController,
+    StaffDeliveryZonesController,
     StaffCommercialLinksController,
     StaffController,
     StaffDriverController,
@@ -26,6 +29,7 @@ import { StaffDriverService } from './staff-driver.service';
   ],
   providers: [
     StaffBranchLocationService,
+    StaffDeliveryZonesService,
     StaffCommercialLinksService,
     StaffService,
     StaffDriverService,
