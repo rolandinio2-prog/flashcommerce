@@ -5,7 +5,7 @@ import {accessKey,continuityUrl,draftRequest,fragmentSecret,newSecret,privateLin
 
 type Props={compactNotice?:boolean;tenant:string;branch:string;cartToken:string|null;ready:boolean;busy:boolean;completed:boolean;form:DraftForm;
  items:{name:string;quantity:number}[];authenticated:boolean;onPendingChange:(pending:boolean)=>void;
- onRestore:(draft:RemoteDraft,isCurrent:()=>boolean)=>Promise<void>;onViewOrders:()=>void;};
+ onRestore:(draft:RemoteDraft,isCurrent:()=>boolean,chosen:boolean)=>Promise<void>;onViewOrders:()=>void;};
 export default function RemoteDraftCard(props:Props) {
  const {tenant,branch,cartToken,ready,busy,completed,form,items,authenticated,onPendingChange,onRestore,onViewOrders}=props;
  const [loaded,setLoaded]=useState(false),[phase,setPhase]=useState<'loading'|'active'|'choice'|'error'>('loading');
@@ -35,9 +35,9 @@ export default function RemoteDraftCard(props:Props) {
    return()=>{mounted.current=false;window.removeEventListener('storage',changed);};
  },[scopeKey,localKey,tenant,branch]);
  useEffect(()=>{onPendingChange(phase==='loading'||phase==='choice');},[phase,onPendingChange]);
- async function apply(candidate:DraftCandidate){
+ async function apply(candidate:DraftCandidate,chosen=false){
    if(!mounted.current||latest.current.completed)return;
-   await onRestore(candidate.draft,()=>mounted.current&&!latest.current.completed);
+   await onRestore(candidate.draft,()=>mounted.current&&!latest.current.completed,chosen);
    if(!mounted.current||latest.current.completed)return;
    remember(candidate.access);incoming.current=null;local.current=null;
    setChoices([]);setBlocked(false);setSaved('');setLink('');setPhase('active');
@@ -95,7 +95,7 @@ export default function RemoteDraftCard(props:Props) {
    <p className="text-sm" role="status">{message}</p>
    {choices.map((candidate,index)=><button key={candidate.draft.cartToken} className={button+' mt-2'} disabled={working||busy} onClick={async()=>{
      if(flight.current)return;flight.current=true;setWorking(true);
-     try{await apply(candidate);}catch(error){setPhase('error');setBlocked(true);setMessage(error instanceof Error?error.message:'No se pudo recuperar el pedido.');}
+     try{await apply(candidate,true);}catch(error){setPhase('error');setBlocked(true);setMessage(error instanceof Error?error.message:'No se pudo recuperar el pedido.');}
      finally{flight.current=false;setWorking(false);}
    }}>Continuar carrito {index+1}</button>)}
    {phase==='choice'&&<button className={button+' mt-2'} disabled={working} onClick={()=>{setChoices([]);setPhase('active');setMessage('Puedes continuar con el carrito actual.');}}>Mantener el carrito actual</button>}
