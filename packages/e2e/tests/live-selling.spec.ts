@@ -21,11 +21,17 @@ test('live selling: session, featured product, chat and moderation', async ({ re
     const s = (await created.json()) as { id: string; status: string; embedUrl: string };
     expect(s).toMatchObject({ status: 'SCHEDULED' });
     expect(s.embedUrl).toContain('youtube-nocookie.com/embed/dQw4w9WgXcQ');
+    // W6: a scheduled live can be moved to another date; empty clears it.
+    const when = new Date(Date.now() + 2 * 86400000).toISOString();
+    const moved = await request.patch(ops(`/sessions/${s.id}`), { headers: b.admin, data: { scheduledFor: when } });
+    expect(Date.parse(((await moved.json()) as { scheduledFor: string }).scheduledFor)).toBe(Date.parse(when));
+    expect((await request.patch(ops(`/sessions/${s.id}`), { headers: b.admin, data: { scheduledFor: 'mañana' } })).status()).toBe(400);
 
     await request.patch(ops(`/sessions/${s.id}`), { headers: b.admin, data: { productIds: [b.productId] } });
     const pinned = await request.patch(ops(`/sessions/${s.id}`), { headers: b.admin, data: { pinnedProductId: b.productId } });
     expect(await pinned.json()).toMatchObject({ pinnedProductId: b.productId, products: [{ id: b.productId, price: 90, available: true }] });
     expect((await request.post(ops(`/sessions/${s.id}/start`), { headers: b.admin, data: {} })).status()).toBe(201);
+    expect((await request.patch(ops(`/sessions/${s.id}`), { headers: b.admin, data: { scheduledFor: null } })).status()).toBe(409);
     // A second session cannot go live at the same time.
     const other = (await (await request.post(ops('/sessions'), { headers: b.admin, data: { title: 'Otro', videoUrl: 'https://youtu.be/dQw4w9WgXcQ' } })).json()) as { id: string };
     expect((await request.post(ops(`/sessions/${other.id}/start`), { headers: b.admin, data: {} })).status()).toBe(409);
@@ -83,9 +89,21 @@ test('live selling: store page shows the live and Ops shows the En vivo tab', as
     await context.addCookies([{ name: STAFF_SESSION_COOKIE, value: b.token, url: env.baseUrl, httpOnly: true, sameSite: 'Lax' }]);
     await page.goto(`/ops?tenantCode=${b.code}&branchCode=CENTRAL`);
     await page.getByRole('button', { name: 'En vivo', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Nuevo vivo' })).toBeVisible({ timeout: 20_000 });
-    await page.getByRole('button', { name: /Gran remate/ }).click();
-    await expect(page.getByRole('button', { name: 'Terminar vivo' })).toBeVisible();
+    // W6 (B6x8Zp): the live one opens by itself, with its controls and a confirmation before ending.
+    await expect(page.getByRole('heading', { name: 'Tus vivos' })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('heading', { name: 'Gran remate' })).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'Chat abierto' })).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByRole('button', { name: 'Fijado' })).toBeVisible();
+    await page.getByRole('button', { name: 'Terminar vivo' }).click();
+    const confirm = page.getByRole('dialog', { name: '¿Terminar el vivo?' });
+    await expect(confirm).toBeVisible();
+    await confirm.getByRole('button', { name: 'Seguir en vivo' }).click();
+    await expect(confirm).toBeHidden();
+    await page.getByRole('button', { name: 'Nuevo vivo' }).click();
+    const form = page.getByRole('form', { name: 'Nuevo vivo' });
+    await form.getByLabel('Enlace del vivo').fill('https://instagram.com/boutique/live');
+    await expect(form.getByText('Pega un enlace de YouTube, Facebook o TikTok. Instagram no deja mostrar sus vivos.')).toBeVisible();
+    await form.getByRole('button', { name: 'Cancelar' }).click();
     expect(errors).toEqual([]);
   });
 });

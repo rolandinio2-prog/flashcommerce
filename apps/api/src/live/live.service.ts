@@ -54,6 +54,16 @@ const uuid = (v: unknown, field: string) => {
 };
 
 /** R5a: live selling sessions, featured products and a moderated chat. */
+/** Optional start date of a scheduled live: empty or null means «no date». */
+export function scheduleDate(v: unknown): string | null {
+  if (v === undefined || v === null || v === '') return null;
+  if (typeof v !== 'string') throw new BadRequestException('Fecha no válida.');
+  const d = new Date(v);
+  if (Number.isNaN(d.getTime()))
+    throw new BadRequestException('Fecha no válida.');
+  return d.toISOString();
+}
+
 @Injectable()
 export class LiveService {
   constructor(
@@ -177,15 +187,7 @@ export class LiveService {
       throw new BadRequestException(
         'Pega el link del vivo de YouTube, Facebook o TikTok.',
       );
-    let scheduled: string | null = null;
-    if (input?.scheduledFor) {
-      if (typeof input.scheduledFor !== 'string')
-        throw new BadRequestException('Fecha no válida.');
-      const d = new Date(input.scheduledFor);
-      if (Number.isNaN(d.getTime()))
-        throw new BadRequestException('Fecha no válida.');
-      scheduled = d.toISOString();
-    }
+    const scheduled = scheduleDate(input?.scheduledFor);
     const r = await this.db.query<{ id: string }>(
       `insert into public.live_sessions (tenant_id, branch_id, title, video_provider, video_url, video_ref, scheduled_for, created_by_staff_user_id)
        values ($1::uuid,$2::uuid,$3,$4,$5,$6,$7::timestamptz,$8::uuid) returning id::text`,
@@ -212,6 +214,7 @@ export class LiveService {
       productIds?: unknown;
       pinnedProductId?: unknown;
       chatEnabled?: unknown;
+      scheduledFor?: unknown;
     },
   ) {
     await this.assertLiveProduct(this.db, staff.tenantId);
@@ -219,6 +222,16 @@ export class LiveService {
       const s = await this.session(asDb(c), staff, id, true);
       if (s.status === 'ENDED')
         throw new ConflictException('La sesión ya terminó.');
+      if (input?.scheduledFor !== undefined) {
+        if (s.status !== 'SCHEDULED')
+          throw new ConflictException(
+            'El vivo ya empezó: no se puede reprogramar.',
+          );
+        await c.query(
+          'update public.live_sessions set scheduled_for=$2::timestamptz, updated_at=now() where id=$1::uuid',
+          [s.id, scheduleDate(input.scheduledFor)],
+        );
+      }
       if (input?.title !== undefined)
         await c.query(
           'update public.live_sessions set title=$2, updated_at=now() where id=$1::uuid',

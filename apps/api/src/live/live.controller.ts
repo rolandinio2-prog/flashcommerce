@@ -112,6 +112,7 @@ export class OpsLiveController {
       productIds?: unknown;
       pinnedProductId?: unknown;
       chatEnabled?: unknown;
+      scheduledFor?: unknown;
     },
   ) {
     return this.live.update(r.staff, id, body);

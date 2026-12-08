@@ -108,7 +108,7 @@ export const liveOps = {
   get: (id: string) => apiRequest<LiveSession>(`${OPS}/sessions/${id}`, { cache: "no-store" }),
   create: (body: { title: string; videoUrl: string; scheduledFor?: string }) =>
     apiRequest<LiveSession>(`${OPS}/sessions`, post(body)),
-  update: (id: string, body: { title?: string; videoUrl?: string; productIds?: string[]; pinnedProductId?: string | null; chatEnabled?: boolean }) =>
+  update: (id: string, body: { title?: string; videoUrl?: string; productIds?: string[]; pinnedProductId?: string | null; chatEnabled?: boolean; scheduledFor?: string | null }) =>
     apiRequest<LiveSession>(`${OPS}/sessions/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
   start: (id: string) => apiRequest<LiveSession>(`${OPS}/sessions/${id}/start`, post()),
   end: (id: string) => apiRequest<LiveSession>(`${OPS}/sessions/${id}/end`, post()),
