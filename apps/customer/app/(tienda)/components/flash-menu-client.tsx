@@ -1624,7 +1624,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
         ready={cartReady} authenticated={customerRecoveryAuthenticated} onPendingChange={setDraftRestoring} busy={cartBusy || orderBusy || registrationBusy || tableContextLoading} completed={Boolean(completedOrder)}
         form={{orderType,customerName,customerPhone,deliveryAddress,selectedDeliveryAddress,customerNotes,scheduledFor}}
         items={Object.values(cart).map(item=>({name:item.product.name,quantity:item.quantity}))}
-        onViewOrders={()=>setOrderVaultOpen(true)} onRestore={async (remote,isCurrent)=>{
+        onViewOrders={()=>setOrderVaultOpen(true)} onRestore={async (remote,isCurrent,chosen)=>{
           const serverCart=await getCart(remote.cartToken);
           if(!isCurrent())return;
           if(serverCart.status!=='OPEN'||Date.parse(serverCart.expiresAt)<=Date.now()||serverCart.tenant.code!==catalog.tenant.code||serverCart.branch.code!==catalog.branch.code)throw new Error('El carrito no está disponible en esta sucursal.');
@@ -1640,7 +1640,9 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
           if(tableContext){setOrderType('DINE_IN');setTableCode(tableContext.table.code);}
           else if(reservationPreorder){setOrderType('DINE_IN');setTableCode(reservationPreorder.table.code);}
           else setOrderType(draft.orderType);
-          setOrderModalOpen(false);setCartOpen(true);setCheckoutOpen(false);
+          // An automatic restore leaves the customer on the store (the cart button shows the items); only a
+          // cart the customer picked from the choices opens «Tu pedido».
+          setOrderModalOpen(false);setCartOpen(chosen);setCheckoutOpen(false);
         }} />
       </div>
 
