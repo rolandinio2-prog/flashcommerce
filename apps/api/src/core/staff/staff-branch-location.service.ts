@@ -8,6 +8,7 @@ import {
 import { createHash } from 'node:crypto';
 import { DatabaseService } from '../database/database.service';
 import type { StaffSessionPrincipal } from './staff.types';
+import { circleSql, RADIUS_PREFIX } from './staff-delivery-zones.service';
 
 interface BranchRow {
   tenant_code: string;
@@ -152,6 +153,12 @@ export class StaffBranchLocationService {
           `update public.branches set delivery_origin_address=$3, delivery_origin_latitude=$4,
         delivery_origin_longitude=$5, updated_at=clock_timestamp() where tenant_id=$1::uuid and id=$2::uuid`,
           [p.tenantId, p.branchId, data.address, data.latitude, data.longitude],
+        );
+        // Radius zones (W5) are circles around this point: they move with it.
+        await client.query(
+          `update public.delivery_zones set area=${circleSql('$3', '$4', 'priority')}, updated_at=clock_timestamp()
+           where tenant_id=$1::uuid and branch_id=$2::uuid and code like '${RADIUS_PREFIX}%'`,
+          [p.tenantId, p.branchId, data.longitude, data.latitude],
         );
         const after = await client.query<BranchRow>(
           BRANCH_LOCATION_SELECT,

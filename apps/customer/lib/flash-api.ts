@@ -2146,3 +2146,14 @@ export function getStoreDesign(signal?:AbortSignal){return apiRequest<StoreDesig
 export function saveStoreDesignDraft(values:Partial<Record<StoreDesignField,string|null>>){return apiRequest<StoreDesign>(DESIGN+'/draft',{method:'PATCH',body:JSON.stringify(values)});}
 export function discardStoreDesignDraft(){return apiRequest<StoreDesign>(DESIGN+'/draft',{method:'DELETE',body:'{}'});}
 export function publishStoreDesign(){return apiRequest<StoreDesign>(DESIGN+'/publish',{method:'POST',body:'{}'});}
+
+/** W5 Administración, delivery: the branch's delivery switch and zones (radius around the branch). */
+export interface StaffDeliveryZone{id:string;name:string;radiusKm:number|null;fee:number;minimumOrder:number;etaMin:number;etaMax:number;active:boolean}
+export interface StaffDeliveryZones{deliveryEnabled:boolean;originAddress:string|null;origin:{latitude:number;longitude:number}|null;zones:StaffDeliveryZone[]}
+export type StaffDeliveryZoneInput=Omit<StaffDeliveryZone,'id'>;
+const ZONES='/api/v1/staff/delivery-zones';
+export function getStaffDeliveryZones(signal?:AbortSignal){return apiRequest<StaffDeliveryZones>(ZONES,{cache:'no-store',signal});}
+export function setStaffDeliveryEnabled(enabled:boolean){return apiRequest<StaffDeliveryZones>(ZONES+'/enabled',{method:'PUT',body:JSON.stringify({enabled})});}
+export function createStaffDeliveryZone(input:StaffDeliveryZoneInput){return apiRequest<StaffDeliveryZones>(ZONES,{method:'POST',body:JSON.stringify(input)});}
+export function updateStaffDeliveryZone(id:string,input:Partial<StaffDeliveryZoneInput>){return apiRequest<StaffDeliveryZones>(`${ZONES}/${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify(input)});}
+export function deleteStaffDeliveryZone(id:string){return apiRequest<StaffDeliveryZones>(`${ZONES}/${encodeURIComponent(id)}`,{method:'DELETE',body:'{}'});}

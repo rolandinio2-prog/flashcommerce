@@ -300,6 +300,20 @@ Queda para el código:
   - «Pausado» equivale a DRAINING (deja de recibir pedidos nuevos y termina los pendientes);
   - un encargado solo ve Equipo con los repartidores.
 
+### W5 Administración, delivery (2026-12-07): APROBADO CON OBSERVACIONES, corregido
+- Motivo: ninguna pantalla activaba el delivery de una sucursal (`branches.delivery_enabled`) ni creaba `delivery_zones`; se hacía a mano en la base.
+- `Administración, delivery` yD5kn: pestaña «Delivery» nueva (después de Sucursal). Interruptor «Hacer envíos a domicilio», tabla «Zonas de envío» (zona, radio, tarifa, mínimo, tiempo, activa, «…»), mapa «Hasta dónde llegas» con un círculo por zona y el formulario «Nueva zona».
+- `Administración, delivery estados` BLFIl: sin ubicación (interruptor bloqueado e «Ir a Ubicación»), sin zonas (vacío con «Nueva zona») y error al guardar.
+- Decisión: cada zona es un radio en km alrededor de la ubicación de la sucursal (se guarda como polígono); no se dibujan zonas a mano.
+- Corregido tras el validador: ayuda del mapa en plural, radio del punto de la tienda a 12, cabecera del menú de la tabla a 44.
+- Para el código: interruptores con `role="switch"` y área táctil de 44 px (toda la fila pulsable); «…» con `aria-label` de la zona.
+
+### W5 Administración, delivery, paso a código (2026-12-07): APROBADO CON OBSERVACIONES, corregido
+- `/admin?section=delivery` (`admin-delivery-zones.tsx`). API `staff/delivery-zones`: GET, PUT `enabled`, POST, PATCH `:id`, DELETE `:id` (solo ADMIN). Una zona hecha aquí tiene código `R-…`, prioridad = radio en metros (gana la más chica) y su área es un círculo alrededor de la ubicación; si la ubicación cambia, los círculos se mueven con ella. No se puede eliminar una zona con envíos registrados (se apaga).
+- Desvíos aceptados: el mapa es un esquema SVG a escala con una leyenda debajo (no un mapa de calles); el formulario está siempre visible («Nueva zona» o «Editar <zona>»); las zonas creadas fuera de esta pantalla muestran «Área propia» y no cambian su radio.
+- Corregido tras el validador: interruptor y texto con la misma condición; «Sale desde <dirección>»; errores por campo con `aria-invalid` y `aria-describedby` y el aviso de BLFIl; nota de zonas apagadas con nombre y alcance; colores del mapa con tokens.
+- Prueba e2e `admin-delivery.spec.ts`.
+
 ### W4 Administración, paso a código, parte 1 (2026-12-06): APROBADO CON OBSERVACIONES, corregido
 - `/admin` usa la franja de Ops con «Administración» marcada y 5 secciones: Catálogo, Productos y precios, Sucursal, Equipo y Pagos de prueba. Cada una se abre directo con `?section=catalog|products|branch|team|tests`.
 - Quién ve qué:
