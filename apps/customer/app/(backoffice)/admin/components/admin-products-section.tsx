@@ -10,6 +10,7 @@ import {
 } from "../../../../lib/flash-api";
 import { formatMoney } from "../../../../lib/money";
 import { CATALOG_CHANGED, FileButton, Icon, RowMenu } from "./admin-catalog-setup";
+import AdminGarmentVariants from "./admin-garment-variants";
 import AdminProductLifecycle from "./admin-product-lifecycle";
 import s from "./admin.module.css";
 
@@ -19,7 +20,13 @@ type Draft = { id: string; label: string; price: string; available: boolean; rev
 const sizeLabel = (parent: BranchCatalogProduct, child: BranchCatalogProduct) =>
   child.name.startsWith(parent.name) ? child.name.slice(parent.name.length).replace(/^[^\p{L}\p{N}]+/u, "") || child.name : child.name;
 
+const isGarment = (row: Row) => row.sizes.length > 0 && row.sizes.every((p) => p.variant);
 function priceText(row: Row) {
+  if (isGarment(row)) {
+    const prices = [...new Set(row.sizes.map((p) => Number(p.price)))].sort((a, b) => a - b);
+    const money = prices.map((n) => formatMoney(n, row.product.currency)).join(" a ");
+    return `${prices.length > 1 ? money : formatMoney(Number(row.product.price), row.product.currency)}, ${row.sizes.length} tallas y colores`;
+  }
   const list = row.sizes.length ? row.sizes : [row.product];
   return list.map((p) => `${row.sizes.length ? sizeLabel(row.product, p) + " " : ""}${formatMoney(Number(p.price), p.currency)}`).join(", ");
 }
@@ -33,6 +40,7 @@ export default function AdminProductsSection() {
   const [editing, setEditing] = useState<{ row: Row; drafts: Draft[] } | null>(null);
   const [reason, setReason] = useState("");
   const [lifecycle, setLifecycle] = useState<{ product: BranchCatalogProduct | null } | null>(null);
+  const [garment, setGarment] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -110,6 +118,11 @@ export default function AdminProductsSection() {
         <AdminProductLifecycle product={lifecycle.product} onClose={() => setLifecycle(null)} onSaved={(m) => { setLifecycle(null); setNotice(m); void load(); window.dispatchEvent(new Event(CATALOG_CHANGED)); }} />
       )}
 
+      {garment && (
+        <AdminGarmentVariants key={garment} productId={garment} onClose={() => setGarment(null)}
+          onSaved={(m) => { setGarment(null); setNotice(m); void load(); window.dispatchEvent(new Event(CATALOG_CHANGED)); }} />
+      )}
+
       {editing && (
         <form className={s.panel} aria-labelledby="edit-product-title" onSubmit={(e) => { e.preventDefault(); void saveEdit(); }}>
           <div className={s.cardHead}>
@@ -166,17 +179,19 @@ export default function AdminProductsSection() {
                     <td>{p.category}</td>
                     <td>{priceText(row)}</td>
                     <td>
-                      <button type="button" className={s.switchCell} title="Para cambiarlo te pedimos un motivo" aria-label={`${p.name}: ${on ? "disponible, toca para marcar agotado" : "agotado, toca para marcar disponible"}`} onClick={() => openEdit(row, !on)}>
+                      <button type="button" className={s.switchCell} title="Para cambiarlo te pedimos un motivo" aria-label={`${p.name}: ${on ? "disponible, toca para marcar agotado" : "agotado, toca para marcar disponible"}`} onClick={() => (isGarment(row) ? setGarment(p.id) : openEdit(row, !on))}>
                         <span className={`${s.switch} ${on ? s.switchOn : ""}`} aria-hidden="true" />
                         <span className={on ? "" : s.soldOut}>{on ? "Sí" : "Agotado"}</span>
                       </button>
                     </td>
                     <td>
                       <div className={s.rowActions}>
-                        <button type="button" className={s.btn} aria-label={`Editar ${p.name}`} onClick={() => openEdit(row)}>Editar</button>
+                        <button type="button" className={s.btn} aria-label={`Editar ${p.name}`} onClick={() => (isGarment(row) ? setGarment(p.id) : openEdit(row))}>{isGarment(row) ? "Tallas" : "Editar"}</button>
                         <FileButton label={p.imageUrl ? `Cambiar foto de ${p.name}` : `Subir foto de ${p.name}`} className={`${s.btn} sr-only`} onError={() => setError("No se pudo subir la foto. Prueba con una imagen JPG o PNG.")} onUploaded={(id) => setPhoto(p, id)} />
                         <RowMenu label={`Más acciones de ${p.name}`} items={[
                           { label: p.imageUrl ? "Cambiar foto" : "Subir foto", icon: "image", onSelect: () => (document.querySelector(`input[aria-label="${CSS.escape(`${p.imageUrl ? "Cambiar" : "Subir"} foto de ${p.name}`)}"]`) as HTMLInputElement | null)?.click() },
+                          ...(row.sizes.length === 0 || isGarment(row) ? [{ label: "Tallas y colores", icon: "pencil" as const, onSelect: () => { setEditing(null); setGarment(p.id); } }] : []),
+                          ...(isGarment(row) ? [{ label: "Precio de la prenda", icon: "pencil" as const, onSelect: () => { setGarment(null); setEditing({ row: { product: p, sizes: [] }, drafts: [{ id: p.id, label: "Precio", price: p.price, available: p.available, revision: p.revision, priceLocked: false }] }); setReason(""); } }] : []),
                           ...(p.imageUrl ? [{ label: "Quitar foto", icon: "x" as const, onSelect: () => void setPhoto(p, null).catch(() => setError("No se pudo quitar la foto.")) }] : []),
                           { label: "Eliminar", icon: "trash", danger: true, onSelect: () => { setEditing(null); setLifecycle({ product: p }); } },
                         ]} />

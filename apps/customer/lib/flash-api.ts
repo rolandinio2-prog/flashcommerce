@@ -2065,7 +2065,7 @@ export interface BranchServices {
   /** Store orders may be paid in cash on delivery (the driver collects it). */
   cashOnDelivery?:boolean;
 }
-export interface BranchCatalogProduct {id:string;name:string;category:string;price:string;currency:string;available:boolean;priceLocked:boolean;revision:string;imageUrl?:string|null;parentId?:string|null;}
+export interface BranchCatalogProduct {id:string;name:string;category:string;price:string;currency:string;available:boolean;priceLocked:boolean;revision:string;imageUrl?:string|null;parentId?:string|null;variant?:boolean;}
 
 // R4c: catalog setup by the business ADMIN (categories, product photos, logo).
 export interface CatalogCategory {id:string;name:string;slug:string;sortOrder:number;active:boolean;productCount:number;}
@@ -2084,6 +2084,12 @@ export function getBranchServices(signal?:AbortSignal){return apiRequest<BranchS
 export function saveBranchPayments(value:{cashOnDelivery:boolean;reason:string}){return apiRequest<{cashOnDelivery:boolean}>('/api/v1/ops/branch-configuration/payments',{method:'PATCH',body:JSON.stringify(value)});}
 export function saveBranchServices(value:{revision:string;states:BranchServices['states'];reason:string}){return apiRequest('/api/v1/ops/branch-configuration/services',{method:'PATCH',body:JSON.stringify(value)});}
 export function getBranchCatalog(signal?:AbortSignal){return apiRequest<{products:BranchCatalogProduct[]}>('/api/v1/ops/branch-configuration/products',{cache:'no-store',signal});}
+// V1 clothing: sizes and colours of a garment, with stock and own price per combination.
+export interface GarmentColor {name:string;hex:string|null;}
+export interface GarmentCell {color:string|null;size:string;stock:number;price:string|null;}
+export interface GarmentVariants {id:string;name:string;price:string;currency:string;revision:string;hasPresentations:boolean;colors:GarmentColor[];sizes:string[];cells:GarmentCell[];}
+export function getGarmentVariants(id:string,signal?:AbortSignal){return apiRequest<GarmentVariants>('/api/v1/ops/branch-configuration/products/'+encodeURIComponent(id)+'/variants',{cache:'no-store',signal});}
+export function saveGarmentVariants(id:string,value:{revision:string;colors:GarmentColor[];sizes:string[];cells:GarmentCell[];reason:string}){return apiRequest<{saved:true;combinations:number}>('/api/v1/ops/branch-configuration/products/'+encodeURIComponent(id)+'/variants',{method:'PATCH',body:JSON.stringify(value)});}
 export function saveBranchCatalogProduct(id:string,value:{revision:string;price:string;available:boolean;reason:string}){return apiRequest('/api/v1/ops/branch-configuration/products/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify(value)});}
 export function getPublicBranchServices(tenant:string,branch:string,signal?:AbortSignal){return apiRequest<{available:Record<BranchServiceKey,boolean>;cashOnDelivery?:boolean;delivery?:{etaMin:number;etaMax:number;feeFrom:number|null;minimumOrder:number|null}|null;pickupMinutes?:number|null}>('/api/v1/catalog/services?tenant='+encodeURIComponent(tenant)+'&branch='+encodeURIComponent(branch),{cache:'no-store',signal});}
 

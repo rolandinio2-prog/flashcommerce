@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ComponentProps } from "react";
 
 import { isCartActionPending } from "./cart-action-queue";
 import { Icon } from "./fp-icons";
+import { GarmentPicker, isGarment } from "./garment-picker";
 import { OrderProductCard, ProductPhoto, QuantityStepper, cannotIncrease, orderMoney } from "./order-product-card";
 import styles from "./order-design.module.css";
 
@@ -42,9 +43,12 @@ export function ProductRow(props: CardProps & { variant?: "row" | "tile" }) {
 
   const sheet = sheetOpen && (
     <ProductSheet title={product.name} onClose={() => setSheetOpen(false)}>
-      <OrderProductCard {...props} preselect={!requiresRice}
-        onAdd={() => { onAdd(); setSheetOpen(false); }}
-        onAddPresentation={(id, rice) => { props.onAddPresentation?.(id, rice); setSheetOpen(false); }} />
+      {isGarment(presentations)
+        ? <GarmentPicker product={product} options={presentations} ready={ready} busy={busy} totalQuantities={props.totalQuantities}
+            onAdd={(id) => { props.onAddPresentation?.(id); setSheetOpen(false); }} />
+        : <OrderProductCard {...props} preselect={!requiresRice}
+            onAdd={() => { onAdd(); setSheetOpen(false); }}
+            onAddPresentation={(id, rice) => { props.onAddPresentation?.(id, rice); setSheetOpen(false); }} />}
     </ProductSheet>
   );
 

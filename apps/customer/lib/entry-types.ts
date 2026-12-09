@@ -9,6 +9,10 @@ interface Product {
   presentationParentId?: string | null;
   presentationLabel?: string | null;
   presentationSortOrder?: number;
+  /** V1 clothing: colour and size of a garment variant (a presentation child). */
+  variantColor?: string | null;
+  variantColorHex?: string | null;
+  variantSize?: string | null;
 
   id: string;
   sku: string | null;

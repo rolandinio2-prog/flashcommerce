@@ -21,6 +21,7 @@ import {
 import type { StaffAuthenticatedRequest } from '../staff/staff.types';
 import { BranchOperationsService } from './branch-operations.service';
 import { ProductLifecycleService } from './product-lifecycle.service';
+import { ProductVariantsService } from './product-variants.service';
 import {
   CatalogImagesController,
   CatalogSetupController,
@@ -34,6 +35,7 @@ export class BranchConfigurationController {
   constructor(
     private readonly service: BranchOperationsService,
     private readonly lifecycle: ProductLifecycleService,
+    private readonly variants: ProductVariantsService,
   ) {}
   @Get('services')
   @OperationPermission('configuration.read')
@@ -86,6 +88,24 @@ export class BranchConfigurationController {
   getProducts(@Req() r: StaffAuthenticatedRequest) {
     return this.service.getProducts(r.staff);
   }
+  @Get('products/:id/variants')
+  @OperationPermission('configuration.read')
+  getVariants(
+    @Req() r: StaffAuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.variants.get(r.staff, id);
+  }
+  @Patch('products/:id/variants')
+  @OperationPermission('configuration.write')
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  saveVariants(
+    @Req() r: StaffAuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: unknown,
+  ) {
+    return this.variants.save(r.staff, id, body);
+  }
   @Patch('products/:id')
   @OperationPermission('configuration.write')
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
@@ -118,6 +138,7 @@ export class PublicBranchServicesController {
   providers: [
     BranchOperationsService,
     ProductLifecycleService,
+    ProductVariantsService,
     CatalogSetupService,
     StoreDesignService,
   ],

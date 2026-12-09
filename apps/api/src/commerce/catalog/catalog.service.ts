@@ -24,6 +24,9 @@ interface CatalogRow {
   presentation_parent_id: string | null;
   presentation_label: string | null;
   presentation_sort_order: number;
+  variant_color: string | null;
+  variant_color_hex: string | null;
+  variant_size: string | null;
   product_id: string;
   sku: string | null;
   product_name: string;
@@ -158,10 +161,13 @@ export class CatalogService {
           p.sku,
           false as has_garnishes,
           p.garnish_parent_id::text,p.garnish_label,p.garnish_image_url,p.garnish_sort_order,
-          exists(select 1 from public.products child join public.branch_products child_bp on child_bp.tenant_id=child.tenant_id and child_bp.product_id=child.id and child_bp.branch_id=bp.branch_id where child.tenant_id=p.tenant_id and child.presentation_parent_id=p.id) as has_presentations,
+          exists(select 1 from public.products child join public.branch_products child_bp on child_bp.tenant_id=child.tenant_id and child_bp.product_id=child.id and child_bp.branch_id=bp.branch_id where child.tenant_id=p.tenant_id and child.presentation_parent_id=p.id and child.active) as has_presentations,
           p.presentation_parent_id::text,
           p.presentation_label,
           p.presentation_sort_order,
+          p.variant_color,
+          p.variant_color_hex,
+          p.variant_size,
           p.name as product_name,
           p.description,
           p.image_url,
@@ -236,6 +242,9 @@ export class CatalogService {
           presentationParentId: string | null;
           presentationLabel: string | null;
           presentationSortOrder: number;
+          variantColor: string | null;
+          variantColorHex: string | null;
+          variantSize: string | null;
           name: string;
           description: string | null;
           imageUrl: string | null;
@@ -277,6 +286,9 @@ export class CatalogService {
         presentationParentId: row.presentation_parent_id,
         presentationLabel: row.presentation_label,
         presentationSortOrder: row.presentation_sort_order,
+        variantColor: row.variant_color,
+        variantColorHex: row.variant_color_hex,
+        variantSize: row.variant_size,
         name: row.product_name,
         description: row.description,
         imageUrl: row.image_url,

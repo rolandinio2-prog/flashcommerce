@@ -375,3 +375,21 @@ Queda para el código:
 - Equipo › Operadores y Equipo › Repartidores usan el diseño `Administración, equipo` (ap7fh): tabla con persona, rol o vehículo y estado, el botón «Nueva clave» y el menú de la fila; el formulario a la derecha; las credenciales se muestran una sola vez.
 - /admin/operators y /admin/drivers redirigen a `/admin?section=team&team=…`. Se quitaron los componentes viejos `ops-users-client.tsx` y `ops-drivers-client.tsx`.
 - Nueva prueba `admin-team.spec.ts`. El fixture de e2e ahora borra también los usuarios que el admin de prueba creó desde la pantalla.
+
+## V1. Tallas y colores (ropa, Boutique Lisbeth), 2026-12-09
+- Pantallas:
+  - App (`fastpay-app.pen`, «App clientes»): `Prenda, elegir talla` fiVZb y `Carrito, con tallas` V3GG5e.
+  - Web (`fastpay-web.pen`, «W4 Administración»): `Administración, prenda con tallas` cPkel.
+- Decisiones del usuario:
+  - El precio es el de la prenda para todas las tallas; una talla puede tener su propio precio (ejemplo: la 44 a Bs 190).
+  - Una variante agotada se muestra tachada y no se puede elegir. «Avísame cuando llegue» queda para más adelante.
+- Validador: RECHAZADO y luego APROBADO. Lo corregido:
+  - 42 tachada sobre `$fondo` (Pencil no dibuja el tachado del texto: va una línea);
+  - foto del jean en el carrito;
+  - áreas de 44 px en Ops;
+  - casillas «0, agotada» y precio heredado en gris.
+- Para el código:
+  - Las variantes pueden apoyarse en las presentaciones (`presentation_parent_id`: productos hijos con su propio precio y stock por sucursal), con color y talla como datos propios.
+  - Al elegir la 44 el precio pasa a Bs 190 en el botón y en el carrito.
+  - Usar `tabular-nums`, `aria-disabled` con la etiqueta «42, agotada» y el tachado con CSS.
+  - El botón principal sigue en `$primario`, igual que en las otras tiendas.
