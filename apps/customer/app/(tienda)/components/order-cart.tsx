@@ -87,7 +87,9 @@ export function OrderCart({ storeLabel, businessCategory, items, busy, ready, pe
         {items.length === 0 ? <div className={styles.empty}><h3>Tu pedido empieza aquí</h3><p>Elige tus favoritos del menú para agregarlos.</p></div> :
           items.map(({ product, quantity, lineTotal, includedQuantity = 0 }) => <article className={styles.cartItem} key={product.id}>
             <div className={styles.cartItemTop}><ProductPhoto compact product={product} /><div className={styles.cartItemText}>
-              <h3>{product.name}</h3><p className={styles.caption}>{includedQuantity > 0
+              <h3>{product.variantSize ? product.name.replace(/\s*\([^()]*\)$/u, '') : product.name}</h3><p className={styles.caption}>{product.variantSize
+                ? <>{product.variantColor ? `${product.variantColor}, talla ${product.variantSize}` : `Talla ${product.variantSize}`}{quantity > 1 ? `, ${formatMoney(product.price, product.currency)} c/u` : ''}</>
+                : includedQuantity > 0
                 ? quantity === includedQuantity ? 'Incluida sin costo' : <>{includedQuantity} incluidas, {quantity - includedQuantity} con costo</>
                 : product.riceChoice ? (product.riceChoice === 'WHITE' ? 'Con arroz blanco' : 'Con arroz chaufa')
                 : quantity > 1 ? <>{formatMoney(product.price, product.currency)} por unidad</> : product.description ?? null}</p>

@@ -1,0 +1,44 @@
+/* V1 clothing: «Prenda, elegir talla» (Pencil fiVZb). Tokens as in the design. */
+.garment { display: flex; flex-direction: column; color: var(--tinta); }
+.garment > :first-child { aspect-ratio: 390 / 440; width: 100%; border-radius: 14px; overflow: hidden; }
+.garment > :first-child img { width: 100%; height: 100%; object-fit: cover; }
+
+.body { display: flex; flex-direction: column; gap: 24px; padding: 20px 0 24px; }
+.head { display: flex; flex-direction: column; gap: 6px; }
+.head h3 { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.25; }
+.price { margin: 0; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.group { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.group legend { padding: 0; margin-bottom: 12px; font-size: 15px; font-weight: 600; }
+.group legend strong { font-weight: 600; }
+
+.swatches { display: flex; flex-wrap: wrap; gap: 12px; }
+.swatch { position: relative; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--linea); display: grid; place-items: center; cursor: pointer; }
+.swatch[data-selected] { border-color: var(--tinta); }
+.swatch span { width: 36px; height: 36px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(20 24 32 / 12%); }
+.swatch input, .size input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
+.swatch:has(input:focus-visible), .size:has(input:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 3px; }
+
+.sizes { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; }
+.size { position: relative; min-height: 48px; border-radius: 12px; border: 1px solid var(--linea); background: #fff; display: grid; place-items: center; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
+.size[data-selected] { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+.size[data-out] { background: var(--fondo); border-color: var(--fondo); color: var(--piedra); font-weight: 500; cursor: not-allowed; }
+.size[data-out] span { text-decoration: line-through; text-decoration-thickness: 2px; }
+
+.low { margin: 0; font-size: 13px; font-weight: 500; color: var(--primario-texto); }
+.note { margin: 0; font-size: 13px; color: var(--piedra); }
+
+.details h4 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+.details p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--piedra); white-space: pre-line; }
+
+.bar { position: sticky; bottom: 0; padding: 12px 0 4px; background: #fff; border-top: 1px solid var(--linea); }
+.add { width: 100%; min-height: 56px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--primario); color: #fff; font: inherit; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+.add:not(:has(.addPrice)) { justify-content: center; }
+.add:hover:not(:disabled) { background: var(--primario-hover, var(--primario)); }
+.add:focus-visible { outline: 2px solid var(--primario); outline-offset: 3px; }
+.add:disabled { background: #e5e7eb; color: #545b66; cursor: not-allowed; }
+.addPrice { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .swatch, .size { transition: border-color .15s, background-color .15s; }
+}

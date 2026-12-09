@@ -36149,6 +36149,2132 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "cPkel",
+          "x": 0,
+          "y": 2799,
+          "name": "Administración, prenda con tallas",
+          "clip": true,
+          "width": 1440,
+          "height": 900,
+          "fill": "$fondo",
+          "children": [
+            {
+              "id": "YGCKy",
+              "type": "ref",
+              "ref": "ZPR7f",
+              "name": "Franja",
+              "height": "fill_container",
+              "descendants": {
+                "JHqV5": {
+                  "fill": "#7A3E9D"
+                },
+                "lWHQy": {
+                  "content": "BL"
+                },
+                "UpeCk": {
+                  "content": "Central"
+                },
+                "q2KAyG": {
+                  "content": "Boutique Lisbeth"
+                },
+                "hLEQc": {
+                  "fill": "$blanco"
+                },
+                "u8yoc": {
+                  "fill": "$piedra"
+                },
+                "blKXm": {
+                  "fill": "$tinta",
+                  "fontWeight": "500"
+                },
+                "YKOwX": {
+                  "fill": "$primario-suave"
+                },
+                "sWw8R": {
+                  "fill": "$primario-texto"
+                },
+                "WvhIV": {
+                  "fill": "$primario-texto",
+                  "fontWeight": "600"
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "r62Wu4",
+              "name": "Contenido",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 20,
+              "padding": [
+                24,
+                28
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "QDCPZ",
+                  "name": "Encabezado",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "yYmw2",
+                      "name": "Títulos",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "p455X",
+                          "name": "Título",
+                          "fill": "$tinta",
+                          "content": "Jean mom fit",
+                          "fontFamily": "Poppins",
+                          "fontSize": 26,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ybF6u",
+                          "name": "Subtítulo",
+                          "fill": "$piedra",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Productos y precios › Jean mom fit. Cada combinación de color y talla tiene su propio stock.",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "C8ZI4w",
+                  "name": "Cuerpo",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "zRYwH",
+                      "name": "Datos de la prenda",
+                      "width": 340,
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 20,
+                      "padding": 24,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "GoFNI",
+                          "name": "Datos título",
+                          "fill": "$tinta",
+                          "content": "Datos de la prenda",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "staz1",
+                          "name": "Fotos",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "iSOP0",
+                              "name": "Fotos etiqueta",
+                              "fill": "$piedra",
+                              "content": "Fotos (la primera es la portada)",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "c83Zj",
+                              "name": "Fotos fila",
+                              "gap": 8,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "zhfxN",
+                                  "name": "Foto 1",
+                                  "metadata": {
+                                    "type": "unsplash",
+                                    "username": "lgnwvr",
+                                    "link": "https://unsplash.com/@lgnwvr",
+                                    "author": "LOGAN WEAVER | @LGNWVR"
+                                  },
+                                  "width": 64,
+                                  "height": 64,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "https://images.unsplash.com/photo-1593538388720-4096280edf2b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTY4MjY5MDR8&ixlib=rb-4.1.0&q=80&w=1080",
+                                    "mode": "cover"
+                                  },
+                                  "cornerRadius": 8
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "hymPv",
+                                  "name": "Foto 2",
+                                  "metadata": {
+                                    "type": "unsplash",
+                                    "username": "jadonjohnson",
+                                    "link": "https://unsplash.com/@jadonjohnson",
+                                    "author": "Jadon Johnson"
+                                  },
+                                  "width": 64,
+                                  "height": 64,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "https://images.unsplash.com/photo-1724128192644-b8cdf73328c6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTY4MjY5MDR8&ixlib=rb-4.1.0&q=80&w=1080",
+                                    "mode": "cover"
+                                  },
+                                  "cornerRadius": 8
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "R3WPi",
+                                  "name": "Foto 3",
+                                  "metadata": {
+                                    "type": "unsplash",
+                                    "username": "lgnwvr",
+                                    "link": "https://unsplash.com/@lgnwvr",
+                                    "author": "LOGAN WEAVER | @LGNWVR"
+                                  },
+                                  "width": 64,
+                                  "height": 64,
+                                  "fill": {
+                                    "type": "image",
+                                    "enabled": true,
+                                    "url": "https://images.unsplash.com/photo-1592067591164-06e18313244d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTY4MjY5MDR8&ixlib=rb-4.1.0&q=80&w=1080",
+                                    "mode": "cover"
+                                  },
+                                  "cornerRadius": 8
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "ZNk5j",
+                                  "name": "Agregar foto",
+                                  "width": 64,
+                                  "height": 64,
+                                  "cornerRadius": 8,
+                                  "stroke": "$linea",
+                                  "strokeWidth": 1,
+                                  "strokeDash": [
+                                    4,
+                                    4
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "hu1Dm",
+                                      "name": "Agregar foto icono",
+                                      "width": 20,
+                                      "height": 20,
+                                      "icon": "plus",
+                                      "library": "lucide",
+                                      "fill": "$piedra"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "KycQG",
+                          "name": "Campo Nombre",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "GbfV4",
+                              "name": "Etiqueta Nombre",
+                              "fill": "$piedra",
+                              "content": "Nombre",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "fDTX7",
+                              "name": "Entrada Nombre",
+                              "width": "fill_container",
+                              "height": 44,
+                              "cornerRadius": 12,
+                              "stroke": "$linea",
+                              "strokeWidth": 1,
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "eNzBo",
+                                  "name": "Valor Nombre",
+                                  "fill": "$tinta",
+                                  "content": "Jean mom fit",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Xc8Ks",
+                          "name": "Campo Categoría",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ag7PM",
+                              "name": "Etiqueta Categoría",
+                              "fill": "$piedra",
+                              "content": "Categoría",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "m1PZRJ",
+                              "name": "Entrada Categoría",
+                              "width": "fill_container",
+                              "height": 44,
+                              "cornerRadius": 12,
+                              "stroke": "$linea",
+                              "strokeWidth": 1,
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "i3bM9",
+                                  "name": "Valor Categoría",
+                                  "fill": "$tinta",
+                                  "content": "Jeans",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "UxgLE",
+                          "name": "Campo Precio",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "oJDye",
+                              "name": "Etiqueta Precio",
+                              "fill": "$piedra",
+                              "content": "Precio",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "PW4mA",
+                              "name": "Entrada Precio",
+                              "width": "fill_container",
+                              "height": 44,
+                              "cornerRadius": 12,
+                              "stroke": "$linea",
+                              "strokeWidth": 1,
+                              "padding": [
+                                0,
+                                12
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "pSYgP",
+                                  "name": "Valor Precio",
+                                  "fill": "$tinta",
+                                  "content": "Bs 180",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "WZ6dG",
+                          "name": "Precio ayuda",
+                          "fill": "$piedra",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Vale para todas las tallas. Si una talla cuesta distinto, escribe su precio en la fila Precio de la tabla.",
+                          "lineHeight": 1.4,
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "uhJoK",
+                      "name": "Tallas y colores",
+                      "width": "fill_container",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 20,
+                      "padding": 24,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "K0iwR",
+                          "name": "Tallas encabezado",
+                          "width": "fill_container",
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ynutI",
+                              "name": "Tallas título",
+                              "fill": "$tinta",
+                              "content": "Tallas y colores",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "HymYu",
+                              "name": "Total stock",
+                              "fill": "$tinta",
+                              "content": "Stock total: 31",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "kN8M4",
+                          "name": "Colores",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "tQw0j",
+                              "name": "Colores etiqueta",
+                              "fill": "$piedra",
+                              "content": "Colores",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ZiXyb",
+                              "name": "Colores fila",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "aTotn",
+                                  "name": "Chip Celeste",
+                                  "height": 44,
+                                  "cornerRadius": 22,
+                                  "stroke": "$linea",
+                                  "strokeWidth": 1,
+                                  "gap": 8,
+                                  "padding": [
+                                    0,
+                                    0,
+                                    0,
+                                    14
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "MBayJ",
+                                      "name": "Muestra Celeste",
+                                      "fill": "#9DB9D6",
+                                      "width": 18,
+                                      "height": 18
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "W11psE",
+                                      "name": "Chip texto Celeste",
+                                      "fill": "$tinta",
+                                      "content": "Celeste",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "E6WQK",
+                                      "name": "Quitar Celeste",
+                                      "width": 44,
+                                      "height": 44,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "Tf3Ph",
+                                          "name": "Quitar icono",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "x",
+                                          "library": "lucide",
+                                          "fill": "$piedra"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "eJr0h",
+                                  "name": "Chip Azul oscuro",
+                                  "height": 44,
+                                  "cornerRadius": 22,
+                                  "stroke": "$linea",
+                                  "strokeWidth": 1,
+                                  "gap": 8,
+                                  "padding": [
+                                    0,
+                                    0,
+                                    0,
+                                    14
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "t21rw",
+                                      "name": "Muestra Azul oscuro",
+                                      "fill": "#2F3E5C",
+                                      "width": 18,
+                                      "height": 18
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "qhm0w",
+                                      "name": "Chip texto Azul oscuro",
+                                      "fill": "$tinta",
+                                      "content": "Azul oscuro",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "yj072",
+                                      "name": "Quitar Azul oscuro",
+                                      "width": 44,
+                                      "height": 44,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "oPFfV",
+                                          "name": "Quitar icono",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "x",
+                                          "library": "lucide",
+                                          "fill": "$piedra"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "vQhbg",
+                                  "name": "Chip Negro",
+                                  "height": 44,
+                                  "cornerRadius": 22,
+                                  "stroke": "$linea",
+                                  "strokeWidth": 1,
+                                  "gap": 8,
+                                  "padding": [
+                                    0,
+                                    0,
+                                    0,
+                                    14
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "RBAG9",
+                                      "name": "Muestra Negro",
+                                      "fill": "#1E1E1E",
+                                      "width": 18,
+                                      "height": 18
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "FUUA8",
+                                      "name": "Chip texto Negro",
+                                      "fill": "$tinta",
+                                      "content": "Negro",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Pv0f0",
+                                      "name": "Quitar Negro",
+                                      "width": 44,
+                                      "height": 44,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "xTSlc",
+                                          "name": "Quitar icono",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "x",
+                                          "library": "lucide",
+                                          "fill": "$piedra"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "m5HA3C",
+                                  "name": "Agregar color",
+                                  "height": 40,
+                                  "gap": 6,
+                                  "padding": [
+                                    0,
+                                    12
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "cPR1o",
+                                      "name": "Agregar color icono",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "plus",
+                                      "library": "lucide",
+                                      "fill": "$primario-texto"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "HL47c",
+                                      "name": "Agregar color texto",
+                                      "fill": "$primario-texto",
+                                      "content": "Agregar color",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "yQzuD",
+                          "name": "Tallas",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "RSwQ4",
+                              "name": "Tallas etiqueta",
+                              "fill": "$piedra",
+                              "content": "Tallas",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Gtxkn",
+                              "name": "Tallas fila",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "k3pifN",
+                                  "name": "Chip 36",
+                                  "height": 44,
+                                  "cornerRadius": 22,
+                                  "stroke": "$linea",
+                                  "strokeWidth": 1,
+                                  "gap": 8,
+                                  "padding": [
+                                    0,
+                                    0,
+                                    0,
+                                    14
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Wxkzv",
+                                      "name": "Chip texto 36",
+                                      "fill": "$tinta",
+                                      "content": "36",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "GgpWc",
+                                      "name": "Quitar 36",
+                                      "width": 44,
+                                      "height": 44,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "JkuFg",
+                                          "name": "Quitar icono",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "x",
+                                          "library": "lucide",
+                                          "fill": "$piedra"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "m7OXK1",
+                                  "name": "Chip 38",
+                                  "height": 44,
+                                  "cornerRadius": 22,
+                                  "stroke": "$linea",
+                                  "strokeWidth": 1,
+                                  "gap": 8,
+                                  "padding": [
+                                    0,
+                                    0,
+                                    0,
+                                    14
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "P8rW3",
+                                      "name": "Chip texto 38",
+                                      "fill": "$tinta",
+                                      "content": "38",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "O6MMXH",
+                                      "name": "Quitar 38",
+                                      "width": 44,
+                                      "height": 44,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "uSoPq",
+                                          "name": "Quitar icono",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "x",
+                                          "library": "lucide",
+                                          "fill": "$piedra"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "qHjYi",
+                                  "name": "Chip 40",
+                                  "height": 44,
+                                  "cornerRadius": 22,
+                                  "stroke": "$linea",
+                                  "strokeWidth": 1,
+                                  "gap": 8,
+                                  "padding": [
+                                    0,
+                                    0,
+                                    0,
+                                    14
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "YIItR",
+                                      "name": "Chip texto 40",
+                                      "fill": "$tinta",
+                                      "content": "40",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "a8FZK",
+                                      "name": "Quitar 40",
+                                      "width": 44,
+                                      "height": 44,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "E2tTHW",
+                                          "name": "Quitar icono",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "x",
+                                          "library": "lucide",
+                                          "fill": "$piedra"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "CJytb",
+                                  "name": "Chip 42",
+                                  "height": 44,
+                                  "cornerRadius": 22,
+                                  "stroke": "$linea",
+                                  "strokeWidth": 1,
+                                  "gap": 8,
+                                  "padding": [
+                                    0,
+                                    0,
+                                    0,
+                                    14
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "bpVo2",
+                                      "name": "Chip texto 42",
+                                      "fill": "$tinta",
+                                      "content": "42",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "aRXfE",
+                                      "name": "Quitar 42",
+                                      "width": 44,
+                                      "height": 44,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "WyOQv",
+                                          "name": "Quitar icono",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "x",
+                                          "library": "lucide",
+                                          "fill": "$piedra"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "N29vh9",
+                                  "name": "Chip 44",
+                                  "height": 44,
+                                  "cornerRadius": 22,
+                                  "stroke": "$linea",
+                                  "strokeWidth": 1,
+                                  "gap": 8,
+                                  "padding": [
+                                    0,
+                                    0,
+                                    0,
+                                    14
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "lzxCV",
+                                      "name": "Chip texto 44",
+                                      "fill": "$tinta",
+                                      "content": "44",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "500"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "LJcK8",
+                                      "name": "Quitar 44",
+                                      "width": 44,
+                                      "height": 44,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "AoFBs",
+                                          "name": "Quitar icono",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "x",
+                                          "library": "lucide",
+                                          "fill": "$piedra"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "NjA2u",
+                                  "name": "Agregar talla",
+                                  "height": 40,
+                                  "gap": 6,
+                                  "padding": [
+                                    0,
+                                    12
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "wTgvL",
+                                      "name": "Agregar talla icono",
+                                      "width": 16,
+                                      "height": 16,
+                                      "icon": "plus",
+                                      "library": "lucide",
+                                      "fill": "$primario-texto"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "LtE3G",
+                                      "name": "Agregar talla texto",
+                                      "fill": "$primario-texto",
+                                      "content": "Agregar talla",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "e1oD7",
+                          "name": "Tabla stock",
+                          "clip": true,
+                          "width": "fill_container",
+                          "cornerRadius": 12,
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "RSTVP",
+                              "name": "Cabecera",
+                              "width": "fill_container",
+                              "height": 40,
+                              "fill": "$fondo",
+                              "stroke": "$linea",
+                              "gap": 8,
+                              "padding": [
+                                0,
+                                16
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "NBpMx",
+                                  "name": "Cabecera color",
+                                  "width": 150,
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "bl411",
+                                      "name": "Cabecera nombre",
+                                      "fill": "$piedra",
+                                      "content": "Color",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "H6A2t8",
+                                  "name": "Cabecera 36",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "k9aPL",
+                                      "name": "Cab 36",
+                                      "fill": "$piedra",
+                                      "content": "Talla 36",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "pqICy",
+                                  "name": "Cabecera 38",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "mq63l",
+                                      "name": "Cab 38",
+                                      "fill": "$piedra",
+                                      "content": "Talla 38",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "rrxK6",
+                                  "name": "Cabecera 40",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "EH3uV",
+                                      "name": "Cab 40",
+                                      "fill": "$piedra",
+                                      "content": "Talla 40",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "nNpZO",
+                                  "name": "Cabecera 42",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "eoWww",
+                                      "name": "Cab 42",
+                                      "fill": "$piedra",
+                                      "content": "Talla 42",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "MgZEI",
+                                  "name": "Cabecera 44",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "V4tnrF",
+                                      "name": "Cab 44",
+                                      "fill": "$piedra",
+                                      "content": "Talla 44",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "uioZS",
+                              "name": "Precio por talla",
+                              "width": "fill_container",
+                              "height": 60,
+                              "fill": "$blanco",
+                              "stroke": "$linea",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "gap": 8,
+                              "padding": [
+                                0,
+                                16
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "uQIGM",
+                                  "name": "Precio por talla color",
+                                  "width": 150,
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "VAUdY",
+                                      "name": "Precio por talla nombre",
+                                      "fill": "$tinta",
+                                      "content": "Precio",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "IB5oK",
+                                  "name": "Precio por talla 36",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "dtF9S",
+                                      "name": "Celda 36",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "fill": "$fondo",
+                                      "cornerRadius": 8,
+                                      "stroke": "$fondo",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "h5RCWH",
+                                          "name": "Valor 36",
+                                          "fill": "$piedra",
+                                          "content": "Bs 180",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "A8ybB",
+                                  "name": "Precio por talla 38",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "rNI8N",
+                                      "name": "Celda 38",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "fill": "$fondo",
+                                      "cornerRadius": 8,
+                                      "stroke": "$fondo",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "T8vr3",
+                                          "name": "Valor 38",
+                                          "fill": "$piedra",
+                                          "content": "Bs 180",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "zyGPS",
+                                  "name": "Precio por talla 40",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "WKiuX",
+                                      "name": "Celda 40",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "fill": "$fondo",
+                                      "cornerRadius": 8,
+                                      "stroke": "$fondo",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "B5nOL",
+                                          "name": "Valor 40",
+                                          "fill": "$piedra",
+                                          "content": "Bs 180",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "F4bukR",
+                                  "name": "Precio por talla 42",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "o0ziS",
+                                      "name": "Celda 42",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "fill": "$fondo",
+                                      "cornerRadius": 8,
+                                      "stroke": "$fondo",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "T09qe",
+                                          "name": "Valor 42",
+                                          "fill": "$piedra",
+                                          "content": "Bs 180",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "D06lDt",
+                                  "name": "Precio por talla 44",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "nGm7p",
+                                      "name": "Celda 44",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "fill": "$blanco",
+                                      "cornerRadius": 8,
+                                      "stroke": "$tinta",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "mEFSw",
+                                          "name": "Valor 44",
+                                          "fill": "$tinta",
+                                          "content": "Bs 190",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "600"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "xSGug",
+                              "name": "Fila Celeste",
+                              "width": "fill_container",
+                              "height": 60,
+                              "fill": "$blanco",
+                              "stroke": "$linea",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "gap": 8,
+                              "padding": [
+                                0,
+                                16
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "d0Y3F",
+                                  "name": "Fila Celeste color",
+                                  "width": 150,
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "HmWqm",
+                                      "name": "Muestra",
+                                      "fill": "#9DB9D6",
+                                      "width": 16,
+                                      "height": 16
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "b2R10I",
+                                      "name": "Fila Celeste nombre",
+                                      "fill": "$tinta",
+                                      "content": "Celeste",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Vguto",
+                                  "name": "Fila Celeste 36",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "dsPRp",
+                                      "name": "Celda 36",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "fill": "$blanco",
+                                      "cornerRadius": 8,
+                                      "stroke": "$linea",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "u1JepP",
+                                          "name": "Valor 36",
+                                          "fill": "$tinta",
+                                          "content": "4",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "AEGhE",
+                                  "name": "Fila Celeste 38",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "pXaEH",
+                                      "name": "Celda 38",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "fill": "$blanco",
+                                      "cornerRadius": 8,
+                                      "stroke": "$linea",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "mOfrd",
+                                          "name": "Valor 38",
+                                          "fill": "$tinta",
+                                          "content": "2",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "vgFKg",
+                                  "name": "Fila Celeste 40",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "U8g1JS",
+                                      "name": "Celda 40",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "fill": "$blanco",
+                                      "cornerRadius": 8,
+                                      "stroke": "$linea",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "DBOtc",
+                                          "name": "Valor 40",
+                                          "fill": "$tinta",
+                                          "content": "5",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "vqn3F",
+                                  "name": "Fila Celeste 42",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "PaiSh",
+                                      "name": "Celda 42",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "fill": "$primario-suave",
+                                      "cornerRadius": 8,
+                                      "stroke": "$primario-texto",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "qN3lh",
+                                          "name": "Valor 42",
+                                          "fill": "$primario-texto",
+                                          "content": "0, agotada",
+                                          "fontFamily": "$font",
+                                          "fontSize": 13,
+                                          "fontWeight": "600"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "sb216",
+                                  "name": "Fila Celeste 44",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "g1MYcS",
+                                      "name": "Celda 44",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "fill": "$blanco",
+                                      "cornerRadius": 8,
+                                      "stroke": "$linea",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "z3nt89",
+                                          "name": "Valor 44",
+                                          "fill": "$tinta",
+                                          "content": "1",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "N5EEVl",
+                              "name": "Fila Azul oscuro",
+                              "width": "fill_container",
+                              "height": 60,
+                              "fill": "$blanco",
+                              "stroke": "$linea",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "gap": 8,
+                              "padding": [
+                                0,
+                                16
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "B0k4eN",
+                                  "name": "Fila Azul oscuro color",
+                                  "width": 150,
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "t7wEO0",
+                                      "name": "Muestra",
+                                      "fill": "#2F3E5C",
+                                      "width": 16,
+                                      "height": 16
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "cMkDH",
+                                      "name": "Fila Azul oscuro nombre",
+                                      "fill": "$tinta",
+                                      "content": "Azul oscuro",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "ilpdW",
+                                  "name": "Fila Azul oscuro 36",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "BjlAp",
+                                      "name": "Celda 36",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "fill": "$blanco",
+                                      "cornerRadius": 8,
+                                      "stroke": "$linea",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "elO0S",
+                                          "name": "Valor 36",
+                                          "fill": "$tinta",
+                                          "content": "3",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "LJQUE",
+                                  "name": "Fila Azul oscuro 38",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "RHhxL",
+                                      "name": "Celda 38",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "fill": "$blanco",
+                                      "cornerRadius": 8,
+                                      "stroke": "$linea",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "QBxyV",
+                                          "name": "Valor 38",
+                                          "fill": "$tinta",
+                                          "content": "4",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "blSf2",
+                                  "name": "Fila Azul oscuro 40",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "w9xJy",
+                                      "name": "Celda 40",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "fill": "$blanco",
+                                      "cornerRadius": 8,
+                                      "stroke": "$linea",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "zNb6C",
+                                          "name": "Valor 40",
+                                          "fill": "$tinta",
+                                          "content": "3",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "M57pQE",
+                                  "name": "Fila Azul oscuro 42",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "WrFNH",
+                                      "name": "Celda 42",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "fill": "$blanco",
+                                      "cornerRadius": 8,
+                                      "stroke": "$linea",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "N4iThv",
+                                          "name": "Valor 42",
+                                          "fill": "$tinta",
+                                          "content": "2",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "iuNcB",
+                                  "name": "Fila Azul oscuro 44",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "xmRrP",
+                                      "name": "Celda 44",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "fill": "$primario-suave",
+                                      "cornerRadius": 8,
+                                      "stroke": "$primario-texto",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "rqzQH",
+                                          "name": "Valor 44",
+                                          "fill": "$primario-texto",
+                                          "content": "0, agotada",
+                                          "fontFamily": "$font",
+                                          "fontSize": 13,
+                                          "fontWeight": "600"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "XpxLK",
+                              "name": "Fila Negro",
+                              "width": "fill_container",
+                              "height": 60,
+                              "fill": "$blanco",
+                              "stroke": "$linea",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "gap": 8,
+                              "padding": [
+                                0,
+                                16
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "OgEc5",
+                                  "name": "Fila Negro color",
+                                  "width": 150,
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "ntJ50",
+                                      "name": "Muestra",
+                                      "fill": "#1E1E1E",
+                                      "width": 16,
+                                      "height": 16
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "ogveu",
+                                      "name": "Fila Negro nombre",
+                                      "fill": "$tinta",
+                                      "content": "Negro",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "500"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "UiSlV",
+                                  "name": "Fila Negro 36",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "eDJo1",
+                                      "name": "Celda 36",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "fill": "$blanco",
+                                      "cornerRadius": 8,
+                                      "stroke": "$linea",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "neWCn",
+                                          "name": "Valor 36",
+                                          "fill": "$tinta",
+                                          "content": "2",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "AwFF1",
+                                  "name": "Fila Negro 38",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "u2cfk",
+                                      "name": "Celda 38",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "fill": "$blanco",
+                                      "cornerRadius": 8,
+                                      "stroke": "$linea",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "U9n0U",
+                                          "name": "Valor 38",
+                                          "fill": "$tinta",
+                                          "content": "3",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "XtuNk",
+                                  "name": "Fila Negro 40",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "pYtRW",
+                                      "name": "Celda 40",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "fill": "$blanco",
+                                      "cornerRadius": 8,
+                                      "stroke": "$linea",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "X5nAJ",
+                                          "name": "Valor 40",
+                                          "fill": "$tinta",
+                                          "content": "1",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "FjVCd",
+                                  "name": "Fila Negro 42",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "IkU5v",
+                                      "name": "Celda 42",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "fill": "$blanco",
+                                      "cornerRadius": 8,
+                                      "stroke": "$linea",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "L4UyWN",
+                                          "name": "Valor 42",
+                                          "fill": "$tinta",
+                                          "content": "1",
+                                          "fontFamily": "$font",
+                                          "fontSize": 14,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Qt6sR",
+                                  "name": "Fila Negro 44",
+                                  "width": "fill_container",
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "L8UUC",
+                                      "name": "Celda 44",
+                                      "width": "fill_container",
+                                      "height": 44,
+                                      "fill": "$primario-suave",
+                                      "cornerRadius": 8,
+                                      "stroke": "$primario-texto",
+                                      "strokeWidth": 1,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "IStIi",
+                                          "name": "Valor 44",
+                                          "fill": "$primario-texto",
+                                          "content": "0, agotada",
+                                          "fontFamily": "$font",
+                                          "fontSize": 13,
+                                          "fontWeight": "600"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "z2PAU",
+                          "name": "Leyenda",
+                          "width": "fill_container",
+                          "gap": 16,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "rj6Ht",
+                              "name": "Leyenda agotada",
+                              "fill": "$piedra",
+                              "content": "Las casillas en 0 están agotadas: la tienda las muestra tachadas y no se pueden pedir. Precio en gris = precio de la prenda.",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "gyyEY",
+                          "name": "Acciones",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "justifyContent": "end",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "y6vn6",
+                              "name": "Cancelar",
+                              "height": 44,
+                              "cornerRadius": 12,
+                              "stroke": "$linea",
+                              "strokeWidth": 1,
+                              "padding": [
+                                0,
+                                20
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "utCGV",
+                                  "name": "Cancelar texto",
+                                  "fill": "$tinta",
+                                  "content": "Cancelar",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "EMNOy",
+                              "name": "Guardar",
+                              "height": 44,
+                              "fill": "$tinta",
+                              "cornerRadius": 12,
+                              "padding": [
+                                0,
+                                20
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "z31zt",
+                                  "name": "Guardar texto",
+                                  "fill": "$blanco",
+                                  "content": "Guardar cambios",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },

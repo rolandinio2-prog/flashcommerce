@@ -1,0 +1,28 @@
+/* V1 «Tallas y colores» (Pencil cPkel). */
+.head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.total { margin: 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fields { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.group { display: flex; flex-direction: column; gap: 8px; }
+.groupLabel { font-size: 13px; font-weight: 500; color: var(--piedra); }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-left: 14px; border: 1px solid var(--linea); border-radius: 22px; font-size: 14px; font-weight: 500; }
+.dot { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; box-shadow: inset 0 0 0 1px rgb(20 24 32 / 12%); }
+.remove { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--piedra); border-radius: 22px; cursor: pointer; }
+.remove svg { width: 14px; height: 14px; }
+.adder { display: inline-flex; align-items: center; gap: 8px; }
+.small { width: 150px; }
+.picker { width: 44px; height: 44px; padding: 2px; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); cursor: pointer; }
+.add { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--primario-texto); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.add svg { width: 16px; height: 16px; }
+.remove:focus-visible, .add:focus-visible, .picker:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+
+.grid th[scope="row"] { font-size: 14px; font-weight: 500; color: var(--tinta); background: none; white-space: nowrap; }
+.grid td { text-align: center; position: relative; min-width: 96px; }
+.rowName { display: inline-flex; align-items: center; gap: 8px; }
+.cell { width: 100%; min-width: 72px; min-height: 44px; border-radius: 8px; border: 1px solid var(--linea); background: var(--blanco); text-align: center; font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--tinta); }
+.cell::placeholder { color: var(--piedra); }
+tr:first-child .cell:not([data-own]) { background: var(--fondo); border-color: var(--fondo); }
+tr:first-child .cell[data-own] { border-color: var(--tinta); font-weight: 600; }
+.cell[data-out] { background: var(--primario-suave); border-color: var(--primario-texto); color: var(--primario-texto); font-weight: 600; }
+.cell:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.outTag { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: var(--primario-texto); }
