@@ -393,3 +393,11 @@ Queda para el código:
   - Al elegir la 44 el precio pasa a Bs 190 en el botón y en el carrito.
   - Usar `tabular-nums`, `aria-disabled` con la etiqueta «42, agotada» y el tachado con CSS.
   - El botón principal sigue en `$primario`, igual que en las otras tiendas.
+
+## V4. Conectar YouTube (detectar el vivo), 2026-12-09
+- Decisión del usuario: la tienda conecta su canal una vez con permiso de solo lectura (`youtube.readonly`); cuando transmite en YouTube, FastPay detecta el vivo y lo muestra en la tienda. Crear transmisiones desde FastPay queda fuera.
+- Pantalla (`fastpay-web.pen`, «W6 En vivo»): `Ops, en vivo YouTube` c8rLB con `YouTube sin conectar` Ms8wZ, `YouTube esperando vivo` Wth6B, `YouTube vivo detectado` Am4Oz y `YouTube reconectar` rjriR.
+- Validador: APROBADO CON OBSERVACIONES. Corregido: botón «Pegar enlace» (plan B de hoy) en reconectar, con los botones apilados, y la frase «Esto pasa si…». Para quitar el vivo de la tienda se usa «Terminar vivo» de la sala de control (W6).
+- En modo prueba de Google el permiso dura 7 días: la tarjeta «Vuelve a conectar YouTube» cubre ese caso.
+- Paso a código: tarjeta arriba del panel «En vivo» de Ops (`ops-live-panel.tsx`, `YoutubeCard`); API `ops/live/youtube` (estado, conectar, desconectar) y `ops/live/youtube/callback`; tabla `live_youtube_connections` (token cifrado AES-256-GCM). Cada minuto se consulta `liveBroadcasts` del canal: si hay un vivo programado se inicia con ese video, si no se crea uno con el título de YouTube; se termina tras dos consultas seguidas sin vivo. Si ya hay otro vivo en curso con otro enlace, no se toca.
+- Desvío: la foto del canal sale de YouTube (con iniciales si no hay foto); la tarjeta se oculta si el servidor no tiene configurada la conexión.

@@ -135,7 +135,24 @@ export const liveOps = {
     apiRequest<LiveAuction>(`${OPS}/sessions/${sessionId}/auctions`, post(body)),
   startAuction: (id: string) => apiRequest<LiveAuction>(`${OPS}/auctions/${id}/start`, post()),
   cancelAuction: (id: string) => apiRequest<LiveAuction>(`${OPS}/auctions/${id}/cancel`, post()),
+  youtube: () => apiRequest<YoutubeStatus>(`${OPS}/youtube`, { cache: "no-store" }),
+  youtubeConnect: () => apiRequest<{ url: string }>(`${OPS}/youtube/connect`, post()),
+  youtubeDisconnect: () => apiRequest<{ disconnected: true }>(`${OPS}/youtube`, { method: "DELETE", body: "{}" }),
 };
+
+/** V4: the branch's YouTube channel, connected with read-only permission. */
+export interface YoutubeStatus {
+  available: boolean;
+  connection: {
+    status: "CONNECTED" | "NEEDS_RECONNECT";
+    channelTitle: string;
+    channelHandle: string | null;
+    thumbnailUrl: string | null;
+    connectedAt: string;
+    lastCheckedAt: string | null;
+    live: { sessionId: string; videoId: string | null; title: string | null; startedAt: string | null } | null;
+  } | null;
+}
 
 export const livePublic = {
   current: (tenant: string, branch: string) =>

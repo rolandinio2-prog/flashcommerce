@@ -43363,6 +43363,700 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "c8rLB",
+          "x": 0,
+          "y": 4180,
+          "name": "Ops, en vivo YouTube",
+          "width": 1440,
+          "fill": "$fondo",
+          "gap": 24,
+          "padding": 40,
+          "children": [
+            {
+              "type": "frame",
+              "id": "Ms8wZ",
+              "name": "YouTube sin conectar",
+              "width": "fill_container",
+              "fill": "$blanco",
+              "cornerRadius": 20,
+              "stroke": "$linea",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "gap": 16,
+              "padding": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "U8gOtV",
+                  "name": "Etiqueta YouTube",
+                  "height": 26,
+                  "fill": "$fondo",
+                  "cornerRadius": 8,
+                  "gap": 6,
+                  "padding": [
+                    0,
+                    10
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "fDEHT",
+                      "name": "Ícono etiqueta",
+                      "width": 14,
+                      "height": 14,
+                      "icon": "youtube",
+                      "library": "lucide",
+                      "fill": "$tinta"
+                    },
+                    {
+                      "type": "text",
+                      "id": "cuCoA",
+                      "name": "Txt etiqueta",
+                      "fill": "$tinta",
+                      "content": "YouTube",
+                      "fontFamily": "Poppins",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "z1P1C",
+                  "name": "Título",
+                  "fill": "$tinta",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Conecta tu canal de YouTube",
+                  "fontFamily": "Poppins",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "m8m4n",
+                  "name": "Explicación",
+                  "fill": "$piedra",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Cuando transmitas en vivo desde YouTube, tu tienda muestra el vivo sola. Ya no tienes que pegar el enlace.",
+                  "fontFamily": "Poppins",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "G7Spqk",
+                  "name": "Aviso",
+                  "width": "fill_container",
+                  "fill": "$fondo",
+                  "cornerRadius": 12,
+                  "gap": 10,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "Q3v79K",
+                      "name": "Ícono aviso",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "shield-check",
+                      "library": "lucide",
+                      "fill": "$tinta"
+                    },
+                    {
+                      "type": "text",
+                      "id": "z0tXV",
+                      "name": "Txt aviso",
+                      "fill": "$tinta",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "FastPay solo ve tu canal y tus vivos. No publica ni cambia nada.",
+                      "fontFamily": "Poppins",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "KjqHd",
+                  "name": "Acciones",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "A1hgB9",
+                      "name": "Botón Conectar YouTube",
+                      "height": 44,
+                      "fill": "$primario",
+                      "cornerRadius": 12,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "DSL1y",
+                          "name": "Ícono botón",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "youtube",
+                          "library": "lucide",
+                          "fill": "$blanco"
+                        },
+                        {
+                          "type": "text",
+                          "id": "wFG4k",
+                          "name": "Txt botón",
+                          "fill": "$blanco",
+                          "content": "Conectar YouTube",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Wth6B",
+              "name": "YouTube esperando vivo",
+              "width": "fill_container",
+              "fill": "$blanco",
+              "cornerRadius": 20,
+              "stroke": "$linea",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "gap": 16,
+              "padding": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "LHpmB",
+                  "name": "Etiqueta Conectado",
+                  "height": 26,
+                  "fill": "$ok-suave",
+                  "cornerRadius": 8,
+                  "gap": 6,
+                  "padding": [
+                    0,
+                    10
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "AGIel",
+                      "name": "Ícono etiqueta",
+                      "width": 14,
+                      "height": 14,
+                      "icon": "check",
+                      "library": "lucide",
+                      "fill": "$ok"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Ktwi7",
+                      "name": "Txt etiqueta",
+                      "fill": "$ok",
+                      "content": "Conectado",
+                      "fontFamily": "Poppins",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ZiKQW",
+                  "name": "Canal",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "zP3wi",
+                      "name": "Foto canal",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$primario-suave",
+                      "cornerRadius": 22,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "bTGyW",
+                          "name": "Iniciales",
+                          "fill": "$primario-texto",
+                          "content": "BL",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "csFxT",
+                      "name": "Datos canal",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "kdd4s",
+                          "name": "Nombre canal",
+                          "fill": "$tinta",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Boutique Lisbeth",
+                          "fontFamily": "Poppins",
+                          "fontSize": 16,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "par6I",
+                          "name": "Usuario canal",
+                          "fill": "$piedra",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "@boutiquelisbeth en YouTube",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "jZZJM",
+                  "name": "Aviso",
+                  "width": "fill_container",
+                  "fill": "$fondo",
+                  "cornerRadius": 12,
+                  "gap": 10,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "F2ijrM",
+                      "name": "Ícono aviso",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "hourglass",
+                      "library": "lucide",
+                      "fill": "$tinta"
+                    },
+                    {
+                      "type": "text",
+                      "id": "XsdsH",
+                      "name": "Txt aviso",
+                      "fill": "$tinta",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Esperando tu vivo. Empieza a transmitir en YouTube y aparecerá aquí en menos de un minuto.",
+                      "fontFamily": "Poppins",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "YG3Ty",
+                  "name": "Acciones",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "DZawZ",
+                      "name": "Botón Desconectar",
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "OQ3Z7",
+                          "name": "Ícono botón",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "unlink",
+                          "library": "lucide",
+                          "fill": "$tinta"
+                        },
+                        {
+                          "type": "text",
+                          "id": "nDd3e",
+                          "name": "Txt botón",
+                          "fill": "$tinta",
+                          "content": "Desconectar",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Am4Oz",
+              "name": "YouTube vivo detectado",
+              "width": "fill_container",
+              "fill": "$blanco",
+              "cornerRadius": 20,
+              "stroke": "$linea",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "gap": 16,
+              "padding": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "PTHnH",
+                  "name": "Etiqueta En vivo en YouTube",
+                  "height": 26,
+                  "fill": "$primario-suave",
+                  "cornerRadius": 8,
+                  "gap": 6,
+                  "padding": [
+                    0,
+                    10
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "Q85cMT",
+                      "name": "Ícono etiqueta",
+                      "width": 14,
+                      "height": 14,
+                      "icon": "radio",
+                      "library": "lucide",
+                      "fill": "$primario-texto"
+                    },
+                    {
+                      "type": "text",
+                      "id": "sYcft",
+                      "name": "Txt etiqueta",
+                      "fill": "$primario-texto",
+                      "content": "En vivo en YouTube",
+                      "fontFamily": "Poppins",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "biqMU",
+                  "name": "Miniatura vivo",
+                  "width": "fill_container",
+                  "height": 154,
+                  "fill": "$tinta",
+                  "cornerRadius": 12,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "CixTt",
+                      "name": "Ícono reproducir",
+                      "width": 32,
+                      "height": 32,
+                      "icon": "play",
+                      "library": "lucide",
+                      "fill": "$blanco"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "JADvF",
+                  "name": "Título",
+                  "fill": "$tinta",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Liquidación de invierno",
+                  "fontFamily": "Poppins",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "mt2rX",
+                  "name": "Meta",
+                  "fill": "$piedra",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Empezó a las 19:02 en tu canal. Ya se ve en tu tienda.",
+                  "fontFamily": "Poppins",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "qwHJk",
+                  "name": "Acciones",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "AXppd",
+                      "name": "Botón Abrir sala de control",
+                      "height": 44,
+                      "fill": "$primario",
+                      "cornerRadius": 12,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "rXjti",
+                          "name": "Ícono botón",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "sliders-horizontal",
+                          "library": "lucide",
+                          "fill": "$blanco"
+                        },
+                        {
+                          "type": "text",
+                          "id": "r6KEa",
+                          "name": "Txt botón",
+                          "fill": "$blanco",
+                          "content": "Abrir sala de control",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "rjriR",
+              "name": "YouTube reconectar",
+              "width": "fill_container",
+              "fill": "$blanco",
+              "cornerRadius": 20,
+              "stroke": "$linea",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "gap": 16,
+              "padding": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "IPgJt",
+                  "name": "Etiqueta Desconectado",
+                  "height": 26,
+                  "fill": "$fondo",
+                  "cornerRadius": 8,
+                  "gap": 6,
+                  "padding": [
+                    0,
+                    10
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "w9vDH6",
+                      "name": "Ícono etiqueta",
+                      "width": 14,
+                      "height": 14,
+                      "icon": "unlink",
+                      "library": "lucide",
+                      "fill": "$tinta"
+                    },
+                    {
+                      "type": "text",
+                      "id": "G7ky3",
+                      "name": "Txt etiqueta",
+                      "fill": "$tinta",
+                      "content": "Desconectado",
+                      "fontFamily": "Poppins",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "GuNMF",
+                  "name": "Título",
+                  "fill": "$tinta",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Vuelve a conectar YouTube",
+                  "fontFamily": "Poppins",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "frame",
+                  "id": "IIwb8",
+                  "name": "Aviso",
+                  "width": "fill_container",
+                  "fill": "$primario-suave",
+                  "cornerRadius": 12,
+                  "gap": 10,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "voh1T",
+                      "name": "Ícono aviso",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "triangle-alert",
+                      "library": "lucide",
+                      "fill": "$primario-texto"
+                    },
+                    {
+                      "type": "text",
+                      "id": "R1Q2U7",
+                      "name": "Txt aviso",
+                      "fill": "$primario-texto",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Ya no podemos ver tu canal. Esto pasa si quitaste el permiso en Google o cambiaste de cuenta. Mientras tanto puedes pegar el enlace del vivo.",
+                      "fontFamily": "Poppins",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "euAh6",
+                  "name": "Acciones",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "HcOqu",
+                      "name": "Botón Conectar de nuevo",
+                      "width": "fill_container",
+                      "height": 44,
+                      "fill": "$primario",
+                      "cornerRadius": 12,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "n799Ye",
+                          "name": "Ícono botón",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "youtube",
+                          "library": "lucide",
+                          "fill": "$blanco"
+                        },
+                        {
+                          "type": "text",
+                          "id": "p8XJz",
+                          "name": "Txt botón",
+                          "fill": "$blanco",
+                          "content": "Conectar de nuevo",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "lVdSA",
+                      "name": "Botón Pegar enlace del vivo",
+                      "width": "fill_container",
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "WD8TG",
+                          "name": "Ícono botón",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "link",
+                          "library": "lucide",
+                          "fill": "$tinta"
+                        },
+                        {
+                          "type": "text",
+                          "id": "DEjzg",
+                          "name": "Txt botón",
+                          "fill": "$tinta",
+                          "content": "Pegar enlace",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     }
