@@ -2084,6 +2084,14 @@ export function getBranchServices(signal?:AbortSignal){return apiRequest<BranchS
 export function saveBranchPayments(value:{cashOnDelivery:boolean;reason:string}){return apiRequest<{cashOnDelivery:boolean}>('/api/v1/ops/branch-configuration/payments',{method:'PATCH',body:JSON.stringify(value)});}
 export function saveBranchServices(value:{revision:string;states:BranchServices['states'];reason:string}){return apiRequest('/api/v1/ops/branch-configuration/services',{method:'PATCH',body:JSON.stringify(value)});}
 export function getBranchCatalog(signal?:AbortSignal){return apiRequest<{products:BranchCatalogProduct[]}>('/api/v1/ops/branch-configuration/products',{cache:'no-store',signal});}
+// V2 clothing: garment photos (each may belong to a colour) and size guides per category.
+export interface GarmentPhoto {imageId:string;url:string;color:string|null;}
+export function getGarmentPhotos(id:string,signal?:AbortSignal){return apiRequest<{productId:string;photos:GarmentPhoto[];colors:GarmentColor[];max:number}>(CONFIG+'/products/'+encodeURIComponent(id)+'/photos',{cache:'no-store',signal});}
+export function saveGarmentPhotos(id:string,photos:{imageId:string;color:string|null}[]){return apiRequest<{productId:string;photos:GarmentPhoto[];coverUrl:string|null}>(CONFIG+'/products/'+encodeURIComponent(id)+'/photos',{method:'PATCH',body:JSON.stringify({photos})});}
+export interface SizeGuideData {measures:string[];rows:{size:string;values:(number|null)[]}[];}
+export function getSizeGuide(categoryId:string,signal?:AbortSignal){return apiRequest<{categoryId:string;categoryName:string;guide:(SizeGuideData&{updatedAt:string})|null;sizes:string[]}>(CONFIG+'/categories/'+encodeURIComponent(categoryId)+'/size-guide',{cache:'no-store',signal});}
+export function saveSizeGuide(categoryId:string,guide:SizeGuideData){return apiRequest<{categoryId:string;guide:SizeGuideData}>(CONFIG+'/categories/'+encodeURIComponent(categoryId)+'/size-guide',{method:'PATCH',body:JSON.stringify(guide)});}
+export function deleteSizeGuide(categoryId:string){return apiRequest<{categoryId:string;guide:null}>(CONFIG+'/categories/'+encodeURIComponent(categoryId)+'/size-guide',{method:'DELETE',body:'{}'});}
 // V1 clothing: sizes and colours of a garment, with stock and own price per combination.
 export interface GarmentColor {name:string;hex:string|null;}
 export interface GarmentCell {color:string|null;size:string;stock:number;price:string|null;}

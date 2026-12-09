@@ -32,6 +32,7 @@ export type OrderProduct = {
   hasPresentations?: boolean;
   hasGarnishes?: boolean;
   variantColor?: string | null; variantColorHex?: string | null; variantSize?: string | null;
+  photos?: { url: string; color: string | null }[];
   id: string; name: string; description?: string | null; imageUrl?: string | null;
   video?: ProductVideo | null;
   price: number; currency: string; available: boolean; availableQuantity: number | null; preparationMinutes: number;

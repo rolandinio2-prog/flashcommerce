@@ -293,6 +293,17 @@ export class CatalogSetupService {
         'update public.products set image_url=$3, updated_at=now() where tenant_id=$1::uuid and (id=$2::uuid or presentation_parent_id=$2::uuid)',
         [p.tenantId, prod.rows[0].root, url],
       );
+      // V2: with a gallery, the single photo is its cover; removing the photo removes the gallery.
+      if (imageId)
+        await c.query(
+          'update public.product_photos set image_id=$3::uuid where tenant_id=$1::uuid and product_id=$2::uuid and sort_order=0',
+          [p.tenantId, prod.rows[0].root, imageId],
+        );
+      else
+        await c.query(
+          'delete from public.product_photos where tenant_id=$1::uuid and product_id=$2::uuid',
+          [p.tenantId, prod.rows[0].root],
+        );
       await this.operations.audit(
         c,
         p,

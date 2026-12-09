@@ -29,6 +29,9 @@ const ICONS: Record<string, string[]> = {
   down: ["M12 5v14", "M19 12l-7 7-7-7"],
   trash: ["M3 6h18", "M8 6V4h8v2", "M6 6l1 14h10l1-14"],
   x: ["M18 6L6 18", "M6 6l12 12"],
+  left: ["M19 12H5", "M12 19l-7-7 7-7"],
+  right: ["M5 12h14", "M12 5l7 7-7 7"],
+  ruler: ["M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0z", "M14.5 12.5l2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"],
 };
 
 export function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: number }) {

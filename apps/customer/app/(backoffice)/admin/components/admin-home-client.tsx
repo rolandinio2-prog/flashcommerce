@@ -16,6 +16,7 @@ import AdminBranchLocationPanel from "./admin-branch-location-panel";
 import AdminBranchOperationsPanel from "./admin-branch-operations-panel";
 import AdminDeliveryZones from "./admin-delivery-zones";
 import AdminCatalogSetup from "./admin-catalog-setup";
+import AdminSizeGuides from "./admin-size-guides";
 import AdminDevQrPaymentClient from "./admin-dev-qr-payment-client";
 import AdminProductsSection from "./admin-products-section";
 import AdminStoreDesign from "./admin-store-design";
@@ -132,6 +133,7 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
         )}
 
         {current === "catalog" && <AdminCatalogSetup key={"catalog:" + user.tenantCode} />}
+        {current === "catalog" && <AdminSizeGuides key={"size-guides:" + user.tenantCode} />}
         {current === "store" && <AdminStoreDesign key={"store:" + user.tenantCode} />}
         {current === "products" && <AdminProductsSection key={"products:" + user.tenantCode} />}
         {current === "branch" && (

@@ -29,6 +29,7 @@ import {
 } from './catalog-setup.controller';
 import { StoreDesignService } from './store-design.service';
 import { CatalogSetupService } from './catalog-setup.service';
+import { ClothingCatalogService } from './clothing-catalog.service';
 @Controller('ops/branch-configuration')
 @OperationsAccess()
 export class BranchConfigurationController {
@@ -140,6 +141,7 @@ export class PublicBranchServicesController {
     ProductLifecycleService,
     ProductVariantsService,
     CatalogSetupService,
+    ClothingCatalogService,
     StoreDesignService,
   ],
 })

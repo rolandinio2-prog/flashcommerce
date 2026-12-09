@@ -10,6 +10,7 @@ import {
 } from "../../../../lib/flash-api";
 import { formatMoney } from "../../../../lib/money";
 import { CATALOG_CHANGED, FileButton, Icon, RowMenu } from "./admin-catalog-setup";
+import AdminGarmentPhotos from "./admin-garment-photos";
 import AdminGarmentVariants from "./admin-garment-variants";
 import AdminProductLifecycle from "./admin-product-lifecycle";
 import s from "./admin.module.css";
@@ -41,6 +42,7 @@ export default function AdminProductsSection() {
   const [reason, setReason] = useState("");
   const [lifecycle, setLifecycle] = useState<{ product: BranchCatalogProduct | null } | null>(null);
   const [garment, setGarment] = useState<string | null>(null);
+  const [photosFor, setPhotosFor] = useState<{ id: string; name: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -118,6 +120,10 @@ export default function AdminProductsSection() {
         <AdminProductLifecycle product={lifecycle.product} onClose={() => setLifecycle(null)} onSaved={(m) => { setLifecycle(null); setNotice(m); void load(); window.dispatchEvent(new Event(CATALOG_CHANGED)); }} />
       )}
 
+      {photosFor && (
+        <AdminGarmentPhotos key={photosFor.id} productId={photosFor.id} productName={photosFor.name} onClose={() => setPhotosFor(null)}
+          onSaved={(m) => { setPhotosFor(null); setNotice(m); void load(); window.dispatchEvent(new Event(CATALOG_CHANGED)); }} />
+      )}
       {garment && (
         <AdminGarmentVariants key={garment} productId={garment} onClose={() => setGarment(null)}
           onSaved={(m) => { setGarment(null); setNotice(m); void load(); window.dispatchEvent(new Event(CATALOG_CHANGED)); }} />
@@ -190,6 +196,7 @@ export default function AdminProductsSection() {
                         <FileButton label={p.imageUrl ? `Cambiar foto de ${p.name}` : `Subir foto de ${p.name}`} className={`${s.btn} sr-only`} onError={() => setError("No se pudo subir la foto. Prueba con una imagen JPG o PNG.")} onUploaded={(id) => setPhoto(p, id)} />
                         <RowMenu label={`Más acciones de ${p.name}`} items={[
                           { label: p.imageUrl ? "Cambiar foto" : "Subir foto", icon: "image", onSelect: () => (document.querySelector(`input[aria-label="${CSS.escape(`${p.imageUrl ? "Cambiar" : "Subir"} foto de ${p.name}`)}"]`) as HTMLInputElement | null)?.click() },
+                          { label: "Galería de fotos", icon: "image" as const, onSelect: () => { setEditing(null); setGarment(null); setPhotosFor({ id: p.id, name: p.name }); } },
                           ...(row.sizes.length === 0 || isGarment(row) ? [{ label: "Tallas y colores", icon: "pencil" as const, onSelect: () => { setEditing(null); setGarment(p.id); } }] : []),
                           ...(isGarment(row) ? [{ label: "Precio de la prenda", icon: "pencil" as const, onSelect: () => { setGarment(null); setEditing({ row: { product: p, sizes: [] }, drafts: [{ id: p.id, label: "Precio", price: p.price, available: p.available, revision: p.revision, priceLocked: false }] }); setReason(""); } }] : []),
                           ...(p.imageUrl ? [{ label: "Quitar foto", icon: "x" as const, onSelect: () => void setPhoto(p, null).catch(() => setError("No se pudo quitar la foto.")) }] : []),

@@ -25,6 +25,7 @@ const ICONS = {
   calendar: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
   arrowDown: 'M12 5v14M19 12l-7 7-7-7',
   dine: 'M7 2v20M4 2v5a3 3 0 0 0 6 0V2M17 2c-2 2-3 5-3 8h3v12',
+  ruler: 'M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0zM14.5 12.5l2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2',
 } as const;
 
 export type IconName = keyof typeof ICONS;

@@ -97,6 +97,7 @@ export class CatalogService {
     tenantCode = this.requireCode(tenantCode);
     branchCode = this.requireCode(branchCode);
     const branchResult = await this.databaseService.query<{
+      tenant_id: string;
       tenant_code: string;
       tenant_name: string;
       business_category: string;
@@ -117,6 +118,7 @@ export class CatalogService {
     }>(
       `
         select
+          t.id::text as tenant_id,
           t.code as tenant_code,
           t.name as tenant_name,
           t.business_category,
@@ -229,6 +231,10 @@ export class CatalogService {
         name: string;
         slug: string;
         sortOrder: number;
+        sizeGuide?: {
+          measures: string[];
+          rows: { size: string; values: (number | null)[] }[];
+        };
         products: Array<{
           id: string;
           sku: string | null;
@@ -248,6 +254,7 @@ export class CatalogService {
           name: string;
           description: string | null;
           imageUrl: string | null;
+          photos?: { url: string; color: string | null }[];
           video:
             | (ReturnType<typeof playback> & {
                 id: string;
@@ -309,6 +316,46 @@ export class CatalogService {
         availableQuantity: row.available_quantity,
         preparationMinutes: row.preparation_minutes,
       });
+    }
+
+    // V2 clothing catalog: garment photos (with their colour) and the size guide of each category.
+    const [photos, guides] = await Promise.all([
+      this.databaseService.query<{
+        product_id: string;
+        image_id: string;
+        variant_color: string | null;
+      }>(
+        `select product_id::text, image_id::text, variant_color from public.product_photos where tenant_id=$1::uuid order by product_id, sort_order`,
+        [branch.tenant_id],
+      ),
+      this.databaseService.query<{
+        category_id: string;
+        measures: string[];
+        rows: { size: string; values: (number | null)[] }[];
+      }>(
+        `select category_id::text, measures, rows from public.category_size_guides where tenant_id=$1::uuid`,
+        [branch.tenant_id],
+      ),
+    ]);
+    const photosByProduct = new Map<
+      string,
+      { url: string; color: string | null }[]
+    >();
+    for (const p of photos.rows) {
+      const list = photosByProduct.get(p.product_id) ?? [];
+      list.push({
+        url: `/api/v1/catalog/images/${p.image_id}`,
+        color: p.variant_color,
+      });
+      photosByProduct.set(p.product_id, list);
+    }
+    for (const cat of categories.values()) {
+      const g = guides.rows.find((x) => x.category_id === cat.id);
+      if (g) cat.sizeGuide = { measures: g.measures, rows: g.rows };
+      for (const prod of cat.products) {
+        const list = photosByProduct.get(prod.id);
+        if (list && !prod.presentationParentId) prod.photos = list;
+      }
     }
 
     return {
