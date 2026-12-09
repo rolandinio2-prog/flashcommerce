@@ -18,6 +18,8 @@ export interface Product {
   variantColor?: string | null;
   variantColorHex?: string | null;
   variantSize?: string | null;
+  /** V2 clothing: gallery of the garment; a photo may belong to one colour. */
+  photos?: GarmentPhoto[];
 
   id: string;
   sku: string | null;
@@ -38,3 +40,7 @@ export interface CartItem {
   product: Product;
   quantity: number;
 }
+
+/** V2 clothing catalog. */
+export type GarmentPhoto = { url: string; color: string | null };
+export type SizeGuide = { measures: string[]; rows: { size: string; values: (number | null)[] }[] };

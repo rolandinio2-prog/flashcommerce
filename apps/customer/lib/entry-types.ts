@@ -13,6 +13,7 @@ interface Product {
   variantColor?: string | null;
   variantColorHex?: string | null;
   variantSize?: string | null;
+  photos?: { url: string; color: string | null }[];
 
   id: string;
   sku: string | null;
@@ -33,6 +34,7 @@ interface Category {
   name: string;
   slug: string;
   sortOrder: number;
+  sizeGuide?: { measures: string[]; rows: { size: string; values: (number | null)[] }[] };
   products: Product[];
 }
 

@@ -1,7 +1,9 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
+import type { SizeGuide } from "./cart-model";
+import { Icon } from "./fp-icons";
 import { type OrderProduct, ProductPhoto, cannotIncrease, orderMoney } from "./order-product-card";
 import styles from "./garment.module.css";
 
@@ -20,8 +22,9 @@ export function isGarment(presentations: readonly { product: OrderProduct }[]) {
 
 const LOW_STOCK = 3;
 
-export function GarmentPicker({ product, options, ready, busy, totalQuantities = {}, onAdd }: {
+export function GarmentPicker({ product, options, ready, busy, totalQuantities = {}, sizeGuide, onAdd }: {
   product: OrderProduct;
+  sizeGuide?: SizeGuide;
   options: Option[];
   ready: boolean;
   busy: boolean;
@@ -52,7 +55,7 @@ export function GarmentPicker({ product, options, ready, busy, totalQuantities =
 
   return (
     <article className={styles.garment} data-product-id={product.id}>
-      <ProductPhoto product={product} />
+      {product.photos && product.photos.length > 0 ? <Gallery name={product.name} photos={product.photos} color={color} /> : <ProductPhoto product={product} />}
       <div className={styles.body}>
         <header className={styles.head}>
           <h3>{product.name}</h3>
@@ -73,7 +76,10 @@ export function GarmentPicker({ product, options, ready, busy, totalQuantities =
         </fieldset>}
 
         <fieldset className={styles.group} disabled={!ready || busy}>
-          <legend>Talla: <strong>{size ?? "elige una"}</strong></legend>
+          <legend className={styles.sizeLegend}>
+            <span>Talla: <strong>{size ?? "elige una"}</strong></span>
+            {sizeGuide && <SizeGuideButton guide={sizeGuide} size={size} />}
+          </legend>
           <div className={styles.sizes}>
             {sizes.map((s) => {
               const out = soldOutSizes.includes(s);
@@ -106,5 +112,100 @@ export function GarmentPicker({ product, options, ready, busy, totalQuantities =
         </button>
       </div>
     </article>
+  );
+}
+
+/* V2 clothing (Pencil «Prenda, elegir talla» fiVZb): up to 6 photos; choosing a colour shows its first photo. */
+function Gallery({ name, photos, color }: { name: string; photos: { url: string; color: string | null }[]; color: string | null }) {
+  const [index, setIndex] = useState(0);
+  const track = useRef<HTMLDivElement>(null);
+  // Choosing a colour jumps to its first photo (state adjusted while rendering, React's documented pattern).
+  const [seenColor, setSeenColor] = useState(color);
+  if (color !== seenColor) {
+    setSeenColor(color);
+    const i = photos.findIndex((p) => p.color !== null && p.color === color);
+    if (i >= 0) setIndex(i);
+  }
+  // Keep the strip on the current photo; the customer's own swipe already is there, so this is a no-op then.
+  useEffect(() => {
+    const el = track.current;
+    if (!el || Math.round(el.scrollLeft / Math.max(1, el.clientWidth)) === index) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ left: index * el.clientWidth, behavior: reduce ? "auto" : "smooth" });
+  }, [index]);
+  const go = (i: number) => setIndex(i);
+  const many = photos.length > 1;
+  return (
+    <div className={styles.gallery}>
+      <div className={styles.frame}>
+      <div ref={track} className={styles.track} aria-label={`Fotos de ${name}`}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+          if (i !== index) setIndex(i);
+        }}>
+        {photos.map((p, i) => (
+          // eslint-disable-next-line @next/next/no-img-element -- tenant catalog images
+          <img key={p.url} src={p.url} alt={p.color ? `${name}, ${p.color.toLocaleLowerCase("es")}` : name}
+            loading={i ? "lazy" : "eager"} decoding="async" />
+        ))}
+      </div>
+      {many && <span className={styles.counter} aria-live="polite">{index + 1} de {photos.length}</span>}
+      </div>
+      {many && <div className={styles.thumbs}>
+        {photos.map((p, i) => (
+          <button key={p.url} type="button" className={styles.thumb} aria-current={i === index || undefined}
+            aria-label={`Ver foto ${i + 1} de ${photos.length}`} onClick={() => go(i)}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- tenant catalog images */}
+            <img src={p.url} alt="" loading="lazy" decoding="async" />
+          </button>
+        ))}
+      </div>}
+    </div>
+  );
+}
+
+/* V2 (Pencil «Prenda, guía de tallas» ygShx): the category's measures, with the chosen size marked. */
+function SizeGuideButton({ guide, size }: { guide: SizeGuide; size: string | null }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const chosen = size?.toUpperCase() ?? null;
+  const marked = chosen !== null && guide.rows.some((r) => r.size === chosen);
+  return (
+    <>
+      <button type="button" className={styles.guideLink} aria-haspopup="dialog" onClick={() => ref.current?.showModal()}>
+        <Icon name="ruler" size={18} />Guía de tallas
+      </button>
+      <dialog ref={ref} className={styles.guide} aria-labelledby={titleId}
+        onClick={(e) => { if (e.target === e.currentTarget) ref.current?.close(); }}>
+        <div className={styles.guideHead}>
+          <div>
+            <h3 id={titleId}>Guía de tallas</h3>
+            <p>En centímetros</p>
+          </div>
+          <button type="button" className={styles.guideClose} aria-label="Cerrar la guía de tallas" onClick={() => ref.current?.close()}>
+            <Icon name="close" size={20} />
+          </button>
+        </div>
+        <table className={styles.guideTable}>
+          <thead>
+            <tr><th scope="col">Talla</th>{guide.measures.map((m) => <th key={m} scope="col">{m}</th>)}</tr>
+          </thead>
+          <tbody>
+            {guide.rows.map((r) => (
+              <tr key={r.size} data-selected={r.size === chosen || undefined}>
+                <th scope="row">{r.size}</th>
+                {r.values.map((v, i) => <td key={guide.measures[i]}>{v ?? "–"}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {marked && <p className={styles.guideNote}>Marcamos la {size}, la talla que elegiste.</p>}
+        <p className={styles.guideTip}>
+          <Icon name="ruler" size={20} />
+          <span>Mide tu cintura con una cinta y compárala con la tabla. Si estás entre dos tallas, elige la más grande.</span>
+        </p>
+      </dialog>
+    </>
   );
 }

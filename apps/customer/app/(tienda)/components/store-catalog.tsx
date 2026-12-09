@@ -50,6 +50,7 @@ export default function StoreCatalog() {
                       presentations={catalog.categories.flatMap(group => group.products).filter(child => child.presentationParentId === product.id).sort((a,b) => (a.presentationSortOrder ?? 0) - (b.presentationSortOrder ?? 0)).map(child => ({product:child,label:child.presentationLabel ?? child.name,quantity:cart[child.id]?.quantity ?? 0}))}
                       onAddPresentation={(id,rice) => {const selected=findCatalogProduct(id);if(selected)void addProduct(selected,rice);}}
                       onDecreasePresentation={(id,rice) => void decreaseProduct(cartLineKey(id,rice))}
+                      sizeGuide={category.sizeGuide}
                       key={product.id}
                       product={product}
                       quantity={cartItem?.quantity ?? 0}

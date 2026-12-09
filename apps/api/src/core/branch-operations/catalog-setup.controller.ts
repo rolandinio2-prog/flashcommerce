@@ -20,13 +20,17 @@ import {
 } from '../operations/operations-access';
 import type { StaffAuthenticatedRequest } from '../staff/staff.types';
 import { CatalogSetupService } from './catalog-setup.service';
+import { ClothingCatalogService } from './clothing-catalog.service';
 import { StoreDesignService } from './store-design.service';
 
 /** R4c: a business ADMIN sets up categories, product photos and the logo. */
 @Controller('ops/branch-configuration')
 @OperationsAccess()
 export class CatalogSetupController {
-  constructor(private readonly setup: CatalogSetupService) {}
+  constructor(
+    private readonly setup: CatalogSetupService,
+    private readonly clothing: ClothingCatalogService,
+  ) {}
 
   @Get('categories')
   @OperationPermission('configuration.read')
@@ -71,6 +75,56 @@ export class CatalogSetupController {
     @Body() body: unknown,
   ) {
     return this.setup.setProductImage(r.staff, id, body);
+  }
+
+  // V2 clothing catalog: garment photos and size guides per category.
+  @Get('products/:id/photos')
+  @OperationPermission('configuration.read')
+  photos(
+    @Req() r: StaffAuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.clothing.getPhotos(r.staff, id);
+  }
+
+  @Patch('products/:id/photos')
+  @OperationPermission('configuration.write')
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  savePhotos(
+    @Req() r: StaffAuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: unknown,
+  ) {
+    return this.clothing.savePhotos(r.staff, id, body);
+  }
+
+  @Get('categories/:id/size-guide')
+  @OperationPermission('configuration.read')
+  sizeGuide(
+    @Req() r: StaffAuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.clothing.getGuide(r.staff, id);
+  }
+
+  @Patch('categories/:id/size-guide')
+  @OperationPermission('configuration.write')
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  saveSizeGuide(
+    @Req() r: StaffAuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: unknown,
+  ) {
+    return this.clothing.saveGuide(r.staff, id, body);
+  }
+
+  @Delete('categories/:id/size-guide')
+  @OperationPermission('configuration.write')
+  deleteSizeGuide(
+    @Req() r: StaffAuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.clothing.deleteGuide(r.staff, id);
   }
 
   @Get('branding')

@@ -26,3 +26,32 @@ tr:first-child .cell[data-own] { border-color: var(--tinta); font-weight: 600; }
 .cell[data-out] { background: var(--primario-suave); border-color: var(--primario-texto); color: var(--primario-texto); font-weight: 600; }
 .cell:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
 .outTag { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: var(--primario-texto); }
+
+/* V2 clothing: garment photos (Pencil FscXQ) and size guide editor (B0jJnh). */
+.photos { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.photo { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.photoImg { position: relative; aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; background: var(--fondo); }
+.photoImg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cover { position: absolute; left: 10px; top: 10px; height: 26px; padding: 0 10px; border-radius: 8px; background: var(--blanco); color: var(--tinta); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; }
+.photoColor { min-height: 44px; border: 1px solid var(--linea); border-radius: 12px; padding: 0 12px; display: flex; align-items: center; gap: 8px; }
+.photoColor .dot { border: 1px solid var(--linea); }
+.select { flex: 1; min-width: 0; min-height: 42px; border: 0; background: transparent; font: inherit; font-size: 14px; color: var(--tinta); }
+.select:focus-visible { outline: none; }
+.photoColor:has(.select:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.photoActions { display: flex; gap: 8px; }
+.iconBtn { width: 44px; height: 44px; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); color: var(--tinta); display: grid; place-items: center; cursor: pointer; }
+.iconBtn:disabled { opacity: 0.45; cursor: default; }
+.photoAdd { aspect-ratio: 4 / 5; border: 1px dashed var(--linea); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--tinta); }
+
+.guideCats { display: flex; flex-wrap: wrap; gap: 8px; }
+.guideCat { min-height: 44px; padding: 0 16px; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); color: var(--tinta); font: inherit; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.guideCat small { font-size: 12px; font-weight: 400; color: var(--piedra); }
+.guideCat[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--blanco); }
+.guideCat[aria-pressed="true"] small { color: var(--blanco); opacity: 0.8; }
+.guideTable { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--linea); border-radius: 12px; overflow: hidden; font-variant-numeric: tabular-nums; }
+.guideTable th, .guideTable td { padding: 8px 12px; border-top: 1px solid var(--linea); text-align: left; font-size: 14px; }
+.guideTable thead th { border-top: 0; background: var(--fondo); font-size: 13px; font-weight: 600; }
+.guideTable tbody th { width: 90px; font-weight: 600; }
+.measureHead { display: flex; align-items: center; gap: 4px; }
+.measureHead input { width: 100%; min-width: 80px; }
+.guideTable td input { width: 100%; min-width: 70px; text-align: center; font-variant-numeric: tabular-nums; }

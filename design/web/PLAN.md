@@ -394,6 +394,13 @@ Queda para el código:
   - Usar `tabular-nums`, `aria-disabled` con la etiqueta «42, agotada» y el tachado con CSS.
   - El botón principal sigue en `$primario`, igual que en las otras tiendas.
 
+## V2. Catálogo de ropa (fotos y guía de tallas), 2026-12-09
+- Decisiones del usuario: hasta 6 fotos por prenda; cada foto puede llevar un color y al elegir ese color en la tienda la galería salta a su foto (una foto sin color sirve para todos). La guía de tallas se define por categoría y se ve en todas las prendas de esa categoría.
+- Pantallas:
+  - App (`fastpay-app.pen`): `Prenda, guía de tallas` ygShx (hoja sobre `Prenda, elegir talla`, talla elegida marcada).
+  - Web («W4 Administración»): `Administración, fotos de la prenda` FscXQ y `Administración, guía de tallas` B0jJnh.
+- Validador: APROBADO CON OBSERVACIONES. Corregido: «Con guía» del chip activo en `$blanco` al 80 %. La flecha derecha de la última foto ya estaba desactivada. Para el código: `tabular-nums` en las tablas de medidas.
+
 ## V4. Conectar YouTube (detectar el vivo), 2026-12-09
 - Decisión del usuario: la tienda conecta su canal una vez con permiso de solo lectura (`youtube.readonly`); cuando transmite en YouTube, FastPay detecta el vivo y lo muestra en la tienda. Crear transmisiones desde FastPay queda fuera.
 - Pantalla (`fastpay-web.pen`, «W6 En vivo»): `Ops, en vivo YouTube` c8rLB con `YouTube sin conectar` Ms8wZ, `YouTube esperando vivo` Wth6B, `YouTube vivo detectado` Am4Oz y `YouTube reconectar` rjriR.

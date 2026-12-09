@@ -54,7 +54,7 @@ import { CatalogContext, type CatalogValue } from "./catalog-context";
 import StoreCatalog from "./store-catalog";
 import { DesktopOrder, StoreContact, StoreCover, brandStyle, storeLayoutOf } from "./store-desktop";
 import { getCustomerOrderStatusLabel } from "./customer-order-labels";
-import type { Product } from "./cart-model";
+import type { Product, SizeGuide } from "./cart-model";
 
 // Only shown in specific flows (delivery address map, QR payment): loaded on demand.
 const DeliveryAddressMap = dynamic(() => import("./delivery-address-map"));
@@ -68,6 +68,8 @@ export interface Category {
   name: string;
   slug: string;
   sortOrder: number;
+  /** V2 clothing: size guide of the category, shown on its garments. */
+  sizeGuide?: SizeGuide;
   products: Product[];
 }
 

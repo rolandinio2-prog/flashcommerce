@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 
 import { isCartActionPending } from "./cart-action-queue";
+import type { SizeGuide } from "./cart-model";
 import { Icon } from "./fp-icons";
 import { GarmentPicker, isGarment } from "./garment-picker";
 import { OrderProductCard, ProductPhoto, QuantityStepper, cannotIncrease, orderMoney } from "./order-product-card";
@@ -14,7 +15,7 @@ type CardProps = ComponentProps<typeof OrderProductCard>;
  * Design v3 "Product Row" (Tienda R9etNd) and the garnish grid tile. A simple product is added with "+";
  * a product with sizes or a rice choice opens a sheet with the same controls as before (OrderProductCard).
  */
-export function ProductRow(props: CardProps & { variant?: "row" | "tile" }) {
+export function ProductRow(props: CardProps & { variant?: "row" | "tile"; sizeGuide?: SizeGuide }) {
   const { product, quantity, ready, busy, pendingActions = [], presentations = [], requiresRice = false, onAdd, onDecrease, variant = "row" } = props;
   const [sheetOpen, setSheetOpen] = useState(false);
   const configurable = Boolean(product.hasPresentations) || presentations.length > 0 || requiresRice;
@@ -44,7 +45,7 @@ export function ProductRow(props: CardProps & { variant?: "row" | "tile" }) {
   const sheet = sheetOpen && (
     <ProductSheet title={product.name} onClose={() => setSheetOpen(false)}>
       {isGarment(presentations)
-        ? <GarmentPicker product={product} options={presentations} ready={ready} busy={busy} totalQuantities={props.totalQuantities}
+        ? <GarmentPicker product={product} options={presentations} ready={ready} busy={busy} totalQuantities={props.totalQuantities} sizeGuide={props.sizeGuide}
             onAdd={(id) => { props.onAddPresentation?.(id); setSheetOpen(false); }} />
         : <OrderProductCard {...props} preselect={!requiresRice}
             onAdd={() => { onAdd(); setSheetOpen(false); }}
