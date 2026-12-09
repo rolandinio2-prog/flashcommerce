@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Header,
   Headers,
@@ -8,6 +9,7 @@ import {
   Patch,
   Post,
   Query,
+  Redirect,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -22,6 +24,27 @@ import type { StaffAuthenticatedRequest } from '../core/staff/staff.types';
 import { LiveAuctionsService } from './live-auctions.service';
 import { LiveFollowsService } from './live-follows.service';
 import { LiveService } from './live.service';
+import { LiveYoutubeService } from './live-youtube.service';
+
+/** V4: Google sends the browser back here after the store allows (or refuses) YouTube access. */
+@Controller('ops/live/youtube/callback')
+export class YoutubeCallbackController {
+  constructor(private readonly youtube: LiveYoutubeService) {}
+
+  @Get()
+  @Redirect()
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  async callback(
+    @Query('code') code?: string,
+    @Query('state') state?: string,
+    @Query('error') error?: string,
+  ) {
+    return {
+      url: await this.youtube.callback({ code, state, error }),
+      statusCode: 302,
+    };
+  }
+}
 
 /** R5a: live sessions managed from Ops. */
 @Controller('ops/live')
@@ -30,6 +53,7 @@ export class OpsLiveController {
   constructor(
     private readonly live: LiveService,
     private readonly auctions: LiveAuctionsService,
+    private readonly youtube: LiveYoutubeService,
   ) {}
 
   // R5b auctions
@@ -77,6 +101,26 @@ export class OpsLiveController {
     @Param('auctionId') id: string,
   ) {
     return this.auctions.cancel(r.staff, id);
+  }
+
+  // V4: YouTube channel connection
+  @Get('youtube')
+  @OperationPermission('live.manage')
+  youtubeStatus(@Req() r: StaffAuthenticatedRequest) {
+    return this.youtube.status(r.staff);
+  }
+
+  @Post('youtube/connect')
+  @OperationPermission('live.manage')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  youtubeConnect(@Req() r: StaffAuthenticatedRequest) {
+    return this.youtube.connectUrl(r.staff);
+  }
+
+  @Delete('youtube')
+  @OperationPermission('live.manage')
+  youtubeDisconnect(@Req() r: StaffAuthenticatedRequest) {
+    return this.youtube.disconnect(r.staff);
   }
 
   @Get('sessions')

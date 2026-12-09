@@ -3,7 +3,7 @@
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 import { formatMoney } from "../../../../lib/money";
-import { type LiveAuction, type LiveChatMessage, type LiveSession, liveOps } from "../../../../lib/live-api";
+import { type LiveAuction, type LiveChatMessage, type LiveSession, liveOps, type YoutubeStatus } from "../../../../lib/live-api";
 import { useLiveChanges } from "../../../../lib/live-realtime";
 import s from "./ops-live.module.css";
 
@@ -589,6 +589,147 @@ function SessionView({ id, tenantCode, branchCode, ask, onChanged, onEdit }: { i
   );
 }
 
+/* ---------- V4: YouTube connection ---------- */
+
+const IYoutube = <Icon d={<><path d="M2.5 17a24.1 24.1 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.6 49.6 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.1 24.1 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.6 49.6 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></>} />;
+const IShield = <Icon d={<><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></>} />;
+const IHourglass = <Icon d={<><path d="M5 22h14M5 2h14M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"/></>} />;
+const IUnlink = <Icon d={<><path d="m18.8 12.7 1.7-1.7a5 5 0 0 0-7.1-7.1l-1.7 1.7M5.2 11.3 3.5 13a5 5 0 0 0 7.1 7.1l1.7-1.7M8 2v3M2 8h3M16 22v-3M22 16h-3"/></>} />;
+const IAlert = <Icon d={<><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/></>} />;
+const ISliders = <Icon d={<><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></>} />;
+const ICheck = <Icon d={<path d="M20 6 9 17l-5-5"/>} />;
+
+const YOUTUBE_RESULT: Record<string, string> = {
+  connected: "Listo, tu canal de YouTube quedó conectado.",
+  denied: "No se conectó: en Google hay que permitir que FastPay vea tu canal.",
+  nochannel: "Esa cuenta de Google no tiene un canal de YouTube. Elige la cuenta del canal de tu tienda.",
+  error: "No se pudo conectar YouTube. Vuelve a intentarlo.",
+};
+
+function startedAt(iso: string | null) {
+  if (!iso) return "";
+  return new Date(iso).toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit", hour12: false });
+}
+
+function YoutubeCard({ ask, onPasteLink, onOpenLive, revision }: { ask: Ask; onPasteLink: () => void; onOpenLive: (id: string) => void; revision: number }) {
+  const [st, setSt] = useState<YoutubeStatus | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    const r = new URLSearchParams(window.location.search).get("youtube");
+    return r ? YOUTUBE_RESULT[r] ?? null : null;
+  });
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(() => liveOps.youtube().then(setSt, (e: unknown) => setError(message(e))), []);
+  useEffect(() => {
+    // Google sends the browser back with ?youtube=…: show it once and clean the address.
+    const u = new URL(window.location.href);
+    if (u.searchParams.has("youtube")) {
+      u.searchParams.delete("youtube");
+      window.history.replaceState(null, "", u.toString());
+    }
+  }, []);
+  useEffect(() => {
+    void load();
+    const t = setInterval(() => void load(), 30_000);
+    return () => clearInterval(t);
+  }, [load, revision]);
+  if (!st || !st.available) return null;
+  const connect = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const { url } = await liveOps.youtubeConnect();
+      window.location.assign(url);
+    } catch (e) {
+      setError(message(e));
+      setBusy(false);
+    }
+  };
+  const disconnect = async () => {
+    if (!(await ask({ title: "¿Desconectar YouTube?", body: "Tu tienda ya no mostrará tus vivos sola. Podrás pegar el enlace o conectar de nuevo.", ok: "Desconectar", cancel: "Cancelar" }))) return;
+    setBusy(true);
+    try {
+      await liveOps.youtubeDisconnect();
+      setNote(null);
+      await load();
+    } catch (e) {
+      setError(message(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const c = st.connection;
+  const feedback = (
+    <>
+      {note && <p role="status" className={c?.status === "CONNECTED" && note === YOUTUBE_RESULT.connected ? s.notice : s.alert}>{note}</p>}
+      {error && <p role="alert" className={s.alert}>{error}</p>}
+    </>
+  );
+  if (!c)
+    return (
+      <section className={`${s.card} ${s.ytCard}`} aria-labelledby="yt-title">
+        <span className={s.tag}>{IYoutube}YouTube</span>
+        <h2 id="yt-title" className={s.ytTitle}>Conecta tu canal de YouTube</h2>
+        <p className={s.help}>Cuando transmitas en vivo desde YouTube, tu tienda muestra el vivo sola. Ya no tienes que pegar el enlace.</p>
+        <p className={s.notice}>{IShield}<span>FastPay solo ve tu canal y tus vivos. No publica ni cambia nada.</span></p>
+        {feedback}
+        <div className={s.row}><button type="button" className={s.btnDanger} disabled={busy} onClick={() => void connect()}>{IYoutube}{busy ? "Abriendo Google…" : "Conectar YouTube"}</button></div>
+      </section>
+    );
+  if (c.status === "NEEDS_RECONNECT")
+    return (
+      <section className={`${s.card} ${s.ytCard}`} aria-labelledby="yt-title">
+        <span className={s.tag}>{IUnlink}Desconectado</span>
+        <h2 id="yt-title" className={s.ytTitle}>Vuelve a conectar YouTube</h2>
+        <p className={`${s.alert} ${s.ytAlert}`}>{IAlert}<span>Ya no podemos ver tu canal. Esto pasa si quitaste el permiso en Google o cambiaste de cuenta. Mientras tanto puedes pegar el enlace del vivo.</span></p>
+        {feedback}
+        <div className={s.ytStack}>
+          <button type="button" className={s.btnDanger} disabled={busy} onClick={() => void connect()}>{IYoutube}{busy ? "Abriendo Google…" : "Conectar de nuevo"}</button>
+          <button type="button" className={s.btn} onClick={onPasteLink}>{ILink}Pegar enlace</button>
+        </div>
+      </section>
+    );
+  const channel = (
+    <div className={s.ytChannel}>
+      {c.thumbnailUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element -- YouTube channel photo, already small
+        <img src={c.thumbnailUrl} alt="" width={44} height={44} className={s.ytAvatar} referrerPolicy="no-referrer" />
+      ) : (
+        <span className={s.ytAvatar} aria-hidden="true">{c.channelTitle.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}</span>
+      )}
+      <span className={s.grow}>
+        <strong className={s.ytChannelName}>{c.channelTitle}</strong>
+        {c.channelHandle && <span className={s.help}>{c.channelHandle} en YouTube</span>}
+      </span>
+    </div>
+  );
+  if (c.live)
+    return (
+      <section className={`${s.card} ${s.ytCard}`} aria-labelledby="yt-title">
+        <span className={`${s.tag} ${s.tagBad}`}>En vivo en YouTube</span>
+        {c.live.videoId && (
+          // eslint-disable-next-line @next/next/no-img-element -- YouTube live thumbnail
+          <img src={`https://i.ytimg.com/vi/${c.live.videoId}/hqdefault_live.jpg`} alt="" className={s.ytThumb} />
+        )}
+        <h2 id="yt-title" className={s.ytTitle}>{c.live.title}</h2>
+        <p className={s.help}>Empezó a las {startedAt(c.live.startedAt)} en tu canal. Ya se ve en tu tienda.</p>
+        {feedback}
+        <div className={s.row}><button type="button" className={s.btnDanger} onClick={() => onOpenLive(c.live!.sessionId)}>{ISliders}Abrir sala de control</button></div>
+      </section>
+    );
+  return (
+    <section className={`${s.card} ${s.ytCard}`} aria-labelledby="yt-title">
+      <span className={`${s.tag} ${s.tagOk}`}>{ICheck}Conectado</span>
+      <h2 id="yt-title" className={s.sr}>YouTube conectado</h2>
+      {channel}
+      <p className={s.notice}>{IHourglass}<span>Esperando tu vivo. Empieza a transmitir en YouTube y aparecerá aquí en menos de un minuto.</span></p>
+      {feedback}
+      <div className={s.row}><button type="button" className={s.btn} disabled={busy} onClick={() => void disconnect()}>{IUnlink}Desconectar</button></div>
+    </section>
+  );
+}
+
 /* ---------- Panel ---------- */
 
 /** R5a: live selling from Ops (ADMIN and MANAGER). */
@@ -635,6 +776,12 @@ export default function OpsLivePanel({ tenantCode, branchCode }: { tenantCode: s
         {sessions && sessions.length > 0 && !form && <button type="button" className={s.btn} onClick={() => setForm({ editing: null })}>{IPlus}Nuevo vivo</button>}
       </div>
       {error && <p role="alert" className={s.alert}>{error}</p>}
+      <YoutubeCard
+        ask={ask}
+        revision={revision}
+        onPasteLink={() => setForm({ editing: null })}
+        onOpenLive={(id) => { setForm(null); setSelected(id); setRevision((r) => r + 1); }}
+      />
       {sessions && sessions.length === 0 ? (
         formView ?? (
           <section className={s.card} style={{ alignItems: "center", textAlign: "center", maxWidth: 420, margin: "0 auto" }}>
