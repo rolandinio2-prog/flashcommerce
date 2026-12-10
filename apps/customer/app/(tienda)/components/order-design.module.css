@@ -644,6 +644,20 @@
 .shipFields label { font-size: 14px; font-weight: 600; color: var(--tinta); }
 .shipFields select, .shipFields input { min-height: 48px; width: 100%; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); padding: 0 14px; font: inherit; font-size: 16px; color: var(--tinta); }
 .shipFields input[aria-invalid="true"] { border-color: var(--primario); }
+.shipCities { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.shipCities legend { margin-bottom: 8px; padding: 0; font-size: 14px; font-weight: 600; color: var(--tinta); }
+.shipCity { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); cursor: pointer; }
+.shipCity:has(input:checked) { border: 2px solid var(--primario); background: var(--primario-suave); }
+.shipCity input { width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; accent-color: var(--primario); flex: none; }
+.shipCityText { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.shipCityText strong { font-size: 15px; font-weight: 600; color: var(--tinta); }
+.shipCityText small { font-size: 13px; color: var(--piedra); }
+.shipCityPrice { font-size: 15px; font-weight: 600; color: var(--tinta); font-variant-numeric: tabular-nums; }
+.shipMore { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--primario); cursor: pointer; }
+.shipSteps { margin: 4px 0; padding: 12px 14px; border-radius: 12px; background: var(--fondo); font-size: 13px; color: var(--tinta); }
+.shipSteps strong { display: block; margin-bottom: 6px; font-size: 14px; }
+.shipSteps ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; color: var(--piedra); }
+.shipSteps li b { display: block; font-weight: 600; color: var(--tinta); }
 .shipEta { margin: 0 0 8px; font-size: 14px; color: var(--tinta); font-variant-numeric: tabular-nums; }
 .shipHelp { margin: 4px 0 0; font-size: 13px; color: var(--piedra); }
 .checkoutHint { margin: 0 0 10px; font-size: 13px; color: var(--piedra); text-align: center; }

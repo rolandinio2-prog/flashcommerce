@@ -12,6 +12,7 @@ import styles from "./live.module.css";
 
 const HOLDER_KEY = "fp-live-holder";
 const PERSON_KEY = "fp-live-person";
+const SAVED_CI_KEY = "fp-ship-ci";
 
 /** The phone's own id for «Lo quiero»; the API keeps only its hash. */
 function holderId() {
@@ -32,7 +33,16 @@ function savedPerson(): { name: string; phone: string } {
   }
 }
 
-const clock = (ms: number) => {
+function savedCi() {
+  try {
+    const v = typeof window === "undefined" ? null : window.localStorage.getItem(SAVED_CI_KEY);
+    return v && validShipDocument(v) ? v : "";
+  } catch {
+    return "";
+  }
+}
+
+const clock =(ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
@@ -50,7 +60,10 @@ function HoldPayment({ token, subtotal, count, onPaid, tenant, branch, store }: 
   const [cities, setCities] = useState<ShippingCity[]>([]);
   const [mode, setMode] = useState<"PICKUP" | "SHIP">("PICKUP");
   const [city, setCity] = useState("");
-  const [document, setDocument] = useState("");
+  // The ID card from the last shipped hold on this device, so a repeat buyer does not type it again.
+  // This panel only opens after a hold in the browser, never in the server render.
+  const [document, setDocument] = useState(savedCi);
+  const [remembered, setRemembered] = useState(() => savedCi() !== "");
   useEffect(() => {
     const c = new AbortController();
     getShippingOptions(tenant, branch, c.signal).then((r) => setCities(r.cities), () => setCities([]));
@@ -81,8 +94,11 @@ function HoldPayment({ token, subtotal, count, onPaid, tenant, branch, store }: 
     setError(null);
     setBusy(true);
     try {
-      if (cities.length)
-        await chooseHoldShipping(token, mode === "SHIP" ? { mode, city, document: document.trim().toUpperCase().replace(/\s+/g, " ") } : { mode: "PICKUP" });
+      if (cities.length) {
+        const ci = document.trim().toUpperCase().replace(/\s+/g, " ");
+        await chooseHoldShipping(token, mode === "SHIP" ? { mode, city, document: ci } : { mode: "PICKUP" });
+        if (mode === "SHIP") try { window.localStorage.setItem(SAVED_CI_KEY, ci); } catch { /* storage blocked */ }
+      }
       setPayment((await createQrPayment(token)).payment);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "No se pudo generar el QR.");
@@ -106,16 +122,29 @@ function HoldPayment({ token, subtotal, count, onPaid, tenant, branch, store }: 
           </label>
           {mode === "SHIP" && (
             <div className={styles.holdShipFields}>
-              <label htmlFor="hold-city">Ciudad</label>
-              <select id="hold-city" value={city} onChange={(e) => setCity(e.target.value)}>
-                <option value="">Elige la ciudad</option>
-                {cities.map((c) => <option key={c.code} value={c.code}>{c.name}, envío {formatMoney(c.price)}</option>)}
-              </select>
-              {shipCity && <p className={styles.holdShipSummary}>Envío {formatMoney(shipCity.price)}, llega en {shipCity.eta}</p>}
+              {/* Design V5 UX v2 «En vivo, pagar apartado con envío v2» (KcN78): cities as buttons with their price. */}
+              <div role="group" aria-labelledby="hold-city-title" className={styles.holdCities}>
+                <span id="hold-city-title" className={styles.holdCitiesTitle}>¿A qué ciudad?</span>
+                {cities.slice(0, cities.length > 4 ? 3 : 4).map((c) => (
+                  <label key={c.code} className={city === c.code ? styles.holdCityOn : undefined}>
+                    <input type="radio" name="hold-city" value={c.code} checked={city === c.code} onChange={() => setCity(c.code)} />
+                    <span>{c.name}</span><small>{formatMoney(c.price)}</small>
+                  </label>
+                ))}
+                {cities.length > 4 && (
+                  <select aria-label="Más ciudades" value={cities.slice(3).some((c) => c.code === city) ? city : ""}
+                    className={cities.slice(3).some((c) => c.code === city) ? styles.holdCityOn : undefined} onChange={(e) => e.target.value && setCity(e.target.value)}>
+                    <option value="">Más ciudades</option>
+                    {cities.slice(3).map((c) => <option key={c.code} value={c.code}>{c.name}, {formatMoney(c.price)}</option>)}
+                  </select>
+                )}
+              </div>
+              {shipCity && <p className={styles.holdShipSummary}>Llega en {shipCity.eta} a la oficina de la empresa de encomiendas en {shipCity.name}.</p>}
               <label htmlFor="hold-ci">Carnet de identidad (CI)</label>
-              <input id="hold-ci" value={document} placeholder="Ej.: 6543210 LP" autoComplete="off" onChange={(e) => setDocument(e.target.value)}
-                aria-invalid={Boolean(document && !validShipDocument(document))} />
-              <p className={styles.holdNote}>Recoges en la oficina de la empresa de encomiendas{shipCity ? ` en ${shipCity.name}` : ""} con tu carnet. Usamos tu nombre y celular del apartado.</p>
+              <input id="hold-ci" value={document} placeholder="Ej.: 6543210 LP" autoComplete="off" onChange={(e) => { setDocument(e.target.value); setRemembered(false); }}
+                aria-invalid={Boolean(document && !validShipDocument(document))} aria-describedby="hold-ci-help" />
+              <p id="hold-ci-help" className={remembered ? styles.holdNoteOk : styles.holdNote}>{remembered ? "Guardado de tu compra anterior. " : ""}Lo pide la empresa al entregarte el paquete.</p>
+              <p className={styles.holdNote}>Usamos tu nombre y celular del apartado. Recoges con tu carnet.</p>
             </div>
           )}
         </fieldset>

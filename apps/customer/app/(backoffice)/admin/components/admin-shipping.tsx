@@ -7,6 +7,7 @@ import {
   saveShippingSettings,
   type ShippingSettings,
 } from "../../../../lib/flash-api";
+import { formatMoney } from "../../../../lib/money";
 import s from "./admin.module.css";
 
 type Row = { code: string; name: string; price: string; eta: string; enabled: boolean };
@@ -35,6 +36,7 @@ export default function AdminShipping() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [bulk, setBulk] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -79,6 +81,7 @@ export default function AdminShipping() {
 
   const active = rows.filter((r) => r.enabled);
   const off = rows.filter((r) => !r.enabled && r.price.trim() !== "");
+  const preview = active.filter((r) => r.price.trim() !== "" && r.eta.trim() !== "");
 
   return (
     <div className={`${s.grid} ${s.gridDelivery}`}>
@@ -103,6 +106,17 @@ export default function AdminShipping() {
         <div>
           <h3 className={`${s.itemName} ${s.subTitle}`}>Ciudades y precios</h3>
           <p className={s.help}>El precio es lo que cobras por el envío. Apaga las ciudades a las que no envías.</p>
+        </div>
+
+        {/* Design V5 UX v2 «Administración, envíos a otras ciudades v2» (MPSBX): one price for every active city. */}
+        <div className={s.bulkBar}>
+          <label htmlFor="ship-bulk" className={s.itemName}>¿Mismo precio para todas?</label>
+          <input id="ship-bulk" className={s.input} style={{ width: 96 }} inputMode="decimal" placeholder="Bs 25" value={bulk} disabled={busy}
+            onChange={(e) => setBulk(e.target.value)} />
+          <button type="button" className={s.btn} disabled={busy || !(Number(bulk.replace(",", ".")) >= 0) || bulk.trim() === ""}
+            onClick={() => { setRows((rs) => rs.map((r) => (r.enabled ? { ...r, price: bulk.trim() } : r))); setNotice(""); }}>
+            Aplicar a las activas
+          </button>
         </div>
 
         <div className={s.tableWrap}>
@@ -136,6 +150,24 @@ export default function AdminShipping() {
         </div>
       </section>
 
+      <div className={s.shipSide}>
+      <section className={s.card} aria-labelledby="ship-preview-title">
+        <div className={s.cardHead}>
+          <h2 id="ship-preview-title" className={s.cardTitle}>Así lo ven tus clientes</h2>
+          <p className={s.help}>Al elegir «Otra ciudad» en el checkout.</p>
+        </div>
+        {enabled && preview.length > 0 ? (
+          <ul className={s.shipPreview} aria-label="¿A qué ciudad lo enviamos?">
+            <li className={s.help}><strong>¿A qué ciudad lo enviamos?</strong></li>
+            {preview.slice(0, 3).map((r) => (
+              <li key={r.code}><span><strong>{r.name}</strong><small>Llega en {r.eta.trim()}</small></span><strong className={s.tabular}>{formatMoney(Number(r.price.replace(",", ".")), "BOB")}</strong></li>
+            ))}
+            {preview.length > 3 && <li className={s.help}>Ver {preview.length - 3} {preview.length - 3 === 1 ? "ciudad" : "ciudades"} más</li>}
+          </ul>
+        ) : (
+          <p className={s.help}>{enabled ? "Pon precio y plazo a una ciudad para que aparezca." : "Enciende «Enviar a otras ciudades» para que tus clientes vean esta opción."}</p>
+        )}
+      </section>
       <form noValidate className={s.card} aria-labelledby="dispatch-title" onSubmit={(e) => { e.preventDefault(); void save(); }}>
         <div className={s.cardHead}>
           <h2 id="dispatch-title" className={s.cardTitle}>Cómo despachas</h2>
@@ -153,6 +185,7 @@ export default function AdminShipping() {
           <button type="submit" className={s.btnPrimary} disabled={busy}>{busy ? "Guardando…" : "Guardar"}</button>
         </div>
       </form>
+      </div>
     </div>
   );
 }

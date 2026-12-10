@@ -203,4 +203,14 @@
 .holdShipFields input[aria-invalid="true"] { border-color: var(--primario); }
 .hold .holdTimer b { color: var(--primario-texto); }
 .holdSizes .holdSizeOut { text-decoration-thickness: 2px; }
+.holdCities { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+.holdCitiesTitle { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--tinta); }
+.holdShipFields .holdCities label { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 0 12px; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); font-size: 14px; font-weight: 600; cursor: pointer; }
+.holdShipFields .holdCities label input { position: absolute; inset: 0; opacity: 0; margin: 0; height: auto; cursor: pointer; }
+.holdShipFields .holdCities label:has(input:focus-visible) { outline: 3px solid var(--primario); outline-offset: 2px; }
+.holdShipFields .holdCities label span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.holdShipFields .holdCities label small { flex: none; white-space: nowrap; font-size: 13px; font-weight: 400; color: var(--piedra); font-variant-numeric: tabular-nums; }
+.holdShipFields .holdCities .holdCityOn { border: 2px solid var(--primario); background: var(--primario-suave); color: var(--primario); }
+.holdShipFields .holdCities select { font-size: 14px; font-weight: 600; }
+.holdNoteOk { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ok); }
 .holdShipSummary { margin: 0; font-size: 14px; color: var(--piedra); font-variant-numeric: tabular-nums; }

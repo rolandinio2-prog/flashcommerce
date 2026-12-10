@@ -468,6 +468,27 @@ Queda para el código:
   - La lista de ciudades incluye Santa Cruz; la tienda la deja apagada.
   - Cuando el pedido está pagado y todavía no se despachó, el seguimiento dice «Preparando tu envío».
 
+## V5 UX v2. Envío más fácil de entender, 2026-12-10
+- Pedido del usuario: que todo el flujo del envío a otra ciudad sea fácil e intuitivo. Cada pantalla v2 está al lado de su original.
+- Pantallas:
+  - App («App clientes»):
+    - `Checkout, envío a otra ciudad v2` fwQ6t: ciudades como lista para tocar, con plazo y precio, y «Ver 3 ciudades más». El bloque «Así llega tu pedido» explica el despacho y el recojo. El CI lleva una ayuda.
+    - `Seguimiento, enviado por encomienda v2` sytUg: la tarjeta «Para recoger tu pedido» va arriba, con la guía grande, el botón Copiar y el carnet.
+    - `En vivo, pagar apartado con envío v2` KcN78: ciudades como botones con precio. El CI recordado lleva «Guardado de tu compra anterior».
+  - Web:
+    - `Administración, envíos a otras ciudades v2` MPSBX: barra «¿Mismo precio para todas?» y vista previa «Así lo ven tus clientes».
+    - `Ops, marcar encomienda como enviada v2` qeFYG: bloque «Escribe esto en el paquete» con botón Copiar, y la foto se toma con la cámara.
+- Validador:
+  - Primera pasada RECHAZADO por textos recortados en la web; se corrigieron con alto ajustado al contenido.
+  - Observaciones aplicadas: un solo plazo claro, sin el paso del QR repetido, y se explica para qué es el carnet.
+  - Segunda pasada: APROBADO CON OBSERVACIONES (avisos de recorte que no se ven en las capturas).
+- Paso a código, 2026-12-09, rama feat/shipping-ux-v5:
+  - Archivos: checkout-panel.tsx, tracking-page-client.tsx, live-hold.tsx, admin-shipping.tsx y ops-shipping.tsx, cada uno con su CSS.
+  - El validador de código dio APROBADO CON OBSERVACIONES. Se corrigieron los textos, el formato del dinero en la vista previa, las 4 ciudades del checkout y el grupo de ciudades en vivo.
+  - Desvíos:
+    - El checkout no muestra el plazo de despacho («24 a 48 horas»), porque la API pública de opciones no lo envía.
+    - El CI recordado en vivo se guarda solo en el teléfono (localStorage `fp-ship-ci`), no en el servidor.
+
 ## V4. Conectar YouTube (detectar el vivo), 2026-12-09
 - Decisión del usuario: la tienda conecta su canal una vez con permiso de solo lectura (`youtube.readonly`); cuando transmite en YouTube, FastPay detecta el vivo y lo muestra en la tienda. Crear transmisiones desde FastPay queda fuera.
 - Pantalla (`fastpay-web.pen`, «W6 En vivo»): `Ops, en vivo YouTube` c8rLB con `YouTube sin conectar` Ms8wZ, `YouTube esperando vivo` Wth6B, `YouTube vivo detectado` Am4Oz y `YouTube reconectar` rjriR.

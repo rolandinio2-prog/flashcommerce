@@ -130,7 +130,16 @@
 .receipt img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: var(--fondo); }
 .receipt span { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
 .receipt small { font-size: 13px; color: var(--piedra); }
-.shipNotice { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--fondo); font-size: 14px; line-height: 1.5; color: var(--tinta); }
+.pickup { padding: 16px; border: 1px solid var(--linea); border-radius: 14px; background: var(--blanco); }
+.pickupLead { margin: -4px 0 12px; font-size: 14px; color: var(--piedra); }
+.pickupRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--fondo); }
+.pickupRow + .pickupRow { margin-top: 8px; }
+.pickupRow span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pickupRow small { font-size: 13px; color: var(--piedra); }
+.pickupRow strong { font-size: 15px; font-weight: 600; color: var(--tinta); overflow-wrap: anywhere; }
+.pickupRow .pickupWaybill { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.copyButton { flex: none; min-height: 44px; min-width: 88px; padding: 0 14px; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); font: inherit; font-size: 14px; font-weight: 600; color: var(--tinta); cursor: pointer; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .facts { margin: 12px 0 0; display: grid; gap: 8px; font-size: 14px; }
 .facts > div { display: flex; justify-content: space-between; gap: 12px; }
 .facts dt { color: var(--piedra); }
