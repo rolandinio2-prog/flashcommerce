@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { backToStoreLabel } from "../../../lib/store-wording";
 import type { CreatedOrder, PublicDeliveryLocation } from '../../../lib/flash-api';
 import { orderConfirmationCopy } from '../../../lib/checkout-presentation';
 import styles from './order-confirmation.module.css';
@@ -39,9 +40,9 @@ function Icon({name}: {name:'check'|'clock'|'route'|'receipt'|'share'|'home'|'ba
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>;
 }
 
-export default function OrderConfirmation({order,delivery,paymentPaid,payment,summary,attention,accessMessage,onShare,onClose,awaitingQr=false,storeName}: {
+export default function OrderConfirmation({order,delivery,paymentPaid,payment,summary,attention,accessMessage,onShare,onClose,awaitingQr=false,storeName,businessCategory}: {
   /** Design v3 "Paga con QR" (av21a): while the QR is unpaid the dialog is the payment screen. */
-  awaitingQr?:boolean; storeName?:string;
+  awaitingQr?:boolean; storeName?:string; businessCategory?:string|null;
   order:CreatedOrder; delivery:PublicDeliveryLocation|null; paymentPaid:boolean;
   payment:ReactNode; summary:ReactNode; tracking:ReactNode; attention:ReactNode;
   accessMessage:string|null; onShare:()=>void; onClose:()=>void;
@@ -66,7 +67,7 @@ export default function OrderConfirmation({order,delivery,paymentPaid,payment,su
   return <dialog ref={dialog} className={`${styles.dialog} ${qrScreen ? styles.qrScreen : ""}`} aria-labelledby="order-confirmation-title" onCancel={e=>{e.preventDefault();onClose();}}>
     {qrScreen ? <>
     <header className={styles.qrHeader}>
-      <button type="button" aria-label="Volver al menú" onClick={onClose}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <button type="button" aria-label={backToStoreLabel(businessCategory)} onClick={onClose}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       <div aria-live="polite" aria-atomic="true"><h2 ref={heading} tabIndex={-1} style={{outline:"none"}} id="order-confirmation-title">Paga con QR</h2><p>Pedido #{order.orderNumber}{storeName ? ` de ${storeName}` : ''}</p></div>
     </header>
     {attention && <div className={styles.attention}>{attention}</div>}
@@ -98,7 +99,7 @@ export default function OrderConfirmation({order,delivery,paymentPaid,payment,su
       {paid && order.paymentStatus!=='NOT_REQUIRED' && <details className={styles.details}><summary><Icon name="check"/>Detalles del pago<span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary><div className={styles.payment}>{payment}</div></details>}
     </div>
     <section className={styles.access}><Icon name="share"/><div><h3>Ten tu pedido a mano</h3><p>Guarda el enlace para volver a tu pedido aunque cierres el lector QR.</p><button type="button" onClick={onShare}>Guardar / compartir acceso</button>{accessMessage && <p role="status">{accessMessage}</p>}</div></section>
-    <button type="button" className={styles.home} onClick={onClose}><Icon name="home"/>{view.terminal?'Finalizar seguimiento':'Volver al menú'}</button>
+    <button type="button" className={styles.home} onClick={onClose}><Icon name="home"/>{view.terminal?'Finalizar seguimiento':backToStoreLabel(businessCategory)}</button>
     </>}
   </dialog>;
 }

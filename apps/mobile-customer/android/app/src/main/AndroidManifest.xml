@@ -42,6 +42,7 @@
                 <data android:scheme="https" android:host="app.fastpay.com.bo" />
                 <data android:pathPrefix="/tiendas" />
                 <data android:pathPrefix="/menu/" />
+                <data android:pathPrefix="/tienda/" />
                 <data android:pathPrefix="/live/" />
                 <data android:pathPrefix="/videos/" />
                 <data android:pathPrefix="/track/" />

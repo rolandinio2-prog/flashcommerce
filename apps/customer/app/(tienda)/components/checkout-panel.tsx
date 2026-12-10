@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { isRestaurant } from "../../../lib/store-wording";
 import CheckoutContact from "./checkout-contact";
 import CheckoutModeSelector from "./checkout-mode-selector";
 import DeliveryQuoteSummary from "./delivery-quote-summary";
@@ -260,7 +261,7 @@ export default function CheckoutPanel() {
 
             {orderType === "TAKEAWAY" && !ship.active && (
               <div className="rounded-xl bg-white p-3 text-sm text-zinc-600">
-                El pedido comenzará a prepararse para retiro en el local.
+                Te avisamos cuando tu pedido esté listo para retirar.
               </div>
             )}
 
@@ -468,7 +469,7 @@ export default function CheckoutPanel() {
                 id="customerNotes"
                 value={customerNotes}
                 onChange={(event) => setCustomerNotes(event.target.value)}
-                placeholder="Ej.: sin picante, llamar al llegar…"
+                placeholder={isRestaurant(catalog.tenant.businessCategory) ? "Ej.: sin picante, llamar al llegar…" : "Ej.: es para regalo, llamar al llegar…"}
                 rows={2}
                 className="mt-2 w-full resize-none rounded-xl border border-zinc-300 bg-white px-4 py-3 outline-none focus:border-zinc-950"
               />

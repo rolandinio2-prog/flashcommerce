@@ -1523,7 +1523,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
         <CatalogContext value={catalogValue}>
           <StoreCatalog />
         </CatalogContext>
-        {storeLayout !== "VITRINA" && <DesktopOrder
+        {storeLayout !== "VITRINA" && <DesktopOrder businessCategory={catalog.tenant.businessCategory}
           items={cartItems} total={totalAmount} currency={cartCurrency}
           ready={cartReady && !draftRestoring && !cartUncertain} busy={cartBusy} pendingActions={pendingCartActions}
           onAdd={(product) => { const original = findCatalogProduct(product.baseProductId ?? product.id); if (original) void addProduct(original, product.riceChoice); }}

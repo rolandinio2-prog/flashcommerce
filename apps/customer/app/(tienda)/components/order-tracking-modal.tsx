@@ -49,7 +49,7 @@ export default function OrderTrackingModal() {
 
   return (
     <OrderConfirmation key={completedOrder.trackingToken} order={completedOrder} delivery={deliveryLocation} paymentPaid={paymentPaid}
-      storeName={catalog.tenant.name}
+      storeName={catalog.tenant.name} businessCategory={catalog.tenant.businessCategory}
       awaitingQr={!paymentPaid && completedOrder.paymentStatus !== "NOT_REQUIRED" && orderPayment?.provider !== 'DRIVER_COD'
         && !(paymentChoice === 'CASH' && (paymentBusy || completedOrder.orderType === 'DELIVERY' && cashOnDeliveryAvailable && !orderPayment))
         && completedOrder.status !== "COMPLETED" && completedOrder.status !== "CANCELLED"}

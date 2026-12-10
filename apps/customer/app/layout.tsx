@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "FlashCommerce | Pedidos en linea",
-  description: "Menu, pedidos y seguimiento en linea con FlashCommerce.",
+  description: "Compra en línea, paga con QR y sigue tu pedido con FlashCommerce.",
 };
 
 // "cover" makes env(safe-area-inset-*) report the real notch / home-indicator insets on iOS.

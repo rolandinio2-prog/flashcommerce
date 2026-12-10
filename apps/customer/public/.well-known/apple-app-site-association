@@ -6,7 +6,8 @@
         "components": [
           { "/": "/tiendas", "comment": "Tiendas" },
           { "/": "/tiendas/*" },
-          { "/": "/menu/*", "comment": "Tienda" },
+          { "/": "/menu/*", "comment": "Tienda, restaurantes" },
+          { "/": "/tienda/*", "comment": "Tienda, otros negocios" },
           { "/": "/live/*", "comment": "En vivo" },
           { "/": "/videos/*", "comment": "Videos" },
           { "/": "/track/*", "comment": "Seguimiento del pedido" }
