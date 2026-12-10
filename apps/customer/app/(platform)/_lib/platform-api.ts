@@ -1,4 +1,4 @@
-import { apiRequest, type OfferedService } from "../../../lib/flash-api";
+import { apiRequest, getApiUrl, type OfferedService } from "../../../lib/flash-api";
 
 export type PlatformProduct = "COMMERCE" | "DELIVERY" | "LIVE";
 export type TenantStatus = "ACTIVE" | "SUSPENDED" | "INACTIVE";
@@ -100,6 +100,15 @@ export const platformApi = {
     apiRequest<TenantDetail>(`${BASE}/tenants/${id}/subdomain`, json("PATCH", { subdomain })),
   setProducts: (id: string, products: PlatformProduct[]) =>
     apiRequest<TenantDetail>(`${BASE}/tenants/${id}/products`, json("PUT", { products })),
+
+  // LQ1/LQ2 settlements and deposits
+  getTenantSettlements: (id: string) => apiRequest<TenantSettlements>(`${BASE}/tenants/${id}/settlements`),
+  getPayouts: (cutDate?: string) => apiRequest<PayoutOverview>(`${BASE}/payouts${cutDate ? `?cutDate=${cutDate}` : ""}`),
+  approvePayout: (cutDate: string) => apiRequest<PayoutOverview>(`${BASE}/payouts/approve`, json("POST", { cutDate })),
+  markPayoutPaid: (cutDate: string) => apiRequest<PayoutOverview>(`${BASE}/payouts/paid`, json("POST", { cutDate })),
+  payoutFileUrl: (cutDate: string) => `${getApiUrl()}${BASE}/payouts/${cutDate}/file`,
+  reviewBankAccount: (id: string, decision: "CONFIRM" | "REJECT", reason?: string) =>
+    apiRequest<{ ok: true }>(`${BASE}/tenants/${id}/bank-account/review`, json("POST", { decision, reason })),
 
   // R4b billing
   getPrices: () => apiRequest<PriceList>(`${BASE}/billing/prices`),
@@ -214,4 +223,33 @@ export interface Subscription {
   daysLeft: number | null;
   notes: string | null;
   payments: SubscriptionPayment[];
+}
+
+/* LQ1/LQ2 */
+export type TenantSettlements = import("../../../lib/flash-api").Settlements;
+export interface PayoutRow {
+  tenantId: string;
+  tenantName: string;
+  sales: number;
+  commission: number;
+  amount: number;
+  account: string | null;
+  state: "READY" | "ACCOUNT_PENDING" | "ACCOUNT_REJECTED" | "NO_ACCOUNT" | "IN_BATCH";
+}
+export interface PayoutOverview {
+  today: string;
+  cutDate: string;
+  accountsToReview: { tenantId: string; tenantName: string; bank: string; accountType: string; accountNumber: string; holderName: string; holderDocument: string; updatedAt: string }[];
+  batch: null | {
+    id: string;
+    cutDate: string;
+    status: "APPROVING" | "APPROVED" | "PAID";
+    firstApproval: { by: string; byId: string; at: string };
+    secondApproval: { by: string; at: string } | null;
+    downloadedAt: string | null;
+    paidAt: string | null;
+    items: PayoutRow[];
+  };
+  open: PayoutRow[];
+  recent: { cutDate: string; status: string; amount: number; businesses: number }[];
 }

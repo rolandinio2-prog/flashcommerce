@@ -13,11 +13,14 @@ import { PlatformSessionGuard } from './platform-session.guard';
 import { PlatformTenantsService } from './platform-tenants.service';
 
 /** FlashCommerce Cloud platform console: onboarding and products (R4a), subscriptions (R4b). */
+import { PlatformPayoutsController } from './platform-payouts.controller';
+import { PlatformPayoutsService } from './platform-payouts.service';
 @Module({
   imports: [StaffModule, VideosModule],
   controllers: [
     PlatformController,
     PlatformBillingController,
+    PlatformPayoutsController,
     StorefrontHostController,
   ],
   providers: [
@@ -25,6 +28,7 @@ import { PlatformTenantsService } from './platform-tenants.service';
     PlatformTenantsService,
     PlatformBillingService,
     PlatformCommissionsService,
+    PlatformPayoutsService,
     CustomDomainsService,
     PlatformSessionGuard,
   ],

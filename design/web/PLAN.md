@@ -496,3 +496,45 @@ Queda para el código:
 - En modo prueba de Google el permiso dura 7 días: la tarjeta «Vuelve a conectar YouTube» cubre ese caso.
 - Paso a código: tarjeta arriba del panel «En vivo» de Ops (`ops-live-panel.tsx`, `YoutubeCard`); API `ops/live/youtube` (estado, conectar, desconectar) y `ops/live/youtube/callback`; tabla `live_youtube_connections` (token cifrado AES-256-GCM). Cada minuto se consulta `liveBroadcasts` del canal: si hay un vivo programado se inicia con ese video, si no se crea uno con el título de YouTube; se termina tras dos consultas seguidas sin vivo. Si ya hay otro vivo en curso con otro enlace, no se toca.
 - Desvío: la foto del canal sale de YouTube (con iniciales si no hay foto); la tarjeta se oculta si el servidor no tiene configurada la conexión.
+
+## LQ. Liquidaciones a negocios y repartidores (opción B), 2026-12-10
+
+Decisión del usuario: los clientes pagan con QR a la cuenta BCP de FastPay (contrato de CleanCode con el BCP) y FastPay deposita a cada negocio y repartidor en su banco al final del día. No es una billetera: el saldo no se gasta ni se transfiere, solo se liquida en plazo fijo.
+
+Lotes (los nombres LQ evitan confusión con los lotes L de En vivo):
+- **LQ1** Libro de movimientos y «Liquidaciones» en Administración; comisión descontada en cada venta.
+- **LQ2** Cuenta bancaria del negocio, corte diario y archivo de pagos con doble aprobación en la consola.
+- **LQ3** Conciliación con el extracto del BCP.
+- **LQ4** Repartidores: ganancias, compensación del efectivo cobrado y pagos.
+- **LQ5** Devoluciones y cambios descontados del saldo.
+
+### LQ1, reglas
+- Entra al libro solo lo cobrado por QR en línea (tienda y en vivo). Efectivo en caja y contra entrega no entran: ese dinero ya lo tiene el negocio.
+- Por cada pedido pagado: un movimiento «Venta» (+ total) y uno «Comisión FastPay» (− tasa vigente del negocio, la misma de R4e). El neto es lo que se le depositará.
+- Desde que LQ1 está activo, esas ventas ya no van a la cuenta mensual de comisiones (que queda para el historial y para ventas anteriores).
+- Saldo por depositar = suma de movimientos sin liquidar. Mientras no haya cuenta bancaria (LQ2), la pantalla lo dice y ofrece registrarla.
+- Movimientos agrupados por día, con el detalle por pedido; descarga CSV.
+- Consola de plataforma: en la ficha del negocio, tarjeta «Saldo por depositar» con el resumen.
+
+### LQ1, pantallas
+- `fastpay-web.pen`, página «LQ1 Liquidaciones»: `Administración, liquidaciones` y `Administración, liquidaciones, sin cuenta bancaria`.
+- `fastpay-platform.pen`, página «LQ1 Liquidaciones»: `Plataforma, negocio, saldo por depositar`.
+
+### LQ1, validación (2026-12-10): APROBADO CON OBSERVACIONES, corregido
+- Nodos: web `Administración, liquidaciones` (zUbzL) y `Administración, liquidaciones, sin cuenta bancaria` (yMfxZ); plataforma `Plataforma, negocio, saldo por depositar` (kU3v9, tarjeta byXkB).
+- Corregido: la tarjeta de la consola se llama «Saldo por depositar», igual que Administración; el día en curso usa «Por depositar» en las dos pantallas; cada día tiene flecha para abrir su detalle (44 px); «Últimos depósitos» muestra a qué día de ventas corresponde cada depósito.
+- En la consola las filas por día no se abren; el detalle por pedido sale en el CSV.
+- «Registrar cuenta» y «Cambiar cuenta» abren el formulario de LQ2; en LQ1 se muestran solo si LQ2 sale junto.
+
+### LQ2, cuenta bancaria y depósitos (2026-12-10): RECHAZADO, corregido
+- Nodos: web `Administración, cuenta bancaria` (ugskz: formulario WCHLa, en revisión qMX12, rechazada XIdMh); plataforma `Plataforma, depósitos del día` (R3Va8, página «LQ2 Depósitos»).
+- Reglas: cuenta de cualquier banco a nombre del dueño o del negocio, con CI o NIT; FastPay la confirma antes del primer depósito; un cambio de cuenta retiene ese día hasta confirmarla. Corte a las 23:59 con pagos QR confirmados por el BCP; depósito a la mañana siguiente; sin cuenta o en revisión, el monto queda «sin depositar» y se suma al siguiente corte. El corte necesita dos aprobaciones de personas distintas; recién ahí se descarga el archivo para el BCP; después se marca como depositado.
+- Corregido: botón «Aprobar corte» y ayuda del orden de pasos; chips «Por depositar» como en LQ1 y «Sin depositar» en lugar de «Retenido»; «En revisión» en tono neutro (el rojo solo para sin cuenta o rechazada); opciones de tipo de cuenta de 44 px; estado «Cuenta rechazada» con motivo y «Corregir cuenta»; «Cambiar cuenta» en la cuenta en revisión.
+- No es error: la comisión de Boutique Lisbeth (Bs 49.80 sobre Bs 750) mezcla 6 % en tienda y 7,5 % de una venta en vivo, como en LQ1.
+- Desvío pendiente: el formato del archivo de pagos masivos lo define el BCP (CleanCode); mientras tanto se genera un CSV con banco, cuenta, titular, CI/NIT y monto.
+
+### LQ1 y LQ2, paso a código (2026-12-10)
+- Código: migración `20261223000100_settlements_lq1_v1` (libro por negocio llenado por trigger al confirmarse un pago QR, cuentas bancarias, cortes y sus filas); API `ops/settlements` (resumen y cuenta) y plataforma `payouts` (aprobar, archivo, depositado, revisar cuenta); vista «Liquidaciones» en Administración y «Depósitos» en la plataforma.
+- Validador sección G: APROBADO CON OBSERVACIONES, corregido (CSV y pie con fecha en la tarjeta de la plataforma, rango de fechas, «del BNB», «hoy» en cuentas, chips de cortes anteriores). Queda «CI o NIT» como una sola etiqueta.
+- Staging v93: `settlements.spec.ts` pasa (libro, saldo, cuenta en revisión, doble aprobación, archivo, depositado); suite completa en v92: 35 pasan y 1 falla, de una versión antigua de la prueba `platform-console` en la imagen de pruebas de staging; la versión del repositorio pasa en v92.
+- Desvío: archivo CSV hasta recibir el formato de pagos masivos del BCP.

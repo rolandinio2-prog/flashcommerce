@@ -473,7 +473,7 @@ export interface PublicDeliveryLocation {
   } | null;
 }
 
-function getApiUrl(): string {
+export function getApiUrl(): string {
   if (typeof window !== "undefined") {
     return "";
   }
@@ -2232,3 +2232,37 @@ export function setStaffDeliveryEnabled(enabled:boolean){return apiRequest<Staff
 export function createStaffDeliveryZone(input:StaffDeliveryZoneInput){return apiRequest<StaffDeliveryZones>(ZONES,{method:'POST',body:JSON.stringify(input)});}
 export function updateStaffDeliveryZone(id:string,input:Partial<StaffDeliveryZoneInput>){return apiRequest<StaffDeliveryZones>(`${ZONES}/${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify(input)});}
 export function deleteStaffDeliveryZone(id:string){return apiRequest<StaffDeliveryZones>(`${ZONES}/${encodeURIComponent(id)}`,{method:'DELETE',body:'{}'});}
+
+/* LQ1/LQ2: Administración › Liquidaciones (settlement ledger and deposit account). */
+export type BankAccountStatus = 'PENDING' | 'CONFIRMED' | 'REJECTED';
+export interface BankAccount {
+  bank: string;
+  accountType: 'SAVINGS' | 'CHECKING';
+  accountNumber: string;
+  lastDigits: string;
+  holderName: string;
+  holderDocument: string;
+  status: BankAccountStatus;
+  rejectReason: string | null;
+  updatedAt: string;
+}
+export interface SettlementDay { date: string; orders: number; sales: number; commission: number; net: number; status: 'PENDING' | 'PAID'; paidAt: string | null }
+export interface SettlementOrder { date: string; orderNumber: string; summary: string; live: boolean; sales: number; commission: number; net: number }
+export interface Settlements {
+  today: string;
+  banks?: string[];
+  currency: string;
+  balance: number;
+  owedSince: string | null;
+  rates: { store: number; live: number };
+  days: SettlementDay[];
+  orders: SettlementOrder[];
+  deposits: { paidAt: string; cutDate: string; amount: number }[];
+  account: BankAccount | null;
+}
+export function getSettlements(signal?: AbortSignal) {
+  return apiRequest<Settlements>('/api/v1/ops/settlements', { cache: 'no-store', signal });
+}
+export function saveBankAccount(value: { bank: string; accountType: 'SAVINGS' | 'CHECKING'; accountNumber: string; holderName: string; holderDocument: string }) {
+  return apiRequest<{ account: BankAccount }>('/api/v1/ops/settlements/account', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) });
+}

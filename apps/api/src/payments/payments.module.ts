@@ -20,6 +20,7 @@ import { PaymentsService } from './payments.service';
 import { BcpQrCallbackService } from './bcp-qr-callback.service';
 import { CashPaymentService } from './cash-payment.service';
 import { DriverCodCashService } from './driver-cod-cash.service';
+import { SettlementsController } from './settlements/settlements.controller';
 
 @Module({
   imports: [OperationsModule, StaffModule],
@@ -30,6 +31,7 @@ import { DriverCodCashService } from './driver-cod-cash.service';
     OpsPaymentsController,
     BcpPaymentCallbackController,
     AdminDevQrPaymentController,
+    SettlementsController,
   ],
   providers: [
     CashClosingService,
