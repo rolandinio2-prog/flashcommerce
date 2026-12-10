@@ -5,7 +5,7 @@ import type { CSSProperties } from "react";
 import { isCartActionPending, type PendingCartAction } from "./cart-action-queue";
 import { OrderButton, ProductPhoto, QuantityStepper, cannotIncrease, type OrderProduct } from "./order-product-card";
 import { formatMoney } from "../../../lib/money";
-import { browseLabel } from "../../../lib/store-wording";
+import { browseLabel, isRestaurant } from "../../../lib/store-wording";
 import type { Catalog } from "./flash-menu-client";
 import { storeInitials } from "./customer-order-labels";
 import s from "./store-page.module.css";
@@ -137,14 +137,14 @@ export function StoreCover({ layout, catalog }: { layout: StoreLayout; catalog: 
 type Line = { product: OrderProduct; quantity: number; lineTotal?: number; includedQuantity?: number };
 
 /** Mostrador and Libreta: the order stays visible next to the menu. Only on a computer. */
-export function DesktopOrder({ items, total, currency, ready, busy, pendingActions, onAdd, onDecrease, onRemove, onContinue }: {
-  items: Line[]; total: number; currency: string; ready: boolean; busy: boolean; pendingActions: readonly PendingCartAction[];
+export function DesktopOrder({ items, total, currency, ready, busy, pendingActions, onAdd, onDecrease, onRemove, onContinue, businessCategory }: {
+  items: Line[]; total: number; currency: string; ready: boolean; busy: boolean; pendingActions: readonly PendingCartAction[]; businessCategory?: string | null;
   onAdd: (product: OrderProduct) => void; onDecrease: (id: string) => void; onRemove: (id: string) => void; onContinue: () => void;
 }) {
   return (
     <aside className={s.desktopOrder} aria-labelledby="desktop-order-title">
       <h2 id="desktop-order-title" className={s.orderTitle}>Tu pedido</h2>
-      {items.length === 0 ? <p className={s.orderEmpty}>Elige tus favoritos del menú para agregarlos.</p> : <>
+      {items.length === 0 ? <p className={s.orderEmpty}>{isRestaurant(businessCategory) ? "Elige tus favoritos del menú para agregarlos." : "Elige productos para agregarlos."}</p> : <>
         <p className={s.orderHint}>Revisa tu pedido antes de pagar.</p>
         <ul className={s.orderLines} aria-busy={busy}>
           {items.map(({ product, quantity, lineTotal, includedQuantity = 0 }) => (

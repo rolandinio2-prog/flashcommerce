@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { storePath } from "../../../lib/store-wording";
 
 import {
   getMarketplaceStores,
@@ -30,8 +31,8 @@ function storeHref(store: MarketplaceStore) {
   const open = store.branches.filter((b) => b.open);
   const pool = open.length ? open : store.branches;
   return pool.length === 1
-    ? `/menu/${encodeURIComponent(store.code)}/${encodeURIComponent(pool[0].code)}`
-    : `/menu/${encodeURIComponent(store.code)}`;
+    ? storePath(store.category, store.code, pool[0].code)
+    : storePath(store.category, store.code);
 }
 
 /** Store row facts from its open branches: best delivery time, cheapest delivery, smallest minimum. */
@@ -312,7 +313,7 @@ export default function StoreDirectory() {
                         return (
                           <li key={st.code}>
                             {full ? <StoreRow store={full} /> : (
-                              <a className={s.row} href={`/menu/${encodeURIComponent(st.code)}/${encodeURIComponent(st.branchCode)}`}>
+                              <a className={s.row} href={storePath(null, st.code, st.branchCode)}>
                                 <StoreMark name={st.name} logoUrl={st.logoUrl} />
                                 <span className={s.rowBody}><span className={s.rowTitle}>{st.name}</span></span>
                               </a>
@@ -329,7 +330,7 @@ export default function StoreDirectory() {
                     <ul className={s.list}>
                       {results.products.map((p) => (
                         <li key={`${p.tenantCode}-${p.branchCode}-${p.productId}`}>
-                          <a className={s.row} href={`/menu/${encodeURIComponent(p.tenantCode)}/${encodeURIComponent(p.branchCode)}`}>
+                          <a className={s.row} href={storePath(byCode.get(p.tenantCode)?.category, p.tenantCode, p.branchCode)}>
                             <span className={s.rowBody}>
                               <span className={s.rowTitle}>{p.name}</span>
                               <span className={s.rowSub}>{p.tenantName}</span>

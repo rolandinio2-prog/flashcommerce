@@ -38,8 +38,9 @@ export async function resolveAutomaticDraft(input:{tenant:string;branch:string;c
 // Keep the handoff capability in the fragment, never in a query or server path.
 export function continuityUrl(current:string,tenant:string,branch:string,secret:string|null):string|null {
  const url=new URL(current);
- const expected='/menu/'+encodeURIComponent(tenant)+'/'+encodeURIComponent(branch);
- if(url.protocol!=='https:'||url.pathname.replace(/\/$/,'')!==expected)return null;
+ const store='/'+encodeURIComponent(tenant)+'/'+encodeURIComponent(branch);
+ const path=url.pathname.replace(/\/$/,'');
+ if(url.protocol!=='https:'||(path!=='/menu'+store&&path!=='/tienda'+store))return null;
  if(secret!==null&&!/^[a-f0-9]{64}$/.test(secret))return null;
  const fragment=new URLSearchParams(url.hash.slice(1));
  if(secret===null)fragment.delete('draft');else fragment.set('draft',secret);

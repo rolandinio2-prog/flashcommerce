@@ -4,7 +4,7 @@ import { isCartActionPending, type PendingCartAction } from "./cart-action-queue
 import { useEffect, useRef, useState } from "react";
 import { OrderButton, ProductPhoto, QuantityStepper, cannotIncrease, type OrderProduct } from "./order-product-card";
 import { formatMoney } from "../../../lib/money";
-import { browseLabel } from "../../../lib/store-wording";
+import { browseLabel, isRestaurant } from "../../../lib/store-wording";
 import { Icon } from "./fp-icons";
 import { type SauceSummary } from './sauce-selector';
 import styles from "./order-design.module.css";
@@ -84,7 +84,7 @@ export function OrderCart({ storeLabel, businessCategory, items, busy, ready, pe
         changeChrome(true);
       }}>
         {error && <div className={styles.error} role="alert">{error}{onRefresh && <button type="button" className={styles.secondary} disabled={refreshing} onClick={onRefresh}>Actualizar pedido</button>}</div>}
-        {items.length === 0 ? <div className={styles.empty}><h3>Tu pedido empieza aquí</h3><p>Elige tus favoritos del menú para agregarlos.</p></div> :
+        {items.length === 0 ? <div className={styles.empty}><h3>Tu pedido empieza aquí</h3><p>{isRestaurant(businessCategory) ? "Elige tus favoritos del menú para agregarlos." : "Elige productos para agregarlos."}</p></div> :
           items.map(({ product, quantity, lineTotal, includedQuantity = 0 }) => <article className={styles.cartItem} key={product.id}>
             <div className={styles.cartItemTop}><ProductPhoto compact product={product} /><div className={styles.cartItemText}>
               <h3>{product.variantSize ? product.name.replace(/\s*\([^()]*\)$/u, '') : product.name}</h3><p className={styles.caption}>{product.variantSize

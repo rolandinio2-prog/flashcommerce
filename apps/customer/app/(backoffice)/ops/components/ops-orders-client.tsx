@@ -173,7 +173,7 @@ function getOrderOriginLabel(origin: OrderOrigin) {
       return "Pedido anterior";
 
     case "PUBLIC_MENU":
-      return "Menú público";
+      return "Tienda en línea";
 
     case "TABLE_QR":
       return "QR de mesa";

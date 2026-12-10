@@ -1,5 +1,6 @@
 "use client";
 import CategoryTabs from "./category-tabs";
+import { isRestaurant } from "../../../lib/store-wording";
 import { CatalogSection } from "./catalog-section";
 import { ProductRow } from "./product-row";
 import { SauceCounter, SauceSelector } from "./sauce-selector";
@@ -76,7 +77,7 @@ export default function StoreCatalog() {
       ]} />
 
       <div id="order-catalog" tabIndex={-1} className={`mx-auto max-w-6xl px-5 py-8 ${orderStyles.catalogAnchor} ${orderStyles.catalogCompact}`}>
-        {visibleCategories.length === 0 && <p className={orderStyles.empty} role="status">{normalizedSearch ? "No encontramos productos con esa búsqueda." : "El menú estará disponible pronto."}</p>}
+        {visibleCategories.length === 0 && <p className={orderStyles.empty} role="status">{normalizedSearch ? "No encontramos productos con esa búsqueda." : (isRestaurant(catalog.tenant.businessCategory) ? "El menú estará disponible pronto." : "Los productos estarán disponibles pronto.")}</p>}
         <div className="space-y-10">
           {visibleCategories.filter(category => !['guarniciones','bebidas','jugos','salsas'].includes(category.slug)).map(category => renderCategory(category))}
           {/* Design v3: sides and drinks are plain sections with a tile grid, no bordered panel. */}

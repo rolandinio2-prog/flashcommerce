@@ -48,7 +48,7 @@ const PAYMENT_LABELS: Record<OrderPaymentStatus, string> = {
 const STATUS_MESSAGES: Record<FlashOrderStatus, string> = {
   PENDING: "Tu pedido fue recibido y está pendiente de confirmación.",
   CONFIRMED: "Todo está confirmado. El pedido puede pasar a preparación.",
-  PREPARING: "La cocina está preparando tu pedido.",
+  PREPARING: "Estamos preparando tu pedido.",
   READY: "Tu pedido ya está listo.",
   COMPLETED: "Gracias. El pedido fue completado correctamente.",
   CANCELLED: "Este pedido fue cancelado.",

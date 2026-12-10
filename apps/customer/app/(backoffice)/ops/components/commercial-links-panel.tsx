@@ -47,7 +47,7 @@ export default function CommercialLinksPanel() {
     }finally{busyRef.current=false;setBusy(false);}
   }
   return <section className={styles.panel} aria-labelledby="commercial-title">
-    <div className={styles.heading}><div><h2 id="commercial-title">Enlaces y QR para pedidos</h2><p>Comparte el acceso al menú de tu negocio.</p></div>
+    <div className={styles.heading}><div><h2 id="commercial-title">Enlaces y QR para pedidos</h2><p>Comparte el enlace de tu tienda en línea.</p></div>
       <button type="button" aria-expanded={open} aria-controls="commercial-content" disabled={loading||busy} onClick={()=>{if(open){setOpen(false);setData(null);}else void load();}}>{open?'Cerrar panel':'Crear enlace y QR'}</button>
     </div>
     {open&&<div id="commercial-content">
@@ -66,7 +66,7 @@ export default function CommercialLinksPanel() {
             <div className={styles.actions}>
               <button type="button" disabled={busy} onClick={()=>void action('copy')}>Copiar enlace</button>
               <button type="button" disabled={busy} onClick={()=>void action('share')}>Compartir enlace</button>
-              <a href={url} target="_blank" rel="noopener noreferrer">Abrir menú</a>
+              <a href={url} target="_blank" rel="noopener noreferrer">Abrir tienda</a>
               <button type="button" disabled={busy} onClick={()=>void action('png')}>Descargar QR PNG</button>
               <button type="button" disabled={busy} onClick={()=>void action('svg')}>Descargar QR SVG</button>
             </div>

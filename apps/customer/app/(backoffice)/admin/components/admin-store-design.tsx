@@ -181,7 +181,7 @@ export default function AdminStoreDesign() {
             <div className={s.row}>
               {/* eslint-disable-next-line @next/next/no-img-element -- served by the API */}
               {d.coverUrl ? <img src={d.coverUrl} alt="Portada actual" className={t.coverThumb} /> : <span className={`${t.coverThumb} ${t.coverEmpty}`} aria-hidden="true" />}
-              <p className={`${s.help} ${s.grow}`}>{d.coverUrl ? "Se muestra arriba de tu menú." : "Sin portada: mostramos tu producto estrella."}</p>
+              <p className={`${s.help} ${s.grow}`}>{d.coverUrl ? "Se muestra arriba de tus productos." : "Sin portada: mostramos tu producto estrella."}</p>
               {d.coverImageId && <button type="button" className={s.btn} disabled={busy} onClick={() => void save({ coverImageId: null })}>Quitar</button>}
               <FileButton label={d.coverUrl ? "Cambiar" : "Subir portada"} disabled={busy} onError={(e) => setError(message(e))} onUploaded={async (id) => { await save({ coverImageId: id }); }} />
             </div>
@@ -275,7 +275,7 @@ export default function AdminStoreDesign() {
                 <p className={t.heroName}>{name}</p>
                 {d.welcomeMessage && <p className={t.heroMessage}>{d.welcomeMessage}</p>}
                 {d.visibleHours && <p className={t.heroHours}>{d.visibleHours}</p>}
-                <span className={t.heroButton}>Ver el menú</span>
+                <span className={t.heroButton}>Ver productos</span>
               </div>
             </div>
             <div className={t.products}>

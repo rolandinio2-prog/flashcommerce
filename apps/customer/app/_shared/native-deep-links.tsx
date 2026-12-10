@@ -25,7 +25,7 @@ function target(url: string | undefined): string | null {
 }
 
 /**
- * M4: in the FastPay customer app (Capacitor), a store link that opened the app (app.fastpay.com.bo/menu/…,
+ * M4: in the FastPay customer app (Capacitor), a store link that opened the app (app.fastpay.com.bo/menu/… or /tienda/…,
  * /live/…, /track/…) is shown instead of the home. No effect on the web.
  */
 export default function NativeDeepLinks() {
