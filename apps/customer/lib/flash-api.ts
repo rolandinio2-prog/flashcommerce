@@ -2097,6 +2097,8 @@ export interface OperationsCapabilities {
   orderStatuses: string[];
   /** Contracted products (COMMERCE, DELIVERY); missing on an older API. */
   products?: string[];
+  /** P5: services the business offers (TAKEAWAY, DELIVERY, SHIPPING, DINE_IN, RESERVATIONS); missing on an older API. */
+  services?: OfferedService[];
   /** Present only while the subscription is due soon or overdue (R4b). */
   subscription?: {
     state: 'DUE_SOON' | 'GRACE' | 'OVERDUE';
@@ -2118,7 +2120,12 @@ export interface BranchServices {
   deliveryConfigured:boolean;
   /** Store orders may be paid in cash on delivery (the driver collects it). */
   cashOnDelivery?:boolean;
+  /** P5: services the business offers; the others are not shown. Missing on an older API. */
+  offered?:OfferedService[];
 }
+export type OfferedService = 'TAKEAWAY'|'DELIVERY'|'SHIPPING'|'DINE_IN'|'RESERVATIONS';
+/** Which offered service a branch service belongs to (ORDERING is the store itself). */
+export const OFFER_OF: Record<BranchServiceKey, OfferedService|null> = {ORDERING:null,DELIVERY:'DELIVERY',TAKEAWAY:'TAKEAWAY',PICKUP:'TAKEAWAY',DINE_IN:'DINE_IN',RESERVATIONS:'RESERVATIONS'};
 export interface BranchCatalogProduct {id:string;name:string;category:string;price:string;currency:string;available:boolean;priceLocked:boolean;revision:string;imageUrl?:string|null;parentId?:string|null;variant?:boolean;}
 
 // R4c: catalog setup by the business ADMIN (categories, product photos, logo).

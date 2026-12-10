@@ -1,7 +1,11 @@
 "use client";
 
-import type { OperationsCapabilities, StaffSessionUser } from "../../../../lib/flash-api";
+import type { OfferedService, OperationsCapabilities, StaffSessionUser } from "../../../../lib/flash-api";
 import s from "./ops-w2.module.css";
+
+/** P5: the business offers this service (an older API without `services` keeps every area). */
+export const offers = (capabilities: OperationsCapabilities | null | undefined, service: OfferedService) =>
+  capabilities?.services?.includes(service) ?? true;
 
 export type OpsTab = "ORDERS" | "TABLES" | "RESERVATIONS" | "CASH" | "COURIER" | "LIVE" | "VIDEOS" | "LINKS";
 
@@ -68,8 +72,8 @@ export default function OpsStrip({ tenantCode, branchCode, operator, capabilitie
         {[
           { tab: "ORDERS" as const, label: "Pedidos", icon: "orders", show: true, count: ordersCount },
           { tab: "CASH" as const, label: "Caja", icon: "cash", show: capabilities?.permissions.includes("payments.read") ?? false },
-          { tab: "TABLES" as const, label: "Mesas", icon: "tables", show: capabilities?.permissions.includes("tables.read") ?? false },
-          { tab: "RESERVATIONS" as const, label: "Reservas", icon: "calendar", show: capabilities?.permissions.includes("reservations.read") ?? false },
+          { tab: "TABLES" as const, label: "Mesas", icon: "tables", show: (capabilities?.permissions.includes("tables.read") ?? false) && offers(capabilities, "DINE_IN") },
+          { tab: "RESERVATIONS" as const, label: "Reservas", icon: "calendar", show: (capabilities?.permissions.includes("reservations.read") ?? false) && offers(capabilities, "RESERVATIONS") },
           { tab: "COURIER" as const, label: "Envíos", icon: "truck", show: (capabilities?.permissions.includes("courier.read") ?? false) && (capabilities?.products?.includes("DELIVERY") ?? true) },
           { tab: "LIVE" as const, label: "En vivo", icon: "live", show: (capabilities?.permissions.includes("live.manage") ?? false) && (capabilities?.products?.includes("LIVE") ?? false) },
           { tab: "VIDEOS" as const, label: "Videos", icon: "video", show: (capabilities?.permissions.includes("videos.manage") ?? false) && (capabilities?.products?.includes("COMMERCE") ?? true) },

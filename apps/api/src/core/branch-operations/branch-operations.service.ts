@@ -12,6 +12,7 @@ import type { StaffSessionPrincipal } from '../staff/staff.types';
 import {
   defaultStates,
   serviceFitsBusiness,
+  loadOffered,
   parseStates,
   SERVICE_KEYS,
   SERVICE_LABELS,
@@ -160,6 +161,8 @@ export class BranchOperationsService {
         active: await this.active(c, p.tenantId, p.branchId),
         deliveryConfigured: branch.delivery_enabled,
         cashOnDelivery: branch.cash_on_delivery_enabled,
+        // P5: services the business offers; the others are not shown in Administración.
+        offered: await loadOffered(c, p.tenantId),
       };
     });
   }
@@ -245,6 +248,7 @@ export class BranchOperationsService {
       delivery_enabled: boolean;
       cash_on_delivery_enabled: boolean;
       business_category: string;
+      offered_services: string[] | null;
       states: ServiceStates | null;
       prep_minutes: number | null;
       fee_from: string | null;
@@ -252,7 +256,7 @@ export class BranchOperationsService {
       eta_min: number | null;
       eta_max: number | null;
     }>(
-      `select b.delivery_enabled,b.cash_on_delivery_enabled,t.business_category,s.states,b.delivery_default_prep_minutes as prep_minutes,
+      `select b.delivery_enabled,b.cash_on_delivery_enabled,t.business_category,t.offered_services,s.states,b.delivery_default_prep_minutes as prep_minutes,
           z.fee_from::text as fee_from,z.minimum_order::text as minimum_order,z.eta_min,z.eta_max
    from public.branches b join public.tenants t on t.id=b.tenant_id
    left join public.branch_service_settings s on s.tenant_id=b.tenant_id and s.branch_id=b.id
@@ -270,7 +274,7 @@ export class BranchOperationsService {
         k,
         states[k] === 'ENABLED' &&
           (k !== 'DELIVERY' || row.delivery_enabled) &&
-          serviceFitsBusiness(k, row.business_category),
+          serviceFitsBusiness(k, row.business_category, row.offered_services),
       ]),
     ) as Record<ServiceKey, boolean>;
     return {

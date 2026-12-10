@@ -42,7 +42,8 @@ const optionalText = (v: unknown, max: number) => {
 
 /** Bolivian ID card: 5 to 10 digits, an optional duplicate suffix and an optional department. */
 export function shippingDocument(v: unknown): string {
-  const s = typeof v === 'string' ? v.trim().toUpperCase().replace(/\s+/g, ' ') : '';
+  const s =
+    typeof v === 'string' ? v.trim().toUpperCase().replace(/\s+/g, ' ') : '';
   if (!/^\d{5,10}(-\d[A-Z])?( ?(LP|SC|CB|OR|PT|CH|TJ|BE|PD))?$/.test(s))
     throw new BadRequestException(
       'Escribe tu carnet de identidad, por ejemplo 6543210 LP.',
@@ -173,7 +174,8 @@ export class ShippingService {
     const parsed = cities.map((raw) => {
       const r = (raw ?? {}) as Record<string, unknown>;
       const code = shippingCity(r.code);
-      if (seen.has(code)) throw new BadRequestException('Hay ciudades repetidas.');
+      if (seen.has(code))
+        throw new BadRequestException('Hay ciudades repetidas.');
       seen.add(code);
       const on = r.enabled === true;
       return {
@@ -201,7 +203,14 @@ export class ShippingService {
           `insert into public.branch_shipping_cities (tenant_id, branch_id, city_code, price, eta, enabled)
            values ($1::uuid, $2::uuid, $3, $4, $5, $6)
            on conflict (branch_id, city_code) do update set price=$4, eta=$5, enabled=$6, updated_at=now()`,
-          [staff.tenantId, staff.branchId, city.code, city.price, city.eta, city.enabled],
+          [
+            staff.tenantId,
+            staff.branchId,
+            city.code,
+            city.price,
+            city.eta,
+            city.enabled,
+          ],
         );
       return this.readSettings(
         c as unknown as Pick<DatabaseService, 'query'>,
@@ -225,14 +234,20 @@ export class ShippingService {
          join public.branches b on b.tenant_id=t.id
          join public.branch_shipping_settings s on s.tenant_id=t.id and s.branch_id=b.id and s.enabled
          join public.branch_shipping_cities c on c.tenant_id=t.id and c.branch_id=b.id and c.enabled
-        where t.code=$1 and b.code=$2`,
+        where t.code=$1 and b.code=$2
+          and (t.offered_services is null or 'SHIPPING' = any(t.offered_services))`,
       [tenantCode.trim().toUpperCase(), branchCode.trim().toUpperCase()],
     );
     const byCode = new Map(r.rows.map((x) => [x.city_code, x]));
     return {
       cities: CITIES.filter((c) => byCode.has(c.code)).map((c) => {
         const x = byCode.get(c.code)!;
-        return { code: c.code, name: c.name, price: Number(x.price), eta: x.eta };
+        return {
+          code: c.code,
+          name: c.name,
+          price: Number(x.price),
+          eta: x.eta,
+        };
       }),
     };
   }
@@ -249,9 +264,11 @@ export class ShippingService {
     const r = await c.query<{ price: string; eta: string }>(
       `select c.price::text, c.eta
          from public.branch_shipping_settings s
+         join public.tenants t on t.id=s.tenant_id
          join public.branch_shipping_cities c on c.tenant_id=s.tenant_id and c.branch_id=s.branch_id
         where s.tenant_id=$1::uuid and s.branch_id=$2::uuid and s.enabled
-          and c.city_code=$3 and c.enabled`,
+          and c.city_code=$3 and c.enabled
+          and (t.offered_services is null or 'SHIPPING' = any(t.offered_services))`,
       [tenantId, branchId, cityCode],
     );
     if (!r.rows[0])
@@ -296,10 +313,7 @@ export class ShippingService {
    * A live hold (V3) chooses to be shipped before paying: adds the shipping price to the pending order.
    * Choosing pickup again removes it. Only while the order waits for payment.
    */
-  async chooseForPendingOrder(
-    trackingToken: string,
-    body: unknown,
-  ) {
+  async chooseForPendingOrder(trackingToken: string, body: unknown) {
     if (!UUID.test(trackingToken)) throw new NotFoundException();
     const b = (body ?? {}) as Record<string, unknown>;
     const ship = b.mode === 'SHIP';
@@ -332,9 +346,10 @@ export class ShippingService {
         throw new ConflictException(
           'Ya generaste un QR para este pedido. Págalo o espera a que venza.',
         );
-      await c.query('delete from public.order_shipments where order_id=$1::uuid', [
-        order.id,
-      ]);
+      await c.query(
+        'delete from public.order_shipments where order_id=$1::uuid',
+        [order.id],
+      );
       let fee = 0;
       let quote: ShippingQuote | null = null;
       if (ship) {
@@ -346,7 +361,11 @@ export class ShippingService {
         );
         await this.attach(
           c,
-          { tenantId: order.tenant_id, branchId: order.branch_id, orderId: order.id },
+          {
+            tenantId: order.tenant_id,
+            branchId: order.branch_id,
+            orderId: order.id,
+          },
           quote,
           {
             name: order.customer_name ?? '',
@@ -356,8 +375,7 @@ export class ShippingService {
         );
         fee = quote.price;
       }
-      const total =
-        Number(order.subtotal) - Number(order.discount_total) + fee;
+      const total = Number(order.subtotal) - Number(order.discount_total) + fee;
       await c.query(
         'update public.orders set delivery_fee=$2, total=$3, updated_at=now() where id=$1::uuid',
         [order.id, fee, total],
@@ -422,7 +440,11 @@ export class ShippingService {
     waybillInput: unknown,
   ) {
     if (!UUID.test(orderId)) throw new NotFoundException();
-    const carrier = text(carrierInput, 60, 'Escribe la empresa de encomiendas.');
+    const carrier = text(
+      carrierInput,
+      60,
+      'Escribe la empresa de encomiendas.',
+    );
     const waybill = text(waybillInput, 40, 'Escribe el número de guía.');
     if (!Buffer.isBuffer(bytes) || !bytes.length)
       throw new BadRequestException('Sube la foto del comprobante.');
@@ -432,7 +454,11 @@ export class ShippingService {
     if (!type || (declaredType && declaredType.split(';')[0].trim() !== type))
       throw new BadRequestException('La foto debe ser JPG, PNG o WEBP.');
     const result = await this.db.withTransaction(async (c) => {
-      const o = await c.query<{ status: string; payment_status: string; shipment: string | null }>(
+      const o = await c.query<{
+        status: string;
+        payment_status: string;
+        shipment: string | null;
+      }>(
         `select o.status, o.payment_status, s.status as shipment
            from public.orders o
            left join public.order_shipments s on s.tenant_id=o.tenant_id and s.order_id=o.id
@@ -441,9 +467,12 @@ export class ShippingService {
         [staff.tenantId, staff.branchId, orderId],
       );
       const order = o.rows[0];
-      if (!order?.shipment) throw new NotFoundException('Este pedido no es un envío.');
+      if (!order?.shipment)
+        throw new NotFoundException('Este pedido no es un envío.');
       if (order.shipment === 'SHIPPED')
-        throw new ConflictException('Este pedido ya está marcado como enviado.');
+        throw new ConflictException(
+          'Este pedido ya está marcado como enviado.',
+        );
       if (order.payment_status !== 'PAID')
         throw new ConflictException('Solo se envían pedidos pagados.');
       if (!['CONFIRMED', 'PREPARING', 'READY'].includes(order.status))

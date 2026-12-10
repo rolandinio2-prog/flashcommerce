@@ -15,6 +15,7 @@ import {
   OperationPermission,
 } from './operations-access';
 import { getOperationsCapabilities } from './operations-policy';
+import { loadOffered } from '../branch-operations/service-policy';
 
 @Controller('ops/access')
 @OperationsAccess()
@@ -42,6 +43,8 @@ export class OperationsCapabilitiesController {
       branchCode: request.staff.branchCode,
       ...getOperationsCapabilities(request.staff.role),
       products: products.rows.map((r) => r.product),
+      // P5: services the business offers, so Ops hides Mesas and Reservas for shops.
+      services: await loadOffered(this.db, request.staff.tenantId),
       subscription:
         paidUntil && status && status.state !== 'ACTIVE'
           ? {

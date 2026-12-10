@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import {
+  OFFER_OF,
   getBranchServices,
   saveBranchPayments,
   saveBranchServices,
@@ -15,6 +16,10 @@ import s from './admin.module.css';
 const STATES: [BranchServiceState, string][] = [['ENABLED', 'Activo'], ['DRAINING', 'Pausado'], ['DISABLED', 'Apagado']];
 
 /** W4 «Sucursal», left column: service states, cash on delivery and the reason for the change. */
+/** P5: only the services the business offers (every service on an older API without `offered`). */
+const shown = (services: BranchServices, key: BranchServiceKey) =>
+  OFFER_OF[key] === null || !services.offered || services.offered.includes(OFFER_OF[key]);
+
 export default function AdminBranchOperationsPanel() {
   const [services, setServices] = useState<BranchServices | null>(null);
   const [draft, setDraft] = useState<BranchServices['states'] | null>(null);
@@ -71,7 +76,7 @@ export default function AdminBranchOperationsPanel() {
         error ? <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p> : <p role="status" className={s.help}>Cargando servicios…</p>
       ) : (
         <form style={{ display: 'flex', flexDirection: 'column', gap: 16 }} onSubmit={(e) => { e.preventDefault(); void save(); }}>
-          {(Object.keys(draft) as BranchServiceKey[]).map((key) => (
+          {(Object.keys(draft) as BranchServiceKey[]).filter((key) => shown(services, key)).map((key) => (
             <div key={key} className={s.service} role="group" aria-labelledby={`service-${key}`}>
               <div>
                 <p id={`service-${key}`} className={s.itemName}>{services.labels[key]}</p>
@@ -93,7 +98,10 @@ export default function AdminBranchOperationsPanel() {
               </div>
             </div>
           ))}
-          {!services.deliveryConfigured && <p className={`${s.notice} ${s.bad}`}>Delivery necesita su ubicación y tarifas antes de recibir pedidos.</p>}
+          {services.offered && !services.offered.includes('DINE_IN') && (
+            <p className={`${s.notice}`}>«Comer en el local» y «Reservas» son solo para el rubro Comida. Si tu negocio cambia de rubro, FastPay los activa.</p>
+          )}
+          {!services.deliveryConfigured && shown(services, 'DELIVERY') && <p className={`${s.notice} ${s.bad}`}>Delivery necesita su ubicación y tarifas antes de recibir pedidos.</p>}
           <label className={s.row} style={{ alignItems: 'flex-start' }}>
             <span className={s.grow}>
               <span className={s.itemName} style={{ display: 'block' }}>Efectivo al recibir</span>

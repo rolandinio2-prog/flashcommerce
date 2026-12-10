@@ -60994,6 +60994,2741 @@
           ]
         }
       ]
+    },
+    {
+      "type": "page",
+      "id": "ApwpQ",
+      "name": "P5 Servicios",
+      "children": [
+        {
+          "type": "frame",
+          "id": "p1cWiW",
+          "x": 0,
+          "y": 0,
+          "name": "Ops, pedidos, tienda de ropa",
+          "clip": true,
+          "width": 1440,
+          "height": 900,
+          "fill": "$fondo",
+          "children": [
+            {
+              "id": "hCi4X",
+              "type": "ref",
+              "ref": "ZPR7f",
+              "name": "Franja",
+              "height": "fill_container",
+              "descendants": {
+                "lWHQy": {
+                  "content": "BL"
+                },
+                "UpeCk": {
+                  "content": "Boutique Lisbeth"
+                },
+                "q2KAyG": {
+                  "content": "Sucursal Central"
+                },
+                "biB07": {
+                  "fill": "$primario-suave"
+                },
+                "ZxNPC": {
+                  "fill": "$primario-texto"
+                },
+                "NTrRL": {
+                  "fill": "$primario-texto",
+                  "fontWeight": "600"
+                },
+                "idpUf": {
+                  "enabled": false
+                },
+                "FnRMF": {
+                  "enabled": false
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "OL04r",
+              "name": "Contenido",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 20,
+              "padding": [
+                24,
+                28
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "z79Ga",
+                  "name": "Encabezado",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "GBlhg",
+                      "name": "Título",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "EKPcy",
+                          "name": "Pedidos de hoy",
+                          "fill": "$tinta",
+                          "content": "Pedidos de hoy",
+                          "fontFamily": "Poppins",
+                          "fontSize": 26,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "t3ezzf",
+                          "name": "Se actualiza solo cada 5",
+                          "fill": "$piedra",
+                          "content": "Se actualiza solo cada 5 segundos.",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ydfqu",
+                      "name": "Filtros",
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "gap": 6,
+                      "padding": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "pjMrm",
+                          "name": "Filtro Todos",
+                          "height": 44,
+                          "fill": "$tinta",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "v03Wu",
+                              "name": "Todos",
+                              "fill": "$blanco",
+                              "content": "Todos",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "nnVa2",
+                          "name": "Filtro Envío",
+                          "height": 44,
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "dv29w",
+                              "name": "Envío",
+                              "fill": "$tinta",
+                              "content": "Envío",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "bqx2E",
+                          "name": "Filtro Para llevar",
+                          "height": 44,
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "rfvTX",
+                              "name": "Para llevar",
+                              "fill": "$tinta",
+                              "content": "Para llevar",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "o33em",
+                          "x": 263,
+                          "y": 4,
+                          "name": "Filtro En el local",
+                          "enabled": false,
+                          "height": 44,
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "hn2no",
+                              "name": "En el local",
+                              "fill": "$tinta",
+                              "content": "En el local",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "LyoR2",
+                      "name": "Buscar",
+                      "width": 260,
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "stroke": "#8A909C",
+                      "strokeWidth": 1,
+                      "gap": 10,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "aFzwG",
+                          "name": "Ícono search",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "search",
+                          "library": "lucide",
+                          "fill": "$piedra"
+                        },
+                        {
+                          "type": "text",
+                          "id": "PAHfx",
+                          "name": "Número o cliente",
+                          "fill": "$piedra",
+                          "content": "Número o cliente",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "e0ztQU",
+                  "name": "Columnas",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "kDUFU",
+                      "name": "Col Por confirmar pago",
+                      "clip": true,
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "YWRj2",
+                          "name": "Tít Por confirmar pago",
+                          "width": "fill_container",
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "NZgux",
+                              "name": "Por confirmar pago",
+                              "fill": "$tinta",
+                              "content": "Por confirmar pago",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "vNZdn",
+                              "name": "Cuenta Por confirmar pago",
+                              "fill": "$blanco",
+                              "cornerRadius": 8,
+                              "stroke": "$linea",
+                              "strokeWidth": 1,
+                              "padding": [
+                                2,
+                                8
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "djW5o",
+                                  "name": "3",
+                                  "fill": "$tinta",
+                                  "content": "3",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "SJFSj",
+                          "name": "Esperan el pago o tu rev",
+                          "fill": "$piedra",
+                          "content": "Esperan el pago o tu revisión.",
+                          "fontFamily": "Poppins",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "E3Jo6",
+                          "name": "Pedido 74",
+                          "width": "fill_container",
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "stroke": "$primario",
+                          "strokeWidth": 2,
+                          "layout": "vertical",
+                          "gap": 10,
+                          "padding": 16,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "MbHJ3",
+                              "name": "Fila 74",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "OTUI8",
+                                  "name": "#74",
+                                  "fill": "$tinta",
+                                  "content": "#74",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 28,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "orXHY",
+                                  "name": "Espera 74",
+                                  "fill": "$primario-suave",
+                                  "cornerRadius": 8,
+                                  "gap": 4,
+                                  "padding": [
+                                    4,
+                                    8
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "R6pZYG",
+                                      "name": "Ícono clock",
+                                      "width": 14,
+                                      "height": 14,
+                                      "icon": "timer",
+                                      "library": "lucide",
+                                      "fill": "$primario-texto"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "TIsQk",
+                                      "name": "18 min",
+                                      "fill": "$primario-texto",
+                                      "content": "18 min",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "seOWX",
+                              "name": "Tipo 74",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "mwYpx",
+                                  "name": "Ícono bike",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "bike",
+                                  "library": "lucide",
+                                  "fill": "$piedra"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "q7AZS",
+                                  "name": "Envío",
+                                  "fill": "$piedra",
+                                  "content": "Envío",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 13,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "LglvX",
+                                  "name": "Esp",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "yt4h7",
+                                  "name": "Pago Revisar pago",
+                                  "fill": "$primario-suave",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    4,
+                                    10
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "nYKis",
+                                      "name": "Revisar pago",
+                                      "fill": "$primario-texto",
+                                      "content": "Revisar pago",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "VxpLL",
+                              "name": "1 Pollo a la Broaster, e",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "1 Blusa, talla M\n1 Pantalón, talla 36",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "dhuoH",
+                              "name": "Pie 74",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "VRGTU",
+                                  "name": "Bs 140",
+                                  "fill": "$tinta",
+                                  "content": "Bs 140",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 16,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "ccJgS",
+                                  "name": "Esp2",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Nb806",
+                                  "name": "Sec 74",
+                                  "height": 44,
+                                  "cornerRadius": 12,
+                                  "stroke": "$linea",
+                                  "strokeWidth": 1,
+                                  "padding": [
+                                    0,
+                                    12
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "c1Lq55",
+                                      "name": "Cobrar en efectivo",
+                                      "fill": "$tinta",
+                                      "content": "Cobrar en efectivo",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "d3JsRC",
+                          "name": "Pedido 76",
+                          "width": "fill_container",
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "gap": 10,
+                          "padding": 16,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "b1zTP2",
+                              "name": "Fila 76",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "T3zGO",
+                                  "name": "#76",
+                                  "fill": "$tinta",
+                                  "content": "#76",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 28,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "aMrn8",
+                                  "name": "Espera 76",
+                                  "cornerRadius": 8,
+                                  "gap": 4,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "d8f7uF",
+                                      "name": "Ícono clock",
+                                      "width": 14,
+                                      "height": 14,
+                                      "icon": "timer",
+                                      "library": "lucide",
+                                      "fill": "$piedra"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "rCjPC",
+                                      "name": "3 min",
+                                      "fill": "$piedra",
+                                      "content": "3 min",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "SA4ul",
+                              "name": "Tipo 76",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "TTppD",
+                                  "name": "Ícono shopping-bag",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "shopping-bag",
+                                  "library": "lucide",
+                                  "fill": "$piedra"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "oM7Rb",
+                                  "name": "Para llevar",
+                                  "fill": "$piedra",
+                                  "content": "Para llevar",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 13,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Z2aFY",
+                                  "name": "Esp",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "j1OkSY",
+                                  "name": "Pago Esperando QR",
+                                  "fill": "$fondo",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    4,
+                                    10
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Q6Jds0",
+                                      "name": "Esperando QR",
+                                      "fill": "$piedra",
+                                      "content": "Esperando QR",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "YfCOX",
+                              "name": "2 Pollo al Espiedo, cuar",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "2 Polera, talla M",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "l0o3Vy",
+                              "name": "Pie 76",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "qSwip",
+                                  "name": "Bs 60",
+                                  "fill": "$tinta",
+                                  "content": "Bs 60",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 16,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "A1sbR",
+                                  "name": "Esp2",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Ux501",
+                                  "name": "Sec 76",
+                                  "height": 44,
+                                  "cornerRadius": 12,
+                                  "stroke": "$linea",
+                                  "strokeWidth": 1,
+                                  "padding": [
+                                    0,
+                                    12
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "qewz0",
+                                      "name": "Cobrar en efectivo",
+                                      "fill": "$tinta",
+                                      "content": "Cobrar en efectivo",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "crIa1",
+                          "name": "Más Por confirmar pago",
+                          "width": "fill_container",
+                          "height": 44,
+                          "cornerRadius": 12,
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "JKNgJ",
+                              "name": "Ver 1 más",
+                              "fill": "$tinta",
+                              "content": "Ver 1 más",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Mv4is",
+                      "name": "Col Confirmados",
+                      "clip": true,
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "ICqbH",
+                          "name": "Tít Confirmados",
+                          "width": "fill_container",
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "iB2jt",
+                              "name": "Confirmados",
+                              "fill": "$tinta",
+                              "content": "Confirmados",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "I9bsK",
+                              "name": "Cuenta Confirmados",
+                              "fill": "$blanco",
+                              "cornerRadius": 8,
+                              "stroke": "$linea",
+                              "strokeWidth": 1,
+                              "padding": [
+                                2,
+                                8
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "vHuyY",
+                                  "name": "4",
+                                  "fill": "$tinta",
+                                  "content": "4",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "X2z84L",
+                          "name": "Pagados, listos para coc",
+                          "fill": "$piedra",
+                          "content": "Pagados, listos para preparar.",
+                          "fontFamily": "Poppins",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "PNt65",
+                          "name": "Pedido 75",
+                          "width": "fill_container",
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "gap": 10,
+                          "padding": 16,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "S65Cn",
+                              "name": "Fila 75",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "YitnM",
+                                  "name": "#75",
+                                  "fill": "$tinta",
+                                  "content": "#75",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 28,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "NYsRU",
+                                  "name": "Espera 75",
+                                  "cornerRadius": 8,
+                                  "gap": 4,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "k5PISE",
+                                      "name": "Ícono clock",
+                                      "width": 14,
+                                      "height": 14,
+                                      "icon": "timer",
+                                      "library": "lucide",
+                                      "fill": "$piedra"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "TAtrC",
+                                      "name": "6 min",
+                                      "fill": "$piedra",
+                                      "content": "6 min",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "pHVr5",
+                              "name": "Tipo 75",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "ffIcE",
+                                  "name": "Ícono bike",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "bike",
+                                  "library": "lucide",
+                                  "fill": "$piedra"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "zezJ0",
+                                  "name": "Envío",
+                                  "fill": "$piedra",
+                                  "content": "Envío",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 13,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "UZA8g",
+                                  "name": "Esp",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Kxh6Q",
+                                  "name": "Pago QR pagado",
+                                  "fill": "#E6F2EC",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    4,
+                                    10
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "FxI24",
+                                      "name": "QR pagado",
+                                      "fill": "$ok",
+                                      "content": "QR pagado",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "vhINh",
+                              "name": "1 Pollo a la Parrilla, m",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "2 Polera, talla S\n1 Cinturón",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "T75lkk",
+                              "name": "Pie 75",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "mx3dG",
+                                  "name": "Bs 70",
+                                  "fill": "$tinta",
+                                  "content": "Bs 70",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 16,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "lm7iJ",
+                                  "name": "Esp2",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "C8Ag3Z",
+                                  "name": "Acción 75",
+                                  "height": 44,
+                                  "fill": "$tinta",
+                                  "cornerRadius": 12,
+                                  "padding": [
+                                    0,
+                                    14
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "m9tLO",
+                                      "name": "Iniciar preparación",
+                                      "fill": "$blanco",
+                                      "content": "Iniciar preparación",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ymfJU",
+                          "name": "Pedido 77",
+                          "width": "fill_container",
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "gap": 10,
+                          "padding": 16,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "uLd7J",
+                              "name": "Fila 77",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "fMuH4",
+                                  "name": "#77",
+                                  "fill": "$tinta",
+                                  "content": "#77",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 28,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "u12N97",
+                                  "name": "Espera 77",
+                                  "cornerRadius": 8,
+                                  "gap": 4,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "R0ZOW",
+                                      "name": "Ícono clock",
+                                      "width": 14,
+                                      "height": 14,
+                                      "icon": "timer",
+                                      "library": "lucide",
+                                      "fill": "$piedra"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "G7qxy",
+                                      "name": "2 min",
+                                      "fill": "$piedra",
+                                      "content": "2 min",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "w0gewH",
+                              "name": "Tipo 77",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "g2lydk",
+                                  "name": "Ícono armchair",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "armchair",
+                                  "library": "lucide",
+                                  "fill": "$piedra"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "fOX4s",
+                                  "name": "En el local, mesa 4",
+                                  "fill": "$piedra",
+                                  "content": "Retiro en la tienda",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 13,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "lxBaB",
+                                  "name": "Esp",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "dbKeX",
+                                  "name": "Pago Efectivo",
+                                  "fill": "#E6F2EC",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    4,
+                                    10
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "pJYLa",
+                                      "name": "Efectivo",
+                                      "fill": "$ok",
+                                      "content": "Efectivo",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "ukZnO",
+                              "name": "3 Pollo a la Broaster, c",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "1 Vestido, talla M",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "w4nvz",
+                              "name": "Pie 77",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "l8Zr6",
+                                  "name": "Bs 90",
+                                  "fill": "$tinta",
+                                  "content": "Bs 90",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 16,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "s71Ek",
+                                  "name": "Esp2",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "vrJ1g",
+                                  "name": "Acción 77",
+                                  "height": 44,
+                                  "fill": "$tinta",
+                                  "cornerRadius": 12,
+                                  "padding": [
+                                    0,
+                                    14
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "wdZj2",
+                                      "name": "Iniciar preparación",
+                                      "fill": "$blanco",
+                                      "content": "Iniciar preparación",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "rGFDz",
+                          "name": "Más Confirmados",
+                          "width": "fill_container",
+                          "height": 44,
+                          "cornerRadius": 12,
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "lTNfw",
+                              "name": "Ver 2 más",
+                              "fill": "$tinta",
+                              "content": "Ver 2 más",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tmVKt",
+                      "name": "Col En preparación",
+                      "clip": true,
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "vPI2O",
+                          "name": "Tít En preparación",
+                          "width": "fill_container",
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "wQYQH",
+                              "name": "En preparación",
+                              "fill": "$tinta",
+                              "content": "En preparación",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "jZy2y",
+                              "name": "Cuenta En preparación",
+                              "fill": "$blanco",
+                              "cornerRadius": 8,
+                              "stroke": "$linea",
+                              "strokeWidth": 1,
+                              "padding": [
+                                2,
+                                8
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "qEIZZ",
+                                  "name": "2",
+                                  "fill": "$tinta",
+                                  "content": "2",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "gr0rw",
+                          "fill": "$piedra",
+                          "content": "Prepáralos y marca listo al terminar.",
+                          "fontFamily": "Poppins",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "S0CK3I",
+                          "name": "Pedido 71",
+                          "width": "fill_container",
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "gap": 10,
+                          "padding": 16,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "pLOQk",
+                              "name": "Fila 71",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "DNG5F",
+                                  "name": "#71",
+                                  "fill": "$tinta",
+                                  "content": "#71",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 28,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "GYGxk",
+                                  "name": "Espera 71",
+                                  "cornerRadius": 8,
+                                  "gap": 4,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "LflxQ",
+                                      "name": "Ícono clock",
+                                      "width": 14,
+                                      "height": 14,
+                                      "icon": "timer",
+                                      "library": "lucide",
+                                      "fill": "$piedra"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "SNdj8",
+                                      "name": "11 min",
+                                      "fill": "$piedra",
+                                      "content": "11 min",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "EwJaV",
+                              "name": "Tipo 71",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "KPpIe",
+                                  "name": "Ícono bike",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "bike",
+                                  "library": "lucide",
+                                  "fill": "$piedra"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "N39Zxx",
+                                  "name": "Envío",
+                                  "fill": "$piedra",
+                                  "content": "Envío",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 13,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "AWdPF",
+                                  "name": "Esp",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Z9LZj",
+                                  "name": "Pago QR pagado",
+                                  "fill": "#E6F2EC",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    4,
+                                    10
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "jW78K",
+                                      "name": "QR pagado",
+                                      "fill": "$ok",
+                                      "content": "QR pagado",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "a2W4k",
+                              "name": "1 Pollo al Espiedo, ente",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "1 Chaqueta, talla L\n1 Pañuelo",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "VYD9G",
+                              "name": "Pie 71",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "cIC6q",
+                                  "name": "Bs 120",
+                                  "fill": "$tinta",
+                                  "content": "Bs 120",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 16,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "V4VJHR",
+                                  "name": "Esp2",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "PqTtF",
+                                  "name": "Acción 71",
+                                  "height": 44,
+                                  "fill": "$tinta",
+                                  "cornerRadius": 12,
+                                  "padding": [
+                                    0,
+                                    14
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "rYhK2",
+                                      "name": "Marcar listo",
+                                      "fill": "$blanco",
+                                      "content": "Marcar listo",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "JTcip",
+                          "name": "Pedido 72",
+                          "width": "fill_container",
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "gap": 10,
+                          "padding": 16,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "whYUk",
+                              "name": "Fila 72",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "w48ze",
+                                  "name": "#72",
+                                  "fill": "$tinta",
+                                  "content": "#72",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 28,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "o1xpF",
+                                  "name": "Espera 72",
+                                  "cornerRadius": 8,
+                                  "gap": 4,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "NoYGA",
+                                      "name": "Ícono clock",
+                                      "width": 14,
+                                      "height": 14,
+                                      "icon": "timer",
+                                      "library": "lucide",
+                                      "fill": "$piedra"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "AN3IP",
+                                      "name": "8 min",
+                                      "fill": "$piedra",
+                                      "content": "8 min",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "k2Cbr",
+                              "name": "Tipo 72",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "yL5d4",
+                                  "name": "Ícono shopping-bag",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "shopping-bag",
+                                  "library": "lucide",
+                                  "fill": "$piedra"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "E2aWlI",
+                                  "name": "Para llevar",
+                                  "fill": "$piedra",
+                                  "content": "Para llevar",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 13,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Nn0oi",
+                                  "name": "Esp",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "sJqZC",
+                                  "name": "Pago Efectivo al recibir",
+                                  "fill": "$fondo",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    4,
+                                    10
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "cq675",
+                                      "name": "Efectivo al recibir",
+                                      "fill": "$piedra",
+                                      "content": "Efectivo al recibir",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "q5IPGl",
+                              "name": "2 Pollo a la Broaster, e",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "2 Falda, talla 38",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "E6CNgN",
+                              "name": "Pie 72",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "wnkbc",
+                                  "name": "Bs 42",
+                                  "fill": "$tinta",
+                                  "content": "Bs 42",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 16,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "WMU5g",
+                                  "name": "Esp2",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "TwObE",
+                                  "name": "Acción 72",
+                                  "height": 44,
+                                  "fill": "$tinta",
+                                  "cornerRadius": 12,
+                                  "padding": [
+                                    0,
+                                    14
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "sdjgQ",
+                                      "name": "Marcar listo",
+                                      "fill": "$blanco",
+                                      "content": "Marcar listo",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "dGWiy",
+                      "name": "Col Listos",
+                      "clip": true,
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "layout": "vertical",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "o28Adz",
+                          "name": "Tít Listos",
+                          "width": "fill_container",
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "vjpi1",
+                              "name": "Listos",
+                              "fill": "$tinta",
+                              "content": "Listos",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "fGmyT",
+                              "name": "Cuenta Listos",
+                              "fill": "$blanco",
+                              "cornerRadius": 8,
+                              "stroke": "$linea",
+                              "strokeWidth": 1,
+                              "padding": [
+                                2,
+                                8
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "MuZHf",
+                                  "name": "1",
+                                  "fill": "$tinta",
+                                  "content": "1",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "DzQqD",
+                          "name": "Esperan al cliente o al ",
+                          "fill": "$piedra",
+                          "content": "Esperan al cliente o al repartidor.",
+                          "fontFamily": "Poppins",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "w2Qbie",
+                          "name": "Pedido 70",
+                          "width": "fill_container",
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "layout": "vertical",
+                          "gap": 10,
+                          "padding": 16,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "CYt4N",
+                              "name": "Fila 70",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "BomE7",
+                                  "name": "#70",
+                                  "fill": "$tinta",
+                                  "content": "#70",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 28,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "yBB0h",
+                                  "name": "Espera 70",
+                                  "cornerRadius": 8,
+                                  "gap": 4,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "uzwyq",
+                                      "name": "Ícono clock",
+                                      "width": 14,
+                                      "height": 14,
+                                      "icon": "timer",
+                                      "library": "lucide",
+                                      "fill": "$piedra"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "b6wN8",
+                                      "name": "4 min",
+                                      "fill": "$piedra",
+                                      "content": "4 min",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "rGLdA",
+                              "name": "Tipo 70",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "ksq2M",
+                                  "name": "Ícono bike",
+                                  "width": 16,
+                                  "height": 16,
+                                  "icon": "bike",
+                                  "library": "lucide",
+                                  "fill": "$piedra"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "e6UG8",
+                                  "name": "Envío, Carlos Marin lleg",
+                                  "fill": "$piedra",
+                                  "content": "Envío, Carlos Marin llega en 3 min",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 13,
+                                  "fontWeight": "500"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "q0lqRM",
+                                  "name": "Esp",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "v4gZG",
+                                  "name": "Pago QR pagado",
+                                  "fill": "#E6F2EC",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    4,
+                                    10
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "W92cZ",
+                                      "name": "QR pagado",
+                                      "fill": "$ok",
+                                      "content": "QR pagado",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "id": "f0STpQ",
+                              "name": "1 Pollo a la Parrilla, c",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "1 Blusa, talla S",
+                              "lineHeight": 1.5,
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Kex5s",
+                              "name": "Pie 70",
+                              "width": "fill_container",
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Q0Ydk",
+                                  "name": "Bs 40",
+                                  "fill": "$tinta",
+                                  "content": "Bs 40",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 16,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Nq11Z",
+                                  "name": "Esp2",
+                                  "width": "fill_container",
+                                  "height": 1
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "yZp9i",
+                              "name": "Entregar al repartidor",
+                              "width": "fill_container",
+                              "height": 44,
+                              "fill": "$tinta",
+                              "cornerRadius": 12,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "O78ZE0",
+                                  "fill": "$blanco",
+                                  "content": "Entregar al repartidor",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "t4d0ak",
+          "x": 1520,
+          "y": 0,
+          "name": "Administración, servicios, tienda de ropa",
+          "clip": true,
+          "width": 760,
+          "fill": "$fondo",
+          "layout": "vertical",
+          "gap": 16,
+          "padding": 32,
+          "children": [
+            {
+              "type": "text",
+              "id": "nJRNh",
+              "name": "Contexto",
+              "fill": "$piedra",
+              "content": "Administración › Sucursal, Boutique Lisbeth (rubro Ropa)",
+              "fontFamily": "Poppins",
+              "fontSize": 13,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "frame",
+              "id": "YopUX",
+              "name": "Servicios tienda",
+              "width": "fill_container",
+              "fill": "$blanco",
+              "cornerRadius": 20,
+              "stroke": "$linea",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "gap": 20,
+              "padding": 24,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "jNXjJ",
+                  "name": "Servicios encabezado",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "sQMwp",
+                      "name": "Servicios título",
+                      "fill": "$tinta",
+                      "content": "Servicios de la sucursal",
+                      "fontFamily": "Poppins",
+                      "fontSize": 18,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "AW1Hm",
+                      "name": "Servicios ayuda",
+                      "fill": "$piedra",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Estos son los servicios que ofrece tu negocio. Pausar bloquea pedidos nuevos y deja terminar los que ya están en curso.",
+                      "fontFamily": "Poppins",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "iDByS",
+                  "name": "Servicio Retiro en tienda",
+                  "width": "fill_container",
+                  "stroke": "$linea",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": [
+                    0,
+                    0,
+                    16,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "uGbhl",
+                      "name": "Texto Retiro en tienda",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "N6dJw",
+                          "name": "Nombre Retiro en tienda",
+                          "fill": "$tinta",
+                          "content": "Retiro en la tienda",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "o2qBjd",
+                          "name": "Desc Retiro en tienda",
+                          "fill": "$piedra",
+                          "content": "Listo en 20 min.",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "i4II5",
+                      "name": "Estado Retiro en tienda",
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "gap": 4,
+                      "padding": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "lVqyz",
+                          "name": "Activo Retiro en tienda",
+                          "height": 44,
+                          "fill": "$ok-suave",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "qaL3K",
+                              "name": "Txt Activo Retiro en tienda",
+                              "fill": "$ok",
+                              "content": "Activo",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "K1fEz",
+                          "name": "Pausado Retiro en tienda",
+                          "height": 44,
+                          "fill": "$blanco",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "A7f4ab",
+                              "name": "Txt Pausado Retiro en tienda",
+                              "fill": "$tinta",
+                              "content": "Pausado",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "wICJH",
+                          "name": "Apagado Retiro en tienda",
+                          "height": 44,
+                          "fill": "$blanco",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "IFkyi",
+                              "name": "Txt Apagado Retiro en tienda",
+                              "fill": "$tinta",
+                              "content": "Apagado",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "BOEmz",
+                  "name": "Servicio Delivery",
+                  "width": "fill_container",
+                  "stroke": "$linea",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": [
+                    0,
+                    0,
+                    16,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "urrKL",
+                      "name": "Texto Delivery",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "fRoan",
+                          "name": "Nombre Delivery",
+                          "fill": "$tinta",
+                          "content": "Delivery",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "uMkpy",
+                          "name": "Desc Delivery",
+                          "fill": "$piedra",
+                          "content": "Envío desde Bs 10, pedido mínimo Bs 50.",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "z4Szy",
+                      "name": "Estado Delivery",
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "gap": 4,
+                      "padding": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "j37ye2",
+                          "name": "Activo Delivery",
+                          "height": 44,
+                          "fill": "$ok-suave",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "n5Umd",
+                              "name": "Txt Activo Delivery",
+                              "fill": "$ok",
+                              "content": "Activo",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "UsOTA",
+                          "name": "Pausado Delivery",
+                          "height": 44,
+                          "fill": "$blanco",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "F9Kunn",
+                              "name": "Txt Pausado Delivery",
+                              "fill": "$tinta",
+                              "content": "Pausado",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "XqRT2",
+                          "name": "Apagado Delivery",
+                          "height": 44,
+                          "fill": "$blanco",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "lkLCG",
+                              "name": "Txt Apagado Delivery",
+                              "fill": "$tinta",
+                              "content": "Apagado",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Qdue2",
+                  "name": "Servicio Delivery",
+                  "width": "fill_container",
+                  "stroke": "$linea",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": [
+                    0,
+                    0,
+                    16,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "S1Sl9",
+                      "name": "Texto Delivery",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "MI8zr",
+                          "name": "Nombre Delivery",
+                          "fill": "$tinta",
+                          "content": "Envío a otras ciudades",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "L4CnV",
+                          "name": "Desc Delivery",
+                          "fill": "$piedra",
+                          "content": "Por encomienda, a 2 ciudades.",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "yfFWw",
+                      "name": "Estado Delivery",
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "gap": 4,
+                      "padding": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "tlijS",
+                          "name": "Activo Delivery",
+                          "height": 44,
+                          "fill": "$ok-suave",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "FIsVe",
+                              "name": "Txt Activo Delivery",
+                              "fill": "$ok",
+                              "content": "Activo",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "V4NTKS",
+                          "name": "Pausado Delivery",
+                          "height": 44,
+                          "fill": "$blanco",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "eUCcj",
+                              "name": "Txt Pausado Delivery",
+                              "fill": "$tinta",
+                              "content": "Pausado",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "sNGdL",
+                          "name": "Apagado Delivery",
+                          "height": 44,
+                          "fill": "$blanco",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "gNZUk",
+                              "name": "Txt Apagado Delivery",
+                              "fill": "$tinta",
+                              "content": "Apagado",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "J4ZSP",
+                  "name": "Nota servicios",
+                  "width": "fill_container",
+                  "fill": "$fondo",
+                  "cornerRadius": 12,
+                  "gap": 10,
+                  "padding": [
+                    12,
+                    14
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "a55Yo",
+                      "name": "Ícono nota",
+                      "width": 18,
+                      "height": 18,
+                      "icon": "info",
+                      "library": "lucide",
+                      "fill": "$piedra"
+                    },
+                    {
+                      "type": "text",
+                      "id": "OBCUq",
+                      "name": "Texto nota",
+                      "fill": "$tinta",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "«Comer en el local» y «Reservas» son solo para el rubro Comida. Si tu negocio cambia de rubro, FastPay los activa.",
+                      "fontFamily": "Poppins",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "z2Q1K",
+                  "x": 24,
+                  "y": 385,
+                  "name": "Servicio Mesas",
+                  "enabled": false,
+                  "width": "fill_container(412)",
+                  "stroke": "$linea",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "layout": "vertical",
+                  "gap": 10,
+                  "padding": [
+                    0,
+                    0,
+                    16,
+                    0
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "DUjOk",
+                      "name": "Texto Mesas",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "t3c7yD",
+                          "name": "Nombre Mesas",
+                          "fill": "$tinta",
+                          "content": "Mesas",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "z8bP6U",
+                          "name": "Desc Mesas",
+                          "fill": "$piedra",
+                          "content": "Pedidos desde el QR de la mesa.",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "XlA2B",
+                      "name": "Estado Mesas",
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "gap": 4,
+                      "padding": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "S5nlTC",
+                          "name": "Activo Mesas",
+                          "height": 44,
+                          "fill": "$blanco",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Czy5u",
+                              "name": "Txt Activo Mesas",
+                              "fill": "$tinta",
+                              "content": "Activo",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "rUZSC",
+                          "name": "Pausado Mesas",
+                          "height": 44,
+                          "fill": "$primario-suave",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "R91kKz",
+                              "name": "Txt Pausado Mesas",
+                              "fill": "$primario-texto",
+                              "content": "Pausado",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "f0WMz",
+                          "name": "Apagado Mesas",
+                          "height": 44,
+                          "fill": "$blanco",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "H4suCJ",
+                              "name": "Txt Apagado Mesas",
+                              "fill": "$tinta",
+                              "content": "Apagado",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "DIKtB",
+                  "x": 24,
+                  "y": 523,
+                  "name": "Efectivo al recibir",
+                  "enabled": false,
+                  "width": "fill_container(412)",
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "PymJU",
+                      "name": "Texto efectivo",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "f9YkX",
+                          "name": "Nombre efectivo",
+                          "fill": "$tinta",
+                          "content": "Efectivo al recibir",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "HeGFD",
+                          "name": "Desc efectivo",
+                          "fill": "$piedra",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "En delivery, el cliente puede pagar en efectivo. El repartidor cobra y rinde en Caja.",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "H7APZ0",
+                      "name": "Interruptor efectivo",
+                      "width": 44,
+                      "height": 26,
+                      "fill": "$ok",
+                      "cornerRadius": 13,
+                      "padding": 3,
+                      "justifyContent": "end",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "paEGC",
+                          "name": "Perilla efectivo",
+                          "fill": "$blanco",
+                          "width": 20,
+                          "height": 20
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "T1pmX3",
+                  "name": "Campo Motivo del cambio",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "yHESW",
+                      "name": "Etiqueta Motivo del cambio",
+                      "fill": "$tinta",
+                      "content": "Motivo del cambio",
+                      "fontFamily": "Poppins",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "hIYgZ",
+                      "name": "Caja Motivo del cambio",
+                      "width": "fill_container",
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "stroke": "#8A909C",
+                      "strokeWidth": 1,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Vqs3h",
+                          "name": "Valor Motivo del cambio",
+                          "fill": "$piedra",
+                          "content": "Ej.: inventario de fin de mes",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "peYyA",
+                  "name": "Acciones servicios",
+                  "width": "fill_container",
+                  "justifyContent": "end",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "cayI1",
+                      "name": "Botón Guardar servicios",
+                      "height": 44,
+                      "fill": "$tinta",
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "GyADS",
+                          "name": "Txt Guardar servicios",
+                          "fill": "$blanco",
+                          "content": "Guardar servicios",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "variables": {

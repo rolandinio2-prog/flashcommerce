@@ -1,4 +1,4 @@
-import { apiRequest } from "../../../lib/flash-api";
+import { apiRequest, type OfferedService } from "../../../lib/flash-api";
 
 export type PlatformProduct = "COMMERCE" | "DELIVERY" | "LIVE";
 export type TenantStatus = "ACTIVE" | "SUSPENDED" | "INACTIVE";
@@ -37,6 +37,8 @@ export interface TenantDetail {
   createdAt: string;
   storeSubdomain: string | null;
   businessCategory?: string;
+  /** P5: services the business offers; missing on an older API. */
+  services?: OfferedService[];
   products: Record<PlatformProduct, boolean>;
   branches: { id: string; code: string; name: string; status: string; timezone: string; staffCount: number }[];
   audit: { action: string; details: Record<string, unknown>; at: string; actor: string | null }[];
@@ -92,6 +94,8 @@ export const platformApi = {
     apiRequest<TenantDetail>(`${BASE}/tenants/${id}/status`, json("PATCH", { status, reason })),
   setCategory: (id: string, category: string) =>
     apiRequest<TenantDetail>(`${BASE}/tenants/${id}/category`, json("PATCH", { category })),
+  setServices: (id: string, services: OfferedService[]) =>
+    apiRequest<TenantDetail>(`${BASE}/tenants/${id}/services`, json("PATCH", { services })),
   setSubdomain: (id: string, subdomain: string | null) =>
     apiRequest<TenantDetail>(`${BASE}/tenants/${id}/subdomain`, json("PATCH", { subdomain })),
   setProducts: (id: string, products: PlatformProduct[]) =>

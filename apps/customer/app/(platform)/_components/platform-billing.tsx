@@ -1,5 +1,7 @@
 "use client";
 
+import type { OfferedService } from "../../../lib/flash-api";
+import { defaultOfferedFor, servicesFor } from "../../../lib/offered-services";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
 import {
@@ -526,6 +528,43 @@ export function ProductsCard({ tenant, prices, onSaved }: { tenant: TenantDetail
             </div>
           ))}
         </div>
+        {error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
+      </div>
+    </Card>
+  );
+}
+
+/** P5 «Servicios» (design cgXBO): what the business offers its customers; tables and reservations only for Comida. */
+export function ServicesCard({ tenant, onSaved }: { tenant: TenantDetail; onSaved: (t: TenantDetail) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const current = tenant.services ?? defaultOfferedFor(tenant.businessCategory);
+  async function toggle(k: OfferedService, on: boolean) {
+    setBusy(true);
+    setError(null);
+    try {
+      onSaved(await platformApi.setServices(tenant.id, on ? [...current, k] : current.filter((x) => x !== k)));
+    } catch (e) {
+      setError(platformError(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Card title="Servicios" help="Lo que este negocio ofrece a sus clientes. Lo que se apaga no aparece en su tienda ni en su panel.">
+      <div className={s.cardBody}>
+        <div className={s.list}>
+          {servicesFor(tenant.businessCategory).map((x) => (
+            <div key={x.key} className={s.listRow}>
+              <div className={s.grow}>
+                <p className={s.rowName}>{x.name}</p>
+                <p className={s.help}>{x.product === "DELIVERY" && !tenant.products.DELIVERY ? "Necesita el producto Delivery." : x.short}</p>
+              </div>
+              <Switch checked={current.includes(x.key)} label={x.name} disabled={busy} onChange={(v) => void toggle(x.key, v)} />
+            </div>
+          ))}
+        </div>
+        {tenant.businessCategory !== "COMIDA" && <p className={s.help}>«Comer en el local» y «Reservas» son solo para el rubro Comida.</p>}
         {error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
       </div>
     </Card>

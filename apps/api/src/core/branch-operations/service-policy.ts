@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
-import type { PoolClient } from 'pg';
+import type { PoolClient, QueryResultRow } from 'pg';
 export const SERVICE_KEYS = [
   'ORDERING',
   'DELIVERY',
@@ -23,13 +23,85 @@ export const SERVICE_LABELS: Record<ServiceKey, string> = {
 export const offersReservations = (
   businessCategory: string | null | undefined,
 ) => businessCategory === 'COMIDA';
-/** Eating at the store and table reservations are restaurant services; other businesses never offer them. */
+
+/** P5: what a business offers its customers, chosen on the platform (tenants.offered_services). */
+export const OFFERED_SERVICES = [
+  'TAKEAWAY',
+  'DELIVERY',
+  'SHIPPING',
+  'DINE_IN',
+  'RESERVATIONS',
+] as const;
+export type OfferedService = (typeof OFFERED_SERVICES)[number];
+const RESTAURANT_ONLY: readonly OfferedService[] = ['DINE_IN', 'RESERVATIONS'];
+
+/** The usual services for a business category: restaurants offer everything, other businesses never tables or reservations. */
+export const defaultOffered = (
+  businessCategory: string | null | undefined,
+): OfferedService[] =>
+  OFFERED_SERVICES.filter(
+    (s) => offersReservations(businessCategory) || !RESTAURANT_ONLY.includes(s),
+  );
+
+/**
+ * What the business really offers: its own choice (null = default for its category). Tables and
+ * reservations are dropped for a business that is not a restaurant, whatever was stored.
+ */
+export function effectiveOffered(
+  businessCategory: string | null | undefined,
+  offered: readonly string[] | null | undefined,
+): OfferedService[] {
+  const base = offered ?? defaultOffered(businessCategory);
+  return OFFERED_SERVICES.filter(
+    (s) =>
+      base.includes(s) &&
+      (offersReservations(businessCategory) || !RESTAURANT_ONLY.includes(s)),
+  );
+}
+
+/** Validates a list of offered services sent by the platform console. */
+export function parseOffered(
+  value: unknown,
+  businessCategory: string | null | undefined,
+): OfferedService[] {
+  if (
+    !Array.isArray(value) ||
+    value.some(
+      (v) =>
+        typeof v !== 'string' ||
+        !(OFFERED_SERVICES as readonly string[]).includes(v),
+    )
+  )
+    throw new BadRequestException('Elige los servicios de la lista.');
+  const list = OFFERED_SERVICES.filter((s) => value.includes(s));
+  if (
+    !offersReservations(businessCategory) &&
+    list.some((s) => RESTAURANT_ONLY.includes(s))
+  )
+    throw new BadRequestException(
+      'Comer en el local y Reservas son solo para el rubro Comida.',
+    );
+  return list;
+}
+
+/** Which offered service a branch service belongs to (ORDERING is the store itself). */
+const OFFER_OF: Record<ServiceKey, OfferedService | null> = {
+  ORDERING: null,
+  DELIVERY: 'DELIVERY',
+  TAKEAWAY: 'TAKEAWAY',
+  PICKUP: 'TAKEAWAY',
+  DINE_IN: 'DINE_IN',
+  RESERVATIONS: 'RESERVATIONS',
+};
+
+/** A branch service fits the business when its category allows it and the business offers it. */
 export const serviceFitsBusiness = (
   key: ServiceKey,
   businessCategory: string | null | undefined,
+  offered?: readonly string[] | null,
 ) =>
-  (key !== 'DINE_IN' && key !== 'RESERVATIONS') ||
-  offersReservations(businessCategory);
+  OFFER_OF[key] === null ||
+  effectiveOffered(businessCategory, offered).includes(OFFER_OF[key]);
 export const defaultStates = (): ServiceStates =>
   Object.fromEntries(SERVICE_KEYS.map((k) => [k, 'ENABLED'])) as ServiceStates;
 export function parseStates(value: unknown): ServiceStates {
@@ -79,8 +151,9 @@ export async function lockBranchAdmission(
   const branch = await client.query<{
     delivery_enabled: boolean;
     business_category: string;
+    offered_services: string[] | null;
   }>(
-    `select b.delivery_enabled, t.business_category from public.branches b join public.tenants t on t.id=b.tenant_id
+    `select b.delivery_enabled, t.business_category, t.offered_services from public.branches b join public.tenants t on t.id=b.tenant_id
     where b.tenant_id=$1::uuid and b.id=$2::uuid and b.status='ACTIVE' and t.status='ACTIVE' for share of b,t`,
     [tenantId, branchId],
   );
@@ -95,9 +168,36 @@ export async function lockBranchAdmission(
     if (
       states[key] !== 'ENABLED' ||
       (key === 'DELIVERY' && !branch.rows[0].delivery_enabled) ||
-      !serviceFitsBusiness(key, branch.rows[0].business_category)
+      !serviceFitsBusiness(
+        key,
+        branch.rows[0].business_category,
+        branch.rows[0].offered_services,
+      )
     )
       throw new ConflictException(
         `${SERVICE_LABELS[key]} no acepta nuevas solicitudes. Tus pedidos existentes se conservan.`,
       );
+}
+
+/** P5: the services a business offers, for the staff screens (Ops strip, Administración). */
+export async function loadOffered(
+  client: {
+    query<T extends QueryResultRow>(
+      text: string,
+      values?: unknown[],
+    ): Promise<{ rows: T[] }>;
+  },
+  tenantId: string,
+): Promise<OfferedService[]> {
+  const r = await client.query<{
+    business_category: string | null;
+    offered_services: string[] | null;
+  }>(
+    'select business_category, offered_services from public.tenants where id=$1::uuid',
+    [tenantId],
+  );
+  const row = r.rows[0];
+  return row
+    ? effectiveOffered(row.business_category, row.offered_services)
+    : [];
 }
