@@ -110,7 +110,7 @@ test('platform console: guided setup creates a business', async ({ page }) => {
     await page.getByRole('button', { name: 'Comida' }).click();
     await page.getByRole('button', { name: 'Seguir con productos' }).click();
 
-    await page.getByRole('checkbox', { name: /Delivery/ }).check();
+    await page.getByRole('group', { name: 'Productos contratados' }).getByRole('checkbox', { name: /Delivery/ }).check();
     await page.getByRole('button', { name: 'Seguir con la sucursal' }).click();
     await page.getByRole('button', { name: 'Seguir con el administrador' }).click();
 

@@ -31,7 +31,7 @@ import OpsVideosPanel from "./ops-videos-panel";
 import CommercialLinksPanel from "./commercial-links-panel";
 import { formatMoney } from "../../../../lib/money";
 import s from "./ops-w2.module.css";
-import OpsStrip, { NavIcon, ROLE_LABELS, type OpsTab } from "./ops-strip";
+import OpsStrip, { NavIcon, ROLE_LABELS, offers, type OpsTab } from "./ops-strip";
 
 
 /** An order waiting this long (minutes) without being ready is shown as late. */
@@ -105,8 +105,8 @@ interface StatusColumn {
 
 const STATUS_COLUMNS: StatusColumn[] = [
   { status: "PENDING", title: "Por confirmar pago", hint: "Esperan el pago o tu revisión." },
-  { status: "CONFIRMED", title: "Confirmados", hint: "Pagados, listos para cocinar." },
-  { status: "PREPARING", title: "En preparación", hint: "En cocina, marca listo al terminar." },
+  { status: "CONFIRMED", title: "Confirmados", hint: "Pagados, listos para preparar." },
+  { status: "PREPARING", title: "En preparación", hint: "Prepáralos y marca listo al terminar." },
   { status: "READY", title: "Listos", hint: "Esperan al cliente o al repartidor." },
 ];
 
@@ -1106,7 +1106,7 @@ export default function OpsOrdersClient({
             <OpsCashWorkbench orders={orders} canCollect={canOperateCash} busy={cashBusy || busyOrderId !== null} onCollect={openCashPayment} />
             <OpsCashPanel key={cashSummaryRevision} canReconcile={capabilities.permissions.includes("payments.reconcile")} />
           </>
-        ) : activeTab === "TABLES" && capabilities?.permissions.includes("tables.read") ? (
+        ) : activeTab === "TABLES" && capabilities?.permissions.includes("tables.read") && offers(capabilities, "DINE_IN") ? (
           <OpsTablesPanel
             tenantCode={tenantCode}
             branchCode={branchCode}
@@ -1122,7 +1122,7 @@ export default function OpsOrdersClient({
           <OpsLivePanel tenantCode={tenantCode} branchCode={branchCode} />
         ) : activeTab === "VIDEOS" && capabilities?.permissions.includes("videos.manage") ? (
           <OpsVideosPanel tenantCode={tenantCode} branchCode={branchCode} />
-        ) : activeTab === "RESERVATIONS" && capabilities?.permissions.includes("reservations.read") ? (
+        ) : activeTab === "RESERVATIONS" && capabilities?.permissions.includes("reservations.read") && offers(capabilities, "RESERVATIONS") ? (
           <OpsReservationsPanel
             tenantCode={tenantCode}
             branchCode={branchCode}
@@ -1138,7 +1138,7 @@ export default function OpsOrdersClient({
             </div>
             <div className={s.tools}>
               <div className={s.filters} role="group" aria-label="Tipo de pedido">
-                {TYPE_FILTERS.map((f) => (
+                {TYPE_FILTERS.filter((f) => f.value !== "DINE_IN" || offers(capabilities, "DINE_IN")).map((f) => (
                   <button key={f.value} type="button" className={s.filter} aria-pressed={typeFilter === f.value} onClick={() => setTypeFilter(f.value)}>
                     {f.label}
                   </button>

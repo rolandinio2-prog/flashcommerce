@@ -128,6 +128,19 @@ Cada lote sigue el flujo de siempre: diseño, validador, aprobación del usuario
   - el negocio nuevo aparece en la lista como «Sin terminar» mientras no tenga productos o administrador.
 - La decisión 6 pedía también logo, color y primeros productos: quedan fuera del alta para que sea corta; los hace el dueño en Administración (P3 y Catálogo) y aparecen en «Lo que sigue».
 
+### P5 Servicios (2026-12-10): APROBADO CON OBSERVACIONES, corregido
+- Pedido del usuario: una tienda de ropa no debe ver Mesas ni Reservas; los servicios se eligen al crear el negocio.
+- Página «P5 Servicios»:
+  - `fastpay-platform.pen`:
+    - `Plataforma, nuevo negocio, paso 2 con servicios` (AA3lp): bloque «¿Qué ofrece este negocio?», marcado según el rubro.
+    - `Plataforma, negocio con servicios` (cgXBO): tarjeta «Servicios» con interruptores.
+  - `fastpay-web.pen`:
+    - `Ops, pedidos, tienda de ropa` (p1cWiW): franja sin Mesas ni Reservas, sin el filtro «En el local» y con textos de tienda.
+    - `Administración, servicios, tienda de ropa` (t4d0ak).
+- Servicios: «Retiro en la tienda», «Delivery» (con el producto Delivery), «Envío a otras ciudades», «Comer en el local» y «Reservas». Los dos últimos solo existen para el rubro Comida.
+- Corregido: el mismo nombre «Retiro en la tienda» en todo el flujo; la nota de Administración usa los nombres de la plataforma; la etiqueta «Incluido en Delivery».
+- Regla para el código: la fila completa de cada servicio es el área táctil (la casilla mide 24 px).
+
 ## Paso a código
 
 ### P1 + P2 (2026-12-06, rama feat/platform-console-p1p2)
@@ -158,3 +171,9 @@ Cada lote sigue el flujo de siempre: diseño, validador, aprobación del usuario
 - Desvío: el ejemplo del diseño sugiere #8A6E00; el cálculo real da otro tono (por ejemplo #887223 para #FFD84D). La regla se cumple.
 - Desvío: el texto del logo dice «PNG o JPG cuadrado. Se reduce antes de subir.» (el límite real es 512 KB tras reducir, no 2 MB).
 - Pendiente: que el operador de FastPay edite la tienda desde la consola (decisión 1).
+
+### P5 Servicios (2026-12-10)
+- Código: columna `tenants.offered_services` (null = lo habitual del rubro), `PATCH /platform/tenants/:id/services` con auditoría, `/ops/access` devuelve `services`; la tienda pública y Envíos respetan lo ofrecido.
+- Staging v91: prueba P5 (tienda de ropa sin Mesas ni Reservas, 400 al pedir Reservas para una tienda) y suite completa 36/36.
+- Validador (sección G): APROBADO CON OBSERVACIONES. Corregido: ayuda de Delivery completa, nota del paso 2 con el texto del diseño, ayudas cortas en la tarjeta Servicios, filtro «En el local» oculto en Ops cuando no se ofrece.
+- Pendiente de decisión: el diseño de Administración oculta «Efectivo al recibir» en la tienda de ropa; el código lo mantiene (no lo tocó el lote).

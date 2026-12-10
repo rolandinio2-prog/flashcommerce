@@ -12,7 +12,7 @@ import {
   type TenantSummary,
   platformApi,
 } from "../_lib/platform-api";
-import { CommissionsCard, PricesPage, ProductsCard, ReasonPanel, SidePanel, StoreCard, SubscriptionCard, type SubscriptionPanel, Card } from "./platform-billing";
+import { CommissionsCard, PricesPage, ProductsCard, ReasonPanel, ServicesCard, SidePanel, StoreCard, SubscriptionCard, type SubscriptionPanel, Card } from "./platform-billing";
 import { NewBusinessWizard } from "./platform-onboarding";
 import { platformError } from "./platform-errors";
 import {
@@ -234,6 +234,7 @@ const ACTION_TEXT: Record<string, (d: Record<string, unknown>) => string> = {
   INITIAL_ADMIN_CREATED: () => "creó el primer administrador",
   TENANT_STATUS_CHANGED: (d) => `cambió el estado a ${STATUS_LABEL[d.status as TenantStatus]?.toLowerCase() ?? "otro"}${typeof d.reason === "string" ? `: ${d.reason}` : ""}`,
   TENANT_PRODUCTS_CHANGED: () => "cambió los productos contratados",
+  BUSINESS_SERVICES_CHANGED: () => "cambió los servicios del negocio",
   PAYMENT_RECORDED: (d) => `registró un pago de ${money(Number(d.amount ?? 0))}`,
   PAYMENT_VOIDED: (d) => `anuló un pago${typeof d.reason === "string" ? `: ${d.reason}` : ""}`,
   SUBSCRIPTION_ASSIGNED: () => "cambió la fecha o el monto de la suscripción",
@@ -345,6 +346,7 @@ function BusinessPage({ id, go, payFirst, onPaid }: { id: string; go: (v: View) 
         </div>
         <div className={s.stack}>
           <ProductsCard tenant={tenant} prices={prices} onSaved={(t) => { setTenant(t); setCardsKey((k) => k + 1); refresh(); }} />
+          <ServicesCard tenant={tenant} onSaved={(t) => { setTenant(t); refresh(); }} />
           <StoreCard tenant={tenant} onSaved={(t) => { setTenant(t); refresh(); }} />
           <Card title="Sucursales y equipo">
             <div className={s.cardBody}>

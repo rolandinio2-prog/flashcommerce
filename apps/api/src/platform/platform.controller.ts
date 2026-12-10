@@ -168,6 +168,16 @@ export class PlatformController {
   }
 
   @UseGuards(PlatformSessionGuard)
+  @Patch('tenants/:id/services')
+  setServices(
+    @Req() req: PlatformRequest,
+    @Param('id') id: string,
+    @Body() body: { services?: unknown },
+  ) {
+    return this.tenants.setServices(who(req), id, body);
+  }
+
+  @UseGuards(PlatformSessionGuard)
   @Put('tenants/:id/products')
   setProducts(
     @Req() req: PlatformRequest,

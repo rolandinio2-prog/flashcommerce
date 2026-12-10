@@ -6,6 +6,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
+import {
+  effectiveOffered,
+  parseOffered,
+} from '../core/branch-operations/service-policy';
 import { DatabaseService } from '../core/database/database.service';
 import { StaffService } from '../core/staff/staff.service';
 import {
@@ -163,8 +167,9 @@ export class PlatformTenantsService {
       created_at: string;
       store_subdomain: string | null;
       business_category: string;
+      offered_services: string[] | null;
     }>(
-      'select id::text, code, name, status, created_at::text, store_subdomain, business_category from public.tenants where id=$1::uuid',
+      'select id::text, code, name, status, created_at::text, store_subdomain, business_category, offered_services from public.tenants where id=$1::uuid',
       [id],
     );
     if (!t.rowCount) throw new NotFoundException('Negocio no encontrado.');
@@ -207,6 +212,8 @@ export class PlatformTenantsService {
       createdAt: row.created_at,
       storeSubdomain: row.store_subdomain,
       businessCategory: row.business_category,
+      // P5: what the business offers its customers (null in the database = the usual for its category).
+      services: effectiveOffered(row.business_category, row.offered_services),
       products: Object.fromEntries(
         PRODUCTS.map((p) => [
           p,
@@ -450,6 +457,44 @@ export class PlatformTenantsService {
       await this.audit(client, actor, 'BUSINESS_CATEGORY_CHANGED', id, {
         from: r.rows[0].business_category,
         to: category,
+      });
+    });
+    return this.get(id);
+  }
+
+  /** P5: the services the business offers (Retiro, Delivery, Envío a otras ciudades, Comer en el local, Reservas). */
+  async setServices(
+    actor: PlatformPrincipal,
+    idInput: string,
+    input: { services?: unknown },
+  ) {
+    const id = this.id(idInput);
+    await this.db.withTransaction(async (client) => {
+      const r = await client.query<{
+        business_category: string;
+        offered_services: string[] | null;
+      }>(
+        'select business_category, offered_services from public.tenants where id=$1::uuid for update',
+        [id],
+      );
+      if (!r.rowCount) throw new NotFoundException('Negocio no encontrado.');
+      const { business_category: category, offered_services: stored } =
+        r.rows[0];
+      const services = parseOffered(input?.services, category);
+      const before = effectiveOffered(category, stored);
+      if (
+        stored &&
+        before.length === services.length &&
+        before.every((s) => services.includes(s))
+      )
+        return;
+      await client.query(
+        'update public.tenants set offered_services=$2::text[], updated_at=now() where id=$1::uuid',
+        [id, services],
+      );
+      await this.audit(client, actor, 'BUSINESS_SERVICES_CHANGED', id, {
+        from: before,
+        to: services,
       });
     });
     return this.get(id);

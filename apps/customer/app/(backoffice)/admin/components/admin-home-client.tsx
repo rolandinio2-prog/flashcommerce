@@ -16,6 +16,7 @@ import AdminBranchLocationPanel from "./admin-branch-location-panel";
 import AdminBranchOperationsPanel from "./admin-branch-operations-panel";
 import AdminDeliveryZones from "./admin-delivery-zones";
 import AdminShipping from "./admin-shipping";
+import { offers } from "../../ops/components/ops-strip";
 import AdminCatalogSetup from "./admin-catalog-setup";
 import AdminSizeGuides from "./admin-size-guides";
 import AdminDevQrPaymentClient from "./admin-dev-qr-payment-client";
@@ -143,7 +144,7 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
             <AdminBranchLocationPanel tenantCode={user.tenantCode} branchCode={user.branchCode} />
           </div>
         )}
-        {current === "delivery" && <><AdminDeliveryZones key={"delivery:" + user.tenantCode + ":" + user.branchCode} onOpenLocation={() => go("branch")} /><AdminShipping key={"shipping:" + user.tenantCode + ":" + user.branchCode} /></>}
+        {current === "delivery" && <><AdminDeliveryZones key={"delivery:" + user.tenantCode + ":" + user.branchCode} onOpenLocation={() => go("branch")} />{offers(capabilities, "SHIPPING") && <AdminShipping key={"shipping:" + user.tenantCode + ":" + user.branchCode} />}</>}
         {current === "team" && (
           <div>
             {isAdmin && (

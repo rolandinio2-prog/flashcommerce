@@ -2,6 +2,8 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
+import type { OfferedService } from "../../../lib/flash-api";
+import { defaultOfferedFor, servicesFor } from "../../../lib/offered-services";
 import { type AdminPerson, type InitialAdmin, type PlatformProduct, type PriceList, type TenantDetail, platformApi } from "../_lib/platform-api";
 import { addDays, addMonths, today } from "./platform-billing";
 import { platformError } from "./platform-errors";
@@ -20,7 +22,7 @@ const STEPS: [Step, string, string][] = [
   [5, "Revisar y crear", "Último vistazo"],
 ];
 const PRODUCTS: [PlatformProduct, string][] = [
-  ["COMMERCE", "Tienda, pedidos, caja y mesas"],
+  ["COMMERCE", "Tienda, pedidos y caja"],
   ["DELIVERY", "Envíos con repartidores propios y seguimiento"],
   ["LIVE", "Transmisiones en vivo y videos de productos"],
 ];
@@ -48,6 +50,12 @@ export function NewBusinessWizard({ onCancel, onOpen }: { onCancel: () => void; 
   const [subTouched, setSubTouched] = useState(false);
   const [category, setCategory] = useState<string | null>(null);
   const [products, setProducts] = useState<PlatformProduct[]>(["COMMERCE"]);
+  // P5: null = the usual services for the rubro, until the operator changes one.
+  const [chosen, setChosen] = useState<OfferedService[] | null>(null);
+  const services = (chosen ?? defaultOfferedFor(category)).filter((k) =>
+    servicesFor(category).some((x) => x.key === k) && (k !== "DELIVERY" || products.includes("DELIVERY")));
+  const toggleService = (k: OfferedService) =>
+    setChosen(services.includes(k) ? services.filter((x) => x !== k) : [...services, k]);
   const [billing, setBilling] = useState<Billing>("TRIAL");
   const [branchName, setBranchName] = useState("Sucursal Central");
   const [branchCode, setBranchCode] = useState("CENTRAL");
@@ -120,6 +128,7 @@ export function NewBusinessWizard({ onCancel, onOpen }: { onCancel: () => void; 
       let tenant: TenantDetail = r;
       if (subdomain) await attempt("El subdominio no se guardó", async () => { tenant = await platformApi.setSubdomain(r.id, subdomain); });
       if (category) await attempt("El rubro no se guardó", async () => { tenant = await platformApi.setCategory(r.id, category); });
+      await attempt("Los servicios no se guardaron", async () => { tenant = await platformApi.setServices(r.id, services); });
       if (billing !== "EXEMPT")
         await attempt("El cobro no se configuró", () => platformApi.assignSubscription(r.id, {
           // «Registrar el primer pago ahora»: paid until yesterday, so the payment counts from today.
@@ -285,6 +294,26 @@ export function NewBusinessWizard({ onCancel, onOpen }: { onCancel: () => void; 
             </label>
           ))}
           {err(2, "products") ? <span id="products-help" className={s.fieldError}>{err(2, "products")}</span> : <span id="products-help" className={s.fieldHelp}>Comercio es la base: Delivery y Live se suman a él.</span>}
+        </fieldset>
+        {/* Design P5 «Plataforma, nuevo negocio, paso 2 con servicios» (AA3lp): what the business offers, pre-checked by rubro. */}
+        <fieldset className={s.fieldset} aria-describedby="services-help">
+          <legend className={s.label}>¿Qué ofrece este negocio?</legend>
+          <span className={s.fieldHelp}>{category ? `Marcamos lo habitual para el rubro ${CATEGORY_LABEL[category] ?? "elegido"}.` : "Marcamos lo habitual."} Lo que no marques no aparece en su tienda ni en su panel.</span>
+          {servicesFor(category).map((x) => {
+            const needsProduct = x.product === "DELIVERY" && !products.includes("DELIVERY");
+            return (
+              <label key={x.key} className={s.choice}>
+                <input type="checkbox" checked={services.includes(x.key)} disabled={needsProduct} onChange={() => toggleService(x.key)} />
+                <span className={s.grow}>
+                  <span className={s.rowName} style={{ fontSize: 15 }}>{x.name}</span>
+                  <span className={s.help}>{needsProduct ? "Necesita el producto Delivery." : x.help}</span>
+                </span>
+                {x.restaurantOnly && <span className={s.tag}>Solo Comida</span>}
+                {x.product === "DELIVERY" && !needsProduct && <span className={s.tag}>Incluido en Delivery</span>}
+              </label>
+            );
+          })}
+          <span id="services-help" className={s.fieldHelp}>{category === "COMIDA" ? "Se puede cambiar después en la ficha del negocio." : "Si el rubro no es Comida, «Comer en el local» y «Reservas» no se muestran. Se puede cambiar después en la ficha del negocio."}</span>
         </fieldset>
         <div className={s.total}>
           <span className={s.rowName}>Monto mensual</span>
