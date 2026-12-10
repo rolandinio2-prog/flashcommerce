@@ -7,6 +7,7 @@ import { type LiveChatMessage, type LiveProduct, type PublicLive, liveDate, live
 import { formatMoney } from "../../../lib/money";
 import { Icon } from "./fp-icons";
 import LiveAuctionBox from "./live-auction";
+import LiveHoldBox from "./live-hold";
 import { RemindButton } from "./live-follow";
 import { canNotify } from "../../../lib/customer-push";
 import { useLiveChanges } from "../../../lib/live-realtime";
@@ -165,6 +166,7 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
   if (data === null) return <main className={styles.plain}><p>Este negocio no tiene vivos disponibles.</p><a className={styles.plainButton} href="/tiendas">Ver tiendas</a></main>;
 
   const pinned = s?.pinnedProductId ? data.products.find((p) => p.id === s.pinnedProductId) : undefined;
+  // V3: while live, the pinned garment is in the «Lo quiero» card, not in the row.
   const others = data.products.filter((p) => p.id !== pinned?.id);
   const live = s?.status === "LIVE";
   const scheduled = s?.status === "SCHEDULED";
@@ -252,13 +254,14 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
           </section>
         )}
         {live && s && <LiveAuctionBox sessionId={s.id} menuHref={menuHref} />}
+        {live && s && <LiveHoldBox sessionId={s.id} pinned={pinned} />}
         </div>
         {(scheduled || ended || live) && (pinned || others.length > 0) && (
           <p className={`${styles.productsLabel} ${live ? styles.productsLabelLive : ""}`}>{scheduled ? "Lo que vas a ver" : ended ? "Se mostraron en el vivo" : "Productos del vivo"}</p>
         )}
-        {(pinned || others.length > 0) ? (
+        {((pinned && !live) || others.length > 0) ? (
           <div className={styles.products} role="list" aria-label="Productos del vivo">
-            {pinned && <div role="listitem"><ProductCard p={pinned} href={buyHref} pinned /></div>}
+            {pinned && !live && <div role="listitem"><ProductCard p={pinned} href={buyHref} pinned /></div>}
             {others.map((p) => <div role="listitem" key={p.id}><ProductCard p={p} href={buyHref} /></div>)}
             <div role="listitem"><a className={styles.storeLink} href={buyHref} target="_blank" rel="noreferrer">Ver toda la tienda</a></div>
           </div>

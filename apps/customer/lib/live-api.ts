@@ -12,6 +12,32 @@ export interface LiveProduct {
   price: number | null;
   currency: string;
   available: boolean;
+  /** V3: sizes and colours of a garment. */
+  variants?: LiveVariant[];
+}
+export interface LiveVariant {
+  id: string;
+  size: string | null;
+  color: string | null;
+  colorHex: string | null;
+  price: number | null;
+  available: boolean;
+  /** Units left; null when the store does not count them. */
+  left: number | null;
+}
+/** V3 «Lo quiero»: one pending order per customer and live. */
+export type HoldStatus = "HELD" | "PAID" | "CONFIRMED" | "EXPIRED";
+export interface LiveHold {
+  orderId: string;
+  customerName: string;
+  customerPhone?: string;
+  status: HoldStatus;
+  deadline: string;
+  serverNow: string;
+  total: number;
+  orderNumber: number;
+  items: { productId: string; name: string; price: number }[];
+  trackingToken?: string;
 }
 export interface LiveSession {
   id: string;
@@ -135,6 +161,11 @@ export const liveOps = {
     apiRequest<LiveAuction>(`${OPS}/sessions/${sessionId}/auctions`, post(body)),
   startAuction: (id: string) => apiRequest<LiveAuction>(`${OPS}/auctions/${id}/start`, post()),
   cancelAuction: (id: string) => apiRequest<LiveAuction>(`${OPS}/auctions/${id}/cancel`, post()),
+  holds: (sessionId: string) => apiRequest<{ holdMinutes: number; holds: LiveHold[] }>(`${OPS}/sessions/${sessionId}/holds`, { cache: "no-store" }),
+  holdMinutes: (sessionId: string, minutes: number) =>
+    apiRequest<{ holdMinutes: number }>(`${OPS}/sessions/${sessionId}/hold-minutes`, { method: "PATCH", body: JSON.stringify({ minutes }) }),
+  extendHold: (orderId: string) => apiRequest<{ extended: true }>(`${OPS}/holds/${orderId}/extend`, post()),
+  confirmHold: (orderId: string) => apiRequest<{ confirmed: true }>(`${OPS}/holds/${orderId}/confirm`, post()),
   youtube: () => apiRequest<YoutubeStatus>(`${OPS}/youtube`, { cache: "no-store" }),
   youtubeConnect: () => apiRequest<{ url: string }>(`${OPS}/youtube/connect`, post()),
   youtubeDisconnect: () => apiRequest<{ disconnected: true }>(`${OPS}/youtube`, { method: "DELETE", body: "{}" }),
@@ -169,6 +200,10 @@ export const livePublic = {
   realtime: (sessionId: string) =>
     apiRequest<{ topic: string; accessToken: string; expiresAt: string }>(`/api/v1/live/sessions/${sessionId}/realtime`, post({})),
   watch: (sessionId: string, viewer: string) => apiRequest<{ viewers: number }>(`/api/v1/live/sessions/${sessionId}/watch`, post({ viewer })),
+  hold: (sessionId: string, body: { productId: string; name: string; phone: string; holder: string }) =>
+    apiRequest<{ holdMinutes: number; hold: LiveHold | null }>(`/api/v1/live/sessions/${sessionId}/holds`, post(body)),
+  myHold: (sessionId: string, holder: string) =>
+    apiRequest<{ holdMinutes: number; hold: LiveHold | null }>(`/api/v1/live/sessions/${sessionId}/holds/mine`, post({ holder })),
   me: (auctionId: string) => apiRequest<MyAuctionResult>(`/api/v1/live/auctions/${auctionId}/me`, { cache: "no-store" }),
 };
 

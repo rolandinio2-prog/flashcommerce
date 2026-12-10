@@ -10,6 +10,7 @@ import {
 } from './live.controller';
 import { LiveAuctionsService } from './live-auctions.service';
 import { LiveFollowsService } from './live-follows.service';
+import { LiveHoldsService } from './live-holds.service';
 import { LiveYoutubeService } from './live-youtube.service';
 import { LiveService } from './live.service';
 
@@ -26,6 +27,7 @@ import { LiveService } from './live.service';
     LiveService,
     LiveAuctionsService,
     LiveFollowsService,
+    LiveHoldsService,
     LiveYoutubeService,
     CustomerRecoveryService,
   ],

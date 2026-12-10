@@ -7,7 +7,7 @@
 .body { display: grid; gap: 20px; align-items: start; }
 .col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 @media (min-width: 900px) { .body { grid-template-columns: 240px minmax(0, 1fr); } .side { grid-column: 1 / -1; } }
-@media (min-width: 1280px) { .body { grid-template-columns: 240px minmax(0, 1fr) 340px; } .side { grid-column: auto; } }
+@media (min-width: 1280px) { .body { grid-template-columns: 240px minmax(0, 1fr) 400px; } .side { grid-column: auto; } }
 
 .card { background: var(--blanco); border: 1px solid var(--linea); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .cardAuction { border-color: var(--primario); }
@@ -121,3 +121,15 @@
 .ytAlert { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
 .ytStack { display: flex; flex-direction: column; gap: 8px; }
 .ytCard .notice svg, .ytAlert svg { flex: none; margin-top: 2px; }
+
+/* V3 «Lo quiero»: holds in the control room (design eOgYP). */
+.holds { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.holdRow { display: grid; gap: 8px; padding: 12px; border-radius: 12px; background: var(--fondo); }
+.holdRowPaid { background: var(--ok-suave, #E7F4EC); }
+.holdTop { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; }
+.holdState { font-size: 13px; font-weight: 600; color: var(--piedra); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.holdPaid { color: var(--ok); }
+.holdUrgent { color: var(--primario-texto); }
+.holdActions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.holdActions .btn, .holdActions button { min-height: 44px; min-width: 0; padding: 0 8px; justify-content: center; white-space: normal; text-align: center; }
+.holdSelect { width: auto; min-height: 44px; border-radius: 12px; padding: 0 12px; font-weight: 600; }

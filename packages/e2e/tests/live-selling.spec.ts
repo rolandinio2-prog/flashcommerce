@@ -112,19 +112,20 @@ test('live selling: store page shows the live and Ops shows the En vivo tab', as
     // L2: this tab is counted.
     await expect(page.getByText('1 mirando')).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('iframe[src*="youtube-nocookie.com/embed/dQw4w9WgXcQ"]')).toHaveCount(1);
-    await expect(page.getByText('Ahora en el vivo')).toBeVisible();
+    // V3: while live, the pinned garment is the «Lo quiero» card.
+    await expect(page.getByRole('button', { name: 'Lo quiero' })).toBeVisible({ timeout: 15_000 });
 
     // L4: the page listens to «live:<id>»; unpinning reaches it through realtime, well before the 10 s fallback.
     const signals: string[] = [];
     page.on('websocket', (ws) => ws.on('framereceived', (f) => String(f.payload).includes('CHANGED') && signals.push(String(f.payload))));
     await page.reload();
-    await expect(page.getByText('Ahora en el vivo')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('button', { name: 'Lo quiero' })).toBeVisible({ timeout: 20_000 });
     await page.waitForTimeout(2_000); // let the channel subscribe
     await request.patch(api(`/ops/live/sessions/${s.id}`), { headers: b.admin, data: { pinnedProductId: null } });
     await expect.poll(() => signals.length, { timeout: 5_000 }).toBeGreaterThan(0);
-    await expect(page.getByText('Ahora en el vivo')).toBeHidden({ timeout: 5_000 });
+    await expect(page.getByRole('button', { name: 'Lo quiero' })).toBeHidden({ timeout: 5_000 });
     await request.patch(api(`/ops/live/sessions/${s.id}`), { headers: b.admin, data: { pinnedProductId: b.productId } });
-    await expect(page.getByText('Ahora en el vivo')).toBeVisible({ timeout: 5_000 });
+    await expect(page.getByRole('button', { name: 'Lo quiero' })).toBeVisible({ timeout: 5_000 });
 
     await context.addCookies([{ name: STAFF_SESSION_COOKIE, value: b.token, url: env.baseUrl, httpOnly: true, sameSite: 'Lax' }]);
     await page.goto(`/ops?tenantCode=${b.code}&branchCode=CENTRAL`);

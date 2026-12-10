@@ -401,6 +401,36 @@ Queda para el código:
   - Web («W4 Administración»): `Administración, fotos de la prenda` FscXQ y `Administración, guía de tallas` B0jJnh.
 - Validador: APROBADO CON OBSERVACIONES. Corregido: «Con guía» del chip activo en `$blanco` al 80 %. La flecha derecha de la última foto ya estaba desactivada. Para el código: `tabular-nums` en las tablas de medidas.
 
+## V3. «Lo quiero» en el vivo, 2026-12-10
+- Decisiones del usuario:
+  - El apartado dura 10 minutos por defecto; la tienda lo cambia entre 5 y 30 minutos en la sala de control.
+  - Para apartar basta nombre y celular, recordados en ese teléfono; sin cuenta.
+  - Límite: 1 unidad por prenda, talla y color por clienta; puede apartar varias prendas distintas, que se juntan en un pedido.
+  - Si no paga a tiempo el apartado se libera solo; desde la sala de control la tienda puede dar más tiempo o confirmar sin pago.
+- Lote a diseñar:
+  - App («App clientes»): vivo con la prenda fijada y «Lo quiero»; hoja para elegir talla y color y apartar (con nombre y celular la primera vez); apartado con cuenta regresiva y «Pagar»; apartado vencido.
+  - Web («W6 En vivo»): lista de apartados en la sala de control (tiempo restante, pagado, vencido; dar más tiempo, confirmar sin pago) y el ajuste de minutos.
+- Pantallas:
+  - App («App clientes»): `En vivo, lo quiero` tN3UO, `En vivo, apartar` Vodmi (hoja FaegA), `En vivo, apartado` BZk94 y `En vivo, apartado vencido` lLy2s.
+  - Web («W6 En vivo»): `Ops, en vivo apartados` eOgYP, con la tarjeta `Apartados` GQaNh en lugar de la subasta.
+- Validador: APROBADO CON OBSERVACIONES. Corregido:
+  - «XL, agotada» tachada (antes solo cambiaba el color);
+  - el vencido dice «Vencido» en lugar de «0:00»;
+  - en Ops, «6 min para pagar» y «Menos de 1 min» en lugar de «Quedan 6:12»;
+  - la fila vencida dice «Venció, liberada», sin acciones: la prenda vuelve al stock y la clienta puede apartarla otra vez.
+- Revisado a mano: texto de 12 px o más, botones de 44 px o más y sin colores sueltos, salvo el logo de la tienda y los velos del video, que ya existían.
+- Paso a código:
+  - Migración `20261220000100_live_holds_v3`: `live_sessions.hold_minutes` (de 5 a 30, por defecto 10), origen de pedido `LIVE_HOLD` y tabla `live_hold_orders`. Cada clienta tiene un pedido pendiente por vivo; cada «Apartar» agrega una línea y reserva su unidad con `stock_reserve_v1` hasta un plazo común. Al vencer, la API cancela el pedido y el trigger de stock devuelve las unidades.
+  - API: `POST live/sessions/:id/holds` y `POST live/sessions/:id/holds/mine` (nombre, celular y un id propio del teléfono, del que se guarda solo el hash); en Ops `GET sessions/:id/holds`, `PATCH sessions/:id/hold-minutes`, `POST holds/:orderId/extend` (5 min más) y `POST holds/:orderId/confirm` (pedido CONFIRMED sin pago). `live/current` devuelve las tallas y colores de cada prenda.
+  - Tienda: `live-hold.tsx` (tarjeta, hoja `<dialog>`, contador y pago con el QR de siempre). Ops: tarjeta `Holds` en la sala de control; la columna derecha pasa de 340 a 400 px.
+  - Desvíos: el pedido es de retiro en el local (`TAKEAWAY`), igual que la subasta; el envío llega con V5. En la sala de control cada prenda es una fila, y los botones van en la primera prenda de cada clienta, porque actúan sobre su pedido completo.
+  - Arreglo aparte: la barra del chat hacía la página más ancha que la pantalla (415 px en un teléfono de 390).
+- Validador de código: APROBADO CON OBSERVACIONES. Corregido:
+  - la talla agotada muestra solo la talla tachada y la frase dice cuál está agotada;
+  - la tarjeta apartada lleva la foto, la talla y el color en su propia línea y el contador en rojo;
+  - el vencido habla de la prenda apartada y ofrece «Apartar otra vez» solo si sigue fijada;
+  - en Ops, el reloj se actualiza cada 2 s y el selector de minutos tiene 44 px.
+
 ## V4. Conectar YouTube (detectar el vivo), 2026-12-09
 - Decisión del usuario: la tienda conecta su canal una vez con permiso de solo lectura (`youtube.readonly`); cuando transmite en YouTube, FastPay detecta el vivo y lo muestra en la tienda. Crear transmisiones desde FastPay queda fuera.
 - Pantalla (`fastpay-web.pen`, «W6 En vivo»): `Ops, en vivo YouTube` c8rLB con `YouTube sin conectar` Ms8wZ, `YouTube esperando vivo` Wth6B, `YouTube vivo detectado` Am4Oz y `YouTube reconectar` rjriR.

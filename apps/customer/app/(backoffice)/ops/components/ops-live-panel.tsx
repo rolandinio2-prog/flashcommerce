@@ -3,7 +3,7 @@
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 import { formatMoney } from "../../../../lib/money";
-import { type LiveAuction, type LiveChatMessage, type LiveSession, liveOps, type YoutubeStatus } from "../../../../lib/live-api";
+import { type LiveAuction, type LiveChatMessage, type LiveHold, type LiveSession, liveOps, type YoutubeStatus } from "../../../../lib/live-api";
 import { useLiveChanges } from "../../../../lib/live-realtime";
 import s from "./ops-live.module.css";
 
@@ -461,6 +461,101 @@ function Auctions({ session, ask }: { session: LiveSession; ask: Ask }) {
   );
 }
 
+/* ---------- V3: «Lo quiero» holds (design `Ops, en vivo apartados` eOgYP) ---------- */
+
+const HOLD_MINUTES = [5, 10, 15, 20, 30];
+function holdState(h: LiveHold, now: number): [string, string] {
+  if (h.status === "PAID") return [`Pagado, ${formatMoney(h.total)}`, s.holdPaid];
+  if (h.status === "CONFIRMED") return ["Confirmado sin pago", s.holdPaid];
+  if (h.status === "EXPIRED") return ["Venció, liberada", ""];
+  const left = Date.parse(h.deadline) - now;
+  if (left < 60_000) return ["Menos de 1 min", s.holdUrgent];
+  return [`${Math.floor(left / 60_000)} min para pagar`, ""];
+}
+
+function Holds({ session, ask }: { session: LiveSession; ask: Ask }) {
+  const [holds, setHolds] = useState<LiveHold[]>([]);
+  const [mins, setMins] = useState(10);
+  const [error, setError] = useState<string | null>(null);
+  const [tick, setTick] = useState(0);
+  const [offset, setOffset] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    let alive = true;
+    liveOps.holds(session.id).then(
+      (r) => {
+        if (!alive) return;
+        setHolds(r.holds);
+        setMins(r.holdMinutes);
+        if (r.holds[0]) setOffset(Date.parse(r.holds[0].serverNow) - Date.now());
+      },
+      (e: unknown) => alive && setError(message(e)),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [session.id, tick]);
+  useEffect(() => {
+    const clock = setInterval(() => setNow(Date.now()), 2_000);
+    const reload = setInterval(() => setTick((n) => n + 1), 10_000);
+    return () => {
+      clearInterval(clock);
+      clearInterval(reload);
+    };
+  }, []);
+  const act = (fn: () => Promise<unknown>) => {
+    setError(null);
+    return fn().then(() => setTick((n) => n + 1), (e: unknown) => setError(message(e)));
+  };
+  if (session.status === "SCHEDULED" || (session.status === "ENDED" && holds.length === 0)) return null;
+  const paid = holds.filter((h) => h.status === "PAID" || h.status === "CONFIRMED").length;
+  const rows = holds.flatMap((h) => h.items.map((i, k) => ({ h, i, first: k === 0 })));
+  const confirm = (h: LiveHold) =>
+    void ask({ title: `¿Confirmar el pedido de ${h.customerName}?`, body: "La prenda queda separada para ella aunque todavía no pagó. Cobra por tu cuenta, por ejemplo al entregar.", ok: "Confirmar sin pago", cancel: "Volver" })
+      .then((ok) => { if (ok) void act(() => liveOps.confirmHold(h.orderId)); });
+  return (
+    <section className={s.card} aria-labelledby="holds-title">
+      <div className={s.liveHead}>
+        <h2 id="holds-title" className={`${s.cardTitle} ${s.grow}`}>Apartados</h2>
+        <span className={s.meta}>{rows.length === 1 ? "1 apartado" : `${rows.length} apartados`}, {paid === 1 ? "1 pagado" : `${paid} pagados`}</span>
+      </div>
+      <div className={s.liveHead}>
+        <label htmlFor="hold-minutes" className={`${s.help} ${s.grow}`}>Tiempo para pagar</label>
+        <select id="hold-minutes" className={`${s.input} ${s.holdSelect}`} value={mins} disabled={session.status !== "LIVE"}
+          onChange={(e) => { const m = Number(e.target.value); setMins(m); void act(() => liveOps.holdMinutes(session.id, m)); }}>
+          {HOLD_MINUTES.map((m) => <option key={m} value={m}>{m} min</option>)}
+        </select>
+      </div>
+      {error && <p role="alert" className={s.alert}>{error}</p>}
+      {rows.length === 0 ? (
+        <p className={s.help}>Cuando una clienta toque «Lo quiero» en la prenda fijada, aparece aquí con su talla y el tiempo que le queda para pagar.</p>
+      ) : (
+        <ul className={s.holds}>
+          {rows.map(({ h, i, first }) => {
+            const [state, tone] = holdState(h, now + offset);
+            return (
+              <li key={`${h.orderId}-${i.productId}`} className={`${s.holdRow} ${h.status === "PAID" || h.status === "CONFIRMED" ? s.holdRowPaid : ""}`}>
+                <div className={s.holdTop}>
+                  <b className={s.grow}>{h.customerName}</b>
+                  <span className={`${s.holdState} ${tone}`}>{state}</span>
+                </div>
+                <span className={s.meta}>{i.name}{h.status === "EXPIRED" ? ". Volvió a estar disponible en la tienda." : ""}</span>
+                {h.status === "HELD" && first && (
+                  <div className={s.holdActions}>
+                    <button type="button" className={s.btn} onClick={() => void act(() => liveOps.extendHold(h.orderId))}>Dar 5 min más</button>
+                    <button type="button" className={s.btn} onClick={() => confirm(h)}>Confirmar sin pago</button>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <p className={s.help}>Si no pagan a tiempo, la prenda vuelve a estar disponible sola.</p>
+    </section>
+  );
+}
+
 /* ---------- Selected live ---------- */
 
 function SessionView({ id, tenantCode, branchCode, ask, onChanged, onEdit }: { id: string; tenantCode: string; branchCode: string; ask: Ask; onChanged: () => void; onEdit: (v: LiveSession) => void }) {
@@ -582,6 +677,7 @@ function SessionView({ id, tenantCode, branchCode, ask, onChanged, onEdit }: { i
         </section>
       </div>
       <div className={`${s.col} ${s.side}`}>
+        <Holds session={v} ask={ask} />
         <Auctions session={v} ask={ask} />
         {v.status !== "SCHEDULED" && <Chat session={v} ask={ask} />}
       </div>

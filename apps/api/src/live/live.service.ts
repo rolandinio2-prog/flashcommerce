@@ -137,6 +137,28 @@ export class LiveService {
         order by lp.sort_order, p.name`,
       [tenantId, branchId, sessionId],
     );
+    // V3: sizes and colours of each garment, so «Lo quiero» can pick one.
+    const v = await db.query<{
+      parent_id: string;
+      id: string;
+      size: string | null;
+      color: string | null;
+      color_hex: string | null;
+      price: string | null;
+      quantity: number | null;
+      available: boolean;
+    }>(
+      `select c.presentation_parent_id::text as parent_id, c.id::text, c.variant_size as size, c.variant_color as color,
+              c.variant_color_hex as color_hex, coalesce(cbp.price, pbp.price)::text as price, cbp.available_quantity as quantity,
+              (c.active and cbp.is_available) as available
+         from public.live_session_products lp
+         join public.products c on c.tenant_id=lp.tenant_id and c.presentation_parent_id=lp.product_id
+         join public.branch_products cbp on cbp.tenant_id=c.tenant_id and cbp.branch_id=$2::uuid and cbp.product_id=c.id
+         left join public.branch_products pbp on pbp.tenant_id=c.tenant_id and pbp.branch_id=$2::uuid and pbp.product_id=lp.product_id
+        where lp.tenant_id=$1::uuid and lp.session_id=$3::uuid and (c.variant_size is not null or c.variant_color is not null)
+        order by c.presentation_sort_order, c.name`,
+      [tenantId, branchId, sessionId],
+    );
     return r.rows.map((p) => ({
       id: p.id,
       name: p.name,
@@ -145,6 +167,20 @@ export class LiveService {
       price: p.price == null ? null : Number(p.price),
       currency: p.currency ?? 'BOB',
       available: p.active && !!p.available && p.price != null,
+      variants: v.rows
+        .filter((x) => x.parent_id === p.id)
+        .map((x) => ({
+          id: x.id,
+          size: x.size,
+          color: x.color,
+          colorHex: x.color_hex,
+          price: x.price == null ? null : Number(x.price),
+          available:
+            x.available &&
+            x.price != null &&
+            (x.quantity == null || x.quantity > 0),
+          left: x.quantity,
+        })),
     }));
   }
 

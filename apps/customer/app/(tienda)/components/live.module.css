@@ -4,7 +4,7 @@
 @font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
 /* Design v3, En vivo (AeA89): full-screen video, chat and offers on top, input bar at the bottom. */
 .screen, .plain { --primario: #D62828; --primario-suave: #FBEAEA; --primario-texto: #B71F1F; --tinta: #141820; --piedra: #5B6170; --linea: #E2E4E9; --fondo: #F2F3F5; --rojo: #D62828; --ok: #0A7A45; }
-.screen { position: relative; min-height: 100dvh; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; justify-content: flex-end; background: #000; color: #fff; overflow: hidden; font-variant-numeric: tabular-nums; }
+.screen { position: relative; min-height: 100dvh; width: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; justify-content: flex-end; background: #000; color: #fff; overflow: hidden; font-variant-numeric: tabular-nums; }
 .video { position: absolute; inset: 0; }
 .video iframe { width: 100%; height: 100%; border: 0; }
 .videoEmpty { height: 100%; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; font-size: 18px; font-weight: 600; background: #1b1f27; }
@@ -84,7 +84,7 @@
 /* Input bar. */
 .inputBar { position: relative; z-index: 2; padding: 10px 16px max(12px, env(safe-area-inset-bottom, 0px)); background: #000; }
 .inputBar form { display: flex; gap: 10px; }
-.inputBar input { flex: 1; min-width: 0; height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: #ffffff1f; color: #fff; font: inherit; font-size: 15px; }
+.inputBar input { flex: 1; min-width: 0; width: 0; height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: #ffffff1f; color: #fff; font: inherit; font-size: 15px; }
 .inputBar input::placeholder { color: #C9CDD5; }
 .inputBar input:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
 .inputBar button { display: grid; place-items: center; width: 48px; height: 48px; flex-shrink: 0; border: 0; border-radius: 50%; background: #fff; color: var(--primario); cursor: pointer; }
@@ -156,3 +156,37 @@
 /* L3: «Avisarme cuando empiece» is the main action; «Ver la tienda» becomes secondary in the app. */
 .card button.cardButton { width: 100%; border: 0; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .cardButtonLine { display: grid; place-items: center; min-height: 48px; border-radius: 14px; border: 1px solid var(--linea); background: #fff; color: var(--tinta); font-size: 15px; font-weight: 600; text-decoration: none; }
+
+/* V3 «Lo quiero» (designs tN3UO, Vodmi, BZk94, lLy2s). */
+.hold .auctionTop > img { width: 56px; height: 56px; border-radius: 12px; object-fit: contain; background: var(--fondo); flex-shrink: 0; }
+.holdTag { justify-self: start; padding: 4px 10px; border-radius: 8px; background: var(--primario-suave); color: var(--primario-texto); font-size: 12px; font-weight: 600; }
+.holdTagOff { background: var(--fondo); color: var(--piedra); }
+.holdMore { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--fondo); font-size: 13px; line-height: 1.4; }
+.hold .timer b { font-variant-numeric: tabular-nums; }
+.holdSheet { margin: auto auto 0; width: 100%; max-width: 480px; max-height: 90vh; padding: 12px 20px 24px; border: 0; border-radius: 20px 20px 0 0; background: #fff; color: var(--tinta); overflow-y: auto; }
+.holdSheet::backdrop { background: rgb(20 24 32 / 60%); }
+.holdSheet::before { content: ""; display: block; width: 40px; height: 4px; margin: 0 auto 16px; border-radius: 2px; background: var(--linea); }
+.holdForm { display: grid; gap: 16px; }
+.holdHead { display: flex; align-items: center; gap: 12px; }
+.holdHead > img, .holdHead > span { width: 56px; height: 56px; border-radius: 12px; object-fit: contain; background: var(--fondo); flex-shrink: 0; }
+.holdHead > div { flex: 1; min-width: 0; }
+.holdHead h2 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3; }
+.holdHead p { margin: 2px 0 0; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.holdClose { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 22px; background: var(--fondo); color: var(--tinta); cursor: pointer; }
+.holdGroup { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.holdGroup legend { margin-bottom: 10px; padding: 0; font-size: 15px; font-weight: 600; }
+.holdSizes { display: flex; gap: 8px; }
+.holdSizes button { flex: 1; min-width: 0; min-height: 48px; padding: 0 6px; border: 1px solid var(--linea); border-radius: 12px; background: #fff; color: var(--tinta); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.holdSizes button[aria-pressed="true"] { border-color: var(--tinta); background: var(--tinta); color: #fff; }
+.holdSizes .holdSizeOut { border-color: var(--fondo); background: var(--fondo); color: var(--piedra); font-size: 13px; text-decoration: line-through; cursor: not-allowed; }
+.holdColors { display: flex; gap: 12px; }
+.holdColors button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 2px solid var(--linea); border-radius: 50%; background: #fff; cursor: pointer; }
+.holdColors button[aria-pressed="true"] { border-color: var(--tinta); }
+.holdColors span { width: 36px; height: 36px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--linea); }
+.holdField { display: grid; gap: 4px; font-size: 13px; color: var(--piedra); }
+.holdField input { height: 48px; padding: 0 14px; border: 1px solid var(--linea); border-radius: 12px; color: var(--tinta); font: inherit; font-size: 16px; }
+.holdNote { margin: 0; font-size: 13px; line-height: 1.45; color: var(--piedra); text-align: center; }
+.holdSizes button:focus-visible, .holdColors button:focus-visible, .holdClose:focus-visible, .holdField input:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
+.bid:disabled { opacity: 0.6; cursor: default; }
+.hold .holdTimer b { color: var(--primario-texto); }
+.holdSizes .holdSizeOut { text-decoration-thickness: 2px; }
