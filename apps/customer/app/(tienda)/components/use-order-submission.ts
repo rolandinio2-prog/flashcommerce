@@ -4,6 +4,7 @@ import { useRef, type Dispatch, type SetStateAction } from "react";
 import { clearCheckoutDraft } from "../../../lib/checkout-draft";
 import { deliveryCheckoutError } from "../../../lib/delivery-checkout";
 import { followOrderOnThisPhone } from "../../../lib/customer-push";
+import { getShipChoice, setShipChoice, validShipDocument } from "../../../lib/ship-choice";
 import {
   FlashApiError,
   createOrder,
@@ -277,6 +278,14 @@ export function useOrderSubmission({
         customerName: customerName.trim(), customerPhone: customerPhone.trim(),
         customerNotes: customerNotes.trim() || undefined,
       };
+      // V5: «Otra ciudad», a TAKEAWAY sent by courier.
+      const ship = getShipChoice();
+      if (ship.active) {
+        if (!ship.cities.some((c) => c.code === ship.city)) { setCheckoutError('Elige la ciudad a la que enviamos tu pedido.'); return; }
+        if (!validShipDocument(ship.document)) { setCheckoutError('Escribe el carnet de quien recoge, por ejemplo 6543210 LP.'); return; }
+        fulfillment.shipToCity = ship.city;
+        fulfillment.customerDocument = ship.document.trim().toUpperCase().replace(/\s+/g, ' ');
+      }
     }
 
     // -------------------------------------------------------
@@ -572,6 +581,7 @@ export function useOrderSubmission({
 
       setCheckoutOpen(false);
       setOrderType(null);
+      setShipChoice({ active: false, city: '', document: '' });
 
       resetFulfillmentForm();
 

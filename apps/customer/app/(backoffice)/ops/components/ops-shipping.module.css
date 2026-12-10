@@ -1,0 +1,26 @@
+/* V5 «Ops, marcar encomienda como enviada» (kIsb6). */
+.info { margin-top: 16px; display: grid; gap: 4px; padding: 14px; border: 1px solid var(--linea); border-radius: 14px; font-size: 14px; color: var(--tinta); }
+.info p { margin: 0; }
+.infoTitle { font-size: 13px; font-weight: 600; color: var(--piedra); }
+.infoName { font-size: 16px; font-weight: 600; }
+.infoMuted { color: var(--piedra); }
+.info a { color: var(--primario); font-weight: 600; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+.dialog { margin: auto; width: min(480px, calc(100vw - 32px)); padding: 28px; border: 0; border-radius: 20px; background: var(--blanco); color: var(--tinta); }
+.dialog::backdrop { background: rgb(20 24 32 / 0.4); }
+.dialog form { display: grid; gap: 18px; }
+.dialog h2 { margin: 0; font-size: 22px; font-weight: 700; }
+.help { margin: 0; font-size: 14px; line-height: 1.5; color: var(--piedra); }
+.field { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+.field input:not([type="file"]) { height: 44px; padding: 0 12px; border: 1px solid var(--linea); border-radius: 12px; font: inherit; font-size: 15px; font-weight: 400; color: var(--tinta); }
+.photo { display: flex; align-items: center; justify-content: center; min-height: 96px; border: 1px dashed var(--linea); border-radius: 12px; background: var(--fondo); font-size: 14px; font-weight: 600; cursor: pointer; overflow: hidden; }
+.photo:has(input:focus-visible) { outline: 3px solid var(--primario); outline-offset: 2px; }
+.photo img { max-height: 160px; width: auto; object-fit: contain; }
+.error { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--fondo); font-size: 14px; font-weight: 600; color: var(--tinta); }
+.actions { display: flex; justify-content: flex-end; gap: 12px; }
+.secondary, .primary { min-height: 44px; padding: 0 18px; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.secondary { border: 1px solid var(--linea); background: var(--blanco); color: var(--tinta); }
+.primary { border: 0; background: var(--primario); color: var(--blanco); }
+.primary:disabled, .secondary:disabled { opacity: 0.6; cursor: default; }
+.receiptLink { display: inline-flex; align-items: center; min-height: 44px; }

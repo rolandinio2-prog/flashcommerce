@@ -9,7 +9,10 @@ import styles from './tracking-design.module.css';
 import TrackingMapClient from "../../components/tracking-map-client";
 import {
   getOrderDeliveryLocation,
+  getShipment,
+  shipmentReceiptUrl,
   type PublicDeliveryLocation,
+  type ShipmentInfo,
 } from "../../../../lib/flash-api";
 import { useEffect, useRef, useState } from "react";
 import { followOrderOnThisPhone } from "../../../../lib/customer-push";
@@ -122,6 +125,15 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
     document.addEventListener('visibilitychange',wake); window.addEventListener('online',wake); wake();
     return () => { sync.dispose(); document.removeEventListener('visibilitychange',wake); window.removeEventListener('online',wake); };
   }, [trackingToken,order?.orderType,order?.status]);
+  // V5: a courier shipment to another city (null for every other order).
+  const [shipment,setShipment]=useState<ShipmentInfo|null>(null);
+  useResetOnChange([trackingToken],()=>setShipment(null));
+  useEffect(()=>{
+    if(!isUuid(trackingToken)||order?.orderType!=='TAKEAWAY')return;
+    const controller=new AbortController();
+    getShipment(trackingToken,controller.signal).then(r=>setShipment(r.shipment),()=>undefined);
+    return()=>controller.abort();
+  },[trackingToken,order?.orderType,order?.status]);
   if(loading || (order && order.trackingToken!==trackingToken))return <main className={styles.page}><div className={styles.shell}><p role="status" className={styles.notice}>Cargando tu pedido…</p></div></main>;
   if(!order)return <main className={styles.page}><div className={styles.shell}><header className={styles.header}><h1>Seguimiento del pedido</h1></header><div className={styles.notice} role="status"><h2>No pudimos mostrar el pedido</h2><p>{error}</p>{isUuid(trackingToken)&&<p>Volveremos a intentarlo automáticamente.</p>}</div><Link className={styles.back} href="/">Ir al inicio</Link></div></main>;
   const lastEvent=order.tracking?.[order.tracking.length-1];
@@ -131,11 +143,13 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
   const isDelivery=order.orderType==='DELIVERY';
   const deliveryStatus=isDelivery?fcG4114DeliveryLocation?.delivery.status:undefined;
   const enRoute=deliveryStatus==='EN_ROUTE', arrived=deliveryStatus==='ARRIVED';
-  const steps=isDelivery?['Confirmado','Preparando','En camino','Entregado']:['Confirmado','Preparando',order.orderType==='DINE_IN'?'Listo para servir':'Listo para retirar',order.orderType==='DINE_IN'?'Servido':'Retirado'];
-  const current=order.status==='COMPLETED'||deliveryStatus==='DELIVERED'?3:enRoute||arrived?2:order.status==='READY'?(isDelivery?1:2):order.status==='PREPARING'?1:order.status==='CONFIRMED'?0:-1;
-  const title=order.status==='CANCELLED'?'Pedido cancelado':current===3?(isDelivery?'Entregado':'Pedido completado'):arrived?'Tu pedido llegó':enRoute?'En camino':order.status==='READY'?(isDelivery?'Listo para salir':'Listo para retirar'):order.status==='PREPARING'?'Preparando':order.status==='CONFIRMED'?'Confirmado':'Pedido recibido';
+  const shipped=shipment?.status==='SHIPPED';
+  // Design V5 «Seguimiento, enviado por encomienda» (PfRzd): Pagado, Preparando, Enviado, Recogido.
+  const steps=shipment?['Pagado','Preparando','Enviado','Recogido']:isDelivery?['Confirmado','Preparando','En camino','Entregado']:['Confirmado','Preparando',order.orderType==='DINE_IN'?'Listo para servir':'Listo para retirar',order.orderType==='DINE_IN'?'Servido':'Retirado'];
+  const current=shipment?(shipped?2:order.status==='PREPARING'||order.status==='READY'?1:order.paymentStatus==='PAID'?0:-1):order.status==='COMPLETED'||deliveryStatus==='DELIVERED'?3:enRoute||arrived?2:order.status==='READY'?(isDelivery?1:2):order.status==='PREPARING'?1:order.status==='CONFIRMED'?0:-1;
+  const title=order.status==='CANCELLED'?'Pedido cancelado':shipment?(shipped?`Enviado a ${shipment.city.name}`:current>=0?'Preparando tu envío':'Pedido recibido'):current===3?(isDelivery?'Entregado':'Pedido completado'):arrived?'Tu pedido llegó':enRoute?'En camino':order.status==='READY'?(isDelivery?'Listo para salir':'Listo para retirar'):order.status==='PREPARING'?'Preparando':order.status==='CONFIRMED'?'Confirmado':'Pedido recibido';
   const seconds=fcG4114DeliveryLocation?.route?.durationSeconds;
-  const eta=enRoute&&typeof seconds==='number'&&Number.isFinite(seconds)&&seconds>=0?`Llega en unos ${Math.max(1,Math.ceil(seconds/60))} minutos`:arrived?'El repartidor está en tu dirección':STATUS_MESSAGES[order.status];
+  const eta=shipment?(shipped?`Llega en ${shipment.eta} a la oficina de ${shipment.carrier}`:order.paymentStatus==='PAID'?`Va a ${shipment.city.name}. Te avisamos cuando lo despachemos.`:'Paga con QR para que despachemos tu pedido.'):enRoute&&typeof seconds==='number'&&Number.isFinite(seconds)&&seconds>=0?`Llega en unos ${Math.max(1,Math.ceil(seconds/60))} minutos`:arrived?'El repartidor está en tu dirección':STATUS_MESSAGES[order.status];
   const showMap=isDelivery&&Boolean(fcG4114DeliveryLocation?.destination||fcG4114DeliveryLocation?.branchOrigin);
   return <main className={`${styles.page} ${styles.v3} ${mapExpanded ? styles.mapExpanded : ""}`}><div className={styles.shell}>
     <a className={styles.backFloating} href={backHref} aria-label="Volver al pedido"><BackIcon/></a>
@@ -169,16 +183,31 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
         <h2 id="rider-title">Tu repartidor</h2>
         <div className={styles.rider}><span aria-hidden="true">{fcG4114DeliveryLocation.driver.firstName.slice(0,1).toUpperCase()}</span><div><strong>{fcG4114DeliveryLocation.driver.firstName}</strong>{fcG4114DeliveryLocation.driver.plate&&<small>Placa {fcG4114DeliveryLocation.driver.plate}</small>}</div></div>
       </section>}
+      {shipment&&<section aria-labelledby="ship-title" className={styles.block}>
+        <h2 id="ship-title">Datos del envío</h2>
+        <dl className={styles.facts}>
+          {shipment.carrier&&<div><dt>Empresa</dt><dd>{shipment.carrier}</dd></div>}
+          {shipment.waybill&&<div><dt>Número de guía</dt><dd className={styles.tabular}>{shipment.waybill}</dd></div>}
+          <div><dt>Recoge</dt><dd>{shipment.recipient.name}, CI {shipment.recipient.document}</dd></div>
+        </dl>
+        {shipment.hasReceipt&&<a className={styles.receipt} href={shipmentReceiptUrl(trackingToken)} target="_blank" rel="noopener">
+          {/* eslint-disable-next-line @next/next/no-img-element -- private receipt photo served by the API */}
+          <img src={shipmentReceiptUrl(trackingToken)} alt="" width={56} height={56}/>
+          <span><strong>Comprobante de envío</strong><small>Toca para verlo completo</small></span>
+        </a>}
+        {shipped&&<p className={styles.shipNotice}>Para recoger, lleva tu carnet y el número de guía a la oficina de {shipment.carrier} en {shipment.city.name}.</p>}
+      </section>}
       <section aria-labelledby="order-title" className={styles.block}>
         <h2 id="order-title">Tu pedido</h2>
         <div className={styles.orderBox}>
           <ul aria-label="Productos del pedido">{order.items.map((item,index)=><li key={index}><span>{item.quantity} {item.product.name}</span><strong>{formatMoney(item.lineTotal,order.currency)}</strong></li>)}</ul>
           {order.totals.discountTotal>0&&<p><span>Descuento</span><strong>−{formatMoney(order.totals.discountTotal,order.currency)}</strong></p>}
+          {shipment&&<p><span>Envío a {shipment.city.name}</span><strong>{formatMoney(order.totals.deliveryFee,order.currency)}</strong></p>}
           {isDelivery&&<p><span>Envío</span><strong>{formatMoney(order.totals.deliveryFee,order.currency)}</strong></p>}
-          <p className={styles.orderTotal}><span>{order.paymentStatus==='PAID'?'Total pagado':`Total, pago ${PAYMENT_LABELS[order.paymentStatus].toLowerCase()}`}</span><strong>{formatMoney(order.totals.total,order.currency)}</strong></p>
+          <p className={styles.orderTotal}><span>{order.paymentStatus==='PAID'?(shipment?'Total pagado con QR':'Total pagado'):`Total, pago ${PAYMENT_LABELS[order.paymentStatus].toLowerCase()}`}</span><strong>{formatMoney(order.totals.total,order.currency)}</strong></p>
         </div>
         <dl className={styles.facts}>
-          <div><dt>Modalidad</dt><dd>{ORDER_TYPE_LABELS[order.orderType]}</dd></div>
+          <div><dt>Modalidad</dt><dd>{shipment?'Envío a otra ciudad':ORDER_TYPE_LABELS[order.orderType]}</dd></div>
           {order.fulfillment.deliveryAddress&&<div><dt>Dirección</dt><dd>{order.fulfillment.deliveryAddress}</dd></div>}
           {order.fulfillment.tableCode&&<div><dt>Mesa</dt><dd>{order.fulfillment.tableCode}</dd></div>}
           {order.fulfillment.scheduledFor&&<div><dt>Retiro programado</dt><dd>{new Date(order.fulfillment.scheduledFor).toLocaleString('es-BO')}</dd></div>}

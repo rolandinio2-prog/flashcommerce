@@ -639,6 +639,13 @@
 .checkoutContact .contactAutoStatus { margin-top: 12px; border-radius: 12px; font-size: 13px; }
 .checkoutContact .recoveryCodeInput input { width: 100% !important; max-width: none; letter-spacing: .2em; }
 .paymentNote { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--fondo, #F2F3F5); color: var(--tinta, #141820); font-size: 14px; line-height: 1.45; }
+/* V5 «Otra ciudad» (jMDsI): city, price and the ID card of who picks the parcel up. */
+.shipFields { display: flex; flex-direction: column; gap: 8px; }
+.shipFields label { font-size: 14px; font-weight: 600; color: var(--tinta); }
+.shipFields select, .shipFields input { min-height: 48px; width: 100%; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); padding: 0 14px; font: inherit; font-size: 16px; color: var(--tinta); }
+.shipFields input[aria-invalid="true"] { border-color: var(--primario); }
+.shipEta { margin: 0 0 8px; font-size: 14px; color: var(--tinta); font-variant-numeric: tabular-nums; }
+.shipHelp { margin: 4px 0 0; font-size: 13px; color: var(--piedra); }
 .checkoutHint { margin: 0 0 10px; font-size: 13px; color: var(--piedra); text-align: center; }
 .checkoutContact .contactAutoFailure { justify-content: flex-end; margin-top: 8px; }
 .checkoutContact .contactAutoFailure button { border-radius: 12px; font-size: 14px; font-weight: 600; }

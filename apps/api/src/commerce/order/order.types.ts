@@ -36,6 +36,10 @@ export interface CreateOrderInput {
 
   /** R4e: the live session the purchase started from (store live page); counts as a live sale. */
   liveSessionId?: string;
+
+  /** V5: TAKEAWAY sent by courier to another city (city code) and the recipient's ID card. */
+  shipToCity?: string;
+  customerDocument?: string;
 }
 
 export interface CustomerRecoveryEnrollInput {
@@ -212,6 +216,7 @@ export interface OpsOrderRow {
   status: OrderStatus;
   payment_status: OrderPaymentStatus;
   cash_on_delivery?: boolean;
+  ship_city?: string | null;
   order_origin: OrderOrigin;
   currency: string;
   total: string;

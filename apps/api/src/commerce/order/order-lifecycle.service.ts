@@ -129,6 +129,18 @@ export class OrderLifecycleService {
         );
       }
 
+      // V5: a courier shipment is completed only by «Marcar como enviado» (company, waybill and receipt).
+      if (nextStatus === 'COMPLETED') {
+        const shipment = await client.query(
+          'select 1 from public.order_shipments where order_id = $1::uuid',
+          [order.id],
+        );
+        if (shipment.rowCount)
+          throw new ConflictException(
+            'Este pedido va por encomienda: márcalo como enviado con la guía y el comprobante.',
+          );
+      }
+
       if (
         order.order_type === 'DELIVERY' &&
         ['CONFIRMED', 'PREPARING', 'READY'].includes(nextStatus)

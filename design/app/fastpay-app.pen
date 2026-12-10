@@ -21843,6 +21843,2634 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "jMDsI",
+          "x": 0,
+          "y": 2327,
+          "name": "Checkout, envío a otra ciudad",
+          "clip": true,
+          "width": 390,
+          "fill": "$blanco",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "JIsps",
+              "type": "ref",
+              "ref": "c5NW1B",
+              "name": "Status Bar",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "QaLjp",
+              "name": "Screen Header",
+              "width": "fill_container",
+              "gap": 12,
+              "padding": [
+                8,
+                20,
+                16,
+                20
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "zHKaz",
+                  "name": "Back Button",
+                  "width": 44,
+                  "height": 44,
+                  "fill": "$fondo",
+                  "cornerRadius": 22,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "PnlOh",
+                      "name": "Button Icon",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "arrow-left",
+                      "library": "lucide",
+                      "fill": "$tinta"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "n6olJB",
+                  "name": "Title Block",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "wGv3i",
+                      "name": "Screen Title",
+                      "fill": "$tinta",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Confirma tu pedido",
+                      "fontFamily": "$font",
+                      "fontSize": 26,
+                      "fontWeight": "700",
+                      "letterSpacing": -0.5
+                    },
+                    {
+                      "type": "text",
+                      "id": "ERKGe",
+                      "name": "Screen Sub",
+                      "fill": "$piedra",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Boutique Lisbeth, Sucursal Central",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "kRBhN",
+              "name": "Section ¿Cómo lo recibes?",
+              "width": "fill_container",
+              "stroke": "$linea",
+              "strokeWidth": {
+                "top": 1
+              },
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "YAnL8",
+                  "name": "Section Title",
+                  "fill": "$tinta",
+                  "content": "¿Cómo lo recibes?",
+                  "fontFamily": "$font",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "frame",
+                  "id": "Q3Al5",
+                  "name": "Mode Options",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Kxn1j",
+                      "name": "Mode Delivery",
+                      "width": "fill_container",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "wUe3E",
+                          "name": "Mode Icon",
+                          "width": 22,
+                          "height": 22,
+                          "icon": "bike",
+                          "library": "lucide",
+                          "fill": "$piedra"
+                        },
+                        {
+                          "type": "text",
+                          "id": "DlVSL",
+                          "name": "Mode Label",
+                          "fill": "$tinta",
+                          "content": "Delivery",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "mN9UB",
+                          "name": "Mode Meta",
+                          "fill": "$piedra",
+                          "content": "Santa Cruz",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "JGV7I",
+                      "name": "Mode Retiro en tienda",
+                      "width": "fill_container",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "c9Qir",
+                          "name": "Mode Icon",
+                          "width": 22,
+                          "height": 22,
+                          "icon": "store",
+                          "library": "lucide",
+                          "fill": "$piedra"
+                        },
+                        {
+                          "type": "text",
+                          "id": "fFx11",
+                          "name": "Mode Label",
+                          "fill": "$tinta",
+                          "content": "Retiro",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "I83vp3",
+                          "name": "Mode Meta",
+                          "fill": "$piedra",
+                          "content": "En la tienda",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "FAhyL",
+                      "name": "Mode Envío a otra ciudad",
+                      "width": "fill_container",
+                      "fill": "$primario-suave",
+                      "cornerRadius": 14,
+                      "stroke": "$primario",
+                      "strokeWidth": 2,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "padding": 12,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "ImFWG",
+                          "name": "Mode Icon",
+                          "width": 22,
+                          "height": 22,
+                          "icon": "package",
+                          "library": "lucide",
+                          "fill": "$primario-texto"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Xi6Kz",
+                          "name": "Mode Label",
+                          "fill": "$primario-texto",
+                          "content": "Otra ciudad",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "R3ebeF",
+                          "name": "Mode Meta",
+                          "fill": "$piedra",
+                          "content": "Encomienda",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "UnmlV",
+              "name": "Section Dirección de entrega",
+              "width": "fill_container",
+              "stroke": "$linea",
+              "strokeWidth": {
+                "top": 1
+              },
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "qnoZ3",
+                  "name": "Section Title",
+                  "fill": "$tinta",
+                  "content": "¿A qué ciudad lo enviamos?",
+                  "fontFamily": "$font",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "frame",
+                  "id": "EHPKN",
+                  "name": "Address Row",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "KPivP",
+                      "name": "Address Icon Box",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$fondo",
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "nXyWk",
+                          "name": "Pin Icon",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "map-pin",
+                          "library": "lucide",
+                          "fill": "$tinta"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "F8CfXp",
+                      "name": "Address Text",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "DRJvs",
+                          "name": "Address Line",
+                          "fill": "$tinta",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "La Paz",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "OqNOE",
+                          "name": "Address Ref",
+                          "fill": "$piedra",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Envío Bs 25, llega en 1 a 2 días",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "yMnvO",
+                      "name": "Change Button",
+                      "height": 44,
+                      "padding": [
+                        0,
+                        8
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "dj8L9",
+                          "name": "Change Label",
+                          "fill": "$primario",
+                          "content": "Cambiar",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "TwvOd",
+                  "name": "Recojo nota",
+                  "fill": "$piedra",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Recoges en la oficina de la empresa de encomiendas en La Paz, con tu carnet. Te avisamos cuando lo enviemos.",
+                  "lineHeight": 1.4,
+                  "fontFamily": "$font",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Aimv5",
+              "name": "Section Tus datos",
+              "width": "fill_container",
+              "stroke": "$linea",
+              "strokeWidth": {
+                "top": 1
+              },
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "G3Jr1",
+                  "name": "Section Title",
+                  "fill": "$tinta",
+                  "content": "Tus datos",
+                  "fontFamily": "$font",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "frame",
+                  "id": "bIlNh",
+                  "name": "Field Nombre",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "nAyNG",
+                      "name": "Field Label",
+                      "fill": "$piedra",
+                      "content": "Nombre",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Guhed",
+                      "name": "Field Box",
+                      "width": "fill_container",
+                      "height": 52,
+                      "cornerRadius": 12,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "MwX2I",
+                          "name": "Field Value",
+                          "fill": "$tinta",
+                          "content": "Ana Gutiérrez",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "TamUd",
+                  "name": "Field CI",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "xC2cc",
+                      "name": "Field Label",
+                      "fill": "$piedra",
+                      "content": "Carnet de identidad (CI)",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "k9fkr",
+                      "name": "Field Box",
+                      "width": "fill_container",
+                      "height": 52,
+                      "cornerRadius": 12,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "i2js9P",
+                          "name": "Field Value",
+                          "fill": "$tinta",
+                          "content": "6543210 LP",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "X1udYB",
+                  "name": "Field Celular",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "sBhdt",
+                      "name": "Field Label",
+                      "fill": "$piedra",
+                      "content": "Celular",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "S3egb2",
+                      "name": "Field Box",
+                      "width": "fill_container",
+                      "height": 52,
+                      "cornerRadius": 12,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "F4zvZA",
+                          "name": "Field Value",
+                          "fill": "$tinta",
+                          "content": "+591 7 123 4567",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "PvjrW",
+              "name": "Section ¿Cómo pagas?",
+              "width": "fill_container",
+              "stroke": "$linea",
+              "strokeWidth": {
+                "top": 1
+              },
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "oTOAu",
+                  "name": "Section Title",
+                  "fill": "$tinta",
+                  "content": "¿Cómo pagas?",
+                  "fontFamily": "$font",
+                  "fontSize": 18,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "frame",
+                  "id": "hBL9I",
+                  "name": "Pay Pago QR",
+                  "width": "fill_container",
+                  "fill": "$primario-suave",
+                  "cornerRadius": 14,
+                  "stroke": "$primario",
+                  "strokeWidth": 2,
+                  "gap": 12,
+                  "padding": [
+                    12,
+                    14
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "My05V",
+                      "name": "Pay Icon",
+                      "width": 22,
+                      "height": 22,
+                      "icon": "qr-code",
+                      "library": "lucide",
+                      "fill": "$primario-texto"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "MZ8Jz",
+                      "name": "Pay Text",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "M7QDCv",
+                          "name": "Pay Label",
+                          "fill": "$primario-texto",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Pago QR",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "C9MP8",
+                          "name": "Pay Meta",
+                          "fill": "$piedra",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Con la app de tu banco, al confirmar",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "u7pgk",
+                      "name": "Radio",
+                      "width": 22,
+                      "height": 22,
+                      "fill": "$blanco",
+                      "cornerRadius": 11,
+                      "stroke": "$primario",
+                      "strokeWidth": 7
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "SLu5e",
+                  "name": "Pago nota",
+                  "fill": "$piedra",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Los envíos a otra ciudad se pagan antes de despachar, con QR.",
+                  "fontFamily": "$font",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "mY73T",
+              "name": "Summary",
+              "width": "fill_container",
+              "stroke": "$linea",
+              "strokeWidth": {
+                "top": 1
+              },
+              "layout": "vertical",
+              "gap": 10,
+              "padding": [
+                20,
+                20,
+                28,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "oFgUs",
+                  "name": "Summary Line",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "e2Ztu",
+                      "name": "Line Label",
+                      "fill": "$piedra",
+                      "content": "Productos",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "VV2h0",
+                      "name": "Line Value",
+                      "fill": "$tinta",
+                      "content": "Bs 180",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "AEx92",
+                  "name": "Summary Line",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "OOcLk",
+                      "name": "Line Label",
+                      "fill": "$piedra",
+                      "content": "Envío a La Paz",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "jLYrQ",
+                      "name": "Line Value",
+                      "fill": "$tinta",
+                      "content": "Bs 25",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "hzSob",
+                  "name": "Summary Line",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "N7XA1Y",
+                      "name": "Line Label",
+                      "fill": "$tinta",
+                      "content": "Total",
+                      "fontFamily": "$font",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "daPxy",
+                      "name": "Line Value",
+                      "fill": "$tinta",
+                      "content": "Bs 205",
+                      "fontFamily": "$font",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "kyvgB",
+                  "name": "Pay Button",
+                  "width": "fill_container",
+                  "height": 56,
+                  "fill": "$primario",
+                  "cornerRadius": 14,
+                  "padding": [
+                    0,
+                    20
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "LH4f9",
+                      "name": "Pay Button Label",
+                      "fill": "$blanco",
+                      "content": "Pagar con QR",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "J9Ju5M",
+                      "name": "Pay Button Total",
+                      "fill": "$blanco",
+                      "content": "Bs 205",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "700"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "PfRzd",
+          "x": 430,
+          "y": 2327,
+          "name": "Seguimiento, enviado por encomienda",
+          "clip": true,
+          "width": 390,
+          "fill": "$fondo",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "E8aGc5",
+              "type": "ref",
+              "ref": "c5NW1B",
+              "name": "Status Bar",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "MEhdY",
+              "name": "Encabezado",
+              "width": "fill_container",
+              "gap": 12,
+              "padding": [
+                8,
+                20
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "B7lKe4",
+                  "name": "Volver",
+                  "width": 44,
+                  "height": 44,
+                  "fill": "$blanco",
+                  "cornerRadius": 22,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "mgc6g",
+                      "name": "Volver icono",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "arrow-left",
+                      "library": "lucide",
+                      "fill": "$tinta"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "qwRRM",
+                  "name": "Encabezado título",
+                  "fill": "$tinta",
+                  "content": "Tu pedido",
+                  "fontFamily": "$font",
+                  "fontSize": 17,
+                  "fontWeight": "600"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "A5lrWo",
+              "name": "Contenido",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 20,
+              "padding": [
+                8,
+                20,
+                32,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "hFNem",
+                  "name": "Banda estado",
+                  "width": "fill_container",
+                  "fill": "$primario",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 14,
+                  "padding": 20,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "aUdBS",
+                      "name": "Pedido número",
+                      "opacity": 0.85,
+                      "fill": "$blanco",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Pedido #954 de Boutique Lisbeth",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "o22JWX",
+                      "name": "Estado",
+                      "fill": "$blanco",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Enviado a La Paz",
+                      "fontFamily": "$font",
+                      "fontSize": 28,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "kcgne",
+                      "name": "Estado detalle",
+                      "fill": "$blanco",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Llega en 1 a 2 días a la oficina de Trans Copacabana",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "UAECp",
+                      "name": "Progreso",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "r7K1vO",
+                          "name": "Barras",
+                          "width": "fill_container",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 2,
+                              "id": "ncRfj",
+                              "name": "Barra",
+                              "fill": "$blanco",
+                              "width": "fill_container",
+                              "height": 4
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 2,
+                              "id": "tVYZk",
+                              "name": "Barra",
+                              "fill": "$blanco",
+                              "width": "fill_container",
+                              "height": 4
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 2,
+                              "id": "zzX6j",
+                              "name": "Barra",
+                              "fill": "$blanco",
+                              "width": "fill_container",
+                              "height": 4
+                            },
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 2,
+                              "id": "Up3S6",
+                              "name": "Barra",
+                              "opacity": 0.35,
+                              "fill": "$blanco",
+                              "width": "fill_container",
+                              "height": 4
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "iW2rE",
+                          "name": "Etiquetas",
+                          "width": "fill_container",
+                          "justifyContent": "space_between",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Zmx8v",
+                              "name": "Paso Pagado",
+                              "fill": "$blanco",
+                              "content": "Pagado",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "C9Ee6",
+                              "name": "Paso Preparando",
+                              "fill": "$blanco",
+                              "content": "Preparando",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "CE7cf",
+                              "name": "Paso Enviado",
+                              "fill": "$blanco",
+                              "content": "Enviado",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "jwuR3",
+                              "name": "Paso Recogido",
+                              "opacity": 0.75,
+                              "fill": "$blanco",
+                              "content": "Recogido",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "I4vqrB",
+                  "name": "Sección envío",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "eB8UK",
+                      "name": "Envío título",
+                      "fill": "$tinta",
+                      "content": "Datos del envío",
+                      "fontFamily": "$font",
+                      "fontSize": 18,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "YBQQH",
+                      "name": "Caja envío",
+                      "width": "fill_container",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "layout": "vertical",
+                      "gap": 14,
+                      "padding": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "hkFTO",
+                          "name": "Fila Empresa",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "justifyContent": "space_between",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "elllx",
+                              "name": "Empresa etiqueta",
+                              "fill": "$piedra",
+                              "content": "Empresa",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "zy0US",
+                              "name": "Empresa valor",
+                              "fill": "$tinta",
+                              "content": "Trans Copacabana",
+                              "textAlign": "right",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "MnOYD",
+                          "name": "Fila Número de guía",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "justifyContent": "space_between",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "VHAiS",
+                              "name": "Número de guía etiqueta",
+                              "fill": "$piedra",
+                              "content": "Número de guía",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "rJ5a6",
+                              "name": "Número de guía valor",
+                              "fill": "$tinta",
+                              "content": "458213",
+                              "textAlign": "right",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "m7mg9d",
+                          "name": "Fila Recoge",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "justifyContent": "space_between",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "TOCIM",
+                              "name": "Recoge etiqueta",
+                              "fill": "$piedra",
+                              "content": "Recoge",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "uVbKU",
+                              "name": "Recoge valor",
+                              "fill": "$tinta",
+                              "content": "Ana Gutiérrez, CI 6543210 LP",
+                              "textAlign": "right",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "c5GU5",
+                          "name": "Comprobante",
+                          "width": "fill_container",
+                          "fill": "$fondo",
+                          "cornerRadius": 12,
+                          "gap": 12,
+                          "padding": 10,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "lCdOu",
+                              "name": "Comprobante foto",
+                              "width": 56,
+                              "height": 56,
+                              "fill": "$linea",
+                              "cornerRadius": 8,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "ydYH2",
+                                  "name": "Comprobante icono",
+                                  "width": 22,
+                                  "height": 22,
+                                  "icon": "receipt",
+                                  "library": "lucide",
+                                  "fill": "$piedra"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "DINgn",
+                              "name": "Comprobante texto",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "yCgku",
+                                  "name": "Comprobante título",
+                                  "fill": "$tinta",
+                                  "content": "Comprobante de envío",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "aIVOD",
+                                  "name": "Comprobante ayuda",
+                                  "fill": "$piedra",
+                                  "content": "Toca para verlo completo",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "SN5Sm",
+                      "name": "Aviso recojo",
+                      "width": "fill_container",
+                      "fill": "$primario-suave",
+                      "cornerRadius": 14,
+                      "gap": 10,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "VMaFL",
+                          "name": "Aviso icono",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "id-card",
+                          "library": "lucide",
+                          "fill": "$primario-texto"
+                        },
+                        {
+                          "type": "text",
+                          "id": "BcbyN",
+                          "name": "Aviso texto",
+                          "fill": "$primario-texto",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Para recoger, lleva tu carnet y el número de guía a la oficina de Trans Copacabana en La Paz.",
+                          "lineHeight": 1.4,
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "BIpnz",
+                  "name": "Sección pedido",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "SkTw2",
+                      "name": "Pedido título",
+                      "fill": "$tinta",
+                      "content": "Tu pedido",
+                      "fontFamily": "$font",
+                      "fontSize": 18,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tPgfl",
+                      "name": "Caja pedido",
+                      "width": "fill_container",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "layout": "vertical",
+                      "gap": 10,
+                      "padding": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "FGnsf",
+                          "name": "Línea Jean mom fit, 38, celeste",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "justifyContent": "space_between",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "L3E5HL",
+                              "name": "Línea etiqueta",
+                              "fill": "$piedra",
+                              "content": "Jean mom fit, 38, celeste",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "yXzwj",
+                              "name": "Línea valor",
+                              "fill": "$tinta",
+                              "content": "Bs 180",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "wRu77",
+                          "name": "Línea Envío a La Paz",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "justifyContent": "space_between",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "vJLmp",
+                              "name": "Línea etiqueta",
+                              "fill": "$piedra",
+                              "content": "Envío a La Paz",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "hfaNv",
+                              "name": "Línea valor",
+                              "fill": "$tinta",
+                              "content": "Bs 25",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Qh3hu",
+                          "name": "Línea Total pagado con QR",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "justifyContent": "space_between",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "XuTQK",
+                              "name": "Línea etiqueta",
+                              "fill": "$tinta",
+                              "content": "Total pagado con QR",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "W6oDol",
+                              "name": "Línea valor",
+                              "fill": "$tinta",
+                              "content": "Bs 205",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "nZWnN",
+                  "name": "Ayuda",
+                  "width": "fill_container",
+                  "height": 52,
+                  "fill": "$primario-suave",
+                  "cornerRadius": 14,
+                  "gap": 8,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "sXmAp",
+                      "name": "Ayuda icono",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "message-circle",
+                      "library": "lucide",
+                      "fill": "$primario-texto"
+                    },
+                    {
+                      "type": "text",
+                      "id": "wR3og",
+                      "name": "Ayuda texto",
+                      "fill": "$primario-texto",
+                      "content": "¿Problemas con tu pedido?",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "R8Lon",
+          "x": 860,
+          "y": 2327,
+          "name": "En vivo, pagar apartado con envío",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$tinta",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "nGdN3",
+              "type": "ref",
+              "ref": "c5NW1B",
+              "name": "Status Bar",
+              "width": "fill_container",
+              "fill": "$tinta",
+              "descendants": {
+                "S1VGuu": {
+                  "fill": "$blanco"
+                },
+                "gnpej": {
+                  "fill": "$blanco"
+                },
+                "nDjmt": {
+                  "fill": "$blanco"
+                },
+                "N4bxV": {
+                  "fill": "$blanco"
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "tTCAJ",
+              "name": "Video",
+              "metadata": {
+                "type": "unsplash",
+                "username": "rmanshin",
+                "link": "https://unsplash.com/@rmanshin",
+                "author": "Roman Manshin"
+              },
+              "clip": true,
+              "width": "fill_container",
+              "height": "fill_container",
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "https://images.unsplash.com/photo-1744135995007-f1dde493d241?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTYzMTI2NjV8&ixlib=rb-4.1.0&q=80&w=1080",
+                "mode": "cover"
+              },
+              "layout": "vertical",
+              "justifyContent": "space_between",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "h7ZrQ",
+                  "name": "Video Top",
+                  "width": "fill_container",
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 180,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "#14182099",
+                        "position": 0
+                      },
+                      {
+                        "color": "#14182000",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "gap": 12,
+                  "padding": [
+                    12,
+                    20
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "KvMsp",
+                      "name": "Back Button",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "#14182080",
+                      "cornerRadius": 22,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "A36tWr",
+                          "name": "Button Icon",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "arrow-left",
+                          "library": "lucide",
+                          "fill": "$blanco"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tmi64",
+                      "name": "Live Store",
+                      "width": "fill_container",
+                      "gap": 10,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "jMT3k",
+                          "name": "Store Logo",
+                          "width": 40,
+                          "height": 40,
+                          "fill": "#7A3E9D",
+                          "cornerRadius": 12,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "dzq3b",
+                              "name": "Logo Initials",
+                              "fill": "$blanco",
+                              "content": "BL",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "das2f",
+                          "name": "Store Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "xwN3S",
+                              "name": "Store Name",
+                              "fill": "$blanco",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Boutique Lisbeth",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "V0ciY5",
+                              "name": "Viewers",
+                              "fill": "#141820B3",
+                              "cornerRadius": 8,
+                              "gap": 4,
+                              "padding": [
+                                2,
+                                8
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "kO7s9",
+                                  "name": "Viewers Icon",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "eye",
+                                  "library": "lucide",
+                                  "fill": "$blanco"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "lKzxA",
+                                  "name": "Viewers Label",
+                                  "fill": "$blanco",
+                                  "content": "128 mirando",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "kH98s",
+                      "name": "Live Tag",
+                      "fill": "$rojo",
+                      "cornerRadius": 8,
+                      "gap": 5,
+                      "padding": [
+                        4,
+                        8
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "ellipse",
+                          "id": "m6Ekq",
+                          "name": "Live Dot",
+                          "fill": "$blanco",
+                          "width": 6,
+                          "height": 6
+                        },
+                        {
+                          "type": "text",
+                          "id": "KT49l",
+                          "name": "Live Tag Label",
+                          "fill": "$blanco",
+                          "content": "En vivo",
+                          "fontFamily": "$font",
+                          "fontSize": 12,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "B4mBEU",
+                  "name": "Video Bottom",
+                  "width": "fill_container",
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 0,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "#141820E6",
+                        "position": 0
+                      },
+                      {
+                        "color": "#14182000",
+                        "position": 1
+                      }
+                    ]
+                  },
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": [
+                    40,
+                    20,
+                    16,
+                    20
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "j5JgXe",
+                      "name": "Chat",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "kYAjU",
+                          "name": "Chat Message",
+                          "width": 280,
+                          "fill": "#141820B3",
+                          "cornerRadius": 12,
+                          "gap": 6,
+                          "padding": [
+                            6,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "onrp4",
+                              "name": "Chat Text",
+                              "fill": "$blanco",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Carla  Listo, ya la aparté",
+                              "lineHeight": 1.35,
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ySleY",
+                          "name": "Chat Message",
+                          "width": 280,
+                          "fill": "#141820B3",
+                          "cornerRadius": 12,
+                          "gap": 6,
+                          "padding": [
+                            6,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "RUPOv",
+                              "name": "Chat Text",
+                              "fill": "$blanco",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Lisbeth  Gracias Carla, págala y te la envío hoy",
+                              "lineHeight": 1.35,
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "e7T20q",
+                          "x": 0,
+                          "y": 97,
+                          "name": "Chat Message",
+                          "enabled": false,
+                          "width": 280,
+                          "fill": "#141820B3",
+                          "cornerRadius": 12,
+                          "gap": 6,
+                          "padding": [
+                            6,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "e1XjgG",
+                              "name": "Chat Text",
+                              "fill": "$blanco",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Diego  ¿Queda en L?",
+                              "lineHeight": 1.35,
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "h7fEw",
+                      "name": "Auction",
+                      "width": "fill_container",
+                      "fill": "$blanco",
+                      "cornerRadius": 20,
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "i4ImC",
+                          "name": "Etiqueta apartada",
+                          "fill": "$primario-suave",
+                          "cornerRadius": 8,
+                          "gap": 6,
+                          "padding": [
+                            4,
+                            10
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "m8MpJ",
+                              "name": "Etiqueta apartada texto",
+                              "fill": "$primario-texto",
+                              "content": "Apartada para ti",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "mlOAO",
+                          "name": "Auction Head",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "iGefk",
+                              "name": "Auction Photo",
+                              "metadata": {
+                                "type": "unsplash",
+                                "username": "nathanayoola",
+                                "link": "https://unsplash.com/@nathanayoola",
+                                "author": "Nathan Ayoola"
+                              },
+                              "width": 56,
+                              "height": 56,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "https://images.unsplash.com/photo-1694678065720-db5a83607836?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTYzMTI2NjV8&ixlib=rb-4.1.0&q=80&w=1080",
+                                "mode": "cover"
+                              },
+                              "cornerRadius": 12
+                            },
+                            {
+                              "type": "frame",
+                              "id": "rOx65",
+                              "name": "Auction Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "H0upFM",
+                                  "name": "Auction Item",
+                                  "fill": "$tinta",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Polera oversize blanca",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Df2fK",
+                                  "name": "Auction Bid Row",
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "V6nkZl",
+                                      "name": "Bid Label",
+                                      "fill": "$piedra",
+                                      "content": "M, blanco",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "Y8UV7",
+                                      "name": "Bid Value",
+                                      "fill": "$tinta",
+                                      "content": "Bs 85",
+                                      "fontFamily": "$font",
+                                      "fontSize": 16,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "xq0T6",
+                              "name": "Auction Timer",
+                              "layout": "vertical",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "vVmj7",
+                                  "name": "Timer Value",
+                                  "fill": "$primario-texto",
+                                  "content": "9:42",
+                                  "fontFamily": "$font",
+                                  "fontSize": 18,
+                                  "fontWeight": "700"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "GnrfL",
+                                  "name": "Timer Label",
+                                  "fill": "$piedra",
+                                  "content": "para pagar",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "BSI50",
+                          "name": "Otro apartado",
+                          "width": "fill_container",
+                          "fill": "$fondo",
+                          "cornerRadius": 12,
+                          "gap": 8,
+                          "padding": [
+                            10,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "vyiU5",
+                              "name": "Otro apartado texto",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "También apartaste: Jean mom fit, 38, celeste, Bs 180",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "m9lMC",
+                          "name": "Bid Button",
+                          "width": "fill_container",
+                          "height": 52,
+                          "fill": "$primario",
+                          "cornerRadius": 14,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "dwx6s",
+                              "name": "Bid Button Label",
+                              "fill": "$blanco",
+                              "content": "Pagar Bs 265, 2 prendas",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "r0yrBl",
+                      "name": "Products Row",
+                      "width": "fill_container",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "kQd1Z",
+                          "name": "Live Product",
+                          "width": "fill_container",
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "gap": 10,
+                          "padding": [
+                            8,
+                            8,
+                            8,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "WhuV7",
+                              "name": "Product Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "UL10H",
+                                  "name": "Product Name",
+                                  "fill": "$tinta",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Polera básica",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "qLBXq",
+                                  "name": "Product Price",
+                                  "fill": "$tinta",
+                                  "content": "Bs 60",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "M47tQ2",
+                              "name": "Add Button",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "$primario",
+                              "cornerRadius": 22,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "aVetI",
+                                  "name": "Add Icon",
+                                  "width": 20,
+                                  "height": 20,
+                                  "icon": "plus",
+                                  "library": "lucide",
+                                  "fill": "$blanco"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "IMnkR",
+                          "name": "Live Product",
+                          "width": "fill_container",
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "gap": 10,
+                          "padding": [
+                            8,
+                            8,
+                            8,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "vnVGI",
+                              "name": "Product Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "e9xl1s",
+                                  "name": "Product Name",
+                                  "fill": "$tinta",
+                                  "textGrowth": "fixed-width",
+                                  "width": "fill_container",
+                                  "content": "Jean mom fit",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "IZARK",
+                                  "name": "Product Price",
+                                  "fill": "$tinta",
+                                  "content": "Bs 180",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "700"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "O027Nb",
+                              "name": "Add Button",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "$primario",
+                              "cornerRadius": 22,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "pO7jR",
+                                  "name": "Add Icon",
+                                  "width": 20,
+                                  "height": 20,
+                                  "icon": "plus",
+                                  "library": "lucide",
+                                  "fill": "$blanco"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "O2GD1",
+              "name": "Chat Input Bar",
+              "width": "fill_container",
+              "gap": 10,
+              "padding": [
+                12,
+                20,
+                24,
+                20
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "kJAjD",
+                  "name": "Chat Input",
+                  "width": "fill_container",
+                  "height": 48,
+                  "fill": "#2A2F3A",
+                  "cornerRadius": 24,
+                  "padding": [
+                    0,
+                    18
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Pr2ao",
+                      "name": "Chat Placeholder",
+                      "fill": "#C9CDD5",
+                      "content": "Escribe una pregunta",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "uECw3",
+                  "name": "Send Button",
+                  "width": 48,
+                  "height": 48,
+                  "fill": "$blanco",
+                  "cornerRadius": 24,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "r5ebS6",
+                      "name": "Send Icon",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "send",
+                      "library": "lucide",
+                      "fill": "$primario"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "rectangle",
+              "id": "Cnfc5",
+              "layoutPosition": "absolute",
+              "x": 0,
+              "y": 0,
+              "name": "Velo",
+              "fill": "#14182099",
+              "width": 390,
+              "height": 844
+            },
+            {
+              "type": "frame",
+              "id": "N9kXTr",
+              "layoutPosition": "absolute",
+              "x": 0,
+              "y": 214,
+              "name": "Hoja pagar",
+              "width": 390,
+              "height": 630,
+              "fill": "$blanco",
+              "cornerRadius": [
+                20,
+                20,
+                0,
+                0
+              ],
+              "layout": "vertical",
+              "gap": 16,
+              "padding": [
+                12,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "mQDtC",
+                  "name": "Asa fila",
+                  "width": "fill_container",
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "rectangle",
+                      "cornerRadius": 2,
+                      "id": "QT6Ym",
+                      "name": "Asa",
+                      "fill": "$linea",
+                      "width": 40,
+                      "height": 4
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "x3uJvP",
+                  "name": "Hoja encabezado",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "FCp7O",
+                      "name": "Títulos",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "bbn38",
+                          "name": "Hoja título",
+                          "fill": "$tinta",
+                          "content": "¿Cómo lo recibes?",
+                          "fontFamily": "$font",
+                          "fontSize": 18,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "M71kUj",
+                          "name": "Hoja sub",
+                          "fill": "$piedra",
+                          "content": "2 prendas apartadas, Bs 265",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "AG50P",
+                      "name": "Cerrar",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$fondo",
+                      "cornerRadius": 22,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "t6Ljoi",
+                          "name": "Cerrar icono",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "x",
+                          "library": "lucide",
+                          "fill": "$tinta"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "jYMsM",
+                  "name": "Opción Retiro",
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 14,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "gap": 12,
+                  "padding": 14,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "uqfDV",
+                      "name": "Opción icono",
+                      "width": 22,
+                      "height": 22,
+                      "icon": "store",
+                      "library": "lucide",
+                      "fill": "$piedra"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "c1yYq",
+                      "name": "Opción texto",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "gWm2p",
+                          "name": "Opción título",
+                          "fill": "$tinta",
+                          "content": "Retiro en la tienda",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "WZMLJ",
+                          "name": "Opción meta",
+                          "fill": "$piedra",
+                          "content": "Boutique Lisbeth, Sucursal Central",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "c62Wu",
+                      "name": "Radio",
+                      "width": 22,
+                      "height": 22,
+                      "fill": "$blanco",
+                      "cornerRadius": 11,
+                      "stroke": "$linea",
+                      "strokeWidth": 2
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "zlf3n",
+                  "name": "Opción Envío",
+                  "width": "fill_container",
+                  "fill": "$primario-suave",
+                  "cornerRadius": 14,
+                  "stroke": "$primario",
+                  "strokeWidth": 2,
+                  "gap": 12,
+                  "padding": 14,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "TX9la",
+                      "name": "Opción icono",
+                      "width": 22,
+                      "height": 22,
+                      "icon": "package",
+                      "library": "lucide",
+                      "fill": "$primario-texto"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "CAs1m",
+                      "name": "Opción texto",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "D0BYBF",
+                          "name": "Opción título",
+                          "fill": "$primario-texto",
+                          "content": "Otra ciudad",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "XPlL1",
+                          "name": "Opción meta",
+                          "fill": "$piedra",
+                          "content": "Por encomienda, pagas todo ahora",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "JByG4",
+                      "name": "Radio",
+                      "width": 22,
+                      "height": 22,
+                      "fill": "$blanco",
+                      "cornerRadius": 11,
+                      "stroke": "$primario",
+                      "strokeWidth": 7
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "sTO8M",
+                  "name": "Ciudad",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ytK5D",
+                      "name": "Ciudad etiqueta",
+                      "fill": "$piedra",
+                      "content": "Ciudad",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "dw4j9",
+                      "name": "Ciudad caja",
+                      "width": "fill_container",
+                      "height": 48,
+                      "cornerRadius": 12,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ZSWru",
+                          "name": "Ciudad valor",
+                          "fill": "$tinta",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "La Paz",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "LtWhj",
+                          "name": "Ciudad precio",
+                          "fill": "$tinta",
+                          "content": "Bs 25",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "fHjIV",
+                          "name": "Ciudad flecha",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "chevron-down",
+                          "library": "lucide",
+                          "fill": "$tinta"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "mNiun",
+                  "name": "CI",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "F5vT7",
+                      "name": "CI etiqueta",
+                      "fill": "$piedra",
+                      "content": "Carnet de identidad (CI)",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "XAexX",
+                      "name": "CI caja",
+                      "width": "fill_container",
+                      "height": 48,
+                      "cornerRadius": 12,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "YNaL0",
+                          "name": "CI valor",
+                          "fill": "$tinta",
+                          "content": "6543210 LP",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "u637h",
+                  "name": "Recojo nota",
+                  "fill": "$piedra",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Recoges en la oficina de la empresa de encomiendas en La Paz con tu carnet. Usamos tu nombre y celular del apartado.",
+                  "lineHeight": 1.4,
+                  "fontFamily": "$font",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "TQDFL",
+                  "name": "Botón pagar",
+                  "width": "fill_container",
+                  "height": 56,
+                  "fill": "$primario",
+                  "cornerRadius": 14,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "mNZua",
+                      "name": "Pagar texto",
+                      "fill": "$blanco",
+                      "content": "Pagar Bs 290 con QR",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },

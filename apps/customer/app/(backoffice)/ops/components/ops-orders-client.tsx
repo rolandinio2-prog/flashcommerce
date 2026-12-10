@@ -26,6 +26,7 @@ import OpsTablesPanel from "./ops-tables-panel";
 import OpsReservationsPanel from "./ops-reservations-panel";
 import OpsCourierPanel from "../../../(delivery)/_components/ops-courier-panel";
 import OpsLivePanel from "./ops-live-panel";
+import { OpsShipDialog, OpsShipmentInfo } from "./ops-shipping";
 import OpsVideosPanel from "./ops-videos-panel";
 import CommercialLinksPanel from "./commercial-links-panel";
 import { formatMoney } from "../../../../lib/money";
@@ -38,12 +39,13 @@ const LATE_AFTER_MINUTES = 15;
 /** Cards shown per column before «Ver N más». */
 const COLUMN_PREVIEW = 6;
 
-type TypeFilter = "ALL" | "DELIVERY" | "TAKEAWAY" | "DINE_IN";
+type TypeFilter = "ALL" | "DELIVERY" | "TAKEAWAY" | "DINE_IN" | "SHIP";
 const TYPE_FILTERS: { value: TypeFilter; label: string; also?: string }[] = [
   { value: "ALL", label: "Todos" },
   { value: "DELIVERY", label: "Envío" },
   { value: "TAKEAWAY", label: "Para llevar", also: "PICKUP" },
   { value: "DINE_IN", label: "En el local" },
+  { value: "SHIP", label: "Encomienda" },
 ];
 
 /** «18 min», «2 h 5 min», «3 días». */
@@ -318,6 +320,8 @@ export default function OpsOrdersClient({
   const [orders, setOrders] = useState<OperationalOrderWithFulfillment[]>([]);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const selectedOrder = orders.find((order) => order.id === selectedOrderId) ?? null;
+  // V5: the courier order being marked as shipped.
+  const [shipOrder, setShipOrder] = useState<OperationalOrderWithFulfillment | null>(null);
   const panelOpener = useRef<HTMLElement | null>(null);
   function openOrder(id: string, opener: HTMLElement) {
     panelOpener.current = opener;
@@ -732,7 +736,7 @@ export default function OpsOrdersClient({
                               )}
 
                               <p className="mt-1 whitespace-nowrap text-sm font-semibold text-[var(--piedra)]">
-                                {getOrderTypeLabel(order.orderType)}
+                                {order.shipCity ? `Encomienda a ${order.shipCity}` : getOrderTypeLabel(order.orderType)}
                               </p>
                             </div>
 
@@ -947,7 +951,14 @@ export default function OpsOrdersClient({
                                   ACCIÓN OPERATIVA
                               ================================= */}
 
-                          {isReadyDelivery ? (
+                          {detail && order.shipCity && <OpsShipmentInfo orderId={order.id} />}
+
+                          {order.shipCity && order.status === "READY" ? (
+                            <button type="button" className="mt-5 w-full rounded-xl bg-[var(--primario)] px-4 py-3 text-sm font-bold text-white disabled:bg-zinc-400"
+                              disabled={!capabilities?.orderStatuses.includes("COMPLETED")} onClick={() => setShipOrder(order)}>
+                              {capabilities?.orderStatuses.includes("COMPLETED") ? "Marcar como enviado" : "Acción no disponible para tu rol"}
+                            </button>
+                          ) : isReadyDelivery ? (
                             <div className="mt-5 space-y-3">
                               {operationalDriver && (
                                 <p className="text-xs font-semibold text-zinc-600">
@@ -1155,7 +1166,7 @@ export default function OpsOrdersClient({
               const columnOrders = orders.filter(
                 (order) =>
                   order.status === column.status &&
-                  (typeFilter === "ALL" || order.orderType === typeFilter || TYPE_FILTERS.some((f) => f.value === typeFilter && f.also === order.orderType)) &&
+                  (typeFilter === "ALL" || (typeFilter === "SHIP" ? Boolean(order.shipCity) : order.orderType === typeFilter && !(typeFilter === "TAKEAWAY" && order.shipCity)) || TYPE_FILTERS.some((f) => f.value === typeFilter && f.also === order.orderType)) &&
                   (!term ||
                     String(order.orderNumber).toLowerCase().includes(term.replace(/^#/, "")) ||
                     (order.fulfillment?.customerName ?? "").toLowerCase().includes(term)),
@@ -1199,6 +1210,7 @@ export default function OpsOrdersClient({
           </>
         )}
       </div>
+      {shipOrder && <OpsShipDialog order={shipOrder} onClose={() => setShipOrder(null)} onShipped={() => { setShipOrder(null); void loadOrders(); }} />}
       {selectedOrder && activeTab === "ORDERS" && !cashOrder && (
         <div
           className={s.scrim}

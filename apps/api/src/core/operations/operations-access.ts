@@ -156,7 +156,11 @@ export class OperationsGuard implements CanActivate {
         // so a cross-site page still cannot send them without a preflight; Origin is checked below.
         const imageUpload =
           IMAGE_UPLOAD_TYPES.has(contentType) &&
-          /\/ops\/branch-configuration\/images$/.test(request.path ?? '');
+          (/\/ops\/branch-configuration\/images$/.test(request.path ?? '') ||
+            // V5: the photo of the courier receipt when an order is marked shipped.
+            /\/ops\/shipping\/orders\/[0-9a-f-]{36}\/shipped$/i.test(
+              request.path ?? '',
+            ));
         // R5c: the simulated video upload sends the raw video file.
         const videoUpload =
           VIDEO_UPLOAD_TYPES.has(contentType) &&

@@ -15,6 +15,7 @@ import w2 from "../../ops/components/ops-w2.module.css";
 import AdminBranchLocationPanel from "./admin-branch-location-panel";
 import AdminBranchOperationsPanel from "./admin-branch-operations-panel";
 import AdminDeliveryZones from "./admin-delivery-zones";
+import AdminShipping from "./admin-shipping";
 import AdminCatalogSetup from "./admin-catalog-setup";
 import AdminSizeGuides from "./admin-size-guides";
 import AdminDevQrPaymentClient from "./admin-dev-qr-payment-client";
@@ -30,7 +31,7 @@ const SECTIONS: { id: Section; label: string; adminOnly: boolean }[] = [
   { id: "products", label: "Productos y precios", adminOnly: true },
   { id: "store", label: "Tienda", adminOnly: true },
   { id: "branch", label: "Sucursal", adminOnly: true },
-  { id: "delivery", label: "Delivery", adminOnly: true },
+  { id: "delivery", label: "Envíos", adminOnly: true },
   { id: "team", label: "Equipo", adminOnly: false },
   { id: "tests", label: "Pagos de prueba", adminOnly: true },
 ];
@@ -142,7 +143,7 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
             <AdminBranchLocationPanel tenantCode={user.tenantCode} branchCode={user.branchCode} />
           </div>
         )}
-        {current === "delivery" && <AdminDeliveryZones key={"delivery:" + user.tenantCode + ":" + user.branchCode} onOpenLocation={() => go("branch")} />}
+        {current === "delivery" && <><AdminDeliveryZones key={"delivery:" + user.tenantCode + ":" + user.branchCode} onOpenLocation={() => go("branch")} /><AdminShipping key={"shipping:" + user.tenantCode + ":" + user.branchCode} /></>}
         {current === "team" && (
           <div>
             {isAdmin && (

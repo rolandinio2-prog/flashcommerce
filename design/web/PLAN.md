@@ -431,6 +431,43 @@ Queda para el código:
   - el vencido habla de la prenda apartada y ofrece «Apartar otra vez» solo si sigue fijada;
   - en Ops, el reloj se actualiza cada 2 s y el selector de minutos tiene 44 px.
 
+## V5. Envío a todo el país (encomienda), 2026-12-10
+- Decisiones del usuario:
+  - Costo por ciudad: la tienda pone un precio por ciudad y apaga las que no atiende; la clienta ve el costo al elegir su ciudad.
+  - Todo se paga por adelantado con QR (prenda y envío); sin pago no se despacha.
+  - Datos para despachar: nombre, CI, celular y ciudad; la clienta recoge en la oficina de la empresa en su ciudad con su carnet.
+  - Seguimiento: la tienda marca «Enviado» con la empresa, el número de guía y una foto del comprobante; la clienta lo ve en su seguimiento y recibe un aviso.
+- Lote a diseñar:
+  - App: checkout con «Envío a otra ciudad»; seguimiento «Enviado» con guía y comprobante; pagar un apartado del vivo eligiendo retiro o envío.
+  - Web: Administración, tabla de ciudades y precios; Ops, pedido por encomienda y «Marcar como enviado».
+- Pantallas:
+  - `fastpay-app.pen`, «App clientes»: `Checkout, envío a otra ciudad` jMDsI, `Seguimiento, enviado por encomienda` PfRzd, `En vivo, pagar apartado con envío` R8Lon.
+  - `fastpay-web.pen`: `Administración, envíos a otras ciudades` q6Z2u (W4, pestaña «Envíos») y `Ops, marcar encomienda como enviada` kIsb6 (W2, diálogo BAcaZ).
+- Validador: RECHAZADO en la primera pasada. Lo corregido:
+  - Los nombres de las opciones ahora son los mismos en todo el flujo, «Retiro en la tienda» y «Otra ciudad».
+  - Los pedidos de fondo en Ops son ahora de ropa y hay un filtro «Encomienda».
+  - En el panel, los precios van alineados en columna.
+  - Ops usa el mismo pedido #954 que el seguimiento y el celular tiene el formato +591.
+  - La pestaña se llama ahora «Envíos».
+  - Interruptores de 44×26: en código, toda la fila de la ciudad responde al toque (zona ≥ 44 px).
+- Paso a código:
+  - Migración `20261221000100_national_shipping_v5.sql` con tres tablas:
+    - `branch_shipping_settings` y `branch_shipping_cities` guardan la configuración de cada sucursal.
+    - `order_shipments` guarda los datos de cada envío y el comprobante (bytea, privado).
+    - El aviso al cliente dice «enviado» en lugar de «entregado» y no avisa «listo para retirar».
+  - API `apps/api/src/shipping/`:
+    - Ops: `ops/shipping/settings`, `ops/shipping/orders/:id` y `…/shipped` (foto en el cuerpo).
+    - Público: `shipping/options`, `shipping/track/:token`, `…/receipt` y `…/choice` (elección en un apartado del vivo).
+    - El checkout acepta `shipToCity` y `customerDocument` en TAKEAWAY y cobra el envío como `delivery_fee`.
+    - Un pedido por encomienda solo se completa con «Marcar como enviado».
+  - Tienda: «Otra ciudad» en el checkout, «Datos del envío» en el seguimiento y «¿Cómo lo recibes?» al pagar un apartado.
+  - Ops: filtro «Encomienda» y diálogo «Marcar como enviado». Administración: pestaña «Envíos».
+  - Staging v85: el flujo vivo → envío → Ops → seguimiento pasa en el navegador y la suite e2e pasa 36/36.
+- Desvíos:
+  - La pestaña «Envíos» muestra la tarjeta de delivery a domicilio encima de la de otras ciudades.
+  - La lista de ciudades incluye Santa Cruz; la tienda la deja apagada.
+  - Cuando el pedido está pagado y todavía no se despachó, el seguimiento dice «Preparando tu envío».
+
 ## V4. Conectar YouTube (detectar el vivo), 2026-12-09
 - Decisión del usuario: la tienda conecta su canal una vez con permiso de solo lectura (`youtube.readonly`); cuando transmite en YouTube, FastPay detecta el vivo y lo muestra en la tienda. Crear transmisiones desde FastPay queda fuera.
 - Pantalla (`fastpay-web.pen`, «W6 En vivo»): `Ops, en vivo YouTube` c8rLB con `YouTube sin conectar` Ms8wZ, `YouTube esperando vivo` Wth6B, `YouTube vivo detectado` Am4Oz y `YouTube reconectar` rjriR.

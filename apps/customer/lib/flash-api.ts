@@ -261,6 +261,58 @@ export interface FlashOrderFulfillmentInput {
   deliveryReference?: string;
   customerNotes?: string;
   liveSessionId?: string;
+  /** V5: TAKEAWAY sent by courier to another city, and the ID card of who picks it up. */
+  shipToCity?: string;
+  customerDocument?: string;
+}
+
+/** V5 «Envío a todo el país». */
+export interface ShippingCity { code: string; name: string; price: number; eta: string }
+export interface ShipmentInfo {
+  orderId: string;
+  city: { code: string; name: string };
+  price: number;
+  eta: string;
+  recipient: { name: string; document: string; phone: string };
+  status: 'PENDING' | 'SHIPPED';
+  carrier: string | null;
+  waybill: string | null;
+  hasReceipt: boolean;
+  shippedAt: string | null;
+}
+export interface ShippingSettings {
+  enabled: boolean;
+  carrier: string | null;
+  dispatchEta: string | null;
+  cities: { code: string; name: string; price: number | null; eta: string | null; enabled: boolean }[];
+}
+export function getShippingOptions(tenant: string, branch: string, signal?: AbortSignal) {
+  return apiRequest<{ cities: ShippingCity[] }>('/api/v1/shipping/options?tenant=' + encodeURIComponent(tenant) + '&branch=' + encodeURIComponent(branch), { cache: 'no-store', signal });
+}
+export function getShipment(trackingToken: string, signal?: AbortSignal) {
+  return apiRequest<{ shipment: ShipmentInfo | null }>('/api/v1/shipping/track/' + encodeURIComponent(trackingToken), { cache: 'no-store', signal });
+}
+export function shipmentReceiptUrl(trackingToken: string) {
+  return getApiUrl() + '/api/v1/shipping/track/' + encodeURIComponent(trackingToken) + '/receipt';
+}
+/** A live hold chooses pickup or shipping before paying. */
+export function chooseHoldShipping(trackingToken: string, value: { mode: 'PICKUP' } | { mode: 'SHIP'; city: string; document: string }) {
+  return apiRequest<{ deliveryFee: number; total: number }>('/api/v1/shipping/track/' + encodeURIComponent(trackingToken) + '/choice', { method: 'POST', body: JSON.stringify(value) });
+}
+export function getShippingSettings(signal?: AbortSignal) {
+  return apiRequest<ShippingSettings>('/api/v1/ops/shipping/settings', { cache: 'no-store', signal });
+}
+export function saveShippingSettings(value: { enabled: boolean; carrier: string | null; dispatchEta: string | null; cities: { code: string; price: number; eta: string; enabled: boolean }[] }) {
+  return apiRequest<ShippingSettings>('/api/v1/ops/shipping/settings', { method: 'PATCH', body: JSON.stringify(value) });
+}
+export function getOrderShipment(orderId: string, signal?: AbortSignal) {
+  return apiRequest<{ shipment: ShipmentInfo | null }>('/api/v1/ops/shipping/orders/' + encodeURIComponent(orderId), { cache: 'no-store', signal });
+}
+export function orderShipmentReceiptUrl(orderId: string) {
+  return getApiUrl() + '/api/v1/ops/shipping/orders/' + encodeURIComponent(orderId) + '/receipt';
+}
+export function markOrderShipped(orderId: string, value: { carrier: string; waybill: string; receipt: Blob }) {
+  return apiRequest<{ shipment: ShipmentInfo }>('/api/v1/ops/shipping/orders/' + encodeURIComponent(orderId) + '/shipped?carrier=' + encodeURIComponent(value.carrier) + '&waybill=' + encodeURIComponent(value.waybill), { method: 'POST', body: value.receipt, headers: { 'Content-Type': value.receipt.type } });
 }
 
 const LIVE_KEY = "flash_live_origin";
@@ -1298,6 +1350,8 @@ export interface OperationalOrder {
   paymentStatus: OrderPaymentStatus;
   /** The customer chose cash on delivery: the driver collects it, preparation is not blocked. */
   cashOnDelivery?: boolean;
+  /** V5: the city of a courier shipment (null when it is not one). */
+  shipCity?: string | null;
   orderOrigin: OrderOrigin;
   currency: string;
   total: number;

@@ -47,6 +47,12 @@ import {
 } from './order.types';
 import { OrderTrackingService } from './order-tracking.service';
 import { CustomerRecoveryService } from './customer-recovery.service';
+import {
+  ShippingService,
+  type ShippingQuote,
+  shippingCity,
+  shippingDocument,
+} from '../../shipping/shipping.service';
 
 type CustomerRecoverySessionRow = Awaited<
   ReturnType<CustomerRecoveryService['findCustomerRecoverySessionByToken']>
@@ -100,6 +106,8 @@ interface PersistOrderContext {
   deliveryLatitude: CreateOrderInput['deliveryLatitude'];
   deliveryLongitude: CreateOrderInput['deliveryLongitude'];
   pricedOrderItems: CheckoutItemRow[];
+  shippingQuote: ShippingQuote | null;
+  shipping: { city: string; document: string } | null;
 }
 
 @Injectable()
@@ -109,6 +117,7 @@ export class CheckoutService {
     private readonly deliveryCheckout: DeliveryCheckoutService,
     private readonly orderTracking: OrderTrackingService,
     private readonly customerRecovery: CustomerRecoveryService,
+    private readonly shippingService: ShippingService,
   ) {}
 
   // =======================================================
@@ -1249,6 +1258,27 @@ export class CheckoutService {
           : deliveryQuote.deliveryFee;
       }
 
+      // V5: a TAKEAWAY sent by courier to another city; its price is charged as the delivery fee.
+      let shipping: { city: string; document: string } | null = null;
+      let shippingQuote: ShippingQuote | null = null;
+      if (input.shipToCity !== undefined && input.shipToCity !== null) {
+        if (orderType !== 'TAKEAWAY' || pos || tableContext || reservationContext)
+          throw new BadRequestException(
+            'El envío a otra ciudad solo se pide desde la tienda.',
+          );
+        shipping = {
+          city: shippingCity(input.shipToCity),
+          document: shippingDocument(input.customerDocument),
+        };
+        shippingQuote = await this.shippingService.quote(
+          client,
+          cart.tenant_id,
+          cart.branch_id,
+          shipping.city,
+        );
+        deliveryFee = shippingQuote.price;
+      }
+
       const total = subtotal - discountTotal + deliveryFee;
 
       if (orderType === 'DELIVERY' && deliveryQuote && deliveryRouteSnapshot) {
@@ -1365,6 +1395,8 @@ export class CheckoutService {
         deliveryLatitude,
         deliveryLongitude,
         pricedOrderItems,
+        shippingQuote,
+        shipping,
       });
     });
   }
@@ -1553,6 +1585,8 @@ export class CheckoutService {
       deliveryLatitude,
       deliveryLongitude,
       pricedOrderItems,
+      shippingQuote,
+      shipping,
     } = ctx;
     if (
       input.requireRecoveryProfile &&
@@ -1722,6 +1756,17 @@ export class CheckoutService {
       quantities: quantitiesByProduct,
       names: new Map(items.map((item) => [item.product_id, item.name])),
     });
+
+    if (shippingQuote && shipping) {
+      if (!customerName || !customerPhone)
+        throw new Error('Shipping checkout invariant failed');
+      await this.shippingService.attach(
+        client,
+        { tenantId: cart.tenant_id, branchId: cart.branch_id, orderId: order.id },
+        shippingQuote,
+        { name: customerName, document: shipping.document, phone: customerPhone },
+      );
+    }
 
     if (pos)
       await client.query(
@@ -1938,6 +1983,14 @@ export class CheckoutService {
                 },
               }
             : null,
+
+        shipping: shippingQuote
+          ? {
+              city: { code: shippingQuote.cityCode, name: shippingQuote.cityName },
+              price: shippingQuote.price,
+              eta: shippingQuote.eta,
+            }
+          : null,
 
         reservation: reservationContext
           ? {

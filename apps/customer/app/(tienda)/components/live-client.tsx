@@ -254,7 +254,7 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
           </section>
         )}
         {live && s && <LiveAuctionBox sessionId={s.id} menuHref={menuHref} />}
-        {live && s && <LiveHoldBox sessionId={s.id} pinned={pinned} />}
+        {live && s && <LiveHoldBox sessionId={s.id} pinned={pinned} tenant={tenant} branch={branch} store={data.tenant.name} />}
         </div>
         {(scheduled || ended || live) && (pinned || others.length > 0) && (
           <p className={`${styles.productsLabel} ${live ? styles.productsLabelLive : ""}`}>{scheduled ? "Lo que vas a ver" : ended ? "Se mostraron en el vivo" : "Productos del vivo"}</p>
