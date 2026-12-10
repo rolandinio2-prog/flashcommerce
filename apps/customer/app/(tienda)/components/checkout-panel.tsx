@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import CheckoutContact from "./checkout-contact";
 import CheckoutModeSelector from "./checkout-mode-selector";
 import DeliveryQuoteSummary from "./delivery-quote-summary";
@@ -82,6 +83,7 @@ export default function CheckoutPanel() {
     totalAmount,
   } = useCheckout();
   const ship = useShipChoice();
+  const [showAllCities, setShowAllCities] = useState(false);
   const currency = cartItems[0]?.product.currency ?? 'BOB';
   const shipping = orderType === 'TAKEAWAY' && ship.active;
   const shipCity = shipping ? ship.cities.find((c) => c.code === ship.city) ?? null : null;
@@ -262,21 +264,39 @@ export default function CheckoutPanel() {
               </div>
             )}
 
-            {/* Design V5 «Checkout, envío a otra ciudad» (jMDsI): city, price and the ID card for pickup. */}
+            {/* Design V5 UX v2 «Checkout, envío a otra ciudad v2» (fwQ6t): a city list to tap, how it arrives, and the ID card. */}
             {orderType === "TAKEAWAY" && ship.active && (
               <div className={orderStyles.shipFields}>
-                <label htmlFor="shipCity">¿A qué ciudad lo enviamos?</label>
-                <select id="shipCity" value={ship.city} disabled={orderBusy}
-                  onChange={(e) => { setShipChoice({ city: e.target.value }); setCheckoutError(null); }}>
-                  <option value="">Elige la ciudad</option>
-                  {ship.cities.map((c) => <option key={c.code} value={c.code}>{c.name}, envío {formatMoney(c.price, currency)}</option>)}
-                </select>
-                {shipCity && <p className={orderStyles.shipEta}>Envío {formatMoney(shipCity.price, currency)}, llega en {shipCity.eta}</p>}
-                {shipCity && <p id="shipPickup" className={orderStyles.shipHelp}>Recoges en la oficina de la empresa de encomiendas en {shipCity.name}, con tu carnet. Te avisamos cuando lo enviemos.</p>}
+                <fieldset className={orderStyles.shipCities}>
+                  <legend>¿A qué ciudad lo enviamos?</legend>
+                  {(showAllCities ? ship.cities : ship.cities.slice(0, 4).concat(shipCity && !ship.cities.slice(0, 4).includes(shipCity) ? [shipCity] : [])).map((c) => (
+                    <label key={c.code} className={orderStyles.shipCity}>
+                      <input type="radio" name="shipCity" value={c.code} checked={ship.city === c.code} disabled={orderBusy}
+                        onChange={() => { setShipChoice({ city: c.code }); setCheckoutError(null); }} />
+                      <span className={orderStyles.shipCityText}><strong>{c.name}</strong><small>Llega en {c.eta}</small></span>
+                      <span className={orderStyles.shipCityPrice}>{formatMoney(c.price, currency)}</span>
+                    </label>
+                  ))}
+                  {!showAllCities && ship.cities.length > 4 && (
+                    <button type="button" className={orderStyles.shipMore} onClick={() => setShowAllCities(true)}>
+                      Ver {ship.cities.length - 4} {ship.cities.length - 4 === 1 ? 'ciudad' : 'ciudades'} más
+                    </button>
+                  )}
+                </fieldset>
+                {shipCity && (
+                  <div id="shipPickup" className={orderStyles.shipSteps}>
+                    <strong>Así llega tu pedido</strong>
+                    <ol>
+                      <li><b>La tienda lo despacha</b> Te avisamos con el número de guía. Desde ahí, llega en el plazo de tu ciudad.</li>
+                      <li><b>Recoges con tu carnet</b> En la oficina de la empresa de encomiendas en {shipCity.name}.</li>
+                    </ol>
+                  </div>
+                )}
                 <label htmlFor="shipDocument">Carnet de identidad (CI)</label>
                 <input id="shipDocument" value={ship.document} inputMode="text" autoComplete="off" placeholder="Ej.: 6543210 LP" disabled={orderBusy}
-                  aria-invalid={Boolean(ship.document && !validShipDocument(ship.document))} aria-describedby={shipCity ? "shipPickup" : undefined}
+                  aria-invalid={Boolean(ship.document && !validShipDocument(ship.document))} aria-describedby="shipDocumentHelp"
                   onChange={(e) => setShipChoice({ document: e.target.value })} />
+                <p id="shipDocumentHelp" className={orderStyles.shipHelp}>La empresa te lo pide al entregar. Escribe el nombre tal como aparece en tu carnet.</p>
               </div>
             )}
 

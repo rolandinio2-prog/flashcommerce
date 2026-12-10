@@ -51,10 +51,13 @@ export function OpsShipDialog({ order, onClose, onShipped }: { order: Operationa
   const [preview, setPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [shipment, setShipment] = useState<ShipmentInfo | null>(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     dialog.current?.showModal();
     const c = new AbortController();
+    getOrderShipment(order.id, c.signal).then((r) => setShipment(r.shipment), () => undefined);
     // The store's usual company, from Administración › Envíos (only admins can read it).
     getShippingSettings(c.signal).then((v) => setCarrier((x) => x || v.carrier || ""), () => undefined);
     return () => c.abort();
@@ -62,6 +65,9 @@ export function OpsShipDialog({ order, onClose, onShipped }: { order: Operationa
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
   const name = order.fulfillment?.customerName?.split(" ")[0] || "La clienta";
+  const label = shipment
+    ? `Para: ${shipment.recipient.name}\nCI ${shipment.recipient.document}, cel. ${shipment.recipient.phone}\nDestino: ${shipment.city.name}, recoge en oficina`
+    : "";
   const submit = async () => {
     if (!carrier.trim()) return setError("Escribe la empresa de encomiendas.");
     if (!waybill.trim()) return setError("Escribe el número de guía.");
@@ -82,6 +88,17 @@ export function OpsShipDialog({ order, onClose, onShipped }: { order: Operationa
       <form method="dialog" noValidate onSubmit={(e) => { e.preventDefault(); void submit(); }}>
         <h2 id="ship-title">Marcar como enviado</h2>
         <p className={s.help}>{name} verá estos datos en el seguimiento y le avisaremos que su pedido va en camino.</p>
+        {/* Design V5 UX v2 «Ops, marcar encomienda como enviada v2» (qeFYG): what to write on the parcel, ready to copy. */}
+        {label && (
+          <div className={s.parcel}>
+            <div className={s.parcelHead}>
+              <strong>Escribe esto en el paquete</strong>
+              <button type="button" className={s.secondary} onClick={() => { navigator.clipboard?.writeText(label).then(() => { setCopied(true); setTimeout(() => setCopied(false), 3000); }, () => undefined); }}>{copied ? "Copiado" : "Copiar"}</button>
+            </div>
+            <p className={s.parcelText}>{label}</p>
+            <span role="status" className="sr-only">{copied ? "Datos del paquete copiados" : ""}</span>
+          </div>
+        )}
         <label className={s.field}>Empresa de encomiendas
           <input value={carrier} onChange={(e) => setCarrier(e.target.value)} maxLength={60} disabled={busy} placeholder="Ej.: Trans Copacabana" />
         </label>
@@ -94,7 +111,7 @@ export function OpsShipDialog({ order, onClose, onShipped }: { order: Operationa
             {preview
               // eslint-disable-next-line @next/next/no-img-element -- local preview of the photo being uploaded
               ? <img src={preview} alt="Comprobante elegido" />
-              : <span>Subir o tomar foto</span>}
+              : <span className={s.photoText}><strong>Toma una foto del comprobante</strong><small>Que se lea el número de guía. También puedes subirla desde tu galería.</small></span>}
             <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="sr-only" aria-labelledby="ship-photo-label" disabled={busy}
               onChange={async (e) => {
                 const file = e.target.files?.[0];

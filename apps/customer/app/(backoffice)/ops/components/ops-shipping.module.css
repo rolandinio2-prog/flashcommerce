@@ -23,4 +23,9 @@
 .secondary { border: 1px solid var(--linea); background: var(--blanco); color: var(--tinta); }
 .primary { border: 0; background: var(--primario); color: var(--blanco); }
 .primary:disabled, .secondary:disabled { opacity: 0.6; cursor: default; }
+.parcel { display: grid; gap: 8px; padding: 14px; border-radius: 14px; background: var(--fondo); }
+.parcelHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
+.parcelText { margin: 0; white-space: pre-line; font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.photoText { display: grid; gap: 4px; padding: 16px; text-align: center; }
+.photoText small { font-size: 13px; font-weight: 400; color: var(--piedra); }
 .receiptLink { display: inline-flex; align-items: center; min-height: 44px; }

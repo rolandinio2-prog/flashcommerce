@@ -127,6 +127,7 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
   }, [trackingToken,order?.orderType,order?.status]);
   // V5: a courier shipment to another city (null for every other order).
   const [shipment,setShipment]=useState<ShipmentInfo|null>(null);
+  const [waybillCopied,setWaybillCopied]=useState(false);
   useResetOnChange([trackingToken],()=>setShipment(null));
   useEffect(()=>{
     if(!isUuid(trackingToken)||order?.orderType!=='TAKEAWAY')return;
@@ -183,19 +184,28 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
         <h2 id="rider-title">Tu repartidor</h2>
         <div className={styles.rider}><span aria-hidden="true">{fcG4114DeliveryLocation.driver.firstName.slice(0,1).toUpperCase()}</span><div><strong>{fcG4114DeliveryLocation.driver.firstName}</strong>{fcG4114DeliveryLocation.driver.plate&&<small>Placa {fcG4114DeliveryLocation.driver.plate}</small>}</div></div>
       </section>}
+      {/* Design V5 UX v2 «Seguimiento, enviado por encomienda v2» (sytUg): what to take to the courier office, first. */}
+      {shipped&&shipment&&<section aria-labelledby="pickup-title" className={`${styles.block} ${styles.pickup}`}>
+        <h2 id="pickup-title">Para recoger tu pedido</h2>
+        <p className={styles.pickupLead}>Ve a la oficina de {shipment.carrier} en {shipment.city.name} y muestra esto:</p>
+        {shipment.waybill&&<div className={styles.pickupRow}>
+          <span><small>Número de guía</small><strong className={styles.pickupWaybill}>{shipment.waybill}</strong></span>
+          <button type="button" className={styles.copyButton} onClick={()=>{navigator.clipboard?.writeText(shipment.waybill??'').then(()=>{setWaybillCopied(true);setTimeout(()=>setWaybillCopied(false),3000);},()=>undefined);}}>{waybillCopied?'Copiado':'Copiar'}</button>
+        </div>}
+        <div className={styles.pickupRow}><span><small>Carnet de quien recoge</small><strong>{shipment.recipient.name}, {shipment.recipient.document}</strong></span></div>
+        <span role="status" className={styles.srOnly}>{waybillCopied?'Número de guía copiado':''}</span>
+      </section>}
       {shipment&&<section aria-labelledby="ship-title" className={styles.block}>
-        <h2 id="ship-title">Datos del envío</h2>
+        <h2 id="ship-title">Envío</h2>
         <dl className={styles.facts}>
           {shipment.carrier&&<div><dt>Empresa</dt><dd>{shipment.carrier}</dd></div>}
-          {shipment.waybill&&<div><dt>Número de guía</dt><dd className={styles.tabular}>{shipment.waybill}</dd></div>}
-          <div><dt>Recoge</dt><dd>{shipment.recipient.name}, CI {shipment.recipient.document}</dd></div>
+          {!shipped&&<div><dt>Recoge</dt><dd>{shipment.recipient.name}, CI {shipment.recipient.document}</dd></div>}
         </dl>
         {shipment.hasReceipt&&<a className={styles.receipt} href={shipmentReceiptUrl(trackingToken)} target="_blank" rel="noopener">
           {/* eslint-disable-next-line @next/next/no-img-element -- private receipt photo served by the API */}
           <img src={shipmentReceiptUrl(trackingToken)} alt="" width={56} height={56}/>
           <span><strong>Comprobante de envío</strong><small>Toca para verlo completo</small></span>
         </a>}
-        {shipped&&<p className={styles.shipNotice}>Para recoger, lleva tu carnet y el número de guía a la oficina de {shipment.carrier} en {shipment.city.name}.</p>}
       </section>}
       <section aria-labelledby="order-title" className={styles.block}>
         <h2 id="order-title">Tu pedido</h2>
