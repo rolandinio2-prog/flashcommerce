@@ -723,7 +723,13 @@ function YoutubeCard({ ask, onPasteLink, onOpenLive, revision }: { ask: Ask; onP
       <span className={`${s.tag} ${s.tagOk}`}>{ICheck}Conectado</span>
       <h2 id="yt-title" className={s.sr}>YouTube conectado</h2>
       {channel}
-      <p className={s.notice}>{IHourglass}<span>Esperando tu vivo. Empieza a transmitir en YouTube y aparecerá aquí en menos de un minuto.</span></p>
+      {c.problem === "LIVE_NOT_ENABLED" ? (
+        <p className={s.notice} role="status">{IHourglass}<span>Tu canal todavía no puede transmitir en vivo. Actívalo en YouTube Studio, en Crear, Transmitir en vivo; YouTube puede tardar hasta 24 horas. Después tu vivo aparecerá aquí solo.</span></p>
+      ) : c.problem === "CHECK_FAILED" ? (
+        <p className={s.notice} role="status">{IHourglass}<span>No pudimos revisar tu canal en YouTube. Lo intentamos de nuevo cada minuto; si sigue así, desconecta y vuelve a conectar.</span></p>
+      ) : (
+        <p className={s.notice}>{IHourglass}<span>Esperando tu vivo. Empieza a transmitir en YouTube y aparecerá aquí en menos de un minuto.</span></p>
+      )}
       {feedback}
       <div className={s.row}><button type="button" className={s.btn} disabled={busy} onClick={() => void disconnect()}>{IUnlink}Desconectar</button></div>
     </section>

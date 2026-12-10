@@ -180,7 +180,16 @@ export class YoutubeApi {
     const r = await fetch(`https://www.googleapis.com/youtube/v3/${path}`, {
       headers: { authorization: `Bearer ${accessToken}` },
     });
-    if (!r.ok) throw new Error(`YOUTUBE_HTTP_${r.status}`);
+    if (!r.ok) {
+      // Keep YouTube's reason (e.g. liveStreamingNotEnabled) so the card can say what to fix.
+      const body = (await r.json().catch(() => null)) as {
+        error?: { errors?: { reason?: string }[] };
+      } | null;
+      const reason = body?.error?.errors?.[0]?.reason;
+      throw new Error(
+        `YOUTUBE_HTTP_${r.status}${reason ? `:${reason.slice(0, 60)}` : ''}`,
+      );
+    }
     return (await r.json()) as T;
   }
 
@@ -223,7 +232,17 @@ export class YoutubeApi {
   }
 }
 
+/** What the shop can fix, from the last failed check. */
+export function problemOf(
+  lastError: string | null | undefined,
+): 'LIVE_NOT_ENABLED' | 'CHECK_FAILED' | null {
+  if (!lastError || lastError === 'invalid_grant') return null;
+  if (lastError.includes('liveStreamingNotEnabled')) return 'LIVE_NOT_ENABLED';
+  return 'CHECK_FAILED';
+}
+
 interface ConnectionRow {
+  last_error?: string | null;
   tenant_id: string;
   branch_id: string;
   channel_title: string;
@@ -290,7 +309,7 @@ export class LiveYoutubeService
       }
     >(
       `select c.channel_title, c.channel_handle, c.channel_thumbnail_url, c.status, c.live_video_id,
-              c.connected_at::text, c.last_checked_at::text, c.live_session_id::text,
+              c.connected_at::text, c.last_checked_at::text, c.live_session_id::text, c.last_error,
               s.title as live_title, s.started_at::text as live_started_at, s.status as live_status
          from public.live_youtube_connections c
          left join public.live_sessions s on s.id=c.live_session_id
@@ -308,6 +327,7 @@ export class LiveYoutubeService
             thumbnailUrl: c.channel_thumbnail_url,
             connectedAt: c.connected_at,
             lastCheckedAt: c.last_checked_at,
+            problem: problemOf(c.last_error),
             live:
               c.live_session_id && c.live_status === 'LIVE'
                 ? {
@@ -416,11 +436,17 @@ export class LiveYoutubeService
     );
     for (const c of r.rows) {
       if (this.stopped) return;
-      await this.check(c).catch((e: unknown) =>
-        this.logger.warn(
-          `LIVE_YOUTUBE_CHECK_FAILED: ${e instanceof Error ? e.message : 'unknown'}`,
-        ),
-      );
+      await this.check(c).catch(async (e: unknown) => {
+        const msg = e instanceof Error ? e.message : 'unknown';
+        this.logger.warn(`LIVE_YOUTUBE_CHECK_FAILED: ${msg}`);
+        await this.db
+          .query(
+            `update public.live_youtube_connections set last_error=$3, last_checked_at=now(), updated_at=now()
+              where tenant_id=$1::uuid and branch_id=$2::uuid`,
+            [c.tenant_id, c.branch_id, msg.slice(0, 200)],
+          )
+          .catch(() => undefined);
+      });
     }
   }
 
