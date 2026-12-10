@@ -23,6 +23,7 @@ import {
 import type { StaffAuthenticatedRequest } from '../core/staff/staff.types';
 import { LiveAuctionsService } from './live-auctions.service';
 import { LiveFollowsService } from './live-follows.service';
+import { LiveHoldsService } from './live-holds.service';
 import { LiveService } from './live.service';
 import { LiveYoutubeService } from './live-youtube.service';
 
@@ -54,7 +55,43 @@ export class OpsLiveController {
     private readonly live: LiveService,
     private readonly auctions: LiveAuctionsService,
     private readonly youtube: LiveYoutubeService,
+    private readonly holds: LiveHoldsService,
   ) {}
+
+  // V3 «Lo quiero»
+  @Get('sessions/:id/holds')
+  @OperationPermission('live.manage')
+  listHolds(@Req() r: StaffAuthenticatedRequest, @Param('id') id: string) {
+    return this.holds.list(r.staff, id);
+  }
+
+  @Patch('sessions/:id/hold-minutes')
+  @OperationPermission('live.manage')
+  holdMinutes(
+    @Req() r: StaffAuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() body: { minutes?: unknown },
+  ) {
+    return this.holds.setMinutes(r.staff, id, body);
+  }
+
+  @Post('holds/:orderId/extend')
+  @OperationPermission('live.manage')
+  extendHold(
+    @Req() r: StaffAuthenticatedRequest,
+    @Param('orderId') id: string,
+  ) {
+    return this.holds.extend(r.staff, id);
+  }
+
+  @Post('holds/:orderId/confirm')
+  @OperationPermission('live.manage')
+  confirmHold(
+    @Req() r: StaffAuthenticatedRequest,
+    @Param('orderId') id: string,
+  ) {
+    return this.holds.confirm(r.staff, id);
+  }
 
   // R5b auctions
   @Get('sessions/:id/auctions')
@@ -217,7 +254,31 @@ export class PublicLiveController {
     private readonly live: LiveService,
     private readonly auctions: LiveAuctionsService,
     private readonly follows: LiveFollowsService,
+    private readonly holds: LiveHoldsService,
   ) {}
+
+  // V3 «Lo quiero»: name, phone and the phone's own id; no account.
+  @Post('sessions/:id/holds')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  hold(
+    @Param('id') id: string,
+    @Body()
+    body: {
+      productId?: unknown;
+      name?: unknown;
+      phone?: unknown;
+      holder?: unknown;
+    },
+  ) {
+    return this.holds.hold(id, body);
+  }
+
+  @Post('sessions/:id/holds/mine')
+  @Header('Cache-Control', 'no-store')
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  myHold(@Param('id') id: string, @Body() body: { holder?: unknown }) {
+    return this.holds.mine(id, body);
+  }
 
   // L3: a phone with the FastPay app follows a store or asks for one live.
   @Post('follows/state')
