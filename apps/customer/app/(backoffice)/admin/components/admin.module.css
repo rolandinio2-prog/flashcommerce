@@ -147,3 +147,4 @@ textarea.input { padding: 10px 14px; }
 .formRow2, .formRow3 { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .formRow3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 480px) { .formRow3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.subTitle { font-size: 16px; }

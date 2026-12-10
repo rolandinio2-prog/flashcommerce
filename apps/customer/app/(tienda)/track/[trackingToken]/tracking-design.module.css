@@ -124,6 +124,13 @@
 .orderBox .orderTotal { padding-top: 10px; border-top: 1px solid var(--linea); }
 .orderBox .orderTotal span { color: var(--tinta); font-weight: 600; }
 .orderBox .orderTotal strong { font-weight: 700; }
+/* V5 «Datos del envío» (PfRzd). */
+.tabular { font-variant-numeric: tabular-nums; }
+.receipt { margin-top: 12px; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 12px 8px 8px; border: 1px solid var(--linea); border-radius: 14px; color: var(--tinta); text-decoration: none; }
+.receipt img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: var(--fondo); }
+.receipt span { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.receipt small { font-size: 13px; color: var(--piedra); }
+.shipNotice { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--fondo); font-size: 14px; line-height: 1.5; color: var(--tinta); }
 .facts { margin: 12px 0 0; display: grid; gap: 8px; font-size: 14px; }
 .facts > div { display: flex; justify-content: space-between; gap: 12px; }
 .facts dt { color: var(--piedra); }

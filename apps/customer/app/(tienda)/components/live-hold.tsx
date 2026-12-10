@@ -3,7 +3,8 @@
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "react-qr-code";
 
-import { type PaymentAttempt, createQrPayment, getOrderPayment } from "../../../lib/flash-api";
+import { type PaymentAttempt, type ShippingCity, chooseHoldShipping, createQrPayment, getOrderPayment, getShippingOptions } from "../../../lib/flash-api";
+import { validShipDocument } from "../../../lib/ship-choice";
 import { type LiveHold, type LiveProduct, type LiveVariant, livePublic } from "../../../lib/live-api";
 import { formatMoney } from "../../../lib/money";
 import { Icon } from "./fp-icons";
@@ -38,10 +39,26 @@ const clock = (ms: number) => {
 const garments = (n: number) => (n === 1 ? "1 prenda" : `${n} prendas`);
 const unique = (xs: (string | null)[]) => [...new Set(xs.filter((x): x is string => Boolean(x)))];
 
-/** Pays the hold order with the same QR flow as the store checkout. */
-function HoldPayment({ token, total, count, onPaid }: { token: string; total: number; count: number; onPaid: () => void }) {
+/**
+ * Pays the hold order with the same QR flow as the store checkout. Design V5 `En vivo, pagar apartado con
+ * envío` (R8Lon): when the store ships to other cities the customer first chooses pickup or shipping.
+ */
+function HoldPayment({ token, subtotal, count, onPaid, tenant, branch, store }: { token: string; subtotal: number; count: number; onPaid: () => void; tenant: string; branch: string; store: string }) {
   const [payment, setPayment] = useState<PaymentAttempt | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [cities, setCities] = useState<ShippingCity[]>([]);
+  const [mode, setMode] = useState<"PICKUP" | "SHIP">("PICKUP");
+  const [city, setCity] = useState("");
+  const [document, setDocument] = useState("");
+  useEffect(() => {
+    const c = new AbortController();
+    getShippingOptions(tenant, branch, c.signal).then((r) => setCities(r.cities), () => setCities([]));
+    return () => c.abort();
+  }, [tenant, branch]);
+  const shipCity = mode === "SHIP" ? cities.find((c) => c.code === city) ?? null : null;
+  const total = subtotal + (shipCity?.price ?? 0);
+  const ready = mode === "PICKUP" || Boolean(shipCity && validShipDocument(document));
   useEffect(() => {
     if (!payment) return;
     const t = setInterval(() => {
@@ -60,17 +77,51 @@ function HoldPayment({ token, total, count, onPaid }: { token: string; total: nu
         )}
       </div>
     );
+  const pay = async () => {
+    setError(null);
+    setBusy(true);
+    try {
+      if (cities.length)
+        await chooseHoldShipping(token, mode === "SHIP" ? { mode, city, document: document.trim().toUpperCase().replace(/\s+/g, " ") } : { mode: "PICKUP" });
+      setPayment((await createQrPayment(token)).payment);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "No se pudo generar el QR.");
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <>
-      <button
-        type="button"
-        className={styles.bid}
-        onClick={() => {
-          setError(null);
-          createQrPayment(token).then((r) => setPayment(r.payment), (e: unknown) => setError(e instanceof Error ? e.message : "No se pudo generar el QR."));
-        }}
-      >
-        Pagar {formatMoney(total)}{count > 1 ? `, ${garments(count)}` : ""}
+      {cities.length > 0 && (
+        <fieldset className={styles.holdShip} disabled={busy}>
+          <legend>¿Cómo lo recibes?</legend>
+          <p className={styles.holdShipSummary}>{garments(count)} {count === 1 ? "apartada" : "apartadas"}, {formatMoney(subtotal)}</p>
+          <label className={mode === "PICKUP" ? styles.holdShipOn : undefined}>
+            <input type="radio" name="hold-ship" checked={mode === "PICKUP"} onChange={() => setMode("PICKUP")} />
+            <span><strong>Retiro en la tienda</strong><small>{store}</small></span>
+          </label>
+          <label className={mode === "SHIP" ? styles.holdShipOn : undefined}>
+            <input type="radio" name="hold-ship" checked={mode === "SHIP"} onChange={() => setMode("SHIP")} />
+            <span><strong>Otra ciudad</strong><small>Por encomienda, pagas todo ahora</small></span>
+          </label>
+          {mode === "SHIP" && (
+            <div className={styles.holdShipFields}>
+              <label htmlFor="hold-city">Ciudad</label>
+              <select id="hold-city" value={city} onChange={(e) => setCity(e.target.value)}>
+                <option value="">Elige la ciudad</option>
+                {cities.map((c) => <option key={c.code} value={c.code}>{c.name}, envío {formatMoney(c.price)}</option>)}
+              </select>
+              {shipCity && <p className={styles.holdShipSummary}>Envío {formatMoney(shipCity.price)}, llega en {shipCity.eta}</p>}
+              <label htmlFor="hold-ci">Carnet de identidad (CI)</label>
+              <input id="hold-ci" value={document} placeholder="Ej.: 6543210 LP" autoComplete="off" onChange={(e) => setDocument(e.target.value)}
+                aria-invalid={Boolean(document && !validShipDocument(document))} />
+              <p className={styles.holdNote}>Recoges en la oficina de la empresa de encomiendas{shipCity ? ` en ${shipCity.name}` : ""} con tu carnet. Usamos tu nombre y celular del apartado.</p>
+            </div>
+          )}
+        </fieldset>
+      )}
+      <button type="button" className={styles.bid} disabled={busy || !ready} onClick={() => void pay()}>
+        {busy ? "Generando QR…" : `Pagar ${formatMoney(total)} con QR`}{!busy && !cities.length && count > 1 ? `, ${garments(count)}` : ""}
       </button>
       {error && <p role="alert" className={styles.auctionError}>{error}</p>}
     </>
@@ -204,7 +255,7 @@ function HoldSheet({ product, minutes, sessionId, onClose, onHeld }: {
  * V3 «Lo quiero» (designs tN3UO, BZk94, lLy2s): the pinned garment with «Lo quiero», then the customer's
  * hold with its countdown and payment, or the notice that it expired.
  */
-export default function LiveHoldBox({ sessionId, pinned }: { sessionId: string; pinned: LiveProduct | undefined }) {
+export default function LiveHoldBox({ sessionId, pinned, tenant, branch, store }: { sessionId: string; pinned: LiveProduct | undefined; tenant: string; branch: string; store: string }) {
   const [hold, setHold] = useState<LiveHold | null>(null);
   const [minutes, setMinutes] = useState(10);
   const [sheet, setSheet] = useState(false);
@@ -271,7 +322,7 @@ export default function LiveHoldBox({ sessionId, pinned }: { sessionId: string; 
         {rest.length > 0 && (
           <p className={styles.holdMore}>También apartaste: {rest.map((i) => `${i.name}, ${formatMoney(i.price)}`).join("; ")}</p>
         )}
-        {hold.trackingToken && <HoldPayment token={hold.trackingToken} total={hold.total} count={hold.items.length} onPaid={onPaid} />}
+        {hold.trackingToken && <HoldPayment token={hold.trackingToken} subtotal={hold.items.reduce((n, i) => n + i.price, 0)} count={hold.items.length} onPaid={onPaid} tenant={tenant} branch={branch} store={store} />}
       </>
     );
   } else if (paid || hold?.status === "PAID" || hold?.status === "CONFIRMED") {

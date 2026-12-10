@@ -10,6 +10,7 @@ import { Module } from '@nestjs/common';
 import { OrderController } from './order.controller';
 import { OpsOrderController } from './ops-order.controller';
 import { DeliveryModule } from '../../delivery/delivery.module';
+import { ShippingModule } from '../../shipping/shipping.module';
 import { CheckoutService } from './checkout.service';
 import { CustomerRecoveryService } from './customer-recovery.service';
 import { OrderTrackingService } from './order-tracking.service';
@@ -18,7 +19,13 @@ import { OpsOrderQueryService } from './ops-order-query.service';
 import { StockReservationExpiryService } from './stock-reservation-expiry.service';
 
 @Module({
-  imports: [OperationsModule, DeliveryModule, PaymentsModule, PushModule],
+  imports: [
+    OperationsModule,
+    DeliveryModule,
+    PaymentsModule,
+    PushModule,
+    ShippingModule,
+  ],
 
   controllers: [OrderController, OpsOrderController, OpsPosController],
 

@@ -6,6 +6,7 @@ import { Icon } from "./fp-icons";
 import orderStyles from "./order-design.module.css";
 import { formatMoney } from "../../../lib/money";
 import { useCheckout } from "./checkout-context";
+import { setShipChoice, useShipChoice, validShipDocument } from "../../../lib/ship-choice";
 
 /** The checkout dialog: mode, fulfillment form, contact, delivery quote, payment and confirm. Moved unchanged out of FlashMenuClient (composition phase 6). */
 export default function CheckoutPanel() {
@@ -80,6 +81,11 @@ export default function CheckoutPanel() {
     tablesLoading,
     totalAmount,
   } = useCheckout();
+  const ship = useShipChoice();
+  const currency = cartItems[0]?.product.currency ?? 'BOB';
+  const shipping = orderType === 'TAKEAWAY' && ship.active;
+  const shipCity = shipping ? ship.cities.find((c) => c.code === ship.city) ?? null : null;
+  const shipReady = !shipping || Boolean(shipCity && validShipDocument(ship.document));
 
   return (
     <div className={orderStyles.checkoutOverlay}>
@@ -250,9 +256,27 @@ export default function CheckoutPanel() {
               </div>
             )}
 
-            {orderType === "TAKEAWAY" && (
+            {orderType === "TAKEAWAY" && !ship.active && (
               <div className="rounded-xl bg-white p-3 text-sm text-zinc-600">
                 El pedido comenzará a prepararse para retiro en el local.
+              </div>
+            )}
+
+            {/* Design V5 «Checkout, envío a otra ciudad» (jMDsI): city, price and the ID card for pickup. */}
+            {orderType === "TAKEAWAY" && ship.active && (
+              <div className={orderStyles.shipFields}>
+                <label htmlFor="shipCity">¿A qué ciudad lo enviamos?</label>
+                <select id="shipCity" value={ship.city} disabled={orderBusy}
+                  onChange={(e) => { setShipChoice({ city: e.target.value }); setCheckoutError(null); }}>
+                  <option value="">Elige la ciudad</option>
+                  {ship.cities.map((c) => <option key={c.code} value={c.code}>{c.name}, envío {formatMoney(c.price, currency)}</option>)}
+                </select>
+                {shipCity && <p className={orderStyles.shipEta}>Envío {formatMoney(shipCity.price, currency)}, llega en {shipCity.eta}</p>}
+                {shipCity && <p id="shipPickup" className={orderStyles.shipHelp}>Recoges en la oficina de la empresa de encomiendas en {shipCity.name}, con tu carnet. Te avisamos cuando lo enviemos.</p>}
+                <label htmlFor="shipDocument">Carnet de identidad (CI)</label>
+                <input id="shipDocument" value={ship.document} inputMode="text" autoComplete="off" placeholder="Ej.: 6543210 LP" disabled={orderBusy}
+                  aria-invalid={Boolean(ship.document && !validShipDocument(ship.document))} aria-describedby={shipCity ? "shipPickup" : undefined}
+                  onChange={(e) => setShipChoice({ document: e.target.value })} />
               </div>
             )}
 
@@ -472,6 +496,7 @@ export default function CheckoutPanel() {
             <span><strong>Pago QR</strong><small>Con la app de tu banco, al confirmar</small></span>
             <input type="radio" name="payment-choice" checked={!(orderType === 'DELIVERY' && cashOnDeliveryAvailable) || paymentChoice === 'QR'} onChange={() => setPaymentChoice('QR')} />
           </label>
+          {shipping && <p className={orderStyles.shipHelp}>Los envíos a otra ciudad se pagan antes de despachar, con QR.</p>}
           {orderType === 'DELIVERY' && cashOnDeliveryAvailable && <label className={`${orderStyles.payOption} ${paymentChoice === 'CASH' ? orderStyles.payOptionSelected : ''}`}>
             <Icon name="cash" size={22} />
             <span><strong>Efectivo al recibir</strong><small>Ten el monto exacto si puedes</small></span>
@@ -481,13 +506,13 @@ export default function CheckoutPanel() {
 
         <div className={orderStyles.checkoutFooter}>
           {(() => {
-            const currency = cartItems[0]?.product.currency ?? 'BOB';
             const quote = orderType === 'DELIVERY' ? currentDeliveryQuote : null;
             return <dl className={orderStyles.checkoutTotals}>
               <div><dt>Productos</dt><dd>{formatMoney(quote ? quote.subtotal : totalAmount, currency)}</dd></div>
               {quote && quote.discountTotal > 0 && <div><dt>Descuento</dt><dd>−{formatMoney(quote.discountTotal, currency)}</dd></div>}
               {orderType === 'DELIVERY' && <div><dt>Envío</dt><dd className={quote ? undefined : orderStyles.summaryNote}>{quote ? formatMoney(quote.deliveryFee, currency) : 'Se calcula con tu dirección'}</dd></div>}
-              <div className={orderStyles.checkoutGrandTotal}><dt>Total</dt><dd>{formatMoney(quote ? quote.total : totalAmount, currency)}</dd></div>
+              {shipping && <div><dt>{shipCity ? `Envío a ${shipCity.name}` : 'Envío'}</dt><dd className={shipCity ? undefined : orderStyles.summaryNote}>{shipCity ? formatMoney(shipCity.price, currency) : 'Elige la ciudad'}</dd></div>}
+              <div className={orderStyles.checkoutGrandTotal}><dt>Total</dt><dd>{formatMoney(quote ? quote.total : totalAmount + (shipCity?.price ?? 0), currency)}</dd></div>
             </dl>;
           })()}
           {orderType && orderType !== 'DINE_IN' && !registrationSaved && <p className={orderStyles.checkoutHint}>Completa y verifica tus datos para continuar.</p>}
@@ -501,6 +526,7 @@ export default function CheckoutPanel() {
               !cartReady || draftRestoring || cartItems.length === 0 || sauceSummary.missing > 0 ||
               deliveryQuoteBusy ||
               (orderType === "DELIVERY" && !currentDeliveryQuote) ||
+              !shipReady ||
               cartBusy ||
               orderBusy ||
               deliveryAddressResolving
@@ -515,7 +541,7 @@ export default function CheckoutPanel() {
                 : orderType === 'DINE_IN' || (orderType === 'DELIVERY' && cashOnDeliveryAvailable && paymentChoice === 'CASH')
                   ? 'Confirmar pedido'
                   : 'Pagar con QR'}</span>
-            <span>{formatMoney(orderType === 'DELIVERY' && currentDeliveryQuote ? currentDeliveryQuote.total : totalAmount, cartItems[0]?.product.currency ?? 'BOB')}</span>
+            <span>{formatMoney(orderType === 'DELIVERY' && currentDeliveryQuote ? currentDeliveryQuote.total : totalAmount + (shipCity?.price ?? 0), currency)}</span>
           </button>
         </div>
       </div>

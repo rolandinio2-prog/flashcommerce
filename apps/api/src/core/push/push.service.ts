@@ -72,6 +72,10 @@ export function orderStatusMessage(
       `Sal a recibir tu pedido y dale tu código de entrega.${cash}`,
     ],
     COMPLETED: [`${n} entregado`, `¡Gracias por comprar en ${o.store}!`],
+    SHIPPED: [
+      `${n} enviado`,
+      `${o.store} despachó tu pedido. Abre el seguimiento para ver la guía y dónde recogerlo.`,
+    ],
     CANCELLED: [
       `${n} cancelado`,
       `Tu pedido fue cancelado. Abre el seguimiento para ver el detalle.`,

@@ -188,5 +188,19 @@
 .holdNote { margin: 0; font-size: 13px; line-height: 1.45; color: var(--piedra); text-align: center; }
 .holdSizes button:focus-visible, .holdColors button:focus-visible, .holdClose:focus-visible, .holdField input:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
 .bid:disabled { opacity: 0.6; cursor: default; }
+/* V5 «¿Cómo lo recibes?» before paying a hold (R8Lon). */
+.holdShip { margin: 0 0 12px; padding: 0; border: 0; display: grid; gap: 8px; }
+.holdShip legend { margin-bottom: 8px; font-size: 15px; font-weight: 600; color: var(--tinta); }
+.holdShip > label { position: relative; display: flex; align-items: center; min-height: 56px; padding: 10px 14px; border: 1px solid var(--linea); border-radius: 14px; cursor: pointer; }
+.holdShip > label input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.holdShip > label:has(input:focus-visible) { outline: 3px solid var(--primario); outline-offset: 2px; }
+.holdShip > label span { display: grid; gap: 2px; font-size: 14px; color: var(--tinta); }
+.holdShip > label small { font-size: 13px; color: var(--piedra); }
+.holdShip .holdShipOn { border: 2px solid var(--primario); }
+.holdShipFields { display: grid; gap: 6px; }
+.holdShipFields label { font-size: 13px; font-weight: 600; color: var(--tinta); }
+.holdShipFields select, .holdShipFields input { height: 48px; padding: 0 14px; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); color: var(--tinta); font: inherit; font-size: 16px; }
+.holdShipFields input[aria-invalid="true"] { border-color: var(--primario); }
 .hold .holdTimer b { color: var(--primario-texto); }
 .holdSizes .holdSizeOut { text-decoration-thickness: 2px; }
+.holdShipSummary { margin: 0; font-size: 14px; color: var(--piedra); font-variant-numeric: tabular-nums; }
