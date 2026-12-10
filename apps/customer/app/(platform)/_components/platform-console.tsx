@@ -12,6 +12,7 @@ import {
   type TenantSummary,
   platformApi,
 } from "../_lib/platform-api";
+import { PayoutsPage, SettlementCard } from "./platform-payouts";
 import { CommissionsCard, PricesPage, ProductsCard, ReasonPanel, ServicesCard, SidePanel, StoreCard, SubscriptionCard, type SubscriptionPanel, Card } from "./platform-billing";
 import { NewBusinessWizard } from "./platform-onboarding";
 import { platformError } from "./platform-errors";
@@ -20,7 +21,7 @@ import {
 } from "./platform-ui";
 
 const message = platformError;
-type View = { page: "list" } | { page: "prices" } | { page: "new" } | { page: "business"; id: string };
+type View = { page: "list" } | { page: "prices" } | { page: "payouts" } | { page: "new" } | { page: "business"; id: string };
 
 function readView(): View {
   if (typeof window === "undefined") return { page: "list" };
@@ -28,11 +29,12 @@ function readView(): View {
   const id = q.get("negocio");
   if (id) return { page: "business", id };
   if (q.get("ver") === "precios") return { page: "prices" };
+  if (q.get("ver") === "depositos") return { page: "payouts" };
   if (q.get("ver") === "nuevo") return { page: "new" };
   return { page: "list" };
 }
 function writeView(v: View) {
-  const q = v.page === "business" ? `?negocio=${v.id}` : v.page === "prices" ? "?ver=precios" : v.page === "new" ? "?ver=nuevo" : "";
+  const q = v.page === "business" ? `?negocio=${v.id}` : v.page === "prices" ? "?ver=precios" : v.page === "payouts" ? "?ver=depositos" : v.page === "new" ? "?ver=nuevo" : "";
   window.history.pushState(null, "", `${window.location.pathname}${q}`);
 }
 
@@ -40,7 +42,8 @@ function writeView(v: View) {
 
 function TopBar({ operator, page, go, onLogout }: { operator: PlatformOperator; page: View["page"]; go: (v: View) => void; onLogout: () => void }) {
   const nav: [View, string, boolean][] = [
-    [{ page: "list" }, "Negocios", page !== "prices"],
+    [{ page: "list" }, "Negocios", page !== "prices" && page !== "payouts"],
+    [{ page: "payouts" }, "Depósitos", page === "payouts"],
     [{ page: "prices" }, "Precios", page === "prices"],
   ];
   return (
@@ -235,6 +238,8 @@ const ACTION_TEXT: Record<string, (d: Record<string, unknown>) => string> = {
   TENANT_STATUS_CHANGED: (d) => `cambió el estado a ${STATUS_LABEL[d.status as TenantStatus]?.toLowerCase() ?? "otro"}${typeof d.reason === "string" ? `: ${d.reason}` : ""}`,
   TENANT_PRODUCTS_CHANGED: () => "cambió los productos contratados",
   BUSINESS_SERVICES_CHANGED: () => "cambió los servicios del negocio",
+  BANK_ACCOUNT_CONFIRMED: () => "confirmó la cuenta bancaria",
+  BANK_ACCOUNT_REJECTED: () => "rechazó la cuenta bancaria",
   PAYMENT_RECORDED: (d) => `registró un pago de ${money(Number(d.amount ?? 0))}`,
   PAYMENT_VOIDED: (d) => `anuló un pago${typeof d.reason === "string" ? `: ${d.reason}` : ""}`,
   SUBSCRIPTION_ASSIGNED: () => "cambió la fecha o el monto de la suscripción",
@@ -342,6 +347,7 @@ function BusinessPage({ id, go, payFirst, onPaid }: { id: string; go: (v: View) 
       <div className={s.columns}>
         <div className={s.stack}>
           <SubscriptionCard key={`sub${cardsKey}`} tenant={tenant} prices={prices} panel={panel} setPanel={setPanel} onChanged={() => { refresh(); onPaid(); }} />
+          <SettlementCard key={`set${cardsKey}`} tenantId={tenant.id} />
           <CommissionsCard key={`com${cardsKey}`} tenantId={tenant.id} onChanged={refresh} />
         </div>
         <div className={s.stack}>
@@ -523,6 +529,7 @@ function Console({ operator, onLogout }: { operator: PlatformOperator; onLogout:
       <main className={s.body}>
         {view.page === "list" && <BusinessesPage go={go} onPay={(id) => { go({ page: "business", id }); setPayFirst(true); }} />}
         {view.page === "prices" && <PricesPage />}
+        {view.page === "payouts" && <PayoutsPage operator={operator} />}
         {view.page === "new" && <NewBusinessWizard onCancel={() => go({ page: "list" })} onOpen={(id, pay) => { go({ page: "business", id }); setPayFirst(pay); }} />}
         {view.page === "business" && <BusinessPage key={view.id} id={view.id} go={go} payFirst={payFirst} onPaid={() => setPayFirst(false)} />}
       </main>

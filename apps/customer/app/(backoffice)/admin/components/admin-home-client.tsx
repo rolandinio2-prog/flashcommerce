@@ -16,6 +16,7 @@ import AdminBranchLocationPanel from "./admin-branch-location-panel";
 import AdminBranchOperationsPanel from "./admin-branch-operations-panel";
 import AdminDeliveryZones from "./admin-delivery-zones";
 import AdminShipping from "./admin-shipping";
+import AdminSettlements from "./admin-settlements";
 import { offers } from "../../ops/components/ops-strip";
 import AdminCatalogSetup from "./admin-catalog-setup";
 import AdminSizeGuides from "./admin-size-guides";
@@ -25,7 +26,7 @@ import AdminStoreDesign from "./admin-store-design";
 import AdminTeam, { type TeamTab } from "./admin-team";
 import s from "./admin.module.css";
 
-type Section = "catalog" | "products" | "store" | "branch" | "delivery" | "team" | "tests";
+type Section = "catalog" | "products" | "store" | "branch" | "delivery" | "team" | "settlements" | "tests";
 
 const SECTIONS: { id: Section; label: string; adminOnly: boolean }[] = [
   { id: "catalog", label: "Catálogo", adminOnly: true },
@@ -34,6 +35,7 @@ const SECTIONS: { id: Section; label: string; adminOnly: boolean }[] = [
   { id: "branch", label: "Sucursal", adminOnly: true },
   { id: "delivery", label: "Envíos", adminOnly: true },
   { id: "team", label: "Equipo", adminOnly: false },
+  { id: "settlements", label: "Liquidaciones", adminOnly: true },
   { id: "tests", label: "Pagos de prueba", adminOnly: true },
 ];
 
@@ -156,6 +158,7 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
             <AdminTeam key={teamTab} tab={teamTab} isAdmin={isAdmin} currentUserId={user.userId} />
           </div>
         )}
+        {current === "settlements" && <AdminSettlements key={"settlements:" + user.tenantCode} />}
         {current === "tests" && <AdminDevQrPaymentClient />}
       </main>
     </div>

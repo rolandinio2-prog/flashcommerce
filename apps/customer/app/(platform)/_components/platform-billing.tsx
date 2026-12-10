@@ -37,7 +37,7 @@ export function addMonths(d: string, months: number) {
 const extendPaidUntil = (paidUntil: string, months: number) =>
   paidUntil >= today() ? addMonths(paidUntil, months) : addDays(addMonths(today(), months), -1);
 
-function useLoad<T>(load: () => Promise<T>, deps: unknown[]) {
+export function useLoad<T>(load: () => Promise<T>, deps: unknown[]) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -64,7 +64,7 @@ export function Card({ title, help, children, id }: { title: string; help?: stri
   );
 }
 
-const Loading = ({ error, what }: { error: string | null; what: string }) => (
+export const Loading = ({ error, what }: { error: string | null; what: string }) => (
   <div className={s.cardBody}>{error ? <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p> : <p role="status" className={s.help}>Cargando {what}…</p>}</div>
 );
 

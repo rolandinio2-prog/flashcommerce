@@ -100,6 +100,8 @@ export class PlatformCommissionsService {
          from public.orders o
         where o.tenant_id=$1::uuid and o.payment_status='PAID' and o.status <> 'CANCELLED'
           and o.order_origin = any($3::text[])
+          -- LQ1: QR sales already paid their commission in the settlement ledger.
+          and not exists (select 1 from public.tenant_ledger_entries e where e.order_id = o.id and e.kind = 'COMMISSION')
           and o.created_at >= ($2::date)::timestamp at time zone $4
           and o.created_at < (($2::date + interval '1 month'))::timestamp at time zone $4`,
       [tenantId, period, COMMISSIONED_ORIGINS, BILLING_TIMEZONE],

@@ -1,0 +1,218 @@
+"use client";
+
+import { useState } from "react";
+
+import { platformApi, type PayoutOverview, type PayoutRow, type PlatformOperator, type TenantSettlements } from "../_lib/platform-api";
+import { Card, Loading, ReasonPanel, useLoad } from "./platform-billing";
+import { platformError } from "./platform-errors";
+import { Icon, longDate, money, s } from "./platform-ui";
+
+const STATE: Record<PayoutRow["state"], [string, string]> = {
+  READY: ["Por depositar", ""],
+  IN_BATCH: ["Por depositar", ""],
+  ACCOUNT_PENDING: ["Cuenta en revisión", ""],
+  ACCOUNT_REJECTED: ["Cuenta rechazada", s.chipBad],
+  NO_ACCOUNT: ["Sin cuenta bancaria", s.chipBad],
+};
+const hhmm = (at: string) => new Date(at).toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit", hour12: false });
+function downloadCsv(data: TenantSettlements) {
+  const cell = (v: string) => `"${(/^[=+\-@]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
+  const rows = [["Día", "Pedido", "Productos", "Canal", "Ventas", "Comisión", "Neto"], ...data.orders.map((o) => [o.date, `#${o.orderNumber}`, o.summary, o.live ? "En vivo" : "Tienda", o.sales.toFixed(2), o.commission.toFixed(2), o.net.toFixed(2)])];
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\uFEFF" + rows.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  a.download = `saldo-${data.today}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+const typeName = (t: string) => (t === "CHECKING" ? "cuenta corriente" : "caja de ahorro");
+
+/** Design LQ1 `Plataforma, negocio, saldo por depositar` (byXkB). */
+export function SettlementCard({ tenantId }: { tenantId: string }) {
+  const [data, , error] = useLoad(() => platformApi.getTenantSettlements(tenantId), [tenantId]);
+  if (!data) return <Card title="Saldo por depositar"><Loading error={error} what="el saldo" /></Card>;
+  const a = data.account;
+  const accountValue = !a ? "Sin registrar" : a.status === "CONFIRMED" ? `${a.bank}, terminada en ${a.lastDigits}` : a.status === "PENDING" ? "En revisión" : "Rechazada";
+  return (
+    <Card title="Saldo por depositar" help="Lo cobrado con QR menos la comisión. Se deposita cada día en la cuenta bancaria del negocio.">
+      <div className={s.facts}>
+        <div>
+          <p className={s.factLabel}>Saldo por depositar</p>
+          <p className={s.factValue}>{money(data.balance)}</p>
+          <p className={s.help}>{!data.owedSince ? "Nada pendiente" : data.owedSince < data.today ? `Ventas del ${longDate(data.owedSince)} al ${longDate(data.today)}` : `Ventas de hoy, ${longDate(data.today)}`}</p>
+        </div>
+        <div>
+          <p className={s.factLabel}>Cuenta bancaria</p>
+          <p className={s.factValue} style={a?.status === "CONFIRMED" ? { fontSize: 16 } : { color: "var(--primario-texto)" }}>{accountValue}</p>
+          <p className={s.help}>{!a ? "El negocio la registra en Administración" : a.status === "REJECTED" ? a.rejectReason : a.holderName}</p>
+        </div>
+      </div>
+      {data.days.length > 0 && (
+        <div style={{ overflowX: "auto" }}>
+          <table className={s.innerTable}>
+            <thead><tr><th>Día</th><th className={s.num}>Pedidos</th><th className={s.num}>Ventas</th><th className={s.num}>Comisión</th><th className={s.num}>Neto</th><th>Estado</th></tr></thead>
+            <tbody>
+              {data.days.slice(0, 7).map((d) => (
+                <tr key={d.date}>
+                  <td>{d.date === data.today ? `Hoy, ${longDate(d.date)}` : longDate(d.date)}</td>
+                  <td className={s.num}>{d.orders}</td>
+                  <td className={s.num}>{money(d.sales)}</td>
+                  <td className={s.num}>{money(d.commission)}</td>
+                  <td className={s.num}>{money(d.net)}</td>
+                  <td><span className={`${s.chip} ${d.status === "PAID" ? s.chipOk : s.chipMuted}`}>{d.status === "PAID" ? "Depositado" : "Por depositar"}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <div className={s.band} style={{ borderTop: "1px solid var(--linea)", alignItems: "center" }}>
+        <p className={s.help} style={{ flex: 1 }}>{data.days.length ? `Desde el ${longDate(data.days[data.days.length - 1].date)} la comisión se descuenta en cada venta.` : "La comisión de las ventas con QR se descuenta en cada venta."} Lo anterior sigue en Comisiones.</p>
+        <button type="button" className={`${s.btn} ${s.btnOutline}`} disabled={!data.orders.length} onClick={() => downloadCsv(data)}>Descargar CSV</button>
+      </div>
+    </Card>
+  );
+}
+
+/** Design LQ2 `Plataforma, depósitos del día` (R3Va8). */
+export function PayoutsPage({ operator }: { operator: PlatformOperator }) {
+  const [data, setData, error] = useLoad(() => platformApi.getPayouts(), []);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [rejecting, setRejecting] = useState<PayoutOverview["accountsToReview"][number] | null>(null);
+
+  async function act(run: () => Promise<PayoutOverview | void>) {
+    if (busy) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const r = await run();
+      setData(r ?? (await platformApi.getPayouts(data?.cutDate)));
+    } catch (e) {
+      setNotice(platformError(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!data) return <Loading error={error} what="los depósitos" />;
+  const b = data.batch;
+  const rows: PayoutRow[] = b ? [...b.items, ...data.open] : data.open;
+  const ready = rows.filter((r) => r.state === "READY" || r.state === "IN_BATCH");
+  const held = rows.filter((r) => r.state !== "READY" && r.state !== "IN_BATCH");
+  const sum = (rs: PayoutRow[], k: "amount" | "commission" | "sales") => rs.reduce((t, r) => t + r[k], 0);
+  const mineFirst = b?.firstApproval.byId === operator.userId;
+  const canApprove = ready.length > 0 && (!b || (b.status === "APPROVING" && !mineFirst));
+  const approval = !b
+    ? "Nadie aprobó este corte todavía."
+    : b.status === "APPROVING"
+      ? `Aprobado por ${b.firstApproval.by} a las ${hhmm(b.firstApproval.at)}. Falta una segunda aprobación${mineFirst ? " de otra persona" : ""}.`
+      : b.status === "APPROVED"
+        ? `Aprobado por ${b.firstApproval.by} y ${b.secondApproval?.by}.${b.downloadedAt ? " Archivo descargado." : ""}`
+        : `Depositado el ${longDate(b.paidAt!)}.`;
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      <div className={s.pageHead}>
+        <div>
+          <h1 className={s.title}>Depósitos</h1>
+          <p className={s.subtitle}>Lo que FastPay deposita cada mañana a los negocios por sus ventas con QR del día anterior.</p>
+        </div>
+      </div>
+      {notice && <p role="alert" className={`${s.notice} ${s.bad}`}>{notice}</p>}
+
+      {data.accountsToReview.length > 0 && (
+        <section className={s.attention} aria-labelledby="accounts-review">
+          <h2 id="accounts-review" className={s.attentionHead}><Icon name="alert" size={20} />Cuentas bancarias por revisar</h2>
+          {data.accountsToReview.map((a) => (
+            <div key={a.tenantId} className={s.attentionRow}>
+              <div style={{ flex: 1 }}>
+                <p style={{ fontSize: 15, fontWeight: 600 }}>{a.tenantName}</p>
+                <p className={s.help} style={{ fontSize: 14 }}>{a.bank}, {typeName(a.accountType)} {a.accountNumber}, a nombre de {a.holderName}, CI o NIT {a.holderDocument}. Registrada {a.updatedAt.slice(0, 10) === data.today ? "hoy" : `el ${longDate(a.updatedAt)}`} a las {hhmm(a.updatedAt)}.</p>
+              </div>
+              <button type="button" className={`${s.btn} ${s.btnOutline}`} disabled={busy} onClick={() => setRejecting(a)}>Rechazar</button>
+              <button type="button" className={s.btnPrimary} disabled={busy} onClick={() => void act(async () => { await platformApi.reviewBankAccount(a.tenantId, "CONFIRM"); })}>Confirmar cuenta</button>
+            </div>
+          ))}
+        </section>
+      )}
+
+      <Card title={`Ventas del ${longDate(data.cutDate)}, para depositar el ${longDate(data.today)}`} help="El corte se hizo a las 23:59. Solo entran pagos con QR confirmados por el BCP.">
+        <div className={s.facts}>
+          <div><p className={s.factLabel}>A depositar</p><p className={s.factValue}>{money(sum(ready, "amount"))}</p><p className={s.help}>{ready.length} {ready.length === 1 ? "negocio con cuenta confirmada" : "negocios con cuenta confirmada"}</p></div>
+          <div><p className={s.factLabel}>Sin depositar</p><p className={s.factValue}>{money(sum(held, "amount"))}</p><p className={s.help}>{held.length} {held.length === 1 ? "negocio sin cuenta confirmada" : "negocios sin cuenta confirmada"}</p></div>
+          <div><p className={s.factLabel}>Comisión FastPay</p><p className={s.factValue}>{money(sum(rows, "commission"))}</p><p className={s.help}>De {money(sum(rows, "sales"))} en ventas con QR</p></div>
+        </div>
+        {rows.length === 0 ? (
+          <div className={s.cardBody}><p className={s.help}>No hay ventas con QR por depositar en este corte.</p></div>
+        ) : (
+          <div style={{ overflowX: "auto" }}>
+            <table className={s.innerTable}>
+              <thead><tr><th>Negocio</th><th>Cuenta</th><th className={s.num}>Ventas</th><th className={s.num}>Comisión</th><th className={s.num}>A depositar</th><th>Estado</th></tr></thead>
+              <tbody>
+                {rows.map((r) => {
+                  const [label, chip] = b?.status === "PAID" && r.state === "IN_BATCH" ? ["Depositado", s.chipOk] : STATE[r.state];
+                  return (
+                    <tr key={r.tenantId + r.state}>
+                      <td style={{ fontWeight: 600 }}>{r.tenantName}</td>
+                      <td className={s.help}>{r.account ?? "Sin cuenta"}</td>
+                      <td className={s.num}>{money(r.sales)}</td>
+                      <td className={s.num}>{money(r.commission)}</td>
+                      <td className={s.num}>{money(r.amount)}</td>
+                      <td><span className={`${s.chip} ${chip || s.chipMuted}`}>{label}</span></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <div className={s.band} style={{ borderTop: "1px solid var(--linea)", alignItems: "center", flexWrap: "wrap" }}>
+          <div style={{ flex: 1, minWidth: 260 }}>
+            <p style={{ fontWeight: 600 }}>{approval}</p>
+            <p className={s.help}>Se necesitan dos personas distintas. Después se descarga el archivo para el BCP y, hecho el depósito, se marca como depositado.</p>
+          </div>
+          {b?.status !== "PAID" && (
+            <>
+              <button type="button" className={s.btnPrimary} disabled={busy || !canApprove} onClick={() => void act(() => platformApi.approvePayout(data.cutDate))}>Aprobar corte</button>
+              {b?.status === "APPROVED" ? (
+                <a className={`${s.btn} ${s.btnOutline}`} href={platformApi.payoutFileUrl(data.cutDate)} onClick={() => setTimeout(() => void platformApi.getPayouts(data.cutDate).then(setData), 1500)}>Descargar archivo para el BCP</a>
+              ) : (
+                <button type="button" className={s.btn} disabled>Descargar archivo para el BCP</button>
+              )}
+              <button type="button" className={s.btn} disabled={busy || b?.status !== "APPROVED" || !b?.downloadedAt} onClick={() => void act(() => platformApi.markPayoutPaid(data.cutDate))}>Marcar como depositado</button>
+            </>
+          )}
+        </div>
+      </Card>
+
+      {data.recent.length > 0 && (
+        <Card title="Cortes anteriores">
+          <table className={s.innerTable}>
+            <thead><tr><th>Ventas del</th><th className={s.num}>Negocios</th><th className={s.num}>Monto</th><th>Estado</th></tr></thead>
+            <tbody>
+              {data.recent.map((r) => (
+                <tr key={r.cutDate}>
+                  <td>{longDate(r.cutDate)}</td>
+                  <td className={s.num}>{r.businesses}</td>
+                  <td className={s.num}>{money(r.amount)}</td>
+                  <td><span className={`${s.chip} ${r.status === "PAID" ? s.chipOk : s.chipMuted}`}>{r.status === "PAID" ? "Depositado" : "Por depositar"}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Card>
+      )}
+
+      {rejecting && (
+        <ReasonPanel
+          title={`Rechazar la cuenta de ${rejecting.tenantName}`}
+          help="El negocio verá el motivo y podrá corregir la cuenta. Sus ventas siguen guardadas."
+          action="Rechazar cuenta"
+          danger
+          onClose={() => setRejecting(null)}
+          onConfirm={async (reason) => { await platformApi.reviewBankAccount(rejecting.tenantId, "REJECT", reason); setRejecting(null); setData(await platformApi.getPayouts(data.cutDate)); }}
+        />
+      )}
+    </div>
+  );
+}
