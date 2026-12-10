@@ -150,6 +150,7 @@ export interface YoutubeStatus {
     thumbnailUrl: string | null;
     connectedAt: string;
     lastCheckedAt: string | null;
+    problem?: "LIVE_NOT_ENABLED" | "CHECK_FAILED" | null;
     live: { sessionId: string; videoId: string | null; title: string | null; startedAt: string | null } | null;
   } | null;
 }
