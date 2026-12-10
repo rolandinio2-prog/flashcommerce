@@ -176,4 +176,4 @@ Cada lote sigue el flujo de siempre: diseño, validador, aprobación del usuario
 - Código: columna `tenants.offered_services` (null = lo habitual del rubro), `PATCH /platform/tenants/:id/services` con auditoría, `/ops/access` devuelve `services`; la tienda pública y Envíos respetan lo ofrecido.
 - Staging v91: prueba P5 (tienda de ropa sin Mesas ni Reservas, 400 al pedir Reservas para una tienda) y suite completa 36/36.
 - Validador (sección G): APROBADO CON OBSERVACIONES. Corregido: ayuda de Delivery completa, nota del paso 2 con el texto del diseño, ayudas cortas en la tarjeta Servicios, filtro «En el local» oculto en Ops cuando no se ofrece.
-- Pendiente de decisión: el diseño de Administración oculta «Efectivo al recibir» en la tienda de ropa; el código lo mantiene (no lo tocó el lote).
+- Decisión del usuario (2026-12-10): «Efectivo al recibir» se mantiene para todas las tiendas, también las que no son de Comida, porque algunas venden en el local y cobran en efectivo. Manda sobre la pantalla t4d0ak, que lo ocultaba.
