@@ -26,6 +26,7 @@ const USES: [Use, string][] = [
   ["credit", "Ingreso"],
   ["amount", "Monto con signo"],
 ];
+const MONEY_USES = new Set<Use>(["debit", "credit", "amount"]);
 const REASONS: [ExplainReason, string][] = [
   ["NOT_FASTPAY", "No es un cobro de FastPay"],
   ["OTHER_DAY", "El banco lo acreditó otro día"],
@@ -38,6 +39,18 @@ const STATE: Record<Difference["state"], [string, string]> = {
   EXPLAINED: ["Explicada", s.chipOk],
 };
 const laPazDay = (at: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/La_Paz" }).format(new Date(at));
+const listAmounts = (xs: number[]) => {
+  const parts = xs.map((x, i) => `${i ? "una" : "Una"} de ${money(x)}`);
+  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} y ${parts[parts.length - 1]}` : parts[0];
+};
+const lower = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+/** «BOUTIQUE LISBETH, 21:04. El BCP…» → «BOUTIQUE LISBETH, Bs 80, confirmado por el BCP a las 21:04». */
+function linkHelp(d: Difference) {
+  const m = /^(.*), (\d{2}:\d{2})\./.exec(d.detail);
+  if (d.kind === "PAYMENT" && m) return `${m[1]}, ${money(d.amount)}, confirmado por el BCP a las ${m[2]}. Elige el movimiento del extracto que le corresponde.`;
+  if (d.kind === "LINE") return `${d.detail} ${money(d.amount)}. Elige el pago o depósito que le corresponde.`;
+  return `${d.detail.split(".")[0]}, ${money(d.amount)}. Elige el movimiento del extracto que le corresponde.`;
+}
 const hhmm = (at: string) => new Date(at).toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/La_Paz" });
 
 interface PickedFile {
@@ -141,11 +154,11 @@ export function ReconciliationTab({ onGoToCut }: { onGoToCut: () => void }) {
         <div className={s.facts}>
           <div><p className={s.factLabel}>Pagos con QR</p><p className={s.factValue}>{st ? `${p.matched.count} de ${p.all.count}` : p.all.count}</p><p className={s.help}>{st ? `${money(p.matched.amount)} de ${money(p.all.amount)} están en el extracto` : `${money(p.all.amount)} confirmados por el BCP`}</p></div>
           <div><p className={s.factLabel}>Depósitos a negocios</p><p className={s.factValue}>{st ? `${o.matched.count} de ${o.all.count}` : o.all.count}</p><p className={s.help}>{o.all.count ? `${money(o.all.amount)} salieron de la cuenta ese día` : "Ningún depósito ese día"}</p></div>
-          <div><p className={s.factLabel}>Diferencias sin resolver</p><p className={s.factValue}>{st ? data.unresolved : "Sin extracto"}</p><p className={s.help}>{!st ? "Carga el extracto para comparar" : missing.length ? missing.map((d) => money(d.amount)).join(", ") : "Todo coincide"}</p></div>
+          <div><p className={s.factLabel}>Diferencias sin resolver</p><p className={s.factValue}>{st ? data.unresolved : "Sin extracto"}</p><p className={s.help}>{!st ? "Carga el extracto para comparar" : missing.length ? listAmounts(missing.map((d) => d.amount)) : "Todo coincide"}</p></div>
         </div>
         {data.differences.length > 0 && (
           <div style={{ overflowX: "auto" }}>
-            <table className={s.innerTable}>
+            <table className={s.innerTable} style={{ minWidth: 760 }}>
               <thead><tr><th>Movimiento</th><th className={s.num}>Monto</th><th>Estado</th><th><span className={s.srOnly}>Acciones</span></th></tr></thead>
               <tbody>
                 {data.differences.map((d) => {
@@ -161,7 +174,11 @@ export function ReconciliationTab({ onGoToCut }: { onGoToCut: () => void }) {
                       <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
                         {d.state !== "EXPLAINED" && (
                           <span style={{ display: "inline-flex", gap: 8 }}>
-                            <button type="button" className={`${s.btn} ${s.btnOutline}`} disabled={!d.candidates.length} title={d.candidates.length ? undefined : "No hay otro movimiento del mismo monto"} onClick={() => setLinking(d)}>Vincular</button>
+                            {d.candidates.length ? (
+                              <button type="button" className={`${s.btn} ${s.btnOutline}`} onClick={() => setLinking(d)}>Vincular</button>
+                            ) : (
+                              <span className={s.help} style={{ alignSelf: "center", maxWidth: 150, whiteSpace: "normal", textAlign: "right" }}>Sin otro movimiento del mismo monto</span>
+                            )}
                             <button type="button" className={`${s.btn} ${s.btnOutline}`} onClick={() => setExplaining(d)}>Explicar</button>
                           </span>
                         )}
@@ -207,7 +224,7 @@ function LinkPanel({ date, diff, onClose, onDone }: { date: string; diff: Differ
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
-    <SidePanel title={`Vincular: ${diff.title.charAt(0).toLowerCase()}${diff.title.slice(1)}`} help={`${diff.detail.split(".")[0]}, ${money(diff.amount)}. Elige el movimiento que le corresponde.`} onClose={onClose}>
+    <SidePanel title={`Vincular el ${lower(diff.title)}`} help={linkHelp(diff)} onClose={onClose}>
       <form
         style={{ display: "flex", flexDirection: "column", gap: 24, flex: 1 }}
         onSubmit={(e) => {
@@ -247,7 +264,7 @@ function ExplainPanel({ date, diff, onClose, onDone }: { date: string; diff: Dif
   const [error, setError] = useState<string | null>(null);
   const ok = detail.trim().length >= 5;
   return (
-    <SidePanel title={`Explicar: ${diff.title.charAt(0).toLowerCase()}${diff.title.slice(1)} de ${money(diff.amount)}`} help={`${diff.detail} La explicación queda en el historial con tu nombre.`} onClose={onClose}>
+    <SidePanel title={`Explicar el ${lower(diff.title)} de ${money(diff.amount)}`} help={`${diff.detail} La explicación queda en el historial con tu nombre.`} onClose={onClose}>
       <form
         style={{ display: "flex", flexDirection: "column", gap: 24, flex: 1 }}
         onSubmit={(e) => {
@@ -364,8 +381,8 @@ function FormatScreen({ file, date, initial, onCancel, onDone }: { file: PickedF
                 </tr>
               </thead>
               <tbody>
-                {header && <tr className={s.mapHead}>{uses.map((_, i) => <td key={i}>{header[i] ?? ""}</td>)}</tr>}
-                {sample.map((row, ri) => <tr key={ri}>{uses.map((u, i) => <td key={i} style={u ? undefined : { color: "var(--piedra)" }}>{row[i] ?? ""}</td>)}</tr>)}
+                {header && <tr className={s.mapHead}>{uses.map((u, i) => <td key={i} style={MONEY_USES.has(u) ? { textAlign: "right" } : undefined}>{header[i] ?? ""}</td>)}</tr>}
+                {sample.map((row, ri) => <tr key={ri}>{uses.map((u, i) => <td key={i} style={{ ...(u ? null : { color: "var(--piedra)" }), ...(MONEY_USES.has(u) ? { textAlign: "right" } : null) }}>{row[i] ?? ""}</td>)}</tr>)}
               </tbody>
             </table>
           </div>

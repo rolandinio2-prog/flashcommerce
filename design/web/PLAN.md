@@ -550,4 +550,5 @@ Lotes (los nombres LQ evitan confusión con los lotes L de En vivo):
 - Emparejamiento automático: primero los vínculos a mano; luego la glosa o la referencia que contiene el número de transacción del pago (o el nombre del negocio, en los depósitos); luego el mismo monto con la hora más cercana, a 10 minutos o menos para los pagos con QR. Lo que queda se vincula a mano o se explica.
 - Desvío: solo se cargan archivos CSV (en Excel: Guardar como, CSV) hasta conocer el archivo real del BCP; el diseño muestra un .xlsx.
 - Desvío: los diálogos «Vincular» y «Explicar» usan el panel lateral de la consola (como «Rechazar cuenta»), no un diálogo centrado.
-- Desvío: el selector de día es el campo de fecha del navegador.
+- Desvío: el selector de día es el campo de fecha del navegador y va arriba de la tarjeta del extracto, no junto al título.
+- Validador sección G (2026-12-10): APROBADO CON OBSERVACIONES, corregido (resumen «Una de Bs 48 y una de Bs 120», títulos «Vincular el…» y «Explicar el…», ayuda con la hora de confirmación del BCP, aviso visible cuando no hay movimiento del mismo monto, montos a la derecha en la tabla de formato).
