@@ -1,7 +1,20 @@
-import { Body, Controller, Get, Header, Put, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  Headers,
+  Param,
+  Post,
+  Put,
+  Req,
+  Res,
+} from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { Throttle } from '@nestjs/throttler';
 
 import { DatabaseService } from '../../core/database/database.service';
+import { PayoutVerificationService } from './payout-verification.service';
 import {
   OperationPermission,
   OperationsAccess,
@@ -81,4 +94,56 @@ export class SettlementsController {
       );
     return { account: await bankAccount(c, r.staff.tenantId) };
   }
+}
+
+/** A3 «Activa tus cobros»: who collects, the ID photos and the deposit account, sent once for review. */
+@Controller('ops/payout-verification')
+@OperationsAccess()
+export class PayoutVerificationController {
+  constructor(private readonly verification: PayoutVerificationService) {}
+
+  @Get()
+  @OperationPermission('configuration.read')
+  get(@Req() r: StaffAuthenticatedRequest) {
+    return this.verification.get(r.staff);
+  }
+
+  /** Raw image body (image/jpeg, image/png or image/webp), parsed in main.ts. Private. */
+  @Post('documents')
+  @OperationPermission('configuration.write')
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  upload(
+    @Req() r: StaffAuthenticatedRequest & Request,
+    @Headers('content-type') type: string | undefined,
+  ) {
+    return this.verification.uploadDocument(r.staff, r.body, type);
+  }
+
+  @Get('documents/:id')
+  @OperationPermission('configuration.read')
+  async document(
+    @Req() r: StaffAuthenticatedRequest,
+    @Param('id') id: string,
+    @Res() res: Response,
+  ) {
+    const d = await this.verification.readOwnDocument(r.staff, id);
+    sendPrivateImage(res, d);
+  }
+
+  @Put()
+  @OperationPermission('configuration.write')
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  submit(@Req() r: StaffAuthenticatedRequest, @Body() body: unknown) {
+    return this.verification.submit(r.staff, body);
+  }
+}
+
+export function sendPrivateImage(
+  res: Response,
+  d: { content_type: string; bytes: Buffer },
+) {
+  res.setHeader('Content-Type', d.content_type);
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.send(d.bytes);
 }

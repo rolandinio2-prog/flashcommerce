@@ -1,0 +1,53 @@
+/* A3 «Por verificar» (design/marketplace V5: T1q9yn, GwDra). Uses the console tokens of platform.module.css. */
+.body { display: grid; gap: 20px; }
+@media (min-width: 1000px) { .body { grid-template-columns: 320px 1fr; align-items: start; } }
+
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.item { width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--linea); border-radius: 14px; background: var(--blanco); font: inherit; text-align: left; cursor: pointer; color: var(--tinta); }
+.item[aria-current="true"] { background: var(--fondo); border: 2px solid var(--tinta); }
+.item:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
+.logo { flex: 0 0 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--primario-suave); color: var(--primario-texto); font-size: 13px; font-weight: 700; }
+.itemText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.itemText strong { font-size: 14px; }
+.itemText span { font-size: 12px; color: var(--piedra); }
+.when { font-size: 12px; color: var(--piedra); white-space: nowrap; }
+
+.detail { display: flex; flex-direction: column; gap: 20px; padding: 24px; border: 1px solid var(--linea); border-radius: 20px; background: var(--blanco); min-height: 200px; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.name { margin: 0 0 4px; font-size: 20px; font-weight: 700; color: var(--tinta); }
+
+.cols { display: grid; gap: 20px; }
+@media (min-width: 760px) { .cols { grid-template-columns: 1fr 1fr; } }
+.col { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.pairs { margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.col p { margin: 0; font-size: 14px; color: var(--piedra); }
+.col dt { font-size: 13px; color: var(--piedra); margin-top: 8px; }
+.col dd { margin: 0; font-size: 14px; font-weight: 600; color: var(--tinta); }
+.colTitle { margin: 0; padding: 0; font-size: 15px; font-weight: 700; color: var(--tinta); }
+.num { font-variant-numeric: tabular-nums; }
+
+.photos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.photo { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--linea); border-radius: 12px; background: var(--fondo); font: inherit; font-size: 13px; color: var(--piedra); cursor: zoom-in; text-align: left; }
+.photo img { width: 100%; height: 96px; object-fit: cover; border-radius: 8px; background: var(--linea); }
+.photo:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
+
+.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--tinta); }
+.checks li { padding: 8px 12px; border-radius: 12px; }
+.checkOk { background: var(--ok-suave); }
+.checkWarn { background: #fdecec; }
+.checkInfo { background: var(--fondo); }
+
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.actions button { min-height: 44px; }
+
+.correction { margin: 0; padding: 16px; border: 1px solid var(--linea); border-radius: 14px; display: flex; flex-direction: column; gap: 12px; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice { min-height: 44px; padding: 0 14px; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); font: inherit; font-size: 14px; font-weight: 600; color: var(--tinta); cursor: pointer; }
+.choice[aria-checked="true"] { border: 2px solid var(--tinta); background: var(--fondo); }
+.choice:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
+.label { font-size: 13px; font-weight: 600; color: var(--tinta); }
+.reason { padding: 10px 12px; border: 1px solid var(--linea); border-radius: 12px; font: inherit; font-size: 14px; color: var(--tinta); resize: vertical; }
+.reason:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
+
+.zoom { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; background: rgba(0, 0, 0, 0.8); }
+.zoom img { max-width: 100%; max-height: 80vh; border-radius: 12px; }

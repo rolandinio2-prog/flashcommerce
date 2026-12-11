@@ -24,10 +24,11 @@ import AdminDevQrPaymentClient from "./admin-dev-qr-payment-client";
 import AdminProductsSection from "./admin-products-section";
 import AdminStoreDesign from "./admin-store-design";
 import AdminFirstSteps from "./admin-first-steps";
+import AdminPayouts from "./admin-payouts";
 import AdminTeam, { type TeamTab } from "./admin-team";
 import s from "./admin.module.css";
 
-type Section = "catalog" | "products" | "store" | "branch" | "delivery" | "team" | "settlements" | "tests";
+type Section = "catalog" | "products" | "store" | "branch" | "delivery" | "team" | "payouts" | "settlements" | "tests";
 
 const SECTIONS: { id: Section; label: string; adminOnly: boolean }[] = [
   { id: "catalog", label: "Catálogo", adminOnly: true },
@@ -36,6 +37,7 @@ const SECTIONS: { id: Section; label: string; adminOnly: boolean }[] = [
   { id: "branch", label: "Sucursal", adminOnly: true },
   { id: "delivery", label: "Envíos", adminOnly: true },
   { id: "team", label: "Equipo", adminOnly: false },
+  { id: "payouts", label: "Cobros", adminOnly: true },
   { id: "settlements", label: "Liquidaciones", adminOnly: true },
   { id: "tests", label: "Pagos de prueba", adminOnly: true },
 ];
@@ -129,7 +131,7 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
           </div>
         </header>
 
-        {isAdmin && <AdminFirstSteps go={go} />}
+        {isAdmin && current !== "payouts" && <AdminFirstSteps go={go} />}
 
         {sections.length > 1 && (
           <nav className={s.sections} aria-label="Secciones de Administración">
@@ -161,6 +163,7 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
             <AdminTeam key={teamTab} tab={teamTab} isAdmin={isAdmin} currentUserId={user.userId} />
           </div>
         )}
+        {current === "payouts" && <AdminPayouts key={"payouts:" + user.tenantCode} />}
         {current === "settlements" && <AdminSettlements key={"settlements:" + user.tenantCode} />}
         {current === "tests" && <AdminDevQrPaymentClient />}
       </main>

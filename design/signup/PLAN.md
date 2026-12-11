@@ -189,3 +189,14 @@ Decidido con el usuario el 2026-12-11. Las tiendas se crean solas desde el marke
 - Marketplace (`catalog/stores`, `catalog/search`, lives y subastas) muestra solo tiendas VERIFIED.
 - `GET /api/v1/ops/first-steps` + `admin-first-steps.tsx` arriba de Administración (solo ADMIN de una tienda de alta propia, se oculta con 4 de 4).
 - Desvíos: el saludo «Hola, Lisbeth» se reemplaza por el título «Primeros pasos» (la sesión no trae el nombre); «Ver mi plan» se omite hasta A4; «Activar cobros» lleva a Liquidaciones hasta que A3 traiga su pantalla.
+
+## A3 en código (2026-12-11, rama feat/self-signup-a3)
+- Migración `20261228000100_tenant_payout_verification_v1`: `tenant_payout_documents` (fotos privadas del CI/NIT, solo por la API) y `tenant_payout_verifications` (quién cobra, documento, corrección pedida, revisión). La cuenta sigue en `tenant_bank_accounts`.
+- Vendedor: `GET/PUT /ops/payout-verification`, `POST /ops/payout-verification/documents` (foto cruda), `GET .../documents/:id`. Sección «Cobros» de Administración: formulario (NONE/CORRECTION), «Estamos revisando tus datos» (PENDING) y «Tus cobros están activos» (VERIFIED).
+- Plataforma: `GET /platform/verifications`, `GET :tenantId`, `GET :tenantId/documents/:id`, `POST :tenantId/approve`, `POST :tenantId/correction`. Página «Por verificar» en la consola (`?ver=verificar`). Aprobar deja la tienda VERIFIED y la cuenta CONFIRMED; pedir corrección la deja CORRECTION y la cuenta REJECTED. Avisa por correo si el correo está configurado.
+- El QR solo se genera si la tienda está VERIFIED (503 con mensaje para elegir otro método).
+- Desvíos:
+  - la pantalla vive dentro de Administración (sin barra superior propia ni «Volver»);
+  - en Persona se agrega «Nombre completo, como en tu CI» (precargado del alta) porque las tiendas antiguas no tienen ese dato;
+  - la consola usa su barra superior, no el menú lateral del diseño;
+  - el contador del menú «Por verificar» queda para después.

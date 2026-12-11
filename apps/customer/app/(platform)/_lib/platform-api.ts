@@ -58,6 +58,16 @@ export interface AdminPerson {
   email?: string;
 }
 
+export type CorrectionField = "DOCUMENT" | "FRONT_PHOTO" | "BACK_PHOTO" | "BANK_ACCOUNT" | "HOLDER";
+export interface VerificationItem { tenantId: string; name: string; holderKind: "PERSON" | "COMPANY"; holderName: string; submittedAt: string }
+export interface VerificationDetail {
+  tenantId: string; name: string; subdomain: string | null; status: string; planName: string | null; paidUntil: string | null; emailConfirmed: boolean;
+  holderKind: "PERSON" | "COMPANY"; holderName: string; documentNumber: string; documentIssuedIn: string | null; legalRepName: string | null;
+  frontDocumentId: string; backDocumentId: string; submittedAt: string;
+  account: { bank: string; accountType: "SAVINGS" | "CHECKING"; accountNumber: string; holderName: string; holderDocument: string } | null;
+  holderMatches: boolean;
+}
+
 const BASE = "/api/v1/platform";
 const json = (method: string, body?: unknown, headers?: Record<string, string>): RequestInit => ({
   method,
@@ -123,6 +133,13 @@ export const platformApi = {
   explainDifference: (date: string, kind: Difference["kind"], id: string, reason: ExplainReason, detail: string) =>
     apiRequest<ReconciliationDay>(`${BASE}/reconciliation/explain`, json("POST", { date, kind, id, reason, detail })),
 
+  // A3 «Por verificar»
+  getVerifications: () => apiRequest<{ items: VerificationItem[] }>(`${BASE}/verifications`),
+  getVerification: (tenantId: string) => apiRequest<VerificationDetail>(`${BASE}/verifications/${tenantId}`),
+  verificationDocumentUrl: (tenantId: string, id: string) => `${getApiUrl()}${BASE}/verifications/${tenantId}/documents/${id}`,
+  approveVerification: (tenantId: string) => apiRequest<{ ok: true }>(`${BASE}/verifications/${tenantId}/approve`, json("POST", {})),
+  requestCorrection: (tenantId: string, field: CorrectionField, reason: string) =>
+    apiRequest<{ ok: true }>(`${BASE}/verifications/${tenantId}/correction`, json("POST", { field, reason })),
   // R4b billing
   getPrices: () => apiRequest<PriceList>(`${BASE}/billing/prices`),
   getPlans: () => apiRequest<SignupPlanList>(`${BASE}/plans`),

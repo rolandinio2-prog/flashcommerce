@@ -16,12 +16,13 @@ import { PayoutsPage, SettlementCard } from "./platform-payouts";
 import { CommissionsCard, PricesPage, ProductsCard, ReasonPanel, ServicesCard, SidePanel, StoreCard, SubscriptionCard, type SubscriptionPanel, Card } from "./platform-billing";
 import { NewBusinessWizard } from "./platform-onboarding";
 import { platformError } from "./platform-errors";
+import { VerificationsPage } from "./platform-verifications";
 import {
   BUSINESS_STATE, type BusinessState, CATEGORY_LABEL, Credentials, Field, Icon, Menu, PRODUCT_LABEL, businessState, initials, longDate, money, s,
 } from "./platform-ui";
 
 const message = platformError;
-type View = { page: "list" } | { page: "prices" } | { page: "payouts" } | { page: "new" } | { page: "business"; id: string };
+type View = { page: "list" } | { page: "prices" } | { page: "payouts" } | { page: "verify" } | { page: "new" } | { page: "business"; id: string };
 
 function readView(): View {
   if (typeof window === "undefined") return { page: "list" };
@@ -30,11 +31,12 @@ function readView(): View {
   if (id) return { page: "business", id };
   if (q.get("ver") === "precios") return { page: "prices" };
   if (q.get("ver") === "depositos") return { page: "payouts" };
+  if (q.get("ver") === "verificar") return { page: "verify" };
   if (q.get("ver") === "nuevo") return { page: "new" };
   return { page: "list" };
 }
 function writeView(v: View) {
-  const q = v.page === "business" ? `?negocio=${v.id}` : v.page === "prices" ? "?ver=precios" : v.page === "payouts" ? "?ver=depositos" : v.page === "new" ? "?ver=nuevo" : "";
+  const q = v.page === "business" ? `?negocio=${v.id}` : v.page === "prices" ? "?ver=precios" : v.page === "payouts" ? "?ver=depositos" : v.page === "verify" ? "?ver=verificar" : v.page === "new" ? "?ver=nuevo" : "";
   window.history.pushState(null, "", `${window.location.pathname}${q}`);
 }
 
@@ -42,7 +44,8 @@ function writeView(v: View) {
 
 function TopBar({ operator, page, go, onLogout }: { operator: PlatformOperator; page: View["page"]; go: (v: View) => void; onLogout: () => void }) {
   const nav: [View, string, boolean][] = [
-    [{ page: "list" }, "Negocios", page !== "prices" && page !== "payouts"],
+    [{ page: "list" }, "Negocios", page !== "prices" && page !== "payouts" && page !== "verify"],
+    [{ page: "verify" }, "Por verificar", page === "verify"],
     [{ page: "payouts" }, "Depósitos", page === "payouts"],
     [{ page: "prices" }, "Precios", page === "prices"],
   ];
@@ -530,6 +533,7 @@ function Console({ operator, onLogout }: { operator: PlatformOperator; onLogout:
         {view.page === "list" && <BusinessesPage go={go} onPay={(id) => { go({ page: "business", id }); setPayFirst(true); }} />}
         {view.page === "prices" && <PricesPage />}
         {view.page === "payouts" && <PayoutsPage operator={operator} />}
+        {view.page === "verify" && <VerificationsPage />}
         {view.page === "new" && <NewBusinessWizard onCancel={() => go({ page: "list" })} onOpen={(id, pay) => { go({ page: "business", id }); setPayFirst(pay); }} />}
         {view.page === "business" && <BusinessPage key={view.id} id={view.id} go={go} payFirst={payFirst} onPaid={() => setPayFirst(false)} />}
       </main>

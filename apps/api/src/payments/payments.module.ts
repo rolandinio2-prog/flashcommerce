@@ -20,7 +20,12 @@ import { PaymentsService } from './payments.service';
 import { BcpQrCallbackService } from './bcp-qr-callback.service';
 import { CashPaymentService } from './cash-payment.service';
 import { DriverCodCashService } from './driver-cod-cash.service';
-import { SettlementsController } from './settlements/settlements.controller';
+import {
+  PayoutVerificationController,
+  SettlementsController,
+} from './settlements/settlements.controller';
+import { PayoutVerificationService } from './settlements/payout-verification.service';
+import { Mailer } from '../signup/mailer';
 
 @Module({
   imports: [OperationsModule, StaffModule],
@@ -32,11 +37,14 @@ import { SettlementsController } from './settlements/settlements.controller';
     BcpPaymentCallbackController,
     AdminDevQrPaymentController,
     SettlementsController,
+    PayoutVerificationController,
   ],
   providers: [
     CashClosingService,
     CashSummaryService,
     PaymentsService,
+    PayoutVerificationService,
+    Mailer,
     BcpQrCallbackService,
     CashPaymentService,
     DriverCodCashService,
