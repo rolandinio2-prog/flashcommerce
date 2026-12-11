@@ -71,6 +71,8 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
           return;
         }
         setUser(session.user);
+        // A4: a store suspended for not paying only opens «Mi plan»; nothing else answers.
+        if (session.user.billingOnly) return;
         const [caps, dev] = await Promise.all([
           getOperationsCapabilities().catch(() => null),
           session.user.role === "ADMIN" ? getAdminDevQrPaymentStatus().catch(() => ({ enabled: false })) : Promise.resolve({ enabled: false }),
@@ -106,6 +108,23 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
           <h1 className={w2.title}>Administración</h1>
           <p className={w2.subtitle}>{error ?? "Tu usuario no puede abrir Administración. Pide acceso a quien administra la tienda."}</p>
           <p style={{ marginTop: 16 }}><a href="/ops" className={s.btn}>Volver a Pedidos</a></p>
+        </div>
+      </main>
+    );
+  }
+
+  if (user.billingOnly) {
+    return (
+      <main className={w2.shell}>
+        <div className={w2.content}>
+          <header className={w2.head} style={{ marginBottom: 16 }}>
+            <div>
+              <h1 className={w2.title}>Tu tienda está suspendida</h1>
+              <p className={w2.subtitle}>Tus clientes no pueden comprar hasta que pagues tu plan. Al pagar, todo vuelve a abrir.</p>
+            </div>
+            <button type="button" className={s.btn} onClick={() => void handleLogout()}>Cerrar sesión</button>
+          </header>
+          <AdminPlan key={"plan:" + user.tenantCode} onPaid={() => { window.location.href = "/ops"; }} />
         </div>
       </main>
     );

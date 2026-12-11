@@ -211,3 +211,8 @@ Decidido con el usuario el 2026-12-11. Las tiendas se crean solas desde el marke
   - el estado «Tienda suspendida» (LJqqO) existe en la pantalla pero no se alcanza: una tienda suspendida no puede iniciar sesión. Falta decidir si el administrador de una tienda suspendida por falta de pago puede entrar solo a «Mi plan»;
   - el QR del BCP pide celular: si el usuario no tiene, la pantalla lo pide;
   - el pago se confirma por consulta al BCP, no por el callback; la conciliación LQ3 verá estos pagos como diferencias a explicar.
+
+## Tienda suspendida entra solo a «Mi plan» (2026-12-11, decisión del usuario)
+- Si la tienda se suspendió automáticamente por falta de pago y tiene plan (alta propia), su ADMIN puede iniciar sesión. La sesión queda marcada `billingOnly` y la API solo le responde `/ops/plan*` y `/staff/auth/me|logout` (403 con «Tu tienda está suspendida por falta de pago…» en lo demás).
+- Una suspensión del operador, o una tienda sin plan (cobrada a mano en la consola), sigue bloqueando el inicio de sesión.
+- En la web: el login lleva directo a `/admin?section=plan`, que muestra «Tu tienda está suspendida» y solo «Mi plan». Al pagar, la tienda se reactiva (si no debe comisiones) y «Volver a Mi plan» abre Pedidos.

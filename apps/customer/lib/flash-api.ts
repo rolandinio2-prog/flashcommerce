@@ -106,6 +106,8 @@ export interface StaffSessionUser {
   role: StaffRole;
   passwordChangeRequired: boolean;
   expiresAt: string;
+  /** A4: the store is suspended for not paying; this session only opens «Mi plan». */
+  billingOnly?: boolean;
 }
 
 export interface StaffUserSummary {

@@ -95,6 +95,11 @@ export default function OpsSessionClient({
     };
   }, [tenantCode, branchCode]);
 
+  // A4: a store suspended for not paying only opens «Mi plan».
+  useEffect(() => {
+    if (sessionUser?.billingOnly) window.location.replace("/admin?section=plan");
+  }, [sessionUser]);
+
   async function submitLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -519,6 +524,10 @@ export default function OpsSessionClient({
         </div>
       </main>
     );
+  }
+
+  if (sessionUser.billingOnly) {
+    return <main className="min-h-screen bg-zinc-100 px-5 py-10 text-zinc-950"><p className="mx-auto max-w-lg">Abriendo Mi plan…</p></main>;
   }
 
   if (sessionUser.passwordChangeRequired) {

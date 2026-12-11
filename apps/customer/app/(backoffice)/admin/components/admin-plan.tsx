@@ -20,7 +20,7 @@ const bs = (n: number) => `Bs ${Number.isInteger(n) ? n : n.toFixed(2)}`;
 const message = (e: unknown) => (e instanceof Error ? e.message : "No pudimos completar la acción. Inténtalo de nuevo.");
 
 /** A4 «Mi plan» (design V4: MbQhP, u1H7b, W3acxO, xQeev, LJqqO, t7RRY). */
-export default function AdminPlan() {
+export default function AdminPlan({ onPaid }: { onPaid?: () => void } = {}) {
   const [plan, setPlan] = useState<SellerPlan | null>(null);
   const [payment, setPayment] = useState<PlanPayment | null>(null);
   const [confirm, setConfirm] = useState<SellerPlanOption | null>(null);
@@ -60,7 +60,7 @@ export default function AdminPlan() {
 
   if (payment) {
     return <PaymentView payment={payment} onUpdate={setPayment} onRetry={() => void pay()} busy={busy} error={error}
-      onBack={() => { setPayment(null); void getSellerPlan().then(setPlan); }} />;
+      onBack={() => { if (payment.status === "PAID" && onPaid) { onPaid(); return; } setPayment(null); void getSellerPlan().then(setPlan); }} />;
   }
   if (!plan) return error ? <p className={s.error} role="alert">{error}</p> : <p className={s.muted}>Cargando…</p>;
 
