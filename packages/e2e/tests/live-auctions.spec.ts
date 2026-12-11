@@ -100,10 +100,11 @@ test('live auctions: the live page shows the running auction with quick bids', a
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(`/live/${b.code}/CENTRAL`);
     const box = page.getByRole('region', { name: 'Subasta' });
-    // Design v3 (AeA89): one "Ofertar" button with the next minimum offer, and the time left.
-    await expect(box.getByRole('button', { name: 'Ofertar Bs 80' })).toBeVisible({ timeout: 20_000 });
+    // T3 (design/marketplace v0GVD): quick bids and one «Pujar» button with the chosen amount, and the time left.
+    await expect(box.getByRole('button', { name: 'Pujar Bs 80' })).toBeVisible({ timeout: 20_000 });
+    await expect(box.getByRole('group', { name: 'Elige tu puja' }).getByRole('button')).toHaveCount(3);
     await expect(box.getByLabel(/^Quedan \d+ segundos$/)).toBeVisible();
-    await box.getByRole('button', { name: 'Ofertar Bs 80' }).click();
+    await box.getByRole('button', { name: 'Pujar Bs 80' }).click();
     await expect(box.getByRole('link', { name: 'Mis pedidos' })).toBeVisible(); // not signed in
     expect(errors).toEqual([]);
   });

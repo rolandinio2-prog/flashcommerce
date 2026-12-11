@@ -214,3 +214,22 @@
 .holdShipFields .holdCities select { font-size: 14px; font-weight: 600; }
 .holdNoteOk { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ok); }
 .holdShipSummary { margin: 0; font-size: 14px; color: var(--piedra); font-variant-numeric: tabular-nums; }
+
+/* T3 «Subasta» buyer view (design/marketplace: v0GVD computadora, zMzv2 celular). */
+.auctionTag { display: inline-flex; border-radius: 8px; padding: 2px 8px; background: var(--fondo); font-size: 12px; font-weight: 600; }
+.figures { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.figure { margin: 0; display: grid; gap: 2px; }
+.figure span { font-size: 12px; color: var(--piedra); }
+.figure b { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.figureTime b { color: var(--primario-texto, #B71F1F); }
+.leading { margin: 0; font-size: 13px; font-weight: 600; color: var(--ok); }
+.auction .quick { grid-template-columns: repeat(3, 1fr); margin: 0; }
+.quick button { font-variant-numeric: tabular-nums; background: var(--fondo); color: var(--tinta); }
+.quick button[aria-pressed='true'] { background: var(--primario-suave); color: var(--primario-texto); }
+.auctionRule { margin: 0; font-size: 12px; color: var(--piedra); line-height: 1.45; }
+.bid { font-variant-numeric: tabular-nums; }
+.history { display: grid; gap: 6px; }
+.historyTitle { margin: 0; font-size: 15px; font-weight: 700; }
+.bids li { min-height: 32px; align-items: center; font-size: 14px; }
+.bids b { font-variant-numeric: tabular-nums; }
+.bidMine span { color: var(--ok); font-weight: 600; }

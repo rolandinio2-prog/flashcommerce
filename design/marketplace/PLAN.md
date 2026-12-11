@@ -91,3 +91,12 @@ Todos los lotes fueron aprobados por el usuario: M1, M2, T1, T2 y T3.
   - los rubros pasaron a tarjetas compactas con ícono, sin foto;
   - en computadora quedan 4 reels.
 - **Paso a código:** precios y cuentas regresivas con `tabular-nums`.
+
+## Paso a código T1 + T3 (2026-12-11)
+
+- T1 (tienda): portada en celular, botón «Compartir», tarjeta de subasta activa bajo el banner del vivo.
+  - Desvío: sin pestañas Inicio/Productos/Subastas/Vivos/Información; el catálogo mantiene sus pestañas de categoría.
+  - Desvío: sin promoción de la tienda (necesita los datos de T2).
+  - Desvío: en computadora se mantienen las portadas Vitrina/Mostrador/Libreta.
+- T3 (subasta): puja actual, «Termina en», puja mínima, tres montos rápidos, regla de pago QR, «Pujar otro monto» e historial con «Tú, vas ganando».
+  - Desvío: la subasta vive dentro de la página del vivo, no en una página propia; el ganador recoge en la tienda (sin envío).

@@ -4,6 +4,7 @@ import { useSyncExternalStore, type Dispatch, type SetStateAction } from "react"
 import LiveBanner from "./live-banner";
 import { FollowStoreButton } from "./live-follow";
 import StoreInfoBar from "./store-info-bar";
+import { ShareStoreButton, StoreAuctionCard } from "./store-extras";
 import storeStyles from "./store-page.module.css";
 import { storeInitials } from "./customer-order-labels";
 import { Icon } from "./fp-icons";
@@ -46,6 +47,10 @@ export default function StoreHeader({
   const showBack = useSyncExternalStore(noSubscribe, insideFastPay, () => false) && !tableContext;
   return (
     <header className={storeStyles.header}>
+      {/* T1: on a phone the store opens with its own cover (computers show it in the store style's cover). */}
+      {catalog.tenant.coverUrl && !tableContext && (
+        <div className={storeStyles.phoneCover} style={{ backgroundImage: `url(${catalog.tenant.coverUrl})` }} aria-hidden="true" />
+      )}
       <div className={storeStyles.headerInner}>
         {showBack && (
           // Design v3 "Tienda sin portada" Back Button: 44 px round button with the arrow only.
@@ -65,15 +70,24 @@ export default function StoreHeader({
             <h1 className={storeStyles.name}>{catalog.tenant.name}</h1>
             <p className={storeStyles.branch}>{catalog.branch.name}</p>
           </div>
-          {/* L3: follow the store's lives (FastPay app only). */}
-          <FollowStoreButton tenant={catalog.tenant.code} branch={catalog.branch.code} store={catalog.tenant.name} />
         </div>
+
+        {/* T1: follow the store's lives and share it. */}
+        {!tableContext && (
+          <div className={storeStyles.storeActions}>
+            <FollowStoreButton tenant={catalog.tenant.code} branch={catalog.branch.code} store={catalog.tenant.name} />
+            <ShareStoreButton store={catalog.tenant.name} />
+          </div>
+        )}
 
         {/* Etapa 1: open/closed, how it delivers and how it can be paid. */}
         <StoreInfoBar tenant={catalog.tenant.code} branch={catalog.branch.code} />
 
         {/* Live Social: live now or the next scheduled live (only when the business has Live). */}
         <LiveBanner tenant={catalog.tenant.code} branch={catalog.branch.code} />
+
+        {/* T1: the auction running in the store's live. */}
+        {!tableContext && <StoreAuctionCard tenant={catalog.tenant.code} branch={catalog.branch.code} />}
 
         {/* R5c: product videos feed. */}
         {catalog.categories.some((c) => c.products.some((p) => p.video)) && (
