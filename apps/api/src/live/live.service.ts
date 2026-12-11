@@ -467,6 +467,95 @@ export class LiveService {
   // ------------------------------------------------------------------- public
 
   /** The branch's live session on air, or the next scheduled one, with featured products. */
+  /**
+   * M1 marketplace home: the lives on air now and the auctions running in them, across every
+   * store with the Live product. Public, read only, no customer data.
+   */
+  async marketplace() {
+    const [lives, auctions] = await Promise.all([
+      this.db.query<{
+        id: string;
+        title: string;
+        video_provider: string;
+        video_ref: string | null;
+        tenant_code: string;
+        tenant_name: string;
+        branch_code: string;
+        logo: string | null;
+        brand_color: string | null;
+        started_at: string | null;
+      }>(
+        `select l.id::text, l.title, l.video_provider, l.video_ref, t.code as tenant_code, t.name as tenant_name,
+                b.code as branch_code, tb.logo_image_id::text as logo, tb.brand_color, l.started_at::text
+           from public.live_sessions l
+           join public.tenants t on t.id = l.tenant_id and t.status = 'ACTIVE'
+           join public.branches b on b.tenant_id = l.tenant_id and b.id = l.branch_id and b.status = 'ACTIVE'
+           left join public.tenant_branding tb on tb.tenant_id = t.id
+          where l.status = 'LIVE'
+            and exists(select 1 from public.tenant_products p where p.tenant_id=t.id and p.product='LIVE' and p.status='ACTIVE')
+          order by l.started_at desc nulls last
+          limit 12`,
+      ),
+      this.db.query<{
+        id: string;
+        session_id: string;
+        product_name: string;
+        image_url: string | null;
+        price: string;
+        bid_count: number;
+        ends_at: string;
+        tenant_code: string;
+        tenant_name: string;
+        branch_code: string;
+      }>(
+        `select a.id::text, a.session_id::text, p.name as product_name, p.image_url,
+                coalesce(a.current_price, a.start_price)::text as price, a.bid_count, a.ends_at::text,
+                t.code as tenant_code, t.name as tenant_name, b.code as branch_code
+           from public.live_auctions a
+           join public.live_sessions l on l.tenant_id = a.tenant_id and l.id = a.session_id and l.status = 'LIVE'
+           join public.products p on p.tenant_id = a.tenant_id and p.id = a.product_id
+           join public.tenants t on t.id = a.tenant_id and t.status = 'ACTIVE'
+           join public.branches b on b.tenant_id = a.tenant_id and b.id = a.branch_id and b.status = 'ACTIVE'
+          where a.status = 'RUNNING' and a.ends_at > now()
+          order by a.ends_at
+          limit 12`,
+      ),
+    ]);
+    const image = (id: string | null) =>
+      id ? `/api/v1/catalog/images/${id}` : null;
+    return {
+      lives: lives.rows.map((l) => ({
+        id: l.id,
+        title: l.title,
+        provider: l.video_provider,
+        thumbnailUrl: thumbnailUrl(l.video_provider, l.video_ref),
+        viewers: this.viewers.count(l.id),
+        startedAt: l.started_at ? new Date(l.started_at).toISOString() : null,
+        store: {
+          code: l.tenant_code,
+          name: l.tenant_name,
+          branchCode: l.branch_code,
+          logoUrl: image(l.logo),
+          brandColor: l.brand_color,
+        },
+      })),
+      auctions: auctions.rows.map((a) => ({
+        id: a.id,
+        sessionId: a.session_id,
+        productName: a.product_name,
+        imageUrl: a.image_url,
+        price: Number(a.price),
+        bidCount: a.bid_count,
+        endsAt: new Date(a.ends_at).toISOString(),
+        store: {
+          code: a.tenant_code,
+          name: a.tenant_name,
+          branchCode: a.branch_code,
+        },
+      })),
+    };
+  }
+
   async current(
     tenantCode: string | undefined,
     branchCode: string | undefined,

@@ -2193,6 +2193,9 @@ export interface MarketplaceStore {
   name: string;
   category: BusinessCategory;
   logoUrl: string | null;
+  /** M1: published cover and brand color of the store (null = FastPay defaults). */
+  coverUrl?: string | null;
+  brandColor?: string | null;
   subdomain: string | null;
   liveNow: boolean;
   branches: {
@@ -2203,7 +2206,25 @@ export interface MarketplaceStore {
 export interface MarketplaceSearch {
   query: string;
   stores: { code: string; name: string; logoUrl: string | null; branchCode: string }[];
-  products: { tenantCode: string; tenantName: string; branchCode: string; branchName: string; productId: string; name: string; imageUrl: string | null; price: number; currency: string }[];
+  category?: BusinessCategory | null;
+  products: { tenantCode: string; tenantName: string; branchCode: string; branchName: string; productId: string; name: string; imageUrl: string | null; price: number; currency: string; categoryName?: string }[];
+}
+/** M1: lives on air and running auctions across FastPay, for the marketplace home. */
+export interface MarketplaceLive {
+  lives: { id: string; title: string; provider: string; thumbnailUrl: string | null; viewers: number; startedAt: string | null;
+    store: { code: string; name: string; branchCode: string; logoUrl: string | null; brandColor: string | null } }[];
+  auctions: { id: string; sessionId: string; productName: string; imageUrl: string | null; price: number; bidCount: number; endsAt: string;
+    store: { code: string; name: string; branchCode: string } }[];
+}
+export function getMarketplaceLive(signal?: AbortSignal) {
+  return apiRequest<MarketplaceLive>('/api/v1/live/marketplace', { cache: 'no-store', signal });
+}
+/** M2: a rubro's stores and products, optionally narrowed by a term. */
+export function browseMarketplace(params: { q?: string; rubro?: BusinessCategory | null }, signal?: AbortSignal) {
+  const qs = new URLSearchParams();
+  if (params.q) qs.set('q', params.q);
+  if (params.rubro) qs.set('rubro', params.rubro);
+  return apiRequest<MarketplaceSearch>('/api/v1/catalog/search?' + qs.toString(), { cache: 'no-store', signal });
 }
 export function getMarketplaceStores(signal?: AbortSignal) {
   return apiRequest<{ categories: BusinessCategory[]; stores: MarketplaceStore[] }>('/api/v1/catalog/stores', { cache: 'no-store', signal });

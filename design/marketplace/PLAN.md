@@ -1,0 +1,93 @@
+# FastPay Marketplace: plan de diseño
+
+Archivo: `design/marketplace/fastpay-marketplace.pen`, página «M1 Marketplace». Tokens: los mismos de FastPay (variables del documento, Poppins).
+
+## Lotes
+- **M1 Inicio del marketplace**: `Marketplace, inicio (computadora)` s8VQM (1440) y `Marketplace, inicio (celular)` Xt6TO (390). Estado: validado, esperando la aprobación del usuario.
+- M2 Búsqueda y rubro, T1 Tienda personalizable, T2 «Personaliza tu tienda», T3 Subasta (comprador): pendientes.
+
+## Estado (2026-12-10)
+Todos los lotes fueron aprobados por el usuario: M1, M2, T1, T2 y T3.
+
+| Lote | Computadora | Celular |
+|---|---|---|
+| M1 Inicio | s8VQM | Xt6TO |
+| M2 Rubro y búsqueda | IPtaa | Z95o5L |
+| T1 Tienda | jzwZf | k9wBu5 |
+| T2 Personaliza tu tienda | vqJXY | pXA1x |
+| T3 Subasta (comprador) | v0GVD | zMzv2 |
+
+- T1: el validador lo aprobó con observaciones y ya están corregidas:
+  - el mismo nombre para las acciones en las dos versiones;
+  - el total del pedido en la barra superior de computadora;
+  - el subrayado de la pestaña;
+  - la etiqueta «Subasta» en el celular.
+- T2: el validador lo rechazó y ya está corregido:
+  - el alto de la pantalla de computadora, que cortaba la fila de Facebook;
+  - el color de «Conectado»;
+  - los nombres «Cambiar logo» y «Cambiar portada»;
+  - el selector de 44 px.
+- T3: el validador lo aprobó con observaciones y ya están corregidas:
+  - la puja mínima siguiente en el celular;
+  - la misma frase para la regla del QR en las dos versiones;
+  - «Tú, vas ganando» en el historial del celular;
+  - la regla puesta encima del botón Pujar;
+  - cambié la foto principal de la computadora; todavía hay que confirmar que muestre la chaqueta.
+- El color de la tienda (#7B2D8E y su tono suave #F3E8F6) es una excepción documentada: en código saldrá de la configuración de cada tienda.
+
+## Paso a código: M1 + M2 (rama feat/marketplace-m1-m2)
+- **API:**
+  - `GET /api/v1/live/marketplace`: vivos al aire y subastas en curso (público);
+  - `GET /catalog/stores` agrega `coverUrl` y `brandColor` publicados;
+  - `GET /catalog/search` acepta `rubro` (con o sin término) y devuelve `categoryName` como subrubro.
+- **Tienda:**
+  - `/tiendas` muestra el inicio M1 (en el celular sigue la barra inferior de la app);
+  - `/tiendas/buscar?rubro=…&q=…` es M2.
+- **Desvíos:**
+  - el collage de la portada usa las portadas de las tiendas hasta tener fotos reales de Santa Cruz, y se oculta si no hay ninguna;
+  - no se muestra el precio anterior tachado (la API no tiene ese dato);
+  - en «Cómo comprar» solo queda «En vivo ahora», porque la búsqueda no relaciona productos con subastas;
+  - no hay «Ver más productos»: se muestran hasta 60 resultados;
+  - el orden por defecto es «Más relevantes», porque la API no tiene ventas por producto;
+  - faltan, a la espera de que existan esas páginas:
+    - «Ver todos los vivos», «Ver todas las tiendas», «Ingresar» y «Comprando en Santa Cruz»;
+    - los enlaces Ayuda, Términos y Privacidad;
+  - la marca de s8VQM en Pencil está en tinta; el código la usa en rojo, como el resto de las pantallas.
+- **Validación del código (sección G):** aprobado con observaciones. Ya corregido:
+  - el pie de página también en M2;
+  - el rubro OTROS se muestra como «Servicios», como en el diseño.
+  - «Crear mi tienda» lleva a la franja «Vende» hasta que exista el registro de vendedores (`NEXT_PUBLIC_SELLER_SIGNUP_URL`).
+
+## Notas de validación
+### M2 (2026-12-10): RECHAZADO, luego corregido
+- Pantallas: `Rubro Ropa y moda (computadora)` IPtaa y `Rubro Ropa y moda (celular)` Z95o5L.
+- Corregido:
+  - precio anterior tachado;
+  - fila de filtros activos con «×» en el celular;
+  - chips activos de 44 px;
+  - «Entrar al vivo» con el mismo nombre en las dos versiones;
+  - etiqueta «En vivo» en la franja del celular;
+  - botón del vivo en blanco en el celular.
+- El verde $ok sobre blanco tiene un contraste de 5.4:1 (pasa).
+- M1 fue aprobado por el usuario el 2026-12-10.
+
+### M1 (2026-12-10): APROBADO CON OBSERVACIONES
+- **Corregido:**
+  - el velo oscuro del hero y de los reels del celular, que estaba invertido y dejaba el texto sin contraste;
+  - el botón «Buscar» del encabezado de computadora (Z4NbT), que ahora mide 44 px.
+- **Decisiones:**
+  - el hero del celular usa una sola foto en vez del collage;
+  - las tiendas que no son Boutique Lisbeth llevan «(ejemplo)»;
+  - los carruseles del celular se cortan a propósito.
+- **Pendiente:**
+  - reemplazar las fotos de muestra por fotos reales de Santa Cruz (la Catedral, la Plaza 24 de Septiembre y los murales); las actuales no son de la ciudad;
+  - poner los productos reales de Boutique Lisbeth cuando el usuario recree la tienda;
+  - decidir si se deja un solo buscador en la primera pantalla de computadora (ahora hay uno en el encabezado y otro en el hero).
+- **Revisión de carga visual (2026-12-10, pedida por el usuario):**
+  - espacio entre secciones de 96 px en computadora y 56 px en celular, con 24/16 px entre el título y su contenido;
+  - fondos alternados: gris, blanco, gris;
+  - en computadora se quitaron el buscador de la barra (queda el de la portada; el de la barra vuelve al bajar, en código) y los chips de rubros;
+  - «Crear mi tienda» queda solo en la barra (en rojo suave) y en la franja final; se quitó la tarjeta del carrusel;
+  - los rubros pasaron a tarjetas compactas con ícono, sin foto;
+  - en computadora quedan 4 reels.
+- **Paso a código:** precios y cuentas regresivas con `tabular-nums`.

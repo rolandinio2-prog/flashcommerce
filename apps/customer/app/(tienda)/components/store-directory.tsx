@@ -12,6 +12,7 @@ import {
 } from '../../../lib/flash-api';
 import { formatMoney } from '../../../lib/money';
 import { Icon as FpIcon, type IconName } from './fp-icons';
+import MarketplaceHome from './marketplace-home';
 import s from './store-directory.module.css';
 
 /* Design v3 (design/app/fastpay-app.pen): Inicio EV2df, Buscar vz2My, Mis pedidos t1cYg. */
@@ -151,7 +152,6 @@ export default function StoreDirectory() {
   const [view, setView] = useState<View>('inicio');
   const [stores, setStores] = useState<MarketplaceStore[] | null>(null);
   const [loadError, setLoadError] = useState(false);
-  const [category, setCategory] = useState<BusinessCategory | 'TODAS'>('TODAS');
   const [kind, setKind] = useState<ResultKind>('todo');
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<MarketplaceSearch | null>(null);
@@ -188,12 +188,7 @@ export default function StoreDirectory() {
   }, [term]);
 
   const byCode = useMemo(() => new Map((stores ?? []).map((st) => [st.code, st])), [stores]);
-  const categories = useMemo(
-    () => (Object.keys(CATEGORY_LABELS) as BusinessCategory[]).filter((c) => stores?.some((st) => st.category === c)),
-    [stores],
-  );
   const live = stores?.filter((st) => st.liveNow) ?? [];
-  const visible = stores?.filter((st) => category === 'TODAS' || st.category === category) ?? [];
   // An order placed in the last 12 hours that is not finished yet.
   const current = orders.find((o) => !['COMPLETED', 'CANCELLED'].includes(o.status) && checkedAt - Date.parse(o.createdAt) < 12 * 3600_000);
   const past = orders.filter((o) => o !== current);
@@ -228,15 +223,35 @@ export default function StoreDirectory() {
 
   const searching_ = view === 'buscar';
 
+  const nav = (
+    <nav className={s.nav} aria-label="Navegación principal">
+      {([['inicio', 'Inicio', 'home'], ['buscar', 'Buscar', 'search'], ['vivo', 'En vivo', 'live'], ['pedidos', 'Pedidos', 'orders']] as const).map(([v, label, icon]) => (
+        <button key={v} type="button" className={s.navBtn} aria-current={view === v ? 'page' : undefined} onClick={() => go(v)}>
+          <Icon name={icon} className={s.navIcon} />
+          {label}
+        </button>
+      ))}
+    </nav>
+  );
+
+  // M1: the home is the marketplace (design/marketplace); the other tabs keep the app layout.
+  if (view === 'inicio') {
+    return (
+      <div className={s.marketShell}>
+        <MarketplaceHome
+          stores={stores}
+          loadError={loadError}
+          currentOrder={current ? <div className={s.marketOrder}><CurrentOrder order={current} store={storeName(current.tenant)} /></div> : null}
+        />
+        {nav}
+      </div>
+    );
+  }
+
   return (
-    <div className={`${s.app} ${view === 'inicio' || view === 'pedidos' ? s.appGray : ''}`}>
+    <div className={`${s.app} ${view === 'pedidos' ? s.appGray : ''}`}>
       <div className={s.wrap}>
-        {view === 'inicio' ? (
-          <header className={s.top}>
-            <p className={s.brand}>FastPay</p>
-            {searchField}
-          </header>
-        ) : searching_ ? (
+        {searching_ ? (
           <header className={s.top}>
             <h1 className={s.title}>Buscar</h1>
             {searchField}
@@ -353,8 +368,6 @@ export default function StoreDirectory() {
           </section>
         ) : (
           <>
-            {view === 'inicio' && current && <CurrentOrder order={current} store={storeName(current.tenant)} />}
-
             {(view === 'vivo' || live.length > 0) && (
               <section className={s.section} aria-labelledby="live-title">
                 <h2 id="live-title" className={view === 'vivo' ? s.sr : s.sectionTitle}>En vivo ahora</h2>
@@ -380,40 +393,11 @@ export default function StoreDirectory() {
               </section>
             )}
 
-            {view === 'inicio' && (
-              <>
-                {categories.length > 1 && (
-                  <div className={s.chips} role="group" aria-label="Rubros">
-                    {(['TODAS', ...categories] as const).map((c) => (
-                      <button key={c} type="button" className={s.chip} aria-pressed={category === c} onClick={() => setCategory(c)}>
-                        {c === 'TODAS' ? 'Todas' : CATEGORY_LABELS[c]}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                <section className={s.section} aria-labelledby="stores-title">
-                  <h2 id="stores-title" className={s.sectionTitle}>Tiendas</h2>
-                  {loadError && <p role="alert" className={s.error}>No pudimos cargar las tiendas. Revisa tu conexión y vuelve a intentarlo.</p>}
-                  {!stores && !loadError && <p className={s.rowSub} role="status">Cargando tiendas…</p>}
-                  {stores && !visible.length && <p className={s.empty}>Todavía no hay tiendas en este rubro.</p>}
-                  <ul className={s.list}>
-                    {visible.map((st) => <li key={st.code}><StoreRow store={st} /></li>)}
-                  </ul>
-                </section>
-              </>
-            )}
           </>
         )}
       </div>
 
-      <nav className={s.nav} aria-label="Navegación principal">
-        {([['inicio', 'Inicio', 'home'], ['buscar', 'Buscar', 'search'], ['vivo', 'En vivo', 'live'], ['pedidos', 'Pedidos', 'orders']] as const).map(([v, label, icon]) => (
-          <button key={v} type="button" className={s.navBtn} aria-current={view === v ? 'page' : undefined} onClick={() => go(v)}>
-            <Icon name={icon} className={s.navIcon} />
-            {label}
-          </button>
-        ))}
-      </nav>
+      {nav}
     </div>
   );
 }
