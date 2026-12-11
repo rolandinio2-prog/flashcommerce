@@ -387,6 +387,45 @@ export class StaffService {
     return SESSION_DURATION_MS;
   }
 
+  /** A1: validates and hashes the password a seller chose when creating their store. */
+  hashSellerPassword(raw: unknown): string {
+    if (
+      typeof raw !== 'string' ||
+      raw.length < 8 ||
+      raw.length > 128 ||
+      !/[A-Za-z]/.test(raw) ||
+      !/\d/.test(raw)
+    )
+      throw new BadRequestException(
+        'La contraseña debe tener al menos 8 caracteres, con letras y números.',
+      );
+    return this.hashPassword(raw);
+  }
+
+  /** A1: the first ADMIN of a self-created store, with the password the seller already chose. */
+  async createSellerAdmin(input: {
+    tenantCode: string;
+    branchCode: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    passwordHash: string;
+  }) {
+    const created = await this.createInitialAdminForPlatform({
+      tenantCode: input.tenantCode,
+      branchCode: input.branchCode,
+      firstName: input.firstName,
+      lastName: input.lastName,
+      email: input.email,
+    });
+    await this.databaseService.query(
+      `update public.staff_users set password_hash=$2, password_change_required=false,
+         password_changed_at=now(), updated_at=now() where id=$1::uuid`,
+      [created.user.id, input.passwordHash],
+    );
+    return { userCode: created.credentials.userCode };
+  }
+
   async changePassword(principal: StaffSessionPrincipal, rawPassword?: string) {
     const password = this.requirePersonalPassword(rawPassword);
     const passwordHash = this.hashPassword(password);

@@ -1,0 +1,74 @@
+import { expect, test } from '@playwright/test';
+
+import { env } from '../support/env';
+
+/**
+ * A1 «Crear mi tienda» (design/signup/PLAN.md): a seller picks a plan, describes the business,
+ * creates the account, confirms the email and enters the new store's panel. Without a mail service
+ * the API returns the confirmation link (local and staging e2e only).
+ */
+test('self signup: plan, business, account, email confirmation and first login', async ({ page, request }) => {
+  const api = (path: string) => `${env.apiUrl}/api/v1${path}`;
+  const stamp = Date.now().toString(36);
+  const subdomain = `e2etienda${stamp}`;
+  const email = `e2e.${stamp}@example.com`;
+
+  const plans = (await (await request.get(api('/signup/plans'))).json()) as { plans: { code: string; monthlyPrice: number }[] };
+  expect(plans.plans.map((p) => p.code)).toEqual(['TIENDA', 'TIENDA_ENVIOS', 'COMPLETO']);
+  expect((await (await request.get(api('/signup/subdomain?value=www'))).json()) as { available: boolean }).toMatchObject({ available: false });
+
+  await page.goto('/tiendas');
+  await page.getByRole('link', { name: 'Crear mi tienda' }).first().click();
+  await expect(page).toHaveURL(/\/vender$/);
+
+  // Step 1: the recommended plan is chosen; pick Completo.
+  await expect(page.getByRole('heading', { name: 'Elige tu plan' })).toBeVisible();
+  await page.getByRole('radio', { name: /Completo/ }).click();
+  await expect(page.getByRole('radio', { name: /Completo/ })).toHaveAttribute('aria-checked', 'true');
+  await page.getByRole('button', { name: 'Continuar' }).click();
+
+  // Step 2: the address follows the name until the seller edits it, and is checked live.
+  await page.getByLabel('Nombre del negocio').fill(`Tienda E2E ${stamp}`);
+  await page.getByRole('button', { name: 'Ropa y moda' }).click();
+  await page.getByLabel('Dirección de tu tienda').fill(subdomain);
+  await expect(page.getByText('Disponible')).toBeVisible();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+
+  // Step 3: the account; the button waits for valid data and the terms.
+  await page.getByLabel('Tu nombre').fill('Lisbeth');
+  await page.getByLabel('Tu apellido').fill('Rojas');
+  await page.getByLabel('Correo').fill(email);
+  await page.getByLabel('Contraseña', { exact: true }).fill('clave1234');
+  await expect(page.getByText(/Plan Completo/)).toBeVisible();
+  await page.getByRole('button', { name: 'Crear mi tienda' }).click();
+  await expect(page.getByText('Para crear tu tienda, acepta los Términos.')).toBeVisible();
+  await page.getByLabel('Acepto los Términos y la Política de privacidad.').check();
+  await page.getByRole('button', { name: 'Crear mi tienda' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Revisa tu correo' })).toBeVisible();
+  await expect(page.getByText(email)).toBeVisible();
+  // The address is held while the signup waits for its confirmation.
+  expect((await (await request.get(api(`/signup/subdomain?value=${subdomain}`))).json()) as { available: boolean }).toMatchObject({ available: false });
+
+  // The confirmation creates the store and shows how to enter it.
+  await page.getByRole('link', { name: 'Abrir el enlace de prueba' }).click();
+  await expect(page.getByRole('heading', { name: /ya está creada/ })).toBeVisible();
+  const userCode = (await page.locator('dt:has-text("Usuario") + dd').textContent())!.trim();
+  expect(userCode).toMatch(/^ADM-/);
+  const tenantCode = subdomain.toUpperCase();
+  await expect(page.locator('dt:has-text("Negocio") + dd')).toHaveText(tenantCode);
+
+  // The seller's own password opens the panel, without the temporary-password step.
+  await page.getByRole('link', { name: 'Entrar a mi tienda' }).click();
+  await page.getByLabel('Código de usuario').fill(userCode);
+  await page.getByLabel('Contraseña').fill('clave1234');
+  await page.getByRole('button', { name: 'Ingresar al sistema' }).click();
+  await expect(page.getByRole('heading', { name: 'Pedidos de hoy' })).toBeVisible();
+  await expect(page.getByText('Lisbeth Rojas')).toBeVisible();
+
+  // The same email cannot open a second store.
+  const again = await request.post(api('/signup'), {
+    data: { plan: 'TIENDA', businessName: 'Otra', category: 'ROPA', city: 'La Paz', subdomain: `${subdomain}b`, firstName: 'L', lastName: 'R', email, password: 'clave1234', acceptTerms: true },
+  });
+  expect(again.status()).toBe(409);
+});

@@ -2287,3 +2287,27 @@ export function getSettlements(signal?: AbortSignal) {
 export function saveBankAccount(value: { bank: string; accountType: 'SAVINGS' | 'CHECKING'; accountNumber: string; holderName: string; holderDocument: string }) {
   return apiRequest<{ account: BankAccount }>('/api/v1/ops/settlements/account', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(value) });
 }
+
+/* A1 «Crear mi tienda» (design/signup/PLAN.md). */
+export type SignupPlanCode = "TIENDA" | "TIENDA_ENVIOS" | "COMPLETO";
+export interface SignupPlan { code: SignupPlanCode; name: string; description: string; products: string[]; monthlyPrice: number }
+export interface SignupPlans { currency: string; trialDays: number; plans: SignupPlan[] }
+export interface SubdomainCheck { subdomain: string; available: boolean; problem?: string; suggestion?: string }
+export interface SignupInput {
+  plan: SignupPlanCode; businessName: string; category: BusinessCategory; city: string; subdomain: string;
+  firstName: string; lastName: string; email: string; password: string; acceptTerms: boolean;
+}
+export interface SignupConfirmed { businessName: string; tenantCode: string; branchCode: string; userCode: string; email: string }
+
+export function getSignupPlans(signal?: AbortSignal): Promise<SignupPlans> {
+  return apiRequest("/api/v1/signup/plans", { signal });
+}
+export function checkSignupSubdomain(value: string, signal?: AbortSignal): Promise<SubdomainCheck> {
+  return apiRequest(`/api/v1/signup/subdomain?value=${encodeURIComponent(value)}`, { signal });
+}
+export function startSignup(input: SignupInput): Promise<{ email: string; expiresInHours: number; devConfirmUrl?: string }> {
+  return apiRequest("/api/v1/signup", { method: "POST", body: JSON.stringify(input) });
+}
+export function confirmSignup(token: string): Promise<SignupConfirmed> {
+  return apiRequest("/api/v1/signup/confirm", { method: "POST", body: JSON.stringify({ token }) });
+}
