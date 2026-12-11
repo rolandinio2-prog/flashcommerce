@@ -64,3 +64,5 @@
 .productPrice { margin: 0; font-size: 13px; font-weight: 600; color: var(--marca); font-variant-numeric: tabular-nums; }
 .productAdd { position: absolute; right: 6px; bottom: 6px; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--marca); color: var(--blanco); font-weight: 700; }
 .framePhone .productAdd { bottom: auto; top: 50%; transform: translateY(-50%); }
+.promoForm { display: flex; flex-direction: column; gap: 12px; }
+.promo { margin: 12px; padding: 12px; border-radius: 14px; background: var(--marca); color: #FFFFFF; font-size: 14px; font-weight: 700; }

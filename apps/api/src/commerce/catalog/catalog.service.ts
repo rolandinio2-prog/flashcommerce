@@ -114,6 +114,8 @@ export class CatalogService {
         whatsapp: string | null;
         instagram: string | null;
         facebook: string | null;
+        promoText: string | null;
+        promoEndsAt: string | null;
       } | null;
     }>(
       `
@@ -126,7 +128,9 @@ export class CatalogService {
           (select tb.store_layout from public.tenant_branding tb where tb.tenant_id = t.id) as store_layout,
           (select json_build_object('brandColor', tb.brand_color, 'coverImageId', tb.cover_image_id::text,
              'welcomeMessage', tb.welcome_message, 'visibleHours', tb.visible_hours, 'whatsapp', tb.whatsapp,
-             'instagram', tb.instagram, 'facebook', tb.facebook)
+             'instagram', tb.instagram, 'facebook', tb.facebook,
+             'promoText', case when tb.promo_ends_at > now() then tb.promo_text end,
+             'promoEndsAt', case when tb.promo_ends_at > now() then tb.promo_ends_at end)
            from public.tenant_branding tb where tb.tenant_id = t.id) as design,
           b.code as branch_code,
           b.name as branch_name,
@@ -379,6 +383,14 @@ export class CatalogService {
         whatsapp: branch.design?.whatsapp ?? null,
         instagram: branch.design?.instagram ?? null,
         facebook: branch.design?.facebook ?? null,
+        // T2: the store promotion while it has not ended.
+        promotion:
+          branch.design?.promoText && branch.design.promoEndsAt
+            ? {
+                text: branch.design.promoText,
+                endsAt: branch.design.promoEndsAt,
+              }
+            : null,
       },
       branch: {
         code: branch.branch_code,

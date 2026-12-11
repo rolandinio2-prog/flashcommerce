@@ -2234,8 +2234,8 @@ export function searchMarketplace(query: string, signal?: AbortSignal) {
 }
 
 // P3 «Tienda»: draft and publish of how the store looks.
-export type StoreDesignField='logoImageId'|'coverImageId'|'brandColor'|'storeLayout'|'welcomeMessage'|'visibleHours'|'whatsapp'|'instagram'|'facebook';
-export interface StoreDesignValues{logoImageId:string|null;coverImageId:string|null;brandColor:string|null;storeLayout:StoreLayoutValue;welcomeMessage:string|null;visibleHours:string|null;whatsapp:string|null;instagram:string|null;facebook:string|null;logoUrl:string|null;coverUrl:string|null;contrast:number|null}
+export type StoreDesignField='logoImageId'|'coverImageId'|'brandColor'|'storeLayout'|'welcomeMessage'|'visibleHours'|'whatsapp'|'instagram'|'facebook'|'promoText'|'promoEndsAt';
+export interface StoreDesignValues{logoImageId:string|null;coverImageId:string|null;brandColor:string|null;storeLayout:StoreLayoutValue;welcomeMessage:string|null;visibleHours:string|null;whatsapp:string|null;instagram:string|null;facebook:string|null;promoText:string|null;promoEndsAt:string|null;logoUrl:string|null;coverUrl:string|null;contrast:number|null}
 export interface StoreDesign{businessName:string;storeHost:string|null;published:StoreDesignValues;draft:StoreDesignValues;changed:StoreDesignField[];publishedAt:string|null;minContrast:number;suggestedColor:string|null}
 const DESIGN=CONFIG+'/store-design';
 export function getStoreDesign(signal?:AbortSignal){return apiRequest<StoreDesign>(DESIGN,{cache:'no-store',signal});}

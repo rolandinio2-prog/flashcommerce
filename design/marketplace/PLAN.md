@@ -100,3 +100,10 @@ Todos los lotes fueron aprobados por el usuario: M1, M2, T1, T2 y T3.
   - Desvío: en computadora se mantienen las portadas Vitrina/Mostrador/Libreta.
 - T3 (subasta): puja actual, «Termina en», puja mínima, tres montos rápidos, regla de pago QR, «Pujar otro monto» e historial con «Tú, vas ganando».
   - Desvío: la subasta vive dentro de la página del vivo, no en una página propia; el ganador recoge en la tienda (sin envío).
+
+## Paso a código T2 (2026-12-11)
+
+- Ya existía en Administración, «Tienda» (P3): color de la marca, logo, portada, Facebook, borrador y «Publicar cambios».
+- Nuevo: tarjeta «Promoción» (texto de hasta 80 letras y fecha de fin), que se publica con los demás cambios y se muestra en la tienda (celular) hasta que termina. Migración 79 `tenant_store_promotion_v1`.
+  - Desvío: la promoción no lleva texto secundario ni botón «Ver jeans»; solo título y «Termina el 13 dic, 23:59».
+  - Desvío: «Vivos en redes» no está en esta pantalla; el enlace del vivo (YouTube o Facebook) se sigue pegando en Operación, En vivo, al iniciar cada vivo.
