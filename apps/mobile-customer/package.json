@@ -1,6 +1,6 @@
 {
   "name": "mobile-customer",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "M3: FastPay (Capacitor container that opens the web store)",
   "scripts": {
