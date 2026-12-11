@@ -343,6 +343,14 @@ export class PublicLiveController {
     return this.auctions.myResult(id, cookie);
   }
 
+  /** M1: lives on air and running auctions, for the marketplace home. */
+  @Get('marketplace')
+  @Header('Cache-Control', 'no-store')
+  @Throttle({ default: { limit: 60, ttl: 60_000 } })
+  marketplace() {
+    return this.live.marketplace();
+  }
+
   @Get('current')
   @Header('Cache-Control', 'no-store')
   current(@Query('tenant') tenant?: string, @Query('branch') branch?: string) {

@@ -97,3 +97,9 @@
 }
 .band .bandButton:focus-visible { outline-color: var(--blanco); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* M1: the marketplace home keeps the app's bottom bar on phones; computers use the top bar. */
+.marketShell { --primario: #D62828; --primario-suave: #FBEAEA; --primario-texto: #B71F1F; --rojo: #D62828; --tinta: #141820; --piedra: #5b6170;
+  --linea: #e2e4e9; --fondo: #f2f3f5; --blanco: #fff; --ok: #0a7a45; --primario-claro: #FFFFFF; font-family: FastPayPoppins, Poppins, Arial, sans-serif; }
+.marketOrder { padding-top: 24px; }
+@media (min-width: 900px) { .marketShell .nav { display: none; } }

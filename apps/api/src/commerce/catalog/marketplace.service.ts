@@ -25,6 +25,8 @@ type StoreRow = {
   store_subdomain: string | null;
   business_category: BusinessCategory;
   logo_image_id: string | null;
+  cover_image_id: string | null;
+  brand_color: string | null;
   branch_code: string;
   branch_name: string;
   delivery_enabled: boolean;
@@ -57,7 +59,7 @@ export class MarketplaceService {
   async stores() {
     const r = await this.db.query<StoreRow>(
       `select t.code as tenant_code, t.name as tenant_name, t.store_subdomain, t.business_category,
-              tb.logo_image_id::text as logo_image_id,
+              tb.logo_image_id::text as logo_image_id, tb.cover_image_id::text as cover_image_id, tb.brand_color,
               b.code as branch_code, b.name as branch_name, b.delivery_enabled, b.cash_on_delivery_enabled,
               s.states,
               exists (select 1 from public.live_sessions l
@@ -88,6 +90,9 @@ export class MarketplaceService {
         name: string;
         category: BusinessCategory;
         logoUrl: string | null;
+        /** M1: the store's published cover and brand color (null = FastPay defaults). */
+        coverUrl: string | null;
+        brandColor: string | null;
         subdomain: string | null;
         liveNow: boolean;
         branches: {
@@ -116,6 +121,8 @@ export class MarketplaceService {
         name: row.tenant_name,
         category: row.business_category,
         logoUrl: logoUrl(row.logo_image_id),
+        coverUrl: logoUrl(row.cover_image_id),
+        brandColor: row.brand_color,
         subdomain: row.store_subdomain,
         liveNow: false,
         branches: [],
@@ -155,11 +162,21 @@ export class MarketplaceService {
     return { categories: BUSINESS_CATEGORIES, stores };
   }
 
-  async search(queryInput: string | undefined) {
+  /**
+   * Stores and products across all stores. M2: with a rubro (business category) the term is
+   * optional and the results are that rubro's stores and products.
+   */
+  async search(queryInput: string | undefined, categoryInput?: string) {
     const q = (queryInput ?? '').trim().replace(/\s+/g, ' ');
-    if (q.length < 2 || q.length > 60)
+    const category = categoryInput?.trim().toUpperCase() || null;
+    if (
+      category &&
+      !(BUSINESS_CATEGORIES as readonly string[]).includes(category)
+    )
+      throw new BadRequestException('Rubro no válido.');
+    if (q.length > 60 || (q.length < 2 && !(category && q.length === 0)))
       throw new BadRequestException('Escribe entre 2 y 60 caracteres.');
-    const term = likeTerm(q);
+    const term = q ? likeTerm(q) : '%';
     const [stores, products] = await Promise.all([
       this.db.query<{
         tenant_code: string;
@@ -173,9 +190,10 @@ export class MarketplaceService {
            join public.branches b on b.tenant_id = t.id and b.status = 'ACTIVE'
            left join public.tenant_branding tb on tb.tenant_id = t.id
           where t.status = 'ACTIVE' and t.name ilike $1
+            and ($2::text is null or t.business_category = $2)
           order by t.code, b.name
           limit 10`,
-        [term],
+        [term, category],
       ),
       this.db.query<{
         tenant_code: string;
@@ -187,9 +205,11 @@ export class MarketplaceService {
         image_url: string | null;
         price: string;
         currency: string;
+        category_name: string;
       }>(
         `select t.code as tenant_code, t.name as tenant_name, b.code as branch_code, b.name as branch_name,
-                p.id::text as product_id, p.name, p.image_url, bp.price::text as price, bp.currency
+                p.id::text as product_id, p.name, p.image_url, bp.price::text as price, bp.currency,
+                c.name as category_name
            from public.products p
            join public.tenants t on t.id = p.tenant_id and t.status = 'ACTIVE'
            join public.product_categories c on c.tenant_id = p.tenant_id and c.id = p.category_id and c.active
@@ -198,13 +218,15 @@ export class MarketplaceService {
           where p.active
             and p.presentation_parent_id is null and p.garnish_parent_id is null
             and (p.name ilike $1 or c.name ilike $1)
+            and ($2::text is null or t.business_category = $2)
           order by (p.name ilike $1) desc, t.name, p.name
-          limit 40`,
-        [term],
+          limit 60`,
+        [term, category],
       ),
     ]);
     return {
       query: q,
+      category,
       stores: stores.rows.map((s) => ({
         code: s.tenant_code,
         name: s.tenant_name,
@@ -221,6 +243,8 @@ export class MarketplaceService {
         imageUrl: p.image_url,
         price: Number(p.price),
         currency: p.currency,
+        /** M2: the store's own product category, shown as the «subrubro» filter. */
+        categoryName: p.category_name,
       })),
     };
   }

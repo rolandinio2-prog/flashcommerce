@@ -19,8 +19,8 @@ export class CatalogController {
   /** Etapa 3: stores and products across all stores. */
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
   @Get('search')
-  search(@Query('q') q?: string) {
-    return this.marketplace.search(q);
+  search(@Query('q') q?: string, @Query('rubro') rubro?: string) {
+    return this.marketplace.search(q, rubro);
   }
 
   /** R4d: which business owns a store subdomain (used by the store when opened at <sub>.fastpay.com.bo). */
