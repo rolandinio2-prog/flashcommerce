@@ -68,6 +68,8 @@ export default function LiveAuctionBox({ sessionId, menuHref }: { sessionId: str
   const [mine, setMine] = useState<MyAuctionResult | null>(null);
   const [amount, setAmount] = useState("");
   const [offset, setOffset] = useState(0);
+  const [choice, setChoice] = useState<number | null>(null);
+  const [myBid, setMyBid] = useState<number | null>(null);
 
   const current = useRef(sessionId);
   useEffect(() => {
@@ -107,14 +109,20 @@ export default function LiveAuctionBox({ sessionId, menuHref }: { sessionId: str
     try {
       await livePublic.bid(auction!.id, value);
       setAmount("");
-      setNotice(`Ofertaste ${bs(value)}.`);
+      setMyBid(value);
+      setChoice(null);
+      load();
     } catch (err) {
       if (err instanceof FlashApiError && err.status === 401) setNeedLogin(true);
-      else setNotice(err instanceof Error ? err.message : "No se pudo registrar tu oferta.");
+      else setNotice(err instanceof Error ? err.message : "No se pudo registrar tu puja.");
     }
   }
   const step = auction.minIncrement;
-  const quick = [auction.nextMinimumBid, auction.nextMinimumBid + step, auction.nextMinimumBid + 2 * step];
+  const quick = [auction.nextMinimumBid, auction.nextMinimumBid + step, auction.nextMinimumBid + 3 * step];
+  const chosen = choice != null && choice >= auction.nextMinimumBid ? choice : auction.nextMinimumBid;
+  // T3: the phone that placed the top bid is winning (bids carry no account, so this tab remembers its own).
+  const leading = myBid != null && bids[0]?.amount === myBid;
+  const price = auction.currentPrice ?? auction.startPrice;
 
   return (
     <section className={styles.auction} aria-label="Subasta">
@@ -124,51 +132,66 @@ export default function LiveAuctionBox({ sessionId, menuHref }: { sessionId: str
           <img src={auction.product.imageUrl} alt="" />
         )}
         <div className={styles.auctionText}>
-          <p className={styles.auctionName}>Subasta: {auction.product.name}</p>
-          <p className={styles.auctionPrice}>{auction.currentPrice != null
-            ? <><span>Oferta actual</span> <b>{bs(auction.currentPrice)}</b></>
-            : <><span>Precio base</span> <b>{bs(auction.startPrice)}</b></>}</p>
+          <span className={styles.auctionTag}>Subasta</span>
+          <p className={styles.auctionName}>{auction.product.name}</p>
         </div>
-        {running ? (
-          <p className={`${styles.timer} ${remaining <= 15 ? styles.timerUrgent : ""}`} aria-label={`Quedan ${remaining} segundos`}>
-            <b>{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}</b><span>quedan</span>
-          </p>
-        ) : <p className={styles.timer}><span>Cerrada</span></p>}
       </div>
+
+      <div className={styles.figures}>
+        <p className={styles.figure}><span>{auction.currentPrice != null ? "Puja actual" : "Precio base"}</span><b>{bs(price)}</b></p>
+        {running ? (
+          <p className={`${styles.figure} ${styles.figureTime}`} aria-label={`Quedan ${remaining} segundos`}>
+            <span aria-hidden="true">Termina en</span><b aria-hidden="true">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}</b>
+          </p>
+        ) : <p className={styles.figure}><span>Estado</span><b>Cerrada</b></p>}
+      </div>
+
+      {running && (
+        <p className={leading ? styles.leading : styles.auctionNote} role="status">
+          {leading ? "Vas ganando. " : auction.bidCount ? `${auction.bidCount === 1 ? "1 puja" : `${auction.bidCount} pujas`}. ` : ""}
+          Puja mínima siguiente: {bs(auction.nextMinimumBid)}.
+        </p>
+      )}
 
       {running ? (
         needLogin ? (
-          <p className={styles.auctionNote}>Para ofertar, ingresa con tu celular en <a href={menuHref}>Mis pedidos</a> y vuelve aquí.</p>
+          <p className={styles.auctionNote}>Para pujar, ingresa con tu celular en <a href={menuHref}>Mis pedidos</a> y vuelve aquí.</p>
         ) : (
           <>
-            <button type="button" className={styles.bid} onClick={() => void bid(auction.nextMinimumBid)}>Ofertar {bs(auction.nextMinimumBid)}</button>
+            <div className={styles.quick} role="group" aria-label="Elige tu puja">
+              {quick.map((v) => (
+                <button key={v} type="button" aria-pressed={v === chosen} onClick={() => setChoice(v)}>{bs(v)}</button>
+              ))}
+            </div>
+            <p className={styles.auctionRule}>Si ganas, pagas con QR en los próximos {auction.paymentMinutes} minutos y lo recoges en la tienda.</p>
+            <button type="button" className={styles.bid} onClick={() => void bid(chosen)}>Pujar {bs(chosen)}</button>
             <details className={styles.more}>
-              <summary>Ofertar otro monto</summary>
-              <div className={styles.quick}>
-                {quick.slice(1).map((v) => <button key={v} type="button" onClick={() => void bid(v)}>{bs(v)}</button>)}
-              </div>
+              <summary>Pujar otro monto</summary>
               <form onSubmit={(e) => { e.preventDefault(); void bid(Number(amount)); }}>
-                <input type="number" step="0.5" min={auction.nextMinimumBid} aria-label="Tu oferta" placeholder={`Mínimo ${bs(auction.nextMinimumBid)}`} value={amount} onChange={(e) => setAmount(e.target.value)} />
-                <button type="submit">Ofertar</button>
+                <input type="number" step="0.5" min={auction.nextMinimumBid} aria-label="Tu puja" placeholder={`Mínimo ${bs(auction.nextMinimumBid)}`} value={amount} onChange={(e) => setAmount(e.target.value)} />
+                <button type="submit">Pujar</button>
               </form>
             </details>
           </>
         )
       ) : auction.outcome === "NO_BIDS" ? (
-        <p className={styles.auctionNote}>Terminó sin ofertas.</p>
+        <p className={styles.auctionNote}>Terminó sin pujas.</p>
       ) : mine?.won ? (
         <WinnerPayment result={mine} />
       ) : (
         <p className={styles.auctionNote}>Ganó <b>{auction.winnerName ?? "otra persona"}</b>{auction.currentPrice != null ? ` con ${bs(auction.currentPrice)}` : ""}.</p>
       )}
-      {notice && <p role="status" className={styles.auctionNote}>{notice}</p>}
+      {notice && <p role="alert" className={styles.auctionError}>{notice}</p>}
       {bids.length > 0 && (
-        <details className={styles.more}>
-          <summary>Ver ofertas ({auction.bidCount})</summary>
+        <div className={styles.history}>
+          <h3 className={styles.historyTitle}>Últimas pujas</h3>
           <ol className={styles.bids}>
-            {bids.map((b) => <li key={b.id}><span>{b.bidder}</span><b>{bs(b.amount)}</b></li>)}
+            {bids.map((b, i) => {
+              const me = i === 0 && leading;
+              return <li key={b.id} className={me ? styles.bidMine : undefined}><span>{me ? "Tú, vas ganando" : b.bidder}</span><b>{bs(b.amount)}</b></li>;
+            })}
           </ol>
-        </details>
+        </div>
       )}
     </section>
   );
