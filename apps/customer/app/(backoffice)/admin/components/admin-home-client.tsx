@@ -23,6 +23,7 @@ import AdminSizeGuides from "./admin-size-guides";
 import AdminDevQrPaymentClient from "./admin-dev-qr-payment-client";
 import AdminProductsSection from "./admin-products-section";
 import AdminStoreDesign from "./admin-store-design";
+import AdminFirstSteps from "./admin-first-steps";
 import AdminTeam, { type TeamTab } from "./admin-team";
 import s from "./admin.module.css";
 
@@ -127,6 +128,8 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
             <p className={w2.subtitle}>{isAdmin ? "Lo que ven tus compradores y cómo trabaja tu sucursal. Los cambios se guardan por sección." : "Como encargado puedes gestionar a los repartidores. Lo demás lo cambia quien administra la tienda."}</p>
           </div>
         </header>
+
+        {isAdmin && <AdminFirstSteps go={go} />}
 
         {sections.length > 1 && (
           <nav className={s.sections} aria-label="Secciones de Administración">

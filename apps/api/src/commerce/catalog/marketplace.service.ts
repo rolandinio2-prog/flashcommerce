@@ -76,7 +76,7 @@ export class MarketplaceService {
             where dz.tenant_id = t.id and dz.branch_id = b.id and dz.status = 'ACTIVE'
          ) z on true
          left join public.branch_service_settings s on s.tenant_id = t.id and s.branch_id = b.id
-        where t.status = 'ACTIVE'
+        where t.status = 'ACTIVE' and t.payments_status = 'VERIFIED'
           and exists (select 1 from public.branch_products bp
                         join public.products p on p.tenant_id = bp.tenant_id and p.id = bp.product_id and p.active
                        where bp.tenant_id = t.id and bp.branch_id = b.id and bp.is_available)
@@ -189,7 +189,7 @@ export class MarketplaceService {
            from public.tenants t
            join public.branches b on b.tenant_id = t.id and b.status = 'ACTIVE'
            left join public.tenant_branding tb on tb.tenant_id = t.id
-          where t.status = 'ACTIVE' and t.name ilike $1
+          where t.status = 'ACTIVE' and t.payments_status = 'VERIFIED' and t.name ilike $1
             and ($2::text is null or t.business_category = $2)
           order by t.code, b.name
           limit 10`,
@@ -211,7 +211,7 @@ export class MarketplaceService {
                 p.id::text as product_id, p.name, p.image_url, bp.price::text as price, bp.currency,
                 c.name as category_name
            from public.products p
-           join public.tenants t on t.id = p.tenant_id and t.status = 'ACTIVE'
+           join public.tenants t on t.id = p.tenant_id and t.status = 'ACTIVE' and t.payments_status = 'VERIFIED'
            join public.product_categories c on c.tenant_id = p.tenant_id and c.id = p.category_id and c.active
            join public.branch_products bp on bp.tenant_id = p.tenant_id and bp.product_id = p.id and bp.is_available
            join public.branches b on b.tenant_id = bp.tenant_id and b.id = bp.branch_id and b.status = 'ACTIVE'

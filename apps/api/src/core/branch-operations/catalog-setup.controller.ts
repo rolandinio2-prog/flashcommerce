@@ -21,6 +21,7 @@ import {
 import type { StaffAuthenticatedRequest } from '../staff/staff.types';
 import { CatalogSetupService } from './catalog-setup.service';
 import { ClothingCatalogService } from './clothing-catalog.service';
+import { FirstStepsService } from './first-steps.service';
 import { StoreDesignService } from './store-design.service';
 
 /** R4c: a business ADMIN sets up categories, product photos and the logo. */
@@ -194,5 +195,18 @@ export class StoreDesignController {
   @Throttle({ default: { limit: 15, ttl: 60_000 } })
   publish(@Req() r: StaffAuthenticatedRequest) {
     return this.design.publish(r.staff);
+  }
+}
+
+/** A2 «Primeros pasos» of a new store, shown at the top of Administración. */
+@Controller('ops/first-steps')
+@OperationsAccess()
+export class FirstStepsController {
+  constructor(private readonly steps: FirstStepsService) {}
+
+  @Get()
+  @OperationPermission('configuration.read')
+  get(@Req() r: StaffAuthenticatedRequest) {
+    return this.steps.get(r.staff);
   }
 }

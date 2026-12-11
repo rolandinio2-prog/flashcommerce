@@ -183,3 +183,9 @@ Decidido con el usuario el 2026-12-11. Las tiendas se crean solas desde el marke
   - nombre y apellido en qnJBR y bFnMX;
   - «Reenviar» de sSP9e marcado como pendiente;
   - el nodo de la pantalla «Tu tienda ya está creada».
+
+## A2 en código (2026-12-11)
+- Migración `20261227000100_tenant_payments_status_v1`: `tenants.payments_status` NONE|PENDING|CORRECTION|VERIFIED; las tiendas existentes quedan VERIFIED, el alta propia nace NONE.
+- Marketplace (`catalog/stores`, `catalog/search`, lives y subastas) muestra solo tiendas VERIFIED.
+- `GET /api/v1/ops/first-steps` + `admin-first-steps.tsx` arriba de Administración (solo ADMIN de una tienda de alta propia, se oculta con 4 de 4).
+- Desvíos: el saludo «Hola, Lisbeth» se reemplaza por el título «Primeros pasos» (la sesión no trae el nombre); «Ver mi plan» se omite hasta A4; «Activar cobros» lleva a Liquidaciones hasta que A3 traiga su pantalla.

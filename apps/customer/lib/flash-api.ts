@@ -2311,3 +2311,8 @@ export function startSignup(input: SignupInput): Promise<{ email: string; expire
 export function confirmSignup(token: string): Promise<SignupConfirmed> {
   return apiRequest("/api/v1/signup/confirm", { method: "POST", body: JSON.stringify({ token }) });
 }
+
+/** A2 «Primeros pasos» of a self-signup store (Administración). */
+export type PaymentsStatus='NONE'|'PENDING'|'CORRECTION'|'VERIFIED';
+export interface FirstSteps{selfSignup:boolean;steps:{personalized:boolean;products:boolean;productCount:number;payments:PaymentsStatus;marketplace:boolean};done:number;total:number;trial:{planName:string;planPrice:string|null;paidUntil:string|null;daysLeft:number}|null}
+export function getFirstSteps(signal?:AbortSignal){return apiRequest<FirstSteps|null>('/api/v1/ops/first-steps',{cache:'no-store',signal});}

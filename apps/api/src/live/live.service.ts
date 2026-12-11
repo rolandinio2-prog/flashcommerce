@@ -488,7 +488,7 @@ export class LiveService {
         `select l.id::text, l.title, l.video_provider, l.video_ref, t.code as tenant_code, t.name as tenant_name,
                 b.code as branch_code, tb.logo_image_id::text as logo, tb.brand_color, l.started_at::text
            from public.live_sessions l
-           join public.tenants t on t.id = l.tenant_id and t.status = 'ACTIVE'
+           join public.tenants t on t.id = l.tenant_id and t.status = 'ACTIVE' and t.payments_status = 'VERIFIED'
            join public.branches b on b.tenant_id = l.tenant_id and b.id = l.branch_id and b.status = 'ACTIVE'
            left join public.tenant_branding tb on tb.tenant_id = t.id
           where l.status = 'LIVE'
@@ -514,7 +514,7 @@ export class LiveService {
            from public.live_auctions a
            join public.live_sessions l on l.tenant_id = a.tenant_id and l.id = a.session_id and l.status = 'LIVE'
            join public.products p on p.tenant_id = a.tenant_id and p.id = a.product_id
-           join public.tenants t on t.id = a.tenant_id and t.status = 'ACTIVE'
+           join public.tenants t on t.id = a.tenant_id and t.status = 'ACTIVE' and t.payments_status = 'VERIFIED'
            join public.branches b on b.tenant_id = a.tenant_id and b.id = a.branch_id and b.status = 'ACTIVE'
           where a.status = 'RUNNING' and a.ends_at > now()
           order by a.ends_at

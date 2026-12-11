@@ -1,0 +1,31 @@
+/* A2 «Primeros pasos» (design/marketplace V2: HSxk6 phone, he2b0/WWYV8 states). */
+.panel { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; max-width: 720px; }
+.title { margin: 0; font-size: 24px; font-weight: 700; color: var(--tinta); }
+.progress { margin: 0; font-size: 14px; color: var(--piedra); }
+.bar { display: flex; gap: 6px; padding-top: 6px; }
+.bar span { flex: 1; height: 6px; border-radius: 8px; background: var(--linea); }
+.bar span.on { background: var(--ok); }
+
+.trial { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 20px; background: var(--tinta); color: #fff; }
+.trialText { display: flex; flex-direction: column; gap: 2px; }
+.trialText strong { font-size: 15px; font-weight: 700; }
+.trialText span { font-size: 13px; color: #c9cdd6; }
+
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.step { display: flex; gap: 12px; padding: 14px; border-radius: 14px; background: var(--blanco); }
+.mark { flex: 0 0 32px; height: 32px; border-radius: 16px; display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+.text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.text h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--tinta); }
+.text p { margin: 0; font-size: 13px; color: var(--piedra); }
+.text button { align-self: flex-start; margin-top: 6px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.text button:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
+.primary { background: var(--primario); color: #fff; }
+.secondary { background: var(--fondo); color: var(--tinta); }
+
+.done .mark { background: var(--ok); color: #fff; }
+.done p { color: var(--ok); }
+.todo .mark { background: var(--primario-suave); color: var(--primario-texto); }
+.pending .mark { background: #fdf0d5; color: #8a5a00; }
+.locked .mark { background: var(--fondo); color: var(--piedra); }
+.locked h3 { color: var(--piedra); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

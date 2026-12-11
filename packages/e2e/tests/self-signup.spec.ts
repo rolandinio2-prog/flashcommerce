@@ -66,6 +66,19 @@ test('self signup: plan, business, account, email confirmation and first login',
   await expect(page.getByRole('heading', { name: 'Pedidos de hoy' })).toBeVisible();
   await expect(page.getByText('Lisbeth Rojas')).toBeVisible();
 
+  // A2: Administración opens with the first steps and the trial; nothing is done yet.
+  await page.goto(`/admin`);
+  await expect(page.getByRole('heading', { name: 'Primeros pasos' })).toBeVisible();
+  await expect(page.getByText('0 de 4 pasos listos para abrir tu tienda.')).toBeVisible();
+  await expect(page.getByText(/Te quedan \d+ días de prueba gratis/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Activar cobros' })).toBeVisible();
+  await page.getByRole('button', { name: 'Personalizar' }).click();
+  await expect(page).toHaveURL(/section=store/);
+
+  // An unverified store stays out of the marketplace.
+  const stores = (await (await request.get(api('/catalog/stores'))).json()) as { stores: { code: string }[] };
+  expect(stores.stores.map((x) => x.code)).not.toContain(tenantCode);
+
   // The same email cannot open a second store.
   const again = await request.post(api('/signup'), {
     data: { plan: 'TIENDA', businessName: 'Otra', category: 'ROPA', city: 'La Paz', subdomain: `${subdomain}b`, firstName: 'L', lastName: 'R', email, password: 'clave1234', acceptTerms: true },

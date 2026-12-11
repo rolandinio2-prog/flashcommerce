@@ -25,9 +25,11 @@ import { ProductVariantsService } from './product-variants.service';
 import {
   CatalogImagesController,
   CatalogSetupController,
+  FirstStepsController,
   StoreDesignController,
 } from './catalog-setup.controller';
 import { StoreDesignService } from './store-design.service';
+import { FirstStepsService } from './first-steps.service';
 import { CatalogSetupService } from './catalog-setup.service';
 import { ClothingCatalogService } from './clothing-catalog.service';
 @Controller('ops/branch-configuration')
@@ -135,6 +137,7 @@ export class PublicBranchServicesController {
     CatalogSetupController,
     CatalogImagesController,
     StoreDesignController,
+    FirstStepsController,
   ],
   providers: [
     BranchOperationsService,
@@ -143,6 +146,7 @@ export class PublicBranchServicesController {
     CatalogSetupService,
     ClothingCatalogService,
     StoreDesignService,
+    FirstStepsService,
   ],
 })
 export class BranchOperationsModule {}
