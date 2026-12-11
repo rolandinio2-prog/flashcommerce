@@ -157,6 +157,18 @@ test('store design: draft, contrast check, publish and discard', async ({ reques
     await request.patch(design('/draft'), { headers: admin, data: { storeLayout: 'LIBRETA' } });
     expect(await (await request.delete(design('/draft'), { headers: admin, data: {} })).json()).toMatchObject({ changed: [], draft: { storeLayout: 'VITRINA' } });
     expect((await request.post(design('/publish'), { headers: admin, data: {} })).status()).toBe(400);
+
+    // T2: a promotion needs its text and end time, and the store shows it until it ends.
+    await request.patch(design('/draft'), { headers: admin, data: { promoText: '2x1 en jeans' } });
+    const half = await request.post(design('/publish'), { headers: admin, data: {} });
+    expect(await half.text()).toContain('escribe el texto y la fecha de fin');
+    const ends = new Date(Date.now() + 86_400_000).toISOString();
+    await request.patch(design('/draft'), { headers: admin, data: { promoEndsAt: ends } });
+    expect((await request.post(design('/publish'), { headers: admin, data: {} })).status()).toBe(201);
+    expect((await store()).promotion).toMatchObject({ text: '2x1 en jeans' });
+    await request.patch(design('/draft'), { headers: admin, data: { promoText: null, promoEndsAt: null } });
+    expect((await request.post(design('/publish'), { headers: admin, data: {} })).status()).toBe(201);
+    expect((await store()).promotion).toBeNull();
   });
 });
 

@@ -4,7 +4,7 @@ import { useSyncExternalStore, type Dispatch, type SetStateAction } from "react"
 import LiveBanner from "./live-banner";
 import { FollowStoreButton } from "./live-follow";
 import StoreInfoBar from "./store-info-bar";
-import { ShareStoreButton, StoreAuctionCard } from "./store-extras";
+import { ShareStoreButton, StoreAuctionCard, StorePromotion } from "./store-extras";
 import storeStyles from "./store-page.module.css";
 import { storeInitials } from "./customer-order-labels";
 import { Icon } from "./fp-icons";
@@ -85,6 +85,9 @@ export default function StoreHeader({
 
         {/* Live Social: live now or the next scheduled live (only when the business has Live). */}
         <LiveBanner tenant={catalog.tenant.code} branch={catalog.branch.code} />
+
+        {/* T2: the store's promotion while it lasts. */}
+        {!tableContext && <StorePromotion promotion={catalog.tenant.promotion} />}
 
         {/* T1: the auction running in the store's live. */}
         {!tableContext && <StoreAuctionCard tenant={catalog.tenant.code} branch={catalog.branch.code} />}

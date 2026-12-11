@@ -70,3 +70,18 @@ export function StoreAuctionCard({ tenant, branch }: { tenant: string; branch: s
     </a>
   );
 }
+
+const PROMO_END = new Intl.DateTimeFormat("es-BO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/La_Paz" });
+
+/** T2: the store's promotion, shown until it ends. */
+export function StorePromotion({ promotion }: { promotion?: { text: string; endsAt: string } | null }) {
+  if (!promotion) return null;
+  const end = PROMO_END.formatToParts(new Date(promotion.endsAt));
+  const part = (t: string) => end.find((p) => p.type === t)?.value ?? "";
+  return (
+    <section className={s.promo} aria-label="Promoción">
+      <p className={s.promoText}>{promotion.text}</p>
+      <p className={s.promoEnd}>Termina el {part("day")} {part("month").replace(".", "")}, {part("hour")}:{part("minute")}</p>
+    </section>
+  );
+}

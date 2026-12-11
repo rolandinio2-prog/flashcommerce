@@ -26,11 +26,15 @@ const HEX = /^#?[0-9a-fA-F]{6}$/;
 const LABEL: Record<StoreDesignField, string> = {
   logoImageId: "logo", brandColor: "color", coverImageId: "portada", storeLayout: "estilo",
   welcomeMessage: "mensaje", visibleHours: "horarios", whatsapp: "WhatsApp", instagram: "Instagram", facebook: "Facebook",
+  promoText: "promoción", promoEndsAt: "fin de la promoción",
 };
 const CARD_FIELDS: Record<string, StoreDesignField[]> = {
   brand: ["logoImageId", "brandColor"], cover: ["coverImageId"], style: ["storeLayout"], message: ["welcomeMessage"],
-  contact: ["visibleHours", "whatsapp", "instagram", "facebook"],
+  contact: ["visibleHours", "whatsapp", "instagram", "facebook"], promo: ["promoText", "promoEndsAt"],
 };
+/** Bolivia has no daylight saving: the store's local time is always UTC-4. */
+const toLocalInput = (iso: string | null) => (iso ? new Date(Date.parse(iso) - 4 * 3600_000).toISOString().slice(0, 16) : "");
+const fromLocalInput = (v: string) => (v ? `${v}:00-04:00` : null);
 const sentence = (items: string[]) => {
   const list = items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} y ${items[items.length - 1]}`;
   return list.charAt(0).toUpperCase() + list.slice(1);
@@ -68,6 +72,7 @@ export default function AdminStoreDesign() {
   const [notice, setNotice] = useState<string | null>(null);
   const [hex, setHex] = useState("");
   const [welcome, setWelcome] = useState("");
+  const [promo, setPromo] = useState({ text: "", ends: "" });
   const [editing, setEditing] = useState<{ field: StoreDesignField; value: string } | null>(null);
   const [device, setDevice] = useState<"desktop" | "phone">("desktop");
   const hexInput = useRef<HTMLInputElement>(null);
@@ -76,6 +81,7 @@ export default function AdminStoreDesign() {
     setDesign(d);
     setHex(d.draft.brandColor ?? "");
     setWelcome(d.draft.welcomeMessage ?? "");
+    setPromo({ text: d.draft.promoText ?? "", ends: toLocalInput(d.draft.promoEndsAt) });
   };
   useEffect(() => {
     getStoreDesign().then(adopt, (e: unknown) => setError(message(e)));
@@ -93,7 +99,8 @@ export default function AdminStoreDesign() {
   const d = design.draft;
   const n = design.changed.length;
   const unreadable = !!d.contrast && d.contrast < design.minContrast;
-  const blockReason = unreadable ? "Para publicar, elige un color que se lea bien." : null;
+  const promoIncomplete = !d.promoText !== !d.promoEndsAt;
+  const blockReason = unreadable ? "Para publicar, elige un color que se lea bien." : promoIncomplete ? "Para publicar la promoción, escribe el texto y la fecha de fin." : null;
   const brand = d.brandColor ?? "#D62828";
   const name = design.businessName;
 
@@ -110,9 +117,9 @@ export default function AdminStoreDesign() {
         {n > 0 && <button
           type="button"
           className={t.barPrimary}
-          aria-disabled={busy || unreadable}
+          aria-disabled={busy || !!blockReason}
           aria-describedby="publish-reason"
-          onClick={() => { if (!busy && n && !unreadable) void run(publishStoreDesign, "Listo, tu tienda ya muestra los cambios."); }}
+          onClick={() => { if (!busy && n && !blockReason) void run(publishStoreDesign, "Listo, tu tienda ya muestra los cambios."); }}
         >
           Publicar cambios
         </button>}
@@ -218,6 +225,30 @@ export default function AdminStoreDesign() {
             <p id="welcome-count" className={s.help}>{welcome.length} de 120 letras</p>
           </section>
 
+          <section className={s.card} aria-labelledby="promo-title">
+            <CardHead id="promo-title" title="Promoción" help="Se muestra arriba de tus productos hasta la fecha de fin." design={design} card="promo" />
+            <form
+              className={t.promoForm}
+              onSubmit={(e) => {
+                e.preventDefault();
+                void save({ promoText: promo.text, promoEndsAt: fromLocalInput(promo.ends) }).then((ok) => ok && setNotice("Guardaste la promoción. Publica los cambios para mostrarla."));
+              }}
+            >
+              <label className={s.grow}>
+                <span className={t.contactLabel}>Texto</span>
+                <input className={s.input} maxLength={80} placeholder="2x1 en jeans este viernes" value={promo.text} onChange={(e) => setPromo({ ...promo, text: e.target.value })} />
+              </label>
+              <label>
+                <span className={t.contactLabel}>Termina</span>
+                <input className={s.input} type="datetime-local" value={promo.ends} onChange={(e) => setPromo({ ...promo, ends: e.target.value })} />
+              </label>
+              <div className={s.row}>
+                <button type="submit" className={s.btnPrimary} disabled={busy}>Guardar promoción</button>
+                {(d.promoText || d.promoEndsAt) && <button type="button" className={s.btn} disabled={busy} onClick={() => void save({ promoText: null, promoEndsAt: null })}>Quitar</button>}
+              </div>
+            </form>
+          </section>
+
           <section className={s.card} aria-labelledby="contact-title">
             <CardHead id="contact-title" title="Horarios y contacto" help="Se muestran en la tienda. Los horarios de atención de la sucursal no cambian aquí." design={design} card="contact" />
             <ul className={t.contactList}>
@@ -278,6 +309,7 @@ export default function AdminStoreDesign() {
                 <span className={t.heroButton}>Ver productos</span>
               </div>
             </div>
+            {d.promoText && <p className={t.promo}>{d.promoText}</p>}
             <div className={t.products}>
               {products.slice(0, 3).map((p) => (
                 <div key={p.id} className={t.product}>

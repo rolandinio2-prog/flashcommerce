@@ -90,6 +90,7 @@ export interface Catalog {
     whatsapp?: string | null;
     instagram?: string | null;
     facebook?: string | null;
+    promotion?: { text: string; endsAt: string } | null;
   };
 
   branch: {

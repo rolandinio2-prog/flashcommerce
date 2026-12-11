@@ -25,6 +25,8 @@ export const DESIGN_FIELDS = [
   'whatsapp',
   'instagram',
   'facebook',
+  'promoText',
+  'promoEndsAt',
 ] as const;
 export type DesignField = (typeof DESIGN_FIELDS)[number];
 type Design = Record<DesignField, string | null>;
@@ -39,6 +41,8 @@ const COLUMN: Record<DesignField, string> = {
   whatsapp: 'whatsapp',
   instagram: 'instagram',
   facebook: 'facebook',
+  promoText: 'promo_text',
+  promoEndsAt: 'promo_ends_at',
 };
 const LAYOUTS = ['VITRINA', 'MOSTRADOR', 'LIBRETA'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -135,10 +139,24 @@ export function normalizeField(field: DesignField, v: unknown): string | null {
         );
       return page;
     }
+    case 'promoText':
+      return text(v, 80, 'La promoción');
+    case 'promoEndsAt': {
+      if (v === null) return null;
+      const t = typeof v === 'string' ? Date.parse(v) : NaN;
+      if (Number.isNaN(t))
+        throw new BadRequestException('La fecha de fin no es válida.');
+      return new Date(t).toISOString();
+    }
   }
 }
 
-const SELECT = `select ${DESIGN_FIELDS.map((f) => `${COLUMN[f]}${f.endsWith('ImageId') ? '::text' : ''} as "${f}"`).join(', ')},
+const selectColumn = (f: DesignField) =>
+  f === 'promoEndsAt'
+    ? `to_char(promo_ends_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`
+    : `${COLUMN[f]}${f.endsWith('ImageId') ? '::text' : ''}`;
+
+const SELECT = `select ${DESIGN_FIELDS.map((f) => `${selectColumn(f)} as "${f}"`).join(', ')},
   draft, published_at::text as "publishedAt"
   from public.tenant_branding where tenant_id=$1::uuid`;
 
@@ -282,6 +300,18 @@ export class StoreDesignService {
       const keys = Object.keys(state.draft) as DesignField[];
       if (!keys.length)
         throw new BadRequestException('No hay cambios para publicar.');
+      const promo = { ...state.published, ...state.draft };
+      if (!promo.promoText !== !promo.promoEndsAt)
+        throw new BadRequestException(
+          'Para publicar la promoción, escribe el texto y la fecha de fin.',
+        );
+      if (
+        state.draft.promoEndsAt &&
+        Date.parse(state.draft.promoEndsAt) <= Date.now()
+      )
+        throw new BadRequestException(
+          'La promoción debe terminar en el futuro.',
+        );
       const color = state.draft.brandColor;
       if (color && contrastWithWhite(color) < MIN_CONTRAST)
         throw new BadRequestException(
