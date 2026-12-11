@@ -275,8 +275,8 @@ export class SignupService {
         'select trial_days from public.platform_signup_settings',
       );
       const t = await client.query<{ id: string }>(
-        `insert into public.tenants (code, name, slug, business_category, store_subdomain)
-         values ($1,$2,$3,$4,$5) returning id::text`,
+        `insert into public.tenants (code, name, slug, business_category, store_subdomain, payments_status)
+         values ($1,$2,$3,$4,$5,'NONE') returning id::text`,
         [
           code,
           s.business_name,
