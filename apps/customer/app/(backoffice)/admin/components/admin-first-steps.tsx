@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { getFirstSteps, type FirstSteps } from "@/lib/flash-api";
 import s from "./admin-first-steps.module.css";
 
-type Go = (section: "store" | "products" | "payouts") => void;
+type Go = (section: "store" | "products" | "payouts" | "plan") => void;
 
 const dateFmt = new Intl.DateTimeFormat("es-BO", { day: "numeric", month: "long", timeZone: "UTC" });
 
@@ -41,6 +41,7 @@ export default function AdminFirstSteps({ go }: { go: Go }) {
               {trial.paidUntil && trial.planPrice && ` Desde el ${dateFmt.format(new Date(trial.paidUntil + "T00:00:00Z"))}, Bs ${Number(trial.planPrice)} al mes.`}
             </span>
           </div>
+          <button type="button" className={s.trialButton} onClick={() => go("plan")}>Ver mi plan</button>
         </div>
       )}
 

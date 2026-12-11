@@ -200,3 +200,14 @@ Decidido con el usuario el 2026-12-11. Las tiendas se crean solas desde el marke
   - en Persona se agrega «Nombre completo, como en tu CI» (precargado del alta) porque las tiendas antiguas no tienen ese dato;
   - la consola usa su barra superior, no el menú lateral del diseño;
   - el contador del menú «Por verificar» queda para después.
+
+## A4 en código (2026-12-11, rama feat/self-signup-a4)
+- Migración `20261229000100_tenant_plan_payments_v1`: `tenant_subscriptions.plan_code` / `next_plan_code` (relleno desde el alta) y `tenant_plan_payments` (un QR abierto por tienda).
+- `GET/PUT /ops/plan`, `POST /ops/plan/payments`, `GET /ops/plan/payments/:id` (la pantalla consulta cada 4 s y el servidor pregunta al proveedor), `POST .../simulate-paid` (solo sandbox con herramientas de pago de prueba).
+- Al pagar: se registra el pago (método QR, 1 mes) igual que en la consola, se extiende `paid_until`, se aplica el plan elegido y se reactiva la tienda si la suspensión fue automática. Correo de comprobante si el correo está configurado.
+- Cambio de plan: en la prueba gratis se aplica al momento; después de pagar queda para el próximo pago.
+- Sección «Mi plan» en Administración y botón «Ver mi plan» en el aviso de prueba.
+- Desvíos y pendientes:
+  - el estado «Tienda suspendida» (LJqqO) existe en la pantalla pero no se alcanza: una tienda suspendida no puede iniciar sesión. Falta decidir si el administrador de una tienda suspendida por falta de pago puede entrar solo a «Mi plan»;
+  - el QR del BCP pide celular: si el usuario no tiene, la pantalla lo pide;
+  - el pago se confirma por consulta al BCP, no por el callback; la conciliación LQ3 verá estos pagos como diferencias a explicar.

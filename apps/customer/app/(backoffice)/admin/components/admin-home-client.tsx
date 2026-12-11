@@ -25,10 +25,11 @@ import AdminProductsSection from "./admin-products-section";
 import AdminStoreDesign from "./admin-store-design";
 import AdminFirstSteps from "./admin-first-steps";
 import AdminPayouts from "./admin-payouts";
+import AdminPlan from "./admin-plan";
 import AdminTeam, { type TeamTab } from "./admin-team";
 import s from "./admin.module.css";
 
-type Section = "catalog" | "products" | "store" | "branch" | "delivery" | "team" | "payouts" | "settlements" | "tests";
+type Section = "catalog" | "products" | "store" | "branch" | "delivery" | "team" | "payouts" | "plan" | "settlements" | "tests";
 
 const SECTIONS: { id: Section; label: string; adminOnly: boolean }[] = [
   { id: "catalog", label: "Catálogo", adminOnly: true },
@@ -38,6 +39,7 @@ const SECTIONS: { id: Section; label: string; adminOnly: boolean }[] = [
   { id: "delivery", label: "Envíos", adminOnly: true },
   { id: "team", label: "Equipo", adminOnly: false },
   { id: "payouts", label: "Cobros", adminOnly: true },
+  { id: "plan", label: "Mi plan", adminOnly: true },
   { id: "settlements", label: "Liquidaciones", adminOnly: true },
   { id: "tests", label: "Pagos de prueba", adminOnly: true },
 ];
@@ -131,7 +133,7 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
           </div>
         </header>
 
-        {isAdmin && current !== "payouts" && <AdminFirstSteps go={go} />}
+        {isAdmin && current !== "payouts" && current !== "plan" && <AdminFirstSteps go={go} />}
 
         {sections.length > 1 && (
           <nav className={s.sections} aria-label="Secciones de Administración">
@@ -163,6 +165,7 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
             <AdminTeam key={teamTab} tab={teamTab} isAdmin={isAdmin} currentUserId={user.userId} />
           </div>
         )}
+        {current === "plan" && <AdminPlan key={"plan:" + user.tenantCode} />}
         {current === "payouts" && <AdminPayouts key={"payouts:" + user.tenantCode} />}
         {current === "settlements" && <AdminSettlements key={"settlements:" + user.tenantCode} />}
         {current === "tests" && <AdminDevQrPaymentClient />}
