@@ -1,6 +1,6 @@
 {
   "name": "mobile-driver",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "M1: FastPay Repartidor (Capacitor shell around apps/driver static export)",
   "scripts": {
