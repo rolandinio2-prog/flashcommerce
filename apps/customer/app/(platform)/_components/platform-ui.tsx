@@ -63,6 +63,9 @@ const PATHS: Record<string, string[]> = {
   store: ["M3 9l1.5-5h15L21 9", "M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z", "M5 13v8h14v-8"],
   chevron: ["M6 9l6 6 6-6"],
   check: ["M20 6 9 17l-5-5"],
+  sheet: ["M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z", "M14 2v6h6", "M8 13h2", "M14 13h2", "M8 17h2", "M14 17h2"],
+  lock: ["M5 11h14v10H5z", "M8 11V7a4 4 0 0 1 8 0v4"],
+  circleCheck: ["M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z", "M9 12l2 2 4-4"],
 };
 export function Icon({ name, size = 20 }: { name: keyof typeof PATHS | string; size?: number }) {
   return (

@@ -14,6 +14,7 @@ import {
 import type { Response } from 'express';
 
 import { PlatformPayoutsService } from './platform-payouts.service';
+import { PlatformReconciliationService } from './platform-reconciliation.service';
 import {
   PlatformSessionGuard,
   type PlatformRequest,
@@ -23,7 +24,78 @@ import {
 @Controller('platform')
 @UseGuards(PlatformSessionGuard)
 export class PlatformPayoutsController {
-  constructor(private readonly payouts: PlatformPayoutsService) {}
+  constructor(
+    private readonly payouts: PlatformPayoutsService,
+    private readonly reconciliation: PlatformReconciliationService,
+  ) {}
+
+  /** LQ3: «Conciliación» with the BCP statement. */
+  @Get('reconciliation')
+  @Header('Cache-Control', 'no-store')
+  reconciliationDay(@Query('date') date?: string) {
+    return this.reconciliation.day(date);
+  }
+
+  @Post('reconciliation/preview')
+  @HttpCode(200)
+  previewStatement(@Body() body: { text?: unknown; format?: unknown }) {
+    return this.reconciliation.preview(body);
+  }
+
+  @Post('reconciliation/formats')
+  @HttpCode(200)
+  saveFormat(
+    @Req() req: PlatformRequest,
+    @Body() body: Record<string, unknown>,
+  ) {
+    return this.reconciliation.saveFormat(req.platform!, body);
+  }
+
+  @Post('reconciliation/statements')
+  @HttpCode(200)
+  loadStatement(
+    @Req() req: PlatformRequest,
+    @Body()
+    body: {
+      date?: unknown;
+      fileName?: unknown;
+      text?: unknown;
+      formatId?: unknown;
+    },
+  ) {
+    return this.reconciliation.loadStatement(req.platform!, body);
+  }
+
+  @Post('reconciliation/link')
+  @HttpCode(200)
+  link(
+    @Req() req: PlatformRequest,
+    @Body()
+    body: {
+      date?: unknown;
+      kind?: unknown;
+      id?: unknown;
+      candidateId?: unknown;
+    },
+  ) {
+    return this.reconciliation.link(req.platform!, body);
+  }
+
+  @Post('reconciliation/explain')
+  @HttpCode(200)
+  explain(
+    @Req() req: PlatformRequest,
+    @Body()
+    body: {
+      date?: unknown;
+      kind?: unknown;
+      id?: unknown;
+      reason?: unknown;
+      detail?: unknown;
+    },
+  ) {
+    return this.reconciliation.explain(req.platform!, body);
+  }
 
   @Get('payouts')
   @Header('Cache-Control', 'no-store')

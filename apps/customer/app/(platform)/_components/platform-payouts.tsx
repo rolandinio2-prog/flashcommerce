@@ -5,6 +5,7 @@ import { useState } from "react";
 import { platformApi, type PayoutOverview, type PayoutRow, type PlatformOperator, type TenantSettlements } from "../_lib/platform-api";
 import { Card, Loading, ReasonPanel, useLoad } from "./platform-billing";
 import { platformError } from "./platform-errors";
+import { ReconciliationTab } from "./platform-reconciliation";
 import { Icon, longDate, money, s } from "./platform-ui";
 
 const STATE: Record<PayoutRow["state"], [string, string]> = {
@@ -73,8 +74,36 @@ export function SettlementCard({ tenantId }: { tenantId: string }) {
   );
 }
 
-/** Design LQ2 `Plataforma, depósitos del día` (R3Va8). */
+/** «Depósitos»: tabs «Corte del día» (LQ2) and «Conciliación» (LQ3, design B8jqJP). */
 export function PayoutsPage({ operator }: { operator: PlatformOperator }) {
+  const [tab, setTab] = useState<"cut" | "reconciliation">("cut");
+  const head = (
+    <>
+      <div className={s.pageHead}>
+        <div>
+          <h1 className={s.title}>{tab === "cut" ? "Depósitos" : "Conciliación"}</h1>
+          <p className={s.subtitle}>{tab === "cut" ? "Lo que FastPay deposita cada mañana a los negocios por sus ventas con QR del día anterior." : "Compara lo que FastPay registró con el extracto del BCP, día por día."}</p>
+        </div>
+      </div>
+      <div className={s.tabs} role="tablist" aria-label="Depósitos">
+        {([["cut", "Corte del día"], ["reconciliation", "Conciliación"]] as const).map(([k, l]) => (
+          <button key={k} type="button" role="tab" id={`tab-${k}`} aria-selected={tab === k} aria-controls="payouts-tabpanel" className={s.tab} onClick={() => setTab(k)}>{l}</button>
+        ))}
+      </div>
+    </>
+  );
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      {head}
+      <div id="payouts-tabpanel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+        {tab === "cut" ? <CutTab operator={operator} onReconcile={() => setTab("reconciliation")} /> : <ReconciliationTab onGoToCut={() => setTab("cut")} />}
+      </div>
+    </div>
+  );
+}
+
+/** Design LQ2 `Plataforma, depósitos del día` (R3Va8). */
+function CutTab({ operator, onReconcile }: { operator: PlatformOperator; onReconcile: () => void }) {
   const [data, setData, error] = useLoad(() => platformApi.getPayouts(), []);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -112,13 +141,12 @@ export function PayoutsPage({ operator }: { operator: PlatformOperator }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-      <div className={s.pageHead}>
-        <div>
-          <h1 className={s.title}>Depósitos</h1>
-          <p className={s.subtitle}>Lo que FastPay deposita cada mañana a los negocios por sus ventas con QR del día anterior.</p>
+      {notice && (
+        <div role="alert" className={`${s.notice} ${s.bad}`} style={{ alignItems: "center", flexWrap: "wrap" }}>
+          <span style={{ flex: 1 }}>{notice}</span>
+          {/concilia/i.test(notice) && <button type="button" className={`${s.btn} ${s.btnOutline}`} onClick={onReconcile}>Ir a conciliación</button>}
         </div>
-      </div>
-      {notice && <p role="alert" className={`${s.notice} ${s.bad}`}>{notice}</p>}
+      )}
 
       {data.accountsToReview.length > 0 && (
         <section className={s.attention} aria-labelledby="accounts-review">
@@ -169,7 +197,7 @@ export function PayoutsPage({ operator }: { operator: PlatformOperator }) {
         <div className={s.band} style={{ borderTop: "1px solid var(--linea)", alignItems: "center", flexWrap: "wrap" }}>
           <div style={{ flex: 1, minWidth: 260 }}>
             <p style={{ fontWeight: 600 }}>{approval}</p>
-            <p className={s.help}>Se necesitan dos personas distintas. Después se descarga el archivo para el BCP y, hecho el depósito, se marca como depositado.</p>
+            <p className={s.help}>Antes, el día debe estar conciliado con el extracto del BCP. Se necesitan dos personas distintas. Después se descarga el archivo para el BCP y, hecho el depósito, se marca como depositado.</p>
           </div>
           {b?.status !== "PAID" && (
             <>

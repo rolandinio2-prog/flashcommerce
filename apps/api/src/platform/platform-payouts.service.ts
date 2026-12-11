@@ -18,6 +18,7 @@ import {
   todayLaPaz,
 } from '../payments/settlements/settlement-rules';
 import type { PlatformPrincipal } from './platform-auth.service';
+import { PlatformReconciliationService } from './platform-reconciliation.service';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -51,7 +52,10 @@ const accountLabel = (bank: string | null, num: string | null) =>
  */
 @Injectable()
 export class PlatformPayoutsService {
-  constructor(private readonly db: DatabaseService) {}
+  constructor(
+    private readonly db: DatabaseService,
+    private readonly reconciliation: PlatformReconciliationService,
+  ) {}
 
   private q(c?: unknown) {
     return (c ?? this.db) as Query;
@@ -217,6 +221,8 @@ export class PlatformPayoutsService {
       await c.query('select pg_advisory_xact_lock(hashtext($1))', [
         `payout:${cutDate}`,
       ]);
+      // LQ3: a cut is approved only when its day is reconciled with the BCP statement.
+      await this.reconciliation.assertReconciled(client, cutDate);
       const b = await c.query<Row>(
         'select id::text, status, first_approved_by::text as first from public.payout_batches where cut_date=$1::date for update',
         [cutDate],

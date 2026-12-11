@@ -110,6 +110,19 @@ export const platformApi = {
   reviewBankAccount: (id: string, decision: "CONFIRM" | "REJECT", reason?: string) =>
     apiRequest<{ ok: true }>(`${BASE}/tenants/${id}/bank-account/review`, json("POST", { decision, reason })),
 
+  // LQ3 reconciliation with the BCP statement
+  getReconciliation: (date?: string) => apiRequest<ReconciliationDay>(`${BASE}/reconciliation${date ? `?date=${date}` : ""}`),
+  previewStatement: (text: string, format?: StatementFormatInput) =>
+    apiRequest<StatementPreview>(`${BASE}/reconciliation/preview`, json("POST", { text, format })),
+  saveStatementFormat: (format: StatementFormatInput & { name: string }) =>
+    apiRequest<StatementFormat>(`${BASE}/reconciliation/formats`, json("POST", format)),
+  loadStatement: (date: string, fileName: string, text: string, formatId: string) =>
+    apiRequest<ReconciliationDay>(`${BASE}/reconciliation/statements`, json("POST", { date, fileName, text, formatId })),
+  linkDifference: (date: string, kind: Difference["kind"], id: string, candidateId: string) =>
+    apiRequest<ReconciliationDay>(`${BASE}/reconciliation/link`, json("POST", { date, kind, id, candidateId })),
+  explainDifference: (date: string, kind: Difference["kind"], id: string, reason: ExplainReason, detail: string) =>
+    apiRequest<ReconciliationDay>(`${BASE}/reconciliation/explain`, json("POST", { date, kind, id, reason, detail })),
+
   // R4b billing
   getPrices: () => apiRequest<PriceList>(`${BASE}/billing/prices`),
   setPrices: (prices: Partial<Record<PlatformProduct, number>>, commissionRates?: Partial<Record<PlatformProduct, number>>) =>
@@ -252,4 +265,55 @@ export interface PayoutOverview {
   };
   open: PayoutRow[];
   recent: { cutDate: string; status: string; amount: number; businesses: number }[];
+}
+
+export interface StatementColumns {
+  date: number;
+  time?: number | null;
+  gloss: number;
+  reference?: number | null;
+  credit?: number | null;
+  debit?: number | null;
+  amount?: number | null;
+}
+export interface StatementFormatInput {
+  firstRow: number;
+  decimalSeparator: "." | ",";
+  columns: StatementColumns;
+}
+export interface StatementFormat extends StatementFormatInput {
+  id: string;
+  name: string;
+}
+export interface StatementPreview {
+  rows: string[][];
+  columnCount: number;
+  formatError: string | null;
+  read: { lines: number; skipped: number; incoming: { count: number; amount: number }; outgoing: { count: number; amount: number }; dates: string[] } | null;
+}
+export type ExplainReason = "NOT_FASTPAY" | "OTHER_DAY" | "OTHER";
+export interface Difference {
+  kind: "PAYMENT" | "PAYOUT" | "LINE";
+  id: string;
+  title: string;
+  detail: string;
+  amount: number;
+  state: "MISSING_IN_STATEMENT" | "ONLY_IN_STATEMENT" | "EXPLAINED";
+  explanation: { reason: ExplainReason; detail: string; by: string; at: string } | null;
+  candidates: { id: string; title: string; detail: string; amount: number }[];
+}
+interface Tally {
+  count: number;
+  amount: number;
+}
+export interface ReconciliationDay {
+  today: string;
+  date: string;
+  formats: StatementFormat[];
+  statement: { fileName: string; formatName: string; lineCount: number; uploadedBy: string; uploadedAt: string } | null;
+  payments: { all: Tally; matched: Tally };
+  payouts: { all: Tally; matched: Tally };
+  unresolved: number;
+  blockReason: "NO_STATEMENT" | "DIFFERENCES" | null;
+  differences: Difference[];
 }
