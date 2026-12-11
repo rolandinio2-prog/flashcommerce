@@ -11,9 +11,11 @@ import type { PoolClient } from 'pg';
 
 import { DatabaseService } from '../../core/database/database.service';
 import type { StaffSessionPrincipal } from '../../core/staff/staff.types';
+import { PlatformCommissionsService } from '../../platform/platform-commissions.service';
 import {
   addDays,
   extendPaidUntil,
+  GRACE_DAYS,
   subscriptionState,
   todayIn,
 } from '../../platform/billing-rules';
@@ -462,6 +464,12 @@ export class SellerPlanService {
     if (row?.status !== 'SUSPENDED' || row.last !== 'TENANT_AUTO_SUSPENDED')
       return;
     if (subscriptionState(paidUntil, todayIn()).state === 'OVERDUE') return;
+    // Unpaid commissions keep the store closed, as in the console.
+    const owes = await client.query<{ owes: boolean }>(
+      `select ${PlatformCommissionsService.overdueSql('t', '$2')} as owes from public.tenants t where t.id = $1::uuid`,
+      [tenantId, addDays(todayIn(), -GRACE_DAYS)],
+    );
+    if (owes.rows[0]?.owes) return;
     await client.query(
       "update public.tenants set status = 'ACTIVE', updated_at = now() where id = $1::uuid",
       [tenantId],

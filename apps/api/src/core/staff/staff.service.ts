@@ -20,7 +20,24 @@ import { StaffRole, StaffSessionPrincipal } from './staff.types';
 const SESSION_COOKIE_NAME = 'flash_staff_session';
 const SESSION_DURATION_MS = 8 * 60 * 60 * 1000;
 
+/**
+ * A store suspended automatically for not paying keeps its ADMIN able to sign in, only to pay its
+ * plan («Mi plan»). Only stores with a plan (self-signup); a suspension decided by an operator,
+ * or a store billed by hand in the console, still blocks everyone.
+ */
+const BILLING_ONLY_SQL = `(t.status = 'SUSPENDED' and ub.role = 'ADMIN' and (
+  select e.action from public.platform_audit_events e
+   where e.tenant_id = t.id and e.action in ('TENANT_STATUS_CHANGED','TENANT_AUTO_SUSPENDED')
+   order by e.created_at desc limit 1) = 'TENANT_AUTO_SUSPENDED'
+  and exists (select 1 from public.tenant_subscriptions ts where ts.tenant_id = t.id and ts.plan_code is not null))`;
+
+/** The only API paths a billing-only session may use. */
+export function billingOnlyPathAllowed(path: string | undefined) {
+  return /\/(ops\/plan(\/.*)?|staff\/auth\/(me|logout))$/.test(path ?? '');
+}
+
 interface StaffUserRow {
+  billing_only?: boolean;
   id: string;
   tenant_id: string;
   branch_id: string;
@@ -175,7 +192,8 @@ export class StaffService {
           u.password_change_required,
           u.status as user_status,
           ub.status as branch_user_status,
-          ub.role
+          ub.role,
+          ${BILLING_ONLY_SQL} as billing_only
         from public.staff_users u
         inner join public.staff_user_branches ub
           on ub.tenant_id = u.tenant_id
@@ -188,7 +206,7 @@ export class StaffService {
         where upper(t.code) = $1
           and upper(b.code) = $2
           and upper(u.user_code) = $3
-          and t.status = 'ACTIVE'
+          and (t.status = 'ACTIVE' or ${BILLING_ONLY_SQL})
           and b.status = 'ACTIVE'
         limit 1
       `,
@@ -305,7 +323,8 @@ export class StaffService {
           u.password_change_required,
           u.status as user_status,
           ub.status as branch_user_status,
-          ub.role
+          ub.role,
+          ${BILLING_ONLY_SQL} as billing_only
         from public.staff_sessions s
         inner join public.staff_users u
           on u.tenant_id = s.tenant_id
@@ -324,8 +343,9 @@ export class StaffService {
           and s.expires_at > now()
           and u.status = 'ACTIVE'
           and ub.status = 'ACTIVE'
-          -- A suspended or inactive business (or branch) ends its staff sessions immediately.
-          and t.status = 'ACTIVE'
+          -- A suspended or inactive business (or branch) ends its staff sessions immediately,
+          -- except the ADMIN of a store suspended for not paying, who may only pay its plan.
+          and (t.status = 'ACTIVE' or ${BILLING_ONLY_SQL})
           and b.status = 'ACTIVE'
         limit 1
       `,
@@ -1003,6 +1023,7 @@ export class StaffService {
       role: row.role,
       passwordChangeRequired: row.password_change_required,
       expiresAt: new Date(row.expires_at).toISOString(),
+      billingOnly: Boolean(row.billing_only),
     };
   }
 

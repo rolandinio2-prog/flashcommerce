@@ -17,7 +17,8 @@ import {
 import { Reflector } from '@nestjs/core';
 import { createHash, randomUUID } from 'node:crypto';
 import { tap } from 'rxjs/operators';
-import { StaffService } from '../staff/staff.service';
+import { SUSPENDED_MESSAGE } from '../staff/staff-session.guard';
+import { billingOnlyPathAllowed, StaffService } from '../staff/staff.service';
 import type { StaffAuthenticatedRequest } from '../staff/staff.types';
 import {
   OPERATION_KEY,
@@ -96,6 +97,9 @@ export class OperationsGuard implements CanActivate {
         );
       }
       request.staff = principal;
+      // A store suspended for not paying: its ADMIN may only use «Mi plan».
+      if (principal.billingOnly && !billingOnlyPathAllowed(request.path))
+        throw new ForbiddenException(SUSPENDED_MESSAGE);
       if (
         principal.passwordChangeRequired ||
         !action ||

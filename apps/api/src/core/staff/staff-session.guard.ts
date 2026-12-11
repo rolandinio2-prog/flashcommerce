@@ -1,12 +1,16 @@
 import {
   CanActivate,
   ExecutionContext,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
 
-import { StaffService } from './staff.service';
+import { billingOnlyPathAllowed, StaffService } from './staff.service';
 import { StaffAuthenticatedRequest } from './staff.types';
+
+export const SUSPENDED_MESSAGE =
+  'Tu tienda está suspendida por falta de pago. Paga tu plan para volver a abrirla.';
 
 @Injectable()
 export class StaffSessionGuard implements CanActivate {
@@ -27,6 +31,13 @@ export class StaffSessionGuard implements CanActivate {
 
     if (!principal) {
       throw new UnauthorizedException('Staff session is invalid or expired');
+    }
+
+    if (
+      principal.billingOnly &&
+      !billingOnlyPathAllowed((request as { path?: string }).path)
+    ) {
+      throw new ForbiddenException(SUSPENDED_MESSAGE);
     }
 
     request.staff = principal;
