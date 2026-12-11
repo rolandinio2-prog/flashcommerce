@@ -1,0 +1,50 @@
+/* A3 «Activa tus cobros» (design/marketplace V3: KPj36, o9GJwS, js6MD, fSg0O). */
+.page { display: flex; flex-direction: column; gap: 14px; max-width: 960px; padding-bottom: 8px; }
+.head { display: flex; flex-direction: column; gap: 2px; }
+.title { margin: 0; font-size: 20px; font-weight: 700; color: var(--tinta); }
+.muted { margin: 0; font-size: 13px; color: var(--piedra); }
+.small { margin: 0; font-size: 12px; color: var(--piedra); text-align: center; }
+.why { margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--primario-suave); color: var(--tinta); font-size: 13px; }
+.alert { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; background: #fdecec; color: var(--tinta); }
+.alert strong { font-size: 14px; }
+.alert span { font-size: 13px; }
+.okNote, .pendingNote { display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 14px; font-size: 14px; color: var(--tinta); }
+.okNote { background: var(--ok-suave); }
+.pendingNote { background: #fdf0d5; }
+.okNote p, .pendingNote p { margin: 0; }
+
+.cols { display: grid; gap: 14px; }
+@media (min-width: 900px) { .cols { grid-template-columns: 1fr 1fr; align-items: start; } }
+.card { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 16px; border: 0; border-radius: 14px; background: var(--blanco); min-width: 0; }
+.cardTitle { float: left; width: 100%; padding: 0; margin: 0 0 -6px; font-size: 16px; font-weight: 700; color: var(--tinta); }
+
+.segment { display: flex; gap: 6px; padding: 4px; border-radius: 12px; background: var(--fondo); }
+.segment button { flex: 1; min-height: 44px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 14px; color: var(--tinta); cursor: pointer; }
+.segment button[aria-checked="true"] { background: var(--blanco); font-weight: 600; }
+
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field label { font-size: 13px; font-weight: 600; color: var(--tinta); }
+.input { min-height: 44px; padding: 0 12px; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); font: inherit; font-size: 15px; color: var(--tinta); width: 100%; font-variant-numeric: tabular-nums; box-sizing: border-box; }
+.fieldError .input, .photo.fieldError { border: 2px solid #c62828; }
+.fieldMsg { margin: 0; font-size: 12px; font-weight: 600; color: #c62828; }
+
+.photos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.photo { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px; border: 1px dashed var(--linea); border-radius: 12px; text-align: center; }
+.photoDone { border-style: solid; border-color: var(--ok); }
+.photoIcon { width: 36px; height: 36px; border-radius: 18px; display: grid; place-items: center; background: var(--fondo); color: var(--piedra); font-size: 20px; }
+.thumb { width: 100%; max-width: 140px; height: 72px; object-fit: cover; border-radius: 8px; }
+.photoLabel { font-size: 13px; font-weight: 600; color: var(--tinta); }
+.photoButton { min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 12px; background: var(--fondo); font-size: 14px; font-weight: 600; color: var(--tinta); cursor: pointer; }
+.fileInput { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.photo:has(.fileInput:focus-visible) .photoButton { outline: 2px solid var(--primario); outline-offset: 2px; }
+
+.holder { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--fondo); font-size: 13px; color: var(--tinta); }
+
+.bottom { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: 6px; padding: 12px 0; background: var(--fondo); }
+.primary { min-height: 48px; border: 0; border-radius: 12px; background: var(--primario); color: var(--blanco); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.primary:disabled { opacity: 0.6; cursor: default; }
+.primary:focus-visible, .segment button:focus-visible, .input:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
+.error { margin: 0; font-size: 13px; font-weight: 600; color: #c62828; }
+@media (min-width: 900px) { .bottom { flex-direction: row; align-items: center; justify-content: flex-end; } .bottom .small { order: -1; text-align: left; flex: 1; } .primary { padding: 0 24px; } }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

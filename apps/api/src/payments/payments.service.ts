@@ -113,6 +113,17 @@ export class PaymentsService {
 
         assertOrderCanReceivePayment(order);
 
+        // A3: a store charges with QR only after the platform verified who receives the money.
+        const verified = await client.query<{ ok: boolean }>(
+          "select payments_status = 'VERIFIED' as ok from public.tenants where id = $1::uuid",
+          [order.tenant_id],
+        );
+        if (!verified.rows[0]?.ok) {
+          throw new ServiceUnavailableException(
+            'Esta tienda todavía no recibe pagos con QR. Elige otro método de pago.',
+          );
+        }
+
         // Validate before reserving an attempt; the order row is already locked.
         const prepareContact = async (providerName: string): Promise<void> => {
           if (providerName !== 'BCP_QR') return;

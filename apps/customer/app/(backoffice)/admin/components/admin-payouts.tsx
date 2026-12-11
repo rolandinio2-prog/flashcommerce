@@ -1,0 +1,241 @@
+"use client";
+
+import { useEffect, useId, useState } from "react";
+
+import {
+  getPayoutVerification,
+  payoutDocumentUrl,
+  submitPayoutVerification,
+  uploadPayoutDocument,
+  type CorrectionField,
+  type HolderKind,
+  type PayoutVerification,
+} from "@/lib/flash-api";
+import { resizeImage } from "@/lib/image-resize";
+import s from "./admin-payouts.module.css";
+
+type Form = {
+  holderKind: HolderKind;
+  personName: string;
+  companyName: string;
+  documentNumber: string;
+  documentIssuedIn: string;
+  frontDocumentId: string | null;
+  backDocumentId: string | null;
+  bank: string;
+  accountType: "SAVINGS" | "CHECKING";
+  accountNumber: string;
+};
+
+const FIELD_NAME: Record<CorrectionField, string> = { DOCUMENT: "el número del documento", FRONT_PHOTO: "la primera foto", BACK_PHOTO: "la segunda foto", BANK_ACCOUNT: "la cuenta bancaria", HOLDER: "el nombre del titular" };
+
+const message = (e: unknown) => (e instanceof Error ? e.message : "No pudimos guardar. Inténtalo de nuevo.");
+
+function initialForm(d: PayoutVerification): Form {
+  const v = d.verification;
+  const company = v?.holderKind === "COMPANY";
+  return {
+    holderKind: v?.holderKind ?? "PERSON",
+    personName: (company ? null : v?.holderName) ?? d.ownerName ?? "",
+    companyName: company ? v!.holderName : "",
+    documentNumber: v?.documentNumber ?? "",
+    documentIssuedIn: v?.documentIssuedIn ?? "",
+    frontDocumentId: v?.frontDocumentId ?? null,
+    backDocumentId: v?.backDocumentId ?? null,
+    bank: d.account?.bank ?? "",
+    accountType: d.account?.accountType ?? "SAVINGS",
+    accountNumber: d.account?.accountNumber ?? "",
+  };
+}
+
+/** A3 «Activa tus cobros» (design V3: KPj36 phone, o9GJwS correction, js6MD company, fSg0O desktop). */
+export default function AdminPayouts() {
+  const [data, setData] = useState<PayoutVerification | null>(null);
+  const [form, setForm] = useState<Form | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    getPayoutVerification(ctrl.signal).then((d) => { setData(d); setForm(initialForm(d)); }, (e: unknown) => { if (!ctrl.signal.aborted) setError(message(e)); });
+    return () => ctrl.abort();
+  }, []);
+
+  if (!data || !form) return error ? <p className={s.error} role="alert">{error}</p> : <p className={s.muted}>Cargando…</p>;
+
+  if (data.status === "VERIFIED") {
+    return (
+      <section className={s.page} aria-labelledby="payouts-title">
+        <h2 id="payouts-title" className={s.title}>Tus cobros están activos</h2>
+        <div className={s.okNote}>
+          <p>Ya puedes cobrar con QR y tu tienda aparece en FastPay.</p>
+          {data.account && <p>Depositamos tus ventas en {data.account.bank}, cuenta terminada en {data.account.lastDigits}. Para cambiarla, usa Liquidaciones.</p>}
+        </div>
+      </section>
+    );
+  }
+
+  if (data.status === "PENDING") {
+    return (
+      <section className={s.page} aria-labelledby="payouts-title">
+        <h2 id="payouts-title" className={s.title}>Estamos revisando tus datos</h2>
+        <div className={s.pendingNote}>
+          <p>Lo revisamos en menos de un día y te avisamos por correo. Mientras tanto puedes seguir preparando tu tienda.</p>
+          {data.account && <p>Cuenta enviada: {data.account.bank}, terminada en {data.account.lastDigits}, a nombre de {data.account.holderName}.</p>}
+        </div>
+      </section>
+    );
+  }
+
+  const company = form.holderKind === "COMPANY";
+  const correction = data.status === "CORRECTION" ? data.correction : null;
+  const wrong = (f: CorrectionField) => correction?.field === f;
+  const holderName = company ? form.companyName.trim() : form.personName.trim();
+  const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => (f ? { ...f, [k]: v } : f));
+
+  async function send() {
+    if (!form) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const d = await submitPayoutVerification({
+        holderKind: form.holderKind,
+        holderName,
+        documentNumber: form.documentNumber,
+        documentIssuedIn: company ? null : form.documentIssuedIn,
+        legalRepName: null,
+        frontDocumentId: form.frontDocumentId ?? "",
+        backDocumentId: form.backDocumentId ?? "",
+        account: { bank: form.bank, accountType: form.accountType, accountNumber: form.accountNumber },
+      });
+      setData(d);
+      setForm(initialForm(d));
+    } catch (e) {
+      setError(message(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className={s.page} aria-labelledby="payouts-title">
+      <header className={s.head}>
+        <h2 id="payouts-title" className={s.title}>Activa tus cobros</h2>
+        <p className={s.muted}>{correction ? "Hay un dato por corregir" : "Paso 3 de 4"}</p>
+      </header>
+
+      {correction ? (
+        <div className={s.alert} role="status">
+          <strong>Revisamos tus datos y falta corregir uno</strong>
+          <span>Corrige {FIELD_NAME[correction.field]} y vuelve a enviar.</span>
+        </div>
+      ) : (
+        <p className={s.why}>Lo pedimos una sola vez para que el dinero de tus ventas llegue a ti y a nadie más.</p>
+      )}
+
+      <div className={s.cols}>
+        <fieldset className={s.card}>
+          <legend className={s.cardTitle}>Quién cobra</legend>
+          <p className={s.muted}>Puedes cobrar como persona, con tu CI, o como empresa, con NIT.</p>
+          <div className={s.segment} role="radiogroup" aria-label="Quién cobra">
+            {(["PERSON", "COMPANY"] as const).map((k) => (
+              <button key={k} type="button" role="radio" aria-checked={form.holderKind === k} onClick={() => set("holderKind", k)}>{k === "PERSON" ? "Persona" : "Empresa"}</button>
+            ))}
+          </div>
+
+          {!company && (
+            <Field label="Nombre completo, como en tu CI" error={wrong("HOLDER") ? correction!.reason : null}>
+              {(id, err) => <input id={id} aria-invalid={err} className={s.input} value={form.personName} onChange={(e) => set("personName", e.target.value)} autoComplete="name" />}
+            </Field>
+          )}
+          <div className={s.row}>
+            <Field label={company ? "NIT" : "Número de CI"} error={wrong("DOCUMENT") ? correction!.reason : null}>
+              {(id, err) => <input id={id} aria-invalid={err} className={s.input} inputMode="numeric" value={form.documentNumber} onChange={(e) => set("documentNumber", e.target.value)} />}
+            </Field>
+            {company ? (
+              <Field label="Razón social" error={wrong("HOLDER") ? correction!.reason : null}>
+                {(id, err) => <input id={id} aria-invalid={err} className={s.input} value={form.companyName} onChange={(e) => set("companyName", e.target.value)} autoComplete="organization" />}
+              </Field>
+            ) : (
+              <Field label="Expedido en">
+                {(id) => (
+                  <select id={id} className={s.input} value={form.documentIssuedIn} onChange={(e) => set("documentIssuedIn", e.target.value)}>
+                    <option value="">Elige</option>
+                    {data.issuedIn.map((x) => <option key={x}>{x}</option>)}
+                  </select>
+                )}
+              </Field>
+            )}
+          </div>
+          <div className={s.photos}>
+            <Photo label={company ? "Foto del NIT" : "Foto del anverso"} id={form.frontDocumentId} error={wrong("FRONT_PHOTO") ? correction!.reason : null} onChange={(id) => set("frontDocumentId", id)} onError={(e) => setError(message(e))} />
+            <Photo label={company ? "CI del representante" : "Foto del reverso"} id={form.backDocumentId} error={wrong("BACK_PHOTO") ? correction!.reason : null} onChange={(id) => set("backDocumentId", id)} onError={(e) => setError(message(e))} />
+          </div>
+        </fieldset>
+
+        <fieldset className={s.card}>
+          <legend className={s.cardTitle}>Dónde recibes tus ventas</legend>
+          <p className={s.muted}>Te depositamos cada día lo que vendiste, menos la comisión.</p>
+          <Field label="Banco">
+            {(id) => (
+              <select id={id} className={s.input} value={form.bank} onChange={(e) => set("bank", e.target.value)}>
+                <option value="">Elige tu banco</option>
+                {data.banks.map((b) => <option key={b}>{b}</option>)}
+              </select>
+            )}
+          </Field>
+          <div className={s.segment} role="radiogroup" aria-label="Tipo de cuenta">
+            {(["SAVINGS", "CHECKING"] as const).map((k) => (
+              <button key={k} type="button" role="radio" aria-checked={form.accountType === k} onClick={() => set("accountType", k)}>{k === "SAVINGS" ? "Caja de ahorro" : "Cuenta corriente"}</button>
+            ))}
+          </div>
+          <Field label="Número de cuenta" error={wrong("BANK_ACCOUNT") ? correction!.reason : null}>
+            {(id, err) => <input id={id} aria-invalid={err} className={s.input} inputMode="numeric" value={form.accountNumber} onChange={(e) => set("accountNumber", e.target.value)} />}
+          </Field>
+          <p className={s.holder}>
+            {holderName ? `La cuenta debe estar a nombre de ${holderName}, ${company ? "la empresa del NIT" : "quien figura en el CI"}.` : "La cuenta debe estar a nombre de quien cobra."}
+          </p>
+        </fieldset>
+      </div>
+
+      <div className={s.bottom}>
+        {error && <p className={s.error} role="alert">{error}</p>}
+        <button type="button" className={s.primary} disabled={busy} onClick={() => void send()}>{busy ? "Enviando…" : correction ? "Volver a enviar" : "Enviar para revisión"}</button>
+        <p className={s.small}>Lo revisamos en menos de un día y te avisamos por correo.</p>
+      </div>
+    </section>
+  );
+}
+
+function Field({ label, error, children }: { label: string; error?: string | null; children: (id: string, invalid: boolean) => React.ReactNode }) {
+  const id = useId();
+  return (
+    <div className={`${s.field} ${error ? s.fieldError : ""}`}>
+      <label htmlFor={id}>{label}</label>
+      {children(id, Boolean(error))}
+      {error && <p className={s.fieldMsg}>{error}</p>}
+    </div>
+  );
+}
+
+function Photo({ label, id, error, onChange, onError }: { label: string; id: string | null; error: string | null; onChange: (id: string) => void; onError: (e: unknown) => void }) {
+  const [busy, setBusy] = useState(false);
+  const inputId = useId();
+  return (
+    <div className={`${s.photo} ${id ? s.photoDone : ""} ${error ? s.fieldError : ""}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- private image served by the API with the session cookie */}
+      {id ? <img src={payoutDocumentUrl(id)} alt="" className={s.thumb} /> : <span className={s.photoIcon} aria-hidden="true">+</span>}
+      <span className={s.photoLabel}>{busy ? "Subiendo…" : id ? `${label} lista` : label}</span>
+      <label htmlFor={inputId} className={s.photoButton}>{id ? "Cambiar foto" : "Subir foto"}<span className={s.vh}> {label}</span></label>
+      <input id={inputId} type="file" accept="image/jpeg,image/png,image/webp" className={s.fileInput} disabled={busy}
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (!file) return;
+          setBusy(true);
+          try { onChange((await uploadPayoutDocument(await resizeImage(file, 1400))).id); } catch (err) { onError(err); } finally { setBusy(false); }
+        }} />
+      {error && <p className={s.fieldMsg}>{error}</p>}
+    </div>
+  );
+}

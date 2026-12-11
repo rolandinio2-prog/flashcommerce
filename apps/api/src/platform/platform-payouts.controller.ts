@@ -13,6 +13,8 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 
+import { PayoutVerificationService } from '../payments/settlements/payout-verification.service';
+import { sendPrivateImage } from '../payments/settlements/settlements.controller';
 import { PlatformPayoutsService } from './platform-payouts.service';
 import { PlatformReconciliationService } from './platform-reconciliation.service';
 import {
@@ -145,5 +147,49 @@ export class PlatformPayoutsController {
   @Header('Cache-Control', 'no-store')
   tenantSummary(@Param('id') id: string) {
     return this.payouts.tenantSummary(id);
+  }
+}
+
+/** A3 «Por verificar»: stores that sent their payout data, approve or ask for a correction. */
+@Controller('platform/verifications')
+@UseGuards(PlatformSessionGuard)
+export class PlatformVerificationsController {
+  constructor(private readonly verification: PayoutVerificationService) {}
+
+  @Get()
+  @Header('Cache-Control', 'no-store')
+  queue() {
+    return this.verification.queue();
+  }
+
+  @Get(':tenantId')
+  @Header('Cache-Control', 'no-store')
+  detail(@Param('tenantId') tenantId: string) {
+    return this.verification.detail(tenantId);
+  }
+
+  @Get(':tenantId/documents/:id')
+  async document(
+    @Param('tenantId') tenantId: string,
+    @Param('id') id: string,
+    @Res() res: Response,
+  ) {
+    sendPrivateImage(res, await this.verification.readDocument(id, tenantId));
+  }
+
+  @Post(':tenantId/approve')
+  @HttpCode(200)
+  approve(@Req() req: PlatformRequest, @Param('tenantId') tenantId: string) {
+    return this.verification.approve(req.platform!, tenantId);
+  }
+
+  @Post(':tenantId/correction')
+  @HttpCode(200)
+  correction(
+    @Req() req: PlatformRequest,
+    @Param('tenantId') tenantId: string,
+    @Body() body: { field?: unknown; reason?: unknown },
+  ) {
+    return this.verification.requestCorrection(req.platform!, tenantId, body);
   }
 }

@@ -157,6 +157,8 @@ export class OperationsGuard implements CanActivate {
         const imageUpload =
           IMAGE_UPLOAD_TYPES.has(contentType) &&
           (/\/ops\/branch-configuration\/images$/.test(request.path ?? '') ||
+            // A3: the private ID photos of «Activa tus cobros».
+            /\/ops\/payout-verification\/documents$/.test(request.path ?? '') ||
             // V5: the photo of the courier receipt when an order is marked shipped.
             /\/ops\/shipping\/orders\/[0-9a-f-]{36}\/shipped$/i.test(
               request.path ?? '',

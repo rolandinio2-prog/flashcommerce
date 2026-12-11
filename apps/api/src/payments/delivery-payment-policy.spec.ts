@@ -12,7 +12,8 @@ const scope = { tenant_id: 't', branch_id: 'b', order_id: 'o' };
 // delivery that is PAID or AWAITING_CONFIRMATION, then the QR check for a QR-paid order).
 function client(order: Record<string, string> | null, ...eligible: boolean[]) {
   const query = jest.fn().mockResolvedValueOnce({ rows: order ? [order] : [] });
-  for (const e of eligible) query.mockResolvedValueOnce({ rows: [{ eligible: e }] });
+  for (const e of eligible)
+    query.mockResolvedValueOnce({ rows: [{ eligible: e }] });
   return { client: { query } as unknown as PoolClient, query };
 }
 const paidDelivery = {
@@ -109,7 +110,11 @@ describe('delivery QR payment policy', () => {
     'lets a store order paid in cash on delivery (%s) be dispatched with its DRIVER_COD payment',
     async (status) => {
       const { client: c, query } = client(
-        { ...paidDelivery, payment_status: status, order_origin: 'PUBLIC_MENU' },
+        {
+          ...paidDelivery,
+          payment_status: status,
+          order_origin: 'PUBLIC_MENU',
+        },
         true,
       );
       await expect(assertDeliveryQrPaid(c, scope)).resolves.toBeUndefined();
@@ -119,7 +124,11 @@ describe('delivery QR payment policy', () => {
 
   it('rejects a store order awaiting payment without a cash-on-delivery attempt', async () => {
     const { client: c } = client(
-      { ...paidDelivery, payment_status: 'AWAITING_CONFIRMATION', order_origin: 'PUBLIC_MENU' },
+      {
+        ...paidDelivery,
+        payment_status: 'AWAITING_CONFIRMATION',
+        order_origin: 'PUBLIC_MENU',
+      },
       false,
     );
     await expect(assertDeliveryQrPaid(c, scope)).rejects.toThrow(

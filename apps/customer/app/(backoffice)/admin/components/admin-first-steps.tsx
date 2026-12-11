@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { getFirstSteps, type FirstSteps } from "@/lib/flash-api";
 import s from "./admin-first-steps.module.css";
 
-type Go = (section: "store" | "products" | "settlements") => void;
+type Go = (section: "store" | "products" | "payouts") => void;
 
 const dateFmt = new Intl.DateTimeFormat("es-BO", { day: "numeric", month: "long", timeZone: "UTC" });
 
@@ -54,7 +54,7 @@ export default function AdminFirstSteps({ go }: { go: Go }) {
         <Step n={3} done={payments === "VERIFIED"} title="Activa tus cobros"
           detail={payments === "PENDING" ? "Estamos revisando tus datos. Te avisamos por correo." : payments === "CORRECTION" ? "Revisa lo que te pedimos corregir y vuelve a enviarlo." : "Sube tu CI o NIT y la cuenta bancaria donde quieres recibir tus ventas."}
           pending={payments === "PENDING"}
-          action={payments === "PENDING" ? undefined : { label: "Activar cobros", primary: true, onClick: () => go("settlements") }} />
+          action={payments === "PENDING" ? undefined : { label: "Activar cobros", primary: true, onClick: () => go("payouts") }} />
         <Step n={4} done={steps.marketplace} locked title="Aparece en el marketplace"
           detail="Cuando tus cobros estén activos, tu tienda aparece en FastPay y puedes cobrar con QR." />
       </ol>

@@ -2316,3 +2316,15 @@ export function confirmSignup(token: string): Promise<SignupConfirmed> {
 export type PaymentsStatus='NONE'|'PENDING'|'CORRECTION'|'VERIFIED';
 export interface FirstSteps{selfSignup:boolean;steps:{personalized:boolean;products:boolean;productCount:number;payments:PaymentsStatus;marketplace:boolean};done:number;total:number;trial:{planName:string;planPrice:string|null;paidUntil:string|null;daysLeft:number}|null}
 export function getFirstSteps(signal?:AbortSignal){return apiRequest<FirstSteps|null>('/api/v1/ops/first-steps',{cache:'no-store',signal});}
+
+/** A3 «Activa tus cobros»: who collects, the ID photos (private) and the deposit account. */
+export type HolderKind='PERSON'|'COMPANY';
+export type CorrectionField='DOCUMENT'|'FRONT_PHOTO'|'BACK_PHOTO'|'BANK_ACCOUNT'|'HOLDER';
+export interface PayoutVerificationData{holderKind:HolderKind;holderName:string;documentNumber:string;documentIssuedIn:string|null;legalRepName:string|null;frontDocumentId:string;backDocumentId:string;submittedAt?:string}
+export interface PayoutVerification{status:PaymentsStatus;ownerName:string|null;verification:PayoutVerificationData|null;correction:{field:CorrectionField;reason:string}|null;account:BankAccount|null;banks:string[];issuedIn:string[]}
+export interface PayoutVerificationInput extends Omit<PayoutVerificationData,'submittedAt'>{account:{bank:string;accountType:'SAVINGS'|'CHECKING';accountNumber:string}}
+const PV='/api/v1/ops/payout-verification';
+export function getPayoutVerification(signal?:AbortSignal){return apiRequest<PayoutVerification>(PV,{cache:'no-store',signal});}
+export function uploadPayoutDocument(image:Blob){return apiRequest<{id:string}>(PV+'/documents',{method:'POST',body:image,headers:{'Content-Type':image.type}});}
+export function payoutDocumentUrl(id:string){return `${getApiUrl()}${PV}/documents/${encodeURIComponent(id)}`;}
+export function submitPayoutVerification(input:PayoutVerificationInput){return apiRequest<PayoutVerification>(PV,{method:'PUT',body:JSON.stringify(input)});}

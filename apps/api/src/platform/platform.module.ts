@@ -14,7 +14,12 @@ import { PlatformSessionGuard } from './platform-session.guard';
 import { PlatformTenantsService } from './platform-tenants.service';
 
 /** FlashCommerce Cloud platform console: onboarding and products (R4a), subscriptions (R4b). */
-import { PlatformPayoutsController } from './platform-payouts.controller';
+import {
+  PlatformPayoutsController,
+  PlatformVerificationsController,
+} from './platform-payouts.controller';
+import { PayoutVerificationService } from '../payments/settlements/payout-verification.service';
+import { Mailer } from '../signup/mailer';
 import { PlatformPayoutsService } from './platform-payouts.service';
 import { PlatformReconciliationService } from './platform-reconciliation.service';
 @Module({
@@ -23,6 +28,7 @@ import { PlatformReconciliationService } from './platform-reconciliation.service
     PlatformController,
     PlatformBillingController,
     PlatformPayoutsController,
+    PlatformVerificationsController,
     StorefrontHostController,
   ],
   providers: [
@@ -31,6 +37,8 @@ import { PlatformReconciliationService } from './platform-reconciliation.service
     PlatformBillingService,
     PlatformCommissionsService,
     PlatformPayoutsService,
+    PayoutVerificationService,
+    Mailer,
     PlatformReconciliationService,
     PlatformPlansService,
     CustomDomainsService,
