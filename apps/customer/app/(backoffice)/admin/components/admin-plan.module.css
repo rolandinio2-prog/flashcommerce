@@ -1,0 +1,60 @@
+/* A4 «Mi plan» (design/marketplace V4: MbQhP, u1H7b, W3acxO, xQeev, LJqqO, t7RRY). */
+.page { display: flex; flex-direction: column; gap: 12px; max-width: 640px; }
+.title { margin: 0; font-size: 20px; font-weight: 700; color: var(--tinta); }
+.bigTitle { margin: 0; font-size: 24px; font-weight: 700; color: var(--tinta); }
+.subtitle { margin: 8px 0 0; font-size: 16px; font-weight: 700; color: var(--tinta); }
+.muted { margin: 0; font-size: 13px; color: var(--piedra); }
+.small { margin: 0; font-size: 12px; color: var(--piedra); }
+.detail { margin: 0; font-size: 14px; color: var(--tinta); }
+.error { margin: 0; font-size: 13px; font-weight: 600; color: var(--error, #c62828); }
+.price, .num, .amount { font-variant-numeric: tabular-nums; }
+
+.current { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 20px; background: var(--blanco); }
+.currentRow { display: flex; justify-content: space-between; align-items: center; }
+.chip { padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; background: var(--ok-suave); color: var(--tinta); }
+.chipTrial { background: var(--primario-suave); color: var(--primario-texto); }
+.chipBad { background: var(--error-suave, #fdecec); color: var(--error, #c62828); }
+.planName { margin: 0; font-size: 22px; font-weight: 700; color: var(--tinta); }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 13px; font-weight: 600; color: var(--tinta); }
+.input { min-height: 44px; padding: 0 12px; border: 1px solid var(--linea); border-radius: 12px; font: inherit; font-size: 15px; color: var(--tinta); }
+
+.primary, .secondary { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.primary { background: var(--primario); color: var(--blanco); }
+.secondary { background: var(--fondo); color: var(--tinta); font-size: 14px; }
+.primary:disabled, .secondary:disabled { opacity: 0.6; cursor: default; }
+.primary:focus-visible, .secondary:focus-visible, .back:focus-visible, .input:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
+
+.plans { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.plan { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--linea); border-radius: 14px; background: var(--blanco); }
+.planMine { border: 2px solid var(--primario); }
+.planText { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.planText p { margin: 0; font-size: 15px; color: var(--tinta); }
+.planText .price { font-size: 13px; color: var(--piedra); font-weight: 400; }
+.mine { font-size: 13px; font-weight: 600; color: var(--primario-texto); }
+
+.confirm { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; background: var(--primario-suave); }
+.confirm p { margin: 0; font-size: 14px; color: var(--tinta); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+
+.payments { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.payments li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--blanco); font-size: 14px; color: var(--tinta); }
+
+.back { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--primario-texto); cursor: pointer; }
+.card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px 16px; border-radius: 20px; background: var(--blanco); text-align: center; }
+.amount { margin: 0; font-size: 32px; font-weight: 700; color: var(--tinta); }
+.qr { width: 220px; max-width: 100%; padding: 12px; border: 1px solid var(--linea); border-radius: 14px; background: var(--blanco); }
+.qr img { width: 100%; display: block; }
+.qrOld { opacity: 0.25; }
+.qrEmpty { display: block; aspect-ratio: 1; }
+.timer { margin: 0; font-size: 13px; color: var(--piedra); }
+.waiting { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--tinta); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+.steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--tinta); }
+.bottom { position: sticky; bottom: 0; display: flex; flex-direction: column; padding: 12px 0; background: var(--fondo); }
+
+.paid { align-items: center; text-align: center; padding-top: 24px; }
+.paidIcon { width: 64px; height: 64px; border-radius: 32px; display: grid; place-items: center; background: var(--ok); color: var(--blanco); }

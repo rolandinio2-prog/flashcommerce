@@ -1,0 +1,234 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import QRCode from "react-qr-code";
+
+import {
+  changeSellerPlan,
+  createPlanPayment,
+  getPlanPayment,
+  getSellerPlan,
+  type PlanPayment,
+  type SellerPlan,
+  type SellerPlanOption,
+} from "@/lib/flash-api";
+import s from "./admin-plan.module.css";
+
+const day = new Intl.DateTimeFormat("es-BO", { day: "numeric", month: "long", timeZone: "UTC" });
+const fmt = (d: string) => day.format(new Date(d.slice(0, 10) + "T00:00:00Z"));
+const bs = (n: number) => `Bs ${Number.isInteger(n) ? n : n.toFixed(2)}`;
+const message = (e: unknown) => (e instanceof Error ? e.message : "No pudimos completar la acción. Inténtalo de nuevo.");
+
+/** A4 «Mi plan» (design V4: MbQhP, u1H7b, W3acxO, xQeev, LJqqO, t7RRY). */
+export default function AdminPlan() {
+  const [plan, setPlan] = useState<SellerPlan | null>(null);
+  const [payment, setPayment] = useState<PlanPayment | null>(null);
+  const [confirm, setConfirm] = useState<SellerPlanOption | null>(null);
+  const [needPhone, setNeedPhone] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const cancel = () => { setConfirm(null); opener.current?.focus(); };
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    getSellerPlan(ctrl.signal).then(setPlan, (e: unknown) => { if (!ctrl.signal.aborted) setError(message(e)); });
+    return () => ctrl.abort();
+  }, []);
+
+  async function run<T>(fn: () => Promise<T>, then: (v: T) => void) {
+    setBusy(true);
+    setError(null);
+    try { then(await fn()); } catch (e) { setError(message(e)); } finally { setBusy(false); }
+  }
+
+  async function pay() {
+    setBusy(true);
+    setError(null);
+    try {
+      setPayment(await createPlanPayment(phone.trim() || undefined));
+      setNeedPhone(false);
+    } catch (e) {
+      const m = message(e);
+      if (/celular/.test(m)) setNeedPhone(true);
+      setError(m);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (payment) {
+    return <PaymentView payment={payment} onUpdate={setPayment} onRetry={() => void pay()} busy={busy} error={error}
+      onBack={() => { setPayment(null); void getSellerPlan().then(setPlan); }} />;
+  }
+  if (!plan) return error ? <p className={s.error} role="alert">{error}</p> : <p className={s.muted}>Cargando…</p>;
+
+  const current = plan.plans.find((p) => p.code === plan.planCode);
+  const next = plan.plans.find((p) => p.code === (plan.nextPlanCode ?? plan.planCode)) ?? current;
+  if (!current || !next) return <p className={s.error} role="alert">No encontramos tu plan. Escríbenos para revisarlo.</p>;
+  const suspended = plan.state === "SUSPENDED" || plan.state === "OVERDUE";
+  const chip = suspended ? "Suspendida" : plan.trial ? "Prueba gratis" : plan.state === "GRACE" ? "Pago vencido" : "Al día";
+
+  let detail: string;
+  if (suspended) detail = `Tu pago venció el ${fmt(plan.paidUntil)}. Tus clientes no pueden comprar hasta que pagues ${bs(next.monthlyPrice)}.`;
+  else if (plan.trial) detail = `Gratis hasta el ${fmt(plan.paidUntil)}. Desde ese día, ${bs(next.monthlyPrice)} al mes.`;
+  else if (plan.state === "GRACE") detail = `Tu pago venció el ${fmt(plan.paidUntil)}. Paga ${bs(next.monthlyPrice)} para que tu tienda siga abierta.`;
+  else detail = `Pagado hasta el ${fmt(plan.paidUntil)}. Después, ${bs(next.monthlyPrice)} al mes.`;
+  const payNote = suspended ? "Al pagar, tu tienda vuelve a abrir en el momento." : `Si pagas ahora, tu ${plan.trial ? "primer" : "próximo"} mes empieza el ${fmt(plan.nextPeriod.from)}.`;
+
+  return (
+    <section className={s.page} aria-labelledby="plan-title">
+      <h2 id="plan-title" className={s.title}>Mi plan</h2>
+
+      <div className={s.current}>
+        <div className={s.currentRow}>
+          <span className={s.muted}>Tu plan</span>
+          <span className={`${s.chip} ${suspended ? s.chipBad : plan.trial ? s.chipTrial : ""}`}>{chip}</span>
+        </div>
+        <p className={s.planName}>{current.name}</p>
+        <p className={s.detail}>{detail}</p>
+        {plan.nextPlanCode && plan.nextPlanCode !== plan.planCode && <p className={s.detail}>Desde tu próximo pago pasas al plan {next.name}.</p>}
+        {needPhone && (
+          <div className={s.field}>
+            <label htmlFor="plan-phone">Tu número de celular</label>
+            <input id="plan-phone" className={s.input} inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+          </div>
+        )}
+        <button type="button" className={s.primary} disabled={busy} onClick={() => void pay()}>Pagar mi plan</button>
+        <p className={s.small}>{payNote}</p>
+        {error && <p className={s.error} role="alert">{error}</p>}
+      </div>
+
+      <h3 className={s.subtitle}>Cambiar de plan</h3>
+      <ul className={s.plans}>
+        {plan.plans.map((p) => {
+          const mine = p.code === (plan.nextPlanCode ?? plan.planCode);
+          return (
+            <li key={p.code} className={`${s.plan} ${mine ? s.planMine : ""}`}>
+              <div className={s.planText}>
+                <p><strong>{p.name}</strong> <span className={s.price}>{bs(p.monthlyPrice)} al mes</span></p>
+                <p className={s.muted}>{p.description}</p>
+              </div>
+              {mine ? <span className={s.mine}>Tu plan</span> : (
+                <button type="button" className={s.secondary} disabled={busy} onClick={(e) => { opener.current = e.currentTarget; setConfirm(p); }} aria-label={`Cambiar a ${p.name}`}>Cambiar</button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <p className={s.small}>Al cambiar de plan, el nuevo precio corre desde tu próximo pago.</p>
+
+      {confirm && (
+        <div className={s.confirm} role="alertdialog" aria-modal="false" aria-labelledby="plan-confirm" onKeyDown={(e) => { if (e.key === "Escape") cancel(); }}>
+          <p id="plan-confirm"><strong>Cambiar a {confirm.name}: {bs(confirm.monthlyPrice)} al mes desde tu próximo pago</strong></p>
+          <div className={s.actions}>
+            <button type="button" className={s.secondary} onClick={cancel}>Cancelar</button>
+            <button type="button" className={s.primary} disabled={busy} autoFocus onClick={() => void run(() => changeSellerPlan(confirm.code), (p) => { setPlan(p); setConfirm(null); })}>Confirmar cambio</button>
+          </div>
+        </div>
+      )}
+
+      <h3 className={s.subtitle}>Tus pagos</h3>
+      {plan.payments.length === 0 ? (
+        <p className={s.muted}>Todavía no hiciste pagos. Tu primer pago vence el {fmt(plan.paidUntil)}.</p>
+      ) : (
+        <ul className={s.payments}>
+          {plan.payments.map((p) => (
+            <li key={p.paidAt}><span>{fmt(p.paidAt)}, plan {p.planName}</span><span className={s.price}>{bs(p.amount)}</span></li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function PaymentView({ payment, onUpdate, onRetry, onBack, busy, error }: {
+  payment: PlanPayment; onUpdate: (p: PlanPayment) => void; onRetry: () => void; onBack: () => void; busy: boolean; error: string | null;
+}) {
+  const [left, setLeft] = useState(() => Math.max(0, Date.parse(payment.expiresAt) - Date.now()));
+  const qrRef = useRef<HTMLDivElement>(null);
+  const open = payment.status === "CREATED" && left > 0;
+
+  useEffect(() => {
+    if (payment.status !== "CREATED") return;
+    const tick = setInterval(() => setLeft(Math.max(0, Date.parse(payment.expiresAt) - Date.now())), 1000);
+    const poll = setInterval(() => { void getPlanPayment(payment.id).then(onUpdate, () => undefined); }, 4000);
+    return () => { clearInterval(tick); clearInterval(poll); };
+  }, [payment.id, payment.status, payment.expiresAt, onUpdate]);
+
+  if (payment.status === "PAID") {
+    return (
+      <section className={`${s.page} ${s.paid}`} aria-labelledby="paid-title">
+        <span className={s.paidIcon} aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10" /></svg>
+        </span>
+        <h2 id="paid-title" className={s.bigTitle}>Recibimos tu pago</h2>
+        <p className={s.detail}>Pagaste {bs(payment.amount)}. Tu plan {payment.planName} está activo hasta el {fmt(payment.periodTo)}.</p>
+        {payment.email && <p className={s.muted}>Te enviamos el comprobante a {payment.email}.</p>}
+        <button type="button" className={s.primary} onClick={onBack}>Volver a Mi plan</button>
+      </section>
+    );
+  }
+
+  const mm = Math.floor(left / 60000);
+  const ss = Math.floor((left % 60000) / 1000).toString().padStart(2, "0");
+
+  function download() {
+    const svg = qrRef.current?.querySelector("svg");
+    const img = qrRef.current?.querySelector("img");
+    const a = document.createElement("a");
+    a.download = "qr-mi-plan.png";
+    if (img) { a.href = img.src; a.click(); return; }
+    if (!svg) return;
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" }));
+    const image = new Image();
+    image.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = 600; c.height = 600;
+      const g = c.getContext("2d")!;
+      g.fillStyle = "#fff"; g.fillRect(0, 0, 600, 600); g.drawImage(image, 40, 40, 520, 520);
+      URL.revokeObjectURL(url);
+      a.href = c.toDataURL("image/png"); a.click();
+    };
+    image.src = url;
+  }
+
+  return (
+    <section className={s.page} aria-labelledby="pay-title">
+      <div>
+        <button type="button" className={s.back} onClick={onBack}>Volver a Mi plan</button>
+        <h2 id="pay-title" className={s.title}>Pagar mi plan</h2>
+        <p className={s.muted}>{payment.planName}</p>
+      </div>
+      <div className={s.card}>
+        <p className={s.amount}>{bs(payment.amount)}</p>
+        <p className={s.detail}>Un mes del plan {payment.planName}, del {fmt(payment.periodFrom)} al {fmt(payment.periodTo)}.</p>
+        <div ref={qrRef} className={`${s.qr} ${open ? "" : s.qrOld}`}>
+          {payment.qrContentType === "IMAGE_BASE64" && payment.qrPayload
+            // eslint-disable-next-line @next/next/no-img-element -- QR image returned by the bank
+            ? <img src={`data:${payment.qrMimeType};base64,${payment.qrPayload}`} alt="QR de pago del plan" />
+            : payment.qrPayload ? <QRCode value={payment.qrPayload} size={220} title="QR de pago del plan" style={{ width: "100%", height: "auto" }} />
+            : <span className={s.qrEmpty} aria-hidden="true" />}
+        </div>
+        {open ? (
+          <>
+            <p className={s.timer}>Este QR vale por <span className={s.num}>{mm}:{ss}</span></p>
+            <p className={s.waiting} role="status"><span className={s.dot} aria-hidden="true" />Esperando tu pago</p>
+          </>
+        ) : <p className={s.timer} role="status">Este QR venció. Genera otro para pagar.</p>}
+      </div>
+      <ol className={s.steps}>
+        <li>Abre la app de tu banco y elige pagar con QR.</li>
+        <li>Escanea este código o descárgalo y súbelo.</li>
+        <li>Al pagar, esta pantalla se actualiza sola.</li>
+      </ol>
+      {error && <p className={s.error} role="alert">{error}</p>}
+      <div className={s.bottom}>
+        {open
+          ? <button type="button" className={s.primary} onClick={download}>Descargar QR</button>
+          : <button type="button" className={s.primary} disabled={busy} onClick={onRetry}>Generar otro QR</button>}
+      </div>
+    </section>
+  );
+}

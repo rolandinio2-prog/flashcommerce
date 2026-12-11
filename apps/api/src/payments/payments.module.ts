@@ -25,6 +25,8 @@ import {
   SettlementsController,
 } from './settlements/settlements.controller';
 import { PayoutVerificationService } from './settlements/payout-verification.service';
+import { SellerPlanController } from './plan/seller-plan.controller';
+import { SellerPlanService } from './plan/seller-plan.service';
 import { Mailer } from '../signup/mailer';
 
 @Module({
@@ -38,12 +40,14 @@ import { Mailer } from '../signup/mailer';
     AdminDevQrPaymentController,
     SettlementsController,
     PayoutVerificationController,
+    SellerPlanController,
   ],
   providers: [
     CashClosingService,
     CashSummaryService,
     PaymentsService,
     PayoutVerificationService,
+    SellerPlanService,
     Mailer,
     BcpQrCallbackService,
     CashPaymentService,

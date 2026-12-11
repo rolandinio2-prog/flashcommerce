@@ -303,13 +303,14 @@ export class SignupService {
       // The free trial is billing's «paid until»; the plan price is the business's monthly price.
       const paidUntil = addDays(todayIn(), trial.rows[0]?.trial_days ?? 30);
       await client.query(
-        `insert into public.tenant_subscriptions (tenant_id, paid_until, monthly_price_override, notes)
-         values ($1::uuid,$2::date,$3,$4)`,
+        `insert into public.tenant_subscriptions (tenant_id, paid_until, monthly_price_override, notes, plan_code)
+         values ($1::uuid,$2::date,$3,$4,$5)`,
         [
           tenantId,
           paidUntil,
           plan.rows[0].monthly_price,
           `Alta propia, plan ${s.plan_code}`,
+          s.plan_code,
         ],
       );
       await client.query(

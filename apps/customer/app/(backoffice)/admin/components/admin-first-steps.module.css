@@ -29,3 +29,6 @@
 .locked .mark { background: var(--fondo); color: var(--piedra); }
 .locked h3 { color: var(--piedra); }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.trialText { flex: 1; }
+.trialButton { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--blanco); color: var(--tinta); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.trialButton:focus-visible { outline: 2px solid var(--blanco); outline-offset: 2px; }

@@ -2328,3 +2328,14 @@ export function getPayoutVerification(signal?:AbortSignal){return apiRequest<Pay
 export function uploadPayoutDocument(image:Blob){return apiRequest<{id:string}>(PV+'/documents',{method:'POST',body:image,headers:{'Content-Type':image.type}});}
 export function payoutDocumentUrl(id:string){return `${getApiUrl()}${PV}/documents/${encodeURIComponent(id)}`;}
 export function submitPayoutVerification(input:PayoutVerificationInput){return apiRequest<PayoutVerification>(PV,{method:'PUT',body:JSON.stringify(input)});}
+
+/** A4 «Mi plan»: plan, plan change and one month paid with a FastPay QR. */
+export interface SellerPlanOption{code:string;name:string;description:string;monthlyPrice:number}
+export interface SellerPlan{plans:SellerPlanOption[];planCode:string;nextPlanCode:string|null;paidUntil:string;trial:boolean;state:'ACTIVE'|'DUE_SOON'|'GRACE'|'OVERDUE'|'SUSPENDED';nextPeriod:{from:string;to:string};payments:{amount:number;paidAt:string;planName:string}[]}
+export interface PlanPayment{id:string;status:'CREATED'|'PAID'|'EXPIRED'|'CANCELLED';planName:string;amount:number;periodFrom:string;periodTo:string;qrPayload:string|null;qrContentType:'TEXT'|'IMAGE_BASE64'|null;qrMimeType:string|null;expiresAt:string;paidAt:string|null;email:string|null}
+const PLAN='/api/v1/ops/plan';
+export function getSellerPlan(signal?:AbortSignal){return apiRequest<SellerPlan>(PLAN,{cache:'no-store',signal});}
+export function changeSellerPlan(plan:string){return apiRequest<SellerPlan>(PLAN,{method:'PUT',body:JSON.stringify({plan})});}
+export function createPlanPayment(phone?:string){return apiRequest<PlanPayment>(PLAN+'/payments',{method:'POST',body:JSON.stringify(phone?{phone}:{})});}
+export function getPlanPayment(id:string,signal?:AbortSignal){return apiRequest<PlanPayment>(`${PLAN}/payments/${encodeURIComponent(id)}`,{cache:'no-store',signal});}
+export function simulatePlanPaymentPaid(id:string){return apiRequest<PlanPayment>(`${PLAN}/payments/${encodeURIComponent(id)}/simulate-paid`,{method:'POST',body:'{}'});}

@@ -1,0 +1,526 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { randomBytes } from 'node:crypto';
+import type { PoolClient } from 'pg';
+
+import { DatabaseService } from '../../core/database/database.service';
+import type { StaffSessionPrincipal } from '../../core/staff/staff.types';
+import {
+  addDays,
+  extendPaidUntil,
+  subscriptionState,
+  todayIn,
+} from '../../platform/billing-rules';
+import { Mailer } from '../../signup/mailer';
+import { BcpQrProvider } from '../bcp-qr.provider';
+import { MockQrProvider } from '../mock-qr.provider';
+import type { PaymentProvider } from '../payment-provider';
+
+const ALL_PRODUCTS = ['COMMERCE', 'DELIVERY', 'LIVE'];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const QR_MINUTES = 15;
+const str = (v: unknown) => (typeof v === 'string' ? v : '');
+
+type Plan = {
+  code: string;
+  name: string;
+  description: string;
+  monthlyPrice: number;
+};
+
+export interface PlanPaymentView {
+  id: string;
+  status: 'CREATED' | 'PAID' | 'EXPIRED' | 'CANCELLED';
+  planName: string;
+  amount: number;
+  periodFrom: string;
+  periodTo: string;
+  qrPayload: string | null;
+  qrContentType: string | null;
+  qrMimeType: string | null;
+  expiresAt: string;
+  paidAt: string | null;
+  email: string | null;
+}
+
+/**
+ * A4 «Mi plan»: the seller sees the plan and the trial, changes plan (applied at once while nothing
+ * was paid, otherwise from the next payment) and pays one month with a FastPay QR. The payment is
+ * confirmed by asking the provider while the payment screen waits; once PAID it extends paid_until
+ * exactly like a payment recorded in the platform console.
+ */
+@Injectable()
+export class SellerPlanService {
+  private readonly logger = new Logger(SellerPlanService.name);
+
+  constructor(
+    private readonly db: DatabaseService,
+    private readonly config: ConfigService,
+    private readonly mock: MockQrProvider,
+    private readonly bcp: BcpQrProvider,
+    private readonly mailer: Mailer,
+  ) {}
+
+  private provider(): PaymentProvider {
+    const name = String(this.config.get<string>('PAYMENT_PROVIDER') ?? '')
+      .trim()
+      .toUpperCase();
+    if (name === 'MOCK') return this.mock;
+    if (name === 'BCP_QR') return this.bcp;
+    throw new ConflictException('El pago con QR no está disponible ahora.');
+  }
+
+  private async plans(): Promise<Plan[]> {
+    const r = await this.db.query<{
+      code: string;
+      name: string;
+      description: string;
+      monthly_price: string;
+    }>(
+      'select code, name, description, monthly_price::text from public.platform_plans order by sort',
+    );
+    return r.rows.map((p) => ({
+      code: p.code,
+      name: p.name,
+      description: p.description,
+      monthlyPrice: Number(p.monthly_price),
+    }));
+  }
+
+  async get(staff: StaffSessionPrincipal) {
+    const [plans, sub, payments, tenant] = await Promise.all([
+      this.plans(),
+      this.db.query<{
+        paid_until: string;
+        plan_code: string | null;
+        next_plan_code: string | null;
+        paid: boolean;
+      }>(
+        `select ts.paid_until::text, ts.plan_code, ts.next_plan_code,
+                exists (select 1 from public.tenant_subscription_payments p
+                         where p.tenant_id = ts.tenant_id and p.voided_at is null) as paid
+           from public.tenant_subscriptions ts where ts.tenant_id = $1::uuid`,
+        [staff.tenantId],
+      ),
+      this.db.query<{ amount: string; paid_at: string; plan_code: string }>(
+        `select amount::text, paid_at::text, plan_code from public.tenant_plan_payments
+          where tenant_id = $1::uuid and status = 'PAID' order by paid_at desc limit 12`,
+        [staff.tenantId],
+      ),
+      this.db.query<{ status: string }>(
+        'select status from public.tenants where id = $1::uuid',
+        [staff.tenantId],
+      ),
+    ]);
+    const s = sub.rows[0];
+    if (!s?.plan_code)
+      throw new NotFoundException(
+        'Tu tienda no tiene un plan. Escríbenos para revisarlo.',
+      );
+    const today = todayIn();
+    const state = subscriptionState(s.paid_until, today).state;
+    return {
+      plans,
+      planCode: s.plan_code,
+      nextPlanCode: s.next_plan_code,
+      paidUntil: s.paid_until,
+      trial: !s.paid,
+      state: tenant.rows[0]?.status === 'SUSPENDED' ? 'SUSPENDED' : state,
+      nextPeriod: this.period(s.paid_until, today),
+      payments: payments.rows.map((p) => ({
+        amount: Number(p.amount),
+        paidAt: p.paid_at,
+        planName:
+          plans.find((x) => x.code === p.plan_code)?.name ?? p.plan_code,
+      })),
+    };
+  }
+
+  /** The month a payment made today covers. */
+  private period(paidUntil: string, today: string) {
+    const to = extendPaidUntil(paidUntil, today, 1);
+    const from = paidUntil >= today ? addDays(paidUntil, 1) : today;
+    return { from, to };
+  }
+
+  async changePlan(staff: StaffSessionPrincipal, body: unknown) {
+    const code = str((body as { plan?: unknown })?.plan);
+    const plans = await this.plans();
+    const plan = plans.find((p) => p.code === code);
+    if (!plan) throw new BadRequestException('Elige un plan de la lista.');
+    await this.db.withTransaction(async (client) => {
+      const s = await client.query<{ plan_code: string; paid: boolean }>(
+        `select ts.plan_code, exists (select 1 from public.tenant_subscription_payments p
+                 where p.tenant_id = ts.tenant_id and p.voided_at is null) as paid
+           from public.tenant_subscriptions ts where ts.tenant_id = $1::uuid for update`,
+        [staff.tenantId],
+      );
+      const row = s.rows[0];
+      if (!row?.plan_code)
+        throw new NotFoundException('Tu tienda no tiene un plan.');
+      if (row.paid) {
+        // Already paying: the new plan and price start with the next payment.
+        await client.query(
+          'update public.tenant_subscriptions set next_plan_code = $2, updated_at = now() where tenant_id = $1::uuid',
+          [staff.tenantId, code === row.plan_code ? null : code],
+        );
+      } else {
+        // Still in the free trial: the plan changes now.
+        await this.applyPlan(client, staff.tenantId, plan);
+      }
+      await client.query(
+        `insert into public.platform_audit_events (actor_user_id, action, tenant_id, details)
+         values (null, 'TENANT_PLAN_CHANGED', $1::uuid, $2::jsonb)`,
+        [
+          staff.tenantId,
+          JSON.stringify({
+            from: row.plan_code,
+            to: code,
+            when: row.paid ? 'NEXT_PAYMENT' : 'NOW',
+            staffUserId: staff.userId,
+          }),
+        ],
+      );
+    });
+    return this.get(staff);
+  }
+
+  private async applyPlan(client: PoolClient, tenantId: string, plan: Plan) {
+    const products = await client.query<{ products: string[] }>(
+      'select products from public.platform_plans where code = $1',
+      [plan.code],
+    );
+    for (const p of ALL_PRODUCTS)
+      await client.query(
+        `insert into public.tenant_products (tenant_id, product, status) values ($1::uuid,$2,$3)
+         on conflict (tenant_id, product) do update set status = excluded.status, updated_at = now()`,
+        [
+          tenantId,
+          p,
+          products.rows[0].products.includes(p) ? 'ACTIVE' : 'INACTIVE',
+        ],
+      );
+    await client.query(
+      `update public.tenant_subscriptions set plan_code = $2, next_plan_code = null,
+         monthly_price_override = $3, updated_at = now() where tenant_id = $1::uuid`,
+      [tenantId, plan.code, plan.monthlyPrice],
+    );
+  }
+
+  /** Opens (or returns the open) QR for one month of the plan that the payment will activate. */
+  async createPayment(
+    staff: StaffSessionPrincipal,
+    body: unknown,
+  ): Promise<PlanPaymentView> {
+    const provider = this.provider();
+    const phoneInput = str((body as { phone?: unknown })?.phone).trim();
+    const open = await this.db.query<{ id: string }>(
+      `select id::text from public.tenant_plan_payments
+        where tenant_id = $1::uuid and status = 'CREATED' and expires_at > now()`,
+      [staff.tenantId],
+    );
+    if (open.rows[0]) return this.payment(staff, open.rows[0].id);
+
+    const info = await this.db.query<{
+      paid_until: string;
+      plan_code: string;
+      next_plan_code: string | null;
+      phone: string | null;
+      branch_name: string | null;
+    }>(
+      `select ts.paid_until::text, ts.plan_code, ts.next_plan_code,
+              nullif(u.phone, '') as phone, b.name as branch_name
+         from public.tenant_subscriptions ts
+         left join public.staff_users u on u.id = $2::uuid
+         left join public.branches b on b.tenant_id = ts.tenant_id and b.id = $3::uuid
+        where ts.tenant_id = $1::uuid`,
+      [staff.tenantId, staff.userId, staff.branchId],
+    );
+    const s = info.rows[0];
+    if (!s?.plan_code)
+      throw new NotFoundException('Tu tienda no tiene un plan.');
+    const planCode = s.next_plan_code ?? s.plan_code;
+    const plan = (await this.plans()).find((p) => p.code === planCode)!;
+    const phone = phoneInput || s.phone || '';
+    if (
+      provider.name === 'BCP_QR' &&
+      !/^[0-9]{7,15}$/.test(phone.replace(/\D/g, ''))
+    )
+      throw new BadRequestException(
+        'Escribe tu número de celular para generar el QR.',
+      );
+    const period = this.period(s.paid_until, todayIn());
+    const expiresAt = new Date(Date.now() + QR_MINUTES * 60_000);
+    const reference = `PLAN-${randomBytes(6).toString('hex').toUpperCase()}`;
+    const created = await this.db.query<{ id: string }>(
+      `insert into public.tenant_plan_payments
+         (tenant_id, plan_code, amount, period_from, period_to, provider, external_reference, expires_at, created_by_staff_user_id)
+       values ($1::uuid,$2,$3,$4::date,$5::date,$6,$7,$8,$9::uuid)
+       on conflict (tenant_id) where status = 'CREATED' do nothing
+       returning id::text`,
+      [
+        staff.tenantId,
+        plan.code,
+        plan.monthlyPrice,
+        period.from,
+        period.to,
+        provider.name,
+        reference,
+        expiresAt,
+        staff.userId,
+      ],
+    );
+    if (!created.rows[0]) {
+      // An expired QR is still open: close it and try again.
+      await this.db.query(
+        `update public.tenant_plan_payments set status = 'EXPIRED'
+          where tenant_id = $1::uuid and status = 'CREATED' and expires_at <= now()`,
+        [staff.tenantId],
+      );
+      return this.createPayment(staff, body);
+    }
+    const id = created.rows[0].id;
+    try {
+      const qr = await provider.createQrPayment({
+        paymentId: id,
+        orderId: id,
+        externalReference: reference,
+        amount: plan.monthlyPrice.toFixed(2),
+        currency: 'BOB',
+        customerPhone: phone || null,
+        branchOffice: s.branch_name ?? 'FastPay',
+        expiresAt,
+      });
+      await this.db.query(
+        `update public.tenant_plan_payments set provider_payment_id = $2, qr_payload = $3,
+           qr_content_type = $4, qr_mime_type = $5, expires_at = $6 where id = $1::uuid`,
+        [
+          id,
+          qr.providerPaymentId,
+          qr.qrPayload,
+          qr.qrContentType,
+          qr.qrMimeType,
+          qr.expiresAt,
+        ],
+      );
+    } catch (e) {
+      await this.db.query(
+        "update public.tenant_plan_payments set status = 'CANCELLED' where id = $1::uuid",
+        [id],
+      );
+      throw e;
+    }
+    return this.payment(staff, id);
+  }
+
+  /** The payment screen polls this; it asks the provider while the QR is open. */
+  async payment(
+    staff: StaffSessionPrincipal,
+    id: string,
+  ): Promise<PlanPaymentView> {
+    if (!UUID.test(id)) throw new NotFoundException('Pago no encontrado.');
+    let row = await this.loadPayment(staff.tenantId, id);
+    if (row.status === 'CREATED' && row.provider_payment_id) {
+      if (new Date(row.expires_at) <= new Date()) {
+        await this.db.query(
+          "update public.tenant_plan_payments set status = 'EXPIRED' where id = $1::uuid and status = 'CREATED'",
+          [id],
+        );
+      } else {
+        try {
+          const st = await this.provider().getPaymentStatus(
+            row.provider_payment_id,
+          );
+          if (st.status === 'PAID') await this.markPaid(id, st.paidAt);
+        } catch (e) {
+          this.logger.warn(
+            `PLAN_PAYMENT_STATUS_FAILED ${e instanceof Error ? e.message : String(e)}`,
+          );
+        }
+      }
+      row = await this.loadPayment(staff.tenantId, id);
+    }
+    return this.view(row);
+  }
+
+  /** Staging/local only: the sandbox never pays, so the dev tools mark the QR as paid. */
+  async simulatePaid(staff: StaffSessionPrincipal, id: string) {
+    const env = String(this.config.get<string>('BCP_QR_ENVIRONMENT') ?? '')
+      .trim()
+      .toLowerCase();
+    const tools =
+      String(this.config.get<string>('PAYMENT_DEV_TOOLS_ENABLED') ?? '')
+        .trim()
+        .toLowerCase() === 'true';
+    if (!tools || env !== 'sandbox')
+      throw new NotFoundException('Development payment tools are unavailable');
+    await this.loadPayment(staff.tenantId, id);
+    await this.markPaid(id, new Date());
+    return this.payment(staff, id);
+  }
+
+  private async markPaid(id: string, paidAt: Date | null) {
+    const result = await this.db.withTransaction(async (client) => {
+      const p = await client.query<{
+        tenant_id: string;
+        plan_code: string;
+        amount: string;
+        external_reference: string;
+        status: string;
+      }>(
+        `select tenant_id::text, plan_code, amount::text, external_reference, status
+           from public.tenant_plan_payments where id = $1::uuid for update`,
+        [id],
+      );
+      const pay = p.rows[0];
+      if (!pay || pay.status !== 'CREATED') return null;
+      const s = await client.query<{ paid_until: string; plan_code: string }>(
+        'select paid_until::text, plan_code from public.tenant_subscriptions where tenant_id = $1::uuid for update',
+        [pay.tenant_id],
+      );
+      const today = todayIn();
+      const before = s.rows[0].paid_until;
+      const after = extendPaidUntil(before, today, 1);
+      const sp = await client.query<{ id: string }>(
+        `insert into public.tenant_subscription_payments
+           (tenant_id, amount, months, method, reference, paid_until_before, paid_until_after)
+         values ($1::uuid,$2,1,'QR',$3,$4::date,$5::date) returning id::text`,
+        [pay.tenant_id, pay.amount, pay.external_reference, before, after],
+      );
+      await client.query(
+        `update public.tenant_plan_payments set status = 'PAID', paid_at = coalesce($2, now()),
+           subscription_payment_id = $3::uuid where id = $1::uuid`,
+        [id, paidAt, sp.rows[0].id],
+      );
+      await client.query(
+        'update public.tenant_subscriptions set paid_until = $2::date, updated_at = now() where tenant_id = $1::uuid',
+        [pay.tenant_id, after],
+      );
+      if (pay.plan_code !== s.rows[0].plan_code) {
+        const plan = (await this.plans()).find(
+          (x) => x.code === pay.plan_code,
+        )!;
+        await this.applyPlan(client, pay.tenant_id, plan);
+      } else {
+        await client.query(
+          'update public.tenant_subscriptions set next_plan_code = null where tenant_id = $1::uuid',
+          [pay.tenant_id],
+        );
+      }
+      await client.query(
+        `insert into public.platform_audit_events (actor_user_id, action, tenant_id, details)
+         values (null, 'PAYMENT_RECORDED', $1::uuid, $2::jsonb)`,
+        [
+          pay.tenant_id,
+          JSON.stringify({
+            amount: Number(pay.amount),
+            months: 1,
+            method: 'QR',
+            paidUntil: after,
+            source: 'SELLER_PLAN_QR',
+          }),
+        ],
+      );
+      await this.reactivateIfAutoSuspended(client, pay.tenant_id, after);
+      const mail = await client.query<{ email: string; name: string }>(
+        `select ss.email, t.name from public.tenants t
+           left join public.seller_signups ss on ss.tenant_id = t.id and ss.status = 'CONFIRMED'
+          where t.id = $1::uuid`,
+        [pay.tenant_id],
+      );
+      return { ...mail.rows[0], amount: Number(pay.amount), after };
+    });
+    if (result?.email)
+      await this.mailer.send({
+        to: result.email,
+        subject: `Recibimos tu pago de ${result.name}`,
+        text: `Pagaste Bs ${result.amount}. Tu plan está activo hasta el ${result.after}.`,
+        html: `<p>Pagaste <strong>Bs ${result.amount}</strong>. Tu plan está activo hasta el ${result.after}.</p>`,
+      });
+  }
+
+  /** Same rule as the console: only a billing (automatic) suspension is lifted by a payment. */
+  private async reactivateIfAutoSuspended(
+    client: PoolClient,
+    tenantId: string,
+    paidUntil: string,
+  ) {
+    const r = await client.query<{ status: string; last: string | null }>(
+      `select t.status, (select e.action from public.platform_audit_events e
+                          where e.tenant_id = t.id and e.action in ('TENANT_STATUS_CHANGED','TENANT_AUTO_SUSPENDED')
+                          order by e.created_at desc limit 1) as last
+         from public.tenants t where t.id = $1::uuid for update of t`,
+      [tenantId],
+    );
+    const row = r.rows[0];
+    if (row?.status !== 'SUSPENDED' || row.last !== 'TENANT_AUTO_SUSPENDED')
+      return;
+    if (subscriptionState(paidUntil, todayIn()).state === 'OVERDUE') return;
+    await client.query(
+      "update public.tenants set status = 'ACTIVE', updated_at = now() where id = $1::uuid",
+      [tenantId],
+    );
+    await client.query(
+      `insert into public.platform_audit_events (actor_user_id, action, tenant_id, details)
+       values (null, 'TENANT_AUTO_REACTIVATED', $1::uuid, '{"reason":"Pago del plan con QR"}'::jsonb)`,
+      [tenantId],
+    );
+  }
+
+  private async loadPayment(tenantId: string, id: string) {
+    const r = await this.db.query<{
+      id: string;
+      status: PlanPaymentView['status'];
+      plan_code: string;
+      amount: string;
+      period_from: string;
+      period_to: string;
+      qr_payload: string | null;
+      qr_content_type: string | null;
+      qr_mime_type: string | null;
+      expires_at: string;
+      paid_at: string | null;
+      provider_payment_id: string | null;
+      plan_name: string;
+      email: string | null;
+    }>(
+      `select p.id::text, p.status, p.plan_code, p.amount::text, p.period_from::text, p.period_to::text,
+              p.qr_payload, p.qr_content_type, p.qr_mime_type, p.expires_at::text, p.paid_at::text,
+              p.provider_payment_id, pp.name as plan_name, ss.email
+         from public.tenant_plan_payments p
+         join public.platform_plans pp on pp.code = p.plan_code
+         left join public.seller_signups ss on ss.tenant_id = p.tenant_id and ss.status = 'CONFIRMED'
+        where p.id = $1::uuid and p.tenant_id = $2::uuid`,
+      [id, tenantId],
+    );
+    if (!r.rows[0]) throw new NotFoundException('Pago no encontrado.');
+    return r.rows[0];
+  }
+
+  private view(
+    r: Awaited<ReturnType<SellerPlanService['loadPayment']>>,
+  ): PlanPaymentView {
+    const expired =
+      r.status === 'CREATED' && new Date(r.expires_at) <= new Date();
+    return {
+      id: r.id,
+      status: expired ? 'EXPIRED' : r.status,
+      planName: r.plan_name,
+      amount: Number(r.amount),
+      periodFrom: r.period_from,
+      periodTo: r.period_to,
+      qrPayload: r.status === 'CREATED' ? r.qr_payload : null,
+      qrContentType: r.qr_content_type,
+      qrMimeType: r.qr_mime_type,
+      expiresAt: r.expires_at,
+      paidAt: r.paid_at,
+      email: r.email,
+    };
+  }
+}
