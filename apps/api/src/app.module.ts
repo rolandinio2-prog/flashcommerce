@@ -20,6 +20,7 @@ import { BranchOperationsModule } from './core/branch-operations/branch-operatio
 import { PlatformModule } from './platform/platform.module';
 import { LiveModule } from './live/live.module';
 import { VideosModule } from './videos/videos.module';
+import { SignupModule } from './signup/signup.module';
 
 @Module({
   imports: [
@@ -57,6 +58,7 @@ import { VideosModule } from './videos/videos.module';
     PlatformModule,
     LiveModule,
     VideosModule,
+    SignupModule,
   ],
 
   controllers: [AppController],

@@ -11,7 +11,7 @@ import s from './marketplace.module.css';
 /* M1/M2 marketplace (design/marketplace/fastpay-marketplace.pen, design/marketplace/PLAN.md). */
 
 /** Where «Crear mi tienda» leads; until a seller signup exists it points at the «Vende» band. */
-export const SELL_URL = process.env.NEXT_PUBLIC_SELLER_SIGNUP_URL || '/tiendas#vende';
+export const SELL_URL = process.env.NEXT_PUBLIC_SELLER_SIGNUP_URL || '/vender';
 
 /** "Mr. Pollo" → "MP", "Boutique Lisbeth" → "BL". */
 export function initials(name: string) {

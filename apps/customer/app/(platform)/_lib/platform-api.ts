@@ -125,6 +125,9 @@ export const platformApi = {
 
   // R4b billing
   getPrices: () => apiRequest<PriceList>(`${BASE}/billing/prices`),
+  getPlans: () => apiRequest<SignupPlanList>(`${BASE}/plans`),
+  setPlans: (prices: Record<string, number>, trialDays: number) =>
+    apiRequest<SignupPlanList>(`${BASE}/plans`, json("PUT", { prices, trialDays })),
   setPrices: (prices: Partial<Record<PlatformProduct, number>>, commissionRates?: Partial<Record<PlatformProduct, number>>) =>
     apiRequest<PriceList>(`${BASE}/billing/prices`, json("PUT", { prices, commissionRates })),
   // Custom domains
@@ -316,4 +319,11 @@ export interface ReconciliationDay {
   unresolved: number;
   blockReason: "NO_STATEMENT" | "DIFFERENCES" | null;
   differences: Difference[];
+}
+
+/** V5 «Planes»: what a seller chooses in «Crear mi tienda». */
+export interface SignupPlanList {
+  currency: string;
+  trialDays: number;
+  plans: { code: string; name: string; description: string; products: string[]; monthlyPrice: number; stores: number }[];
 }

@@ -9,6 +9,7 @@ import { StorefrontHostController } from './custom-domains.controller';
 import { CustomDomainsService } from './custom-domains.service';
 import { PlatformCommissionsService } from './platform-commissions.service';
 import { PlatformController } from './platform.controller';
+import { PlatformPlansService } from './platform-plans.service';
 import { PlatformSessionGuard } from './platform-session.guard';
 import { PlatformTenantsService } from './platform-tenants.service';
 
@@ -31,6 +32,7 @@ import { PlatformReconciliationService } from './platform-reconciliation.service
     PlatformCommissionsService,
     PlatformPayoutsService,
     PlatformReconciliationService,
+    PlatformPlansService,
     CustomDomainsService,
     PlatformSessionGuard,
   ],

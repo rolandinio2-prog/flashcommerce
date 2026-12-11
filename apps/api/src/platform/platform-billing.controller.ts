@@ -14,6 +14,7 @@ import {
 import { VideosService } from '../videos/videos.service';
 import { CustomDomainsService } from './custom-domains.service';
 import { PlatformBillingService } from './platform-billing.service';
+import { PlatformPlansService } from './platform-plans.service';
 import {
   PlatformSessionGuard,
   type PlatformRequest,
@@ -27,7 +28,22 @@ export class PlatformBillingController {
     private readonly billing: PlatformBillingService,
     private readonly videos: VideosService,
     private readonly domains: CustomDomainsService,
+    private readonly plans: PlatformPlansService,
   ) {}
+
+  /** V5: the plans of «Crear mi tienda» and the free trial days. */
+  @Get('plans')
+  getPlans() {
+    return this.plans.get();
+  }
+
+  @Put('plans')
+  setPlans(
+    @Req() req: PlatformRequest,
+    @Body() body: { prices?: Record<string, unknown>; trialDays?: unknown },
+  ) {
+    return this.plans.set(req.platform!, body);
+  }
 
   /** Custom domains of a business. */
   @Get('tenants/:id/domains')

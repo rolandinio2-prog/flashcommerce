@@ -763,6 +763,50 @@ export function PricesPage() {
           </div>
         </form>
       )}
+      <PlansCard />
     </>
+  );
+}
+
+/** V5 «Planes» (design/signup, node k5rOIg): plan prices and free trial days of «Crear mi tienda». */
+function PlansCard() {
+  const [list, setList, error, setError] = useLoad(() => platformApi.getPlans(), []);
+  const [draft, setDraft] = useState<Record<string, string> | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const values = draft ?? (list ? { ...Object.fromEntries(list.plans.map((p) => [p.code, String(p.monthlyPrice)])), TRIAL: String(list.trialDays) } : null);
+  const invalid = !!values && (list?.plans.some((p) => !(Number(values[p.code]) > 0)) || !/^\d{1,2}$/.test(values.TRIAL) || Number(values.TRIAL) > 90);
+
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    if (!values || !list || invalid) return;
+    setBusy(true); setError(null); setNotice(null);
+    try {
+      setList(await platformApi.setPlans(Object.fromEntries(list.plans.map((p) => [p.code, Number(values[p.code])])), Number(values.TRIAL)));
+      setDraft(null);
+      setNotice("Precios guardados. Se cobran desde el próximo pago de cada tienda.");
+    } catch (err) { setError(platformError(err)); } finally { setBusy(false); }
+  }
+  const set = (k: string) => (e: { target: { value: string } }) => setDraft({ ...values!, [k]: e.target.value.replace(",", ".") });
+
+  return !values || !list ? <Loading error={error} what="los planes" /> : (
+    <form onSubmit={save} className={s.card} style={{ maxWidth: 720, marginTop: 24 }} aria-labelledby="plans-title">
+      <div className={s.cardHead}>
+        <h2 id="plans-title" className={s.cardTitle}>Planes de «Crear mi tienda»</h2>
+        <p className={s.subtitle}>Lo que ve un vendedor al crear su tienda. Un precio nuevo se cobra desde el próximo pago de cada tienda.</p>
+      </div>
+      <div className={s.cardBody}>
+        <div className={s.grid2}>
+          {list.plans.map((p) => (
+            <Field key={p.code} label={`${p.name} (Bs por mes, ${p.stores} ${p.stores === 1 ? "tienda" : "tiendas"})`}><input className={s.input} inputMode="decimal" aria-invalid={!(Number(values[p.code]) > 0)} value={values[p.code] ?? ""} onChange={set(p.code)} /></Field>
+          ))}
+          <Field label="Prueba gratis al crear la tienda (días)"><input className={s.input} inputMode="numeric" value={values.TRIAL} onChange={set("TRIAL")} /></Field>
+        </div>
+        {invalid && <p role="alert" className={`${s.notice} ${s.bad}`}>Cada plan necesita un precio mayor a 0, y la prueba va de 0 a 90 días.</p>}
+        {notice && <p role="status" className={`${s.notice} ${s.ok}`}>{notice}</p>}
+        {error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
+        <div className={s.actions}><button type="submit" className={s.btnPrimary} disabled={busy || !draft || invalid}>{busy ? "Guardando…" : "Guardar planes"}</button></div>
+      </div>
+    </form>
   );
 }
