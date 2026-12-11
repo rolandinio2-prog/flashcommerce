@@ -538,3 +538,16 @@ Lotes (los nombres LQ evitan confusión con los lotes L de En vivo):
 - Validador sección G: APROBADO CON OBSERVACIONES, corregido (CSV y pie con fecha en la tarjeta de la plataforma, rango de fechas, «del BNB», «hoy» en cuentas, chips de cortes anteriores). Queda «CI o NIT» como una sola etiqueta.
 - Staging v93: `settlements.spec.ts` pasa (libro, saldo, cuenta en revisión, doble aprobación, archivo, depositado); suite completa en v92: 35 pasan y 1 falla, de una versión antigua de la prueba `platform-console` en la imagen de pruebas de staging; la versión del repositorio pasa en v92.
 - Desvío: archivo CSV hasta recibir el formato de pagos masivos del BCP.
+
+### LQ3, conciliación con el extracto del BCP (2026-12-10): RECHAZADO, corregido; revalidado APROBADO CON OBSERVACIONES
+- Nodos (plataforma, página «LQ3 Conciliación» MYYVA): `Plataforma, conciliación del día` (B8jqJP), `Plataforma, formato del extracto` (oEMKb), `Plataforma, vincular diferencia` (K79RB, diálogo KTWKb), `Plataforma, explicar diferencia` (rnEGy, diálogo ZAJas).
+- Reglas: no hay un extracto de ejemplo del BCP, así que se carga un Excel o CSV y se indica qué es cada columna (fecha, hora, glosa, referencia, egreso, ingreso o monto con signo); el formato se guarda con nombre y se reutiliza. Cada pago con QR confirmado debe coincidir con un ingreso del mismo monto y cada depósito a un negocio con un egreso. Las diferencias son «Falta en el extracto» o «Solo en el extracto»; se resuelven vinculando un movimiento del mismo monto que no esté vinculado, o explicándolas con motivo y detalle de al menos 5 caracteres (queda en la auditoría). Decisión del usuario: mientras haya diferencias sin resolver, el corte de ese día no se puede aprobar.
+- Corregido: la opción elegida en los diálogos va en tono neutro (el rojo solo para problemas); la explicación es una pantalla completa con la conciliación detrás; líneas largas limitadas a 720 px.
+- Para el código: montos con `tabular-nums` y alineados a la derecha; foco visible como en LQ2.
+
+### LQ3, paso a código (2026-12-10)
+- Código: migración `20261224000100_settlements_lq3_reconciliation_v1` (formatos, extractos, movimientos, vínculos y explicaciones); API `platform/reconciliation` (día, vista previa, formato, cargar extracto, vincular, explicar); pestañas «Corte del día» y «Conciliación» en «Depósitos». «Aprobar corte» responde 409 si el día no tiene extracto o le quedan diferencias.
+- Emparejamiento automático: primero los vínculos a mano; luego la glosa o la referencia que contiene el número de transacción del pago (o el nombre del negocio, en los depósitos); luego el mismo monto con la hora más cercana, a 10 minutos o menos para los pagos con QR. Lo que queda se vincula a mano o se explica.
+- Desvío: solo se cargan archivos CSV (en Excel: Guardar como, CSV) hasta conocer el archivo real del BCP; el diseño muestra un .xlsx.
+- Desvío: los diálogos «Vincular» y «Explicar» usan el panel lateral de la consola (como «Rechazar cuenta»), no un diálogo centrado.
+- Desvío: el selector de día es el campo de fecha del navegador.

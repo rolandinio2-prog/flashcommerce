@@ -15,6 +15,7 @@ import { PlatformTenantsService } from './platform-tenants.service';
 /** FlashCommerce Cloud platform console: onboarding and products (R4a), subscriptions (R4b). */
 import { PlatformPayoutsController } from './platform-payouts.controller';
 import { PlatformPayoutsService } from './platform-payouts.service';
+import { PlatformReconciliationService } from './platform-reconciliation.service';
 @Module({
   imports: [StaffModule, VideosModule],
   controllers: [
@@ -29,6 +30,7 @@ import { PlatformPayoutsService } from './platform-payouts.service';
     PlatformBillingService,
     PlatformCommissionsService,
     PlatformPayoutsService,
+    PlatformReconciliationService,
     CustomDomainsService,
     PlatformSessionGuard,
   ],
