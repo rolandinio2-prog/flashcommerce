@@ -38,11 +38,31 @@ test('marketplace: store directory, global search and the /tiendas page', async 
   expect(statements[0].target.package_name).toBe('bo.com.fastpay.app');
   expect(statements[0].target.sha256_cert_fingerprints.length).toBeGreaterThan(0);
 
-  // The page shows the stores and the search results.
+  // M2: a rubro lists its products without a term; an unknown rubro is refused.
+  const rubro = await request.get(api('/catalog/search?rubro=COMIDA'));
+  expect(rubro.status(), await rubro.text()).toBe(200);
+  expect(((await rubro.json()) as { category: string }).category).toBe('COMIDA');
+  expect((await request.get(api('/catalog/search?rubro=AUTOS'))).status()).toBe(400);
+  // M1: lives on air and running auctions for the home.
+  const feed = await request.get(api('/live/marketplace'));
+  expect(feed.status(), await feed.text()).toBe(200);
+  const live = (await feed.json()) as { lives: unknown[]; auctions: unknown[] };
+  expect(Array.isArray(live.lives) && Array.isArray(live.auctions)).toBe(true);
+
+  // M1 home on a computer: hero, store carousel and the big search, which opens the M2 page.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/tiendas');
+  await expect(page.getByRole('heading', { name: 'Compra en vivo en las tiendas de Santa Cruz' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tiendas en FastPay' })).toBeVisible();
+  await expect(page.getByText(mine!.name, { exact: true }).first()).toBeVisible({ timeout: 20_000 });
+  await page.getByPlaceholder('¿Qué estás buscando hoy?').fill('Coca');
+  await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+  await expect(page).toHaveURL(/\/tiendas\/buscar\?q=Coca/);
+  await expect(page.getByRole('heading', { name: 'Resultados para «Coca»' })).toBeVisible();
+  await expect(page.getByText(/Coca/).nth(1)).toBeVisible({ timeout: 20_000 });
+
+  // On a phone the app keeps its bottom bar.
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/tiendas');
   await expect(page.getByRole('navigation', { name: 'Navegación principal' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Tiendas', exact: true })).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText(mine!.name, { exact: true }).first()).toBeVisible({ timeout: 20_000 });
-  await page.getByRole('searchbox', { name: 'Buscar tiendas y productos' }).fill('Coca');
-  await expect(page.getByRole('heading', { name: 'Productos' })).toBeVisible({ timeout: 20_000 });
 });
