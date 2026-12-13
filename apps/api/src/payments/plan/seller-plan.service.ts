@@ -135,6 +135,7 @@ export class SellerPlanService {
       trial: !s.paid,
       state: tenant.rows[0]?.status === 'SUSPENDED' ? 'SUSPENDED' : state,
       nextPeriod: this.period(s.paid_until, today),
+      canSimulatePayment: this.devTools(),
       payments: payments.rows.map((p) => ({
         amount: Number(p.amount),
         paidAt: p.paid_at,
@@ -352,7 +353,7 @@ export class SellerPlanService {
   }
 
   /** Staging/local only: the sandbox never pays, so the dev tools mark the QR as paid. */
-  async simulatePaid(staff: StaffSessionPrincipal, id: string) {
+  private devTools() {
     const env = String(this.config.get<string>('BCP_QR_ENVIRONMENT') ?? '')
       .trim()
       .toLowerCase();
@@ -360,7 +361,11 @@ export class SellerPlanService {
       String(this.config.get<string>('PAYMENT_DEV_TOOLS_ENABLED') ?? '')
         .trim()
         .toLowerCase() === 'true';
-    if (!tools || env !== 'sandbox')
+    return tools && env === 'sandbox';
+  }
+
+  async simulatePaid(staff: StaffSessionPrincipal, id: string) {
+    if (!this.devTools())
       throw new NotFoundException('Development payment tools are unavailable');
     await this.loadPayment(staff.tenantId, id);
     await this.markPaid(id, new Date());

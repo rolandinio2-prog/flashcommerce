@@ -54,7 +54,7 @@
 @keyframes pulse { 50% { opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
 .steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--tinta); }
-.bottom { position: sticky; bottom: 0; display: flex; flex-direction: column; padding: 12px 0; background: var(--fondo); }
+.bottom { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px 0; background: var(--fondo); }
 
 .paid { align-items: center; text-align: center; padding-top: 24px; }
 .paidIcon { width: 64px; height: 64px; border-radius: 32px; display: grid; place-items: center; background: var(--ok); color: var(--blanco); }
