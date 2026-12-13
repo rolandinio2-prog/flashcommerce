@@ -55,6 +55,7 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
   const [user, setUser] = useState<StaffSessionUser | null>(null);
   const [capabilities, setCapabilities] = useState<OperationsCapabilities | null>(null);
   const [testsEnabled, setTestsEnabled] = useState(false);
+  const [reopened, setReopened] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [section, setSection] = useState<Section | null>(readSection);
@@ -115,16 +116,16 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
 
   if (user.billingOnly) {
     return (
-      <main className={w2.shell}>
-        <div className={w2.content}>
+      <main className={w2.shell} style={{ display: "block" }}>
+        <div className={w2.content} style={{ maxWidth: 720, margin: "0 auto" }}>
           <header className={w2.head} style={{ marginBottom: 16 }}>
             <div>
-              <h1 className={w2.title}>Tu tienda está suspendida</h1>
-              <p className={w2.subtitle}>Tus clientes no pueden comprar hasta que pagues tu plan. Al pagar, todo vuelve a abrir.</p>
+              <h1 className={w2.title}>{reopened ? "Tu tienda volvió a abrir" : "Tu tienda está suspendida"}</h1>
+              <p className={w2.subtitle}>{reopened ? "Tus clientes ya pueden comprar." : "Tus clientes no pueden comprar hasta que pagues tu plan. Al pagar, todo vuelve a abrir."}</p>
             </div>
             <button type="button" className={s.btn} onClick={() => void handleLogout()}>Cerrar sesión</button>
           </header>
-          <AdminPlan key={"plan:" + user.tenantCode} onPaid={() => { window.location.href = "/ops"; }} />
+          <AdminPlan key={"plan:" + user.tenantCode} onPaymentPaid={() => setReopened(true)} onPaid={() => { window.location.href = "/ops"; }} />
         </div>
       </main>
     );

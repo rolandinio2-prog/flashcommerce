@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "react-qr-code";
 
 import {
@@ -21,9 +21,13 @@ const bs = (n: number) => `Bs ${Number.isInteger(n) ? n : n.toFixed(2)}`;
 const message = (e: unknown) => (e instanceof Error ? e.message : "No pudimos completar la acción. Inténtalo de nuevo.");
 
 /** A4 «Mi plan» (design V4: MbQhP, u1H7b, W3acxO, xQeev, LJqqO, t7RRY). */
-export default function AdminPlan({ onPaid }: { onPaid?: () => void } = {}) {
+export default function AdminPlan({ onPaid, onPaymentPaid }: { onPaid?: () => void; onPaymentPaid?: () => void } = {}) {
   const [plan, setPlan] = useState<SellerPlan | null>(null);
-  const [payment, setPayment] = useState<PlanPayment | null>(null);
+  const [payment, setPaymentState] = useState<PlanPayment | null>(null);
+  const setPayment = useCallback((p: PlanPayment | null) => {
+    setPaymentState(p);
+    if (p?.status === "PAID") onPaymentPaid?.();
+  }, [onPaymentPaid]);
   const [confirm, setConfirm] = useState<SellerPlanOption | null>(null);
   const [needPhone, setNeedPhone] = useState(false);
   const [phone, setPhone] = useState("");
