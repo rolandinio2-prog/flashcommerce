@@ -13,6 +13,7 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 
+import { DriverPayoutAccountService } from '../delivery/driver-payout-account.service';
 import { PayoutVerificationService } from '../payments/settlements/payout-verification.service';
 import { sendPrivateImage } from '../payments/settlements/settlements.controller';
 import { PlatformPayoutsService } from './platform-payouts.service';
@@ -29,7 +30,28 @@ export class PlatformPayoutsController {
   constructor(
     private readonly payouts: PlatformPayoutsService,
     private readonly reconciliation: PlatformReconciliationService,
+    private readonly driverAccounts: DriverPayoutAccountService,
   ) {}
+
+  /** LQ4a: a driver's CI photo, for the account review in «Depósitos». */
+  @Get('drivers/:driverId/documents/:id')
+  async driverDocument(
+    @Param('driverId') driverId: string,
+    @Param('id') id: string,
+    @Res() res: Response,
+  ) {
+    sendPrivateImage(res, await this.driverAccounts.readDocument(id, driverId));
+  }
+
+  @Post('drivers/:driverId/bank-account/review')
+  @HttpCode(200)
+  reviewDriver(
+    @Req() req: PlatformRequest,
+    @Param('driverId') driverId: string,
+    @Body() body: { decision?: unknown; field?: unknown; reason?: unknown },
+  ) {
+    return this.driverAccounts.review(req.platform!, driverId, body);
+  }
 
   /** LQ3: «Conciliación» with the BCP statement. */
   @Get('reconciliation')

@@ -186,8 +186,9 @@ function PaymentPanel({ tenantId, tenantName, sub, onClose, onSaved }: { tenantI
 }
 
 /** Asks a reason before an action (void a payment, waive a commission, suspend). */
-export function ReasonPanel({ title, help, action, danger, onClose, onConfirm }: { title: string; help: string; action: string; danger?: boolean; onClose: () => void; onConfirm: (reason: string) => Promise<void> }) {
+export function ReasonPanel({ title, help, action, danger, fields, onClose, onConfirm }: { title: string; help: string; action: string; danger?: boolean; fields?: { value: string; label: string }[]; onClose: () => void; onConfirm: (reason: string, field: string) => Promise<void> }) {
   const [reason, setReason] = useState("");
+  const [field, setField] = useState(fields?.[0]?.value ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
@@ -199,9 +200,16 @@ export function ReasonPanel({ title, help, action, danger, onClose, onConfirm }:
           if (!reason.trim()) return;
           setBusy(true);
           setError(null);
-          onConfirm(reason.trim()).catch((err: unknown) => { setError(platformError(err)); setBusy(false); });
+          onConfirm(reason.trim(), field).catch((err: unknown) => { setError(platformError(err)); setBusy(false); });
         }}
       >
+        {fields && (
+          <Field label="Qué dato debe corregir">
+            <select className={s.input} value={field} onChange={(e) => setField(e.target.value)}>
+              {fields.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
+            </select>
+          </Field>
+        )}
         <Field label="Motivo" help="Queda en la actividad del negocio.">
           <input className={s.input} required maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />
         </Field>

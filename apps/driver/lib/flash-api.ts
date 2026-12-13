@@ -890,3 +890,56 @@ export async function deliverDriverDelivery(
     `No se pudo completar la entrega. HTTP ${response.status}.`,
   );
 }
+
+/** LQ4a: «Cuenta para depósitos», where FastPay deposits what the driver earns. */
+export type DriverPayoutAccount = {
+  status: "PENDING" | "CONFIRMED" | "CORRECTION";
+  bank: string;
+  accountType: "SAVINGS" | "CHECKING";
+  accountNumber: string;
+  lastDigits: string;
+  holderName: string;
+  holderDocument: string;
+  documentIssuedIn: string;
+  frontDocumentId: string;
+  backDocumentId: string;
+  submittedAt: string;
+  correction: { field: string; reason: string | null } | null;
+};
+export type DriverPayoutAccountView = { account: DriverPayoutAccount | null; banks: string[]; issuedIn: string[] };
+export type DriverPayoutAccountInput = {
+  bank: string;
+  accountType: "SAVINGS" | "CHECKING";
+  accountNumber: string;
+  holderName: string;
+  holderDocument: string;
+  documentIssuedIn: string;
+  frontDocumentId: string;
+  backDocumentId: string;
+};
+
+async function payoutRequest<T>(token: string, path: string, init: RequestInit, fallback: string): Promise<T> {
+  const response = await fetch(`${flashApiBase}/driver/payout-account${path}`, {
+    ...init,
+    headers: { Accept: "application/json", Authorization: `Bearer ${token.trim()}`, ...(init.headers ?? {}) },
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    let message = fallback;
+    try {
+      const body = (await response.json()) as { message?: unknown };
+      if (typeof body.message === "string" && response.status < 500) message = body.message;
+    } catch {}
+    throw new FlashApiError(response.status, message);
+  }
+  return (await response.json()) as T;
+}
+
+export const getDriverPayoutAccount = (token: string) =>
+  payoutRequest<DriverPayoutAccountView>(token, "", { method: "GET" }, "No se pudo cargar tu cuenta para depósitos.");
+
+export const uploadDriverPayoutPhoto = (token: string, photo: Blob) =>
+  payoutRequest<{ id: string }>(token, "/documents", { method: "POST", headers: { "Content-Type": photo.type }, body: photo }, "No se pudo subir la foto. Intenta de nuevo.");
+
+export const submitDriverPayoutAccount = (token: string, input: DriverPayoutAccountInput) =>
+  payoutRequest<DriverPayoutAccountView>(token, "", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) }, "No se pudo enviar tu cuenta. Intenta de nuevo.");

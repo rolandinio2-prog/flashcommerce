@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 
 import { DatabaseService } from '../core/database/database.service';
+import { DriverPayoutAccountService } from '../delivery/driver-payout-account.service';
 import {
   settlementOverview,
   type Query,
@@ -55,6 +56,7 @@ export class PlatformPayoutsService {
   constructor(
     private readonly db: DatabaseService,
     private readonly reconciliation: PlatformReconciliationService,
+    private readonly driverAccounts: DriverPayoutAccountService,
   ) {}
 
   private q(c?: unknown) {
@@ -197,6 +199,8 @@ export class PlatformPayoutsService {
         holderDocument: String(a.holder_document),
         updatedAt: String(a.updated_at),
       })),
+      // LQ4a: driver accounts sent from the driver app, reviewed here too.
+      driverAccountsToReview: await this.driverAccounts.queue(),
       batch,
       // Without a batch these are the candidates; with one, the amounts left open (held or late).
       open,

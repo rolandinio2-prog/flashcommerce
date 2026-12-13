@@ -35544,6 +35544,1914 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "XVbu6",
+          "x": 0,
+          "y": 1300,
+          "name": "Plataforma, depósitos del día con repartidores",
+          "clip": true,
+          "width": 1440,
+          "fill": "$fondo",
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "rJxX0",
+              "name": "Top Bar",
+              "width": "fill_container",
+              "height": 64,
+              "fill": "$blanco",
+              "stroke": "$linea",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "gap": 40,
+              "padding": [
+                0,
+                40
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ffiF2",
+                  "name": "Brand",
+                  "gap": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "qFlbn",
+                      "name": "Brand Mark",
+                      "width": 32,
+                      "height": 32,
+                      "fill": "$primario",
+                      "cornerRadius": 8,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "r82Z6w",
+                          "name": "Brand Icon",
+                          "width": 18,
+                          "height": 18,
+                          "icon": "zap",
+                          "library": "lucide",
+                          "fill": "$blanco"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "aYIfH",
+                      "name": "Brand Name",
+                      "fill": "$tinta",
+                      "content": "FastPay",
+                      "fontFamily": "$font",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "BlLW6",
+                      "name": "Brand Area",
+                      "fill": "$piedra",
+                      "content": "Plataforma",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "lE96O",
+                  "name": "Nav",
+                  "height": "fill_container",
+                  "gap": 4,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "FqQB7",
+                      "name": "Nav Negocios",
+                      "height": "fill_container",
+                      "stroke": "$primario",
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "dLMtx",
+                          "name": "Nav Label",
+                          "fill": "$piedra",
+                          "content": "Negocios",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "WM1XA",
+                      "name": "Nav Depósitos",
+                      "height": "fill_container",
+                      "stroke": "$primario",
+                      "strokeWidth": {
+                        "bottom": 3
+                      },
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "SxMZe",
+                          "name": "Nav Label",
+                          "fill": "$tinta",
+                          "content": "Depósitos",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "FadB0",
+                      "name": "Nav Cobros",
+                      "height": "fill_container",
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "V477Y8",
+                          "name": "Nav Label",
+                          "fill": "$piedra",
+                          "content": "Cobros",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "o69zBx",
+                      "name": "Nav Precios",
+                      "height": "fill_container",
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "RQ01Q",
+                          "name": "Nav Label",
+                          "fill": "$piedra",
+                          "content": "Precios",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "xM5Pb",
+                  "name": "Spacer",
+                  "width": "fill_container",
+                  "height": 1
+                },
+                {
+                  "type": "frame",
+                  "id": "T0BWq",
+                  "name": "Account",
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "LEDHM",
+                      "name": "Account Name",
+                      "fill": "$tinta",
+                      "content": "Rolando Soliz",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Gqt26",
+                      "name": "Logout Button",
+                      "height": 44,
+                      "cornerRadius": 12,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "NqUpf",
+                          "name": "Logout Label",
+                          "fill": "$tinta",
+                          "content": "Salir",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "j6SCp4",
+              "name": "Body",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 24,
+              "padding": [
+                32,
+                40,
+                40,
+                40
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "jaTPb",
+                  "name": "Page Header",
+                  "width": "fill_container",
+                  "gap": 24,
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "MO5jJ",
+                      "name": "Heading",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "E0cPN",
+                          "name": "Title",
+                          "fill": "$tinta",
+                          "content": "Depósitos",
+                          "fontFamily": "$font",
+                          "fontSize": 28,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "FmAxT",
+                          "name": "Subtitle",
+                          "fill": "$piedra",
+                          "content": "Lo que FastPay deposita cada mañana a los negocios por sus ventas con QR del día anterior.",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Be4aF",
+                  "name": "Cuentas por revisar",
+                  "clip": true,
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 20,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "vv1Mw",
+                      "name": "Attention Header",
+                      "width": "fill_container",
+                      "fill": "$primario-suave",
+                      "gap": 10,
+                      "padding": [
+                        18,
+                        24
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "HHsjr",
+                          "name": "Alert Icon",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "circle-alert",
+                          "library": "lucide",
+                          "fill": "$primario-texto"
+                        },
+                        {
+                          "type": "text",
+                          "id": "dlM7T",
+                          "name": "Attention Title",
+                          "fill": "$primario-texto",
+                          "content": "Cuentas por revisar",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "LzZyn",
+                      "name": "Attention Row",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        16,
+                        24
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "fMx1S",
+                          "name": "Attention Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "gSeQm",
+                              "name": "Business Name",
+                              "fill": "$tinta",
+                              "content": "Boutique Lisbeth",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "UK8kH",
+                              "name": "Attention Detail",
+                              "fill": "$piedra",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Banco Nacional de Bolivia, caja de ahorro 1000-4529-4521, a nombre de Lisbeth Terrazas Rojas, CI 4829173. Registrada hoy a las 18:40.",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "HLp0w",
+                          "name": "Botón Rechazar",
+                          "height": 44,
+                          "cornerRadius": 14,
+                          "stroke": "$tinta",
+                          "strokeWidth": 1.5,
+                          "padding": [
+                            0,
+                            18
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "g6SYu",
+                              "name": "Txt Rechazar",
+                              "fill": "$tinta",
+                              "content": "Pedir corrección",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "T10L6",
+                          "name": "Botón Confirmar cuenta",
+                          "height": 44,
+                          "fill": "$primario",
+                          "cornerRadius": 14,
+                          "padding": [
+                            0,
+                            18
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "C2dvBC",
+                              "name": "Txt Confirmar cuenta",
+                              "fill": "$blanco",
+                              "content": "Confirmar cuenta",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "umbBA",
+                      "name": "Attention Row repartidor",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        16,
+                        24
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "orOE2",
+                          "name": "Attention Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Hm7L7",
+                              "name": "Business Name",
+                              "fill": "$tinta",
+                              "content": "Rolando Soliz, repartidor de Mr. Pollo",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "GJOcZ",
+                              "name": "Attention Detail",
+                              "fill": "$piedra",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Banco Nacional de Bolivia, caja de ahorro 1000452104821, a nombre de Rolando Soliz Vargas, CI 6382145 SC. Fotos del carnet adjuntas. Registrada hoy a las 20:15.",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "puGVZ",
+                          "name": "Botón Ver fotos",
+                          "height": 44,
+                          "cornerRadius": 14,
+                          "stroke": "$tinta",
+                          "strokeWidth": 1.5,
+                          "padding": [
+                            0,
+                            18
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "pn8iO",
+                              "name": "Txt Rechazar",
+                              "fill": "$tinta",
+                              "content": "Ver fotos del carnet",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "yzYhL",
+                          "name": "Botón Rechazar",
+                          "height": 44,
+                          "cornerRadius": 14,
+                          "stroke": "$tinta",
+                          "strokeWidth": 1.5,
+                          "padding": [
+                            0,
+                            18
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "gmTSy",
+                              "name": "Txt Rechazar",
+                              "fill": "$tinta",
+                              "content": "Pedir corrección",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "czixq",
+                          "name": "Botón Confirmar cuenta",
+                          "height": 44,
+                          "fill": "$primario",
+                          "cornerRadius": 14,
+                          "padding": [
+                            0,
+                            18
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Nj7Y7",
+                              "name": "Txt Confirmar cuenta",
+                              "fill": "$blanco",
+                              "content": "Confirmar cuenta",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "poL3m",
+                  "name": "Corte del día",
+                  "clip": true,
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 20,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "PN7Ui",
+                      "name": "Corte encabezado",
+                      "width": "fill_container",
+                      "gap": 16,
+                      "padding": [
+                        20,
+                        24,
+                        16,
+                        24
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "FxwLL",
+                          "name": "Corte títulos",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "uhjXl",
+                              "name": "Corte título",
+                              "fill": "$tinta",
+                              "content": "Ventas del 10 de diciembre, para depositar el 11",
+                              "fontFamily": "$font",
+                              "fontSize": 18,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "WhRpy",
+                              "name": "Corte ayuda",
+                              "fill": "$piedra",
+                              "content": "El corte se hizo a las 23:59. Solo entran pagos con QR confirmados por el BCP.",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Jd1Qq",
+                      "name": "Corte datos",
+                      "width": "fill_container",
+                      "gap": 24,
+                      "padding": [
+                        0,
+                        24,
+                        20,
+                        24
+                      ],
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "vFxwK",
+                          "name": "Dato corte",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "i8mwG7",
+                              "name": "Dato etiqueta",
+                              "fill": "$piedra",
+                              "content": "A depositar",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "cw412",
+                              "name": "Dato valor",
+                              "fill": "$tinta",
+                              "content": "Bs 2856",
+                              "fontFamily": "$font",
+                              "fontSize": 22,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "wTk6d",
+                              "name": "Dato detalle",
+                              "fill": "$piedra",
+                              "content": "2 negocios con cuenta confirmada",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Pv1wb",
+                          "name": "Dato corte",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "mccWN",
+                              "name": "Dato etiqueta",
+                              "fill": "$piedra",
+                              "content": "Sin depositar",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "OqtbS",
+                              "name": "Dato valor",
+                              "fill": "$tinta",
+                              "content": "Bs 933.04",
+                              "fontFamily": "$font",
+                              "fontSize": 22,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "rkf6K",
+                              "name": "Dato detalle",
+                              "fill": "$piedra",
+                              "content": "2 negocios y 1 repartidor sin cuenta confirmada",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ptOEF",
+                          "name": "Dato corte",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "l3cst",
+                              "name": "Dato etiqueta",
+                              "fill": "$piedra",
+                              "content": "Comisión FastPay",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "RljKA",
+                              "name": "Dato valor",
+                              "fill": "$tinta",
+                              "content": "Bs 246.96",
+                              "fontFamily": "$font",
+                              "fontSize": 22,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "kZ8j4",
+                              "name": "Dato detalle",
+                              "fill": "$piedra",
+                              "content": "De Bs 4036 en ventas con QR",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "pzoRQ",
+                      "name": "Encabezado corte",
+                      "width": "fill_container",
+                      "height": 40,
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "padding": [
+                        0,
+                        24
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "T5vQo",
+                          "name": "Celda",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Q5plqI",
+                              "name": "Encabezado celda",
+                              "fill": "$piedra",
+                              "content": "Negocio o repartidor",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "oXVSI",
+                          "name": "Celda",
+                          "width": 300,
+                          "height": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "p8CgRW",
+                              "name": "Encabezado celda",
+                              "fill": "$piedra",
+                              "content": "Cuenta",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "i3jAiJ",
+                          "name": "Celda",
+                          "width": 120,
+                          "height": "fill_container",
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "QnOIz",
+                              "name": "Encabezado celda",
+                              "fill": "$piedra",
+                              "content": "Ventas",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "rPtg5",
+                          "name": "Celda",
+                          "width": 120,
+                          "height": "fill_container",
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "kJTku",
+                              "name": "Encabezado celda",
+                              "fill": "$piedra",
+                              "content": "Comisión",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "lg5Sr",
+                          "name": "Celda",
+                          "width": 130,
+                          "height": "fill_container",
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "hfyxm",
+                              "name": "Encabezado celda",
+                              "fill": "$piedra",
+                              "content": "A depositar",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "wfZrF",
+                          "name": "Celda",
+                          "width": 190,
+                          "height": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "nUqSx",
+                              "name": "Encabezado celda",
+                              "fill": "$piedra",
+                              "content": "Estado",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "w2xJpP",
+                      "name": "Fila corte",
+                      "width": "fill_container",
+                      "height": 60,
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "padding": [
+                        0,
+                        24
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "yUHqL",
+                          "name": "Celda",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "aHnq1",
+                              "name": "Texto celda",
+                              "fill": "$tinta",
+                              "content": "Mr. Pollo",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "tH4lz",
+                          "name": "Celda",
+                          "width": 300,
+                          "height": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "LmZ0W",
+                              "name": "Texto celda",
+                              "fill": "$piedra",
+                              "content": "BCP, cuenta terminada en 8812",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Z4s7M",
+                          "name": "Celda",
+                          "width": 120,
+                          "height": "fill_container",
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "OiAJQ",
+                              "name": "Texto celda",
+                              "fill": "$tinta",
+                              "content": "Bs 2140",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "LkZ82",
+                          "name": "Celda",
+                          "width": 120,
+                          "height": "fill_container",
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "r8uOtv",
+                              "name": "Texto celda",
+                              "fill": "$tinta",
+                              "content": "Bs 128.40",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "X3Dw3",
+                          "name": "Celda",
+                          "width": 130,
+                          "height": "fill_container",
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "C3rTv4",
+                              "name": "Texto celda",
+                              "fill": "$tinta",
+                              "content": "Bs 1953.60",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Go16Y",
+                          "name": "Celda",
+                          "width": 190,
+                          "height": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "yiN1G",
+                              "name": "Estado chip",
+                              "fill": "$fondo",
+                              "cornerRadius": 8,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "JFAgr",
+                                  "name": "Estado texto",
+                                  "fill": "$piedra",
+                                  "content": "Por depositar",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ozAjc",
+                      "name": "Fila corte repartidor",
+                      "width": "fill_container",
+                      "height": 60,
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "padding": [
+                        0,
+                        24
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "NIJUV",
+                          "name": "Celda",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "mqt41",
+                              "name": "Texto celda",
+                              "fill": "$tinta",
+                              "content": "Rolando Soliz, repartidor de Mr. Pollo",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "rTVeN",
+                          "name": "Celda",
+                          "width": 300,
+                          "height": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "R65CTW",
+                              "name": "Texto celda",
+                              "fill": "$piedra",
+                              "content": "BNB, terminada en 4821",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "f2VJBT",
+                          "name": "Celda",
+                          "width": 120,
+                          "height": "fill_container",
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "QsSBU",
+                              "name": "Texto celda",
+                              "fill": "$tinta",
+                              "content": "—",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "BNObL",
+                          "name": "Celda",
+                          "width": 120,
+                          "height": "fill_container",
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "y30Ba",
+                              "name": "Texto celda",
+                              "fill": "$tinta",
+                              "content": "—",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "flYN5",
+                          "name": "Celda",
+                          "width": 130,
+                          "height": "fill_container",
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "FEe3E",
+                              "name": "Texto celda",
+                              "fill": "$tinta",
+                              "content": "Bs 58",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Vc1ch",
+                          "name": "Celda",
+                          "width": 190,
+                          "height": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "OzenI",
+                              "name": "Estado chip",
+                              "fill": "$fondo",
+                              "cornerRadius": 8,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "vNZMM",
+                                  "name": "Estado texto",
+                                  "fill": "$piedra",
+                                  "content": "Cuenta en revisión",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "RGxN4",
+                      "name": "Fila corte",
+                      "width": "fill_container",
+                      "height": 60,
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "padding": [
+                        0,
+                        24
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "vofPb",
+                          "name": "Celda",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "cbRhO",
+                              "name": "Texto celda",
+                              "fill": "$tinta",
+                              "content": "Venta de Pollos Piloto",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "LVVXN",
+                          "name": "Celda",
+                          "width": 300,
+                          "height": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Q25OWT",
+                              "name": "Texto celda",
+                              "fill": "$piedra",
+                              "content": "Mercantil Santa Cruz, terminada en 3307",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "gcf2B",
+                          "name": "Celda",
+                          "width": 120,
+                          "height": "fill_container",
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "UXOUE",
+                              "name": "Texto celda",
+                              "fill": "$tinta",
+                              "content": "Bs 960",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "y1DL0Z",
+                          "name": "Celda",
+                          "width": 120,
+                          "height": "fill_container",
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "XT5oY",
+                              "name": "Texto celda",
+                              "fill": "$tinta",
+                              "content": "Bs 57.60",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "MAWHe",
+                          "name": "Celda",
+                          "width": 130,
+                          "height": "fill_container",
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "YNcWR",
+                              "name": "Texto celda",
+                              "fill": "$tinta",
+                              "content": "Bs 902.40",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "qpRiv",
+                          "name": "Celda",
+                          "width": 190,
+                          "height": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "K4Ptoo",
+                              "name": "Estado chip",
+                              "fill": "$fondo",
+                              "cornerRadius": 8,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "pC8h1",
+                                  "name": "Estado texto",
+                                  "fill": "$piedra",
+                                  "content": "Por depositar",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "r1GcoU",
+                      "name": "Fila corte",
+                      "width": "fill_container",
+                      "height": 60,
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "padding": [
+                        0,
+                        24
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "ndBov",
+                          "name": "Celda",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "yLMFv",
+                              "name": "Texto celda",
+                              "fill": "$tinta",
+                              "content": "Boutique Lisbeth",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "TEow7",
+                          "name": "Celda",
+                          "width": 300,
+                          "height": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "VbxBE",
+                              "name": "Texto celda",
+                              "fill": "$piedra",
+                              "content": "BNB, terminada en 4521",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "WOdRt",
+                          "name": "Celda",
+                          "width": 120,
+                          "height": "fill_container",
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "KCvfa",
+                              "name": "Texto celda",
+                              "fill": "$tinta",
+                              "content": "Bs 750",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ZkKdx",
+                          "name": "Celda",
+                          "width": 120,
+                          "height": "fill_container",
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "sZ3Nn",
+                              "name": "Texto celda",
+                              "fill": "$tinta",
+                              "content": "Bs 49.80",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "OJcO5",
+                          "name": "Celda",
+                          "width": 130,
+                          "height": "fill_container",
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "MU4zH",
+                              "name": "Texto celda",
+                              "fill": "$tinta",
+                              "content": "Bs 700.20",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "zXwqB",
+                          "name": "Celda",
+                          "width": 190,
+                          "height": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Z365p",
+                              "name": "Estado chip",
+                              "fill": "$fondo",
+                              "cornerRadius": 8,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "EYlDs",
+                                  "name": "Estado texto",
+                                  "fill": "$piedra",
+                                  "content": "Cuenta en revisión",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "p0bOj",
+                      "name": "Fila corte",
+                      "width": "fill_container",
+                      "height": 60,
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "padding": [
+                        0,
+                        24
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "h1Dypp",
+                          "name": "Celda",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "twZ2Z",
+                              "name": "Texto celda",
+                              "fill": "$tinta",
+                              "content": "Restaurante El Tropero",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "rsSTe",
+                          "name": "Celda",
+                          "width": 300,
+                          "height": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "boePv",
+                              "name": "Texto celda",
+                              "fill": "$piedra",
+                              "content": "Sin cuenta",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "s3ta9",
+                          "name": "Celda",
+                          "width": 120,
+                          "height": "fill_container",
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "GFWFg",
+                              "name": "Texto celda",
+                              "fill": "$tinta",
+                              "content": "Bs 186",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "gYnFq",
+                          "name": "Celda",
+                          "width": 120,
+                          "height": "fill_container",
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "kNNHG",
+                              "name": "Texto celda",
+                              "fill": "$tinta",
+                              "content": "Bs 11.16",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Sxuna",
+                          "name": "Celda",
+                          "width": 130,
+                          "height": "fill_container",
+                          "padding": [
+                            0,
+                            16,
+                            0,
+                            0
+                          ],
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "eqcwl",
+                              "name": "Texto celda",
+                              "fill": "$tinta",
+                              "content": "Bs 174.84",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "WVDMy",
+                          "name": "Celda",
+                          "width": 190,
+                          "height": "fill_container",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "i6BJPG",
+                              "name": "Estado chip",
+                              "fill": "$primario-suave",
+                              "cornerRadius": 8,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ej21m",
+                                  "name": "Estado texto",
+                                  "fill": "$primario-texto",
+                                  "content": "Sin cuenta bancaria",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "fveVY",
+                      "name": "Aprobación",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "gap": 12,
+                      "padding": [
+                        16,
+                        24
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Ktpj2",
+                          "name": "Aprobación texto",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "m2uTJl",
+                              "name": "Aprobación estado",
+                              "fill": "$tinta",
+                              "content": "Nadie aprobó este corte todavía.",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "we8vT",
+                              "name": "Aprobación ayuda",
+                              "fill": "$piedra",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Se necesitan dos personas distintas. Después se descarga el archivo para el BCP y, hecho el depósito, se marca como depositado.",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "i9uNi",
+                          "name": "Botón Aprobar corte",
+                          "height": 44,
+                          "fill": "$primario",
+                          "cornerRadius": 14,
+                          "padding": [
+                            0,
+                            18
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "F35hu0",
+                              "name": "Txt Aprobar corte",
+                              "fill": "$blanco",
+                              "content": "Aprobar corte",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "H8jsg",
+                          "name": "Botón Descargar archivo para el BCP",
+                          "height": 44,
+                          "fill": "$fondo",
+                          "cornerRadius": 14,
+                          "padding": [
+                            0,
+                            18
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "lBuxc",
+                              "name": "Txt Descargar archivo para el BCP",
+                              "fill": "$piedra",
+                              "content": "Descargar archivo para el BCP",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "sYgw0",
+                          "name": "Botón Marcar como depositado",
+                          "height": 44,
+                          "fill": "$fondo",
+                          "cornerRadius": 14,
+                          "padding": [
+                            0,
+                            18
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "mkCm7",
+                              "name": "Txt Marcar como depositado",
+                              "fill": "$piedra",
+                              "content": "Marcar como depositado",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },

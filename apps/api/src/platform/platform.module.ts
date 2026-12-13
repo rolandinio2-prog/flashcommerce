@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { StaffModule } from '../core/staff/staff.module';
 import { VideosModule } from '../videos/videos.module';
 import { PlatformAuthService } from './platform-auth.service';
+import { DriverPayoutAccountService } from '../delivery/driver-payout-account.service';
 import { PlatformBillingController } from './platform-billing.controller';
 import { PlatformBillingService } from './platform-billing.service';
 import { StorefrontHostController } from './custom-domains.controller';
@@ -38,6 +39,7 @@ import { PlatformReconciliationService } from './platform-reconciliation.service
     PlatformCommissionsService,
     PlatformPayoutsService,
     PayoutVerificationService,
+    DriverPayoutAccountService,
     Mailer,
     PlatformReconciliationService,
     PlatformPlansService,
