@@ -8,6 +8,7 @@ import {
   createPlanPayment,
   getPlanPayment,
   getSellerPlan,
+  simulatePlanPaymentPaid,
   type PlanPayment,
   type SellerPlan,
   type SellerPlanOption,
@@ -60,6 +61,7 @@ export default function AdminPlan({ onPaid }: { onPaid?: () => void } = {}) {
 
   if (payment) {
     return <PaymentView payment={payment} onUpdate={setPayment} onRetry={() => void pay()} busy={busy} error={error}
+      onSimulate={plan?.canSimulatePayment ? () => void run(() => simulatePlanPaymentPaid(payment.id), setPayment) : undefined}
       onBack={() => { if (payment.status === "PAID" && onPaid) { onPaid(); return; } setPayment(null); void getSellerPlan().then(setPlan); }} />;
   }
   if (!plan) return error ? <p className={s.error} role="alert">{error}</p> : <p className={s.muted}>Cargando…</p>;
@@ -143,8 +145,8 @@ export default function AdminPlan({ onPaid }: { onPaid?: () => void } = {}) {
   );
 }
 
-function PaymentView({ payment, onUpdate, onRetry, onBack, busy, error }: {
-  payment: PlanPayment; onUpdate: (p: PlanPayment) => void; onRetry: () => void; onBack: () => void; busy: boolean; error: string | null;
+function PaymentView({ payment, onUpdate, onRetry, onBack, onSimulate, busy, error }: {
+  payment: PlanPayment; onUpdate: (p: PlanPayment) => void; onRetry: () => void; onBack: () => void; onSimulate?: () => void; busy: boolean; error: string | null;
 }) {
   const [left, setLeft] = useState(() => Math.max(0, Date.parse(payment.expiresAt) - Date.now()));
   const qrRef = useRef<HTMLDivElement>(null);
@@ -228,6 +230,9 @@ function PaymentView({ payment, onUpdate, onRetry, onBack, busy, error }: {
         {open
           ? <button type="button" className={s.primary} onClick={download}>Descargar QR</button>
           : <button type="button" className={s.primary} disabled={busy} onClick={onRetry}>Generar otro QR</button>}
+        {open && onSimulate && (
+          <button type="button" className={s.secondary} disabled={busy} onClick={onSimulate}>Simular pago (solo pruebas)</button>
+        )}
       </div>
     </section>
   );

@@ -52,9 +52,7 @@ test('suspended store: the admin only opens «Mi plan» and paying reopens it', 
       await page.getByRole('button', { name: 'Pagar mi plan' }).click();
     }
     await expect(page.getByText('Esperando tu pago')).toBeVisible({ timeout: 20_000 });
-    const open = await page.request.post(api('/ops/plan/payments'), { headers: { Origin: env.baseUrl }, data: {} });
-    const { id: paymentId } = (await open.json()) as { id: string };
-    expect((await page.request.post(api(`/ops/plan/payments/${paymentId}/simulate-paid`), { headers: { Origin: env.baseUrl }, data: {} })).status()).toBe(201);
+    await page.getByRole('button', { name: 'Simular pago (solo pruebas)' }).click();
     await expect(page.getByRole('heading', { name: 'Recibimos tu pago' })).toBeVisible({ timeout: 15_000 });
 
     // Paid: the store reopens and the full panel answers again.
