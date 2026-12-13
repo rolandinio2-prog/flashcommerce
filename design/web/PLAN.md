@@ -545,6 +545,11 @@ Lotes (los nombres LQ evitan confusión con los lotes L de En vivo):
 - Corregido: la opción elegida en los diálogos va en tono neutro (el rojo solo para problemas); la explicación es una pantalla completa con la conciliación detrás; líneas largas limitadas a 720 px.
 - Para el código: montos con `tabular-nums` y alineados a la derecha; foco visible como en LQ2.
 
+### LQ4, repartidores: decisiones del usuario (2026-12-13)
+- **Quién paga:** FastPay, del saldo del negocio. Cada envío entregado de un pedido pagado con QR descuenta del saldo del negocio lo que gana el repartidor según su regla de pago (`delivery_drivers.pay_mode`/`pay_value`, la misma de courier), y FastPay se lo deposita al repartidor en el corte diario, igual que a los negocios.
+- **Efectivo sin rendir:** el efectivo cobrado contra entrega que el repartidor no rindió al negocio se descuenta de su depósito y se suma al saldo del negocio. Si debe más de lo que gana, ese día no se le deposita y la deuda pasa al día siguiente. La rendición en «Efectivo de conductores» sigue igual: lo rendido ya no se descuenta.
+- **Cuenta bancaria:** la registra el repartidor en su app («Mi cuenta»): titular, CI, banco, tipo y número de cuenta, con foto del CI. FastPay la verifica una vez antes del primer depósito, como la de los negocios (A3).
+
 ### LQ3, paso a código (2026-12-10)
 - Código: migración `20261224000100_settlements_lq3_reconciliation_v1` (formatos, extractos, movimientos, vínculos y explicaciones); API `platform/reconciliation` (día, vista previa, formato, cargar extracto, vincular, explicar); pestañas «Corte del día» y «Conciliación» en «Depósitos». «Aprobar corte» responde 409 si el día no tiene extracto o le quedan diferencias.
 - Emparejamiento automático: primero los vínculos a mano; luego la glosa o la referencia que contiene el número de transacción del pago (o el nombre del negocio, en los depósitos); luego el mismo monto con la hora más cercana, a 10 minutos o menos para los pagos con QR. Lo que queda se vincula a mano o se explica.
@@ -552,3 +557,7 @@ Lotes (los nombres LQ evitan confusión con los lotes L de En vivo):
 - Desvío: los diálogos «Vincular» y «Explicar» usan el panel lateral de la consola (como «Rechazar cuenta»), no un diálogo centrado.
 - Desvío: el selector de día es el campo de fecha del navegador y va arriba de la tarjeta del extracto, no junto al título.
 - Validador sección G (2026-12-10): APROBADO CON OBSERVACIONES, corregido (resumen «Una de Bs 48 y una de Bs 120», títulos «Vincular el…» y «Explicar el…», ayuda con la hora de confirmación del BCP, aviso visible cuando no hay movimiento del mismo monto, montos a la derecha en la tabla de formato).
+
+### LQ4, validación del lote (2026-12-13)
+
+design-validator: RECHAZADO en la primera pasada (card recortada, columnas Ventas/Comisión mal usadas para el repartidor, estado de cuenta en revisión, título recortado), APROBADO CON OBSERVACIONES en la segunda. Se corrigieron además: número de cuenta coherente, fechas unificadas al 10 de diciembre, rojo solo para deuda, «Pedir corrección» como verbo único. Regla: mientras la cuenta del repartidor está en revisión, su pago se descuenta igual del negocio y queda retenido en «Sin depositar» hasta confirmarla. Nodos en design/app/HANDOFF.md.

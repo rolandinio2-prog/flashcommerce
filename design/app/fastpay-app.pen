@@ -33450,6 +33450,3054 @@
               }
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "amX0o",
+          "x": 0,
+          "y": 2000,
+          "name": "Mis ganancias",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$fondo",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "UFsmH",
+              "type": "ref",
+              "ref": "c5NW1B",
+              "name": "Status Bar",
+              "width": "fill_container",
+              "fill": "$fondo"
+            },
+            {
+              "type": "frame",
+              "id": "xVWnt",
+              "name": "Header",
+              "width": "fill_container",
+              "gap": 12,
+              "padding": [
+                8,
+                20,
+                12,
+                20
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "MgiT9",
+                  "name": "Header Text",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Kfp1j",
+                      "name": "Driver",
+                      "fill": "$tinta",
+                      "content": "Rolando Soliz",
+                      "fontFamily": "$font",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "jQpVn",
+                      "name": "Store",
+                      "fill": "$piedra",
+                      "content": "Mr. Pollo, Sucursal Equipetrol",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "L34U4O",
+                  "name": "GPS State",
+                  "height": 36,
+                  "fill": "$blanco",
+                  "cornerRadius": 8,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "gap": 6,
+                  "padding": [
+                    0,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "eWL81",
+                      "name": "GPS Icon",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "navigation",
+                      "library": "lucide",
+                      "fill": "$ok"
+                    },
+                    {
+                      "type": "text",
+                      "id": "BAq0J",
+                      "name": "GPS Text",
+                      "fill": "$ok",
+                      "content": "GPS activo",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "InWpo",
+              "name": "Body",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                8,
+                20,
+                20,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "puyV9",
+                  "name": "Title Row",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "zdm07",
+                      "name": "Back Button",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "J5vBZX",
+                          "name": "Back Icon",
+                          "width": 22,
+                          "height": 22,
+                          "icon": "arrow-left",
+                          "library": "lucide",
+                          "fill": "$tinta"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "B1GLkQ",
+                      "name": "Title",
+                      "fill": "$tinta",
+                      "content": "Mis ganancias",
+                      "fontFamily": "Poppins",
+                      "fontSize": 26,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "okxc9",
+                  "name": "Next Deposit",
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 6,
+                  "padding": 20,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "KKvUT",
+                      "name": "Deposit Label",
+                      "fill": "$piedra",
+                      "content": "Te depositamos mañana",
+                      "fontFamily": "Poppins",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "sA3HX",
+                      "name": "Deposit Amount",
+                      "fill": "$tinta",
+                      "content": "Bs 58",
+                      "fontFamily": "Poppins",
+                      "fontSize": 34,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "v6k4l8",
+                      "name": "Deposit Account",
+                      "fill": "$piedra",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "A tu caja de ahorro del BNB terminada en 4821, antes de las 10:00.",
+                      "fontFamily": "Poppins",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Z53ej",
+                  "name": "Today Card",
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "padding": [
+                    8,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "I9qeiH",
+                      "name": "Card Title",
+                      "fill": "$piedra",
+                      "content": "Hoy, miércoles 10 de diciembre",
+                      "fontFamily": "Poppins",
+                      "fontSize": 15,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "g5U3g1",
+                      "name": "Row Envios",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "q3N7r",
+                          "name": "Row Envios Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "f4Elh7",
+                              "name": "Row Label",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "8 envíos entregados",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "zQTYw",
+                              "name": "Row Sub",
+                              "fill": "$piedra",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Bs 12 por envío",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "qeqn2",
+                          "name": "Row Value",
+                          "fill": "$tinta",
+                          "content": "Bs 96",
+                          "fontFamily": "Poppins",
+                          "fontSize": 16,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "o52MjT",
+                      "name": "Divider",
+                      "fill": "$linea",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Xbee0",
+                      "name": "Row Efectivo",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "yjA6y",
+                          "name": "Row Efectivo Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "pJIAz",
+                              "name": "Row Label",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Efectivo sin rendir",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "l4rB9Z",
+                              "name": "Row Sub",
+                              "fill": "$piedra",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Pedido #74, cobrado a las 19:40",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "kA5Qh",
+                          "name": "Row Value",
+                          "fill": "$primario-texto",
+                          "content": "− Bs 38",
+                          "fontFamily": "Poppins",
+                          "fontSize": 16,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "R01nbw",
+                      "name": "Divider",
+                      "fill": "$linea",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "V5haw",
+                      "name": "Row Total",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "xJgng",
+                          "name": "Row Total Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Wqza8",
+                              "name": "Row Label",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Te depositamos",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "c9PxD",
+                          "name": "Row Value",
+                          "fill": "$tinta",
+                          "content": "Bs 58",
+                          "fontFamily": "Poppins",
+                          "fontSize": 18,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "BubWo",
+                  "name": "Cash Help",
+                  "fill": "$piedra",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Si rindes el efectivo en Mr. Pollo antes del corte de las 23:59, no se descuenta.",
+                  "fontFamily": "Poppins",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "nvkwm",
+                  "name": "Past Deposits",
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "padding": [
+                    8,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "bdk4h",
+                      "name": "Card Title",
+                      "fill": "$piedra",
+                      "content": "Depósitos anteriores",
+                      "fontFamily": "Poppins",
+                      "fontSize": 15,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "W9qLXn",
+                      "name": "Row Deposito",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "d2C88",
+                          "name": "Row Deposito Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "OysAp",
+                              "name": "Row Label",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Martes 9 de diciembre",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "O5wvj3",
+                              "name": "Row Sub",
+                              "fill": "$piedra",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "11 envíos",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "t7UyO",
+                          "name": "Row Value",
+                          "fill": "$tinta",
+                          "content": "Bs 132",
+                          "fontFamily": "Poppins",
+                          "fontSize": 16,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "W7GbO2",
+                      "name": "Row Deposito",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "q0Evrj",
+                          "name": "Row Deposito Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "yrImi",
+                              "name": "Row Label",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Lunes 8 de diciembre",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "CDJGz",
+                              "name": "Row Sub",
+                              "fill": "$piedra",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "9 envíos, efectivo descontado Bs 12",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "c0Sb5m",
+                          "name": "Row Value",
+                          "fill": "$tinta",
+                          "content": "Bs 96",
+                          "fontFamily": "Poppins",
+                          "fontSize": 16,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "iVxeE",
+                      "name": "Row Deposito",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "RIEN8",
+                          "name": "Row Deposito Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "kgSRn",
+                              "name": "Row Label",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Domingo 7 de diciembre",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "qxq9I",
+                              "name": "Row Sub",
+                              "fill": "$piedra",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "7 envíos",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "bwKUz",
+                          "name": "Row Value",
+                          "fill": "$tinta",
+                          "content": "Bs 84",
+                          "fontFamily": "Poppins",
+                          "fontSize": 16,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "CV00i",
+              "type": "ref",
+              "ref": "czjne",
+              "name": "Tab Bar Repartidor",
+              "width": "fill_container",
+              "descendants": {
+                "UmFeq": {
+                  "fill": "$blanco"
+                },
+                "SyDxq": {
+                  "fill": "$piedra"
+                },
+                "EIwvf": {
+                  "fill": "$piedra",
+                  "fontWeight": "500"
+                },
+                "SPYvo": {
+                  "fill": "$blanco"
+                },
+                "COYbM": {
+                  "fill": "$piedra"
+                },
+                "v2TP9d": {
+                  "fill": "$piedra",
+                  "fontWeight": "500"
+                },
+                "RocYm": {
+                  "fill": "$primario-suave"
+                },
+                "vzUjy": {
+                  "fill": "$primario-texto"
+                },
+                "fzdVu": {
+                  "fill": "$primario-texto",
+                  "fontWeight": "600"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "GoYFW",
+          "x": 430,
+          "y": 2000,
+          "name": "Mis ganancias con efectivo pendiente",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$fondo",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "elK9W",
+              "type": "ref",
+              "ref": "c5NW1B",
+              "name": "Status Bar",
+              "width": "fill_container",
+              "fill": "$fondo"
+            },
+            {
+              "type": "frame",
+              "id": "yvdxv",
+              "name": "Header",
+              "width": "fill_container",
+              "gap": 12,
+              "padding": [
+                8,
+                20,
+                12,
+                20
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "L6vaL",
+                  "name": "Header Text",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "HKAVA",
+                      "name": "Driver",
+                      "fill": "$tinta",
+                      "content": "Rolando Soliz",
+                      "fontFamily": "$font",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "fcr8a",
+                      "name": "Store",
+                      "fill": "$piedra",
+                      "content": "Mr. Pollo, Sucursal Equipetrol",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "v5D1O",
+                  "name": "GPS State",
+                  "height": 36,
+                  "fill": "$blanco",
+                  "cornerRadius": 8,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "gap": 6,
+                  "padding": [
+                    0,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "Py2by",
+                      "name": "GPS Icon",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "navigation",
+                      "library": "lucide",
+                      "fill": "$ok"
+                    },
+                    {
+                      "type": "text",
+                      "id": "hhIBg",
+                      "name": "GPS Text",
+                      "fill": "$ok",
+                      "content": "GPS activo",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "wM9fv",
+              "name": "Body",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                8,
+                20,
+                20,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "XZnho",
+                  "name": "Title Row",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "oJeAE",
+                      "name": "Back Button",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "Vmdqm",
+                          "name": "Back Icon",
+                          "width": 22,
+                          "height": 22,
+                          "icon": "arrow-left",
+                          "library": "lucide",
+                          "fill": "$tinta"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "ZYrpU",
+                      "name": "Title",
+                      "fill": "$tinta",
+                      "content": "Mis ganancias",
+                      "fontFamily": "Poppins",
+                      "fontSize": 26,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "v99YaD",
+                  "name": "Next Deposit",
+                  "width": "fill_container",
+                  "fill": "$primario-suave",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 6,
+                  "padding": 20,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "KIIgX",
+                      "name": "Deposit Label",
+                      "fill": "$primario-texto",
+                      "content": "Mañana no hay depósito",
+                      "fontFamily": "Poppins",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "MKseY",
+                      "name": "Deposit Amount",
+                      "fill": "$primario-texto",
+                      "content": "Debes Bs 134",
+                      "fontFamily": "Poppins",
+                      "fontSize": 34,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "IYT8c",
+                      "name": "Deposit Account",
+                      "fill": "$primario-texto",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Rinde el efectivo en Mr. Pollo para que tus próximos envíos se depositen.",
+                      "fontFamily": "Poppins",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "z192Vv",
+                  "name": "Today Card",
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "padding": [
+                    8,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "NnDHq",
+                      "name": "Card Title",
+                      "fill": "$piedra",
+                      "content": "Hoy, miércoles 10 de diciembre",
+                      "fontFamily": "Poppins",
+                      "fontSize": 15,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "rPO67",
+                      "name": "Row Envios",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "ISoti",
+                          "name": "Row Envios Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "lKihG",
+                              "name": "Row Label",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "2 envíos entregados",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "nsyA7",
+                              "name": "Row Sub",
+                              "fill": "$piedra",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Bs 12 por envío",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "EoG6i",
+                          "name": "Row Value",
+                          "fill": "$tinta",
+                          "content": "Bs 24",
+                          "fontFamily": "Poppins",
+                          "fontSize": 16,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "iZwy9",
+                      "name": "Divider",
+                      "fill": "$linea",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "MMpNp",
+                      "name": "Row Efectivo",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "yMhUY",
+                          "name": "Row Efectivo Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Gf7Gy",
+                              "name": "Row Label",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Efectivo sin rendir",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Q4rdo",
+                              "name": "Row Sub",
+                              "fill": "$piedra",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Pedido #71, cobrado a las 21:10",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "ju0Er",
+                          "name": "Row Value",
+                          "fill": "$primario-texto",
+                          "content": "− Bs 158",
+                          "fontFamily": "Poppins",
+                          "fontSize": 16,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "d6HhCa",
+                      "name": "Divider",
+                      "fill": "$linea",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "TlITn",
+                      "name": "Row Total",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "gvAI4",
+                          "name": "Row Total Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "KGEXm",
+                              "name": "Row Label",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Queda por rendir",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "rfPlB",
+                          "name": "Row Value",
+                          "fill": "$primario-texto",
+                          "content": "Bs 134",
+                          "fontFamily": "Poppins",
+                          "fontSize": 18,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "QAx5Y",
+                  "name": "Cash Help",
+                  "fill": "$piedra",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Lo que debes se descuenta de tus próximos depósitos hasta que lo rindas.",
+                  "fontFamily": "Poppins",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "emTMx",
+                  "name": "Past Deposits",
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "padding": [
+                    8,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "XlcCA",
+                      "name": "Card Title",
+                      "fill": "$piedra",
+                      "content": "Depósitos anteriores",
+                      "fontFamily": "Poppins",
+                      "fontSize": 15,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "QwFkk",
+                      "name": "Row Deposito",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "jPECx",
+                          "name": "Row Deposito Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "mU5az",
+                              "name": "Row Label",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Martes 9 de diciembre",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "D1twha",
+                              "name": "Row Sub",
+                              "fill": "$piedra",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "11 envíos",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "UzGqX",
+                          "name": "Row Value",
+                          "fill": "$tinta",
+                          "content": "Bs 132",
+                          "fontFamily": "Poppins",
+                          "fontSize": 16,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jjjVZ",
+                      "name": "Row Deposito",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "NDeji",
+                          "name": "Row Deposito Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "e0ORTH",
+                              "name": "Row Label",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Lunes 8 de diciembre",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "wrxnl",
+                              "name": "Row Sub",
+                              "fill": "$piedra",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "9 envíos, efectivo descontado Bs 12",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "Ty3EB",
+                          "name": "Row Value",
+                          "fill": "$tinta",
+                          "content": "Bs 96",
+                          "fontFamily": "Poppins",
+                          "fontSize": 16,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "SJ07L",
+                      "name": "Row Deposito",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Je9mj",
+                          "name": "Row Deposito Text",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "QtL3A",
+                              "name": "Row Label",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Domingo 7 de diciembre",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "IPdI8",
+                              "name": "Row Sub",
+                              "fill": "$piedra",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "7 envíos",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "ocasr",
+                          "name": "Row Value",
+                          "fill": "$tinta",
+                          "content": "Bs 84",
+                          "fontFamily": "Poppins",
+                          "fontSize": 16,
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "xoJpX",
+              "type": "ref",
+              "ref": "czjne",
+              "name": "Tab Bar Repartidor",
+              "width": "fill_container",
+              "descendants": {
+                "UmFeq": {
+                  "fill": "$blanco"
+                },
+                "SyDxq": {
+                  "fill": "$piedra"
+                },
+                "EIwvf": {
+                  "fill": "$piedra",
+                  "fontWeight": "500"
+                },
+                "SPYvo": {
+                  "fill": "$blanco"
+                },
+                "COYbM": {
+                  "fill": "$piedra"
+                },
+                "v2TP9d": {
+                  "fill": "$piedra",
+                  "fontWeight": "500"
+                },
+                "RocYm": {
+                  "fill": "$primario-suave"
+                },
+                "vzUjy": {
+                  "fill": "$primario-texto"
+                },
+                "fzdVu": {
+                  "fill": "$primario-texto",
+                  "fontWeight": "600"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "jqH7F",
+          "x": 860,
+          "y": 2000,
+          "name": "Cuenta para depósitos",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$fondo",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "jOvB5",
+              "type": "ref",
+              "ref": "c5NW1B",
+              "name": "Status Bar",
+              "width": "fill_container",
+              "fill": "$fondo"
+            },
+            {
+              "type": "frame",
+              "id": "ZJnlW",
+              "name": "Body",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                8,
+                20,
+                20,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "zzKA1",
+                  "name": "Title Row",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ZFJn0",
+                      "name": "Back Button",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "R2VMDq",
+                          "name": "Back Icon",
+                          "width": 22,
+                          "height": 22,
+                          "icon": "arrow-left",
+                          "library": "lucide",
+                          "fill": "$tinta"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "qUyjY",
+                      "name": "Title",
+                      "fill": "$tinta",
+                      "content": "Cuenta para depósitos",
+                      "fontFamily": "Poppins",
+                      "fontSize": 24,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "gqpGO",
+                  "name": "Intro",
+                  "fill": "$piedra",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Aquí te depositamos lo que ganas con tus envíos. FastPay revisa los datos una sola vez.",
+                  "lineHeight": 1.4,
+                  "fontFamily": "Poppins",
+                  "fontSize": 15,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "e4tFpM",
+                  "name": "Field Titular de la cuenta",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "nBGGK",
+                      "name": "Field Label",
+                      "fill": "$tinta",
+                      "content": "Titular de la cuenta",
+                      "fontFamily": "Poppins",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "KYdS7",
+                      "name": "Input",
+                      "width": "fill_container",
+                      "height": 52,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "stroke": "#8A909C",
+                      "strokeWidth": 1,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "xcBLm",
+                          "name": "Input Value",
+                          "fill": "$tinta",
+                          "content": "Rolando Soliz Vargas",
+                          "fontFamily": "Poppins",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "TB57K",
+                  "name": "CI Row",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "vLS9B",
+                      "name": "Field Carnet de identidad",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "wNN1A",
+                          "name": "Field Label",
+                          "fill": "$tinta",
+                          "content": "Carnet de identidad",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "nFkSs",
+                          "name": "Input",
+                          "width": "fill_container",
+                          "height": 52,
+                          "fill": "$blanco",
+                          "cornerRadius": 12,
+                          "stroke": "#8A909C",
+                          "strokeWidth": 1,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "DzNLS",
+                              "name": "Input Value",
+                              "fill": "$tinta",
+                              "content": "6382145",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OcXCO",
+                      "name": "Field Expedido en",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "nRwHF",
+                          "name": "Field Label",
+                          "fill": "$tinta",
+                          "content": "Expedido en",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "WUtJN",
+                          "name": "Input",
+                          "width": "fill_container",
+                          "height": 52,
+                          "fill": "$blanco",
+                          "cornerRadius": 12,
+                          "stroke": "#8A909C",
+                          "strokeWidth": 1,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "y1jsV",
+                              "name": "Input Value",
+                              "fill": "$tinta",
+                              "content": "Santa Cruz",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "p7C9dP",
+                  "name": "Field Banco",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "nCLS1",
+                      "name": "Field Label",
+                      "fill": "$tinta",
+                      "content": "Banco",
+                      "fontFamily": "Poppins",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "V5RC0F",
+                      "name": "Input",
+                      "width": "fill_container",
+                      "height": 52,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "stroke": "#8A909C",
+                      "strokeWidth": 1,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "azr1z",
+                          "name": "Input Value",
+                          "fill": "$tinta",
+                          "content": "Banco Nacional de Bolivia",
+                          "fontFamily": "Poppins",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "DZKep",
+                  "name": "Field Tipo",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "x0NDgV",
+                      "name": "Field Label",
+                      "fill": "$tinta",
+                      "content": "Tipo de cuenta",
+                      "fontFamily": "Poppins",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "b6INB",
+                      "name": "Segment",
+                      "width": "fill_container",
+                      "height": 48,
+                      "fill": "$linea",
+                      "cornerRadius": 12,
+                      "gap": 4,
+                      "padding": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "CaGmF",
+                          "name": "Seg On",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": "$blanco",
+                          "cornerRadius": 8,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "OGH1x",
+                              "fill": "$tinta",
+                              "content": "Caja de ahorro",
+                              "fontFamily": "Poppins",
+                              "fontSize": 15,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "JhFuY",
+                          "name": "Seg Off",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "cornerRadius": 8,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "AVCED",
+                              "fill": "$piedra",
+                              "content": "Cuenta corriente",
+                              "fontFamily": "Poppins",
+                              "fontSize": 15,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "JKyeF",
+                  "name": "Field Número de cuenta",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "fHD8Z",
+                      "name": "Field Label",
+                      "fill": "$tinta",
+                      "content": "Número de cuenta",
+                      "fontFamily": "Poppins",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "xzo1J",
+                      "name": "Input",
+                      "width": "fill_container",
+                      "height": 52,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "stroke": "#8A909C",
+                      "strokeWidth": 1,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "m7AsR",
+                          "name": "Input Value",
+                          "fill": "$tinta",
+                          "content": "1000452104821",
+                          "fontFamily": "Poppins",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "Sg8Zq",
+                  "name": "Field Label",
+                  "fill": "$tinta",
+                  "content": "Fotos del carnet",
+                  "fontFamily": "Poppins",
+                  "fontSize": 14,
+                  "fontWeight": "500"
+                },
+                {
+                  "type": "frame",
+                  "id": "vWUqi",
+                  "name": "CI Photos",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "GZwsy",
+                      "name": "Foto del carnet, frente",
+                      "width": "fill_container",
+                      "height": 80,
+                      "fill": "$primario-suave",
+                      "cornerRadius": 14,
+                      "stroke": "$primario",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "padding": 8,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "bRtnv",
+                          "width": 22,
+                          "height": 22,
+                          "icon": "check",
+                          "library": "lucide",
+                          "fill": "$primario-texto"
+                        },
+                        {
+                          "type": "text",
+                          "id": "O4lZ5",
+                          "fill": "$tinta",
+                          "content": "Frente listo",
+                          "textAlign": "center",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "RHmAA",
+                      "name": "Foto del carnet, reverso",
+                      "width": "fill_container",
+                      "height": 80,
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "stroke": "#8A909C",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "padding": 8,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "zaJzs",
+                          "width": 22,
+                          "height": 22,
+                          "icon": "camera",
+                          "library": "lucide",
+                          "fill": "$tinta"
+                        },
+                        {
+                          "type": "text",
+                          "id": "x17IW",
+                          "fill": "$tinta",
+                          "content": "Tomar foto del reverso",
+                          "textAlign": "center",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "xZUUd",
+                  "name": "Submit",
+                  "width": "fill_container",
+                  "height": 56,
+                  "fill": "$primario",
+                  "cornerRadius": 14,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ri2nA",
+                      "fill": "$blanco",
+                      "content": "Enviar para revisión",
+                      "fontFamily": "Poppins",
+                      "fontSize": 16,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "DJ4dq",
+          "x": 1290,
+          "y": 2000,
+          "name": "Cuenta para depósitos con corrección",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$fondo",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "YvmS1",
+              "type": "ref",
+              "ref": "c5NW1B",
+              "name": "Status Bar",
+              "width": "fill_container",
+              "fill": "$fondo"
+            },
+            {
+              "type": "frame",
+              "id": "V4t9W",
+              "name": "Body",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 10,
+              "padding": [
+                8,
+                20,
+                28,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "FURmd",
+                  "name": "Title Row",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "iTHgv",
+                      "name": "Back Button",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "kKlpo",
+                          "name": "Back Icon",
+                          "width": 22,
+                          "height": 22,
+                          "icon": "arrow-left",
+                          "library": "lucide",
+                          "fill": "$tinta"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "BzMVX",
+                      "name": "Title",
+                      "fill": "$tinta",
+                      "content": "Cuenta para depósitos",
+                      "fontFamily": "Poppins",
+                      "fontSize": 24,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "fExSo",
+                  "name": "Correction Band",
+                  "width": "fill_container",
+                  "fill": "$primario-suave",
+                  "cornerRadius": 14,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": [
+                    12,
+                    14
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "sgtss",
+                      "fill": "$primario-texto",
+                      "content": "Corrige el número de cuenta",
+                      "fontFamily": "Poppins",
+                      "fontSize": 16,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "EpnGt",
+                      "fill": "$primario-texto",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Al número le falta un dígito. Revísalo en tu libreta del banco.",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Poppins",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "O5wFGf",
+                  "name": "Field Titular de la cuenta",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "GFocY",
+                      "name": "Field Label",
+                      "fill": "$tinta",
+                      "content": "Titular de la cuenta",
+                      "fontFamily": "Poppins",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "umaPm",
+                      "name": "Input",
+                      "width": "fill_container",
+                      "height": 46,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "stroke": "#8A909C",
+                      "strokeWidth": 1,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "WlKUv",
+                          "name": "Input Value",
+                          "fill": "$tinta",
+                          "content": "Rolando Soliz Vargas",
+                          "fontFamily": "Poppins",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "KSm4M",
+                  "name": "CI Row",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "IIO05",
+                      "name": "Field Carnet de identidad",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "cjmj8",
+                          "name": "Field Label",
+                          "fill": "$tinta",
+                          "content": "Carnet de identidad",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "V4MsM",
+                          "name": "Input",
+                          "width": "fill_container",
+                          "height": 46,
+                          "fill": "$blanco",
+                          "cornerRadius": 12,
+                          "stroke": "#8A909C",
+                          "strokeWidth": 1,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "v6bZvi",
+                              "name": "Input Value",
+                              "fill": "$tinta",
+                              "content": "6382145",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "y2AB0l",
+                      "name": "Field Expedido en",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "eM4y0",
+                          "name": "Field Label",
+                          "fill": "$tinta",
+                          "content": "Expedido en",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "p1wiq",
+                          "name": "Input",
+                          "width": "fill_container",
+                          "height": 46,
+                          "fill": "$blanco",
+                          "cornerRadius": 12,
+                          "stroke": "#8A909C",
+                          "strokeWidth": 1,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "S2rC4",
+                              "name": "Input Value",
+                              "fill": "$tinta",
+                              "content": "Santa Cruz",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "wAvOi",
+                  "name": "Field Banco",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "xpDpn",
+                      "name": "Field Label",
+                      "fill": "$tinta",
+                      "content": "Banco",
+                      "fontFamily": "Poppins",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Bti2Q",
+                      "name": "Input",
+                      "width": "fill_container",
+                      "height": 46,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "stroke": "#8A909C",
+                      "strokeWidth": 1,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "NN2gk",
+                          "name": "Input Value",
+                          "fill": "$tinta",
+                          "content": "Banco Nacional de Bolivia",
+                          "fontFamily": "Poppins",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "PcebO",
+                  "name": "Field Tipo",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "miF6C",
+                      "name": "Field Label",
+                      "fill": "$tinta",
+                      "content": "Tipo de cuenta",
+                      "fontFamily": "Poppins",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "dOPdm",
+                      "name": "Segment",
+                      "width": "fill_container",
+                      "height": 44,
+                      "fill": "$linea",
+                      "cornerRadius": 12,
+                      "gap": 4,
+                      "padding": 4,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "g7iuQI",
+                          "name": "Seg On",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": "$blanco",
+                          "cornerRadius": 8,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "LgIRr",
+                              "fill": "$tinta",
+                              "content": "Caja de ahorro",
+                              "fontFamily": "Poppins",
+                              "fontSize": 15,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "iPAbk",
+                          "name": "Seg Off",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "cornerRadius": 8,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "z4dhT",
+                              "fill": "$piedra",
+                              "content": "Cuenta corriente",
+                              "fontFamily": "Poppins",
+                              "fontSize": 15,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "VsfiA",
+                  "name": "Field Número de cuenta",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "z7Qts9",
+                      "name": "Field Label",
+                      "fill": "$tinta",
+                      "content": "Número de cuenta",
+                      "fontFamily": "Poppins",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OkFSy",
+                      "name": "Input",
+                      "width": "fill_container",
+                      "height": 46,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "stroke": "$primario",
+                      "strokeWidth": 2,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "dHOAz",
+                          "name": "Input Value",
+                          "fill": "$tinta",
+                          "content": "100045210482",
+                          "fontFamily": "Poppins",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "qri9D",
+                      "name": "Field Error",
+                      "fill": "$primario-texto",
+                      "content": "Tiene 12 dígitos. Las cuentas del BNB tienen 13.",
+                      "fontFamily": "Poppins",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "MCtlQ",
+                  "name": "Field Label",
+                  "fill": "$tinta",
+                  "content": "Fotos del carnet",
+                  "fontFamily": "Poppins",
+                  "fontSize": 14,
+                  "fontWeight": "500"
+                },
+                {
+                  "type": "frame",
+                  "id": "U5w27J",
+                  "name": "CI Photos",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "F2VTh",
+                      "name": "Foto del carnet, frente",
+                      "width": "fill_container",
+                      "height": 56,
+                      "fill": "$primario-suave",
+                      "cornerRadius": 14,
+                      "stroke": "$primario",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "padding": 8,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "jK7mm",
+                          "width": 22,
+                          "height": 22,
+                          "icon": "check",
+                          "library": "lucide",
+                          "fill": "$primario-texto"
+                        },
+                        {
+                          "type": "text",
+                          "id": "k6QVgt",
+                          "fill": "$tinta",
+                          "content": "Frente listo",
+                          "textAlign": "center",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "d3mSE9",
+                      "name": "Foto del carnet, reverso",
+                      "width": "fill_container",
+                      "height": 56,
+                      "fill": "$primario-suave",
+                      "cornerRadius": 14,
+                      "stroke": "$primario",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "padding": 8,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "GiJJ7",
+                          "width": 22,
+                          "height": 22,
+                          "icon": "check",
+                          "library": "lucide",
+                          "fill": "$primario-texto"
+                        },
+                        {
+                          "type": "text",
+                          "id": "yTf64",
+                          "fill": "$tinta",
+                          "content": "Reverso listo",
+                          "textAlign": "center",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "EB3SK",
+                  "name": "Submit",
+                  "width": "fill_container",
+                  "height": 56,
+                  "fill": "$primario",
+                  "cornerRadius": 14,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "nrMGc",
+                      "fill": "$blanco",
+                      "content": "Enviar corrección",
+                      "fontFamily": "Poppins",
+                      "fontSize": 16,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "w7JT6L",
+          "x": 1720,
+          "y": 2000,
+          "name": "Mi cuenta con ganancias",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "$fondo",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "cDkVf",
+              "type": "ref",
+              "ref": "c5NW1B",
+              "name": "Status Bar",
+              "width": "fill_container",
+              "fill": "$fondo"
+            },
+            {
+              "type": "frame",
+              "id": "E1iL1E",
+              "name": "Header",
+              "width": "fill_container",
+              "gap": 12,
+              "padding": [
+                8,
+                20,
+                12,
+                20
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "T3xgn",
+                  "name": "Header Text",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "BUpLi",
+                      "name": "Driver",
+                      "fill": "$tinta",
+                      "content": "Rolando Soliz",
+                      "fontFamily": "$font",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "I33NQb",
+                      "name": "Store",
+                      "fill": "$piedra",
+                      "content": "Mr. Pollo, Sucursal Equipetrol",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "vqKNq",
+                  "name": "GPS State",
+                  "height": 36,
+                  "fill": "$blanco",
+                  "cornerRadius": 8,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "gap": 6,
+                  "padding": [
+                    0,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "FFPBk",
+                      "name": "GPS Icon",
+                      "width": 16,
+                      "height": 16,
+                      "icon": "navigation",
+                      "library": "lucide",
+                      "fill": "$ok"
+                    },
+                    {
+                      "type": "text",
+                      "id": "oYJhj",
+                      "name": "GPS Text",
+                      "fill": "$ok",
+                      "content": "GPS activo",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "THRZM",
+              "name": "Body",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 10,
+              "padding": [
+                8,
+                20,
+                20,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "TL2rM",
+                  "name": "Title",
+                  "fill": "$tinta",
+                  "content": "Mi cuenta",
+                  "fontFamily": "$font",
+                  "fontSize": 26,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "w2yAWv",
+                  "name": "Profile",
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "padding": [
+                    4,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ci73U",
+                      "name": "Row Nombre",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "BesaH",
+                          "name": "Row Label",
+                          "fill": "$piedra",
+                          "content": "Nombre",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "BqaMf",
+                          "name": "Row Value",
+                          "fill": "$tinta",
+                          "content": "Rolando Soliz",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "V9vPh3",
+                      "name": "Row Código",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "EsGbu",
+                          "name": "Row Label",
+                          "fill": "$piedra",
+                          "content": "Código",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "MI9bZ",
+                          "name": "Row Value",
+                          "fill": "$tinta",
+                          "content": "RSV01",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "XoPMz",
+                      "name": "Row Tienda",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ylsvx",
+                          "name": "Row Label",
+                          "fill": "$piedra",
+                          "content": "Tienda",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "SZguk",
+                          "name": "Row Value",
+                          "fill": "$tinta",
+                          "content": "Mr. Pollo, Sucursal Equipetrol",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "WGPiJ",
+                      "name": "Row Placa",
+                      "width": "fill_container",
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "QoYgN",
+                          "name": "Row Label",
+                          "fill": "$piedra",
+                          "content": "Placa",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "SqlUt",
+                          "name": "Row Value",
+                          "fill": "$tinta",
+                          "content": "STG-160A",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "uxP73",
+                  "name": "Earnings Card",
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "padding": [
+                    4,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "LA5gC",
+                      "name": "Row Mis ganancias",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "gap": 12,
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "q4Bfv",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "q9cKTo",
+                              "fill": "$tinta",
+                              "content": "Mis ganancias",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "zf4Y8",
+                              "fill": "$piedra",
+                              "content": "Mañana te depositamos Bs 58",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "icon",
+                          "id": "CXHTV",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$piedra"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "la9xU",
+                      "name": "Row Cuenta para depósitos",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Hz2tY",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "JSR8Q",
+                              "fill": "$tinta",
+                              "content": "Cuenta para depósitos",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "J1NtV",
+                              "fill": "$piedra",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "BNB, terminada en 4821",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "icon",
+                          "id": "D8C2A",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "chevron-right",
+                          "library": "lucide",
+                          "fill": "$piedra"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "PH0oP",
+                  "name": "Settings",
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "padding": [
+                    4,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "sVp5e",
+                      "name": "Setting Notificaciones",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "gap": 12,
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "WymCA",
+                          "name": "Setting Icon",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "bell",
+                          "library": "lucide",
+                          "fill": "$tinta"
+                        },
+                        {
+                          "type": "text",
+                          "id": "LKTpK",
+                          "name": "Setting Label",
+                          "fill": "$tinta",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Notificaciones",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "fAuKH",
+                          "name": "Setting Value",
+                          "fill": "$ok",
+                          "content": "Permitidas",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "JFQ2s",
+                      "name": "Setting Ubicación",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "wMfuV",
+                          "name": "Setting Icon",
+                          "width": 20,
+                          "height": 20,
+                          "icon": "navigation",
+                          "library": "lucide",
+                          "fill": "$tinta"
+                        },
+                        {
+                          "type": "text",
+                          "id": "sxX1C",
+                          "name": "Setting Label",
+                          "fill": "$tinta",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Ubicación",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "I0H0jy",
+                          "name": "Setting Value",
+                          "fill": "$ok",
+                          "content": "Activa",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "q8ZFRU",
+                  "name": "Logout",
+                  "width": "fill_container",
+                  "height": 52,
+                  "fill": "$blanco",
+                  "cornerRadius": 14,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "gap": 8,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "beDL1",
+                      "name": "Logout Icon",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "log-out",
+                      "library": "lucide",
+                      "fill": "$primario-texto"
+                    },
+                    {
+                      "type": "text",
+                      "id": "p28G4",
+                      "name": "Logout Label",
+                      "fill": "$primario-texto",
+                      "content": "Cerrar sesión",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "KU7s3",
+                  "name": "Version",
+                  "fill": "$piedra",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Versión 1.0.1 (3)",
+                  "textAlign": "center",
+                  "fontFamily": "$font",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "id": "Mibfq",
+              "type": "ref",
+              "ref": "czjne",
+              "name": "Tab Bar Repartidor",
+              "width": "fill_container",
+              "descendants": {
+                "UmFeq": {
+                  "fill": "$blanco"
+                },
+                "SyDxq": {
+                  "fill": "$piedra"
+                },
+                "EIwvf": {
+                  "fill": "$piedra",
+                  "fontWeight": "500"
+                },
+                "SPYvo": {
+                  "fill": "$blanco"
+                },
+                "COYbM": {
+                  "fill": "$piedra"
+                },
+                "v2TP9d": {
+                  "fill": "$piedra",
+                  "fontWeight": "500"
+                },
+                "RocYm": {
+                  "fill": "$primario-suave"
+                },
+                "vzUjy": {
+                  "fill": "$primario-texto"
+                },
+                "fzdVu": {
+                  "fill": "$primario-texto",
+                  "fontWeight": "600"
+                }
+              }
+            }
+          ]
         }
       ]
     }

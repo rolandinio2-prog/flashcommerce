@@ -136,6 +136,9 @@ export const platformApi = {
   // A3 «Por verificar»
   getVerifications: () => apiRequest<{ items: VerificationItem[] }>(`${BASE}/verifications`),
   getVerification: (tenantId: string) => apiRequest<VerificationDetail>(`${BASE}/verifications/${tenantId}`),
+  reviewDriverAccount: (driverId: string, decision: "CONFIRM" | "CORRECTION", field?: string, reason?: string) =>
+    apiRequest<{ ok: true }>(`${BASE}/drivers/${driverId}/bank-account/review`, json("POST", { decision, field, reason })),
+  driverDocumentUrl: (driverId: string, id: string) => `${getApiUrl()}${BASE}/drivers/${driverId}/documents/${id}`,
   verificationDocumentUrl: (tenantId: string, id: string) => `${getApiUrl()}${BASE}/verifications/${tenantId}/documents/${id}`,
   approveVerification: (tenantId: string) => apiRequest<{ ok: true }>(`${BASE}/verifications/${tenantId}/approve`, json("POST", {})),
   requestCorrection: (tenantId: string, field: CorrectionField, reason: string) =>
@@ -269,10 +272,26 @@ export interface PayoutRow {
   account: string | null;
   state: "READY" | "ACCOUNT_PENDING" | "ACCOUNT_REJECTED" | "NO_ACCOUNT" | "IN_BATCH";
 }
+export interface DriverAccountToReview {
+  driverId: string;
+  driverName: string;
+  tenantName: string;
+  bank: string;
+  accountType: string;
+  accountNumber: string;
+  holderName: string;
+  holderDocument: string;
+  documentIssuedIn: string;
+  frontDocumentId: string;
+  backDocumentId: string;
+  submittedAt: string;
+}
 export interface PayoutOverview {
   today: string;
   cutDate: string;
   accountsToReview: { tenantId: string; tenantName: string; bank: string; accountType: string; accountNumber: string; holderName: string; holderDocument: string; updatedAt: string }[];
+  /** LQ4a: accounts drivers sent from the driver app. */
+  driverAccountsToReview?: DriverAccountToReview[];
   batch: null | {
     id: string;
     cutDate: string;

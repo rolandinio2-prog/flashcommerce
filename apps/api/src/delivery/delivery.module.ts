@@ -30,6 +30,8 @@ import { GeoShadowEtaOrchestratorService } from './geo-shadow-eta-orchestrator.s
 import { ValhallaRoutingProvider } from './valhalla-routing.provider';
 import { ROUTING_PROVIDER } from './routing-provider';
 import { DriverController } from './driver.controller';
+import { DriverPayoutAccountController } from './driver-payout-account.controller';
+import { DriverPayoutAccountService } from './driver-payout-account.service';
 import { OpsAccessGuard } from './ops-access.guard';
 import { OpsDeliveryController } from './ops-delivery.controller';
 import { GeoProfileResolver } from './geo-profile-resolver.service';
@@ -47,6 +49,7 @@ import { DeliveryMonitorRealtimeSessionService } from './delivery-monitor-realti
     DeliveryController,
     OpsDeliveryController,
     DriverController,
+    DriverPayoutAccountController,
     DriverAuthController,
     CourierController,
     CourierSettlementController,
@@ -63,6 +66,7 @@ import { DeliveryMonitorRealtimeSessionService } from './delivery-monitor-realti
     DeliveryRoutingService,
     DeliveryCheckoutService,
     DriverDeliveryService,
+    DriverPayoutAccountService,
     DeliveryOpsService,
     DeliveryPublicTrackingService,
     DeliveryDispatchQueueService,

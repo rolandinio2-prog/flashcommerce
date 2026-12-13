@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { platformApi, type PayoutOverview, type PayoutRow, type PlatformOperator, type TenantSettlements } from "../_lib/platform-api";
+import { platformApi, type DriverAccountToReview, type PayoutOverview, type PayoutRow, type PlatformOperator, type TenantSettlements } from "../_lib/platform-api";
 import { Card, Loading, ReasonPanel, useLoad } from "./platform-billing";
 import { platformError } from "./platform-errors";
 import { ReconciliationTab } from "./platform-reconciliation";
@@ -108,6 +108,8 @@ function CutTab({ operator, onReconcile }: { operator: PlatformOperator; onRecon
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState<PayoutOverview["accountsToReview"][number] | null>(null);
+  const [fixing, setFixing] = useState<DriverAccountToReview | null>(null);
+  const [photosOf, setPhotosOf] = useState<string | null>(null);
 
   async function act(run: () => Promise<PayoutOverview | void>) {
     if (busy) return;
@@ -148,17 +150,36 @@ function CutTab({ operator, onReconcile }: { operator: PlatformOperator; onRecon
         </div>
       )}
 
-      {data.accountsToReview.length > 0 && (
+      {(data.accountsToReview.length > 0 || !!data.driverAccountsToReview?.length) && (
         <section className={s.attention} aria-labelledby="accounts-review">
-          <h2 id="accounts-review" className={s.attentionHead}><Icon name="alert" size={20} />Cuentas bancarias por revisar</h2>
+          <h2 id="accounts-review" className={s.attentionHead}><Icon name="alert" size={20} />Cuentas por revisar</h2>
           {data.accountsToReview.map((a) => (
             <div key={a.tenantId} className={s.attentionRow}>
               <div style={{ flex: 1 }}>
                 <p style={{ fontSize: 15, fontWeight: 600 }}>{a.tenantName}</p>
                 <p className={s.help} style={{ fontSize: 14 }}>{a.bank}, {typeName(a.accountType)} {a.accountNumber}, a nombre de {a.holderName}, CI o NIT {a.holderDocument}. Registrada {a.updatedAt.slice(0, 10) === data.today ? "hoy" : `el ${longDate(a.updatedAt)}`} a las {hhmm(a.updatedAt)}.</p>
               </div>
-              <button type="button" className={`${s.btn} ${s.btnOutline}`} disabled={busy} onClick={() => setRejecting(a)}>Rechazar</button>
+              <button type="button" className={`${s.btn} ${s.btnOutline}`} disabled={busy} onClick={() => setRejecting(a)}>Pedir corrección</button>
               <button type="button" className={s.btnPrimary} disabled={busy} onClick={() => void act(async () => { await platformApi.reviewBankAccount(a.tenantId, "CONFIRM"); })}>Confirmar cuenta</button>
+            </div>
+          ))}
+          {data.driverAccountsToReview?.map((a) => (
+            <div key={a.driverId} className={s.attentionRow} style={{ flexWrap: "wrap" }}>
+              <div style={{ flex: 1 }}>
+                <p style={{ fontSize: 15, fontWeight: 600 }}>{a.driverName}, repartidor de {a.tenantName}</p>
+                <p className={s.help} style={{ fontSize: 14 }}>{a.bank}, {typeName(a.accountType)} {a.accountNumber}, a nombre de {a.holderName}, CI {a.holderDocument} {a.documentIssuedIn}. Fotos del carnet adjuntas. Registrada {a.submittedAt.slice(0, 10) === data.today ? "hoy" : `el ${longDate(a.submittedAt)}`} a las {hhmm(a.submittedAt)}.</p>
+              </div>
+              <button type="button" className={`${s.btn} ${s.btnOutline}`} aria-expanded={photosOf === a.driverId} onClick={() => setPhotosOf((v) => (v === a.driverId ? null : a.driverId))}>{photosOf === a.driverId ? "Ocultar fotos" : "Ver fotos del carnet"}</button>
+              <button type="button" className={`${s.btn} ${s.btnOutline}`} disabled={busy} onClick={() => setFixing(a)}>Pedir corrección</button>
+              <button type="button" className={s.btnPrimary} disabled={busy} onClick={() => void act(async () => { await platformApi.reviewDriverAccount(a.driverId, "CONFIRM"); })}>Confirmar cuenta</button>
+              {photosOf === a.driverId && (
+                <div style={{ flexBasis: "100%", display: "flex", gap: 12, flexWrap: "wrap" }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- private photo from the API */}
+                  <img src={platformApi.driverDocumentUrl(a.driverId, a.frontDocumentId)} alt={`Frente del carnet de ${a.driverName}`} style={{ maxWidth: 360, width: "100%", borderRadius: 12, border: "1px solid var(--linea)" }} />
+                  {/* eslint-disable-next-line @next/next/no-img-element -- private photo from the API */}
+                  <img src={platformApi.driverDocumentUrl(a.driverId, a.backDocumentId)} alt={`Reverso del carnet de ${a.driverName}`} style={{ maxWidth: 360, width: "100%", borderRadius: 12, border: "1px solid var(--linea)" }} />
+                </div>
+              )}
             </div>
           ))}
         </section>
@@ -233,14 +254,32 @@ function CutTab({ operator, onReconcile }: { operator: PlatformOperator; onRecon
 
       {rejecting && (
         <ReasonPanel
-          title={`Rechazar la cuenta de ${rejecting.tenantName}`}
+          title={`Pedir corrección de la cuenta de ${rejecting.tenantName}`}
           help="El negocio verá el motivo y podrá corregir la cuenta. Sus ventas siguen guardadas."
-          action="Rechazar cuenta"
+          action="Pedir corrección"
           danger
           onClose={() => setRejecting(null)}
           onConfirm={async (reason) => { await platformApi.reviewBankAccount(rejecting.tenantId, "REJECT", reason); setRejecting(null); setData(await platformApi.getPayouts(data.cutDate)); }}
         />
       )}
+      {fixing && (
+        <ReasonPanel
+          title={`Pedir corrección a ${fixing.driverName}`}
+          help="El repartidor ve el motivo en su app y corrige ese dato. Sus ganancias siguen guardadas."
+          action="Pedir corrección"
+          fields={DRIVER_FIELDS}
+          onClose={() => setFixing(null)}
+          onConfirm={async (reason, field) => { await platformApi.reviewDriverAccount(fixing.driverId, "CORRECTION", field, reason); setFixing(null); setData(await platformApi.getPayouts(data.cutDate)); }}
+        />
+      )}
     </div>
   );
 }
+
+const DRIVER_FIELDS = [
+  { value: "BANK_ACCOUNT", label: "Número de cuenta" },
+  { value: "HOLDER", label: "Titular de la cuenta" },
+  { value: "DOCUMENT", label: "Carnet de identidad" },
+  { value: "FRONT_PHOTO", label: "Foto del frente del carnet" },
+  { value: "BACK_PHOTO", label: "Foto del reverso del carnet" },
+];
