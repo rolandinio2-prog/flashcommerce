@@ -272,6 +272,19 @@ export interface PayoutRow {
   account: string | null;
   state: "READY" | "ACCOUNT_PENDING" | "ACCOUNT_REJECTED" | "NO_ACCOUNT" | "IN_BATCH";
 }
+/** LQ4b: one driver in a cut (earnings, cash taken from them and what is deposited). */
+export interface DriverCutRow {
+  driverId: string;
+  driverName: string;
+  tenantId: string;
+  tenantName: string;
+  earnings: number;
+  cash: number;
+  amount: number;
+  owed: number;
+  account: string | null;
+  state: "READY" | "ACCOUNT_PENDING" | "NO_ACCOUNT" | "CASH_OWED" | "IN_BATCH";
+}
 export interface DriverAccountToReview {
   driverId: string;
   driverName: string;
@@ -301,8 +314,10 @@ export interface PayoutOverview {
     downloadedAt: string | null;
     paidAt: string | null;
     items: PayoutRow[];
+    drivers?: DriverCutRow[];
   };
   open: PayoutRow[];
+  drivers?: DriverCutRow[];
   recent: { cutDate: string; status: string; amount: number; businesses: number }[];
 }
 

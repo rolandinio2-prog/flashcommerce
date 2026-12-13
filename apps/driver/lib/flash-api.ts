@@ -943,3 +943,19 @@ export const uploadDriverPayoutPhoto = (token: string, photo: Blob) =>
 
 export const submitDriverPayoutAccount = (token: string, input: DriverPayoutAccountInput) =>
   payoutRequest<DriverPayoutAccountView>(token, "", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) }, "No se pudo enviar tu cuenta. Intenta de nuevo.");
+
+/** LQ4b «Mis ganancias». */
+export type DriverEarnings = {
+  today: { date: string; deliveries: number; earnings: number };
+  rule: { mode: string; value: number };
+  store: string;
+  earned: number;
+  cash: { orderNumber: number; amount: number; collectedAt: string }[];
+  owedCash: number;
+  nextDeposit: number;
+  account: { bank: string; accountType: string; lastDigits: string; status: string } | null;
+  deposits: { cutDate: string; paid: boolean; amount: number; cash: number; deliveries: number }[];
+};
+
+export const getDriverEarnings = (token: string) =>
+  payoutRequest<DriverEarnings>(token, "/earnings", { method: "GET" }, "No se pudieron cargar tus ganancias.");

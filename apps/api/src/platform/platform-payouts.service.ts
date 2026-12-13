@@ -8,6 +8,12 @@ import {
 import { DatabaseService } from '../core/database/database.service';
 import { DriverPayoutAccountService } from '../delivery/driver-payout-account.service';
 import {
+  addDriversToBatch,
+  closeDriverDay,
+  driverBatchItems,
+  driverOpenRows,
+} from '../payments/settlements/driver-settlement';
+import {
   settlementOverview,
   type Query,
 } from '../payments/settlements/settlement-ledger';
@@ -137,7 +143,8 @@ export class PlatformPayoutsService {
     if (!x) return null;
     const items = await c.query<Row>(
       `select i.tenant_id::text, t.name, i.sales::text, i.commission::text, i.amount::text, i.bank, i.account_number
-         from public.payout_items i join public.tenants t on t.id=i.tenant_id where i.batch_id=$1::uuid order by t.name`,
+         from public.payout_items i join public.tenants t on t.id=i.tenant_id
+        where i.batch_id=$1::uuid and i.driver_id is null order by t.name`,
       [x.id],
     );
     return {
@@ -163,6 +170,7 @@ export class PlatformPayoutsService {
         account: accountLabel(i.bank as string, i.account_number as string),
         state: 'IN_BATCH',
       })),
+      drivers: await driverBatchItems(c, String(x.id)),
     };
   }
 
@@ -174,6 +182,13 @@ export class PlatformPayoutsService {
         ? cutInput
         : addDays(today, -1);
     const c = this.q();
+    // LQ4b: the drivers' side of a closed day is recorded when the platform opens it.
+    await this.db.withTransaction(async (client) => {
+      await this.q(client).query('select pg_advisory_xact_lock(hashtext($1))', [
+        `payout:${cutDate}`,
+      ]);
+      await closeDriverDay(this.q(client), cutDate);
+    });
     const accounts = await c.query<Row>(
       `select a.tenant_id::text, t.name, a.bank, a.account_type, a.account_number, a.holder_name, a.holder_document, a.updated_at::text
          from public.tenant_bank_accounts a join public.tenants t on t.id=a.tenant_id
@@ -204,6 +219,7 @@ export class PlatformPayoutsService {
       batch,
       // Without a batch these are the candidates; with one, the amounts left open (held or late).
       open,
+      drivers: await driverOpenRows(c, cutDate),
       recent: recent.rows.map((r) => ({
         cutDate: String(r.cut_date),
         status: String(r.status),
@@ -249,10 +265,14 @@ export class PlatformPayoutsService {
         });
         return;
       }
+      await closeDriverDay(c, cutDate);
       const ready = (await this.openRows(c, cutDate, true)).filter(
         (r) => r.state === 'READY' && r.amount > 0,
       );
-      if (!ready.length)
+      const readyDrivers = (await driverOpenRows(c, cutDate)).filter(
+        (r) => r.state === 'READY' && r.amount > 0,
+      );
+      if (!ready.length && !readyDrivers.length)
         throw new ConflictException(
           'No hay nada para depositar en este corte.',
         );
@@ -273,10 +293,12 @@ export class PlatformPayoutsService {
           [it.rows[0].id, r.tenantId, cutDate],
         );
       }
+      const drivers = await addDriversToBatch(c, nb.rows[0].id, cutDate);
       await this.audit(c, actor, 'PAYOUT_APPROVED', null, {
         cutDate,
         step: 1,
         businesses: ready.length,
+        drivers,
       });
     });
     return this.overview(cutDate);
@@ -295,8 +317,11 @@ export class PlatformPayoutsService {
     if (batch.status === 'APPROVING')
       throw new ConflictException('Falta la segunda aprobación.');
     const items = await c.query<Row>(
-      `select t.name, i.bank, i.account_type, i.account_number, i.holder_name, i.holder_document, i.amount::text
-         from public.payout_items i join public.tenants t on t.id=i.tenant_id where i.batch_id=$1::uuid order by t.name`,
+      `select coalesce(dr.display_name || ', repartidor de ' || t.name, t.name) as name, i.bank, i.account_type,
+              i.account_number, i.holder_name, i.holder_document, i.amount::text, (i.driver_id is not null) as driver
+         from public.payout_items i join public.tenants t on t.id=i.tenant_id
+         left join public.delivery_drivers dr on dr.id=i.driver_id
+        where i.batch_id=$1::uuid order by t.name, i.driver_id nulls first, dr.display_name`,
       [batch.id],
     );
     await c.query(
@@ -305,9 +330,10 @@ export class PlatformPayoutsService {
     );
     await this.audit(c, actor, 'PAYOUT_FILE_DOWNLOADED', null, { cutDate });
     const glosa = `FastPay ventas ${cutDate}`;
+    const glosaDriver = `FastPay envíos ${cutDate}`;
     return toCsv([
       [
-        'Negocio',
+        'Negocio o repartidor',
         'Banco',
         'Tipo de cuenta',
         'Cuenta',
@@ -326,7 +352,7 @@ export class PlatformPayoutsService {
         String(i.holder_document),
         money(n(i.amount)),
         'BOB',
-        glosa,
+        i.driver === true ? glosaDriver : glosa,
       ]),
     ]);
   }

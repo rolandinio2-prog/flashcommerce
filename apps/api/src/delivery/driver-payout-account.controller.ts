@@ -35,6 +35,13 @@ export class DriverPayoutAccountController {
     return { tenantId: id.tenantId, driverId: id.driverId };
   }
 
+  /** LQ4b «Mis ganancias». */
+  @Get('earnings')
+  @Header('Cache-Control', 'no-store')
+  earnings(@Req() r: DriverAuthenticatedRequest) {
+    return this.accounts.earnings(this.who(r));
+  }
+
   @Get()
   @Header('Cache-Control', 'no-store')
   get(@Req() r: DriverAuthenticatedRequest) {

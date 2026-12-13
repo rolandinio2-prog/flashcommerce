@@ -1,3 +1,4 @@
+import { tenantDriverPayments } from './driver-settlement';
 import {
   Body,
   Controller,
@@ -51,6 +52,12 @@ export class SettlementsController {
         r.staff.tenantId,
         addDays(today, -30),
       )),
+      // LQ4b: what FastPay deposits today to this business's drivers (from its balance).
+      driverPayments: await tenantDriverPayments(
+        this.db as unknown as Query,
+        r.staff.tenantId,
+        today,
+      ),
     };
   }
 

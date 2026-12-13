@@ -105,10 +105,12 @@ export class PlatformReconciliationService {
       [date],
     );
     const outs = await c.query<Row>(
-      `select i.id::text, i.amount::text, b.paid_at::text as at, i.holder_name, i.bank, t.name, b.cut_date::text
+      `select i.id::text, i.amount::text, b.paid_at::text as at, i.holder_name, i.bank,
+              coalesce(dr.display_name || ', repartidor de ' || t.name, t.name) as name, b.cut_date::text
          from public.payout_items i
          join public.payout_batches b on b.id=i.batch_id
          join public.tenants t on t.id=i.tenant_id
+         left join public.delivery_drivers dr on dr.id=i.driver_id
         where b.status='PAID' and (b.paid_at at time zone 'America/La_Paz')::date=$1::date
         order by t.name`,
       [date],

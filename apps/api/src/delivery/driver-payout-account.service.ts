@@ -17,11 +17,13 @@ import {
   ISSUED_IN,
   type CorrectionField,
 } from '../payments/settlements/payout-verification.service';
+import { driverEarnings } from '../payments/settlements/driver-settlement';
 import type { Query } from '../payments/settlements/settlement-ledger';
 import {
   BANKS,
   lastDigits,
   parseBankAccount,
+  todayLaPaz,
 } from '../payments/settlements/settlement-rules';
 import type { PlatformPrincipal } from '../platform/platform-auth.service';
 
@@ -108,6 +110,10 @@ export class DriverPayoutAccountService {
       ],
     );
     return { id: r.rows[0].id };
+  }
+
+  earnings(d: DriverRef) {
+    return driverEarnings(this.q(), d.driverId, todayLaPaz());
   }
 
   readOwnDocument(d: DriverRef, id: string) {
