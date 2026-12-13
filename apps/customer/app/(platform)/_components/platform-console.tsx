@@ -42,7 +42,7 @@ function writeView(v: View) {
 
 /* ------------------------------------------------------------------ shell */
 
-function TopBar({ operator, page, go, onLogout }: { operator: PlatformOperator; page: View["page"]; go: (v: View) => void; onLogout: () => void }) {
+function TopBar({ operator, page, pending, go, onLogout }: { operator: PlatformOperator; page: View["page"]; pending: number; go: (v: View) => void; onLogout: () => void }) {
   const nav: [View, string, boolean][] = [
     [{ page: "list" }, "Negocios", page !== "prices" && page !== "payouts" && page !== "verify"],
     [{ page: "verify" }, "Por verificar", page === "verify"],
@@ -58,7 +58,12 @@ function TopBar({ operator, page, go, onLogout }: { operator: PlatformOperator; 
       </div>
       <nav className={s.nav} aria-label="Consola">
         {nav.map(([v, label, on]) => (
-          <button key={label} type="button" className={s.navItem} aria-current={on ? "page" : undefined} onClick={() => go(v)}>{label}</button>
+          <button key={label} type="button" className={s.navItem} aria-current={on ? "page" : undefined} onClick={() => go(v)}>
+            {label}
+            {v.page === "verify" && pending > 0 && (
+              <span className={s.navCount}><span aria-hidden="true">{pending}</span><span className="sr-only">, {pending} {pending === 1 ? "tienda" : "tiendas"}</span></span>
+            )}
+          </button>
         ))}
       </nav>
       <div className={s.account}>
@@ -525,15 +530,22 @@ function Console({ operator, onLogout }: { operator: PlatformOperator; onLogout:
     window.addEventListener("popstate", pop);
     return () => window.removeEventListener("popstate", pop);
   }, []);
+  // Stores waiting for payout verification: loaded on every page change; the queue page reports it after each action.
+  const [pending, setPending] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    platformApi.getVerifications().then((r) => alive && setPending(r.items.length), () => undefined);
+    return () => { alive = false; };
+  }, [view.page]);
 
   return (
     <div className={s.shell}>
-      <TopBar operator={operator} page={view.page} go={go} onLogout={onLogout} />
+      <TopBar operator={operator} page={view.page} pending={pending} go={go} onLogout={onLogout} />
       <main className={s.body}>
         {view.page === "list" && <BusinessesPage go={go} onPay={(id) => { go({ page: "business", id }); setPayFirst(true); }} />}
         {view.page === "prices" && <PricesPage />}
         {view.page === "payouts" && <PayoutsPage operator={operator} />}
-        {view.page === "verify" && <VerificationsPage />}
+        {view.page === "verify" && <VerificationsPage onCount={setPending} />}
         {view.page === "new" && <NewBusinessWizard onCancel={() => go({ page: "list" })} onOpen={(id, pay) => { go({ page: "business", id }); setPayFirst(pay); }} />}
         {view.page === "business" && <BusinessPage key={view.id} id={view.id} go={go} payFirst={payFirst} onPaid={() => setPayFirst(false)} />}
       </main>
