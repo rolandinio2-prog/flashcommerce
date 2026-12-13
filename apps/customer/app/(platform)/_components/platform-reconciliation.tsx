@@ -47,7 +47,7 @@ const lower = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 /** «BOUTIQUE LISBETH, 21:04. El BCP…» → «BOUTIQUE LISBETH, Bs 80, confirmado por el BCP a las 21:04». */
 function linkHelp(d: Difference) {
   const m = /^(.*), (\d{2}:\d{2})\./.exec(d.detail);
-  if (d.kind === "PAYMENT" && m) return `${m[1]}, ${money(d.amount)}, confirmado por el BCP a las ${m[2]}. Elige el movimiento del extracto que le corresponde.`;
+  if ((d.kind === "PAYMENT" || d.kind === "PLAN") && m) return `${m[1]}, ${money(d.amount)}, confirmado por el BCP a las ${m[2]}. Elige el movimiento del extracto que le corresponde.`;
   if (d.kind === "LINE") return `${d.detail} ${money(d.amount)}. Elige el pago o depósito que le corresponde.`;
   return `${d.detail.split(".")[0]}, ${money(d.amount)}. Elige el movimiento del extracto que le corresponde.`;
 }
@@ -150,7 +150,7 @@ export function ReconciliationTab({ onGoToCut }: { onGoToCut: () => void }) {
         </div>
       </section>
 
-      <Card title={`Resultado del ${longDate(day)}`} help="Cada pago con QR debe aparecer como ingreso y cada depósito a un negocio como egreso, con el mismo monto.">
+      <Card title={`Resultado del ${longDate(day)}`} help="Cada pago con QR, de un pedido o de un plan, debe aparecer como ingreso y cada depósito a un negocio como egreso, con el mismo monto.">
         <div className={s.facts}>
           <div><p className={s.factLabel}>Pagos con QR</p><p className={s.factValue}>{st ? `${p.matched.count} de ${p.all.count}` : p.all.count}</p><p className={s.help}>{st ? `${money(p.matched.amount)} de ${money(p.all.amount)} están en el extracto` : `${money(p.all.amount)} confirmados por el BCP`}</p></div>
           <div><p className={s.factLabel}>Depósitos a negocios</p><p className={s.factValue}>{st ? `${o.matched.count} de ${o.all.count}` : o.all.count}</p><p className={s.help}>{o.all.count ? `${money(o.all.amount)} salieron de la cuenta ese día` : "Ningún depósito ese día"}</p></div>

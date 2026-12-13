@@ -190,9 +190,10 @@ export function readStatement(rows: string[][], f: StatementFormat) {
 }
 
 export interface RecordItem {
-  /** order_payment id or payout_item id. */
+  /** order_payment id, payout_item id or tenant_plan_payment id. */
   id: string;
-  kind: 'PAYMENT' | 'PAYOUT';
+  /** PAYMENT and PLAN (a store paying its plan) come in; PAYOUT goes out. */
+  kind: 'PAYMENT' | 'PAYOUT' | 'PLAN';
   amount: number;
   /** ISO timestamp, to prefer the closest line. */
   at: string;
@@ -210,11 +211,14 @@ export interface MatchLine {
 }
 
 const cents = (n: number) => Math.round(n * 100);
+/** Money in (QR payments of orders and plans) or out (payout deposits). */
+export const recordDirection = (kind: RecordItem['kind']) =>
+  kind === 'PAYOUT' ? ('OUT' as const) : ('IN' as const);
 const minutesOf = (l: MatchLine) => {
   const m = /^(\d{1,2}):(\d{2})/.exec(l.time ?? '');
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
 };
-/** A QR payment pairs on its own with a line of the same amount booked this close; else by hand. */
+/** A QR payment (order or plan) pairs on its own with a line of the same amount booked this close; else by hand. */
 export const PAYMENT_WINDOW_MINUTES = 10;
 const laPazMinutes = (iso: string) => {
   const d = new Date(Date.parse(iso) - 4 * 3_600_000);
@@ -243,7 +247,7 @@ export function matchRecords<R extends RecordItem>(
     lines.filter(
       (l) =>
         !usedLines.has(l.id) &&
-        l.direction === (r.kind === 'PAYMENT' ? 'IN' : 'OUT') &&
+        l.direction === recordDirection(r.kind) &&
         cents(l.amount) === cents(r.amount),
     );
   const pending = [...records]

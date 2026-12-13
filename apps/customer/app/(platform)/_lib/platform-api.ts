@@ -313,7 +313,7 @@ export interface StatementPreview {
 }
 export type ExplainReason = "NOT_FASTPAY" | "OTHER_DAY" | "OTHER";
 export interface Difference {
-  kind: "PAYMENT" | "PAYOUT" | "LINE";
+  kind: "PAYMENT" | "PAYOUT" | "PLAN" | "LINE";
   id: string;
   title: string;
   detail: string;
