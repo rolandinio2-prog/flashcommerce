@@ -25,6 +25,14 @@ test('self signup: plan, business, account, email confirmation and first login',
   await expect(page.getByRole('heading', { name: 'Elige tu plan' })).toBeVisible();
   await page.getByRole('radio', { name: /Completo/ }).click();
   await expect(page.getByRole('radio', { name: /Completo/ })).toHaveAttribute('aria-checked', 'true');
+  // Arrow keys move through the plans (wrapping) and select them; only the selected one is in the Tab order.
+  const radios = page.getByRole('radiogroup', { name: 'Planes' }).getByRole('radio');
+  await page.keyboard.press('ArrowRight');
+  await expect(radios.first()).toHaveAttribute('aria-checked', 'true');
+  await expect(radios.first()).toBeFocused();
+  await expect(radios.last()).toHaveAttribute('tabindex', '-1');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('radio', { name: /Completo/ })).toHaveAttribute('aria-checked', 'true');
   await page.getByRole('button', { name: 'Continuar' }).click();
 
   // Step 2: the address follows the name until the seller edits it, and is checked live.

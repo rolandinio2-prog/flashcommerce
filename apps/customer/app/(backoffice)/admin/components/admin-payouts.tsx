@@ -13,6 +13,7 @@ import {
 } from "@/lib/flash-api";
 import { resizeImage } from "@/lib/image-resize";
 import s from "./admin-payouts.module.css";
+import { radioGroupKeys, radioTabIndex } from "@/lib/radio-group";
 
 type Form = {
   holderKind: HolderKind;
@@ -137,9 +138,9 @@ export default function AdminPayouts() {
         <fieldset className={s.card}>
           <legend className={s.cardTitle}>Quién cobra</legend>
           <p className={s.muted}>Puedes cobrar como persona, con tu CI, o como empresa, con NIT.</p>
-          <div className={s.segment} role="radiogroup" aria-label="Quién cobra">
-            {(["PERSON", "COMPANY"] as const).map((k) => (
-              <button key={k} type="button" role="radio" aria-checked={form.holderKind === k} onClick={() => set("holderKind", k)}>{k === "PERSON" ? "Persona" : "Empresa"}</button>
+          <div className={s.segment} role="radiogroup" aria-label="Quién cobra" onKeyDown={radioGroupKeys}>
+            {(["PERSON", "COMPANY"] as const).map((k, i) => (
+              <button key={k} type="button" role="radio" aria-checked={form.holderKind === k} tabIndex={radioTabIndex(form.holderKind === k, i, true)} onClick={() => set("holderKind", k)}>{k === "PERSON" ? "Persona" : "Empresa"}</button>
             ))}
           </div>
 
@@ -184,9 +185,9 @@ export default function AdminPayouts() {
               </select>
             )}
           </Field>
-          <div className={s.segment} role="radiogroup" aria-label="Tipo de cuenta">
-            {(["SAVINGS", "CHECKING"] as const).map((k) => (
-              <button key={k} type="button" role="radio" aria-checked={form.accountType === k} onClick={() => set("accountType", k)}>{k === "SAVINGS" ? "Caja de ahorro" : "Cuenta corriente"}</button>
+          <div className={s.segment} role="radiogroup" aria-label="Tipo de cuenta" onKeyDown={radioGroupKeys}>
+            {(["SAVINGS", "CHECKING"] as const).map((k, i) => (
+              <button key={k} type="button" role="radio" aria-checked={form.accountType === k} tabIndex={radioTabIndex(form.accountType === k, i, form.accountType === "SAVINGS" || form.accountType === "CHECKING")} onClick={() => set("accountType", k)}>{k === "SAVINGS" ? "Caja de ahorro" : "Cuenta corriente"}</button>
             ))}
           </div>
           <Field label="Número de cuenta" error={wrong("BANK_ACCOUNT") ? correction!.reason : null}>

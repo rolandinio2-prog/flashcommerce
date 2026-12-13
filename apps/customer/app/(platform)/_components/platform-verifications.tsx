@@ -6,6 +6,7 @@ import { platformApi, type CorrectionField, type VerificationDetail, type Verifi
 import { platformError } from "./platform-errors";
 import { initials, longDate, s } from "./platform-ui";
 import v from "./platform-verifications.module.css";
+import { radioGroupKeys, radioTabIndex } from "@/lib/radio-group";
 
 const FIELDS: [CorrectionField, string][] = [
   ["DOCUMENT", "CI o NIT"],
@@ -170,9 +171,9 @@ function Detail({ tenantId, onDone, onError }: { tenantId: string; onDone: (msg:
       ) : (
         <fieldset className={v.correction}>
           <legend className={v.colTitle}>Qué dato debe corregir</legend>
-          <div className={v.choices} role="radiogroup" aria-label="Qué dato debe corregir">
-            {FIELDS.map(([k, l]) => [k, k === "BACK_PHOTO" && !person ? "CI del representante" : k === "FRONT_PHOTO" && !person ? "Foto del NIT" : l] as const).map(([k, l]) => (
-              <button key={k} type="button" role="radio" aria-checked={field === k} className={v.choice} onClick={() => setField(k)}>{l}</button>
+          <div className={v.choices} role="radiogroup" aria-label="Qué dato debe corregir" onKeyDown={radioGroupKeys}>
+            {FIELDS.map(([k, l]) => [k, k === "BACK_PHOTO" && !person ? "CI del representante" : k === "FRONT_PHOTO" && !person ? "Foto del NIT" : l] as const).map(([k, l], i) => (
+              <button key={k} type="button" role="radio" aria-checked={field === k} tabIndex={radioTabIndex(field === k, i, field !== null)} className={v.choice} onClick={() => setField(k)}>{l}</button>
             ))}
           </div>
           <label className={v.label} htmlFor="correction-reason">Motivo, lo verá el vendedor</label>
