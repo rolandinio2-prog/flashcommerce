@@ -14,6 +14,7 @@ import {
 import { Icon } from "./fp-icons";
 import { RUBROS } from "./marketplace-rubros";
 import s from "./signup.module.css";
+import { radioGroupKeys, radioTabIndex } from "@/lib/radio-group";
 
 /* V1 «Crear mi tienda» (design/signup/PLAN.md): plan, business, account, then «Revisa tu correo». */
 
@@ -113,9 +114,9 @@ export default function SellerSignup() {
         <section className={s.content} aria-labelledby="step-title">
           <h1 id="step-title" className={s.title}>Elige tu plan</h1>
           <p className={s.trial}><Icon name="sparkles" size={18} />{catalog ? `${catalog.trialDays === 30 ? "El primer mes es gratis" : `Los primeros ${catalog.trialDays} días son gratis`}. Puedes cambiar de plan cuando quieras.` : "Cargando planes…"}</p>
-          <div className={s.plans} role="radiogroup" aria-label="Planes">
-            {catalog?.plans.map((p) => (
-              <button key={p.code} type="button" role="radio" aria-checked={plan === p.code} className={s.plan} onClick={() => setPlan(p.code)}>
+          <div className={s.plans} role="radiogroup" aria-label="Planes" onKeyDown={radioGroupKeys}>
+            {catalog?.plans.map((p, i) => (
+              <button key={p.code} type="button" role="radio" aria-checked={plan === p.code} tabIndex={radioTabIndex(plan === p.code, i, catalog.plans.some((x) => x.code === plan))} className={s.plan} onClick={() => setPlan(p.code)}>
                 <span className={s.planHead}>
                   <span className={s.radio} aria-hidden="true">{plan === p.code && <Icon name="check" size={16} />}</span>
                   <span className={s.planName}>{p.name}</span>
