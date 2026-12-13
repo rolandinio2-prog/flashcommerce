@@ -1,5 +1,6 @@
 import {
   matchRecords,
+  recordDirection,
   parseAmount,
   parseCsv,
   parseDate,
@@ -176,5 +177,52 @@ describe('reconciliation rules', () => {
       { lineId: 'L4', recordId: 'P4' },
     ]);
     expect(byHand.pairs.get('P4')).toBe('L4');
+  });
+
+  it('pairs a plan payment with an incoming line, never with an outgoing one', () => {
+    const lines = [
+      {
+        id: 'O1',
+        direction: 'OUT' as const,
+        amount: 250,
+        date: '2026-12-13',
+        time: '10:00',
+        gloss: 'TRANSF',
+        reference: null,
+      },
+      {
+        id: 'I1',
+        direction: 'IN' as const,
+        amount: 250,
+        date: '2026-12-13',
+        time: '10:03',
+        gloss: 'PAGO QR PLAN-AB12CD',
+        reference: null,
+      },
+      {
+        id: 'I2',
+        direction: 'IN' as const,
+        amount: 250,
+        date: '2026-12-13',
+        time: '10:01',
+        gloss: 'PAGO QR',
+        reference: null,
+      },
+    ];
+    // 10:00 in La Paz, reference in the gloss.
+    const plan = {
+      id: 'S1',
+      kind: 'PLAN' as const,
+      amount: 250,
+      at: '2026-12-13T14:00:00Z',
+      hints: ['PLAN-AB12CD'],
+    };
+    const m = matchRecords([plan], lines, []);
+    expect(m.pairs.get('S1')).toBe('I1');
+    // Without a hint it takes the closest incoming line inside the window.
+    const byTime = matchRecords([{ ...plan, hints: [] }], lines, []);
+    expect(byTime.pairs.get('S1')).toBe('I2');
+    expect(recordDirection('PLAN')).toBe('IN');
+    expect(recordDirection('PAYOUT')).toBe('OUT');
   });
 });

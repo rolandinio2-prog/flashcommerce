@@ -11,6 +11,7 @@ import {
   matchRecords,
   parseCsv,
   readStatement,
+  recordDirection,
   validateFormat,
   type MatchLine,
   type RecordItem,
@@ -34,7 +35,7 @@ interface Rec extends RecordItem {
   detail: string;
 }
 export interface Difference {
-  kind: 'PAYMENT' | 'PAYOUT' | 'LINE';
+  kind: 'PAYMENT' | 'PAYOUT' | 'PLAN' | 'LINE';
   id: string;
   title: string;
   detail: string;
@@ -112,7 +113,26 @@ export class PlatformReconciliationService {
         order by t.name`,
       [date],
     );
+    const plans = await c.query<Row>(
+      `select p.id::text, p.amount::text, p.paid_at::text as at, coalesce(p.provider_payment_id, '') as tx,
+              p.external_reference as ref, t.name, pl.name as plan_name
+         from public.tenant_plan_payments p
+         join public.tenants t on t.id=p.tenant_id
+         join public.platform_plans pl on pl.code=p.plan_code
+        where p.status='PAID' and (p.paid_at at time zone 'America/La_Paz')::date=$1::date
+        order by p.paid_at`,
+      [date],
+    );
     return [
+      ...plans.rows.map((p) => ({
+        id: String(p.id),
+        kind: 'PLAN' as const,
+        amount: n(p.amount),
+        at: String(p.at),
+        hints: [String(p.tx), String(p.ref)].filter(Boolean),
+        title: `Pago del plan de ${p.name}`,
+        detail: `${p.plan_name}, ${hhmm(String(p.at))}`,
+      })),
       ...pays.rows.map((p) => ({
         id: String(p.id),
         kind: 'PAYMENT' as const,
@@ -173,7 +193,7 @@ export class PlatformReconciliationService {
     const links = ids.length
       ? (
           await c.query<Row>(
-            `select line_id::text, coalesce(order_payment_id, payout_item_id)::text as record_id
+            `select line_id::text, coalesce(order_payment_id, payout_item_id, tenant_plan_payment_id)::text as record_id
                from public.reconciliation_links where line_id = any($1::uuid[])`,
             [ids],
           )
@@ -183,7 +203,7 @@ export class PlatformReconciliationService {
         }))
       : [];
     const ex = await c.query<Row>(
-      `select coalesce(x.order_payment_id, x.payout_item_id, x.line_id)::text as target, x.reason, x.detail,
+      `select coalesce(x.order_payment_id, x.payout_item_id, x.tenant_plan_payment_id, x.line_id)::text as target, x.reason, x.detail,
               x.created_at::text, u.display_name
          from public.reconciliation_explanations x join public.platform_users u on u.id=x.created_by
         where x.recon_date=$1::date`,
@@ -204,7 +224,9 @@ export class PlatformReconciliationService {
     const openLines = m.unmatchedLines.filter((l) => !explained.has(l.id));
     const openRecs = m.unmatchedRecords.filter((r) => !explained.has(r.id));
     const lineTitle = (l: MatchLine) =>
-      l.direction === 'IN' ? 'Ingreso sin pedido' : 'Egreso sin depósito';
+      l.direction === 'IN'
+        ? 'Ingreso sin pago registrado'
+        : 'Egreso sin depósito';
     const lineDetail = (l: MatchLine) =>
       `Extracto${l.time ? `, ${l.time.slice(0, 5)}` : ''}. Glosa «${l.gloss}».`;
     const differences: Difference[] = [
@@ -212,7 +234,7 @@ export class PlatformReconciliationService {
         kind: r.kind,
         id: r.id,
         title: r.title,
-        detail: `${r.detail}. ${r.kind === 'PAYMENT' ? 'El BCP lo confirmó, pero no aparece en el extracto.' : 'No aparece como egreso en el extracto.'}`,
+        detail: `${r.detail}. ${r.kind === 'PAYOUT' ? 'No aparece como egreso en el extracto.' : 'El BCP lo confirmó, pero no aparece en el extracto.'}`,
         amount: r.amount,
         state: explained.has(r.id)
           ? ('EXPLAINED' as const)
@@ -221,7 +243,7 @@ export class PlatformReconciliationService {
         candidates: openLines
           .filter(
             (l) =>
-              l.direction === (r.kind === 'PAYMENT' ? 'IN' : 'OUT') &&
+              l.direction === recordDirection(r.kind) &&
               Math.round(l.amount * 100) === Math.round(r.amount * 100),
           )
           .map((l) => ({
@@ -244,7 +266,7 @@ export class PlatformReconciliationService {
         candidates: openRecs
           .filter(
             (r) =>
-              (r.kind === 'PAYMENT' ? 'IN' : 'OUT') === l.direction &&
+              recordDirection(r.kind) === l.direction &&
               Math.round(l.amount * 100) === Math.round(r.amount * 100),
           )
           .map((r) => ({
@@ -258,9 +280,12 @@ export class PlatformReconciliationService {
     const unresolved = differences.filter(
       (d) => d.state !== 'EXPLAINED',
     ).length;
+    // «Pagos con QR» counts order and plan payments: both are QR payments into the same account.
     const sum = (kind: 'PAYMENT' | 'PAYOUT', onlyMatched: boolean) => {
       const rs = recs.filter(
-        (r) => r.kind === kind && (!onlyMatched || m.pairs.has(r.id)),
+        (r) =>
+          (kind === 'PAYOUT' ? r.kind === 'PAYOUT' : r.kind !== 'PAYOUT') &&
+          (!onlyMatched || m.pairs.has(r.id)),
       );
       return {
         count: rs.length,
@@ -476,7 +501,7 @@ export class PlatformReconciliationService {
       !date ||
       !UUID.test(id) ||
       !UUID.test(candidateId) ||
-      !['PAYMENT', 'PAYOUT', 'LINE'].includes(kind)
+      !['PAYMENT', 'PAYOUT', 'PLAN', 'LINE'].includes(kind)
     )
       throw new BadRequestException('Elige el movimiento para vincular.');
     await this.db.withTransaction(async (client) => {
@@ -500,12 +525,13 @@ export class PlatformReconciliationService {
           d.differences.find((x) => x.id === candidateId)?.kind ?? 'PAYMENT';
       }
       await c.query(
-        `insert into public.reconciliation_links (line_id, order_payment_id, payout_item_id, created_by)
-         values ($1::uuid,$2::uuid,$3::uuid,$4::uuid)`,
+        `insert into public.reconciliation_links (line_id, order_payment_id, payout_item_id, tenant_plan_payment_id, created_by)
+         values ($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5::uuid)`,
         [
           lineId,
           recordKind === 'PAYMENT' ? recordId : null,
           recordKind === 'PAYOUT' ? recordId : null,
+          recordKind === 'PLAN' ? recordId : null,
           actor.userId,
         ],
       );
@@ -542,7 +568,7 @@ export class PlatformReconciliationService {
     if (
       !date ||
       !UUID.test(id) ||
-      !['PAYMENT', 'PAYOUT', 'LINE'].includes(kind)
+      !['PAYMENT', 'PAYOUT', 'PLAN', 'LINE'].includes(kind)
     )
       throw new BadRequestException('Diferencia no válida.');
     if (!(REASONS as readonly string[]).includes(reason))
@@ -558,12 +584,13 @@ export class PlatformReconciliationService {
       ]);
       const diff = await this.openDifference(c, date, kind, id);
       await c.query(
-        `insert into public.reconciliation_explanations (recon_date, order_payment_id, payout_item_id, line_id, reason, detail, created_by)
-         values ($1::date,$2::uuid,$3::uuid,$4::uuid,$5,$6,$7::uuid)`,
+        `insert into public.reconciliation_explanations (recon_date, order_payment_id, payout_item_id, tenant_plan_payment_id, line_id, reason, detail, created_by)
+         values ($1::date,$2::uuid,$3::uuid,$4::uuid,$5::uuid,$6,$7,$8::uuid)`,
         [
           date,
           kind === 'PAYMENT' ? id : null,
           kind === 'PAYOUT' ? id : null,
+          kind === 'PLAN' ? id : null,
           kind === 'LINE' ? id : null,
           reason,
           detail,
