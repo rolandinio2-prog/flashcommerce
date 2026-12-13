@@ -561,3 +561,12 @@ Lotes (los nombres LQ evitan confusión con los lotes L de En vivo):
 ### LQ4, validación del lote (2026-12-13)
 
 design-validator: RECHAZADO en la primera pasada (card recortada, columnas Ventas/Comisión mal usadas para el repartidor, estado de cuenta en revisión, título recortado), APROBADO CON OBSERVACIONES en la segunda. Se corrigieron además: número de cuenta coherente, fechas unificadas al 10 de diciembre, rojo solo para deuda, «Pedir corrección» como verbo único. Regla: mientras la cuenta del repartidor está en revisión, su pago se descuenta igual del negocio y queda retenido en «Sin depositar» hasta confirmarla. Nodos en design/app/HANDOFF.md.
+
+### LQ4, paso a código (2026-12-13)
+
+LQ4a (cuenta del repartidor y revisión en plataforma) en producción S76. LQ4b (ganancias, descuento del efectivo, corte) validado en sección G tras corregir: subtítulos reales en «Mi cuenta», textos del formulario de repartidor, nombre de la tienda en «Mis ganancias», pesos de montos.
+Desvíos:
+- Las ganancias y el descuento se registran cuando la plataforma abre el día cerrado en «Depósitos» (idempotente), no exactamente a las 23:59; antes se muestran como proyección.
+- El efectivo se descuenta por cobro completo, del más antiguo al más nuevo, mientras las ganancias lo cubran; si queda efectivo sin cubrir, el depósito del repartidor se retiene (estado «Debe efectivo»).
+- Estado extra en la app: «Tienes Bs X por depositar» con «Registrar mi cuenta» cuando no hay cuenta confirmada; sufijo «, en camino» en depósitos aún no pagados.
+- Equipo: columna «Estado» se mantiene; el pago se elige con modo + monto; la regla se guarda con el permiso de Envíos (courier.manage).

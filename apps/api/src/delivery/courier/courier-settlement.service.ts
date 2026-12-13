@@ -438,7 +438,9 @@ export class CourierSettlementService {
   ) {
     const r = await db.query<PendingRow>(
       this.completedSql(`and a.driver_id=$5::uuid
-         and not exists (select 1 from public.courier_driver_payout_items i where i.delivery_id=d.id)`),
+         and not exists (select 1 from public.courier_driver_payout_items i where i.delivery_id=d.id)
+         -- LQ4b: deliveries FastPay already pays from the business balance.
+         and not exists (select 1 from public.driver_ledger_entries e where e.delivery_id=d.id and e.kind='EARNING')`),
       [staff.tenantId, staff.branchId, p.from, p.to, driverId],
     );
     return r.rows;

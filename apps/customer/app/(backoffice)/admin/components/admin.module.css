@@ -187,6 +187,7 @@ textarea.input { padding: 10px 14px; }
 .depositList { list-style: none; margin: 16px 0 0; padding: 0; }
 .depositList li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 24px; border-top: 1px solid var(--linea); font-variant-numeric: tabular-nums; }
 .depositList p { margin: 0; font-size: 14px; }
+.depositList p.minusText { font-size: 13px; color: var(--primario-texto); }
 .fieldsetPlain { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .labelText { font-size: 13px; font-weight: 500; padding: 0; }
 .segments { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--fondo); border-radius: 12px; }

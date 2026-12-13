@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { platformApi, type DriverAccountToReview, type PayoutOverview, type PayoutRow, type PlatformOperator, type TenantSettlements } from "../_lib/platform-api";
+import { platformApi, type DriverAccountToReview, type DriverCutRow, type PayoutOverview, type PayoutRow, type PlatformOperator, type TenantSettlements } from "../_lib/platform-api";
 import { Card, Loading, ReasonPanel, useLoad } from "./platform-billing";
 import { platformError } from "./platform-errors";
 import { ReconciliationTab } from "./platform-reconciliation";
@@ -14,6 +14,13 @@ const STATE: Record<PayoutRow["state"], [string, string]> = {
   ACCOUNT_PENDING: ["Cuenta en revisión", ""],
   ACCOUNT_REJECTED: ["Cuenta rechazada", s.chipBad],
   NO_ACCOUNT: ["Sin cuenta bancaria", s.chipBad],
+};
+const DRIVER_STATE: Record<DriverCutRow["state"], [string, string]> = {
+  READY: ["Por depositar", ""],
+  IN_BATCH: ["Por depositar", ""],
+  ACCOUNT_PENDING: ["Cuenta en revisión", ""],
+  NO_ACCOUNT: ["Sin cuenta bancaria", s.chipBad],
+  CASH_OWED: ["Debe efectivo", s.chipBad],
 };
 const hhmm = (at: string) => new Date(at).toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit", hour12: false });
 function downloadCsv(data: TenantSettlements) {
@@ -131,8 +138,13 @@ function CutTab({ operator, onReconcile }: { operator: PlatformOperator; onRecon
   const ready = rows.filter((r) => r.state === "READY" || r.state === "IN_BATCH");
   const held = rows.filter((r) => r.state !== "READY" && r.state !== "IN_BATCH");
   const sum = (rs: PayoutRow[], k: "amount" | "commission" | "sales") => rs.reduce((t, r) => t + r[k], 0);
+  const drivers: DriverCutRow[] = b ? [...(b.drivers ?? []), ...(data.drivers ?? [])] : (data.drivers ?? []);
+  const driversReady = drivers.filter((r) => r.state === "READY" || r.state === "IN_BATCH");
+  const driversHeld = drivers.filter((r) => r.state !== "READY" && r.state !== "IN_BATCH" && r.amount > 0);
+  const dsum = (rs: DriverCutRow[]) => rs.reduce((t, r) => t + Math.max(r.amount, 0), 0);
+  const who = (biz: number, drv: number, tail: string) => `${biz} ${biz === 1 ? "negocio" : "negocios"}${drv ? ` y ${drv} ${drv === 1 ? "repartidor" : "repartidores"}` : ""} ${tail}`;
   const mineFirst = b?.firstApproval.byId === operator.userId;
-  const canApprove = ready.length > 0 && (!b || (b.status === "APPROVING" && !mineFirst));
+  const canApprove = ready.length + driversReady.length > 0 && (!b || (b.status === "APPROVING" && !mineFirst));
   const approval = !b
     ? "Nadie aprobó este corte todavía."
     : b.status === "APPROVING"
@@ -187,16 +199,16 @@ function CutTab({ operator, onReconcile }: { operator: PlatformOperator; onRecon
 
       <Card title={`Ventas del ${longDate(data.cutDate)}, para depositar el ${longDate(data.today)}`} help="El corte se hizo a las 23:59. Solo entran pagos con QR confirmados por el BCP.">
         <div className={s.facts}>
-          <div><p className={s.factLabel}>A depositar</p><p className={s.factValue}>{money(sum(ready, "amount"))}</p><p className={s.help}>{ready.length} {ready.length === 1 ? "negocio con cuenta confirmada" : "negocios con cuenta confirmada"}</p></div>
-          <div><p className={s.factLabel}>Sin depositar</p><p className={s.factValue}>{money(sum(held, "amount"))}</p><p className={s.help}>{held.length} {held.length === 1 ? "negocio sin cuenta confirmada" : "negocios sin cuenta confirmada"}</p></div>
+          <div><p className={s.factLabel}>A depositar</p><p className={s.factValue}>{money(sum(ready, "amount") + dsum(driversReady))}</p><p className={s.help}>{who(ready.length, driversReady.length, "con cuenta confirmada")}</p></div>
+          <div><p className={s.factLabel}>Sin depositar</p><p className={s.factValue}>{money(sum(held, "amount") + dsum(driversHeld))}</p><p className={s.help}>{who(held.length, driversHeld.length, "sin depositar")}</p></div>
           <div><p className={s.factLabel}>Comisión FastPay</p><p className={s.factValue}>{money(sum(rows, "commission"))}</p><p className={s.help}>De {money(sum(rows, "sales"))} en ventas con QR</p></div>
         </div>
-        {rows.length === 0 ? (
+        {rows.length + drivers.length === 0 ? (
           <div className={s.cardBody}><p className={s.help}>No hay ventas con QR por depositar en este corte.</p></div>
         ) : (
           <div style={{ overflowX: "auto" }}>
             <table className={s.innerTable}>
-              <thead><tr><th>Negocio</th><th>Cuenta</th><th className={s.num}>Ventas</th><th className={s.num}>Comisión</th><th className={s.num}>A depositar</th><th>Estado</th></tr></thead>
+              <thead><tr><th>Negocio o repartidor</th><th>Cuenta</th><th className={s.num}>Ventas</th><th className={s.num}>Comisión</th><th className={s.num}>A depositar</th><th>Estado</th></tr></thead>
               <tbody>
                 {rows.map((r) => {
                   const [label, chip] = b?.status === "PAID" && r.state === "IN_BATCH" ? ["Depositado", s.chipOk] : STATE[r.state];
@@ -208,6 +220,19 @@ function CutTab({ operator, onReconcile }: { operator: PlatformOperator; onRecon
                       <td className={s.num}>{money(r.commission)}</td>
                       <td className={s.num}>{money(r.amount)}</td>
                       <td><span className={`${s.chip} ${chip || s.chipMuted}`}>{label}</span></td>
+                    </tr>
+                  );
+                })}
+                {drivers.map((r) => {
+                  const [label, chip] = b?.status === "PAID" && r.state === "IN_BATCH" ? ["Depositado", s.chipOk] : DRIVER_STATE[r.state];
+                  return (
+                    <tr key={r.driverId + r.state}>
+                      <td>{r.driverName}, repartidor de {r.tenantName}</td>
+                      <td className={s.help}>{r.account ?? "Sin cuenta"}</td>
+                      <td className={s.num}>—</td>
+                      <td className={s.num}>—</td>
+                      <td className={s.num}>{money(Math.max(r.amount, 0))}</td>
+                      <td><span className={`${s.chip} ${chip || s.chipMuted}`} title={r.state === "CASH_OWED" ? `Debe ${money(r.owed)} de efectivo. Su pago espera a que lo rinda.` : `${money(r.earnings)} por envíos${r.cash ? `, menos ${money(r.cash)} de efectivo` : ""}`}>{label}</span></td>
                     </tr>
                   );
                 })}

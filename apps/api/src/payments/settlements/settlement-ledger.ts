@@ -115,7 +115,7 @@ export async function settlementOverview(
   const deposits = await client.query<Record<string, string>>(
     `select b.paid_at::text as paid_at, b.cut_date::text as cut_date, i.amount::text as amount
        from public.payout_items i join public.payout_batches b on b.id=i.batch_id
-      where i.tenant_id=$1::uuid and b.status='PAID' order by b.paid_at desc limit 10`,
+      where i.tenant_id=$1::uuid and i.driver_id is null and b.status='PAID' order by b.paid_at desc limit 10`,
     [tenantId],
   );
   const rates = await client.query<{ store: string; live: string }>(

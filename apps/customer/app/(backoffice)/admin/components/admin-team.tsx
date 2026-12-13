@@ -4,6 +4,7 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 
 import {
   createDeliveryAdminDriver,
+  setDeliveryDriverPayRule,
   createStaffUser,
   getDeliveryAdminDrivers,
   getStaffUsers,
@@ -18,6 +19,7 @@ import {
 } from "../../../../lib/flash-api";
 import { RowMenu } from "./admin-catalog-setup";
 import s from "./admin.module.css";
+import { formatMoney } from "@/lib/money";
 
 export type TeamTab = "operators" | "drivers";
 
@@ -33,8 +35,9 @@ const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) 
 const fail = (e: unknown, fallback: string) => (e instanceof Error && e.message ? e.message : fallback);
 
 type Credentials = { name: string; code: string; password: string };
-type Form = { firstName: string; lastName: string; identityDocument: string; phone: string; email: string; role: StaffRole; vehiclePlate: string };
-const EMPTY: Form = { firstName: "", lastName: "", identityDocument: "", phone: "", email: "", role: "CASHIER", vehiclePlate: "" };
+type PayMode = "NONE" | "FIXED_PER_DELIVERY" | "PERCENT_OF_FEE";
+type Form = { firstName: string; lastName: string; identityDocument: string; phone: string; email: string; role: StaffRole; vehiclePlate: string; payMode: PayMode; payValue: string };
+const EMPTY: Form = { firstName: "", lastName: "", identityDocument: "", phone: "", email: "", role: "CASHIER", vehiclePlate: "", payMode: "FIXED_PER_DELIVERY", payValue: "" };
 
 function CredentialsCard({ value, onClose }: { value: Credentials; onClose: () => void }) {
   const [copied, setCopied] = useState<string | null>(null);
@@ -59,6 +62,15 @@ function CredentialsCard({ value, onClose }: { value: Credentials; onClose: () =
       <button type="button" className={s.btnPrimary} onClick={onClose}>Listo, ya la entregué</button>
     </section>
   );
+}
+
+/** LQ4b: what FastPay pays the driver for each delivery of a QR-paid order. */
+function payRule(d: DeliveryAdminDriverSummary) {
+  const v = d.payValue ?? 0;
+  if (d.payMode === "FIXED_PER_DELIVERY") return `${formatMoney(v)} por envío`;
+  if (d.payMode === "PERCENT_OF_FEE") return `${v} % del envío`;
+  if (d.payMode === "SALARY") return "Sueldo, lo pagas tú";
+  return "Sin regla de pago";
 }
 
 /** W4 «Equipo»: operators and drivers as a table, with the create/edit form beside it. */
@@ -101,15 +113,21 @@ export default function AdminTeam({ tab, isAdmin, currentUserId }: { tab: TeamTa
     }
     const plate = form.vehiclePlate.trim().toUpperCase();
     if (!f.firstName || !f.lastName || !f.identityDocument || !f.phone || !plate) { setError("Completa nombre, apellido, carnet, teléfono y placa."); return; }
+    const pay = Number(form.payValue.replace(",", "."));
+    if (form.payMode !== "NONE" && (!form.payValue.trim() || !Number.isFinite(pay) || pay < 0 || (form.payMode === "PERCENT_OF_FEE" && pay > 100))) { setError(form.payMode === "PERCENT_OF_FEE" ? "Escribe el porcentaje del envío, de 0 a 100." : "Escribe cuánto gana por envío."); return; }
     const input = { ...f, email: f.email || undefined, vehiclePlate: plate };
     await run(async () => {
+      let id: string;
       if (editing) {
         await updateDeliveryAdminDriverProfile(editing.id, input);
+        id = editing.id;
         setNotice(`Datos de ${f.firstName} ${f.lastName} guardados.`);
       } else {
         const created = await createDeliveryAdminDriver(input);
+        id = created.driver.id;
         setCredentials({ name: created.driver.displayName, code: created.credentials.driverCode, password: created.credentials.temporaryPassword });
       }
+      await setDeliveryDriverPayRule(id, form.payMode, form.payMode === "NONE" ? 0 : pay);
       reset();
     });
   }
@@ -117,7 +135,7 @@ export default function AdminTeam({ tab, isAdmin, currentUserId }: { tab: TeamTa
   function editDriver(d: DeliveryAdminDriverSummary) {
     const [first = "", ...rest] = d.displayName.trim().split(/\s+/);
     setEditing(d);
-    setForm({ ...EMPTY, firstName: d.firstName ?? first, lastName: d.lastName ?? rest.join(" "), identityDocument: d.identityDocument ?? "", phone: d.phone ?? "", email: d.email ?? "", vehiclePlate: d.vehiclePlate ?? "" });
+    setForm({ ...EMPTY, firstName: d.firstName ?? first, lastName: d.lastName ?? rest.join(" "), identityDocument: d.identityDocument ?? "", phone: d.phone ?? "", email: d.email ?? "", vehiclePlate: d.vehiclePlate ?? "", payMode: d.payMode === "PERCENT_OF_FEE" || d.payMode === "NONE" ? d.payMode : "FIXED_PER_DELIVERY", payValue: d.payMode === "FIXED_PER_DELIVERY" || d.payMode === "PERCENT_OF_FEE" ? String(d.payValue ?? "") : "" });
     setCredentials(null); setError(null); setNotice(null);
   }
 
@@ -135,7 +153,7 @@ export default function AdminTeam({ tab, isAdmin, currentUserId }: { tab: TeamTa
           <div className={s.tableWrap}>
             <table className={s.table}>
               <thead>
-                <tr><th>Persona</th><th>{operators ? "Rol" : "Vehículo"}</th><th>Estado</th><th><span className="sr-only">Acciones</span></th></tr>
+                <tr><th>Persona</th><th>{operators ? "Rol" : "Pago por envío"}</th>{!operators && <th>Cuenta para depósitos</th>}<th>Estado</th><th><span className="sr-only">Acciones</span></th></tr>
               </thead>
               <tbody>
                 {operators ? users!.map((u) => {
@@ -178,11 +196,16 @@ export default function AdminTeam({ tab, isAdmin, currentUserId }: { tab: TeamTa
                         <span className={s.avatar} aria-hidden="true">{initials(d.displayName)}</span>
                         <div>
                           <p className={`${s.itemName} ${d.status === "ACTIVE" ? "" : s.itemMuted}`}>{d.displayName}</p>
-                          <p className={s.help}>{[d.code, d.phone].filter(Boolean).join(", ")}</p>
+                          <p className={s.help}>{[d.code, d.phone, d.vehiclePlate ? `placa ${d.vehiclePlate}` : ""].filter(Boolean).join(", ")}</p>
                         </div>
                       </div>
                     </td>
-                    <td>{d.vehiclePlate ? `Placa ${d.vehiclePlate}` : "Sin placa"}</td>
+                    <td>{payRule(d)}</td>
+                    <td>
+                      <span className={`${s.chip} ${d.depositAccount === "CONFIRMED" ? s.chipOk : s.chipMuted}`}>
+                        {d.depositAccount === "CONFIRMED" ? "Verificada" : d.depositAccount === "PENDING" ? "En revisión" : d.depositAccount === "CORRECTION" ? "Por corregir" : "Sin registrar"}
+                      </span>
+                    </td>
                     <td>
                       <span className={`${s.chip} ${d.status !== "ACTIVE" ? s.chipMuted : d.activeAssignments > 0 ? s.chipBusy : s.chipOk}`}>
                         {d.status !== "ACTIVE" ? "Inactivo" : d.activeAssignments > 0 ? "En entrega" : "Disponible"}
@@ -212,7 +235,7 @@ export default function AdminTeam({ tab, isAdmin, currentUserId }: { tab: TeamTa
       <form className={s.card} aria-labelledby="team-form-title" onSubmit={(e) => void submit(e)} style={{ gap: 12 }}>
         <div className={s.cardHead}>
           <h2 id="team-form-title" className={s.cardTitle}>{operators ? "Nuevo operador" : editing ? `Editar ${editing.displayName}` : "Nuevo repartidor"}</h2>
-          <p className={s.help}>{operators ? "Le damos un usuario y una clave temporal. La cambia al entrar por primera vez." : editing ? "Actualiza sus datos y su vehículo." : "Queda disponible para la asignación automática de envíos."}</p>
+          <p className={s.help}>{operators ? "Le damos un usuario y una clave temporal. La cambia al entrar por primera vez." : editing ? "Actualiza sus datos y su vehículo." : "Entra a la app de repartidor con su código y una clave temporal. Registra su cuenta para depósitos desde la app."}</p>
         </div>
         <fieldset disabled={busy} style={{ border: 0, margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 12 }}>
           <label className={s.label}>Nombre<input className={s.input} required autoComplete="off" value={form.firstName} onChange={set("firstName")} /></label>
@@ -230,13 +253,26 @@ export default function AdminTeam({ tab, isAdmin, currentUserId }: { tab: TeamTa
               <p className={s.help}>Caja cobra y entrega pedidos. Cocina solo ve el tablero de preparación.</p>
             </>
           ) : (
-            <label className={s.label}>Placa del vehículo<input className={s.input} required placeholder="Ej.: 2345-ABC" value={form.vehiclePlate} onChange={set("vehiclePlate")} /></label>
+            <>
+              <label className={s.label}>Placa del vehículo<input className={s.input} required placeholder="Ej.: 2345-ABC" value={form.vehiclePlate} onChange={set("vehiclePlate")} /></label>
+              <label className={s.label}>Pago por envío
+                <select className={s.input} value={form.payMode} onChange={(e) => setForm((f) => ({ ...f, payMode: e.target.value as PayMode }))}>
+                  <option value="FIXED_PER_DELIVERY">Monto fijo por envío</option>
+                  <option value="PERCENT_OF_FEE">Porcentaje del costo de envío</option>
+                  <option value="NONE">No le paga FastPay</option>
+                </select>
+              </label>
+              {form.payMode !== "NONE" && (
+                <label className={s.label}>{form.payMode === "PERCENT_OF_FEE" ? "Porcentaje (%)" : "Monto por envío (Bs)"}<input className={s.input} inputMode="decimal" placeholder={form.payMode === "PERCENT_OF_FEE" ? "Ej.: 80" : "Ej.: 12"} value={form.payValue} onChange={set("payValue")} /></label>
+              )}
+              <p className={s.help}>FastPay le deposita esto cada día por los envíos entregados de pedidos con QR. Sale de tu saldo.</p>
+            </>
           )}
         </fieldset>
         <div className={s.end}>
           {editing && <button type="button" className={s.btn} disabled={busy} onClick={reset}>Cancelar</button>}
           <button type="submit" className={s.btnPrimary} disabled={busy} style={editing ? undefined : { width: "100%" }}>
-            {busy ? "Guardando…" : operators ? "Crear operador" : editing ? "Guardar datos" : "Registrar repartidor"}
+            {busy ? "Guardando…" : operators ? "Crear operador" : editing ? "Guardar datos" : "Crear repartidor"}
           </button>
         </div>
       </form>

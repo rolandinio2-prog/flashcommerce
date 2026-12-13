@@ -183,6 +183,31 @@ export default function AdminSettlements() {
           </section>
         )}
 
+        {!!data.driverPayments?.drivers.length && (
+          <section className={`${s.card} ${s.cardFlush}`} aria-labelledby="settle-drivers">
+            <div className={s.cardHead} style={{ padding: "24px 24px 0" }}>
+              <h2 id="settle-drivers" className={s.cardTitle}>Pagos a repartidores</h2>
+              <p className={s.help}>Hoy, por envíos entregados de pedidos con QR. Sale de tu saldo y FastPay lo deposita a cada repartidor.</p>
+            </div>
+            <ul className={s.depositList}>
+              {data.driverPayments.drivers.map((d) => {
+                const rate = d.rule.mode === "FIXED_PER_DELIVERY" ? ` a ${formatMoney(d.rule.value)}` : d.rule.mode === "PERCENT_OF_FEE" ? `, ${d.rule.value} % del envío` : "";
+                const trips = `${d.deliveries} ${d.deliveries === 1 ? "envío" : "envíos"}${rate}`;
+                return (
+                  <li key={d.driverId}>
+                    <div>
+                      <p>{d.name}</p>
+                      <p className={d.cash ? s.minusText : s.help}>{d.cash ? `${trips}, menos ${formatMoney(d.cash)} de efectivo sin rendir que vuelve a tu saldo` : trips}</p>
+                    </div>
+                    <strong>{formatMoney(Math.max(d.amount, 0))}</strong>
+                  </li>
+                );
+              })}
+              <li><p style={{ fontWeight: 600 }}>Total que sale de tu saldo</p><strong>{formatMoney(Math.max(data.driverPayments.total, 0))}</strong></li>
+            </ul>
+          </section>
+        )}
+
         {data.deposits.length > 0 && (
           <section className={`${s.card} ${s.cardFlush}`} aria-labelledby="settle-deposits">
             <h2 id="settle-deposits" className={s.cardTitle} style={{ padding: "24px 24px 0" }}>Últimos depósitos</h2>

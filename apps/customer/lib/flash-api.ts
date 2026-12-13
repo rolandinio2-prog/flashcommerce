@@ -141,6 +141,10 @@ export interface DeliveryAdminDriverSummary {
   passwordConfigured: boolean;
   passwordChangeRequired: boolean;
   sessionActive: boolean;
+  /** LQ4b: pay rule and deposit account (sent since the driver payouts). */
+  payMode?: "NONE" | "FIXED_PER_DELIVERY" | "PERCENT_OF_FEE" | "SALARY";
+  payValue?: number;
+  depositAccount?: "PENDING" | "CONFIRMED" | "CORRECTION" | null;
   createdAt: string;
 }
 
@@ -1184,6 +1188,15 @@ export function updateStaffUserStatus(
 // =========================================================
 // REPARTIDORES / DELIVERY ADMIN
 // =========================================================
+
+/** LQ4b: what FastPay pays a driver per delivery (same endpoint as Ops › Envíos › Regla de pago). */
+export function setDeliveryDriverPayRule(driverId: string, payMode: "NONE" | "FIXED_PER_DELIVERY" | "PERCENT_OF_FEE", payValue: number) {
+  return apiRequest<{ driverId: string; payMode: string; payValue: number }>(`/api/v1/ops/courier/drivers/${encodeURIComponent(driverId)}/pay-rule`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ payMode, payValue }),
+  });
+}
 
 export function getDeliveryAdminDrivers(): Promise<{
   tenantCode: string;
@@ -2282,6 +2295,12 @@ export interface Settlements {
   orders: SettlementOrder[];
   deposits: { paidAt: string; cutDate: string; amount: number }[];
   account: BankAccount | null;
+  /** LQ4b: today's deposits to the business's drivers, paid from its balance. */
+  driverPayments?: {
+    date: string;
+    total: number;
+    drivers: { driverId: string; name: string; rule: { mode: string; value: number }; deliveries: number; earnings: number; cash: number; amount: number }[];
+  };
 }
 export function getSettlements(signal?: AbortSignal) {
   return apiRequest<Settlements>('/api/v1/ops/settlements', { cache: 'no-store', signal });

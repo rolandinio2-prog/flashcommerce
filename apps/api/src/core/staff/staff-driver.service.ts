@@ -27,6 +27,9 @@ interface DriverListRow {
   password_configured: boolean;
   password_change_required: boolean;
   session_active: boolean;
+  pay_mode?: string;
+  pay_value?: string;
+  deposit_account?: string | null;
 }
 
 interface DriverProfileInput {
@@ -72,7 +75,10 @@ export class StaffDriverService {
                 cred.expires_at is null
                 or cred.expires_at > now()
               )
-          ) as session_active
+          ) as session_active,
+          drv.pay_mode,
+          drv.pay_value::text,
+          (select ba.status from public.driver_bank_accounts ba where ba.driver_id = drv.id) as deposit_account
         from public.delivery_driver_branches db
         inner join public.delivery_drivers drv
           on drv.tenant_id = db.tenant_id
@@ -544,6 +550,10 @@ export class StaffDriverService {
       passwordConfigured: row.password_configured,
       passwordChangeRequired: row.password_change_required,
       sessionActive: row.session_active,
+      // LQ4b: what FastPay pays per delivery and the state of the deposit account.
+      payMode: row.pay_mode ?? 'NONE',
+      payValue: Number(row.pay_value ?? 0),
+      depositAccount: row.deposit_account ?? null,
       createdAt: new Date(row.created_at).toISOString(),
     };
   }
