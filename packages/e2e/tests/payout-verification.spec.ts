@@ -84,6 +84,8 @@ test('payout verification: send, correction, resend and approval', async ({ page
     await console.getByLabel('Contraseña').fill(password);
     await console.getByRole('button', { name: 'Entrar' }).click();
     await expect(console.getByRole('heading', { name: 'Por verificar', level: 1 })).toBeVisible({ timeout: 20_000 });
+    // The top bar shows how many stores are waiting.
+    await expect(console.getByRole('navigation', { name: 'Consola' }).getByRole('button', { name: /Por verificar\s*,\s*\d+ tiendas?/ })).toBeVisible();
     await console.getByRole('button', { name: new RegExp(name) }).click();
     await expect(console.getByRole('heading', { name, level: 2 })).toBeVisible();
     await expect(console.getByText('El titular de la cuenta coincide con el del CI.')).toBeVisible();
