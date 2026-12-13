@@ -116,6 +116,22 @@ export class StaffService {
     const tenant = this.requireCode(tenantCode, 'tenantCode');
     const branch = this.requireCode(branchCode, 'branchCode');
 
+    const found = await this.databaseService.query(
+      `
+        select 1
+        from public.branches b
+        inner join public.tenants t on t.id = b.tenant_id
+        where upper(t.code) = $1
+          and upper(b.code) = $2
+      `,
+      [tenant, branch],
+    );
+    if (found.rows.length === 0) {
+      throw new NotFoundException(
+        'No encontramos ese negocio o esa sucursal. Revisa los códigos.',
+      );
+    }
+
     const result = await this.databaseService.query<{ user_count: string }>(
       `
         select count(*)::text as user_count
