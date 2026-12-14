@@ -570,3 +570,27 @@ Desvíos:
 - El efectivo se descuenta por cobro completo, del más antiguo al más nuevo, mientras las ganancias lo cubran; si queda efectivo sin cubrir, el depósito del repartidor se retiene (estado «Debe efectivo»).
 - Estado extra en la app: «Tienes Bs X por depositar» con «Registrar mi cuenta» cuando no hay cuenta confirmada; sufijo «, en camino» en depósitos aún no pagados.
 - Equipo: columna «Estado» se mantiene; el pago se elige con modo + monto; la regla se guarda con el permiso de Envíos (courier.manage).
+
+### LQ5, devoluciones: decisiones del usuario (2026-12-13)
+- **Quién la inicia:** solo el negocio, desde el pedido en Ops («Registrar devolución»), con motivo. El cliente no la pide desde la app; ve el estado «Devolución en proceso» y luego «Devuelto».
+- **Plazo:** hasta 7 días desde la entrega (o desde el pago si no hubo envío). Pasado el plazo, el botón no aparece.
+- **Alcance:** pedido completo o algunos productos (cantidad por línea). Solo pedidos pagados con QR en línea: el efectivo lo devuelve el negocio en caja, fuera del libro.
+- **Libro del negocio:** movimiento «Devolución» (− monto devuelto) y «Comisión devuelta» (+ parte proporcional de la comisión de FastPay). Si el pedido aún no se depositó se descuenta en ese corte; si ya se depositó, del siguiente. Saldo negativo pasa a los días siguientes, como la deuda de efectivo de LQ4.
+- **Pago al cliente:** transferencia de FastPay a la cuenta del cliente en el corte diario. El negocio registra los datos de la cuenta del cliente (titular, CI, banco, número) al registrar la devolución; la plataforma la incluye en el archivo de pagos del día y la marca pagada.
+- **Envío:** la ganancia del repartidor no se toca; el viaje se hizo.
+- **Cambio de producto:** mismo valor, sin movimiento; con diferencia, devolución parcial (no hay cobro adicional en LQ5).
+
+### LQ5, pantallas y validación (2026-12-13)
+- `fastpay-web.pen`, página «LQ5 Devoluciones» (Pk589): `Ops, pedido entregado con QR` hbQQN, `Ops, registrar devolución` EN8v4, `Ops, pedido con devolución registrada` aJ6AY, `Administración, liquidaciones con devolución` dF1yC.
+- `fastpay-platform.pen`, LQ2 Depósitos: `Plataforma, depósitos del día con devolución` WBuKW (fila del cliente QMOmD).
+- `fastpay-app.pen`, App clientes: `Seguimiento, devolución en proceso` TFLOU, `Seguimiento, devuelto` fuUGe.
+- design-validator: APROBADO CON OBSERVACIONES. Corregido: botón del tablero de fondo que había cambiado a «Volver»; nota al cliente de qué se devuelve y qué no (envío). En código, la fila completa del producto es el objetivo táctil (≥44 px), no solo la casilla de 22 px. «¿Dudas con tu devolución?» mantiene el estilo de ayuda de la app.
+
+### LQ5, paso a código (2026-12-13)
+- Código: migración `20261231000300_order_refunds_v1` (`order_refunds`, movimientos REFUND/REFUND_FEE, `payout_items.refund_id`); API `ops/orders/refunds` (lista) y `ops/orders/:id/refund` (registrar, permiso `orders.refund`: administración y gerencia); el corte de la plataforma suma las devoluciones como transferencias al cliente (siempre se pagan: FastPay ya tiene el dinero); el seguimiento del cliente devuelve `refund`.
+- Una devolución por pedido. El monto es la parte de los productos tras el descuento del pedido; la comisión devuelta es proporcional a la base con la que se cobró.
+- Desvío: Ops solo lista pedidos activos, así que los entregados con QR de los últimos 7 días se abren desde el filtro «Devoluciones» del tablero (lista con número, cliente, hora de entrega y total).
+- Desvío: el texto dice «en el próximo depósito» en vez de «esta noche», porque el dinero sale en el depósito del corte, a la mañana siguiente.
+- Desvío: el banco del cliente se elige de una lista de bancos de Bolivia; el tipo de cuenta queda en caja de ahorro.
+- Validador sección G (2026-12-13): RECHAZADO en la primera pasada, APROBADO CON OBSERVACIONES en la segunda (falta el nombre del repartidor en «Entregado» del historial: la API de devoluciones no lo envía). Corregido: fila de producto entera como objetivo táctil con el precio a la derecha, cantidad de 44 px, campos en 13 px, ayuda cuando «Registrar devolución» está deshabilitado, historial con los textos del diseño, «Te los transferimos» y banco sin el prefijo «Banco», nota de lo que no se devuelve, lista «A depositar» con una sola «y». No aplican (el diseño aprobado ya ocultaba esas partes): mapa y repartidor en el seguimiento, secciones del pedido en el formulario, «Cobrar en efectivo».
+- Desvío: el seguimiento del cliente aún no tiene el botón de ayuda («¿Problemas con tu pedido?» / «¿Dudas con tu devolución?»), igual que antes de LQ5; queda pendiente con el canal de contacto de la tienda.

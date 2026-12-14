@@ -25,6 +25,11 @@ export const OPERATIONS_POLICY = {
   'orders.create': { module: 'orders', roles: CASH },
   'orders.read': { module: 'orders', roles: ALL },
   'orders.status': { module: 'orders', roles: ALL },
+  // LQ5: returns of QR-paid orders, taken from the business balance.
+  'orders.refund': {
+    module: 'orders',
+    roles: ['ADMIN', 'MANAGER'] as readonly StaffRole[],
+  },
   'tables.read': { module: 'tables', roles: FRONT },
   'tables.manage': { module: 'tables', roles: FRONT },
   'reservations.read': { module: 'reservations', roles: FRONT },

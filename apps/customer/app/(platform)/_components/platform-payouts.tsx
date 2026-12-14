@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
-import { platformApi, type DriverAccountToReview, type DriverCutRow, type PayoutOverview, type PayoutRow, type PlatformOperator, type TenantSettlements } from "../_lib/platform-api";
+import { platformApi, type DriverAccountToReview, type DriverCutRow, type PayoutOverview, type RefundCutRow, type PayoutRow, type PlatformOperator, type TenantSettlements } from "../_lib/platform-api";
 import { Card, Loading, ReasonPanel, useLoad } from "./platform-billing";
 import { platformError } from "./platform-errors";
 import { ReconciliationTab } from "./platform-reconciliation";
@@ -143,8 +143,22 @@ function CutTab({ operator, onReconcile }: { operator: PlatformOperator; onRecon
   const driversHeld = drivers.filter((r) => r.state !== "READY" && r.state !== "IN_BATCH" && r.amount > 0);
   const dsum = (rs: DriverCutRow[]) => rs.reduce((t, r) => t + Math.max(r.amount, 0), 0);
   const who = (biz: number, drv: number, tail: string) => `${biz} ${biz === 1 ? "negocio" : "negocios"}${drv ? ` y ${drv} ${drv === 1 ? "repartidor" : "repartidores"}` : ""} ${tail}`;
+  // LQ5: returns FastPay transfers to customers (Pencil WBuKW); always paid, the money is already held.
+  const refunds: RefundCutRow[] = b ? [...(b.refunds ?? []), ...(data.refunds ?? [])] : (data.refunds ?? []);
+  const rsum = refunds.reduce((t, r) => t + r.amount, 0);
+  const refundRow = (r: RefundCutRow) => (
+    <tr key={r.refundId}>
+      <td>{r.customerName}, devolución del #{r.orderNumber}</td>
+      <td className={s.help}>{r.account}</td>
+      <td className={s.num}>—</td>
+      <td className={s.num}>—</td>
+      <td className={s.num}>{money(r.amount)}</td>
+      <td><span className={`${s.chip} ${b?.status === "PAID" && r.state === "IN_BATCH" ? s.chipOk : s.chipMuted}`}>{b?.status === "PAID" && r.state === "IN_BATCH" ? "Depositado" : "Por depositar"}</span></td>
+    </tr>
+  );
+  const listOf = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} y ${xs[xs.length - 1]}` : xs[0]);
   const mineFirst = b?.firstApproval.byId === operator.userId;
-  const canApprove = ready.length + driversReady.length > 0 && (!b || (b.status === "APPROVING" && !mineFirst));
+  const canApprove = ready.length + driversReady.length + refunds.length > 0 && (!b || (b.status === "APPROVING" && !mineFirst));
   const approval = !b
     ? "Nadie aprobó este corte todavía."
     : b.status === "APPROVING"
@@ -199,21 +213,23 @@ function CutTab({ operator, onReconcile }: { operator: PlatformOperator; onRecon
 
       <Card title={`Ventas del ${longDate(data.cutDate)}, para depositar el ${longDate(data.today)}`} help="El corte se hizo a las 23:59. Solo entran pagos con QR confirmados por el BCP.">
         <div className={s.facts}>
-          <div><p className={s.factLabel}>A depositar</p><p className={s.factValue}>{money(sum(ready, "amount") + dsum(driversReady))}</p><p className={s.help}>{who(ready.length, driversReady.length, "con cuenta confirmada")}</p></div>
+          <div><p className={s.factLabel}>A depositar</p><p className={s.factValue}>{money(sum(ready, "amount") + dsum(driversReady) + rsum)}</p><p className={s.help}>{refunds.length ? listOf([`${ready.length} ${ready.length === 1 ? "negocio" : "negocios"}`, ...(driversReady.length ? [`${driversReady.length} ${driversReady.length === 1 ? "repartidor" : "repartidores"}`] : []), `${refunds.length} ${refunds.length === 1 ? "devolución a un cliente" : "devoluciones a clientes"}`]) : who(ready.length, driversReady.length, "con cuenta confirmada")}</p></div>
           <div><p className={s.factLabel}>Sin depositar</p><p className={s.factValue}>{money(sum(held, "amount") + dsum(driversHeld))}</p><p className={s.help}>{who(held.length, driversHeld.length, "sin depositar")}</p></div>
-          <div><p className={s.factLabel}>Comisión FastPay</p><p className={s.factValue}>{money(sum(rows, "commission"))}</p><p className={s.help}>De {money(sum(rows, "sales"))} en ventas con QR</p></div>
+          <div><p className={s.factLabel}>Comisión FastPay</p><p className={s.factValue}>{money(sum(rows, "commission"))}</p><p className={s.help}>De {money(sum(rows, "sales"))} en ventas con QR{refunds.length ? ", ya restadas las devoluciones" : ""}</p></div>
         </div>
-        {rows.length + drivers.length === 0 ? (
+        {rows.length + drivers.length + refunds.length === 0 ? (
           <div className={s.cardBody}><p className={s.help}>No hay ventas con QR por depositar en este corte.</p></div>
         ) : (
           <div style={{ overflowX: "auto" }}>
             <table className={s.innerTable}>
-              <thead><tr><th>Negocio o repartidor</th><th>Cuenta</th><th className={s.num}>Ventas</th><th className={s.num}>Comisión</th><th className={s.num}>A depositar</th><th>Estado</th></tr></thead>
+              <thead><tr><th>Negocio, repartidor o cliente</th><th>Cuenta</th><th className={s.num}>Ventas</th><th className={s.num}>Comisión</th><th className={s.num}>A depositar</th><th>Estado</th></tr></thead>
               <tbody>
                 {rows.map((r) => {
                   const [label, chip] = b?.status === "PAID" && r.state === "IN_BATCH" ? ["Depositado", s.chipOk] : STATE[r.state];
+                  const first = rows.findIndex((x) => x.tenantId === r.tenantId) === rows.indexOf(r);
                   return (
-                    <tr key={r.tenantId + r.state}>
+                    <Fragment key={r.tenantId + r.state}>
+                    <tr>
                       <td style={{ fontWeight: 600 }}>{r.tenantName}</td>
                       <td className={s.help}>{r.account ?? "Sin cuenta"}</td>
                       <td className={s.num}>{money(r.sales)}</td>
@@ -221,6 +237,8 @@ function CutTab({ operator, onReconcile }: { operator: PlatformOperator; onRecon
                       <td className={s.num}>{money(r.amount)}</td>
                       <td><span className={`${s.chip} ${chip || s.chipMuted}`}>{label}</span></td>
                     </tr>
+                    {first && refunds.filter((x) => x.tenantId === r.tenantId).map(refundRow)}
+                    </Fragment>
                   );
                 })}
                 {drivers.map((r) => {
@@ -236,6 +254,7 @@ function CutTab({ operator, onReconcile }: { operator: PlatformOperator; onRecon
                     </tr>
                   );
                 })}
+                {refunds.filter((x) => !rows.some((r) => r.tenantId === x.tenantId)).map(refundRow)}
               </tbody>
             </table>
           </div>

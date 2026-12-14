@@ -14,6 +14,11 @@ import {
   driverOpenRows,
 } from '../payments/settlements/driver-settlement';
 import {
+  addRefundsToBatch,
+  refundBatchItems,
+  refundOpenRows,
+} from '../payments/settlements/refund-settlement';
+import {
   settlementOverview,
   type Query,
 } from '../payments/settlements/settlement-ledger';
@@ -90,8 +95,8 @@ export class PlatformPayoutsService {
   ): Promise<CutRow[]> {
     const r = await c.query<Row>(
       `select t.id::text as tenant_id, t.name as tenant_name,
-              coalesce(sum(e.amount) filter (where e.kind='SALE'),0)::text as sales,
-              coalesce(-sum(e.amount) filter (where e.kind='COMMISSION'),0)::text as commission,
+              coalesce(sum(e.amount) filter (where e.kind in ('SALE','REFUND')),0)::text as sales,
+              coalesce(-sum(e.amount) filter (where e.kind in ('COMMISSION','REFUND_FEE')),0)::text as commission,
               sum(e.amount)::text as amount,
               a.bank, a.account_number, a.status as account_status
          from public.tenant_ledger_entries e
@@ -144,7 +149,7 @@ export class PlatformPayoutsService {
     const items = await c.query<Row>(
       `select i.tenant_id::text, t.name, i.sales::text, i.commission::text, i.amount::text, i.bank, i.account_number
          from public.payout_items i join public.tenants t on t.id=i.tenant_id
-        where i.batch_id=$1::uuid and i.driver_id is null order by t.name`,
+        where i.batch_id=$1::uuid and i.driver_id is null and i.refund_id is null order by t.name`,
       [x.id],
     );
     return {
@@ -171,6 +176,7 @@ export class PlatformPayoutsService {
         state: 'IN_BATCH',
       })),
       drivers: await driverBatchItems(c, String(x.id)),
+      refunds: await refundBatchItems(c, String(x.id)),
     };
   }
 
@@ -220,6 +226,8 @@ export class PlatformPayoutsService {
       // Without a batch these are the candidates; with one, the amounts left open (held or late).
       open,
       drivers: await driverOpenRows(c, cutDate),
+      // LQ5: returns FastPay transfers to customers in this cut.
+      refunds: await refundOpenRows(c, cutDate),
       recent: recent.rows.map((r) => ({
         cutDate: String(r.cut_date),
         status: String(r.status),
@@ -272,7 +280,8 @@ export class PlatformPayoutsService {
       const readyDrivers = (await driverOpenRows(c, cutDate)).filter(
         (r) => r.state === 'READY' && r.amount > 0,
       );
-      if (!ready.length && !readyDrivers.length)
+      const readyRefunds = await refundOpenRows(c, cutDate);
+      if (!ready.length && !readyDrivers.length && !readyRefunds.length)
         throw new ConflictException(
           'No hay nada para depositar en este corte.',
         );
@@ -294,11 +303,13 @@ export class PlatformPayoutsService {
         );
       }
       const drivers = await addDriversToBatch(c, nb.rows[0].id, cutDate);
+      const refunds = await addRefundsToBatch(c, nb.rows[0].id, cutDate);
       await this.audit(c, actor, 'PAYOUT_APPROVED', null, {
         cutDate,
         step: 1,
         businesses: ready.length,
         drivers,
+        refunds,
       });
     });
     return this.overview(cutDate);
@@ -317,11 +328,14 @@ export class PlatformPayoutsService {
     if (batch.status === 'APPROVING')
       throw new ConflictException('Falta la segunda aprobación.');
     const items = await c.query<Row>(
-      `select coalesce(dr.display_name || ', repartidor de ' || t.name, t.name) as name, i.bank, i.account_type,
-              i.account_number, i.holder_name, i.holder_document, i.amount::text, (i.driver_id is not null) as driver
+      `select coalesce(dr.display_name || ', repartidor de ' || t.name, f.holder_name || ', devolución del #' || o.order_number, t.name) as name,
+              i.bank, i.account_type, i.account_number, i.holder_name, i.holder_document, i.amount::text,
+              (i.driver_id is not null) as driver, o.order_number::text as refund_order
          from public.payout_items i join public.tenants t on t.id=i.tenant_id
          left join public.delivery_drivers dr on dr.id=i.driver_id
-        where i.batch_id=$1::uuid order by t.name, i.driver_id nulls first, dr.display_name`,
+         left join public.order_refunds f on f.id=i.refund_id
+         left join public.orders o on o.id=f.order_id
+        where i.batch_id=$1::uuid order by t.name, i.driver_id nulls first, i.refund_id nulls first, dr.display_name`,
       [batch.id],
     );
     await c.query(
@@ -333,7 +347,7 @@ export class PlatformPayoutsService {
     const glosaDriver = `FastPay envíos ${cutDate}`;
     return toCsv([
       [
-        'Negocio o repartidor',
+        'Negocio, repartidor o cliente',
         'Banco',
         'Tipo de cuenta',
         'Cuenta',
@@ -352,7 +366,11 @@ export class PlatformPayoutsService {
         String(i.holder_document),
         money(n(i.amount)),
         'BOB',
-        i.driver === true ? glosaDriver : glosa,
+        i.refund_order
+          ? `FastPay devolución pedido ${String(i.refund_order)}`
+          : i.driver === true
+            ? glosaDriver
+            : glosa,
       ]),
     ]);
   }

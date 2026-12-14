@@ -372,7 +372,18 @@ export interface DiningTableContextResponse {
   table: DiningTable;
 }
 
+/** LQ5: a return the business registered, as the customer sees it. */
+export interface OrderRefundInfo {
+  amount: number;
+  reason: string;
+  items: { name: string; quantity: number; amount: number }[];
+  bank: string;
+  lastDigits: string;
+  paidAt: string | null;
+}
+
 export interface CreatedOrder {
+  refund?: OrderRefundInfo | null;
   id: string;
   orderNumber: string;
   trackingToken: string;
@@ -1622,6 +1633,59 @@ export function getOperationalOrders(
   );
 }
 
+// LQ5 «Registrar devolución» (Pencil hbQQN / EN8v4 / aJ6AY).
+export interface RefundableOrder {
+  id: string;
+  orderNumber: string;
+  orderType: string;
+  customerName: string | null;
+  customerPhone: string | null;
+  deliveryAddress: string | null;
+  subtotal: number;
+  discountTotal: number;
+  deliveryFee: number;
+  total: number;
+  currency: string;
+  commission: number;
+  doneAt: string;
+  paidAt: string | null;
+  deadline: string;
+  items: { id: string; name: string; quantity: number; lineTotal: number }[];
+  history: { at: string; status: string }[];
+  canRefund: boolean;
+  refund: {
+    amount: number;
+    commissionReturned: number;
+    reason: string;
+    items: { name: string; quantity: number; amount: number }[];
+    holderName: string;
+    bank: string;
+    lastDigits: string;
+    createdAt: string;
+    createdBy: string | null;
+    status: "PENDING" | "IN_BATCH" | "PAID";
+    paidAt: string | null;
+  } | null;
+}
+
+export function getRefundableOrders(): Promise<{ reasons: string[]; days: number; orders: RefundableOrder[] }> {
+  return apiRequest(`/api/v1/ops/orders/refunds`);
+}
+
+export function registerOrderRefund(
+  orderId: string,
+  body: {
+    items: { orderItemId: string; quantity: number }[];
+    reason: string;
+    account: { bank: string; accountType: "SAVINGS" | "CHECKING"; accountNumber: string; holderName: string; holderDocument: string };
+  },
+): Promise<RefundableOrder> {
+  return apiRequest<RefundableOrder>(`/api/v1/ops/orders/${orderId}/refund`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
 export function getOperationalDeliveries(
   tenantCode: string,
   branchCode: string,
@@ -2283,7 +2347,7 @@ export interface BankAccount {
   updatedAt: string;
 }
 export interface SettlementDay { date: string; orders: number; sales: number; commission: number; net: number; status: 'PENDING' | 'PAID'; paidAt: string | null }
-export interface SettlementOrder { date: string; orderNumber: string; summary: string; live: boolean; sales: number; commission: number; net: number }
+export interface SettlementOrder { date: string; orderNumber: string; summary: string; live: boolean; refund?: boolean; sales: number; commission: number; net: number }
 export interface Settlements {
   today: string;
   banks?: string[];

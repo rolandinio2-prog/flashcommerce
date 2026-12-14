@@ -124,3 +124,7 @@ Pega en el chat nuevo: «Lee `design/app/HANDOFF.md` y continúa con el pendient
 App (fastpay-app.pen, «App repartidor», fila y=2000): `Mis ganancias` amX0o, `Mis ganancias con efectivo pendiente` GoYFW, `Cuenta para depósitos` jqH7F, `Cuenta para depósitos con corrección` DJ4dq, `Mi cuenta con ganancias` w7JT6L.
 Web (fastpay-web.pen): `Administración, liquidaciones con repartidores` Ek8tX (LQ1), `Administración, equipo, repartidores` za7Dk (W4).
 Plataforma (fastpay-platform.pen): `Plataforma, depósitos del día con repartidores` XVbu6 (LQ2).
+
+## LQ5, devoluciones: lote en Pencil (2026-12-13, pendiente de aprobación)
+- App clientes: `Seguimiento, devolución en proceso` TFLOU y `Seguimiento, devuelto` fuUGe (copias de `Seguimiento` sin mapa ni repartidor).
+- Web y plataforma: ver design/web/PLAN.md «LQ5, pantallas y validación».
