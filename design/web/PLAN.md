@@ -583,7 +583,7 @@ Desvíos:
 ### LQ5, pantallas y validación (2026-12-13)
 - `fastpay-web.pen`, página «LQ5 Devoluciones» (Pk589): `Ops, pedido entregado con QR` hbQQN, `Ops, registrar devolución` EN8v4, `Ops, pedido con devolución registrada` aJ6AY, `Administración, liquidaciones con devolución` dF1yC.
 - `fastpay-platform.pen`, LQ2 Depósitos: `Plataforma, depósitos del día con devolución` WBuKW (fila del cliente QMOmD).
-- `fastpay-app.pen`, App clientes: `Seguimiento, devolución en proceso` TFLOU, `Seguimiento, devuelto` fuUGe.
+- `fastpay-app.pen`, App clientes: `Seguimiento, devolución en proceso` FeB1t, `Seguimiento, devuelto` T99xqh (antes TFLOU / fuUGe).
 - design-validator: APROBADO CON OBSERVACIONES. Corregido: botón del tablero de fondo que había cambiado a «Volver»; nota al cliente de qué se devuelve y qué no (envío). En código, la fila completa del producto es el objetivo táctil (≥44 px), no solo la casilla de 22 px. «¿Dudas con tu devolución?» mantiene el estilo de ayuda de la app.
 
 ### LQ5, paso a código (2026-12-13)

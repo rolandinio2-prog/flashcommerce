@@ -188,6 +188,7 @@ export interface TrackingOrderRow {
 
   tenant_code: string;
   tenant_name: string;
+  tenant_whatsapp?: string | null;
 
   branch_code: string;
   branch_name: string;

@@ -157,8 +157,11 @@
 .facts > div { display: flex; justify-content: space-between; gap: 12px; }
 .facts dt { color: var(--piedra); }
 .facts dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
-.backButton { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; background: var(--primario-suave); color: var(--primario-texto); font-size: 15px; font-weight: 600; text-decoration: none; }
-.backButton:focus-visible, .backFloating:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
+.helpButton { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 14px; background: var(--primario-suave); color: var(--primario-texto); font-size: 15px; font-weight: 600; text-decoration: none; }
+.helpButton svg { width: 20px; height: 20px; flex: none; }
+/* With «¿Problemas con tu pedido?» (Pencil WlBh0) as the colored action, going back is a quiet outline. */
+.backButton { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 14px; border: 1px solid var(--linea); background: var(--blanco); color: var(--tinta); font-size: 15px; font-weight: 600; text-decoration: none; }
+.helpButton:focus-visible, .backButton:focus-visible, .backFloating:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
 .v3 .warning { margin: 0; }
 .mapTop > div:first-child { border-radius: 0; min-height: 0; }
 .mapTop > p:not([class]):not([role]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }

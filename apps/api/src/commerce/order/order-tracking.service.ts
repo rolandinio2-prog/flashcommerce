@@ -57,6 +57,8 @@ export class OrderTrackingService {
 
             t.code as tenant_code,
             t.name as tenant_name,
+            -- The store's WhatsApp for «¿Problemas con tu pedido?» (Pencil WlBh0).
+            (select tb.whatsapp from public.tenant_branding tb where tb.tenant_id = t.id) as tenant_whatsapp,
 
             b.code as branch_code,
             b.name as branch_name
@@ -201,6 +203,8 @@ export class OrderTrackingService {
         code: order.tenant_code,
 
         name: order.tenant_name,
+
+        whatsapp: order.tenant_whatsapp ?? null,
       },
 
       branch: {

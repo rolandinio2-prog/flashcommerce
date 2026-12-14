@@ -419,6 +419,8 @@ export interface CreatedOrder {
   tenant: {
     code: string;
     name?: string;
+    /** The store's WhatsApp (tracking only). */
+    whatsapp?: string | null;
   };
 
   branch: {
