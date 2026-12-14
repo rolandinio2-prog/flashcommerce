@@ -249,6 +249,11 @@ export interface OpsOrderRow {
 
   operational_delivery_id: string | null;
   operational_delivery_status: string | null;
+  operational_delivery_carrier?: 'FASTPAY' | 'STORE' | null;
+  store_carrier_name?: string | null;
+  store_driver?: string | null;
+  store_tracking_url?: string | null;
+  platform_delivery?: boolean | null;
   operational_assignment_id: string | null;
   operational_assignment_status: string | null;
   operational_assignment_accepted_at: string | Date | null;

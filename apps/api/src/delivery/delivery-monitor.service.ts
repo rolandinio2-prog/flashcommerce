@@ -237,6 +237,8 @@ export class DeliveryMonitorService {
             -- Only orders the business accepted: a QR the customer never paid
             -- leaves a CREATED delivery behind that is not real work.
             and o.status not in ('PENDING', 'CANCELLED')
+            -- V6: the store's own delivery is not on the FastPay monitor.
+            and d.carrier = 'FASTPAY'
             and d.status in (
               'CREATED',
               'WAITING_ASSIGNMENT',

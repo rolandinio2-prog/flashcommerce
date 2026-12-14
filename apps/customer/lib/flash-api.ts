@@ -321,6 +321,24 @@ export function markOrderShipped(orderId: string, value: { carrier: string; wayb
   return apiRequest<{ shipment: ShipmentInfo }>('/api/v1/ops/shipping/orders/' + encodeURIComponent(orderId) + '/shipped?carrier=' + encodeURIComponent(value.carrier) + '&waybill=' + encodeURIComponent(value.waybill), { method: 'POST', body: value.receipt, headers: { 'Content-Type': value.receipt.type } });
 }
 
+/** V6 «Entregar con tu delivery»: the company, optional driver and tracking link. */
+export type StoreCarrier = "YANGO" | "PEDIDOSYA" | "OWN" | "OTHER";
+export interface StoreDeliveryForm { carrier: StoreCarrier; otherName?: string; driver?: string; trackingUrl?: string }
+export interface StoreDeliveryView { carrier: "FASTPAY" | "STORE"; status: string; company: string | null; driver: string | null; trackingUrl: string | null; sentAt: string | null }
+const storeDeliveryPath = (orderId: string) => '/api/v1/ops/store-delivery/orders/' + encodeURIComponent(orderId);
+export function sendWithStoreDelivery(orderId: string, value: StoreDeliveryForm) {
+  return apiRequest<{ delivery: StoreDeliveryView }>(storeDeliveryPath(orderId) + '/send', { method: 'POST', body: JSON.stringify(value) });
+}
+export function updateStoreDelivery(orderId: string, value: StoreDeliveryForm) {
+  return apiRequest<{ delivery: StoreDeliveryView }>(storeDeliveryPath(orderId), { method: 'PATCH', body: JSON.stringify(value) });
+}
+export function markStoreDelivered(orderId: string) {
+  return apiRequest<{ delivery: StoreDeliveryView }>(storeDeliveryPath(orderId) + '/delivered', { method: 'POST' });
+}
+export function getStoreDeliveryTracking(trackingToken: string, signal?: AbortSignal) {
+  return apiRequest<{ delivery: StoreDeliveryView | null }>('/api/v1/store-delivery/track/' + encodeURIComponent(trackingToken), { cache: 'no-store', signal });
+}
+
 const LIVE_KEY = "flash_live_origin";
 
 /** R4e: remembers for 2 hours that the shopper came from a live session (?live=<id> on the menu link). */
@@ -1406,6 +1424,11 @@ export interface OperationalOrder {
     memberCount: number;
     isShared: boolean;
 
+    /** V6: FastPay drivers or the store's own delivery; missing on an older API. */
+    carrier?: "FASTPAY" | "STORE";
+    platformDelivery?: boolean;
+    store?: { company: string; driver: string | null; trackingUrl: string | null } | null;
+
     assignment: {
       id: string;
       status: string | null;
@@ -2243,7 +2266,7 @@ export interface GarmentVariants {id:string;name:string;price:string;currency:st
 export function getGarmentVariants(id:string,signal?:AbortSignal){return apiRequest<GarmentVariants>('/api/v1/ops/branch-configuration/products/'+encodeURIComponent(id)+'/variants',{cache:'no-store',signal});}
 export function saveGarmentVariants(id:string,value:{revision:string;colors:GarmentColor[];sizes:string[];cells:GarmentCell[];reason:string}){return apiRequest<{saved:true;combinations:number}>('/api/v1/ops/branch-configuration/products/'+encodeURIComponent(id)+'/variants',{method:'PATCH',body:JSON.stringify(value)});}
 export function saveBranchCatalogProduct(id:string,value:{revision:string;price:string;available:boolean;reason:string}){return apiRequest('/api/v1/ops/branch-configuration/products/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify(value)});}
-export function getPublicBranchServices(tenant:string,branch:string,signal?:AbortSignal){return apiRequest<{available:Record<BranchServiceKey,boolean>;cashOnDelivery?:boolean;delivery?:{etaMin:number;etaMax:number;feeFrom:number|null;minimumOrder:number|null}|null;pickupMinutes?:number|null}>('/api/v1/catalog/services?tenant='+encodeURIComponent(tenant)+'&branch='+encodeURIComponent(branch),{cache:'no-store',signal});}
+export function getPublicBranchServices(tenant:string,branch:string,signal?:AbortSignal){return apiRequest<{available:Record<BranchServiceKey,boolean>;cashOnDelivery?:boolean;storeDelivery?:boolean;delivery?:{etaMin:number;etaMax:number;feeFrom:number|null;minimumOrder:number|null}|null;pickupMinutes?:number|null}>('/api/v1/catalog/services?tenant='+encodeURIComponent(tenant)+'&branch='+encodeURIComponent(branch),{cache:'no-store',signal});}
 
 export interface ProductCategoryOption {id:string;name:string;slug:string;}
 export interface ProductCreation {requestId:string;name:string;description:string;categoryId:string;price:string;available:boolean;presentations:{label:string;price:string}[];reason:string;}
@@ -2328,7 +2351,7 @@ export function publishStoreDesign(){return apiRequest<StoreDesign>(DESIGN+'/pub
 
 /** W5 Administración, delivery: the branch's delivery switch and zones (radius around the branch). */
 export interface StaffDeliveryZone{id:string;name:string;radiusKm:number|null;fee:number;minimumOrder:number;etaMin:number;etaMax:number;active:boolean}
-export interface StaffDeliveryZones{deliveryEnabled:boolean;originAddress:string|null;origin:{latitude:number;longitude:number}|null;zones:StaffDeliveryZone[]}
+export interface StaffDeliveryZones{deliveryEnabled:boolean;platformDelivery?:boolean;originAddress:string|null;origin:{latitude:number;longitude:number}|null;zones:StaffDeliveryZone[]}
 export type StaffDeliveryZoneInput=Omit<StaffDeliveryZone,'id'>;
 const ZONES='/api/v1/staff/delivery-zones';
 export function getStaffDeliveryZones(signal?:AbortSignal){return apiRequest<StaffDeliveryZones>(ZONES,{cache:'no-store',signal});}
@@ -2420,11 +2443,12 @@ export function submitPayoutVerification(input:PayoutVerificationInput){return a
 
 /** A4 «Mi plan»: plan, plan change and one month paid with a FastPay QR. */
 export interface SellerPlanOption{code:string;name:string;description:string;monthlyPrice:number}
-export interface SellerPlan{plans:SellerPlanOption[];planCode:string;nextPlanCode:string|null;paidUntil:string;trial:boolean;state:'ACTIVE'|'DUE_SOON'|'GRACE'|'OVERDUE'|'SUSPENDED';nextPeriod:{from:string;to:string};canSimulatePayment?:boolean;payments:{amount:number;paidAt:string;planName:string}[]}
-export interface PlanPayment{id:string;status:'CREATED'|'PAID'|'EXPIRED'|'CANCELLED';planName:string;amount:number;periodFrom:string;periodTo:string;qrPayload:string|null;qrContentType:'TEXT'|'IMAGE_BASE64'|null;qrMimeType:string|null;expiresAt:string;paidAt:string|null;email:string|null}
+export interface PlanUpgradeQuote{amount:number;daysLeft:number;monthDays:number;difference:number;from:string;to:string}
+export interface SellerPlan{plans:SellerPlanOption[];upgrades?:Record<string,PlanUpgradeQuote>;planCode:string;nextPlanCode:string|null;paidUntil:string;trial:boolean;state:'ACTIVE'|'DUE_SOON'|'GRACE'|'OVERDUE'|'SUSPENDED';nextPeriod:{from:string;to:string};canSimulatePayment?:boolean;payments:{amount:number;paidAt:string;planName:string}[]}
+export interface PlanPayment{id:string;status:'CREATED'|'PAID'|'EXPIRED'|'CANCELLED';planName:string;amount:number;periodFrom:string;periodTo:string;qrPayload:string|null;qrContentType:'TEXT'|'IMAGE_BASE64'|null;qrMimeType:string|null;expiresAt:string;paidAt:string|null;email:string|null;kind?:'MONTH'|'UPGRADE'}
 const PLAN='/api/v1/ops/plan';
 export function getSellerPlan(signal?:AbortSignal){return apiRequest<SellerPlan>(PLAN,{cache:'no-store',signal});}
 export function changeSellerPlan(plan:string){return apiRequest<SellerPlan>(PLAN,{method:'PUT',body:JSON.stringify({plan})});}
-export function createPlanPayment(phone?:string){return apiRequest<PlanPayment>(PLAN+'/payments',{method:'POST',body:JSON.stringify(phone?{phone}:{})});}
+export function createPlanPayment(phone?:string,upgrade?:boolean){return apiRequest<PlanPayment>(PLAN+'/payments',{method:'POST',body:JSON.stringify({...(phone?{phone}:{}),...(upgrade?{upgrade:true}:{})})});}
 export function getPlanPayment(id:string,signal?:AbortSignal){return apiRequest<PlanPayment>(`${PLAN}/payments/${encodeURIComponent(id)}`,{cache:'no-store',signal});}
 export function simulatePlanPaymentPaid(id:string){return apiRequest<PlanPayment>(`${PLAN}/payments/${encodeURIComponent(id)}/simulate-paid`,{method:'POST',body:'{}'});}

@@ -158,8 +158,9 @@ export class StaffDeliveryZonesService {
       latitude: string | null;
       longitude: string | null;
       address: string | null;
+      platform_delivery: boolean;
     }>(
-      `select b.delivery_enabled, b.delivery_origin_latitude::text as latitude, b.delivery_origin_longitude::text as longitude, b.delivery_origin_address as address
+      `select b.delivery_enabled, public.tenant_platform_delivery_v1(b.tenant_id) as platform_delivery, b.delivery_origin_latitude::text as latitude, b.delivery_origin_longitude::text as longitude, b.delivery_origin_address as address
        from public.branches b
        join public.tenants t on t.id=b.tenant_id
        join public.staff_user_branches sb on sb.tenant_id=b.tenant_id and sb.branch_id=b.id and sb.user_id=$3::uuid
@@ -185,6 +186,8 @@ export class StaffDeliveryZonesService {
     );
     return {
       deliveryEnabled: b.delivery_enabled,
+      // V6: FastPay drivers (plan Tienda + Envíos) or the store's own delivery.
+      platformDelivery: b.platform_delivery,
       origin:
         b.latitude != null && b.longitude != null
           ? { latitude: Number(b.latitude), longitude: Number(b.longitude) }

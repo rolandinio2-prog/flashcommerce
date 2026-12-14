@@ -58,3 +58,13 @@
 
 .paid { align-items: center; text-align: center; padding-top: 24px; }
 .paidIcon { width: 64px; height: 64px; border-radius: 32px; display: grid; place-items: center; background: var(--ok); color: var(--blanco); }
+
+/* V6 «Activar repartidores FastPay» (yCD7H): pay the difference and the plan is active at once. */
+.upgrade { display: flex; flex-direction: column; gap: 14px; padding: 20px; border: 2px solid var(--primario); border-radius: 14px; background: var(--blanco); }
+.upgradeTitle { margin: 0; font-size: 18px; font-weight: 600; color: var(--tinta); }
+.upgradeRows { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.upgradeRows > div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--piedra); }
+.upgradeRows dd { margin: 0; font-weight: 500; color: var(--tinta); font-variant-numeric: tabular-nums; }
+.upgradeTotal { padding-top: 10px; border-top: 1px solid var(--linea); }
+.upgradeTotal dt { font-size: 15px; font-weight: 600; color: var(--tinta); }
+.upgradeTotal dd { font-size: 18px; font-weight: 700; }

@@ -60,7 +60,8 @@ export class MarketplaceService {
     const r = await this.db.query<StoreRow>(
       `select t.code as tenant_code, t.name as tenant_name, t.store_subdomain, t.business_category,
               tb.logo_image_id::text as logo_image_id, tb.cover_image_id::text as cover_image_id, tb.brand_color,
-              b.code as branch_code, b.name as branch_name, b.delivery_enabled, b.cash_on_delivery_enabled,
+              b.code as branch_code, b.name as branch_name, b.delivery_enabled,
+              (b.cash_on_delivery_enabled and public.tenant_platform_delivery_v1(t.id)) as cash_on_delivery_enabled,
               s.states,
               exists (select 1 from public.live_sessions l
                        where l.tenant_id = t.id and l.branch_id = b.id and l.status = 'LIVE') as live_now,

@@ -1,0 +1,19 @@
+/* V6 «Delivery externo»: Ops sends a delivery order with the store's own delivery. */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; border: 0; margin: 0; padding: 0; }
+.chips legend { margin-bottom: 6px; padding: 0; font-size: 13px; font-weight: 600; }
+.chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); font-size: 14px; font-weight: 500; color: var(--tinta); cursor: pointer; }
+.chip:has(input:checked) { border: 2px solid var(--primario); background: var(--primario-suave); font-weight: 600; color: var(--primario); }
+.chip:has(input:focus-visible) { outline: 3px solid var(--primario); outline-offset: 2px; }
+.optional { font-weight: 400; color: var(--piedra); }
+
+.onTheWay { margin-top: 16px; display: grid; gap: 4px; padding: 16px; border-radius: 14px; background: var(--ok-suave); font-size: 13px; line-height: 1.5; color: var(--tinta); }
+.onTheWay p { margin: 0; }
+.onTheWayTitle { font-size: 15px; font-weight: 600; color: var(--ok); }
+.onTheWay a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--tinta); }
+.actions { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.secondary, .primary { min-height: 52px; padding: 0 12px; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.secondary { border: 1px solid var(--linea); background: var(--blanco); color: var(--tinta); }
+.primary { border: 0; background: var(--primario); color: var(--blanco); }
+.primary:disabled, .secondary:disabled { opacity: 0.6; cursor: default; }
+.alt { margin-top: 12px; width: 100%; }
+.error { margin: 8px 0 0; font-size: 14px; font-weight: 600; color: var(--tinta); }

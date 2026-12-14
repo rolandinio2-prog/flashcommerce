@@ -77,7 +77,7 @@ function ZoneMap({ zones }: { zones: StaffDeliveryZone[] }) {
 }
 
 /** W5 Administración › Delivery: switch the branch's delivery on and keep its zones. */
-export default function AdminDeliveryZones({ onOpenLocation }: { onOpenLocation: () => void }) {
+export default function AdminDeliveryZones({ onOpenLocation, onOpenPlan }: { onOpenLocation: () => void; onOpenPlan?: () => void }) {
   const [data, setData] = useState<StaffDeliveryZones | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -162,7 +162,36 @@ export default function AdminDeliveryZones({ onOpenLocation }: { onOpenLocation:
       <section className={s.card} aria-labelledby="delivery-title">
         <div className={s.cardHead}>
           <h2 id="delivery-title" className={s.cardTitle}>Delivery a domicilio</h2>
-          <p className={s.help}>Tus clientes ven «Delivery» al confirmar el pedido cuando está encendido y hay al menos una zona activa.</p>
+          <p className={s.help}>
+            {data.platformDelivery === false
+              ? "Tus clientes ven «Delivery» al confirmar el pedido cuando está encendido y hay al menos una zona activa. Pagan con QR antes de que despaches."
+              : "Tus clientes ven «Delivery» al confirmar el pedido cuando está encendido y hay al menos una zona activa."}
+          </p>
+        </div>
+
+        {/* Design V6 `Administración, delivery con tu propio delivery` (rvLBw): who carries the orders. */}
+        <div className={s.carrierModes} role="group" aria-labelledby="carrier-title">
+          <h3 id="carrier-title" className={s.itemName}>¿Quién lleva tus pedidos?</h3>
+          {(data.platformDelivery === false
+            ? [
+                { key: "store", on: true, name: "Tu delivery", text: "Yango, PedidosYa o tus motos. Tú lo contratas y te quedas con el envío.", tag: "Incluido en tu plan" },
+                { key: "fastpay", on: false, name: "Repartidores FastPay", text: "Te asignamos un repartidor y tu cliente lo sigue en el mapa. Bs 100 más al mes; puedes seguir usando tu delivery.", tag: null },
+              ]
+            : [
+                { key: "fastpay", on: true, name: "Repartidores FastPay", text: "Te asignamos un repartidor y tu cliente lo sigue en el mapa.", tag: "Incluido en tu plan" },
+                { key: "store", on: false, name: "Tu delivery", text: "Cuando no hay repartidores, envía un pedido con Yango, PedidosYa o tus motos desde Pedidos.", tag: "Por pedido" },
+              ]
+          ).map((m) => (
+            <div key={m.key} className={`${s.carrierMode} ${m.on ? s.carrierModeOn : ""}`}>
+              <span className={`${s.carrierRadio} ${m.on ? s.carrierRadioOn : ""}`} aria-hidden="true" />
+              <span className={s.grow}>
+                <strong className={s.itemName}>{m.name}{m.on && <span className="sr-only"> (lo que usas ahora)</span>}</strong>
+                <span className={s.help}>{m.text}</span>
+              </span>
+              {m.tag ? <span className={s.carrierTag}>{m.tag}</span>
+                : onOpenPlan && <button type="button" className={s.btn} onClick={onOpenPlan}>Activar</button>}
+            </div>
+          ))}
         </div>
 
         <button

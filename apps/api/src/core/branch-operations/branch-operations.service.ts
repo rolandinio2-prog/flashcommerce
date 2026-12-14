@@ -247,6 +247,7 @@ export class BranchOperationsService {
     const r = await this.db.query<{
       delivery_enabled: boolean;
       cash_on_delivery_enabled: boolean;
+      store_delivery: boolean;
       business_category: string;
       offered_services: string[] | null;
       states: ServiceStates | null;
@@ -256,7 +257,8 @@ export class BranchOperationsService {
       eta_min: number | null;
       eta_max: number | null;
     }>(
-      `select b.delivery_enabled,b.cash_on_delivery_enabled,t.business_category,t.offered_services,s.states,b.delivery_default_prep_minutes as prep_minutes,
+      `select b.delivery_enabled,(b.cash_on_delivery_enabled and public.tenant_platform_delivery_v1(t.id)) as cash_on_delivery_enabled,
+          not public.tenant_platform_delivery_v1(t.id) as store_delivery,t.business_category,t.offered_services,s.states,b.delivery_default_prep_minutes as prep_minutes,
           z.fee_from::text as fee_from,z.minimum_order::text as minimum_order,z.eta_min,z.eta_max
    from public.branches b join public.tenants t on t.id=b.tenant_id
    left join public.branch_service_settings s on s.tenant_id=b.tenant_id and s.branch_id=b.id
@@ -281,6 +283,8 @@ export class BranchOperationsService {
       available,
       // How the customer may pay a delivery order: QR always, cash only where the branch allows it.
       cashOnDelivery: available.DELIVERY && row.cash_on_delivery_enabled,
+      // V6: the store sends delivery orders with its own delivery (Yango, PedidosYa…), paid with QR first.
+      storeDelivery: available.DELIVERY && row.store_delivery,
       // What the store header shows: delivery time window, cheapest fee and smallest minimum.
       delivery:
         available.DELIVERY && row.eta_min != null && row.eta_max != null
