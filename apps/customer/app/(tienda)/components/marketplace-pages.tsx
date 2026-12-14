@@ -78,20 +78,21 @@ export function MarketplaceLives() {
 
 const PAGE = 12;
 
-/** «Ver todas las tiendas»: every store, filtered by rubro. */
+/** M3 «Todas las tiendas» (design: mcas7, CzXbP): every verified store, filtered by rubro. */
 export function MarketplaceStores() {
   const [stores, setStores] = useState<MarketplaceStore[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [rubro, setRubro] = useState<BusinessCategory | null>(null);
   const [shown, setShown] = useState(PAGE);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
     getMarketplaceStores(controller.signal)
-      .then((r) => setStores(r.stores))
+      .then((r) => { setStores(r.stores); setFailed(false); })
       .catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();
-  }, []);
+  }, [attempt]);
 
   const categories = (Object.keys(RUBROS) as BusinessCategory[]).filter((c) => stores?.some((st) => st.category === c));
   const list = (stores ?? []).filter((st) => !rubro || st.category === rubro);
@@ -110,7 +111,12 @@ export function MarketplaceStores() {
           ))}
         </div>
       )}
-      {failed && <p role="alert" className={s.error}>No pudimos cargar las tiendas. Revisa tu conexión y vuelve a intentarlo.</p>}
+      {failed && !stores && (
+        <div role="alert" className={s.error}>
+          <p>No pudimos cargar las tiendas. Revisa tu conexión y vuelve a intentarlo.</p>
+          <button type="button" className={s.emptyAction} onClick={() => { setFailed(false); setAttempt((n) => n + 1); }}>Reintentar</button>
+        </div>
+      )}
       {!stores && !failed && <p className={s.sectionText} role="status">Cargando tiendas…</p>}
       {stores && !list.length && <p className={s.empty}>Todavía no hay tiendas abiertas. Vuelve pronto.</p>}
       <ul className={s.storeGrid}>

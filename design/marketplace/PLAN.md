@@ -95,6 +95,12 @@ Todos los lotes fueron aprobados por el usuario: M1, M2, T1, T2 y T3.
   - la tarjeta de subasta en el celular incluye «termina en mm:ss»;
   - el pie de página sigue sin Ayuda, Términos y Privacidad hasta el lote de páginas legales;
   - «Todos los vivos» sin vivos muestra un estado vacío que no tiene pantalla en Pencil: «Ahora no hay ningún vivo» con el botón «Ver tiendas».
+- Ajuste de «Todas las tiendas» (rama feat/marketplace-todas-tiendas, 2026-12-14), según mcas7 y CzXbP:
+  - grilla con espacio de 16, 2 columnas desde 600 px y 4 desde 900 px; interior de la tarjeta de 12 (celular) y 16 (computadora); nombre de 16 px;
+  - 56 px entre el filtro y la grilla, y botones del filtro con 16 de relleno en computadora;
+  - el error trae el botón «Reintentar»;
+  - desvío: sin tiendas muestra «Todavía no hay tiendas abiertas. Vuelve pronto.», que no tiene pantalla en Pencil;
+  - desvío: «Crear mi tienda» también sigue en la barra del celular (CzXbP solo tiene Volver y el buscador). Pendiente de decisión, porque la barra es compartida con los vivos y los pedidos.
 
 ## Notas de validación
 ### M2 (2026-12-10): RECHAZADO, luego corregido
