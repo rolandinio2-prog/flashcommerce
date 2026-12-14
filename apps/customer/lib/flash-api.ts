@@ -1651,6 +1651,8 @@ export interface RefundableOrder {
   commission: number;
   doneAt: string;
   paidAt: string | null;
+  /** The driver who delivered it, for «Entregado por …». */
+  driverName?: string | null;
   deadline: string;
   items: { id: string; name: string; quantity: number; lineTotal: number }[];
   history: { at: string; status: string }[];
