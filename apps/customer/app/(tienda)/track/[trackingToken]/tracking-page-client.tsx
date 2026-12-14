@@ -71,6 +71,7 @@ function trackingErrorMessage(error: unknown): string {
   return "No pudimos actualizar el pedido. Intenta nuevamente en unos segundos.";
 }
 
+function ChatIcon() { return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>; }
 function BackIcon() { return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m10 6-6 6 6 6M4 12h16"/></svg>; }
 export function confirmationHref(order: CreatedOrder, token: string) {
   return '/menu/'+encodeURIComponent(order.tenant.code)+'/'+encodeURIComponent(order.branch.code)+'#order='+encodeURIComponent(token);
@@ -153,6 +154,10 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
   const refund=order.refund??null;
   const refundDone=Boolean(refund?.paidAt);
   const refundBank=refund?refund.bank.replace(/^Banco\s+/i,''):'';
+  // Pencil WlBh0: help goes to the store's WhatsApp (set in Administración, Tienda); hidden without it.
+  const waDigits=(order.tenant.whatsapp??'').replace(/\D/g,'');
+  const waNumber=waDigits.length===8?`591${waDigits}`:waDigits;
+  const helpHref=waNumber.length>=8?`https://wa.me/${waNumber}?text=${encodeURIComponent(`Hola, tengo una consulta sobre ${refund?'la devolución de mi':'mi'} pedido #${order.orderNumber}.`)}`:null;
   const seconds=fcG4114DeliveryLocation?.route?.durationSeconds;
   const eta=shipment?(shipped?`Llega en ${shipment.eta} a la oficina de ${shipment.carrier}`:order.paymentStatus==='PAID'?`Va a ${shipment.city.name}. Te avisamos cuando lo despachemos.`:'Paga con QR para que despachemos tu pedido.'):enRoute&&typeof seconds==='number'&&Number.isFinite(seconds)&&seconds>=0?`Llega en unos ${Math.max(1,Math.ceil(seconds/60))} minutos`:arrived?'El repartidor está en tu dirección':STATUS_MESSAGES[order.status];
   const showMap=!refund&&isDelivery&&Boolean(fcG4114DeliveryLocation?.destination||fcG4114DeliveryLocation?.branchOrigin);
@@ -241,6 +246,7 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
       </section>
       {/* L3: opt in to the store's live notices (FastPay app only, starts unchecked). */}
       <FollowFromOrder tenant={order.tenant.code} branch={order.branch.code} store={order.tenant.name||order.branch.name||order.branch.code} />
+      {helpHref&&<a className={styles.helpButton} href={helpHref} target="_blank" rel="noopener"><ChatIcon/>{refund?'¿Dudas con tu devolución?':'¿Problemas con tu pedido?'}<span className={styles.srOnly}> (abre WhatsApp de la tienda)</span></a>}
       <a className={styles.backButton} href={backHref}>Volver al pedido</a>
     </div>
   </div></main>;
