@@ -3,32 +3,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
 
 import { getMarketplaceLive, type BusinessCategory, type MarketplaceLive, type MarketplaceStore } from '../../../lib/flash-api';
-import { formatMoney } from '../../../lib/money';
 import {
-  Countdown, MarketBar, MarketFooter, MpIcon, RUBROS, SELL_URL, StoreLogo, liveHref, storeHref,
+  AuctionReel, LiveReel, MarketBar, MarketFooter, MpIcon, RUBROS, SELL_URL, SearchForm, StoreCard, storeHref,
 } from './marketplace-shared';
 import s from './marketplace.module.css';
 
 /* M1 «Marketplace, inicio» (design/marketplace/fastpay-marketplace.pen: s8VQM computadora, Xt6TO celular). */
-
-function SearchForm({ big }: { big?: boolean }) {
-  return (
-    <form action="/tiendas/buscar" method="get" role="search" className={big ? s.heroSearch : s.barSearch}>
-      <label className={s.searchField}>
-        <MpIcon name="search" />
-        <span className={s.sr}>Buscar productos, tiendas o vivos</span>
-        <input type="search" name="q" minLength={2} maxLength={60} required placeholder={big ? '¿Qué estás buscando hoy?' : 'Busca productos, tiendas o vivos'} autoComplete="off" />
-      </label>
-      {big && <button type="submit" className={s.searchButton}>Buscar</button>}
-    </form>
-  );
-}
-
-function storeStatus(store: MarketplaceStore) {
-  if (store.liveNow) return { label: 'En vivo ahora', tone: s.statusLive };
-  if (store.branches.some((b) => b.open)) return { label: 'Abierto', tone: s.statusOpen };
-  return { label: 'Cerrado por ahora', tone: s.statusClosed };
-}
 
 export default function MarketplaceHome({ stores, loadError, currentOrder }: {
   stores: MarketplaceStore[] | null;
@@ -91,34 +71,11 @@ export default function MarketplaceHome({ stores, loadError, currentOrder }: {
                 <h2 id="live-title" className={s.sectionTitle}>En vivo y subastas</h2>
                 <p className={s.sectionText}>Entra al vivo, pide con «Lo quiero» o puja antes de que termine el tiempo.</p>
               </div>
+              <a href="/tiendas/vivos" className={s.seeAll}>Ver todos<span className={s.seeAllWide}> los vivos</span><MpIcon name="chevron" className={s.seeAllIcon} /></a>
             </div>
             <ul className={s.reels}>
-              {lives.map((l) => (
-                <li key={l.id}>
-                  <a className={s.reel} href={liveHref(l.store.code, l.store.branchCode)} style={l.thumbnailUrl ? { backgroundImage: `url(${l.thumbnailUrl})` } : undefined}>
-                    <span className={s.tagLive}>En vivo</span>
-                    <span className={s.reelFoot}>
-                      <span className={s.reelStore}>{l.store.name}</span>
-                      <span className={s.reelTitle}>{l.title}</span>
-                      {l.viewers > 0 && <span className={s.reelData}>{l.viewers === 1 ? '1 persona mirando' : `${l.viewers} personas mirando`}</span>}
-                      <span className={s.reelButton}>Entrar al vivo</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-              {auctions.map((a) => (
-                <li key={a.id}>
-                  <a className={s.reel} href={liveHref(a.store.code, a.store.branchCode)} style={a.imageUrl ? { backgroundImage: `url(${a.imageUrl})` } : undefined}>
-                    <span className={s.tagAuction}><MpIcon name="gavel" className={s.tagIcon} />Subasta</span>
-                    <span className={s.reelFoot}>
-                      <span className={s.reelStore}>{a.store.name}</span>
-                      <span className={s.reelTitle}>{a.productName}</span>
-                      <span className={s.reelBid}>Puja actual {formatMoney(a.price)}, termina en <Countdown endsAt={a.endsAt} /></span>
-                      <span className={`${s.reelButton} ${s.reelButtonBid}`}>Pujar</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
+              {lives.map((l) => <li key={l.id}><LiveReel live={l} /></li>)}
+              {auctions.map((a) => <li key={a.id}><AuctionReel auction={a} /></li>)}
             </ul>
           </section>
         )}
@@ -131,31 +88,13 @@ export default function MarketplaceHome({ stores, loadError, currentOrder }: {
               <h2 id="stores-title" className={s.sectionTitle}>Tiendas en FastPay</h2>
               <p className={s.sectionText}>Cada tienda tiene sus colores, sus promociones y su propio vivo.</p>
             </div>
+            {stores && stores.length > 0 && <a href="/tiendas/todas" className={s.seeAll}>Ver todas<span className={s.seeAllWide}> las tiendas</span><MpIcon name="chevron" className={s.seeAllIcon} /></a>}
           </div>
           {loadError && <p role="alert" className={s.error}>No pudimos cargar las tiendas. Revisa tu conexión y vuelve a intentarlo.</p>}
           {!stores && !loadError && <p className={s.sectionText} role="status">Cargando tiendas…</p>}
           {stores && !stores.length && <p className={s.empty}>Todavía no hay tiendas abiertas. Vuelve pronto.</p>}
           <ul className={s.storeRow}>
-            {(stores ?? []).map((st) => {
-              const status = storeStatus(st);
-              return (
-                <li key={st.code}>
-                  <a className={s.storeCard} href={storeHref(st)}>
-                    <span className={s.storeCover} style={st.coverUrl ? { backgroundImage: `url(${st.coverUrl})` } : { background: st.brandColor ?? 'var(--fondo)' }} />
-                    <span className={s.storeBody}>
-                      <span className={s.storeMark}>
-                        <StoreLogo name={st.name} logoUrl={st.logoUrl} color={st.brandColor} />
-                        <span className={s.storeText}>
-                          <span className={s.storeName}>{st.name}</span>
-                          <span className={s.storeRubro}>{RUBROS[st.category].label}</span>
-                        </span>
-                      </span>
-                      <span className={`${s.status} ${status.tone}`}>{status.label}</span>
-                    </span>
-                  </a>
-                </li>
-              );
-            })}
+            {(stores ?? []).slice(0, 8).map((st) => <li key={st.code}><StoreCard store={st} /></li>)}
           </ul>
         </div>
       </section>

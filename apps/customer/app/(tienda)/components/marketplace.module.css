@@ -161,6 +161,34 @@
   outline: 2px solid var(--primario); outline-offset: 2px;
 }
 
+/* M3 inner pages: all lives, all stores, my orders */
+.pageInner { padding-bottom: 0; }
+.ordersLink + .sellButton { margin-left: 0; }
+.ordersLink { margin-left: auto; min-height: 44px; padding: 0 8px; display: flex; align-items: center; font-weight: 600; font-size: 14px; text-decoration: none; }
+.seeAll { flex-shrink: 0; min-height: 44px; display: flex; align-items: center; gap: 4px; font-weight: 600; font-size: 14px; color: var(--primario-texto) !important; text-decoration: none; }
+.seeAllWide { display: none; }
+.seeAllIcon { width: 16px; height: 16px; }
+.pageSection { padding-bottom: 32px; }
+.pageSectionTitle { margin: 0; font-size: 20px; font-weight: 600; }
+.reelGrid { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.storeGrid { list-style: none; margin: 0; padding: 0 0 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.storeGrid .storeCover { height: 120px; }
+.chipRow { display: flex; gap: 8px; overflow-x: auto; margin: 0 calc(-1 * var(--pad)) 16px; padding: 0 var(--pad); }
+.chipButton { flex-shrink: 0; min-height: 44px; padding: 0 14px; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); color: var(--tinta); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.chipOn { background: var(--tinta); border-color: var(--tinta); color: var(--blanco); }
+.moreButton { width: 100%; min-height: 48px; margin-bottom: 32px; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); color: var(--tinta); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.emptyBox { background: var(--blanco); border-radius: 14px; padding: 32px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; margin-bottom: 32px; }
+.emptyTitle { margin: 0; font-size: 18px; font-weight: 600; }
+.emptyCta { margin-top: 8px; min-height: 48px; padding: 0 20px; border-radius: 12px; background: var(--primario); color: var(--blanco) !important; font-weight: 600; text-decoration: none; display: flex; align-items: center; }
+.orderList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.orderRow { background: var(--blanco); border-radius: 14px; padding: 16px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "logo text total" "status status button"; align-items: center; gap: 12px; }
+.orderRow > :first-child { grid-area: logo; width: 44px !important; height: 44px !important; }
+.orderText { grid-area: text; min-width: 0; display: flex; flex-direction: column; }
+.orderTotal { grid-area: total; font-weight: 600; font-variant-numeric: tabular-nums; }
+.orderStatus { grid-area: status; justify-self: start; }
+.orderButton { grid-area: button; min-height: 44px; padding: 0 16px; border: 1px solid var(--linea); border-radius: 12px; font-weight: 600; font-size: 14px; text-decoration: none; display: flex; align-items: center; }
+.orderNote { margin: 12px 0 32px; color: var(--piedra); font-size: 13px; }
+
 @media (min-width: 900px) {
   .page { --gap-section: 96px; --pad: 40px; padding-bottom: 0; }
   .barInner { flex-wrap: nowrap; gap: 24px; padding-block: 12px; }
@@ -226,4 +254,19 @@
   .productName { font-size: 15px; }
   .productPrice { font-size: 18px; }
   .sheet { display: none; }
+
+  .seeAllWide { display: inline; }
+  .pageSection { padding-bottom: 56px; }
+  .pageSectionTitle { font-size: 24px; }
+  .reelGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+  .reelGrid .reel { height: 460px; padding: 14px; }
+  .storeGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding-bottom: 96px; }
+  .chipRow { flex-wrap: wrap; margin: 0 0 32px; padding: 0; overflow: visible; }
+  .moreButton { width: auto; padding: 0 24px; margin: -64px auto 96px; display: block; }
+  .emptyBox { max-width: 880px; padding: 40px; margin-bottom: 96px; }
+  .orderList { max-width: 880px; }
+  .orderRow { padding: 20px; gap: 16px; grid-template-columns: auto minmax(0, 1fr) auto 96px auto; grid-template-areas: "logo text status total button"; }
+  .orderRow > :first-child { width: 48px !important; height: 48px !important; }
+  .orderTotal { text-align: right; font-size: 16px; }
+  .orderNote { max-width: 880px; margin-bottom: 96px; }
 }

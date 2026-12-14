@@ -2,11 +2,16 @@
 
 import { useEffect, useState } from 'react';
 
-import type { MarketplaceStore } from '../../../lib/flash-api';
+import type { MarketplaceLive, MarketplaceStore } from '../../../lib/flash-api';
+import { formatMoney } from '../../../lib/money';
+import { RUBROS } from './marketplace-rubros';
 export { RUBROS, rubroFromSlug } from './marketplace-rubros';
 import { storePath } from '../../../lib/store-wording';
 import { Icon, type IconName } from './fp-icons';
 import s from './marketplace.module.css';
+
+type MarketplaceLiveItem = MarketplaceLive['lives'][number];
+type MarketplaceAuction = MarketplaceLive['auctions'][number];
 
 /* M1/M2 marketplace (design/marketplace/fastpay-marketplace.pen, design/marketplace/PLAN.md). */
 
@@ -76,6 +81,7 @@ export function MarketBar({ search, back }: { search?: React.ReactNode; back?: s
         ) : null}
         <a href="/tiendas" className={`${s.brand} ${back ? s.brandWide : ''}`}>FastPay</a>
         {search ?? <span className={s.barSpacer} />}
+        <a href="/tiendas/pedidos" className={s.ordersLink}>Mis pedidos</a>
         <a href={SELL_URL} className={s.sellButton}>Crear mi tienda</a>
       </div>
     </header>
@@ -90,5 +96,83 @@ export function MarketFooter() {
         <a href={SELL_URL}>Crear mi tienda</a>
       </div>
     </footer>
+  );
+}
+
+/** The bar's search box (M1/M2): searches products, stores and lives. */
+export function SearchForm({ big, defaultValue }: { big?: boolean; defaultValue?: string }) {
+  return (
+    <form action="/tiendas/buscar" method="get" role="search" className={big ? s.heroSearch : s.barSearch}>
+      <label className={s.searchField}>
+        <MpIcon name="search" />
+        <span className={s.sr}>Buscar productos, tiendas o vivos</span>
+        <input type="search" name="q" defaultValue={defaultValue} minLength={2} maxLength={60} required placeholder={big ? '¿Qué estás buscando hoy?' : 'Busca productos, tiendas o vivos'} autoComplete="off" />
+      </label>
+      {big && <button type="submit" className={s.searchButton}>Buscar</button>}
+    </form>
+  );
+}
+
+/** Title block of the inner pages: breadcrumb (computer), title and summary. */
+export function PageHead({ crumb, title, summary }: { crumb: string; title: string; summary?: React.ReactNode }) {
+  return (
+    <header className={s.browseHead}>
+      <nav aria-label="Ruta" className={s.crumbs}><a href="/tiendas">Inicio</a><span aria-hidden="true">/</span><span>{crumb}</span></nav>
+      <h1 className={s.browseTitle}>{title}</h1>
+      {summary ? <p className={s.sectionText} aria-live="polite">{summary}</p> : null}
+    </header>
+  );
+}
+
+export function LiveReel({ live }: { live: MarketplaceLiveItem }) {
+  return (
+    <a className={s.reel} href={liveHref(live.store.code, live.store.branchCode)} style={live.thumbnailUrl ? { backgroundImage: `url(${live.thumbnailUrl})` } : undefined}>
+      <span className={s.tagLive}>En vivo</span>
+      <span className={s.reelFoot}>
+        <span className={s.reelStore}>{live.store.name}</span>
+        <span className={s.reelTitle}>{live.title}</span>
+        {live.viewers > 0 && <span className={s.reelData}>{live.viewers === 1 ? '1 persona mirando' : `${live.viewers} personas mirando`}</span>}
+        <span className={s.reelButton}>Entrar al vivo</span>
+      </span>
+    </a>
+  );
+}
+
+export function AuctionReel({ auction }: { auction: MarketplaceAuction }) {
+  return (
+    <a className={s.reel} href={liveHref(auction.store.code, auction.store.branchCode)} style={auction.imageUrl ? { backgroundImage: `url(${auction.imageUrl})` } : undefined}>
+      <span className={s.tagAuction}><MpIcon name="gavel" className={s.tagIcon} />Subasta</span>
+      <span className={s.reelFoot}>
+        <span className={s.reelStore}>{auction.store.name}</span>
+        <span className={s.reelTitle}>{auction.productName}</span>
+        <span className={s.reelBid}>Puja actual {formatMoney(auction.price)}, termina en <Countdown endsAt={auction.endsAt} /></span>
+        <span className={`${s.reelButton} ${s.reelButtonBid}`}>Pujar</span>
+      </span>
+    </a>
+  );
+}
+
+function storeStatus(store: MarketplaceStore) {
+  if (store.liveNow) return { label: 'En vivo ahora', tone: s.statusLive };
+  if (store.branches.some((b) => b.open)) return { label: 'Abierto', tone: s.statusOpen };
+  return { label: 'Cerrado por ahora', tone: s.statusClosed };
+}
+
+export function StoreCard({ store }: { store: MarketplaceStore }) {
+  const status = storeStatus(store);
+  return (
+    <a className={s.storeCard} href={storeHref(store)}>
+      <span className={s.storeCover} style={store.coverUrl ? { backgroundImage: `url(${store.coverUrl})` } : { background: store.brandColor ?? 'var(--fondo)' }} />
+      <span className={s.storeBody}>
+        <span className={s.storeMark}>
+          <StoreLogo name={store.name} logoUrl={store.logoUrl} color={store.brandColor} />
+          <span className={s.storeText}>
+            <span className={s.storeName}>{store.name}</span>
+            <span className={s.storeRubro}>{RUBROS[store.category].label}</span>
+          </span>
+        </span>
+        <span className={`${s.status} ${status.tone}`}>{status.label}</span>
+      </span>
+    </a>
   );
 }
