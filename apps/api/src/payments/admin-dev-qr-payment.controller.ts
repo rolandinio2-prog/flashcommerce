@@ -14,8 +14,8 @@ export class AdminDevQrPaymentController {
   constructor(private readonly service: AdminDevQrPaymentService) {}
 
   @Get('status')
-  getStatus() {
-    return this.service.getStatus();
+  getStatus(@Req() request: StaffAuthenticatedRequest) {
+    return this.service.getStatus(request.staff);
   }
 
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
