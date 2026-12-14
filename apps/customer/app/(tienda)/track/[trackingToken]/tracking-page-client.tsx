@@ -14,9 +14,10 @@ import {
   type PublicDeliveryLocation,
   type ShipmentInfo,
 } from "../../../../lib/flash-api";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { followOrderOnThisPhone } from "../../../../lib/customer-push";
 import { FollowFromOrder } from "../../components/live-follow";
+import { useTrackChanges, type TrackChange } from "../../../../lib/track-realtime";
 
 import {
   getOrderTracking,
@@ -104,6 +105,17 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
   const [fcG4114DeliveryLocationError,setFcG4114DeliveryLocationError]=useState<string|null>(null);
 
 
+  // Real time: the database signals a change and the page reads it at once; while the connection is up
+  // the polling below slows down to a safety refresh (order 30 s, location 60 s).
+  const orderSyncRef=useRef<{request():Promise<void>}|null>(null);
+  const locationSyncRef=useRef<{request():Promise<void>}|null>(null);
+  const realtimeUpRef=useRef(false);
+  const onTrackChange=useCallback((what:TrackChange)=>{
+    if(what!=='location')void orderSyncRef.current?.request();
+    if(what!=='order')void locationSyncRef.current?.request();
+  },[]);
+  const realtimeUp=useTrackChanges(trackingToken,isUuid(trackingToken)&&order?.status!=='COMPLETED'&&order?.status!=='CANCELLED',onTrackChange);
+  useEffect(()=>{realtimeUpRef.current=realtimeUp;},[realtimeUp]);
   useResetOnChange([trackingToken], () => {
     setOrder(null); setFcG4114DeliveryLocation(null); setFcG4114DeliveryLocationError(null);
     if (isUuid(trackingToken)) { setLoading(true); setError(null); } else { setError('El enlace de seguimiento no es válido.'); setLoading(false); }
@@ -115,10 +127,12 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
       onSnapshot: next => { setOrder(next); setError(null); setLoading(false); if (next.status === 'COMPLETED' || next.status === 'CANCELLED') sync.dispose(); },
       onError: error => { setError(trackingErrorMessage(error)); setLoading(false); },
       onLoading: () => {}, isVisible: () => document.visibilityState !== 'hidden',
+      intervalMs: () => realtimeUpRef.current ? 30000 : 5000,
     });
+    orderSyncRef.current = sync;
     const wake = () => { void sync.request(); };
     document.addEventListener('visibilitychange',wake); window.addEventListener('online',wake); wake();
-    return () => { sync.dispose(); document.removeEventListener('visibilitychange',wake); window.removeEventListener('online',wake); };
+    return () => { sync.dispose(); if (orderSyncRef.current === sync) orderSyncRef.current = null; document.removeEventListener('visibilitychange',wake); window.removeEventListener('online',wake); };
   }, [trackingToken]);
   useEffect(() => {
     if (!isUuid(trackingToken) || order?.orderType !== 'DELIVERY' || order.status === 'COMPLETED' || order.status === 'CANCELLED') return;
@@ -126,11 +140,13 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
       fetchSnapshot: signal => getOrderDeliveryLocation(trackingToken,signal),
       onSnapshot: value => { setFcG4114DeliveryLocation(value); setFcG4114DeliveryLocationError(null); },
       onError: error => setFcG4114DeliveryLocationError(error instanceof Error ? error.message : 'No se pudo actualizar la ubicación.'),
-      onLoading: () => {}, isVisible: () => document.visibilityState !== 'hidden', intervalMs:10000,
+      onLoading: () => {}, isVisible: () => document.visibilityState !== 'hidden',
+      intervalMs: () => realtimeUpRef.current ? 60000 : 10000,
     });
+    locationSyncRef.current = sync;
     const wake = () => { void sync.request(); };
     document.addEventListener('visibilitychange',wake); window.addEventListener('online',wake); wake();
-    return () => { sync.dispose(); document.removeEventListener('visibilitychange',wake); window.removeEventListener('online',wake); };
+    return () => { sync.dispose(); if (locationSyncRef.current === sync) locationSyncRef.current = null; document.removeEventListener('visibilitychange',wake); window.removeEventListener('online',wake); };
   }, [trackingToken,order?.orderType,order?.status]);
   // V5: a courier shipment to another city (null for every other order).
   const [shipment,setShipment]=useState<ShipmentInfo|null>(null);
