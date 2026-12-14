@@ -25,6 +25,12 @@ import {
   type OrderPaymentStatus,
 } from "../../../../lib/flash-api";
 
+const STALE_LOCATION_MS = 2 * 60 * 1000;
+
+function HistoryIcon() {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>;
+}
+
 const ORDER_TYPE_LABELS: Record<CreatedOrder["orderType"], string> = {
   DINE_IN: "Consumo en local",
   TAKEAWAY: "Para llevar",
@@ -136,6 +142,9 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
     getShipment(trackingToken,controller.signal).then(r=>setShipment(r.shipment),()=>undefined);
     return()=>controller.abort();
   },[trackingToken,order?.orderType,order?.status]);
+  // Pencil upP4o: a clock so «Ubicación de hace N min» keeps counting between location polls.
+  const [nowMs,setNowMs]=useState(()=>Date.now());
+  useEffect(()=>{const timer=setInterval(()=>setNowMs(Date.now()),15000);return()=>clearInterval(timer);},[]);
   if(loading || (order && order.trackingToken!==trackingToken))return <main className={styles.page}><div className={styles.shell}><p role="status" className={styles.notice}>Cargando tu pedido…</p></div></main>;
   if(!order)return <main className={styles.page}><div className={styles.shell}><header className={styles.header}><h1>Seguimiento del pedido</h1></header><div className={styles.notice} role="status"><h2>No pudimos mostrar el pedido</h2><p>{error}</p>{isUuid(trackingToken)&&<p>Volveremos a intentarlo automáticamente.</p>}</div><Link className={styles.back} href="/">Ir al inicio</Link></div></main>;
   const lastEvent=order.tracking?.[order.tracking.length-1];
@@ -145,6 +154,10 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
   const isDelivery=order.orderType==='DELIVERY';
   const deliveryStatus=isDelivery?fcG4114DeliveryLocation?.delivery.status:undefined;
   const enRoute=deliveryStatus==='EN_ROUTE', arrived=deliveryStatus==='ARRIVED';
+  // Pencil upP4o: while on the way, a GPS position older than 2 minutes is shown as stale.
+  const locationAt=enRoute?Date.parse(fcG4114DeliveryLocation?.location?.capturedAt??''):NaN;
+  const staleMinutes=Number.isFinite(locationAt)&&nowMs-locationAt>STALE_LOCATION_MS?Math.max(2,Math.floor((nowMs-locationAt)/60000)):null;
+  const staleLabel=staleMinutes===null?'':staleMinutes>=60?'más de 1 hora':`${staleMinutes} min`;
   const shipped=shipment?.status==='SHIPPED';
   // Design V5 «Seguimiento, enviado por encomienda» (PfRzd): Pagado, Preparando, Enviado, Recogido.
   const steps=shipment?['Pagado','Preparando','Enviado','Recogido']:isDelivery?['Confirmado','Preparando','En camino','Entregado']:['Confirmado','Preparando',order.orderType==='DINE_IN'?'Listo para servir':'Listo para retirar',order.orderType==='DINE_IN'?'Servido':'Retirado'];
@@ -169,6 +182,7 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
         key={trackingToken+':'+(fcG4114DeliveryLocation.routeIdentity??'legacy')}
         trackingToken={trackingToken+':'+(fcG4114DeliveryLocation.routeIdentity??'legacy')}
         driverPosition={fcG4114DeliveryLocation.location?{latitude:fcG4114DeliveryLocation.location.latitude,longitude:fcG4114DeliveryLocation.location.longitude}:null}
+        driverStale={staleMinutes!==null}
         branchOrigin={fcG4114DeliveryLocation.branchOrigin ?? null}
         destination={fcG4114DeliveryLocation.destination}
         encodedPolyline={fcG4114DeliveryLocation.route?.encodedPolyline ?? null}
@@ -176,6 +190,7 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
       <button ref={expandButton} type="button" className={styles.expandMap} aria-expanded={mapExpanded} aria-controls="tracking-map-region" onClick={()=>{if(!mapExpanded)scrollBeforeExpand.current=window.scrollY;setMapExpanded(value=>!value);}}>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d={mapExpanded?'M8 3v5H3m13-5v5h5M8 21v-5H3m13 5v-5h5':'M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5'}/></svg>{mapExpanded?'Reducir mapa':'Ampliar mapa'}
       </button>
+      {staleMinutes!==null&&<p className={styles.staleLocation}><HistoryIcon/>Ubicación de hace {staleLabel}</p>}
       {fcG4114DeliveryLocation.routeStatus==='MISSING_ORIGIN'&&<p role="status" className={styles.mapNote}>La sucursal no tiene ubicación configurada para calcular la ruta.</p>}
       {fcG4114DeliveryLocation.routeStatus==='UNAVAILABLE'&&<p role="status" className={styles.mapNote}>No se pudo cargar la ruta por calles. El seguimiento sigue actualizándose.</p>}
       {fcG4114DeliveryLocationError&&<p className={styles.mapNote}>{fcG4114DeliveryLocationError}</p>}
@@ -200,6 +215,7 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
       {!refund&&isDelivery&&fcG4114DeliveryLocation?.driver&&<section aria-labelledby="rider-title" className={styles.block}>
         <h2 id="rider-title">Tu repartidor</h2>
         <div className={styles.rider}><span aria-hidden="true">{fcG4114DeliveryLocation.driver.firstName.slice(0,1).toUpperCase()}</span><div><strong>{fcG4114DeliveryLocation.driver.firstName}</strong>{fcG4114DeliveryLocation.driver.plate&&<small>Placa {fcG4114DeliveryLocation.driver.plate}</small>}</div></div>
+        {staleMinutes!==null&&<p className={styles.staleNote}>El teléfono del repartidor no envía su ubicación desde hace {staleLabel}. Puede estar sin señal; tu pedido sigue en camino.</p>}
       </section>}
       {/* Design V5 UX v2 «Seguimiento, enviado por encomienda v2» (sytUg): what to take to the courier office, first. */}
       {shipped&&shipment&&<section aria-labelledby="pickup-title" className={`${styles.block} ${styles.pickup}`}>

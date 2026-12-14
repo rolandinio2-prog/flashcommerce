@@ -106,3 +106,20 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
 ### Seguimiento, botón de ayuda (2026-12-13)
 - «¿Problemas con tu pedido?» (WlBh0 en `Seguimiento`) y «¿Dudas con tu devolución?» (FeB1t / T99xqh, recreadas: las anteriores TFLOU / fuUGe se perdieron al recargar el documento) ya están en código: abren el WhatsApp de la tienda (Administración, Tienda) con un mensaje que nombra el pedido. Si la tienda no cargó su WhatsApp, el botón no aparece. Cierra el desvío de la parte 3 («no hay a dónde llevar») y el de LQ5.
 - «Volver al pedido» queda debajo como botón con borde, ahora también en Pencil («Back Button Outline» en las tres pantallas). Sin borde en el botón de ayuda. Validador sección G: APROBADO CON OBSERVACIONES; corregido el foco visible y el aviso para lector de pantalla de que abre WhatsApp.
+
+### Seguimiento, ubicación sin actualizar (2026-12-13)
+
+- Pantalla `Seguimiento, ubicación sin actualizar` (upP4o), copia de `Seguimiento` (JoCwX).
+- Regla: se muestra con el pedido «En camino» cuando la última ubicación del repartidor tiene más de 2 min. Los minutos se actualizan en vivo.
+- Cambios:
+  - marcador del repartidor en `$piedra`;
+  - etiqueta «Ubicación de hace N min» arriba a la derecha del mapa (ftBBO, radio 8, solo informativa, sin foco);
+  - aviso bajo la tarjeta del repartidor (tXkwj, 13 px `$piedra`): «El teléfono del repartidor no envía su ubicación desde hace N min. Puede estar sin señal; tu pedido sigue en camino.»
+- Validador:
+  - 1.ª pasada RECHAZADO (aviso sobre «Tu pedido», etiqueta cortada por el mapa). Corregido.
+  - 2.ª pasada APROBADO CON OBSERVACIONES. Se bajó el pin de casa para separarlo de la etiqueta. La marca «partially clipped» de Pencil en tXkwj es una falsa alarma, confirmada por captura.
+- Paso a código (2026-12-13):
+  - Validador sección G: APROBADO CON OBSERVACIONES.
+  - Desvío: la etiqueta queda a 16 px de la derecha (el diseño pide 20), simétrica con el botón volver, que ya estaba a 16.
+  - Desvío ya existente: en el mapa real el repartidor es el marcador de Google con «R»; cuando la ubicación es vieja pasa a un círculo `$piedra`.
+  - Comprobado en el código: el mapa no se rehace al cambiar a gris (se reutiliza `mapRef` y el encuadre se hace una sola vez), solo se redibujan los marcadores.

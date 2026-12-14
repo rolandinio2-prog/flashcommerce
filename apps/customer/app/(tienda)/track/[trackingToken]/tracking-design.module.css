@@ -167,3 +167,8 @@
 .mapTop > p:not([class]):not([role]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
 .mapTop > p[role=alert] { position: absolute; left: 16px; right: 16px; bottom: 36px; margin: 0; padding: 10px 12px; border-radius: 12px; background: #fff; font-size: 13px; }
 .v3 { font-family: FastPayPoppins, Poppins, Arial, sans-serif; }
+
+/* Pencil upP4o: stale GPS position. Information only: no focus, no button look. */
+.staleLocation { position: absolute; z-index: 6; top: max(12px, env(safe-area-inset-top, 0px)); right: 16px; display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 0 14px 0 12px; border: 1px solid var(--linea); border-radius: 8px; background: var(--blanco); color: var(--tinta); font-size: 14px; font-weight: 600; }
+.staleLocation svg { width: 18px; height: 18px; flex: none; }
+.staleNote { margin: 12px 0 0; font-size: 13px; line-height: 1.4; color: var(--piedra); }
