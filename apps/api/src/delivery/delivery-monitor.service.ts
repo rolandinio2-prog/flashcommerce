@@ -234,6 +234,9 @@ export class DeliveryMonitorService {
           where t.code = $1
             and b.code = $2
             and ($3::uuid is null or d.id = $3::uuid)
+            -- Only orders the business accepted: a QR the customer never paid
+            -- leaves a CREATED delivery behind that is not real work.
+            and o.status not in ('PENDING', 'CANCELLED')
             and d.status in (
               'CREATED',
               'WAITING_ASSIGNMENT',
