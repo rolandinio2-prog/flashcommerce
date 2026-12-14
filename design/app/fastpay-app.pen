@@ -5474,45 +5474,6 @@
                       "fontWeight": "600"
                     }
                   ]
-                },
-                {
-                  "type": "frame",
-                  "id": "D4Mq5",
-                  "name": "Back Button Outline",
-                  "width": "fill_container",
-                  "height": 52,
-                  "fill": "$blanco",
-                  "cornerRadius": 14,
-                  "stroke": "$linea",
-                  "strokeWidth": 1,
-                  "gap": 8,
-                  "justifyContent": "center",
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "icon",
-                      "id": "b7GXb",
-                      "x": 57,
-                      "y": 16,
-                      "name": "Help Icon",
-                      "enabled": false,
-                      "width": 20,
-                      "height": 20,
-                      "icon": "message-circle",
-                      "library": "lucide",
-                      "fill": "$primario-texto"
-                    },
-                    {
-                      "type": "text",
-                      "id": "hUgU8",
-                      "name": "Help Label",
-                      "fill": "$tinta",
-                      "content": "Volver al pedido",
-                      "fontFamily": "$font",
-                      "fontSize": 15,
-                      "fontWeight": "600"
-                    }
-                  ]
                 }
               ]
             }
@@ -27822,7 +27783,7 @@
         },
         {
           "type": "frame",
-          "id": "FeB1t",
+          "id": "TFLOU",
           "x": 10800,
           "y": -330,
           "name": "Seguimiento, devolución en proceso",
@@ -27832,7 +27793,7 @@
           "layout": "vertical",
           "children": [
             {
-              "id": "hL42B",
+              "id": "OVhU2",
               "type": "ref",
               "ref": "c5NW1B",
               "name": "Status Bar",
@@ -27841,7 +27802,7 @@
             },
             {
               "type": "frame",
-              "id": "znqiI",
+              "id": "S3A695",
               "x": 0,
               "y": 62,
               "name": "Map",
@@ -27854,7 +27815,7 @@
               "children": [
                 {
                   "type": "rectangle",
-                  "id": "m3vsEU",
+                  "id": "yLMOB",
                   "x": 0,
                   "y": 60,
                   "name": "Street",
@@ -27864,7 +27825,7 @@
                 },
                 {
                   "type": "rectangle",
-                  "id": "HSuTt",
+                  "id": "iAabb",
                   "x": 0,
                   "y": 190,
                   "name": "Street",
@@ -27874,7 +27835,7 @@
                 },
                 {
                   "type": "rectangle",
-                  "id": "NyTDF",
+                  "id": "iGnbm",
                   "x": 70,
                   "y": 0,
                   "name": "Street",
@@ -27884,7 +27845,7 @@
                 },
                 {
                   "type": "rectangle",
-                  "id": "Bcte2",
+                  "id": "l0Y4q",
                   "x": 230,
                   "y": 0,
                   "name": "Street",
@@ -27894,7 +27855,7 @@
                 },
                 {
                   "type": "rectangle",
-                  "id": "OvDAD",
+                  "id": "v9g0i",
                   "x": 320,
                   "y": 0,
                   "name": "Street",
@@ -27904,7 +27865,7 @@
                 },
                 {
                   "type": "rectangle",
-                  "id": "alMkw",
+                  "id": "IlOkK",
                   "x": 0,
                   "y": 250,
                   "name": "Street",
@@ -27914,7 +27875,7 @@
                 },
                 {
                   "type": "rectangle",
-                  "id": "M0NtC",
+                  "id": "Od8l3",
                   "x": 150,
                   "y": 0,
                   "name": "Street",
@@ -27925,7 +27886,7 @@
                 {
                   "type": "rectangle",
                   "cornerRadius": 8,
-                  "id": "HkX2T",
+                  "id": "hz0BQ",
                   "x": 250,
                   "y": 80,
                   "name": "Park",
@@ -27935,7 +27896,7 @@
                 },
                 {
                   "type": "path",
-                  "id": "siF3p",
+                  "id": "G9ViAb",
                   "x": 0,
                   "y": 0,
                   "name": "Route",
@@ -27954,7 +27915,7 @@
                 },
                 {
                   "type": "frame",
-                  "id": "rsZa5",
+                  "id": "lyK1p",
                   "x": 59,
                   "y": 242,
                   "name": "Store Pin",
@@ -27969,7 +27930,7 @@
                   "children": [
                     {
                       "type": "text",
-                      "id": "DgjaO",
+                      "id": "QcQvL",
                       "name": "Store Pin Initials",
                       "fill": "$blanco",
                       "content": "MP",
@@ -27981,7 +27942,7 @@
                 },
                 {
                   "type": "frame",
-                  "id": "l5vGHf",
+                  "id": "nXho8",
                   "x": 308,
                   "y": 49,
                   "name": "Home Pin",
@@ -27996,7 +27957,7 @@
                   "children": [
                     {
                       "type": "icon",
-                      "id": "ZakSS",
+                      "id": "lamb5",
                       "name": "Home Pin Icon",
                       "width": 18,
                       "height": 18,
@@ -28008,7 +27969,7 @@
                 },
                 {
                   "type": "frame",
-                  "id": "jmGs3",
+                  "id": "PMcbH",
                   "x": 215,
                   "y": 120,
                   "name": "Rider Marker",
@@ -28023,7 +27984,7 @@
                   "children": [
                     {
                       "type": "icon",
-                      "id": "nivob",
+                      "id": "FKi4P",
                       "name": "Rider Icon",
                       "width": 22,
                       "height": 22,
@@ -28035,7 +27996,7 @@
                 },
                 {
                   "type": "frame",
-                  "id": "BOBdy",
+                  "id": "y8iNLy",
                   "x": 20,
                   "y": 12,
                   "name": "Back Button",
@@ -28048,7 +28009,7 @@
                   "children": [
                     {
                       "type": "icon",
-                      "id": "V4dyWR",
+                      "id": "lNSky",
                       "name": "Button Icon",
                       "width": 20,
                       "height": 20,
@@ -28062,7 +28023,7 @@
             },
             {
               "type": "frame",
-              "id": "qgEiI",
+              "id": "QTKVW",
               "name": "Content",
               "width": "fill_container",
               "layout": "vertical",
@@ -28076,7 +28037,7 @@
               "children": [
                 {
                   "type": "frame",
-                  "id": "chg2T",
+                  "id": "h6wMN",
                   "name": "Current Order Band",
                   "width": "fill_container",
                   "fill": "$blanco",
@@ -28087,7 +28048,7 @@
                   "children": [
                     {
                       "type": "frame",
-                      "id": "suYp9",
+                      "id": "Z7vUng",
                       "name": "Order Heading",
                       "width": "fill_container",
                       "layout": "vertical",
@@ -28095,7 +28056,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "id": "bDrfk",
+                          "id": "edFTd",
                           "name": "Order Meta",
                           "fill": "$piedra",
                           "content": "Pedido #75 de Venta de Pollos Piloto",
@@ -28105,7 +28066,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "E41pb",
+                          "id": "ucOss",
                           "name": "Order Status",
                           "fill": "$tinta",
                           "content": "En devolución",
@@ -28116,12 +28077,12 @@
                         },
                         {
                           "type": "text",
-                          "id": "t8joWn",
+                          "id": "j4bRms",
                           "name": "Order Eta",
                           "fill": "$tinta",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "Venta de Pollos Piloto te devuelve Bs 55. Te los transferimos en el próximo depósito a tu cuenta del Mercantil Santa Cruz terminada en 3358.",
+                          "content": "Venta de Pollos Piloto te devuelve Bs 55. Te los transferimos esta noche a tu cuenta del Mercantil Santa Cruz terminada en 3358.",
                           "fontFamily": "$font",
                           "fontSize": 16,
                           "fontWeight": "normal"
@@ -28130,14 +28091,14 @@
                     },
                     {
                       "type": "frame",
-                      "id": "BX4vo",
+                      "id": "ihE1o",
                       "name": "Progress",
                       "width": "fill_container",
                       "gap": 6,
                       "children": [
                         {
                           "type": "frame",
-                          "id": "LFcbR",
+                          "id": "S3Ibu",
                           "name": "Step Confirmado",
                           "width": "fill_container",
                           "layout": "vertical",
@@ -28146,7 +28107,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 2,
-                              "id": "VXxgx",
+                              "id": "rHpaS",
                               "name": "Step Bar",
                               "fill": "$tinta",
                               "width": "fill_container",
@@ -28154,7 +28115,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "zZUOI",
+                              "id": "ahx62",
                               "name": "Step Label",
                               "fill": "$tinta",
                               "content": "Entregado",
@@ -28166,7 +28127,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "UbkM4",
+                          "id": "vZoDE",
                           "name": "Step Preparando",
                           "width": "fill_container",
                           "layout": "vertical",
@@ -28175,7 +28136,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 2,
-                              "id": "hs7u8",
+                              "id": "R4Bw3x",
                               "name": "Step Bar",
                               "fill": "$tinta",
                               "width": "fill_container",
@@ -28183,7 +28144,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "lFKi2",
+                              "id": "mXgFR",
                               "name": "Step Label",
                               "fill": "$tinta",
                               "content": "Devolución",
@@ -28195,7 +28156,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "tPGad",
+                          "id": "t4T90m",
                           "name": "Step En camino",
                           "width": "fill_container",
                           "layout": "vertical",
@@ -28204,7 +28165,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 2,
-                              "id": "vSJLN",
+                              "id": "RKJas",
                               "name": "Step Bar",
                               "fill": "$linea",
                               "width": "fill_container",
@@ -28212,7 +28173,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "fwWCc",
+                              "id": "vYLw1",
                               "name": "Step Label",
                               "fill": "$piedra",
                               "content": "Devuelto",
@@ -28224,7 +28185,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "KyFpe",
+                          "id": "F5KBux",
                           "x": 237,
                           "y": 0,
                           "name": "Step Entregado",
@@ -28236,7 +28197,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 2,
-                              "id": "j2sr0",
+                              "id": "I7uGF",
                               "name": "Step Bar",
                               "fill": "#FFFFFF44",
                               "width": "fill_container",
@@ -28244,7 +28205,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "AUXmz",
+                              "id": "x1lG3",
                               "name": "Step Label",
                               "fill": "#FFFFFF",
                               "content": "Entregado",
@@ -28260,7 +28221,7 @@
                 },
                 {
                   "type": "frame",
-                  "id": "sNtbu",
+                  "id": "g9LpZ",
                   "x": 20,
                   "y": 221,
                   "name": "Rider Section",
@@ -28271,7 +28232,7 @@
                   "children": [
                     {
                       "type": "text",
-                      "id": "YRcSh",
+                      "id": "MpjwH",
                       "name": "Rider Title",
                       "fill": "$tinta",
                       "content": "Tu repartidor",
@@ -28281,7 +28242,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "Ipa38",
+                      "id": "M3LKb9",
                       "name": "Rider Row",
                       "width": "fill_container",
                       "fill": "$blanco",
@@ -28292,7 +28253,7 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "AXlvQ",
+                          "id": "xsrfl",
                           "name": "Rider Avatar",
                           "width": 56,
                           "height": 56,
@@ -28303,7 +28264,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "e7VVH",
+                              "id": "ycFU1",
                               "name": "Avatar Initial",
                               "fill": "$primario-texto",
                               "content": "C",
@@ -28315,7 +28276,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "NlscN",
+                          "id": "I7Oq5",
                           "name": "Rider Info",
                           "width": "fill_container",
                           "layout": "vertical",
@@ -28323,7 +28284,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "Y6461",
+                              "id": "qBq5u",
                               "name": "Rider Name",
                               "fill": "$tinta",
                               "textGrowth": "fixed-width",
@@ -28335,14 +28296,14 @@
                             },
                             {
                               "type": "frame",
-                              "id": "g0UeM",
+                              "id": "k92wt",
                               "name": "Plate",
                               "gap": 6,
                               "alignItems": "center",
                               "children": [
                                 {
                                   "type": "icon",
-                                  "id": "WKr32",
+                                  "id": "jPscd",
                                   "name": "Plate Icon",
                                   "width": 14,
                                   "height": 14,
@@ -28352,7 +28313,7 @@
                                 },
                                 {
                                   "type": "text",
-                                  "id": "PJBO8",
+                                  "id": "LbwIF",
                                   "name": "Plate Label",
                                   "fill": "$tinta",
                                   "content": "Placa STG-160A",
@@ -28366,7 +28327,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "wvqpW",
+                          "id": "u7iHwZ",
                           "name": "Call Button",
                           "width": 48,
                           "height": 48,
@@ -28377,7 +28338,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "BO89m",
+                              "id": "UR90d",
                               "name": "Call Icon",
                               "width": 20,
                               "height": 20,
@@ -28393,7 +28354,7 @@
                 },
                 {
                   "type": "frame",
-                  "id": "QBadp",
+                  "id": "PqvyF",
                   "name": "Order Section",
                   "width": "fill_container",
                   "layout": "vertical",
@@ -28401,7 +28362,7 @@
                   "children": [
                     {
                       "type": "text",
-                      "id": "aEpY3",
+                      "id": "cy1Ja",
                       "name": "Order Title",
                       "fill": "$tinta",
                       "content": "Tu pedido",
@@ -28411,7 +28372,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "xzjnC",
+                      "id": "g42gv",
                       "name": "Order Box",
                       "width": "fill_container",
                       "fill": "#00000000",
@@ -28419,7 +28380,7 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "Nn22s",
+                          "id": "PFmRw",
                           "name": "Order Line",
                           "width": "fill_container",
                           "stroke": "$linea",
@@ -28435,7 +28396,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "O9YvLP",
+                              "id": "R7QIJ2",
                               "name": "Order Line Label",
                               "fill": "$piedra",
                               "content": "1 Pollo a la Parrilla, medio",
@@ -28445,7 +28406,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "QSLTP",
+                              "id": "isPD6",
                               "name": "Order Line Value",
                               "fill": "$tinta",
                               "content": "Bs 55",
@@ -28457,7 +28418,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "c8lSaH",
+                          "id": "R2cSPD",
                           "name": "Order Line",
                           "width": "fill_container",
                           "stroke": "$linea",
@@ -28473,7 +28434,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "pltcM",
+                              "id": "V5HPIW",
                               "name": "Order Line Label",
                               "fill": "$piedra",
                               "content": "1 Papas fritas",
@@ -28483,7 +28444,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "gGxTk",
+                              "id": "Sq0BZ",
                               "name": "Order Line Value",
                               "fill": "$tinta",
                               "content": "Bs 9",
@@ -28495,7 +28456,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "sxMLz",
+                          "id": "ByVB7",
                           "name": "Order Line",
                           "width": "fill_container",
                           "stroke": "$linea",
@@ -28511,7 +28472,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "tM8NF",
+                              "id": "tsSIx",
                               "name": "Order Line Label",
                               "fill": "$piedra",
                               "content": "Envío",
@@ -28521,7 +28482,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "s0aO9",
+                              "id": "uhbBU",
                               "name": "Order Line Value",
                               "fill": "$tinta",
                               "content": "Bs 6",
@@ -28533,7 +28494,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "EtfIF",
+                          "id": "ux0jT",
                           "name": "Order Line",
                           "width": "fill_container",
                           "stroke": "$linea",
@@ -28546,7 +28507,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "oNdYA",
+                              "id": "lvhGt",
                               "name": "Order Line Label",
                               "fill": "$tinta",
                               "content": "Total pagado con QR",
@@ -28556,7 +28517,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "zicZW",
+                              "id": "U1whHD",
                               "name": "Order Line Value",
                               "fill": "$tinta",
                               "content": "Bs 70",
@@ -28568,7 +28529,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "ateND",
+                          "id": "XKY7B",
                           "name": "Order Line Devolución",
                           "width": "fill_container",
                           "stroke": "$linea",
@@ -28581,7 +28542,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "q7eFu8",
+                              "id": "t9eVpB",
                               "name": "Order Line Label",
                               "fill": "$ok",
                               "content": "Te devolveremos",
@@ -28591,7 +28552,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "Q0sQJ",
+                              "id": "Md8Km",
                               "name": "Order Line Value",
                               "fill": "$ok",
                               "content": "Bs 55",
@@ -28603,7 +28564,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "whaB9",
+                          "id": "xhAc3",
                           "name": "Nota devolución",
                           "fill": "$piedra",
                           "textGrowth": "fixed-width",
@@ -28619,7 +28580,7 @@
                 },
                 {
                   "type": "frame",
-                  "id": "qVymi",
+                  "id": "TW9gc",
                   "name": "Help Button",
                   "width": "fill_container",
                   "height": 52,
@@ -28632,7 +28593,7 @@
                   "children": [
                     {
                       "type": "icon",
-                      "id": "O7EWv6",
+                      "id": "w5J8Wi",
                       "name": "Help Icon",
                       "width": 20,
                       "height": 20,
@@ -28642,49 +28603,10 @@
                     },
                     {
                       "type": "text",
-                      "id": "KL18v",
+                      "id": "N1iFz",
                       "name": "Help Label",
                       "fill": "$primario-texto",
                       "content": "¿Dudas con tu devolución?",
-                      "fontFamily": "$font",
-                      "fontSize": 15,
-                      "fontWeight": "600"
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "asbjL",
-                  "name": "Back Button Outline",
-                  "width": "fill_container",
-                  "height": 52,
-                  "fill": "$blanco",
-                  "cornerRadius": 14,
-                  "stroke": "$linea",
-                  "strokeWidth": 1,
-                  "gap": 8,
-                  "justifyContent": "center",
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "icon",
-                      "id": "XBB9a",
-                      "x": 58,
-                      "y": 16,
-                      "name": "Help Icon",
-                      "enabled": false,
-                      "width": 20,
-                      "height": 20,
-                      "icon": "message-circle",
-                      "library": "lucide",
-                      "fill": "$primario-texto"
-                    },
-                    {
-                      "type": "text",
-                      "id": "y3aarc",
-                      "name": "Help Label",
-                      "fill": "$tinta",
-                      "content": "Volver al pedido",
                       "fontFamily": "$font",
                       "fontSize": 15,
                       "fontWeight": "600"
@@ -28697,7 +28619,7 @@
         },
         {
           "type": "frame",
-          "id": "T99xqh",
+          "id": "fuUGe",
           "x": 11230,
           "y": -330,
           "name": "Seguimiento, devuelto",
@@ -28707,7 +28629,7 @@
           "layout": "vertical",
           "children": [
             {
-              "id": "dlz8N",
+              "id": "BCJDf",
               "type": "ref",
               "ref": "c5NW1B",
               "name": "Status Bar",
@@ -28716,7 +28638,7 @@
             },
             {
               "type": "frame",
-              "id": "jPTrZ",
+              "id": "ocCnm",
               "x": 0,
               "y": 62,
               "name": "Map",
@@ -28729,7 +28651,7 @@
               "children": [
                 {
                   "type": "rectangle",
-                  "id": "RIJ67",
+                  "id": "MaSj2",
                   "x": 0,
                   "y": 60,
                   "name": "Street",
@@ -28739,7 +28661,7 @@
                 },
                 {
                   "type": "rectangle",
-                  "id": "Wr3V4",
+                  "id": "fB5rN",
                   "x": 0,
                   "y": 190,
                   "name": "Street",
@@ -28749,7 +28671,7 @@
                 },
                 {
                   "type": "rectangle",
-                  "id": "gJbrh",
+                  "id": "OmIdg",
                   "x": 70,
                   "y": 0,
                   "name": "Street",
@@ -28759,7 +28681,7 @@
                 },
                 {
                   "type": "rectangle",
-                  "id": "Qty2I",
+                  "id": "NE2G1",
                   "x": 230,
                   "y": 0,
                   "name": "Street",
@@ -28769,7 +28691,7 @@
                 },
                 {
                   "type": "rectangle",
-                  "id": "iY3Rc",
+                  "id": "itsej",
                   "x": 320,
                   "y": 0,
                   "name": "Street",
@@ -28779,7 +28701,7 @@
                 },
                 {
                   "type": "rectangle",
-                  "id": "TnO4X",
+                  "id": "eiTvg",
                   "x": 0,
                   "y": 250,
                   "name": "Street",
@@ -28789,7 +28711,7 @@
                 },
                 {
                   "type": "rectangle",
-                  "id": "VhqAU",
+                  "id": "wiQFx",
                   "x": 150,
                   "y": 0,
                   "name": "Street",
@@ -28800,7 +28722,7 @@
                 {
                   "type": "rectangle",
                   "cornerRadius": 8,
-                  "id": "vYwAn",
+                  "id": "Obsqu",
                   "x": 250,
                   "y": 80,
                   "name": "Park",
@@ -28810,7 +28732,7 @@
                 },
                 {
                   "type": "path",
-                  "id": "Hl7tl",
+                  "id": "c3J0r",
                   "x": 0,
                   "y": 0,
                   "name": "Route",
@@ -28829,7 +28751,7 @@
                 },
                 {
                   "type": "frame",
-                  "id": "Doups",
+                  "id": "MidMM",
                   "x": 59,
                   "y": 242,
                   "name": "Store Pin",
@@ -28844,7 +28766,7 @@
                   "children": [
                     {
                       "type": "text",
-                      "id": "IaYet",
+                      "id": "ZNSiC",
                       "name": "Store Pin Initials",
                       "fill": "$blanco",
                       "content": "MP",
@@ -28856,7 +28778,7 @@
                 },
                 {
                   "type": "frame",
-                  "id": "zO8wW",
+                  "id": "LDiID",
                   "x": 308,
                   "y": 49,
                   "name": "Home Pin",
@@ -28871,7 +28793,7 @@
                   "children": [
                     {
                       "type": "icon",
-                      "id": "tiVzj",
+                      "id": "dkTJM",
                       "name": "Home Pin Icon",
                       "width": 18,
                       "height": 18,
@@ -28883,7 +28805,7 @@
                 },
                 {
                   "type": "frame",
-                  "id": "O6nPG",
+                  "id": "w00y5b",
                   "x": 215,
                   "y": 120,
                   "name": "Rider Marker",
@@ -28898,7 +28820,7 @@
                   "children": [
                     {
                       "type": "icon",
-                      "id": "Tm9rn",
+                      "id": "FJmHo",
                       "name": "Rider Icon",
                       "width": 22,
                       "height": 22,
@@ -28910,7 +28832,7 @@
                 },
                 {
                   "type": "frame",
-                  "id": "P1DWN",
+                  "id": "H9tPrw",
                   "x": 20,
                   "y": 12,
                   "name": "Back Button",
@@ -28923,7 +28845,7 @@
                   "children": [
                     {
                       "type": "icon",
-                      "id": "EfL9q",
+                      "id": "LMARm",
                       "name": "Button Icon",
                       "width": 20,
                       "height": 20,
@@ -28937,7 +28859,7 @@
             },
             {
               "type": "frame",
-              "id": "WtB5f",
+              "id": "yVboT",
               "name": "Content",
               "width": "fill_container",
               "layout": "vertical",
@@ -28951,7 +28873,7 @@
               "children": [
                 {
                   "type": "frame",
-                  "id": "K5878V",
+                  "id": "xuBQM",
                   "name": "Current Order Band",
                   "width": "fill_container",
                   "fill": "$blanco",
@@ -28962,7 +28884,7 @@
                   "children": [
                     {
                       "type": "frame",
-                      "id": "DhB0E",
+                      "id": "cXGtp",
                       "name": "Order Heading",
                       "width": "fill_container",
                       "layout": "vertical",
@@ -28970,7 +28892,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "id": "c677A",
+                          "id": "IfvOE",
                           "name": "Order Meta",
                           "fill": "$piedra",
                           "content": "Pedido #75 de Venta de Pollos Piloto",
@@ -28980,7 +28902,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "XoC5L",
+                          "id": "G2t1X",
                           "name": "Order Status",
                           "fill": "$ok",
                           "content": "Devuelto",
@@ -28991,7 +28913,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "v0gbb",
+                          "id": "NxL2e",
                           "name": "Order Eta",
                           "fill": "$tinta",
                           "textGrowth": "fixed-width",
@@ -29005,14 +28927,14 @@
                     },
                     {
                       "type": "frame",
-                      "id": "A9smO",
+                      "id": "ML7Xm",
                       "name": "Progress",
                       "width": "fill_container",
                       "gap": 6,
                       "children": [
                         {
                           "type": "frame",
-                          "id": "H9VDpc",
+                          "id": "j6MoES",
                           "name": "Step Confirmado",
                           "width": "fill_container",
                           "layout": "vertical",
@@ -29021,7 +28943,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 2,
-                              "id": "HVxDt",
+                              "id": "OCw3F",
                               "name": "Step Bar",
                               "fill": "$tinta",
                               "width": "fill_container",
@@ -29029,7 +28951,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "HX2OV",
+                              "id": "PFUXJ",
                               "name": "Step Label",
                               "fill": "$tinta",
                               "content": "Entregado",
@@ -29041,7 +28963,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "j1JKSD",
+                          "id": "M2gF03",
                           "name": "Step Preparando",
                           "width": "fill_container",
                           "layout": "vertical",
@@ -29050,7 +28972,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 2,
-                              "id": "wXUye",
+                              "id": "XtfRW",
                               "name": "Step Bar",
                               "fill": "$tinta",
                               "width": "fill_container",
@@ -29058,7 +28980,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "DAd1M",
+                              "id": "X87HN",
                               "name": "Step Label",
                               "fill": "$tinta",
                               "content": "Devolución",
@@ -29070,7 +28992,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "QRu5j",
+                          "id": "nPXCy",
                           "name": "Step En camino",
                           "width": "fill_container",
                           "layout": "vertical",
@@ -29079,7 +29001,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 2,
-                              "id": "dfj6Q",
+                              "id": "NKF5Z",
                               "name": "Step Bar",
                               "fill": "$tinta",
                               "width": "fill_container",
@@ -29087,7 +29009,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "X7hCF",
+                              "id": "cC6gT",
                               "name": "Step Label",
                               "fill": "$tinta",
                               "content": "Devuelto",
@@ -29099,7 +29021,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "RNVoD",
+                          "id": "NUlmR",
                           "x": 237,
                           "y": 0,
                           "name": "Step Entregado",
@@ -29111,7 +29033,7 @@
                             {
                               "type": "rectangle",
                               "cornerRadius": 2,
-                              "id": "WY3Z7",
+                              "id": "OE8So",
                               "name": "Step Bar",
                               "fill": "#FFFFFF44",
                               "width": "fill_container",
@@ -29119,7 +29041,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "QDDM0",
+                              "id": "i3pJf",
                               "name": "Step Label",
                               "fill": "#FFFFFF",
                               "content": "Entregado",
@@ -29135,7 +29057,7 @@
                 },
                 {
                   "type": "frame",
-                  "id": "AhFKY",
+                  "id": "qdynv",
                   "x": 20,
                   "y": 221,
                   "name": "Rider Section",
@@ -29146,7 +29068,7 @@
                   "children": [
                     {
                       "type": "text",
-                      "id": "nuBil",
+                      "id": "pQco3",
                       "name": "Rider Title",
                       "fill": "$tinta",
                       "content": "Tu repartidor",
@@ -29156,7 +29078,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "SJgeF",
+                      "id": "Udbec",
                       "name": "Rider Row",
                       "width": "fill_container",
                       "fill": "$blanco",
@@ -29167,7 +29089,7 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "R1LopB",
+                          "id": "ONv01",
                           "name": "Rider Avatar",
                           "width": 56,
                           "height": 56,
@@ -29178,7 +29100,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "W6p4k5",
+                              "id": "v4TP3",
                               "name": "Avatar Initial",
                               "fill": "$primario-texto",
                               "content": "C",
@@ -29190,7 +29112,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "o0ILE",
+                          "id": "GS5ey",
                           "name": "Rider Info",
                           "width": "fill_container",
                           "layout": "vertical",
@@ -29198,7 +29120,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "A9SXuj",
+                              "id": "auTKs",
                               "name": "Rider Name",
                               "fill": "$tinta",
                               "textGrowth": "fixed-width",
@@ -29210,14 +29132,14 @@
                             },
                             {
                               "type": "frame",
-                              "id": "YLUJh",
+                              "id": "UQhky",
                               "name": "Plate",
                               "gap": 6,
                               "alignItems": "center",
                               "children": [
                                 {
                                   "type": "icon",
-                                  "id": "UjvpL",
+                                  "id": "yQQe5",
                                   "name": "Plate Icon",
                                   "width": 14,
                                   "height": 14,
@@ -29227,7 +29149,7 @@
                                 },
                                 {
                                   "type": "text",
-                                  "id": "kywZN",
+                                  "id": "mWlgc",
                                   "name": "Plate Label",
                                   "fill": "$tinta",
                                   "content": "Placa STG-160A",
@@ -29241,7 +29163,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "Rtwto",
+                          "id": "O7VRjM",
                           "name": "Call Button",
                           "width": 48,
                           "height": 48,
@@ -29252,7 +29174,7 @@
                           "children": [
                             {
                               "type": "icon",
-                              "id": "V5plx",
+                              "id": "v9xHRw",
                               "name": "Call Icon",
                               "width": 20,
                               "height": 20,
@@ -29268,7 +29190,7 @@
                 },
                 {
                   "type": "frame",
-                  "id": "VUK3S",
+                  "id": "i0DpC",
                   "name": "Order Section",
                   "width": "fill_container",
                   "layout": "vertical",
@@ -29276,7 +29198,7 @@
                   "children": [
                     {
                       "type": "text",
-                      "id": "E8WjIM",
+                      "id": "mtxKB",
                       "name": "Order Title",
                       "fill": "$tinta",
                       "content": "Tu pedido",
@@ -29286,7 +29208,7 @@
                     },
                     {
                       "type": "frame",
-                      "id": "Pqr0r",
+                      "id": "RXciS",
                       "name": "Order Box",
                       "width": "fill_container",
                       "fill": "#00000000",
@@ -29294,7 +29216,7 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "a9ayd",
+                          "id": "PRAnU",
                           "name": "Order Line",
                           "width": "fill_container",
                           "stroke": "$linea",
@@ -29310,7 +29232,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "gAg44",
+                              "id": "tkiJB",
                               "name": "Order Line Label",
                               "fill": "$piedra",
                               "content": "1 Pollo a la Parrilla, medio",
@@ -29320,7 +29242,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "PtSEB",
+                              "id": "R24VP",
                               "name": "Order Line Value",
                               "fill": "$tinta",
                               "content": "Bs 55",
@@ -29332,7 +29254,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "cl045",
+                          "id": "R6qcwV",
                           "name": "Order Line",
                           "width": "fill_container",
                           "stroke": "$linea",
@@ -29348,7 +29270,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "weXzN",
+                              "id": "arYyg",
                               "name": "Order Line Label",
                               "fill": "$piedra",
                               "content": "1 Papas fritas",
@@ -29358,7 +29280,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "NMXqJ",
+                              "id": "G1S2yq",
                               "name": "Order Line Value",
                               "fill": "$tinta",
                               "content": "Bs 9",
@@ -29370,7 +29292,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "TT6eV",
+                          "id": "A13F56",
                           "name": "Order Line",
                           "width": "fill_container",
                           "stroke": "$linea",
@@ -29386,7 +29308,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "jIV5Y",
+                              "id": "f0tEXC",
                               "name": "Order Line Label",
                               "fill": "$piedra",
                               "content": "Envío",
@@ -29396,7 +29318,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "oDy1Q",
+                              "id": "K7X5E",
                               "name": "Order Line Value",
                               "fill": "$tinta",
                               "content": "Bs 6",
@@ -29408,7 +29330,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "Rg7pl",
+                          "id": "dMJ5H",
                           "name": "Order Line",
                           "width": "fill_container",
                           "stroke": "$linea",
@@ -29421,7 +29343,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "NFhLc",
+                              "id": "Kzag6",
                               "name": "Order Line Label",
                               "fill": "$tinta",
                               "content": "Total pagado con QR",
@@ -29431,7 +29353,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "f2dwJ4",
+                              "id": "AENmh",
                               "name": "Order Line Value",
                               "fill": "$tinta",
                               "content": "Bs 70",
@@ -29443,7 +29365,7 @@
                         },
                         {
                           "type": "frame",
-                          "id": "xcd1S",
+                          "id": "R95AMD",
                           "name": "Order Line Devolución",
                           "width": "fill_container",
                           "stroke": "$linea",
@@ -29456,7 +29378,7 @@
                           "children": [
                             {
                               "type": "text",
-                              "id": "HaUIV",
+                              "id": "NzPw1",
                               "name": "Order Line Label",
                               "fill": "$ok",
                               "content": "Te devolvimos",
@@ -29466,7 +29388,7 @@
                             },
                             {
                               "type": "text",
-                              "id": "QhrNM",
+                              "id": "SMKfM",
                               "name": "Order Line Value",
                               "fill": "$ok",
                               "content": "Bs 55",
@@ -29478,7 +29400,7 @@
                         },
                         {
                           "type": "text",
-                          "id": "O7mEE",
+                          "id": "tFqkN",
                           "name": "Nota devolución",
                           "fill": "$piedra",
                           "textGrowth": "fixed-width",
@@ -29494,7 +29416,7 @@
                 },
                 {
                   "type": "frame",
-                  "id": "j2MRM",
+                  "id": "vMUAU",
                   "name": "Help Button",
                   "width": "fill_container",
                   "height": 52,
@@ -29507,7 +29429,7 @@
                   "children": [
                     {
                       "type": "icon",
-                      "id": "wUx36",
+                      "id": "t5Way",
                       "name": "Help Icon",
                       "width": 20,
                       "height": 20,
@@ -29517,7 +29439,7 @@
                     },
                     {
                       "type": "text",
-                      "id": "eBKFW",
+                      "id": "gLGK6",
                       "name": "Help Label",
                       "fill": "$primario-texto",
                       "content": "¿Dudas con tu devolución?",
@@ -29526,28 +29448,824 @@
                       "fontWeight": "600"
                     }
                   ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "upP4o",
+          "x": 11660,
+          "y": -330,
+          "name": "Seguimiento, ubicación sin actualizar",
+          "clip": true,
+          "width": 390,
+          "fill": "$fondo",
+          "layout": "vertical",
+          "children": [
+            {
+              "id": "E2Ryly",
+              "type": "ref",
+              "ref": "c5NW1B",
+              "name": "Status Bar",
+              "width": "fill_container",
+              "fill": "#E4E7EC"
+            },
+            {
+              "type": "frame",
+              "id": "mF2Tn",
+              "name": "Map",
+              "clip": true,
+              "width": "fill_container",
+              "height": 300,
+              "fill": "#E4E7EC",
+              "layout": "none",
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "SFhvR",
+                  "x": 0,
+                  "y": 60,
+                  "name": "Street",
+                  "fill": "$blanco",
+                  "width": 390,
+                  "height": 14
+                },
+                {
+                  "type": "rectangle",
+                  "id": "nCf15",
+                  "x": 0,
+                  "y": 190,
+                  "name": "Street",
+                  "fill": "$blanco",
+                  "width": 390,
+                  "height": 18
+                },
+                {
+                  "type": "rectangle",
+                  "id": "uHwVU",
+                  "x": 70,
+                  "y": 0,
+                  "name": "Street",
+                  "fill": "$blanco",
+                  "width": 14,
+                  "height": 300
+                },
+                {
+                  "type": "rectangle",
+                  "id": "vCjwu",
+                  "x": 230,
+                  "y": 0,
+                  "name": "Street",
+                  "fill": "$blanco",
+                  "width": 18,
+                  "height": 300
+                },
+                {
+                  "type": "rectangle",
+                  "id": "ZygwV",
+                  "x": 320,
+                  "y": 0,
+                  "name": "Street",
+                  "fill": "$blanco",
+                  "width": 12,
+                  "height": 300
+                },
+                {
+                  "type": "rectangle",
+                  "id": "ybSdj",
+                  "x": 0,
+                  "y": 250,
+                  "name": "Street",
+                  "fill": "$blanco",
+                  "width": 390,
+                  "height": 10
+                },
+                {
+                  "type": "rectangle",
+                  "id": "vb8I0",
+                  "x": 150,
+                  "y": 0,
+                  "name": "Street",
+                  "fill": "$blanco",
+                  "width": 10,
+                  "height": 300
+                },
+                {
+                  "type": "rectangle",
+                  "cornerRadius": 8,
+                  "id": "bQamH",
+                  "x": 250,
+                  "y": 80,
+                  "name": "Park",
+                  "fill": "#D3E5D6",
+                  "width": 66,
+                  "height": 104
+                },
+                {
+                  "type": "path",
+                  "id": "jT1gF",
+                  "x": 0,
+                  "y": 0,
+                  "name": "Route",
+                  "geometry": "M77 260l0-61 162 0 0-132 87 0",
+                  "viewBox": [
+                    0,
+                    0,
+                    390,
+                    300
+                  ],
+                  "fill": "#00000000",
+                  "width": 390,
+                  "height": 300,
+                  "stroke": "$primario",
+                  "strokeWidth": 5
                 },
                 {
                   "type": "frame",
-                  "id": "p3Rlu",
-                  "name": "Back Button Outline",
-                  "width": "fill_container",
-                  "height": 52,
+                  "id": "HmgQg",
+                  "x": 59,
+                  "y": 242,
+                  "name": "Store Pin",
+                  "width": 36,
+                  "height": 36,
+                  "fill": "#C8102E",
+                  "cornerRadius": 18,
+                  "stroke": "$blanco",
+                  "strokeWidth": 3,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Y07qXr",
+                      "name": "Store Pin Initials",
+                      "fill": "$blanco",
+                      "content": "MP",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "X8kvlj",
+                  "x": 308,
+                  "y": 65,
+                  "name": "Home Pin",
+                  "width": 36,
+                  "height": 36,
+                  "fill": "$tinta",
+                  "cornerRadius": 18,
+                  "stroke": "$blanco",
+                  "strokeWidth": 3,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "eQvfm",
+                      "name": "Home Pin Icon",
+                      "width": 18,
+                      "height": 18,
+                      "icon": "house",
+                      "library": "lucide",
+                      "fill": "$blanco"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "exrr8",
+                  "x": 215,
+                  "y": 120,
+                  "name": "Rider Marker",
+                  "width": 48,
+                  "height": 48,
+                  "fill": "$piedra",
+                  "cornerRadius": 24,
+                  "stroke": "$blanco",
+                  "strokeWidth": 4,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "n6PLWS",
+                      "name": "Rider Icon",
+                      "width": 22,
+                      "height": 22,
+                      "icon": "bike",
+                      "library": "lucide",
+                      "fill": "$blanco"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "xndAt",
+                  "x": 20,
+                  "y": 12,
+                  "name": "Back Button",
+                  "width": 44,
+                  "height": 44,
                   "fill": "$blanco",
-                  "cornerRadius": 14,
+                  "cornerRadius": 22,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "XY3Mc",
+                      "name": "Button Icon",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "arrow-left",
+                      "library": "lucide",
+                      "fill": "$tinta"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ftBBO",
+                  "x": 150,
+                  "y": 12,
+                  "name": "Stale Location Pill",
+                  "width": 220,
+                  "height": 44,
+                  "fill": "$blanco",
+                  "cornerRadius": 8,
                   "stroke": "$linea",
                   "strokeWidth": 1,
+                  "gap": 8,
+                  "padding": [
+                    0,
+                    14,
+                    0,
+                    12
+                  ],
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "rnV21",
+                      "name": "Clock Icon",
+                      "width": 18,
+                      "height": 18,
+                      "icon": "history",
+                      "library": "lucide",
+                      "fill": "$tinta"
+                    },
+                    {
+                      "type": "text",
+                      "id": "kcFVS",
+                      "name": "Stale Label",
+                      "fill": "$tinta",
+                      "content": "Ubicación de hace 3 min",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "kBQR4",
+              "name": "Content",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 24,
+              "padding": [
+                20,
+                20,
+                28,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "JcRXA",
+                  "name": "Current Order Band",
+                  "width": "fill_container",
+                  "fill": "$primario",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 16,
+                  "padding": 20,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ViYac",
+                      "name": "Order Heading",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "qA12G",
+                          "name": "Order Meta",
+                          "fill": "#FFFFFF",
+                          "content": "Pedido #67 de Mr. Pollo",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "500"
+                        },
+                        {
+                          "type": "text",
+                          "id": "oaRKh",
+                          "name": "Order Status",
+                          "fill": "$blanco",
+                          "content": "En camino",
+                          "fontFamily": "$font",
+                          "fontSize": 34,
+                          "fontWeight": "700",
+                          "letterSpacing": -0.8
+                        },
+                        {
+                          "type": "text",
+                          "id": "zJ3Kz",
+                          "name": "Order Eta",
+                          "fill": "$blanco",
+                          "content": "Llega en 12 a 18 minutos",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "vCnK0",
+                      "name": "Progress",
+                      "width": "fill_container",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "I9EhET",
+                          "name": "Step Confirmado",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 2,
+                              "id": "PLqpW",
+                              "name": "Step Bar",
+                              "fill": "$blanco",
+                              "width": "fill_container",
+                              "height": 4
+                            },
+                            {
+                              "type": "text",
+                              "id": "rCCIL",
+                              "name": "Step Label",
+                              "fill": "$blanco",
+                              "content": "Confirmado",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "FQOJ5",
+                          "name": "Step Preparando",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 2,
+                              "id": "RjcpJ",
+                              "name": "Step Bar",
+                              "fill": "$blanco",
+                              "width": "fill_container",
+                              "height": 4
+                            },
+                            {
+                              "type": "text",
+                              "id": "utTJx",
+                              "name": "Step Label",
+                              "fill": "$blanco",
+                              "content": "Preparando",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "cxMJX",
+                          "name": "Step En camino",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 2,
+                              "id": "K2Iu5w",
+                              "name": "Step Bar",
+                              "fill": "$blanco",
+                              "width": "fill_container",
+                              "height": 4
+                            },
+                            {
+                              "type": "text",
+                              "id": "rB1AY",
+                              "name": "Step Label",
+                              "fill": "$blanco",
+                              "content": "En camino",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "rMbqg",
+                          "name": "Step Entregado",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "cornerRadius": 2,
+                              "id": "j8dtb",
+                              "name": "Step Bar",
+                              "fill": "#FFFFFF44",
+                              "width": "fill_container",
+                              "height": 4
+                            },
+                            {
+                              "type": "text",
+                              "id": "LpgO4",
+                              "name": "Step Label",
+                              "fill": "#FFFFFF",
+                              "content": "Entregado",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "pndHu",
+                  "name": "Rider Section",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "lR5n1",
+                      "name": "Rider Title",
+                      "fill": "$tinta",
+                      "content": "Tu repartidor",
+                      "fontFamily": "$font",
+                      "fontSize": 18,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "bh7nj",
+                      "name": "Rider Row",
+                      "width": "fill_container",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "gap": 14,
+                      "padding": 16,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "jsidI",
+                          "name": "Rider Avatar",
+                          "width": 56,
+                          "height": 56,
+                          "fill": "$primario-suave",
+                          "cornerRadius": 28,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "fs8UF",
+                              "name": "Avatar Initial",
+                              "fill": "$primario-texto",
+                              "content": "C",
+                              "fontFamily": "$font",
+                              "fontSize": 20,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ZewXf",
+                          "name": "Rider Info",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "O5AnV",
+                              "name": "Rider Name",
+                              "fill": "$tinta",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Conductor",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "TUEXc",
+                              "name": "Plate",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "uqqKT",
+                                  "name": "Plate Icon",
+                                  "width": 14,
+                                  "height": 14,
+                                  "icon": "bike",
+                                  "library": "lucide",
+                                  "fill": "$piedra"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "Jymd7",
+                                  "name": "Plate Label",
+                                  "fill": "$tinta",
+                                  "content": "Placa STG-160A",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "500"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "dv7QQ",
+                          "name": "Call Button",
+                          "width": 48,
+                          "height": 48,
+                          "fill": "$primario",
+                          "cornerRadius": 24,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "ejBX2",
+                              "name": "Call Icon",
+                              "width": 20,
+                              "height": 20,
+                              "icon": "phone",
+                              "library": "lucide",
+                              "fill": "$blanco"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "tXkwj",
+                      "name": "Stale Note",
+                      "fill": "$piedra",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "El teléfono del repartidor no envía su ubicación desde hace 3 min. Puede estar sin señal; tu pedido sigue en camino.",
+                      "lineHeight": 1.4,
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "QSSlk",
+                  "name": "Order Section",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Eh2ea",
+                      "name": "Order Title",
+                      "fill": "$tinta",
+                      "content": "Tu pedido",
+                      "fontFamily": "$font",
+                      "fontSize": 18,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "gE6c9",
+                      "name": "Order Box",
+                      "width": "fill_container",
+                      "fill": "#00000000",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "U59eQ",
+                          "name": "Order Line",
+                          "width": "fill_container",
+                          "stroke": "$linea",
+                          "strokeWidth": {
+                            "bottom": 1
+                          },
+                          "gap": 12,
+                          "padding": [
+                            12,
+                            0
+                          ],
+                          "justifyContent": "space_between",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "GKTIf",
+                              "name": "Order Line Label",
+                              "fill": "$piedra",
+                              "content": "1 Pollo a la Broaster, Económico",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Devpm",
+                              "name": "Order Line Value",
+                              "fill": "$tinta",
+                              "content": "Bs 21",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "XzvYb",
+                          "name": "Order Line",
+                          "width": "fill_container",
+                          "stroke": "$linea",
+                          "strokeWidth": {
+                            "bottom": 1
+                          },
+                          "gap": 12,
+                          "padding": [
+                            12,
+                            0
+                          ],
+                          "justifyContent": "space_between",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "s0VzT",
+                              "name": "Order Line Label",
+                              "fill": "$piedra",
+                              "content": "1 Coca-Cola personal",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "umjff",
+                              "name": "Order Line Value",
+                              "fill": "$tinta",
+                              "content": "Bs 12",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "QouFV",
+                          "name": "Order Line",
+                          "width": "fill_container",
+                          "stroke": "$linea",
+                          "strokeWidth": {
+                            "bottom": 1
+                          },
+                          "gap": 12,
+                          "padding": [
+                            12,
+                            0
+                          ],
+                          "justifyContent": "space_between",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "v7tXj7",
+                              "name": "Order Line Label",
+                              "fill": "$piedra",
+                              "content": "Envío",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "text",
+                              "id": "awg1W",
+                              "name": "Order Line Value",
+                              "fill": "$tinta",
+                              "content": "Bs 10",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "500"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "SR4fI",
+                          "name": "Order Line",
+                          "width": "fill_container",
+                          "stroke": "$linea",
+                          "gap": 12,
+                          "padding": [
+                            12,
+                            0
+                          ],
+                          "justifyContent": "space_between",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "FPmsH",
+                              "name": "Order Line Label",
+                              "fill": "$tinta",
+                              "content": "Total pagado con QR",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Z2FbH",
+                              "name": "Order Line Value",
+                              "fill": "$tinta",
+                              "content": "Bs 43",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "700"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "eTJha",
+                  "name": "Help Button",
+                  "width": "fill_container",
+                  "height": 52,
+                  "fill": "$primario-suave",
+                  "cornerRadius": 14,
+                  "stroke": "$linea",
                   "gap": 8,
                   "justifyContent": "center",
                   "alignItems": "center",
                   "children": [
                     {
                       "type": "icon",
-                      "id": "lfpvJ",
-                      "x": 58,
-                      "y": 16,
+                      "id": "tDm0M",
                       "name": "Help Icon",
-                      "enabled": false,
                       "width": 20,
                       "height": 20,
                       "icon": "message-circle",
@@ -29556,10 +30274,10 @@
                     },
                     {
                       "type": "text",
-                      "id": "GE2t1",
+                      "id": "eDLeq",
                       "name": "Help Label",
-                      "fill": "$tinta",
-                      "content": "Volver al pedido",
+                      "fill": "$primario-texto",
+                      "content": "¿Problemas con tu pedido?",
                       "fontFamily": "$font",
                       "fontSize": 15,
                       "fontWeight": "600"

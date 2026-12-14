@@ -128,3 +128,9 @@ Plataforma (fastpay-platform.pen): `Plataforma, depósitos del día con repartid
 ## LQ5, devoluciones: lote en Pencil (2026-12-13, pendiente de aprobación)
 - App clientes: `Seguimiento, devolución en proceso` FeB1t y `Seguimiento, devuelto` T99xqh (recreadas el 2026-12-13) (copias de `Seguimiento` sin mapa ni repartidor).
 - Web y plataforma: ver design/web/PLAN.md «LQ5, pantallas y validación».
+
+## Ubicación sin actualizar (2026-12-13, pendiente de aprobación)
+
+- App clientes: `Seguimiento, ubicación sin actualizar` upP4o.
+- Nodos: etiqueta ftBBO, aviso tXkwj.
+- Nota: el documento volvió a cargar `Seguimiento, devolución en proceso` TFLOU y `Seguimiento, devuelto` fuUGe (no aparecen FeB1t/T99xqh).

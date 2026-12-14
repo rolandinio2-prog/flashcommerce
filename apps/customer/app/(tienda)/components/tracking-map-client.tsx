@@ -538,13 +538,15 @@ type TrackingMapClientProps = {
   tenantCode: string;
   trackingToken: string;
   driverPosition: MapPoint | null;
+  /** Pencil upP4o: the last GPS position is old, so the rider marker turns grey. */
+  driverStale?: boolean;
   destination: MapPoint | null;
   branchOrigin?: (MapPoint & {name: string}) | null;
   encodedPolyline: string | null;
 };
 
 export default function TrackingMapClient({
-  tenantCode, trackingToken, driverPosition, branchOrigin,
+  tenantCode, trackingToken, driverPosition, driverStale = false, branchOrigin,
   destination,
   encodedPolyline,
 }: TrackingMapClientProps) {
@@ -677,8 +679,9 @@ export default function TrackingMapClient({
             new google.maps.Marker({
               map,
               position: driverLatLng,
-              label: "R",
-              title: "Repartidor",
+              label: driverStale ? {text: "R", color: "#FFFFFF"} : "R",
+              title: driverStale ? "Repartidor, ubicación sin actualizar" : "Repartidor",
+              ...(driverStale ? {icon: {path: google.maps.SymbolPath.CIRCLE, scale: 14, fillColor: "#5B6170", fillOpacity: 1, strokeColor: "#FFFFFF", strokeWeight: 3}} : {}),
             });
 
           mapObjects.push(
@@ -796,6 +799,7 @@ const fcG4102Progress = fcG4114GuardProgress(
     branchOrigin?.name,
     driverPosition?.latitude,
     driverPosition?.longitude,
+    driverStale,
     encodedPolyline,
   ]);
 
