@@ -617,6 +617,9 @@ export default function MapLibreMonitorMap({
   ] =
     useState(false);
 
+  // Without WebGL (graphics acceleration off) MapLibre throws; only the map is lost, not the page.
+  const [unavailable, setUnavailable] = useState(false);
+
   useEffect(() => {
     const container =
       containerRef.current;
@@ -627,7 +630,9 @@ export default function MapLibreMonitorMap({
 
     const releaseGestures = containMapGestures(container);
     fittedRef.current = false;
-    const map =
+    let map: maplibregl.Map;
+    try {
+    map =
       new maplibregl.Map({
         container,
         style: OPEN_STANDARD_STYLE_URL,
@@ -638,6 +643,12 @@ export default function MapLibreMonitorMap({
         cooperativeGestures: false,
         touchZoomRotate: true,
       });
+    } catch {
+      releaseGestures();
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reports a failure of the external map library
+      setUnavailable(true);
+      return;
+    }
 
     map.touchZoomRotate.disableRotation();
     map.addControl(
@@ -1152,7 +1163,11 @@ const fcG4102Progress = fcG4114GuardProgress(
         style={{minWidth:0,maxWidth:"100%",touchAction:"none",overscrollBehavior:"contain"}}
       />
 
-      {!ready && (
+      {unavailable ? (
+        <div className={styles.mapLoading} role="status">
+          Este navegador no puede mostrar el mapa. Activa la aceleración de gráficos en la configuración del navegador y vuelve a cargar la página.
+        </div>
+      ) : !ready && (
         <div className={styles.mapLoading}>
           Inicializando MapLibre…
         </div>
