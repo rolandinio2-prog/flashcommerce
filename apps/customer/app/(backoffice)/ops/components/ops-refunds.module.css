@@ -1,0 +1,41 @@
+/* LQ5 «Registrar devolución» (Pencil hbQQN / EN8v4 / aJ6AY). */
+.list { display: flex; flex-direction: column; gap: 8px; max-width: 760px; }
+.listHint { font-size: 13px; color: var(--piedra); margin: 0 0 8px; }
+.chip { flex: none; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 8px; background: var(--fondo); color: var(--piedra); }
+.chipOk { background: var(--ok-suave); color: var(--ok); }
+.title { font-size: 28px; font-weight: 700; margin: 0; }
+.sub { font-size: 14px; color: var(--piedra); margin: 4px 0 20px; }
+.notice { border-radius: 14px; padding: 16px; background: var(--fondo); margin-bottom: 20px; }
+.noticeOk { background: var(--ok-suave); }
+.noticeTitle { font-size: 15px; font-weight: 600; margin: 0 0 4px; color: var(--tinta); }
+.noticeText { font-size: 13px; line-height: 1.5; margin: 0; color: var(--tinta); }
+.section { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+.label { font-size: 13px; font-weight: 600; color: var(--piedra); margin: 0; }
+.name { font-size: 16px; font-weight: 600; margin: 0; }
+.text { font-size: 14px; margin: 0; }
+.line { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 10px; border-top: 1px solid var(--linea); font-size: 16px; font-weight: 600; }
+.total strong { font-size: 20px; font-weight: 700; }
+.event { display: flex; gap: 12px; font-size: 13px; }
+.event time { color: var(--piedra); font-weight: 600; min-width: 40px; }
+.pickRow { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; }
+.pick { display: flex; align-items: center; gap: 12px; min-height: 44px; flex: 1; cursor: pointer; }
+.pick input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--tinta); flex: none; }
+.pickName { flex: 1; }
+.pickPrice { margin-left: auto; font-variant-numeric: tabular-nums; }
+.pickOff { color: var(--piedra); }
+.qty { width: 64px; min-height: 44px; border: 1px solid var(--linea); border-radius: 8px; padding: 0 8px; font: inherit; font-size: 14px; }
+.help { font-size: 13px; color: var(--piedra); margin: 0; }
+.select, .input { width: 100%; min-height: 44px; border: 1px solid var(--linea); border-radius: 12px; padding: 0 12px; font: inherit; font-size: 13px; background: var(--blanco); color: var(--tinta); }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--piedra); }
+.summary { border-radius: 14px; background: var(--fondo); padding: 16px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+.summaryStrong { font-weight: 600; }
+.summaryStrong strong { font-size: 16px; font-weight: 700; }
+.actions { display: flex; gap: 12px; margin-top: 8px; }
+.btn, .btnPrimary, .btnOutline { flex: 1; min-height: 52px; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.btn { border: 1px solid var(--linea); background: var(--blanco); color: var(--tinta); }
+.btnOutline { border: 1px solid var(--tinta); background: var(--blanco); color: var(--tinta); }
+.btnPrimary { border: 0; background: var(--primario); color: var(--blanco); }
+.btnPrimary:disabled { opacity: .5; cursor: default; }
+.error { border-radius: 12px; padding: 12px; background: var(--primario-suave); color: var(--primario-texto); font-size: 13px; margin: 0 0 12px; }

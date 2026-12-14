@@ -36,6 +36,8 @@ export interface SettlementOrder {
   orderNumber: string;
   summary: string;
   live: boolean;
+  /** LQ5: a return of this order, taken from the balance. */
+  refund: boolean;
   sales: number;
   commission: number;
   net: number;
@@ -79,8 +81,8 @@ export async function settlementOverview(
   const days = await client.query<Record<string, string>>(
     `select e.sale_date::text as date,
             count(distinct e.order_id) filter (where e.kind='SALE')::int as orders,
-            coalesce(sum(e.amount) filter (where e.kind='SALE'),0)::text as sales,
-            coalesce(-sum(e.amount) filter (where e.kind='COMMISSION'),0)::text as commission,
+            coalesce(sum(e.amount) filter (where e.kind in ('SALE','REFUND')),0)::text as sales,
+            coalesce(-sum(e.amount) filter (where e.kind in ('COMMISSION','REFUND_FEE')),0)::text as commission,
             sum(e.amount)::text as net,
             bool_and(b.status is not distinct from 'PAID') as paid,
             max(b.paid_at)::text as paid_at
@@ -93,15 +95,16 @@ export async function settlementOverview(
   );
   const orders = await client.query<Record<string, string>>(
     `select e.sale_date::text as date, o.order_number::text as number, (o.live_session_id is not null) as live,
-            coalesce(sum(e.amount) filter (where e.kind='SALE'),0)::text as sales,
-            coalesce(-sum(e.amount) filter (where e.kind='COMMISSION'),0)::text as commission,
+            (e.refund_id is not null) as refund,
+            coalesce(sum(e.amount) filter (where e.kind in ('SALE','REFUND')),0)::text as sales,
+            coalesce(-sum(e.amount) filter (where e.kind in ('COMMISSION','REFUND_FEE')),0)::text as commission,
             sum(e.amount)::text as net,
             (select string_agg(it.name_snapshot, ', ' order by it.name_snapshot)
                from (select distinct name_snapshot from public.order_items where order_id=o.id limit 3) it) as summary
        from public.tenant_ledger_entries e
        join public.orders o on o.id=e.order_id
       where e.tenant_id=$1::uuid and e.sale_date >= $2::date
-      group by e.sale_date, o.id order by e.sale_date desc, o.order_number`,
+      group by e.sale_date, o.id, (e.refund_id is not null) order by e.sale_date desc, o.order_number, (e.refund_id is not null)`,
     [tenantId, since],
   );
   const balance = await client.query<{ owed: string; first: string | null }>(
@@ -115,7 +118,7 @@ export async function settlementOverview(
   const deposits = await client.query<Record<string, string>>(
     `select b.paid_at::text as paid_at, b.cut_date::text as cut_date, i.amount::text as amount
        from public.payout_items i join public.payout_batches b on b.id=i.batch_id
-      where i.tenant_id=$1::uuid and i.driver_id is null and b.status='PAID' order by b.paid_at desc limit 10`,
+      where i.tenant_id=$1::uuid and i.driver_id is null and i.refund_id is null and b.status='PAID' order by b.paid_at desc limit 10`,
     [tenantId],
   );
   const rates = await client.query<{ store: string; live: string }>(
@@ -141,6 +144,7 @@ export async function settlementOverview(
       orderNumber: o.number,
       summary: o.summary ?? '',
       live: (o.live as unknown) === true,
+      refund: (o.refund as unknown) === true,
       sales: n(o.sales),
       commission: n(o.commission),
       net: n(o.net),

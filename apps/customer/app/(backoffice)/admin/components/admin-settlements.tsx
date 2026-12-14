@@ -71,11 +71,15 @@ export default function AdminSettlements() {
         ? { value: "Cuenta en revisión", detail: "Depositamos todo cuando la confirmemos." }
         : { value: "Falta tu cuenta", detail: "Regístrala y depositamos al día siguiente." };
 
+  const signed = (v: number) => (v < 0 ? `− ${formatMoney(-v)}` : formatMoney(v));
+  const owedRefunds = data.orders.filter((o) => o.refund && (!since || o.date >= since) && data.days.find((d) => d.date === o.date)?.status !== "PAID").length;
+  const rangeText = owedRefunds ? `${range} menos ${owedRefunds === 1 ? "una devolución" : `${owedRefunds} devoluciones`}` : range;
+
   function downloadCsv() {
     const rows: (string | number)[][] = [["Día", "Pedido", "Productos", "Canal", "Ventas", "Comisión", "Neto", "Estado"]];
     for (const o of data!.orders) {
       const day = data!.days.find((d) => d.date === o.date);
-      rows.push([o.date, `#${o.orderNumber}`, o.summary, o.live ? "En vivo" : "Tienda", o.sales.toFixed(2), o.commission.toFixed(2), o.net.toFixed(2), day?.status === "PAID" ? "Depositado" : "Por depositar"]);
+      rows.push([o.date, `#${o.orderNumber}`, o.summary, o.refund ? "Devolución" : o.live ? "En vivo" : "Tienda", o.sales.toFixed(2), o.commission.toFixed(2), o.net.toFixed(2), day?.status === "PAID" ? "Depositado" : "Por depositar"]);
     }
     const blob = new Blob(["﻿" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
@@ -91,7 +95,7 @@ export default function AdminSettlements() {
         <section className={s.card} aria-labelledby="settle-summary">
           <h2 id="settle-summary" className={s.cardTitle}>Resumen</h2>
           <div className={s.facts}>
-            <div><p className={s.help}>Saldo por depositar</p><p className={s.factBig}>{formatMoney(data.balance)}</p><p className={s.help}>{data.balance > 0 ? range : "Sin ventas por depositar"}</p></div>
+            <div><p className={s.help}>Saldo por depositar</p><p className={s.factBig}>{formatMoney(data.balance)}</p><p className={s.help}>{data.balance > 0 ? rangeText : "Sin ventas por depositar"}</p></div>
             <div><p className={s.help}>Próximo depósito</p><p className={s.factValue}>{next.value}</p><p className={s.help}>{next.detail}</p></div>
             <div><p className={s.help}>Comisión FastPay</p><p className={s.factValue}>{pct(data.rates.store)} en la tienda</p><p className={s.help}>{pct(data.rates.live)} en ventas en vivo</p></div>
           </div>
@@ -130,12 +134,13 @@ export default function AdminSettlements() {
                           <td><span className={`${s.chip} ${d.status === "PAID" ? s.chipOk : s.chipMuted}`}>{d.status === "PAID" ? "Depositado" : "Por depositar"}</span></td>
                         </tr>
                         {expanded && data.orders.filter((o) => o.date === d.date).map((o) => (
-                          <tr key={o.orderNumber} className={s.subRow}>
-                            <td>#{o.orderNumber} {o.summary}, {o.live ? "en vivo" : "tienda"}</td>
+                          <tr key={o.orderNumber + (o.refund ? "-refund" : "")} className={s.subRow}>
+                            {/* LQ5 (Pencil dF1yC): a return, taken from the balance with its commission given back. */}
+                            <td>{o.refund ? `Devolución #${o.orderNumber} ${o.summary}` : `#${o.orderNumber} ${o.summary}, ${o.live ? "en vivo" : "tienda"}`}</td>
                             <td />
-                            <td className={s.num}>{formatMoney(o.sales)}</td>
-                            <td className={s.num}>{formatMoney(o.commission)}</td>
-                            <td className={s.num}>{formatMoney(o.net)}</td>
+                            <td className={s.num}>{signed(o.sales)}</td>
+                            <td className={s.num}>{signed(o.commission)}</td>
+                            <td className={s.num}>{signed(o.net)}</td>
                             <td />
                           </tr>
                         ))}

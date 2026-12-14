@@ -28,6 +28,7 @@ import OpsCourierPanel from "../../../(delivery)/_components/ops-courier-panel";
 import OpsLivePanel from "./ops-live-panel";
 import { OpsShipDialog, OpsShipmentInfo } from "./ops-shipping";
 import OpsVideosPanel from "./ops-videos-panel";
+import OpsRefunds from "./ops-refunds";
 import CommercialLinksPanel from "./commercial-links-panel";
 import { formatMoney } from "../../../../lib/money";
 import s from "./ops-w2.module.css";
@@ -39,13 +40,15 @@ const LATE_AFTER_MINUTES = 15;
 /** Cards shown per column before «Ver N más». */
 const COLUMN_PREVIEW = 6;
 
-type TypeFilter = "ALL" | "DELIVERY" | "TAKEAWAY" | "DINE_IN" | "SHIP";
+type TypeFilter = "ALL" | "DELIVERY" | "TAKEAWAY" | "DINE_IN" | "SHIP" | "REFUNDS";
 const TYPE_FILTERS: { value: TypeFilter; label: string; also?: string }[] = [
   { value: "ALL", label: "Todos" },
   { value: "DELIVERY", label: "Envío" },
   { value: "TAKEAWAY", label: "Para llevar", also: "PICKUP" },
   { value: "DINE_IN", label: "En el local" },
   { value: "SHIP", label: "Encomienda" },
+  // LQ5: QR-paid orders delivered in the last 7 days, to register a return.
+  { value: "REFUNDS", label: "Devoluciones" },
 ];
 
 /** «18 min», «2 h 5 min», «3 días». */
@@ -1138,7 +1141,7 @@ export default function OpsOrdersClient({
             </div>
             <div className={s.tools}>
               <div className={s.filters} role="group" aria-label="Tipo de pedido">
-                {TYPE_FILTERS.filter((f) => f.value !== "DINE_IN" || offers(capabilities, "DINE_IN")).map((f) => (
+                {TYPE_FILTERS.filter((f) => (f.value !== "DINE_IN" || offers(capabilities, "DINE_IN")) && (f.value !== "REFUNDS" || Boolean(capabilities?.permissions.includes("orders.refund")))).map((f) => (
                   <button key={f.value} type="button" className={s.filter} aria-pressed={typeFilter === f.value} onClick={() => setTypeFilter(f.value)}>
                     {f.label}
                   </button>
@@ -1157,7 +1160,9 @@ export default function OpsOrdersClient({
               </div>
             </div>
           </div>
-          {loading ? (
+          {typeFilter === "REFUNDS" ? (
+            <OpsRefunds />
+          ) : loading ? (
             <div className={s.empty}>Cargando pedidos...</div>
           ) : (
           <div className={s.board}>

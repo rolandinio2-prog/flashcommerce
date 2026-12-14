@@ -273,6 +273,18 @@ export interface PayoutRow {
   state: "READY" | "ACCOUNT_PENDING" | "ACCOUNT_REJECTED" | "NO_ACCOUNT" | "IN_BATCH";
 }
 /** LQ4b: one driver in a cut (earnings, cash taken from them and what is deposited). */
+/** LQ5: a return FastPay transfers to a customer in the cut. */
+export interface RefundCutRow {
+  refundId: string;
+  customerName: string;
+  orderNumber: string;
+  tenantId: string;
+  tenantName: string;
+  amount: number;
+  account: string;
+  state: "READY" | "IN_BATCH";
+}
+
 export interface DriverCutRow {
   driverId: string;
   driverName: string;
@@ -315,9 +327,11 @@ export interface PayoutOverview {
     paidAt: string | null;
     items: PayoutRow[];
     drivers?: DriverCutRow[];
+    refunds?: RefundCutRow[];
   };
   open: PayoutRow[];
   drivers?: DriverCutRow[];
+  refunds?: RefundCutRow[];
   recent: { cutDate: string; status: string; amount: number; businesses: number }[];
 }
 

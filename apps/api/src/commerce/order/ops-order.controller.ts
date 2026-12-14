@@ -11,10 +11,12 @@ import {
   Param,
   ParseUUIDPipe,
   Patch,
+  Post,
 } from '@nestjs/common';
 
 import { OrderLifecycleService } from './order-lifecycle.service';
 import { OpsOrderQueryService } from './ops-order-query.service';
+import { OrderRefundService } from './order-refund.service';
 
 interface UpdateOrderStatusBody {
   status?: string;
@@ -26,7 +28,25 @@ export class OpsOrderController {
   constructor(
     private readonly lifecycle: OrderLifecycleService,
     private readonly opsQuery: OpsOrderQueryService,
+    private readonly refunds: OrderRefundService,
   ) {}
+
+  // LQ5: QR-paid orders delivered in the last 7 days, with their return if any.
+  @Get('refunds')
+  @OperationPermission('orders.refund')
+  getRefundableOrders(@Req() request: StaffAuthenticatedRequest) {
+    return this.refunds.list(request.staff);
+  }
+
+  @Post(':orderId/refund')
+  @OperationPermission('orders.refund')
+  registerRefund(
+    @Req() request: StaffAuthenticatedRequest,
+    @Param('orderId', new ParseUUIDPipe()) orderId: string,
+    @Body() body: unknown,
+  ) {
+    return this.refunds.create(request.staff, orderId, body);
+  }
 
   @Get()
   @OperationPermission('orders.read')

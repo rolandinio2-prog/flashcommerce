@@ -125,7 +125,36 @@ export class OrderTrackingService {
       [order.id],
     );
 
+    // LQ5: a return the business registered (Pencil TFLOU / fuUGe).
+    const refundResult = await this.databaseService.query<{
+      amount: string;
+      reason: string;
+      items: { name: string; quantity: number; amount: number }[];
+      bank: string;
+      account_number: string;
+      paid_at: string | null;
+    }>(
+      `select f.amount::text, f.reason, f.items, f.bank, f.account_number, b.paid_at::text
+         from public.order_refunds f
+         left join public.payout_items i on i.id=f.payout_item_id
+         left join public.payout_batches b on b.id=i.batch_id and b.status='PAID'
+        where f.order_id=$1::uuid`,
+      [order.id],
+    );
+    const refund = refundResult.rows[0];
+
     return {
+      refund: refund
+        ? {
+            amount: Number(refund.amount),
+            reason: refund.reason,
+            items: refund.items,
+            bank: refund.bank,
+            lastDigits: refund.account_number.replace(/\D/g, '').slice(-4),
+            paidAt: refund.paid_at,
+          }
+        : null,
+
       orderNumber: order.order_number,
 
       trackingToken: order.tracking_token,

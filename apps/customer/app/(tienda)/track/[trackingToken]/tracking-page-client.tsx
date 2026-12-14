@@ -149,9 +149,13 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
   const steps=shipment?['Pagado','Preparando','Enviado','Recogido']:isDelivery?['Confirmado','Preparando','En camino','Entregado']:['Confirmado','Preparando',order.orderType==='DINE_IN'?'Listo para servir':'Listo para retirar',order.orderType==='DINE_IN'?'Servido':'Retirado'];
   const current=shipment?(shipped?2:order.status==='PREPARING'||order.status==='READY'?1:order.paymentStatus==='PAID'?0:-1):order.status==='COMPLETED'||deliveryStatus==='DELIVERED'?3:enRoute||arrived?2:order.status==='READY'?(isDelivery?1:2):order.status==='PREPARING'?1:order.status==='CONFIRMED'?0:-1;
   const title=order.status==='CANCELLED'?'Pedido cancelado':shipment?(shipped?`Enviado a ${shipment.city.name}`:current>=0?'Preparando tu envío':'Pedido recibido'):current===3?(isDelivery?'Entregado':'Pedido completado'):arrived?'Tu pedido llegó':enRoute?'En camino':order.status==='READY'?(isDelivery?'Listo para salir':'Listo para retirar'):order.status==='PREPARING'?'Preparando':order.status==='CONFIRMED'?'Confirmado':'Pedido recibido';
+  // LQ5 (Pencil TFLOU / fuUGe): the business registered a return; FastPay transfers it in the daily cut.
+  const refund=order.refund??null;
+  const refundDone=Boolean(refund?.paidAt);
+  const refundBank=refund?refund.bank.replace(/^Banco\s+/i,''):'';
   const seconds=fcG4114DeliveryLocation?.route?.durationSeconds;
   const eta=shipment?(shipped?`Llega en ${shipment.eta} a la oficina de ${shipment.carrier}`:order.paymentStatus==='PAID'?`Va a ${shipment.city.name}. Te avisamos cuando lo despachemos.`:'Paga con QR para que despachemos tu pedido.'):enRoute&&typeof seconds==='number'&&Number.isFinite(seconds)&&seconds>=0?`Llega en unos ${Math.max(1,Math.ceil(seconds/60))} minutos`:arrived?'El repartidor está en tu dirección':STATUS_MESSAGES[order.status];
-  const showMap=isDelivery&&Boolean(fcG4114DeliveryLocation?.destination||fcG4114DeliveryLocation?.branchOrigin);
+  const showMap=!refund&&isDelivery&&Boolean(fcG4114DeliveryLocation?.destination||fcG4114DeliveryLocation?.branchOrigin);
   return <main className={`${styles.page} ${styles.v3} ${mapExpanded ? styles.mapExpanded : ""}`}><div className={styles.shell}>
     <a className={styles.backFloating} href={backHref} aria-label="Volver al pedido"><BackIcon/></a>
     {showMap&&fcG4114DeliveryLocation&&<section id="tracking-map-region" data-fc-g4114-public-customer-map="true" className={styles.mapTop}>
@@ -172,15 +176,23 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
       {fcG4114DeliveryLocationError&&<p className={styles.mapNote}>{fcG4114DeliveryLocationError}</p>}
     </section>}
     <div className={styles.content} hidden={mapExpanded}>
+      {refund?<section className={`${styles.band} ${styles.bandRefund}`} data-done={refundDone} aria-labelledby="tracking-title">
+        <p className={styles.bandOrder}>Pedido #{order.orderNumber} de {order.tenant.name||order.branch.name||order.branch.code}</p>
+        <h1 id="tracking-title" aria-live="polite" aria-atomic="true">{refundDone?'Devuelto':'En devolución'}</h1>
+        <p className={styles.bandEta}>{refundDone
+          ?`Te transferimos ${formatMoney(refund.amount,order.currency)} el ${new Date(refund.paidAt!).toLocaleDateString('es-BO',{day:'numeric',month:'long',timeZone:'America/La_Paz'})} a tu cuenta del ${refundBank} terminada en ${refund.lastDigits}.`
+          :`${order.tenant.name||order.branch.name||'La tienda'} te devuelve ${formatMoney(refund.amount,order.currency)}. Te los transferimos en el próximo depósito a tu cuenta del ${refundBank} terminada en ${refund.lastDigits}.`}</p>
+        <ol className={styles.steps} aria-label="Progreso de la devolución">{['Entregado','Devolución','Devuelto'].map((label,index)=>{const at=refundDone?2:1;return <li key={label} data-reached={index<=at} aria-current={index===at?'step':undefined}><span aria-hidden="true"/>{label}</li>;})}</ol>
+      </section>:
       <section className={`${styles.band} ${order.status==='CANCELLED'?styles.bandCancelled:''}`} aria-labelledby="tracking-title">
         <p className={styles.bandOrder}>Pedido #{order.orderNumber} de {order.tenant.name||order.branch.name||order.branch.code}</p>
         <h1 id="tracking-title" aria-live="polite" aria-atomic="true">{title}</h1>
         <p className={styles.bandEta}>{order.status==='CANCELLED'?'Este pedido no continuará.':eta}</p>
         {order.status!=='CANCELLED'&&<ol className={styles.steps} aria-label="Progreso del pedido">{steps.map((label,index)=><li key={label} data-reached={index<=current} aria-current={index===current?'step':undefined}><span aria-hidden="true"/>{label}</li>)}</ol>}
-      </section>
+      </section>}
       {error && <p role="status" className={styles.warning}>No pudimos actualizar. Mostramos la última información y volvemos a intentar.</p>}
       {!terminal&&<p className={styles.liveNote}>Se actualiza solo{lastEvent?.changedAt?`. Último cambio a las ${new Date(lastEvent.changedAt).toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',hour12:false})}`:''}</p>}
-      {isDelivery&&fcG4114DeliveryLocation?.driver&&<section aria-labelledby="rider-title" className={styles.block}>
+      {!refund&&isDelivery&&fcG4114DeliveryLocation?.driver&&<section aria-labelledby="rider-title" className={styles.block}>
         <h2 id="rider-title">Tu repartidor</h2>
         <div className={styles.rider}><span aria-hidden="true">{fcG4114DeliveryLocation.driver.firstName.slice(0,1).toUpperCase()}</span><div><strong>{fcG4114DeliveryLocation.driver.firstName}</strong>{fcG4114DeliveryLocation.driver.plate&&<small>Placa {fcG4114DeliveryLocation.driver.plate}</small>}</div></div>
       </section>}
@@ -215,6 +227,8 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
           {shipment&&<p><span>Envío a {shipment.city.name}</span><strong>{formatMoney(order.totals.deliveryFee,order.currency)}</strong></p>}
           {isDelivery&&<p><span>Envío</span><strong>{formatMoney(order.totals.deliveryFee,order.currency)}</strong></p>}
           <p className={styles.orderTotal}><span>{order.paymentStatus==='PAID'?(shipment?'Total pagado con QR':'Total pagado'):`Total, pago ${PAYMENT_LABELS[order.paymentStatus].toLowerCase()}`}</span><strong>{formatMoney(order.totals.total,order.currency)}</strong></p>
+          {refund&&<p className={styles.refundLine}><span>{refundDone?'Te devolvimos':'Te devolveremos'}</span><strong>{formatMoney(refund.amount,order.currency)}</strong></p>}
+          {refund&&<p className={styles.refundNote}>{refund.reason}. Se devuelve {refund.items.map(i=>`${i.quantity} ${i.name}`).join(', ')}{isDelivery?'; el envío no entra':''}{order.items.length>refund.items.length?'. El resto del pedido no se devuelve':''}.</p>}
         </div>
         <dl className={styles.facts}>
           <div><dt>Modalidad</dt><dd>{shipment?'Envío a otra ciudad':ORDER_TYPE_LABELS[order.orderType]}</dd></div>
