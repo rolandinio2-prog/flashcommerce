@@ -13,6 +13,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import type {
   DeliveryMonitorItem,
 } from './delivery-monitor.types';
+import LeafletMonitorMap from './leaflet-monitor-map';
 import styles from './maplibre-monitor-map.module.css';
 
 // FC_G4_1_1_2_2_PROGRESSIVE_ROUTE_CONSUMPTION
@@ -1155,6 +1156,9 @@ const fcG4102Progress = fcG4114GuardProgress(
     ready,
   ]);
 
+  // No WebGL: OpenStreetMap raster tiles through Leaflet instead.
+  if (unavailable) return <LeafletMonitorMap items={items} />;
+
   return (
     <div className={styles.mapViewport} style={{minWidth:0,maxWidth:"100%",overflow:"hidden"}}>
       <div
@@ -1163,11 +1167,7 @@ const fcG4102Progress = fcG4114GuardProgress(
         style={{minWidth:0,maxWidth:"100%",touchAction:"none",overscrollBehavior:"contain"}}
       />
 
-      {unavailable ? (
-        <div className={styles.mapLoading} role="status">
-          Este navegador no puede mostrar el mapa. Activa la aceleración de gráficos en la configuración del navegador y vuelve a cargar la página.
-        </div>
-      ) : !ready && (
+      {!unavailable && !ready && (
         <div className={styles.mapLoading}>
           Inicializando MapLibre…
         </div>
