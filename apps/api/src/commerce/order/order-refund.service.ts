@@ -52,6 +52,10 @@ export class OrderRefundService {
               o.subtotal::text, o.discount_total::text, o.delivery_fee::text, o.total::text, o.currency,
               d.done_at::text, ((d.done_at at time zone 'America/La_Paz')::date)::text as done_date,
               p.paid_at::text,
+              (select dr.display_name from public.delivery_order_memberships m
+                 join public.delivery_assignments a on a.tenant_id=m.tenant_id and a.delivery_id=m.delivery_id and a.status='COMPLETED'
+                 join public.delivery_drivers dr on dr.id=a.driver_id
+                where m.tenant_id=o.tenant_id and m.order_id=o.id order by a.completed_at desc limit 1) as driver_name,
               coalesce((select -sum(e.amount) from public.tenant_ledger_entries e where e.order_id=o.id and e.kind='COMMISSION'),0)::text as commission,
               (select coalesce(jsonb_agg(jsonb_build_object('id', oi.id::text, 'name', oi.name_snapshot, 'quantity', oi.quantity, 'lineTotal', oi.line_total) order by oi.created_at), '[]'::jsonb)
                  from public.order_items oi where oi.tenant_id=o.tenant_id and oi.order_id=o.id) as items,
@@ -92,6 +96,7 @@ export class OrderRefundService {
         commission: n(x.commission),
         doneAt: String(x.done_at),
         paidAt: (x.paid_at as string) ?? null,
+        driverName: (x.driver_name as string) ?? null,
         deadline,
         items: x.items as {
           id: string;

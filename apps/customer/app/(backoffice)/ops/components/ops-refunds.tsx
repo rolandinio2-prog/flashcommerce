@@ -159,8 +159,9 @@ function OrderView({ order, onRefund }: { order: RefundableOrder; onRefund: () =
       <div className={r.section}>
         <p className={r.label}>Historial</p>
         {order.history.map((h, i) => (
-          <div key={i} className={r.event}><time dateTime={h.at}>{time(h.at)}</time><span>{EVENT[h.status] ?? h.status}</span></div>
+          <div key={i} className={r.event}><time dateTime={h.at}>{time(h.at)}</time><span>{h.status === "COMPLETED" && order.driverName ? `Entregado por ${order.driverName}` : EVENT[h.status] ?? h.status}</span></div>
         ))}
+        {!order.history.some((h) => h.status === "COMPLETED") && <div className={r.event}><time dateTime={order.doneAt}>{time(order.doneAt)}</time><span>{order.driverName ? `Entregado por ${order.driverName}` : "Entregado"}</span></div>}
         {f && <div className={r.event}><time dateTime={f.createdAt}>{time(f.createdAt)}</time><span>Devolución registrada{f.createdBy ? ` por ${f.createdBy}` : ""}</span></div>}
       </div>
       {order.canRefund && (
