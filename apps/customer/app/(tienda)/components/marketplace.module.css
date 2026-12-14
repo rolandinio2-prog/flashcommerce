@@ -56,6 +56,7 @@
 .empty { margin: 0; background: var(--blanco); border-radius: 14px; padding: 20px; color: var(--piedra); }
 .empty p { margin: 0; }
 .error { margin: 0; background: var(--blanco); border: 1px solid var(--primario); border-radius: 12px; padding: 12px 14px; }
+.error p { margin: 0; }
 .emptyAction { margin-top: 12px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--tinta); color: var(--blanco); font: inherit; font-weight: 600; cursor: pointer; }
 
 /* Reels */
@@ -171,8 +172,12 @@
 .pageSection { padding-bottom: 32px; }
 .pageSectionTitle { margin: 0; font-size: 20px; font-weight: 600; }
 .reelGrid { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.storeGrid { list-style: none; margin: 0; padding: 0 0 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.storeGrid { list-style: none; margin: 0; padding: 0 0 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .storeGrid .storeCover { height: 120px; }
+.storeGrid .storeBody { padding: 12px; }
+.storeGrid .storeName { font-size: 16px; }
+/* Todas las tiendas (mcas7): 4 per row on desktop, 2 in between. */
+@media (min-width: 600px) { .storeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .chipRow { display: flex; gap: 8px; overflow-x: auto; margin: 0 calc(-1 * var(--pad)) 16px; padding: 0 var(--pad); }
 .chipButton { flex-shrink: 0; min-height: 44px; padding: 0 14px; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); color: var(--tinta); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
 .chipOn { background: var(--tinta); border-color: var(--tinta); color: var(--blanco); }
@@ -261,7 +266,9 @@
   .reelGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
   .reelGrid .reel { height: 460px; padding: 14px; }
   .storeGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding-bottom: 96px; }
-  .chipRow { flex-wrap: wrap; margin: 0 0 32px; padding: 0; overflow: visible; }
+  .storeGrid .storeBody { padding: 16px; }
+  .chipRow { flex-wrap: wrap; margin: 0 0 56px; padding: 0; overflow: visible; }
+  .chipButton { padding: 0 16px; }
   .moreButton { width: auto; padding: 0 24px; margin: -64px auto 96px; display: block; }
   .emptyBox { max-width: 880px; padding: 40px; margin-bottom: 96px; }
   .orderList { max-width: 880px; }
