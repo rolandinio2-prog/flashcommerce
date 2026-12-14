@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import { sign } from 'jsonwebtoken';
 import { DatabaseService } from '../../core/database/database.service';
 import { DeliveryPublicTrackingService } from '../../delivery/delivery-public-tracking.service';
 import {
@@ -6,6 +11,9 @@ import {
   type TrackingItemRow,
   type TrackingHistoryRow,
 } from './order.types';
+
+/** The tracking page asks for a new realtime pass before this one ends. */
+const TRACK_REALTIME_TTL_SECONDS = 2 * 60 * 60;
 
 @Injectable()
 export class OrderTrackingService {
@@ -259,5 +267,41 @@ export class OrderTrackingService {
     return this.deliveryTracking.getPublicDeliveryPodByOrderTrackingToken(
       trackingToken,
     );
+  }
+
+  /**
+   * A token that lets the tracking page listen to «track:<order id>» on Supabase Realtime. Listen
+   * only: the policy of migration order_tracking_realtime_v1 allows reading that one topic, and only
+   * the database sends on it, a signal without data; the page then reads the change from the API.
+   */
+  async realtimePass(trackingToken: string) {
+    const result = await this.databaseService.query<{ id: string }>(
+      'select id::text from public.orders where tracking_token = $1::uuid',
+      [trackingToken],
+    );
+    const orderId = result.rows[0]?.id;
+    if (!orderId) throw new NotFoundException('Pedido no encontrado.');
+    const secret = process.env.SUPABASE_JWT_SECRET?.trim();
+    if (!secret)
+      throw new ServiceUnavailableException('Realtime no está configurado.');
+    const topic = `track:${orderId}`;
+    const accessToken = sign(
+      { role: 'authenticated', track_topic: topic },
+      secret,
+      {
+        algorithm: 'HS256',
+        audience: 'authenticated',
+        expiresIn: TRACK_REALTIME_TTL_SECONDS,
+        issuer: 'flashcommerce-api',
+        subject: `order-tracking:${orderId}`,
+      },
+    );
+    return {
+      topic,
+      accessToken,
+      expiresAt: new Date(
+        Date.now() + TRACK_REALTIME_TTL_SECONDS * 1000,
+      ).toISOString(),
+    };
   }
 }

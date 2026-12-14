@@ -269,6 +269,16 @@ export class OrderController {
     );
   }
 
+  // The tracking page listens for changes of this order (signal only, then it reads the API).
+  @Throttle({ default: { limit: 12, ttl: 60_000 } })
+  @Post('track/:trackingToken/realtime')
+  getTrackingRealtimePass(
+    @Param('trackingToken', new ParseUUIDPipe())
+    trackingToken: string,
+  ) {
+    return this.orderTracking.realtimePass(trackingToken);
+  }
+
   @Get('track/:trackingToken/delivery-pod')
   getDeliveryPod(
     @Param('trackingToken', new ParseUUIDPipe())

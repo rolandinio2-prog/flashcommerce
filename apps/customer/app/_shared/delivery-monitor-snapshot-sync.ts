@@ -4,7 +4,8 @@ export interface SnapshotSyncOptions<T> {
   onError(error: unknown): void;
   onLoading(loading: boolean): void;
   isVisible(): boolean;
-  intervalMs?: number;
+  /** Pause between reads; a function lets the caller slow down while realtime is connected. */
+  intervalMs?: number | (() => number);
   setTimer?: (callback: () => void, delay: number) => ReturnType<typeof setTimeout>;
   clearTimer?: (timer: ReturnType<typeof setTimeout>) => void;
 }
@@ -48,7 +49,8 @@ export function createMonitorSnapshotSync<T>(options: SnapshotSyncOptions<T>) {
         controller = null;
         if (!disposed) {
           options.onLoading(false);
-          const delay = pending ? 0 : (options.intervalMs ?? 5000);
+          const interval = typeof options.intervalMs === 'function' ? options.intervalMs() : options.intervalMs;
+          const delay = pending ? 0 : (interval ?? 5000);
           pending = false;
           timer = schedule(() => { timer = undefined; void request(); }, delay);
         }
