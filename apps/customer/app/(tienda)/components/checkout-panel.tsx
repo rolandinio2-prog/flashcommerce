@@ -17,6 +17,7 @@ export default function CheckoutPanel() {
     cartItems,
     cartReady,
     cashOnDeliveryAvailable,
+    storeDelivery,
     catalog,
     checkoutError,
     checkoutFulfillmentValid,
@@ -518,6 +519,8 @@ export default function CheckoutPanel() {
             <input type="radio" name="payment-choice" checked={!(orderType === 'DELIVERY' && cashOnDeliveryAvailable) || paymentChoice === 'QR'} onChange={() => setPaymentChoice('QR')} />
           </label>
           {shipping && <p className={orderStyles.shipHelp}>Los envíos a otra ciudad se pagan antes de despachar, con QR.</p>}
+          {/* Design V6 `Checkout, envío con el delivery de la tienda` (wHyvG). */}
+          {orderType === 'DELIVERY' && storeDelivery && <p className={orderStyles.shipHelp}>La tienda lo envía con su propio delivery. Se paga con QR antes de que salga; no hay pago en efectivo.</p>}
           {orderType === 'DELIVERY' && cashOnDeliveryAvailable && <label className={`${orderStyles.payOption} ${paymentChoice === 'CASH' ? orderStyles.payOptionSelected : ''}`}>
             <Icon name="cash" size={22} />
             <span><strong>Efectivo al recibir</strong><small>Ten el monto exacto si puedes</small></span>

@@ -199,3 +199,12 @@ textarea.input { padding: 10px 14px; }
 @media (max-width: 760px) { .facts { grid-template-columns: 1fr; } }
 .cardFlush .tableWrap { border: 0; border-radius: 0 0 20px 20px; border-top: 1px solid var(--linea); }
 .gridSettlements { gap: 24px; }
+
+/* V6 «¿Quién lleva tus pedidos?» (rvLBw): the store's own delivery or FastPay drivers. */
+.carrierModes { display: flex; flex-direction: column; gap: 10px; }
+.carrierMode { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); }
+.carrierMode > .grow { display: flex; flex-direction: column; gap: 2px; }
+.carrierModeOn { border: 2px solid var(--primario); }
+.carrierRadio { flex: none; width: 20px; height: 20px; border: 2px solid var(--piedra); border-radius: 50%; }
+.carrierRadioOn { border: 6px solid var(--primario); }
+.carrierTag { flex: none; padding: 4px 10px; border-radius: 8px; background: var(--fondo); font-size: 12px; font-weight: 500; color: var(--piedra); }

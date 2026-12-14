@@ -595,3 +595,72 @@ Desvíos:
 - Validador sección G (2026-12-13): RECHAZADO en la primera pasada, APROBADO CON OBSERVACIONES en la segunda. Corregido: fila de producto entera como objetivo táctil con el precio a la derecha, cantidad de 44 px, campos en 13 px, ayuda cuando «Registrar devolución» está deshabilitado, historial con los textos del diseño, «Te los transferimos» y banco sin el prefijo «Banco», nota de lo que no se devuelve, lista «A depositar» con una sola «y». No aplican (el diseño aprobado ya ocultaba esas partes): mapa y repartidor en el seguimiento, secciones del pedido en el formulario, «Cobrar en efectivo».
 - Desvío: el seguimiento del cliente aún no tiene el botón de ayuda («¿Problemas con tu pedido?» / «¿Dudas con tu devolución?»), igual que antes de LQ5; queda pendiente con el canal de contacto de la tienda.
 - 2026-12-13: el historial ya dice «Entregado por {repartidor}» (la API de devoluciones envía el nombre del repartidor que completó la entrega; si el pedido no tiene el estado COMPLETED en el historial, se usa la hora de la entrega).
+
+## V6. Delivery externo en el plan Tienda, 2026-12-14
+- Pedido del usuario: una tienda con el plan Tienda vende con envío a domicilio usando su propio delivery externo (Yango, PedidosYa, motos propias u otro). Si después quiere los repartidores de FastPay, se pasa a Tienda + Envíos pagando la diferencia.
+- Decisiones del usuario (2026-12-14):
+  - **Pago:** con delivery externo solo se paga por adelantado con QR; no hay efectivo contra entrega.
+  - **Costo de envío:** por zonas, con las mismas zonas de delivery de Administración.
+  - **Pasar a Tienda + Envíos:** se activa al pagar, sin esperar el próximo mes. Se cobra la diferencia de precio por los días que quedan del periodo pagado.
+  - **En paralelo:** con Tienda + Envíos, la sucursal puede seguir usando delivery externo en un pedido cuando no hay repartidores.
+- Reglas:
+  - Cada sucursal tiene un modo de envío a domicilio: sin envío, delivery externo (plan Tienda) o delivery FastPay (Tienda + Envíos).
+  - Un pedido con delivery externo es un pedido con envío, pero no entra a la cola de repartidores ni al monitor.
+  - En Ops, «Entregar con delivery externo» pide la empresa (Yango, PedidosYa u Otro) y, opcionalmente, el nombre y celular del conductor y el link de seguimiento. Después la tienda marca Enviado y Entregado.
+  - El costo de envío es todo para la tienda; no hay ganancia para los repartidores de FastPay.
+  - Seguimiento del cliente: muestra los estados y la empresa; no hay mapa en vivo y, si existe, aparece el link de seguimiento de la empresa.
+- Lote a diseñar:
+  - Web (`fastpay-web.pen`):
+    - Administración: pestaña «Envíos» con el modo de envío y las zonas con precio.
+    - Ops: pedido con delivery externo y diálogo «Entregar con delivery externo».
+    - Ops (Tienda + Envíos): opción de delivery externo en el despacho.
+    - Mi plan: «Activar repartidores FastPay» con la diferencia a pagar.
+  - App (`fastpay-app.pen`):
+    - Checkout con envío a domicilio pagado con QR.
+    - Seguimiento «En camino con Yango».
+- Pantallas:
+  - `fastpay-web.pen`, página «V6 Delivery externo» (CfJrr):
+    - `Administración, delivery con tu propio delivery` rvLBw: bloque «¿Quién lleva tus pedidos?» mKoQY.
+    - `Ops, entregar con tu delivery` kj7kT.
+    - `Ops, pedido en camino con tu delivery` S0bhFh.
+    - `Ops, elegir quién lleva el pedido` FZbKz.
+  - `fastpay-marketplace.pen`: `Mi plan, activar repartidores FastPay (computadora)` yCD7H.
+  - `fastpay-app.pen`, «App clientes»:
+    - `Checkout, envío con el delivery de la tienda` wHyvG.
+    - `Seguimiento, en camino con el delivery de la tienda` f2hmP.
+- Validador (2026-12-14): APROBADO CON OBSERVACIONES. Lo corregido:
+  - El tablero de fondo de kj7kT ahora es el de la pollería.
+  - La tienda se llama igual en todo el lote: Pollos Piloto, Sucursal Piloto.
+  - El checkout muestra 20–35 min, el tiempo de la zona Cerca.
+  - El pedido #83 tiene otra dirección, en la zona Media.
+  - El checkout dice «Envío a domicilio».
+  - El texto de ejemplo del link usa $piedra.
+  - Se quitaron de f2hmP los restos de la encomienda.
+- Notas:
+  - La pestaña de Administración sigue llamándose «Delivery», como en W5, para no repetir el «Envíos» de la barra lateral.
+  - En código, toda la fila de cada opción (radio) se puede tocar (≥44 px).
+  - «Activar» en Administración y «Activar ahora» en Mi plan abren la misma tarjeta de pago.
+
+### V6, paso a código (2026-12-14), rama feat/store-own-delivery
+- Migración `20261231000800_store_own_delivery_v1`:
+  - `tenant_platform_delivery_v1(tenant)`: la tienda tiene repartidores FastPay (producto DELIVERY activo).
+  - `deliveries.carrier` (FASTPAY o STORE) y los datos del delivery propio: `store_carrier_name`, `store_driver`, `store_tracking_url` y `store_sent_at`.
+  - Un envío nuevo de una tienda sin repartidores FastPay nace como STORE (trigger al insertar).
+  - `flashdelivery_bundle_dispatchable_v1` nunca despacha un envío STORE a los repartidores.
+  - `tenant_plan_payments.kind` (MONTH o UPGRADE). Un pago de mes puede tener 0 meses si es un UPGRADE: no mueve la fecha de pago.
+- API:
+  - `ops/store-delivery/orders/:id/send`: «Marcar en camino». Solo pedidos pagados con QR que no van junto con otro pedido y no tienen un repartidor FastPay asignado. El envío pasa a EN_ROUTE y el pedido a READY.
+  - `PATCH ops/store-delivery/orders/:id`: cambia los datos del envío.
+  - `ops/store-delivery/orders/:id/delivered`: el envío pasa a DELIVERED y el pedido a COMPLETED.
+  - Público: `store-delivery/track/:token`.
+  - El efectivo contra entrega exige repartidores FastPay, en el marketplace, en los servicios públicos y al cobrar.
+  - Los envíos STORE no aparecen en el monitor ni en la asignación manual.
+  - Ops muestra el pedido en camino con el delivery propio hasta que se marca entregado.
+- Mi plan:
+  - `upgrades` trae, por cada plan más caro, la diferencia por los días que quedan del mes ya pagado.
+  - `payments` con `upgrade: true` cobra esa diferencia y el plan se activa al pagar.
+- Desvíos:
+  - **FZbKz:** en lugar de los dos radios, Ops muestra «Buscando repartidor» y el botón «Mejor envíalo con tu delivery», porque el despacho a FastPay es automático cuando el pedido está listo.
+  - **Checkout:** la opción sigue diciendo «Delivery», porque la comparten todas las tiendas, y la nota dice «La tienda».
+- Las 3 tiendas de producción tienen el producto DELIVERY activo, así que hoy ninguna cambia de comportamiento.
+- Validador sección G (2026-12-14): APROBADO CON OBSERVACIONES. Corregido: la ayuda de Administración dice «Delivery», igual que el checkout; Mi plan dice «Desde el {fecha} pagas…»; Ops dice «ve el link de seguimiento de {empresa}»; se quitaron los colores de respaldo de los tokens. Sin probar todavía en el navegador ni en staging.

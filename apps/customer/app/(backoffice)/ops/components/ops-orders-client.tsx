@@ -27,6 +27,7 @@ import OpsReservationsPanel from "./ops-reservations-panel";
 import OpsCourierPanel from "../../../(delivery)/_components/ops-courier-panel";
 import OpsLivePanel from "./ops-live-panel";
 import { OpsShipDialog, OpsShipmentInfo } from "./ops-shipping";
+import { OpsStoreDeliveryButton, OpsStoreDeliveryDialog, OpsStoreDeliveryOnTheWay } from "./ops-store-delivery";
 import OpsVideosPanel from "./ops-videos-panel";
 import OpsRefunds from "./ops-refunds";
 import CommercialLinksPanel from "./commercial-links-panel";
@@ -325,6 +326,8 @@ export default function OpsOrdersClient({
   const selectedOrder = orders.find((order) => order.id === selectedOrderId) ?? null;
   // V5: the courier order being marked as shipped.
   const [shipOrder, setShipOrder] = useState<OperationalOrderWithFulfillment | null>(null);
+  // V6: «Entregar con tu delivery» (send) or «Cambiar datos del envío» (editing).
+  const [storeOrder, setStoreOrder] = useState<{ order: OperationalOrderWithFulfillment; editing: boolean } | null>(null);
   const panelOpener = useRef<HTMLElement | null>(null);
   function openOrder(id: string, opener: HTMLElement) {
     panelOpener.current = opener;
@@ -688,6 +691,21 @@ export default function OpsOrdersClient({
                       const operationalDriver =
                         operationalDelivery?.assignment?.driver ?? null;
 
+                      // V6: the store's own delivery (plan Tienda, or one order on Tienda + Envíos).
+                      const deliveryStatus = operationalDelivery?.status as string | undefined;
+                      const storeOnTheWay =
+                        order.orderType === "DELIVERY" &&
+                        operationalDelivery?.carrier === "STORE" &&
+                        deliveryStatus === "EN_ROUTE";
+                      const storeSendable =
+                        order.orderType === "DELIVERY" &&
+                        !!operationalDelivery &&
+                        !operationalDelivery.isShared &&
+                        (deliveryStatus === "CREATED" || deliveryStatus === "WAITING_ASSIGNMENT") &&
+                        !["ASSIGNED", "ACCEPTED"].includes(operationalDelivery.assignment?.status ?? "") &&
+                        order.paymentStatus === "PAID";
+                      const canStoreDeliver = Boolean(capabilities?.orderStatuses.includes("COMPLETED"));
+
                       const handoffBusy =
                         operationalDelivery !== null &&
                         busyHandoffDeliveryId === operationalDelivery?.id;
@@ -956,7 +974,12 @@ export default function OpsOrdersClient({
 
                           {detail && order.shipCity && <OpsShipmentInfo orderId={order.id} />}
 
-                          {order.shipCity && order.status === "READY" ? (
+                          {storeOnTheWay ? (
+                            <OpsStoreDeliveryOnTheWay order={order} canAct={canStoreDeliver}
+                              onEdit={() => setStoreOrder({ order, editing: true })} onDelivered={() => void loadOrders()} />
+                          ) : storeSendable && operationalDelivery?.carrier === "STORE" && order.status === "READY" ? (
+                            <OpsStoreDeliveryButton disabled={!canStoreDeliver} onClick={() => setStoreOrder({ order, editing: false })} />
+                          ) : order.shipCity && order.status === "READY" ? (
                             <button type="button" className="mt-5 w-full rounded-xl bg-[var(--primario)] px-4 py-3 text-sm font-bold text-white disabled:bg-zinc-400"
                               disabled={!capabilities?.orderStatuses.includes("COMPLETED")} onClick={() => setShipOrder(order)}>
                               {capabilities?.orderStatuses.includes("COMPLETED") ? "Marcar como enviado" : "Acción no disponible para tu rol"}
@@ -996,13 +1019,18 @@ export default function OpsOrdersClient({
                               ) : operationalDelivery?.status ===
                                   "WAITING_ASSIGNMENT" ||
                                 operationalDelivery?.status === "CREATED" ? (
-                                <button
-                                  type="button"
-                                  disabled
-                                  className="w-full rounded-xl bg-zinc-400 px-4 py-3 text-sm font-bold text-white"
-                                >
-                                  Buscando repartidor
-                                </button>
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled
+                                    className="w-full rounded-xl bg-zinc-400 px-4 py-3 text-sm font-bold text-white"
+                                  >
+                                    Buscando repartidor
+                                  </button>
+                                  {storeSendable && (
+                                    <OpsStoreDeliveryButton alt disabled={!canStoreDeliver} onClick={() => setStoreOrder({ order, editing: false })} />
+                                  )}
+                                </>
                               ) : (
                                 <button
                                   type="button"
@@ -1215,6 +1243,7 @@ export default function OpsOrdersClient({
           </>
         )}
       </div>
+      {storeOrder && <OpsStoreDeliveryDialog order={storeOrder.order} editing={storeOrder.editing} onClose={() => setStoreOrder(null)} onDone={() => { setStoreOrder(null); void loadOrders(); }} />}
       {shipOrder && <OpsShipDialog order={shipOrder} onClose={() => setShipOrder(null)} onShipped={() => { setShipOrder(null); void loadOrders(); }} />}
       {selectedOrder && activeTab === "ORDERS" && !cashOrder && (
         <div

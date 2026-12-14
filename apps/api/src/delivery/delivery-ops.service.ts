@@ -70,6 +70,7 @@ export class DeliveryOpsService {
       const deliveryResult = await client.query<{
         id: string;
         status: string;
+        carrier: string;
 
         order_id: string;
         order_number: string;
@@ -80,6 +81,7 @@ export class DeliveryOpsService {
               select
                 d.id::text,
                 d.status,
+                d.carrier,
 
                 o.id::text
                   as order_id,
@@ -112,6 +114,13 @@ export class DeliveryOpsService {
 
       if (!delivery) {
         throw new NotFoundException('Delivery not found');
+      }
+
+      // V6: the store sends this one with its own delivery.
+      if (delivery.carrier === 'STORE') {
+        throw new ConflictException(
+          'Este envío va con el delivery de la tienda.',
+        );
       }
 
       if (delivery.order_status !== 'READY') {
@@ -853,6 +862,7 @@ export class DeliveryOpsService {
           where d.tenant_id = $1::uuid
             and d.branch_id = $2::uuid
             and d.status = $3
+            and d.carrier = 'FASTPAY'
 
           order by
             d.created_at asc,

@@ -39,6 +39,8 @@ export function useOrderPayment({
   // Delivery orders: QR now, or cash to the driver where the branch allows it.
   const [paymentChoice, setPaymentChoice] = useState<'QR' | 'CASH'>('QR');
   const [cashOnDeliveryAvailable, setCashOnDeliveryAvailable] = useState(false);
+  // V6: the store sends delivery orders with its own delivery (QR only).
+  const [storeDelivery, setStoreDelivery] = useState(false);
 
   const [paymentBusy, setPaymentBusy] = useState(false);
 
@@ -110,6 +112,7 @@ export function useOrderPayment({
       .then((r) => {
         const allowed = Boolean(r.cashOnDelivery);
         setCashOnDeliveryAvailable(allowed);
+        setStoreDelivery(Boolean(r.storeDelivery));
         if (!allowed) setPaymentChoice('QR');
       })
       .catch(() => { if (!controller.signal.aborted) { setCashOnDeliveryAvailable(false); setPaymentChoice('QR'); } });
@@ -122,6 +125,7 @@ export function useOrderPayment({
     paymentChoice,
     setPaymentChoice,
     cashOnDeliveryAvailable,
+    storeDelivery,
     paymentBusy,
     paymentError,
     setPaymentError,

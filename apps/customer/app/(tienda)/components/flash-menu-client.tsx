@@ -274,7 +274,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   );
 
   const {
-    orderPayment, setOrderPayment, paymentChoice, setPaymentChoice, cashOnDeliveryAvailable,
+    orderPayment, setOrderPayment, paymentChoice, setPaymentChoice, cashOnDeliveryAvailable, storeDelivery,
     paymentBusy, paymentError, setPaymentError, qrContact, setQrContact, prepareQrPayment, prepareCashPayment,
   } = useOrderPayment({
     tenantCode: catalog.tenant.code, branchCode: catalog.branch.code,
@@ -1299,6 +1299,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     cartItems,
     cartReady,
     cashOnDeliveryAvailable,
+    storeDelivery,
     catalog,
     checkoutError,
     checkoutFulfillmentValid,

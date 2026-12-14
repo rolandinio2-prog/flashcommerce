@@ -173,7 +173,7 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
             <AdminBranchLocationPanel tenantCode={user.tenantCode} branchCode={user.branchCode} />
           </div>
         )}
-        {current === "delivery" && <><AdminDeliveryZones key={"delivery:" + user.tenantCode + ":" + user.branchCode} onOpenLocation={() => go("branch")} />{offers(capabilities, "SHIPPING") && <AdminShipping key={"shipping:" + user.tenantCode + ":" + user.branchCode} />}</>}
+        {current === "delivery" && <><AdminDeliveryZones key={"delivery:" + user.tenantCode + ":" + user.branchCode} onOpenLocation={() => go("branch")} onOpenPlan={() => go("plan")} />{offers(capabilities, "SHIPPING") && <AdminShipping key={"shipping:" + user.tenantCode + ":" + user.branchCode} />}</>}
         {current === "team" && (
           <div>
             {isAdmin && (

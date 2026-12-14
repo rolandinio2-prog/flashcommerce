@@ -72,7 +72,7 @@ export class DriverCodCashService {
       // Store orders may be paid in cash on delivery only where the branch turned it on
       // (courier requests create their own cash collection and never come through here).
       const branchPolicy = await client.query<{ enabled: boolean }>(
-        'select cash_on_delivery_enabled as enabled from public.branches where tenant_id=$1::uuid and id=$2::uuid',
+        'select (cash_on_delivery_enabled and public.tenant_platform_delivery_v1(tenant_id)) as enabled from public.branches where tenant_id=$1::uuid and id=$2::uuid',
         [order.tenant_id, order.branch_id],
       );
       if (branchPolicy.rows[0]?.enabled !== true) rejectCashOnDelivery();

@@ -11,6 +11,7 @@ import { OrderController } from './order.controller';
 import { OpsOrderController } from './ops-order.controller';
 import { DeliveryModule } from '../../delivery/delivery.module';
 import { ShippingModule } from '../../shipping/shipping.module';
+import { StoreDeliveryModule } from '../../store-delivery/store-delivery.module';
 import { CheckoutService } from './checkout.service';
 import { CustomerRecoveryService } from './customer-recovery.service';
 import { OrderTrackingService } from './order-tracking.service';
@@ -26,6 +27,7 @@ import { StockReservationExpiryService } from './stock-reservation-expiry.servic
     PaymentsModule,
     PushModule,
     ShippingModule,
+    StoreDeliveryModule,
   ],
 
   controllers: [OrderController, OpsOrderController, OpsPosController],

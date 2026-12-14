@@ -10,9 +10,11 @@ import TrackingMapClient from "../../components/tracking-map-client";
 import {
   getOrderDeliveryLocation,
   getShipment,
+  getStoreDeliveryTracking,
   shipmentReceiptUrl,
   type PublicDeliveryLocation,
   type ShipmentInfo,
+  type StoreDeliveryView,
 } from "../../../../lib/flash-api";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { followOrderOnThisPhone } from "../../../../lib/customer-push";
@@ -158,6 +160,15 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
     getShipment(trackingToken,controller.signal).then(r=>setShipment(r.shipment),()=>undefined);
     return()=>controller.abort();
   },[trackingToken,order?.orderType,order?.status]);
+  // V6: on the way with the store's own delivery (Yango, PedidosYa…): company, driver and link, no map.
+  const [storeDelivery,setStoreDelivery]=useState<StoreDeliveryView|null>(null);
+  useResetOnChange([trackingToken],()=>setStoreDelivery(null));
+  useEffect(()=>{
+    if(!isUuid(trackingToken)||order?.orderType!=='DELIVERY')return;
+    const controller=new AbortController();
+    getStoreDeliveryTracking(trackingToken,controller.signal).then(r=>setStoreDelivery(r.delivery),()=>undefined);
+    return()=>controller.abort();
+  },[trackingToken,order?.orderType,order?.status,fcG4114DeliveryLocation?.delivery.status]);
   // Pencil upP4o: a clock so «Ubicación de hace N min» keeps counting between location polls.
   const [nowMs,setNowMs]=useState(()=>Date.now());
   useEffect(()=>{const timer=setInterval(()=>setNowMs(Date.now()),15000);return()=>clearInterval(timer);},[]);
@@ -168,7 +179,8 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
   const backHref=confirmationHref(order,trackingToken);
   // Design v3 Seguimiento (JoCwX): a blue band with the state, the ETA and four steps.
   const isDelivery=order.orderType==='DELIVERY';
-  const deliveryStatus=isDelivery?fcG4114DeliveryLocation?.delivery.status:undefined;
+  const deliveryStatus=isDelivery?(storeDelivery?.status??fcG4114DeliveryLocation?.delivery.status):undefined;
+  const storeName=order.tenant.name||order.branch.name||'La tienda';
   const enRoute=deliveryStatus==='EN_ROUTE', arrived=deliveryStatus==='ARRIVED';
   // Pencil upP4o: while on the way, a GPS position older than 2 minutes is shown as stale.
   const locationAt=enRoute?Date.parse(fcG4114DeliveryLocation?.location?.capturedAt??''):NaN;
@@ -176,9 +188,9 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
   const staleLabel=staleMinutes===null?'':staleMinutes>=60?'más de 1 hora':`${staleMinutes} min`;
   const shipped=shipment?.status==='SHIPPED';
   // Design V5 «Seguimiento, enviado por encomienda» (PfRzd): Pagado, Preparando, Enviado, Recogido.
-  const steps=shipment?['Pagado','Preparando','Enviado','Recogido']:isDelivery?['Confirmado','Preparando','En camino','Entregado']:['Confirmado','Preparando',order.orderType==='DINE_IN'?'Listo para servir':'Listo para retirar',order.orderType==='DINE_IN'?'Servido':'Retirado'];
+  const steps=shipment?['Pagado','Preparando','Enviado','Recogido']:storeDelivery?['Pagado','Preparando','En camino','Entregado']:isDelivery?['Confirmado','Preparando','En camino','Entregado']:['Confirmado','Preparando',order.orderType==='DINE_IN'?'Listo para servir':'Listo para retirar',order.orderType==='DINE_IN'?'Servido':'Retirado'];
   const current=shipment?(shipped?2:order.status==='PREPARING'||order.status==='READY'?1:order.paymentStatus==='PAID'?0:-1):order.status==='COMPLETED'||deliveryStatus==='DELIVERED'?3:enRoute||arrived?2:order.status==='READY'?(isDelivery?1:2):order.status==='PREPARING'?1:order.status==='CONFIRMED'?0:-1;
-  const title=order.status==='CANCELLED'?'Pedido cancelado':shipment?(shipped?`Enviado a ${shipment.city.name}`:current>=0?'Preparando tu envío':'Pedido recibido'):current===3?(isDelivery?'Entregado':'Pedido completado'):arrived?'Tu pedido llegó':enRoute?'En camino':order.status==='READY'?(isDelivery?'Listo para salir':'Listo para retirar'):order.status==='PREPARING'?'Preparando':order.status==='CONFIRMED'?'Confirmado':'Pedido recibido';
+  const title=order.status==='CANCELLED'?'Pedido cancelado':shipment?(shipped?`Enviado a ${shipment.city.name}`:current>=0?'Preparando tu envío':'Pedido recibido'):current===3?(isDelivery?'Entregado':'Pedido completado'):arrived?'Tu pedido llegó':enRoute?(storeDelivery?.company?`En camino con ${storeDelivery.company}`:'En camino'):order.status==='READY'?(isDelivery?'Listo para salir':'Listo para retirar'):order.status==='PREPARING'?'Preparando':order.status==='CONFIRMED'?'Confirmado':'Pedido recibido';
   // LQ5 (Pencil TFLOU / fuUGe): the business registered a return; FastPay transfers it in the daily cut.
   const refund=order.refund??null;
   const refundDone=Boolean(refund?.paidAt);
@@ -188,8 +200,9 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
   const waNumber=waDigits.length===8?`591${waDigits}`:waDigits;
   const helpHref=waNumber.length>=8?`https://wa.me/${waNumber}?text=${encodeURIComponent(`Hola, tengo una consulta sobre ${refund?'la devolución de mi':'mi'} pedido #${order.orderNumber}.`)}`:null;
   const seconds=fcG4114DeliveryLocation?.route?.durationSeconds;
-  const eta=shipment?(shipped?`Llega en ${shipment.eta} a la oficina de ${shipment.carrier}`:order.paymentStatus==='PAID'?`Va a ${shipment.city.name}. Te avisamos cuando lo despachemos.`:'Paga con QR para que despachemos tu pedido.'):enRoute&&typeof seconds==='number'&&Number.isFinite(seconds)&&seconds>=0?`Llega en unos ${Math.max(1,Math.ceil(seconds/60))} minutos`:arrived?'El repartidor está en tu dirección':STATUS_MESSAGES[order.status];
-  const showMap=!refund&&isDelivery&&Boolean(fcG4114DeliveryLocation?.destination||fcG4114DeliveryLocation?.branchOrigin);
+  const storeSentAt=storeDelivery?.sentAt?new Date(storeDelivery.sentAt).toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/La_Paz'}):null;
+  const eta=storeDelivery&&enRoute?`${storeName} lo envió${storeSentAt?` a las ${storeSentAt}`:''}.`:shipment?(shipped?`Llega en ${shipment.eta} a la oficina de ${shipment.carrier}`:order.paymentStatus==='PAID'?`Va a ${shipment.city.name}. Te avisamos cuando lo despachemos.`:'Paga con QR para que despachemos tu pedido.'):enRoute&&typeof seconds==='number'&&Number.isFinite(seconds)&&seconds>=0?`Llega en unos ${Math.max(1,Math.ceil(seconds/60))} minutos`:arrived?'El repartidor está en tu dirección':STATUS_MESSAGES[order.status];
+  const showMap=!refund&&isDelivery&&!storeDelivery&&Boolean(fcG4114DeliveryLocation?.destination||fcG4114DeliveryLocation?.branchOrigin);
   return <main className={`${styles.page} ${styles.v3} ${mapExpanded ? styles.mapExpanded : ""}`}><div className={styles.shell}>
     <a className={styles.backFloating} href={backHref} aria-label="Volver al pedido"><BackIcon/></a>
     {showMap&&fcG4114DeliveryLocation&&<section id="tracking-map-region" data-fc-g4114-public-customer-map="true" className={styles.mapTop}>
@@ -232,6 +245,18 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
         <h2 id="rider-title">Tu repartidor</h2>
         <div className={styles.rider}><span aria-hidden="true">{fcG4114DeliveryLocation.driver.firstName.slice(0,1).toUpperCase()}</span><div><strong>{fcG4114DeliveryLocation.driver.firstName}</strong>{fcG4114DeliveryLocation.driver.plate&&<small>Placa {fcG4114DeliveryLocation.driver.plate}</small>}</div></div>
         {staleMinutes!==null&&<p className={styles.staleNote}>El teléfono del repartidor no envía su ubicación desde hace {staleLabel}. Puede estar sin señal; tu pedido sigue en camino.</p>}
+      </section>}
+      {/* Design V6 `Seguimiento, en camino con el delivery de la tienda` (f2hmP). */}
+      {!refund&&storeDelivery&&enRoute&&<section aria-labelledby="store-delivery-title" className={`${styles.block} ${styles.pickup}`}>
+        <h2 id="store-delivery-title">Tu envío</h2>
+        <p className={styles.pickupLead}>{storeName} lo envía con su propio delivery.{storeDelivery.trackingUrl?` Para saber dónde va, sigue al conductor en ${storeDelivery.company??'su app'}.`:''}</p>
+        {storeDelivery.driver&&<div className={styles.pickupRow}>
+          <span><small>Conductor{storeDelivery.company?` de ${storeDelivery.company}`:''}</small><strong>{storeDelivery.driver.replace(/[,\s]*\+?[\d\s]{7,}$/,'')||storeDelivery.driver}</strong></span>
+          {(()=>{const tel=(storeDelivery.driver.match(/\+?\d[\d\s]{6,}\d/)?.[0]??'').replace(/\s/g,'');return tel?<a className={styles.copyButton} href={`tel:${tel}`}>Llamar</a>:null;})()}
+        </div>}
+        {storeDelivery.trackingUrl&&<a className={styles.pickupRow} href={storeDelivery.trackingUrl} target="_blank" rel="noopener noreferrer">
+          <span><small>Dónde va tu pedido</small><strong>Abrir seguimiento{storeDelivery.company?` de ${storeDelivery.company}`:''}</strong></span>
+        </a>}
       </section>}
       {/* Design V5 UX v2 «Seguimiento, enviado por encomienda v2» (sytUg): what to take to the courier office, first. */}
       {shipped&&shipment&&<section aria-labelledby="pickup-title" className={`${styles.block} ${styles.pickup}`}>

@@ -14,6 +14,7 @@ import type { StaffSessionPrincipal } from '../../core/staff/staff.types';
 import { PlatformCommissionsService } from '../../platform/platform-commissions.service';
 import {
   addDays,
+  daysBetween,
   extendPaidUntil,
   GRACE_DAYS,
   subscriptionState,
@@ -28,6 +29,35 @@ const ALL_PRODUCTS = ['COMMERCE', 'DELIVERY', 'LIVE'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const QR_MINUTES = 15;
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
+
+/**
+ * V6: moving up to a pricier plan while the month is paid. The store pays the price difference for the
+ * days left of that month (today included) and the new plan is active at once; paid_until does not move.
+ * `monthDays` is the length of the calendar month of today.
+ */
+export function upgradeQuote(
+  currentPrice: number,
+  newPrice: number,
+  paidUntil: string,
+  today: string,
+) {
+  if (newPrice <= currentPrice || paidUntil < today) return null;
+  const [y, m] = today.split('-').map(Number);
+  const monthDays = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const daysLeft = Math.min(daysBetween(today, paidUntil) + 1, monthDays);
+  const amount =
+    Math.round(((newPrice - currentPrice) * daysLeft * 100) / monthDays) / 100;
+  return amount > 0
+    ? {
+        amount,
+        daysLeft,
+        monthDays,
+        difference: newPrice - currentPrice,
+        from: today,
+        to: paidUntil,
+      }
+    : null;
+}
 
 type Plan = {
   code: string;
@@ -49,6 +79,8 @@ export interface PlanPaymentView {
   expiresAt: string;
   paidAt: string | null;
   email: string | null;
+  /** V6: MONTH pays one month; UPGRADE pays the difference for the days left of the paid month. */
+  kind: 'MONTH' | 'UPGRADE';
 }
 
 /**
@@ -127,8 +159,22 @@ export class SellerPlanService {
       );
     const today = todayIn();
     const state = subscriptionState(s.paid_until, today).state;
+    const current = plans.find((p) => p.code === s.plan_code);
+    // V6: pricier plans the store can move up to today by paying the difference.
+    const upgrades: Record<string, ReturnType<typeof upgradeQuote>> = {};
+    if (s.paid && current)
+      for (const p of plans) {
+        const q = upgradeQuote(
+          current.monthlyPrice,
+          p.monthlyPrice,
+          s.paid_until,
+          today,
+        );
+        if (q) upgrades[p.code] = q;
+      }
     return {
       plans,
+      upgrades,
       planCode: s.plan_code,
       nextPlanCode: s.next_plan_code,
       paidUntil: s.paid_until,
@@ -223,12 +269,21 @@ export class SellerPlanService {
   ): Promise<PlanPaymentView> {
     const provider = this.provider();
     const phoneInput = str((body as { phone?: unknown })?.phone).trim();
-    const open = await this.db.query<{ id: string }>(
-      `select id::text from public.tenant_plan_payments
+    // V6: «Pagar … y activar» pays only the difference for the days left; otherwise one month.
+    const wantUpgrade = (body as { upgrade?: unknown })?.upgrade === true;
+    const kind = wantUpgrade ? 'UPGRADE' : 'MONTH';
+    const open = await this.db.query<{ id: string; kind: string }>(
+      `select id::text, kind from public.tenant_plan_payments
         where tenant_id = $1::uuid and status = 'CREATED' and expires_at > now()`,
       [staff.tenantId],
     );
-    if (open.rows[0]) return this.payment(staff, open.rows[0].id);
+    if (open.rows[0]?.kind === kind)
+      return this.payment(staff, open.rows[0].id);
+    if (open.rows[0])
+      await this.db.query(
+        "update public.tenant_plan_payments set status = 'CANCELLED' where id = $1::uuid and status = 'CREATED'",
+        [open.rows[0].id],
+      );
 
     const info = await this.db.query<{
       paid_until: string;
@@ -249,7 +304,26 @@ export class SellerPlanService {
     if (!s?.plan_code)
       throw new NotFoundException('Tu tienda no tiene un plan.');
     const planCode = s.next_plan_code ?? s.plan_code;
-    const plan = (await this.plans()).find((p) => p.code === planCode)!;
+    const allPlans = await this.plans();
+    const plan = allPlans.find((p) => p.code === planCode)!;
+    const current = allPlans.find((p) => p.code === s.plan_code)!;
+    const paid = await this.db.query<{ paid: boolean }>(
+      'select exists (select 1 from public.tenant_subscription_payments where tenant_id=$1::uuid and voided_at is null) as paid',
+      [staff.tenantId],
+    );
+    const upgrade =
+      wantUpgrade && paid.rows[0]?.paid
+        ? upgradeQuote(
+            current.monthlyPrice,
+            plan.monthlyPrice,
+            s.paid_until,
+            todayIn(),
+          )
+        : null;
+    if (wantUpgrade && !upgrade)
+      throw new BadRequestException(
+        'Elige primero el plan al que subes; si tu mes ya venció, paga el mes del plan nuevo.',
+      );
     const phone = phoneInput || s.phone || '';
     if (
       provider.name === 'BCP_QR' &&
@@ -258,25 +332,29 @@ export class SellerPlanService {
       throw new BadRequestException(
         'Escribe tu número de celular para generar el QR.',
       );
-    const period = this.period(s.paid_until, todayIn());
+    const period = upgrade
+      ? { from: upgrade.from, to: upgrade.to }
+      : this.period(s.paid_until, todayIn());
+    const amount = upgrade ? upgrade.amount : plan.monthlyPrice;
     const expiresAt = new Date(Date.now() + QR_MINUTES * 60_000);
     const reference = `PLAN-${randomBytes(6).toString('hex').toUpperCase()}`;
     const created = await this.db.query<{ id: string }>(
       `insert into public.tenant_plan_payments
-         (tenant_id, plan_code, amount, period_from, period_to, provider, external_reference, expires_at, created_by_staff_user_id)
-       values ($1::uuid,$2,$3,$4::date,$5::date,$6,$7,$8,$9::uuid)
+         (tenant_id, plan_code, amount, period_from, period_to, provider, external_reference, expires_at, created_by_staff_user_id, kind)
+       values ($1::uuid,$2,$3,$4::date,$5::date,$6,$7,$8,$9::uuid,$10)
        on conflict (tenant_id) where status = 'CREATED' do nothing
        returning id::text`,
       [
         staff.tenantId,
         plan.code,
-        plan.monthlyPrice,
+        amount,
         period.from,
         period.to,
         provider.name,
         reference,
         expiresAt,
         staff.userId,
+        upgrade ? 'UPGRADE' : 'MONTH',
       ],
     );
     if (!created.rows[0]) {
@@ -294,7 +372,7 @@ export class SellerPlanService {
         paymentId: id,
         orderId: id,
         externalReference: reference,
-        amount: plan.monthlyPrice.toFixed(2),
+        amount: amount.toFixed(2),
         currency: 'BOB',
         customerPhone: phone || null,
         branchOffice: s.branch_name ?? 'FastPay',
@@ -380,8 +458,9 @@ export class SellerPlanService {
         amount: string;
         external_reference: string;
         status: string;
+        kind: 'MONTH' | 'UPGRADE';
       }>(
-        `select tenant_id::text, plan_code, amount::text, external_reference, status
+        `select tenant_id::text, plan_code, amount::text, external_reference, status, kind
            from public.tenant_plan_payments where id = $1::uuid for update`,
         [id],
       );
@@ -393,12 +472,21 @@ export class SellerPlanService {
       );
       const today = todayIn();
       const before = s.rows[0].paid_until;
-      const after = extendPaidUntil(before, today, 1);
+      // An upgrade pays the days left of the month already paid: the date does not move.
+      const upgrade = pay.kind === 'UPGRADE';
+      const after = upgrade ? before : extendPaidUntil(before, today, 1);
       const sp = await client.query<{ id: string }>(
         `insert into public.tenant_subscription_payments
            (tenant_id, amount, months, method, reference, paid_until_before, paid_until_after)
-         values ($1::uuid,$2,1,'QR',$3,$4::date,$5::date) returning id::text`,
-        [pay.tenant_id, pay.amount, pay.external_reference, before, after],
+         values ($1::uuid,$2,$6,'QR',$3,$4::date,$5::date) returning id::text`,
+        [
+          pay.tenant_id,
+          pay.amount,
+          pay.external_reference,
+          before,
+          after,
+          upgrade ? 0 : 1,
+        ],
       );
       await client.query(
         `update public.tenant_plan_payments set status = 'PAID', paid_at = coalesce($2, now()),
@@ -427,7 +515,7 @@ export class SellerPlanService {
           pay.tenant_id,
           JSON.stringify({
             amount: Number(pay.amount),
-            months: 1,
+            months: upgrade ? 0 : 1,
             method: 'QR',
             paidUntil: after,
             source: 'SELLER_PLAN_QR',
@@ -502,10 +590,11 @@ export class SellerPlanService {
       provider_payment_id: string | null;
       plan_name: string;
       email: string | null;
+      kind: 'MONTH' | 'UPGRADE';
     }>(
       `select p.id::text, p.status, p.plan_code, p.amount::text, p.period_from::text, p.period_to::text,
               p.qr_payload, p.qr_content_type, p.qr_mime_type, p.expires_at::text, p.paid_at::text,
-              p.provider_payment_id, pp.name as plan_name, ss.email
+              p.provider_payment_id, pp.name as plan_name, ss.email, p.kind
          from public.tenant_plan_payments p
          join public.platform_plans pp on pp.code = p.plan_code
          left join public.seller_signups ss on ss.tenant_id = p.tenant_id and ss.status = 'CONFIRMED'
@@ -534,6 +623,7 @@ export class SellerPlanService {
       expiresAt: r.expires_at,
       paidAt: r.paid_at,
       email: r.email,
+      kind: r.kind,
     };
   }
 }

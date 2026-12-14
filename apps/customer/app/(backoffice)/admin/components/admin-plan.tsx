@@ -29,6 +29,8 @@ export default function AdminPlan({ onPaid, onPaymentPaid }: { onPaid?: () => vo
     if (p?.status === "PAID") onPaymentPaid?.();
   }, [onPaymentPaid]);
   const [confirm, setConfirm] = useState<SellerPlanOption | null>(null);
+  // V6: moving up while the month is paid, active as soon as the difference is paid.
+  const [upgradeTo, setUpgradeTo] = useState<SellerPlanOption | null>(null);
   const [needPhone, setNeedPhone] = useState(false);
   const [phone, setPhone] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -48,11 +50,12 @@ export default function AdminPlan({ onPaid, onPaymentPaid }: { onPaid?: () => vo
     try { then(await fn()); } catch (e) { setError(message(e)); } finally { setBusy(false); }
   }
 
-  async function pay() {
+  async function pay(upgrade?: SellerPlanOption) {
     setBusy(true);
     setError(null);
     try {
-      setPayment(await createPlanPayment(phone.trim() || undefined));
+      if (upgrade) await changeSellerPlan(upgrade.code);
+      setPayment(await createPlanPayment(phone.trim() || undefined, Boolean(upgrade)));
       setNeedPhone(false);
     } catch (e) {
       const m = message(e);
@@ -64,7 +67,7 @@ export default function AdminPlan({ onPaid, onPaymentPaid }: { onPaid?: () => vo
   }
 
   if (payment) {
-    return <PaymentView payment={payment} onUpdate={setPayment} onRetry={() => void pay()} busy={busy} error={error}
+    return <PaymentView payment={payment} onUpdate={setPayment} onRetry={() => void pay(payment.kind === "UPGRADE" ? upgradeTo ?? undefined : undefined)} busy={busy} error={error}
       onSimulate={plan?.canSimulatePayment ? () => void run(() => simulatePlanPaymentPaid(payment.id), setPayment) : undefined}
       onBack={() => { if (payment.status === "PAID" && onPaid) { onPaid(); return; } setPayment(null); void getSellerPlan().then(setPlan); }} />;
   }
@@ -110,20 +113,53 @@ export default function AdminPlan({ onPaid, onPaymentPaid }: { onPaid?: () => vo
       <ul className={s.plans}>
         {plan.plans.map((p) => {
           const mine = p.code === (plan.nextPlanCode ?? plan.planCode);
+          const upgrade = !mine && p.code !== plan.planCode ? plan.upgrades?.[p.code] : undefined;
           return (
             <li key={p.code} className={`${s.plan} ${mine ? s.planMine : ""}`}>
               <div className={s.planText}>
                 <p><strong>{p.name}</strong> <span className={s.price}>{bs(p.monthlyPrice)} al mes</span></p>
                 <p className={s.muted}>{p.description}</p>
               </div>
-              {mine ? <span className={s.mine}>Tu plan</span> : (
+              {mine ? <span className={s.mine}>Tu plan</span> : upgrade ? (
+                <button type="button" className={s.secondary} disabled={busy} onClick={() => { setUpgradeTo(p); setConfirm(null); }} aria-label={`Activar ${p.name} ahora`}>Activar ahora</button>
+              ) : (
                 <button type="button" className={s.secondary} disabled={busy} onClick={(e) => { opener.current = e.currentTarget; setConfirm(p); }} aria-label={`Cambiar a ${p.name}`}>Cambiar</button>
               )}
             </li>
           );
         })}
       </ul>
-      <p className={s.small}>Al cambiar de plan, el nuevo precio corre desde tu próximo pago.</p>
+      <p className={s.small}>{plan.upgrades && Object.keys(plan.upgrades).length
+        ? "Subir de plan se activa al pagar la diferencia. Bajar de plan corre desde tu próximo pago."
+        : "Al cambiar de plan, el nuevo precio corre desde tu próximo pago."}</p>
+
+      {/* Design V6 `Mi plan, activar repartidores FastPay` (yCD7H). */}
+      {upgradeTo && plan.upgrades?.[upgradeTo.code] && (() => {
+        const q = plan.upgrades[upgradeTo.code];
+        const drivers = upgradeTo.code !== "COMPLETO";
+        return (
+          <section className={s.upgrade} aria-labelledby="upgrade-title">
+            <h3 id="upgrade-title" className={s.upgradeTitle}>{drivers ? "Activar repartidores FastPay" : `Activar ${upgradeTo.name}`}</h3>
+            <p className={s.muted}>Se activan apenas pagues. Pagas solo la diferencia por los días que quedan de tu mes.</p>
+            <dl className={s.upgradeRows}>
+              <div><dt>Diferencia de plan</dt><dd>{bs(q.difference)} al mes</dd></div>
+              <div><dt>Días que quedan, del {fmt(q.from)} al {fmt(q.to)}</dt><dd>{q.daysLeft} de {q.monthDays}</dd></div>
+              <div className={s.upgradeTotal}><dt>Pagas hoy</dt><dd>{bs(q.amount)}</dd></div>
+            </dl>
+            <p className={s.muted}>Desde el {fmt(new Date(Date.parse(q.to.slice(0, 10) + "T00:00:00Z") + 86400000).toISOString())} pagas {bs(upgradeTo.monthlyPrice)} al mes por {upgradeTo.name}.</p>
+            {needPhone && (
+              <div className={s.field}>
+                <label htmlFor="upgrade-phone">Tu número de celular</label>
+                <input id="upgrade-phone" className={s.input} inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+              </div>
+            )}
+            <div className={s.actions}>
+              <button type="button" className={s.secondary} onClick={() => setUpgradeTo(null)}>Cancelar</button>
+              <button type="button" className={s.primary} disabled={busy} onClick={() => void pay(upgradeTo)}>Pagar {bs(q.amount)} con QR y activar</button>
+            </div>
+          </section>
+        );
+      })()}
 
       {confirm && (
         <div className={s.confirm} role="alertdialog" aria-modal="false" aria-labelledby="plan-confirm" onKeyDown={(e) => { if (e.key === "Escape") cancel(); }}>
@@ -170,7 +206,9 @@ function PaymentView({ payment, onUpdate, onRetry, onBack, onSimulate, busy, err
           <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10" /></svg>
         </span>
         <h2 id="paid-title" className={s.bigTitle}>Recibimos tu pago</h2>
-        <p className={s.detail}>Pagaste {bs(payment.amount)}. Tu plan {payment.planName} está activo hasta el {fmt(payment.periodTo)}.</p>
+        <p className={s.detail}>{payment.kind === "UPGRADE"
+          ? `Pagaste ${bs(payment.amount)}. Tu plan ${payment.planName} ya está activo.`
+          : `Pagaste ${bs(payment.amount)}. Tu plan ${payment.planName} está activo hasta el ${fmt(payment.periodTo)}.`}</p>
         {payment.email && <p className={s.muted}>Te enviamos el comprobante a {payment.email}.</p>}
         <button type="button" className={s.primary} onClick={onBack}>Volver a Mi plan</button>
       </section>
@@ -209,7 +247,9 @@ function PaymentView({ payment, onUpdate, onRetry, onBack, onSimulate, busy, err
       </div>
       <div className={s.card}>
         <p className={s.amount}>{bs(payment.amount)}</p>
-        <p className={s.detail}>Un mes del plan {payment.planName}, del {fmt(payment.periodFrom)} al {fmt(payment.periodTo)}.</p>
+        <p className={s.detail}>{payment.kind === "UPGRADE"
+          ? `Diferencia para activar ${payment.planName}, del ${fmt(payment.periodFrom)} al ${fmt(payment.periodTo)}.`
+          : `Un mes del plan ${payment.planName}, del ${fmt(payment.periodFrom)} al ${fmt(payment.periodTo)}.`}</p>
         <div ref={qrRef} className={`${s.qr} ${open ? "" : s.qrOld}`}>
           {payment.qrContentType === "IMAGE_BASE64" && payment.qrPayload
             // eslint-disable-next-line @next/next/no-img-element -- QR image returned by the bank

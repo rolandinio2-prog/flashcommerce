@@ -71,6 +71,21 @@ export class OpsOrderQueryService {
           max(operational_delivery.status)
             as operational_delivery_status,
 
+          max(operational_delivery.carrier)
+            as operational_delivery_carrier,
+
+          max(operational_delivery.store_carrier_name)
+            as store_carrier_name,
+
+          max(operational_delivery.store_driver)
+            as store_driver,
+
+          max(operational_delivery.store_tracking_url)
+            as store_tracking_url,
+
+          bool_and(public.tenant_platform_delivery_v1(o.tenant_id))
+            as platform_delivery,
+
           max(operational_assignment.id::text)
             as operational_assignment_id,
 
@@ -153,6 +168,10 @@ export class OpsOrderQueryService {
             d.tenant_id,
             d.branch_id,
             d.status,
+            d.carrier,
+            d.store_carrier_name,
+            d.store_driver,
+            d.store_tracking_url,
 
             m.role as membership_role,
 
@@ -237,6 +256,8 @@ export class OpsOrderQueryService {
           and (
             o.order_type <> 'DELIVERY'
             or operational_delivery.id is null
+            -- V6: on the way with the store's own delivery, Ops marks it delivered.
+            or (operational_delivery.carrier = 'STORE' and operational_delivery.status = 'EN_ROUTE')
             or operational_delivery.status not in (
               'PICKED_UP',
               'EN_ROUTE',
@@ -362,6 +383,19 @@ export class OpsOrderQueryService {
           ? {
               id: order.operational_delivery_id,
               status: order.operational_delivery_status,
+
+              // V6: FASTPAY drivers or the store's own delivery (company, driver, link).
+              carrier: order.operational_delivery_carrier ?? 'FASTPAY',
+              platformDelivery: order.platform_delivery !== false,
+              store:
+                order.operational_delivery_carrier === 'STORE' &&
+                order.store_carrier_name
+                  ? {
+                      company: order.store_carrier_name,
+                      driver: order.store_driver ?? null,
+                      trackingUrl: order.store_tracking_url ?? null,
+                    }
+                  : null,
 
               relationshipRole: order.operational_delivery_role,
 
