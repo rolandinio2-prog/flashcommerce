@@ -38,8 +38,9 @@ export class AdminDevQrPaymentService {
     private readonly paymentsService: PaymentsService,
   ) {}
 
-  getStatus() {
+  async getStatus(staff: StaffSessionPrincipal) {
     this.assertEnabled();
+    await this.assertTestStore(staff);
 
     return {
       enabled: true as const,
@@ -52,6 +53,7 @@ export class AdminDevQrPaymentService {
 
   async simulateQrPaid(staff: StaffSessionPrincipal, orderNumberInput: string) {
     this.assertEnabled();
+    await this.assertTestStore(staff);
 
     const orderNumber = String(orderNumberInput ?? '').trim();
 
@@ -292,6 +294,22 @@ export class AdminDevQrPaymentService {
     const environment = this.readConfig('BCP_QR_ENVIRONMENT').toLowerCase();
 
     if (!this.devToolsEnabled() || environment !== 'sandbox') {
+      throw new NotFoundException('Development payment tools are unavailable');
+    }
+  }
+
+  /**
+   * Only test stores (tenants.payment_test, set by FastPay) may simulate a payment: a simulated payment
+   * has no money behind it. PAYMENT_DEV_TOOLS_ALL_TENANTS=true lifts the limit (staging, where every
+   * store is a test). Same 404 as a disabled simulator, so other stores do not learn it exists.
+   */
+  private async assertTestStore(staff: StaffSessionPrincipal) {
+    if (this.readConfig('PAYMENT_DEV_TOOLS_ALL_TENANTS').toLowerCase() === 'true') return;
+    const result = await this.databaseService.query<{ payment_test: boolean }>(
+      'select payment_test from public.tenants where id = $1::uuid',
+      [staff.tenantId],
+    );
+    if (result.rows[0]?.payment_test !== true) {
       throw new NotFoundException('Development payment tools are unavailable');
     }
   }

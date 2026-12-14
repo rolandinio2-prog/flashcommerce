@@ -33,7 +33,7 @@ const SELECT = `select f.id::text, f.holder_name, o.order_number::text, t.id::te
                        f.amount::text, f.bank, f.account_number
                   from public.order_refunds f
                   join public.orders o on o.id=f.order_id
-                  join public.tenants t on t.id=f.tenant_id`;
+                  join public.tenants t on t.id=f.tenant_id and not t.payment_test`;
 
 /**
  * Returns registered up to the cut and not transferred yet. They are always paid: FastPay already
