@@ -58,6 +58,44 @@ Todos los lotes fueron aprobados por el usuario: M1, M2, T1, T2 y T3.
   - el rubro OTROS se muestra como «Servicios», como en el diseño.
   - «Crear mi tienda» lleva a la franja «Vende» hasta que exista el registro de vendedores (`NEXT_PUBLIC_SELLER_SIGNUP_URL`).
 
+## Lote M3 Enlaces pendientes (2026-12-14)
+- Decisión del usuario: «Ingresar» de la cabecera pasa a ser «Mis pedidos».
+- Pantallas (y=8000; vacíos en y=9300):
+
+| Pantalla | Computadora | Celular |
+|---|---|---|
+| Todos los vivos (`/tiendas/vivos`) | TBrxg | oIQ5U |
+| Todas las tiendas (`/tiendas/todas`) | mcas7 | CzXbP |
+| Mis pedidos (`/tiendas/pedidos`) | alsdC | JrvCQ |
+| Mis pedidos, sin pedidos | z0oWK | cL6rA |
+
+- «Mis pedidos» junta lo que ya guarda cada tienda en el navegador (`flashcommerce.orderVault:v1:*`); «Ver pedido» abre `/track/{token}`.
+- Validación: aprobado con observaciones. Ya corregido:
+  - el nombre cortado en la tarjeta del vivo del celular;
+  - el estado vacío de «Mis pedidos»;
+  - el azul `#1F4E9C` unificado a `#1E4FA0`;
+  - la fecha escrita igual («hoy, 10:15»);
+  - «En camino» en tono neutro, distinto de «Preparando»;
+  - el botón «Ver más tiendas» en el celular.
+- Excepciones aceptadas, que vienen de M1: el amarillo `#FFD27A` del texto de puja sobre el degradado y el color `#B5527A` de Belleza Natural, que es el color de la tienda.
+- En computadora, «Todos los vivos» usa una grilla de 4 columnas; con pocos vivos queda espacio libre a la derecha.
+
+### Paso a código: M3 (rama feat/marketplace-links)
+- Rutas:
+  - `/tiendas/vivos`;
+  - `/tiendas/todas` (de 12 en 12 con «Ver más tiendas»);
+  - `/tiendas/pedidos`, que actualiza el estado de los 20 pedidos más recientes con `getOrderTracking`.
+- En el inicio: «Ver todos los vivos» y «Ver todas las tiendas»; la fila de tiendas muestra hasta 8.
+- Validación del código (sección G): aprobado con observaciones. Resuelto:
+  - el texto dice «navegador» en los dos tamaños; JrvCQ y cL6rA se actualizaron en Pencil.
+- Desvíos:
+  - «Mis pedidos» también está en la barra superior del celular, porque estas páginas no tienen barra inferior;
+  - el estado viene del pedido, no del envío: «Listo» en lugar de «En camino»;
+  - «Subasta activa» en la tarjeta de tienda: la API no lo informa, así que se muestra «Abierto» o «En vivo ahora»;
+  - la tarjeta de subasta en el celular incluye «termina en mm:ss»;
+  - el pie de página sigue sin Ayuda, Términos y Privacidad hasta el lote de páginas legales;
+  - «Todos los vivos» sin vivos muestra un estado vacío que no tiene pantalla en Pencil: «Ahora no hay ningún vivo» con el botón «Ver tiendas».
+
 ## Notas de validación
 ### M2 (2026-12-10): RECHAZADO, luego corregido
 - Pantallas: `Rubro Ropa y moda (computadora)` IPtaa y `Rubro Ropa y moda (celular)` Z95o5L.
