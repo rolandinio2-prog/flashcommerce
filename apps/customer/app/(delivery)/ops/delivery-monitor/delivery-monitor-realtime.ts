@@ -14,6 +14,9 @@ export interface DeliveryMonitorRealtimeHandlers {
 
   onReconnect(): void;
 
+  /** A delivery or its assignment changed status: reload the snapshot. */
+  onStatusChange(): void;
+
   onError(
     error: unknown,
   ): void;

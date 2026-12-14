@@ -816,6 +816,14 @@ function AuthenticatedDeliveryMonitor({ user, onDenied }: { user: StaffSessionUs
               void loadSnapshot();
             },
 
+            onStatusChange() {
+              if (disposed) {
+                return;
+              }
+
+              void loadSnapshot();
+            },
+
             onError(
               realtimeError,
             ) {

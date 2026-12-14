@@ -205,6 +205,9 @@ export function createDeliveryMonitorSupabaseRealtimeTransport(): DeliveryMonito
             const movement = parseMovementEvent(envelope);
             if (movement) handlers.onMovement(movement);
             else report(new Error('Evento de ubicación inválido.'));
+          }).on('broadcast',{event:'DELIVERY_CHANGED'},() => {
+            if (closed || active !== own) return;
+            handlers.onStatusChange();
           }).subscribe(status => {
             if (closed) { finish(new Error('Conexión cerrada.')); return; }
             if (status === 'SUBSCRIBED') {
