@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -21,6 +21,9 @@ import { PlatformModule } from './platform/platform.module';
 import { LiveModule } from './live/live.module';
 import { VideosModule } from './videos/videos.module';
 import { SignupModule } from './signup/signup.module';
+
+import { ClientIpThrottlerGuard } from './core/http/client-ip-throttler.guard';
+import { CustomerAccountModule } from './customer-account/customer-account.module';
 
 @Module({
   imports: [
@@ -59,6 +62,7 @@ import { SignupModule } from './signup/signup.module';
     LiveModule,
     VideosModule,
     SignupModule,
+    CustomerAccountModule,
   ],
 
   controllers: [AppController],
@@ -67,7 +71,7 @@ import { SignupModule } from './signup/signup.module';
     AppService,
     {
       provide: APP_GUARD,
-      useClass: ThrottlerGuard,
+      useClass: ClientIpThrottlerGuard,
     },
   ],
 })

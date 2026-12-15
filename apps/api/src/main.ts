@@ -4,6 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 
 import { AppModule } from './app.module';
+import { TRUSTED_PROXIES } from './core/http/client-ip';
 import { isStoreOrigin } from './platform/store-domains';
 
 /** Origins of the Capacitor apps (Android: https://localhost, iOS: capacitor://localhost). Token auth only. */
@@ -17,6 +18,9 @@ async function bootstrap() {
     // R5c: the Stream webhook signature is checked against the raw body.
     rawBody: true,
   });
+
+  // The visitor's real address, for the rate limits.
+  app.set('trust proxy', TRUSTED_PROXIES);
 
   app.use(helmet());
 

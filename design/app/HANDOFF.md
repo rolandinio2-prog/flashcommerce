@@ -134,3 +134,8 @@ Plataforma (fastpay-platform.pen): `Plataforma, depósitos del día con repartid
 - App clientes: `Seguimiento, ubicación sin actualizar` upP4o.
 - Nodos: etiqueta ftBBO, aviso tXkwj.
 - Nota: el documento volvió a cargar `Seguimiento, devolución en proceso` TFLOU y `Seguimiento, devuelto` fuUGe (no aparecen FeB1t/T99xqh).
+
+## Ingreso y cuenta del comprador: lote en Pencil (2026-12-15, aprobado por el usuario)
+
+- App clientes, filas y=4200 e y=5300: 26 pantallas. Nodos, recorridos y validación en [`design/auth/PLAN.md`](../auth/PLAN.md).
+- Reglas de seguridad: skill `fc-auth-seguridad`.

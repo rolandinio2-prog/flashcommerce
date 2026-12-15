@@ -13,6 +13,7 @@ import {
 } from "../../../lib/flash-api";
 import { Icon } from "./fp-icons";
 import { RUBROS } from "./marketplace-rubros";
+import { LEGAL } from "../../../lib/legal";
 import s from "./signup.module.css";
 import { radioGroupKeys, radioTabIndex } from "@/lib/radio-group";
 
@@ -190,6 +191,7 @@ export default function SellerSignup() {
               <input type="checkbox" checked={terms} aria-describedby={termsError ? "terms-error" : undefined} onChange={(e) => { setTerms(e.target.checked); setTermsError(false); }} />
               <span>Acepto los Términos y la Política de privacidad.</span>
             </label>
+            {!LEGAL.draft && <p className={s.legal}><a href="/terminos" target="_blank" rel="noopener">Términos</a><a href="/privacidad" target="_blank" rel="noopener">Política de privacidad</a></p>}
             {termsError && !terms && <p id="terms-error" role="alert" className={s.bad}>Para crear tu tienda, acepta los Términos.</p>}
             {error && !emailError && <p role="alert" className={s.error}>{error}</p>}
             <div className={s.actions}><button type="button" className={s.secondaryDesk} onClick={() => setStep(2)}>Volver</button><button type="submit" className={s.primary} disabled={!step3Ok || busy}>{busy ? "Creando…" : "Crear mi tienda"}</button></div>

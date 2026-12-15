@@ -26,7 +26,7 @@
 .plans { display: flex; flex-direction: column; gap: 12px; }
 .plan { text-align: left; display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; background: var(--blanco); border: 2px solid transparent; color: var(--tinta); cursor: pointer; font: inherit; }
 .plan[aria-checked="true"] { background: var(--primario-suave); border-color: var(--primario); }
-.plan:focus-visible, .chip:focus-visible, .primary:focus-visible, .secondary:focus-visible, .back:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
+.plan:focus-visible, .chip:focus-visible, .primary:focus-visible, .secondary:focus-visible, .back:focus-visible, .legal a:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
 .planHead { display: flex; align-items: center; gap: 10px; }
 .radio { width: 24px; height: 24px; border-radius: 12px; background: var(--linea); color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .plan[aria-checked="true"] .radio { background: var(--primario); }
@@ -66,6 +66,8 @@
 .secondaryDesk { display: none; }
 .terms { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 13px; cursor: pointer; }
 .terms input { width: 24px; height: 24px; accent-color: var(--primario); flex-shrink: 0; }
+.legal { display: flex; gap: 24px; padding-left: 34px; font-size: 13px; }
+.legal a { display: inline-flex; align-items: center; min-height: 44px; color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; }
 .actions { position: fixed; left: 0; right: 0; bottom: 0; background: var(--blanco); padding: 12px 16px; display: flex; justify-content: flex-end; gap: 12px; z-index: 5; }
 .primary { min-height: 48px; padding: 0 24px; border-radius: 12px; border: 0; background: var(--primario); color: #FFFFFF !important; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; text-decoration: none; }
 .primary:disabled { opacity: 0.5; cursor: not-allowed; }
