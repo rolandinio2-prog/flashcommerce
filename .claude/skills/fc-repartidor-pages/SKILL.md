@@ -65,9 +65,9 @@ Las urgencias se muestran como `alertdialog` a pantalla completa (patrón «Nuev
 | `pod` (comparte formulario con `cash`) | `nHFYB` | PR #142, #143 |
 | `account` | `E6NYpE` (sin ganancias), `w7JT6L` (con ganancias) | PR #144 |
 | `earnings` (`driver-earnings.tsx`) | `amX0o`, `GoYFW` | PR #145 |
-| `deposit` (`driver-payout-account.tsx`) | `jqH7F`, `DJ4dq` | PR pendiente |
-| `route` (`driver-tracking-map.tsx`) | `cQlaX` | PR pendiente |
-| `notices` | `Qt6q8` | pendiente |
+| `deposit` (`driver-payout-account.tsx`) | `jqH7F`, `DJ4dq` | PR #147 |
+| `route` (`driver-tracking-map.tsx`) | `cQlaX` | PR #148 |
+| `notices` | `Qt6q8` | PR pendiente |
 | Nuevo envío asignado (`alertdialog fp-incoming`) | `itenH` | pendiente |
 
 No existen en Pencil: «Primeros pasos» del repartidor, «entregado», recuperar contraseña ni los estados de error, carga y varias entregas en curso. Sin diseño aprobado no se programa una pantalla nueva.
@@ -79,14 +79,16 @@ Revisar a 360 y 390. Las acciones usan `disabled` y `aria-busy`; la etiqueta de 
 - **API:** `/driver/me` no devuelve el nombre del negocio; `driver-session-client.tsx` traduce a mano `POLLO001` → «Mr. Pollo». `/driver/deliveries/active` no trae la hora de asignación, recogida ni llegada («hace N min»), ni el tiempo de viaje.
 - **Diseño:**
   - el margen lateral es de 16 px en todas las vistas y Pencil pide 20; cambiarlo afecta a toda la app;
-  - «Avisos» usa el título compartido de 23 px («Ruta» ya no muestra título: lo oculta con `sr-only`, como pide cQlaX).
+  - «Avisos» ya usa el título de 26/700 de Qt6q8 (`fp-account-heading`, solo en esta vista); «Ruta» no muestra título (`sr-only`, como pide cQlaX);
+  - el trazo de los iconos es de 1,8 en toda la app (lucide usa 2).
 - **Decisiones del usuario abiertas:**
   - «Ventana estimada del pedido» en `detail`;
   - el título «Mis entregas» y «Actualizar entregas» en `list`;
   - «Cerrar sesión» en `RbSLy`.
 - **Decisiones tomadas (2026-12-15):**
   - se mantiene «No le pidas su código de recuperación.» en `pod`;
-  - se aprobaron «Por depositar», el mensaje de error de ganancias y «Reintentar».
+  - se aprobaron «Por depositar», el mensaje de error de ganancias y «Reintentar»;
+  - se acepta la píldora «GPS activo» de 36 px con borde `$linea` en Ruta y en Mis entregas.
 - Anota cada paso a código en `design/app/PLAN.md` («Paso a código»).
 
 ## Despliegue y móvil
