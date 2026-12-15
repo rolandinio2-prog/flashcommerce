@@ -190,6 +190,21 @@ Decidido con el usuario el 2026-12-11. Las tiendas se crean solas desde el marke
 - `GET /api/v1/ops/first-steps` + `admin-first-steps.tsx` arriba de Administración (solo ADMIN de una tienda de alta propia, se oculta con 4 de 4).
 - Desvíos: el saludo «Hola, Lisbeth» se reemplaza por el título «Primeros pasos» (la sesión no trae el nombre); «Ver mi plan» se omite hasta A4; «Activar cobros» lleva a Liquidaciones hasta que A3 traiga su pantalla.
 
+### A2, ajuste de fidelidad (2026-12-14, rama feat/admin-primeros-pasos)
+- `admin-first-steps.tsx` y su módulo, comparados con HSxk6, he2b0 y WWYV8:
+  - saludo «Hola, <nombre>» con `firstName` de la sesión (cae a «Primeros pasos» si está vacío);
+  - «Ver mi tienda» (abre `/tienda/<negocio>/<sucursal>` en otra pestaña);
+  - en revisión: progreso «N de 4 pasos listos. Estamos revisando tus cobros.», tramo 3 ámbar (#E0A526), marca con reloj #FDF3DC / #8A5A00 y título «Activa tus cobros: en revisión» con el texto del diseño;
+  - aviso de prueba con ícono de regalo; «Listo: logo, color y portada.»;
+  - computadora (desde 1280): dos columnas 1-2 | 3-4, padding 16 y gap 16.
+  - «Ver mi plan» y «Activar cobros» siguen usando `go("plan")` / `go("payouts")`.
+- Desvíos:
+  - la barra superior, la barra de pestañas y el menú lateral son el shell de Ops (OpsStrip); «Ver mi tienda» va en la cabecera del panel en todos los anchos (fondo `blanco`), porque en HSxk6/he2b0 está en la barra superior con fondo #F2F3F5 y el shell OpsStrip no tiene esa barra ni ese botón; así no queda duplicado;
+  - el progreso dice «para abrir tu tienda» en vez del nombre: `GET /ops/first-steps` no devuelve el nombre del negocio (pendiente de decisión: agregarlo a la API);
+  - el paso 2 dice «Listo: tienes N productos a la venta.» en vez de «con foto»: la API cuenta productos disponibles, no con foto (pendiente de decisión);
+  - de 1024 a 1279 px los pasos van en una columna (el diseño solo existe a 1440);
+  - pasos sin dibujo (personalizar y productos pendientes, cobros en CORRECTION y VERIFIED) conservan los textos de A2; VERIFIED dice «Listo: ya puedes cobrar con QR.» (texto nuevo, pendiente de aprobar).
+
 ## A3 en código (2026-12-11, rama feat/self-signup-a3)
 - Migración `20261228000100_tenant_payout_verification_v1`: `tenant_payout_documents` (fotos privadas del CI/NIT, solo por la API) y `tenant_payout_verifications` (quién cobra, documento, corrección pedida, revisión). La cuenta sigue en `tenant_bank_accounts`.
 - Vendedor: `GET/PUT /ops/payout-verification`, `POST /ops/payout-verification/documents` (foto cruda), `GET .../documents/:id`. Sección «Cobros» de Administración: formulario (NONE/CORRECTION), «Estamos revisando tus datos» (PENDING) y «Tus cobros están activos» (VERIFIED).
