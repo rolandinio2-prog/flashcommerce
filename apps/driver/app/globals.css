@@ -137,3 +137,7 @@
 .fp-list-bar{bottom:calc(73px + env(safe-area-inset-bottom));margin:16px -16px 0;padding:14px 20px;border-radius:0}
 .fp-new-card .fp-contact .fp-accept,.fp-new-card .fp-contact .fp-chip-button{font-size:16px;white-space:normal;line-height:1.2}
 @media(min-width:768px){.fp-list-bar{margin:16px -24px 0}}
+/* KYVJ2 / zMuec: in the detail the step bar sits above the tab bar */
+.fp-detail .fp-actionbar.fp-list-bar{bottom:calc(73px + env(safe-area-inset-bottom));padding:14px 20px;border-radius:0}
+.fp-delivery .fp-contact .fp-chip-button{white-space:normal;line-height:1.2;text-align:center}
+@media(min-width:768px){.fp-detail .fp-actionbar.fp-list-bar{margin:16px -24px 0}}
