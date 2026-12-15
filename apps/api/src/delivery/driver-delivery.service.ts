@@ -34,17 +34,20 @@ export class DriverDeliveryService {
     private readonly routing: DeliveryRoutingService,
   ) {}
 
-  /** «Mi cuenta»: the driver's plate and the branches they deliver for (enabled ones first). */
+  /** The business name, the driver's plate and the branches they deliver for (enabled ones first). */
   async getDriverProfile(tenantIdInput: unknown, driverIdInput: unknown) {
     const tenantId = requireUuid(tenantIdInput, 'tenantId');
     const driverId = requireUuid(driverIdInput, 'driverId');
     const result = await this.databaseService.query<{
+      tenant_name: string;
       vehicle_plate: string | null;
       branch_name: string | null;
     }>(
       `
-        select drv.vehicle_plate, b.name as branch_name
+        select t.name as tenant_name, drv.vehicle_plate, b.name as branch_name
         from public.delivery_drivers drv
+        inner join public.tenants t
+          on t.id = drv.tenant_id
         left join public.delivery_driver_branches db
           on db.tenant_id = drv.tenant_id
          and db.driver_id = drv.id
@@ -60,6 +63,7 @@ export class DriverDeliveryService {
       [tenantId, driverId],
     );
     return {
+      tenantName: result.rows[0]?.tenant_name ?? null,
       vehiclePlate: result.rows[0]?.vehicle_plate ?? null,
       branches: result.rows
         .map((row) => row.branch_name)
@@ -103,6 +107,9 @@ export class DriverDeliveryService {
       assignment_id: string;
       assignment_number: number;
       assignment_status: string;
+      assigned_at: string | Date;
+      picked_up_at: string | Date | null;
+      arrived_at: string | Date | null;
 
       recipient_name: string;
       recipient_phone: string;
@@ -235,6 +242,10 @@ export class DriverDeliveryService {
             a.status
               as assignment_status,
 
+            a.assigned_at,
+            step_times.picked_up_at,
+            step_times.arrived_at,
+
             d.recipient_name,
             d.recipient_phone,
 
@@ -293,6 +304,22 @@ export class DriverDeliveryService {
              'AWAITING_CONFIRMATION',
              'PAID'
            )
+
+          -- Steps of this assignment only: a previous driver's pickup does not count.
+          left join lateral (
+            select
+              max(e.created_at) filter (where e.to_status = 'PICKED_UP')
+                as picked_up_at,
+              max(e.created_at) filter (where e.to_status = 'ARRIVED')
+                as arrived_at
+            from public.delivery_events e
+            where e.tenant_id = d.tenant_id
+              and e.branch_id = d.branch_id
+              and e.delivery_id = d.id
+              and e.created_at >= a.assigned_at
+              and e.to_status in ('PICKED_UP', 'ARRIVED')
+              and e.from_status is distinct from e.to_status
+          ) step_times on true
 
           where a.tenant_id = $1::uuid
             and a.driver_id = $2::uuid
@@ -388,6 +415,9 @@ export class DriverDeliveryService {
           id: row.assignment_id,
           number: row.assignment_number,
           status: row.assignment_status,
+          assignedAt: row.assigned_at,
+          pickedUpAt: row.picked_up_at,
+          arrivedAt: row.arrived_at,
         },
 
         recipient: {

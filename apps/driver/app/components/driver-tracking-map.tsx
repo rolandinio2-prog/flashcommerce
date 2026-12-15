@@ -9,6 +9,7 @@ import {containMapGestures} from "../../lib/map-gestures";
 
 type Props = {
   tenantCode: string;
+  pickupName: string;
   deliveryId: string;
   currentLocation: JourneyPoint | null;
   branchOrigin?: (JourneyPoint & {name:string}) | null;
@@ -19,7 +20,7 @@ type Props = {
 };
 const latLng = (point: JourneyPoint) => ({lat:point.latitude,lng:point.longitude});
 
-export default function DriverTrackingMap({tenantCode,deliveryId,currentLocation,destination,branchOrigin,journey,navigation,baseRoute}: Props) {
+export default function DriverTrackingMap({tenantCode,pickupName,deliveryId,currentLocation,destination,branchOrigin,journey,navigation,baseRoute}: Props) {
   const containerRef=useRef<HTMLDivElement|null>(null);
   const currentMarkerRef=useRef<google.maps.Marker|null>(null);
   const destinationMarkerRef=useRef<google.maps.Marker|null>(null);
@@ -85,7 +86,7 @@ export default function DriverTrackingMap({tenantCode,deliveryId,currentLocation
 
   return <>
     <div data-driver-interactive-map="true" ref={containerRef} style={{height:"min(360px, 65svh)",minHeight:240,width:"100%",maxWidth:"100%",minWidth:0,borderRadius:20,overflow:"hidden",touchAction:"none",overscrollBehavior:"contain"}} aria-label="Mapa de recorrido y ruta restante" />
-    <p className="fp-map-legend">{branchOrigin ? `S: ${tenantCode === 'POLLO001' ? "Mr. Pollo, " : ""}${branchOrigin.name}. ` : ""}D: punto de entrega. {currentLocation ? "YO: tu ubicación." : "Esperando el GPS del repartidor."}</p>
+    <p className="fp-map-legend">{branchOrigin ? `S: ${pickupName || branchOrigin.name}. ` : ""}D: punto de entrega. {currentLocation ? "YO: tu ubicación." : "Esperando el GPS del repartidor."}</p>
     <p className="fp-map-legend"><span style={{color:"#2563eb"}}>{!((navigation?.revision??0)>0)&&baseRoute?.route?'Azul: ruta inicial de la sucursal al cliente.':'Azul: recorrido GPS validado.'}</span> <span style={{color:"#15803d"}}>Verde: ruta restante.</span></p>
     <p>Recorrido validado: {journey?.distanceMeters != null ? `${Math.floor(journey.distanceMeters)} m` : "pendiente"}</p>
     {journey && !journey.complete ? <p role="status">Historial demasiado extenso para validarlo completo. Distancia no disponible.</p> : null}
