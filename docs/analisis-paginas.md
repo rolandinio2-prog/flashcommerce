@@ -99,7 +99,7 @@ En «diferencias» solo figuran los desvíos documentados en los PLAN.md o los q
 | Crear mi tienda (plan, negocio, cuenta, correo, errores) | marketplace.pen `y2L6kd`, `o242mr`, `qnJBR`, `sSP9e`, `OKD5h`, `S22Adm`, `bFnMX`, `KlneW` | ✅ `/vender`, `/vender/confirmar` (`seller-signup.tsx`) | Vive en el grupo `(tienda)` aunque es de la tienda vendedora | Público |
 | Primeros pasos | marketplace.pen `HSxk6`, `he2b0`, `WWYV8` | ✅ `admin-first-steps.tsx` | — | Administrador |
 | Activa tus cobros (persona, empresa, corrección) | `KPj36`, `o9GJwS`, `fSg0O`, `js6MD` | ✅ `/admin?section=payouts` (`admin-payouts.tsx`) | — | Administrador |
-| Mi plan (pagar con QR, pagado, vencido, suspendida, activar repartidores) | `MbQhP`, `u1H7b`, `xQeev`, `t7RRY`, `W3acxO`, `LJqqO`, `yCD7H` | 🟡 `admin-plan.tsx` (`?section=plan`). `yCD7H` se diseñó en el último PR (#124) | Revisar `yCD7H` en el código | Administrador; `subscription` |
+| Mi plan (pagar con QR, pagado, vencido, suspendida, activar repartidores) | `MbQhP`, `u1H7b`, `xQeev`, `t7RRY`, `W3acxO`, `LJqqO`, `yCD7H` | ✅ `admin-plan.tsx` (`?section=plan`) | Ver `design/signup/PLAN.md` | Administrador; `subscription` |
 | Personaliza tu tienda (Tienda) | marketplace.pen T2 `vqJXY`, `pXA1x`; platform.pen P3 `V7FXm`, `HcaXW` | ✅ `admin-store-design.tsx` (`?section=store`) | El contraste sugiere otro tono que el diseño (la regla se cumple); los horarios se guardan por fila | Administrador |
 | Catálogo, productos y precios, guías de tallas, fotos y variantes | web.pen W4, V1, V2 | ✅ `admin-catalog-setup`, `admin-products-section`, `admin-size-guides`, `admin-garment-*` | — | Administrador (COMMERCE) |
 | Sucursal (ubicación y operación) | web.pen W4 | ✅ `?section=branch` | — | Administrador; edita `branch_service_settings` |
@@ -123,11 +123,11 @@ En «diferencias» solo figuran los desvíos documentados en los PLAN.md o los q
 
 | Página | Diseño .pen | Implementada | Diferencias | Servicio requerido |
 |---|---|---|---|---|
-| Inicio del marketplace | marketplace.pen M1 `s8VQM`, `Xt6TO`; app.pen `EV2df` | ✅ `/` y `/tiendas` (`marketplace-home.tsx`) | 🟡 cambios sin commit en la rama actual | Público; muestra tiendas verificadas |
+| Inicio del marketplace | marketplace.pen M1 `s8VQM`, `Xt6TO`; app.pen `EV2df` | ✅ `/` y `/tiendas` (`marketplace-home.tsx`) | — | Público; muestra tiendas verificadas |
 | Rubro y búsqueda | M2 `IPtaa`, `Z95o5L`; app.pen `vz2My` | ✅ `/tiendas/buscar` (`marketplace-browse.tsx`) | — | Público |
-| Todos los vivos | `TBrxg`, `oIQ5U` | 🟡 `/tiendas/vivos` sin commit (`marketplace-pages.tsx`) | En curso | LIVE en la tienda emisora |
-| Todas las tiendas | `mcas7`, `CzXbP` | 🟡 `/tiendas/todas` sin commit | En curso | Público |
-| Mis pedidos (con pedidos y vacío) | `alsdC`, `JrvCQ`, `z0oWK`, `cL6rA`; app.pen `t1cYg`, `YxYQf` | 🟡 `/tiendas/pedidos` sin commit; la bóveda ya existe (`orders-vault-dialog`, `recovery-login`) | En curso | Ninguno (bóveda local y código de recuperación) |
+| Todos los vivos | `TBrxg`, `oIQ5U` | ✅ `/tiendas/vivos` (`marketplace-pages.tsx`) | — | LIVE en la tienda emisora |
+| Todas las tiendas | `mcas7`, `CzXbP` | ✅ `/tiendas/todas` | — | Público |
+| Mis pedidos (con pedidos y vacío) | `alsdC`, `JrvCQ`, `z0oWK`, `cL6rA`; app.pen `t1cYg`, `YxYQf` | ✅ `/tiendas/pedidos`; bóveda (`orders-vault-dialog`, `recovery-login`) | Colores y textos de estado por decidir | Ninguno (bóveda local y código de recuperación) |
 | Tienda (marca y sucursal) | T1 `jzwZf`, `k9wBu5`; app.pen `R9etNd`, `f9PLgY`, `udg0w`; web.pen W1/W1b (Vitrina, Mostrador, Libreta) | ✅ `/tienda/[tenant]/[branch]`, `/menu/[tenant]/[branch]`, `/tienda/[tenant]` (`flash-menu-client`, `store-desktop`) | El color de la tienda del diseño (#7B2D8E) sale de `tenant_branding` | COMMERCE; las opciones de pedido según `services` y los estados de sucursal |
 | Prenda: talla y guía | app.pen `fiVZb`, `ygShx`, `V3GG5e` | ✅ `garment-picker.tsx` | — | Productos con variantes |
 | Carrito | app.pen `hIQpG` | ✅ `order-cart.tsx` | — | ORDERING habilitado |
@@ -157,9 +157,45 @@ En «diferencias» solo figuran los desvíos documentados en los PLAN.md o los q
 | Mis ganancias (con efectivo pendiente) | `amX0o`, `GoYFW` | ✅ `view=earnings` (`driver-earnings`) | — | Liquidaciones LQ4 |
 | Cuenta para depósitos (y corrección) | `jqH7F`, `DJ4dq` | ✅ `view=deposit` (`driver-payout-account`) | — | LQ4 |
 
+### 3.5 Avance del paso a diseño (alineada al diseño con `fc-page-builder` y `design-validator`)
+
+«Implementada» no quiere decir «fiel al diseño». Esta tabla lleva las páginas que ya pasaron la pasada de fidelidad. Cada pasada nueva agrega aquí su fila.
+
+| App | Página | PR | Producción |
+|---|---|---|---|
+| Cliente | Todas las tiendas | #126 | S92 |
+| Cliente | Todos los vivos | #128 | S92 |
+| Cliente | Mis pedidos | #129 | S92 |
+| Tienda | Mi plan, activar repartidores (`yCD7H`) y `products` en la API | #130, #131 | S92 |
+| Tienda | Activa tus cobros | #132 | S93 |
+| Tienda | Primeros pasos | #133 | S94 |
+| Tienda | Mi plan: pago QR, pagado, vencido y suspendida | #134 | S95 |
+| Tienda | Personaliza tu tienda (T2) | #135 | S96 |
+| Repartidor | Primer ingreso | #137 | S97 |
+| Repartidor | Ingreso | #138 | S98 |
+| Repartidor | Mis entregas | #139 | S99 |
+| Repartidor | Detalle de entrega | #140 | S100 |
+| Repartidor | Cobro en efectivo | #141 | S101 |
+| Repartidor | Código de entrega | #142, #143 | S102 |
+| Repartidor | Mi cuenta | #144 | S103 |
+| Repartidor | Mis ganancias | #145 | S104 |
+
+**Siguen sin pasada de fidelidad:**
+- **Repartidor:** Cuenta para depósitos, Ruta, Avisos y Nuevo envío asignado.
+- **Tienda:**
+  - Administración: catálogo, sucursal, envíos, equipo y liquidaciones;
+  - Ops: todas sus pestañas;
+  - Seguimiento.
+- **Cliente:**
+  - inicio y búsqueda;
+  - tienda, prenda, carrito y checkout;
+  - pago QR y seguimiento;
+  - en vivo, subasta y seguir tienda.
+- **Platform:** todas sus páginas.
+
 ## 4. Resumen
 
-- Casi todo lo diseñado ya está en código. Lo pendiente es lo que está en curso en esta rama: Todos los vivos, Todas las tiendas, Mis pedidos en el marketplace, y revisar Mi plan con «activar repartidores» y la vista «Altas» de la plataforma. «Try the Look» es solo referencia.
+- Casi todo lo diseñado ya está en código. Las páginas fieles al diseño se llevan en §3.5. La vista «Altas» de la plataforma (`J5mG3v`) está por confirmar. «Try the Look» es solo referencia.
 - Hay pantallas en código sin diseño v3:
   - Videos;
   - Reserva de mesa;

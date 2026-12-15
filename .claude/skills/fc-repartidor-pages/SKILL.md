@@ -31,7 +31,7 @@ const [view,setView]=useState<'list'|'detail'|'route'|'account'|'cash'|'pod'|'no
 Para agregar una pantalla:
 1. Suma el valor a la unión de `view`.
 2. Rinde su rama.
-3. Si va en la barra inferior, agrégala a `<nav className="fp-bottom-nav" aria-label="Navegación principal">` en `driver-workspace.tsx` (Entregas, Ruta, Avisos y Cuenta; en Pencil es `Tab Bar Repartidor` czjne). Las vistas de tarea (`cash`, `pod`, `detail`, `deposit`, `earnings`) ocultan esa barra: añade ahí la vista nueva si también es de tarea.
+3. Si va en la barra inferior, agrégala a `<nav className="fp-bottom-nav" aria-label="Navegación principal">` en `driver-workspace.tsx` (Entregas, Ruta, Avisos y Cuenta; en Pencil es `Tab Bar Repartidor` czjne). Solo `cash`, `pod` y `deposit` ocultan esa barra (`!['cash','pod','deposit'].includes(view)`). `detail` la muestra con «Entregas» como actual y `earnings` con «Cuenta», como en los diseños.
 4. Una pantalla grande va en su propio archivo en `components/`, como `driver-earnings.tsx`.
 
 Las urgencias se muestran como `alertdialog` a pantalla completa (patrón «Nuevo envío asignado»): `role="alertdialog" aria-modal="true" aria-labelledby`, más una acción principal `fp-primary fp-next` y una secundaria `fp-later`.
@@ -51,16 +51,45 @@ Las urgencias se muestran como `alertdialog` a pantalla completa (patrón «Nuev
 - «Cobro en efectivo» aparece solo en entregas con `cashOnDelivery` (lo indica la entrega, no la app).
 - Ganancias y depósitos (LQ4) dependen de que la cuenta para depósitos esté registrada. Muestra el estado que devuelve la API («con corrección», «efectivo pendiente»).
 
-## Diseños
+## Diseños: vista ↔ pantalla de Pencil
 
-`design/app/fastpay-app.pen`, página «App repartidor» (390 px):
-- Ingreso `p23eXJ` y Primer ingreso `RbSLy`;
-- Entregas `XTuUb`, sin entregas `S3jZaC` y con envío nuevo `w9glkh`;
-- Nuevo envío asignado `itenH`, En camino `zMuec` y Listo para salir `KYVJ2`;
-- Cobro en efectivo `xyXI1` y Código de entrega `nHFYB`;
-- Ruta `cQlaX` y Avisos `Qt6q8`;
-- Mi cuenta `E6NYpE` y `w7JT6L`;
-- Mis ganancias `amX0o` y `GoYFW`;
-- Cuenta para depósitos `jqH7F` y `DJ4dq`.
+`design/app/fastpay-app.pen`, página «App repartidor» (390 px). Si `get_app_state` no lo lista, pide al usuario que lo abra; no busques el repartidor en otros .pen.
 
-Revisar a 360 y 390. Las acciones usan `disabled` y `aria-busy`, con la etiqueta «Procesando…».
+| Vista / componente | Pantalla Pencil | Alineada al diseño |
+|---|---|---|
+| Ingreso (`driver-session-client`) | `p23eXJ` | PR #138 |
+| Primer ingreso, «Crea tu contraseña» (`passwordChangeRequired`) | `RbSLy` | PR #137 |
+| `list` | `XTuUb` (una en curso), `S3jZaC` (sin entregas), `w9glkh` (envío nuevo) | PR #139 |
+| `detail` | aceptada = tarjeta de `XTuUb`; recogido `KYVJ2`; en camino `zMuec` | PR #140 |
+| `cash` | `xyXI1` | PR #141 |
+| `pod` (comparte formulario con `cash`) | `nHFYB` | PR #142, #143 |
+| `account` | `E6NYpE` (sin ganancias), `w7JT6L` (con ganancias) | PR #144 |
+| `earnings` (`driver-earnings.tsx`) | `amX0o`, `GoYFW` | PR #145 |
+| `deposit` (`driver-payout-account.tsx`) | `jqH7F`, `DJ4dq` | pendiente |
+| `route` (`driver-tracking-map.tsx`) | `cQlaX` | pendiente |
+| `notices` | `Qt6q8` | pendiente |
+| Nuevo envío asignado (`alertdialog fp-incoming`) | `itenH` | pendiente |
+
+No existen en Pencil: «Primeros pasos» del repartidor, «entregado», recuperar contraseña ni los estados de error, carga y varias entregas en curso. Sin diseño aprobado no se programa una pantalla nueva.
+
+Revisar a 360 y 390. Las acciones usan `disabled` y `aria-busy`; la etiqueta de carga puede ser específica («Ingresando…», «Guardando…») o «Procesando…».
+
+## Pendientes conocidos (no los resuelvas sin preguntar)
+
+- **API:** `/driver/me` no devuelve el nombre del negocio; `driver-session-client.tsx` traduce a mano `POLLO001` → «Mr. Pollo». `/driver/deliveries/active` no trae la hora de asignación, recogida ni llegada («hace N min»), ni el tiempo de viaje.
+- **Diseño:**
+  - el margen lateral es de 16 px en todas las vistas y Pencil pide 20; cambiarlo afecta a toda la app;
+  - «Avisos» y «Ruta» usan el título compartido de 23 px.
+- **Decisiones del usuario abiertas:**
+  - «Ventana estimada del pedido» en `detail`;
+  - el título «Mis entregas» y «Actualizar entregas» en `list`;
+  - «Cerrar sesión» en `RbSLy`.
+- **Decisiones tomadas (2026-12-15):**
+  - se mantiene «No le pidas su código de recuperación.» en `pod`;
+  - se aprobaron «Por depositar», el mensaje de error de ganancias y «Reintentar».
+- Anota cada paso a código en `design/app/PLAN.md` («Paso a código»).
+
+## Despliegue y móvil
+
+- La web (`driver.fastpay.com.bo`) se despliega sola con `cutover.py`, en un release solo con el servicio `driver`.
+- La app del teléfono es un **export estático** (`FLASH_MOBILE=1`) empaquetado con Capacitor. Los cambios llegan al teléfono solo con un APK o una build de TestFlight nuevos. No uses nada que rompa el export: nada de rutas dinámicas de servidor ni `fetch` en el servidor.
