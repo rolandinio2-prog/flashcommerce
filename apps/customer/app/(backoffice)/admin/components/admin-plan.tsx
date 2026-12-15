@@ -97,6 +97,7 @@ export default function AdminPlan({ onPaid, onPaymentPaid, openDrivers = false }
 
   if (payment) {
     return <PaymentView payment={payment} onUpdate={setPayment} onRetry={() => void pay(payment.kind === "UPGRADE" ? upgradeTo ?? undefined : undefined)} busy={busy} error={error}
+      paidBackLabel={onPaid ? "Volver a Pedidos" : "Volver a Mi plan"}
       onSimulate={plan?.canSimulatePayment ? () => void run(() => simulatePlanPaymentPaid(payment.id), setPayment) : undefined}
       onBack={() => { if (payment.status === "PAID" && onPaid) { onPaid(); return; } setPayment(null); setUpgradeTo(null); void getSellerPlan().then(setPlan); }} />;
   }
@@ -123,7 +124,7 @@ export default function AdminPlan({ onPaid, onPaymentPaid, openDrivers = false }
 
       <div className={s.layout}>
         <div className={s.side}>
-          <div className={s.current}>
+          <div className={`${s.current} ${suspended ? s.currentBad : ""}`}>
             <div className={s.currentRow}>
               <span className={s.currentMuted}>Tu plan</span>
               <span className={`${s.chip} ${suspended ? s.chipBad : ""}`}>{chip}</span>
@@ -167,7 +168,7 @@ export default function AdminPlan({ onPaid, onPaymentPaid, openDrivers = false }
               return (
                 <li key={p.code} className={s.plan}>
                   <div className={s.planText}>
-                    <p><strong>{p.name}</strong> <span className={s.price}>{bs(p.monthlyPrice)} al mes</span></p>
+                    <p className={s.planHead}><strong>{p.name}</strong> <span className={s.price}>{bs(p.monthlyPrice)} al mes</span></p>
                     <p className={s.muted}>{p.description}</p>
                   </div>
                   {mine ? <span className={s.mine}>Tu plan</span> : upgrade ? (
@@ -227,8 +228,10 @@ export default function AdminPlan({ onPaid, onPaymentPaid, openDrivers = false }
   );
 }
 
-function PaymentView({ payment, onUpdate, onRetry, onBack, onSimulate, busy, error }: {
+function PaymentView({ payment, onUpdate, onRetry, onBack, onSimulate, busy, error, paidBackLabel }: {
   payment: PlanPayment; onUpdate: (p: PlanPayment) => void; onRetry: () => void; onBack: () => void; onSimulate?: () => void; busy: boolean; error: string | null;
+  /** Accessible name of the paid screen's arrow: where onBack really goes (Pedidos when the suspended store reopens). */
+  paidBackLabel: string;
 }) {
   const [left, setLeft] = useState(() => Math.max(0, Date.parse(payment.expiresAt) - Date.now()));
   const qrRef = useRef<HTMLDivElement>(null);
@@ -244,15 +247,24 @@ function PaymentView({ payment, onUpdate, onRetry, onBack, onSimulate, busy, err
   if (payment.status === "PAID") {
     return (
       <section className={`${s.page} ${s.paid}`} aria-labelledby="paid-title">
+        {/* xQeev: top bar with the arrow and «Mi plan». */}
+        <div className={`${s.payHead} ${s.paidHead}`}>
+          <button type="button" className={s.backIcon} onClick={onBack} aria-label={paidBackLabel}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+          </button>
+          <p className={s.payTitle}>Mi plan</p>
+        </div>
         <span className={s.paidIcon} aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10" /></svg>
+          <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg>
         </span>
         <h2 id="paid-title" className={s.bigTitle}>Recibimos tu pago</h2>
-        <p className={s.detail}>{payment.kind === "UPGRADE"
+        <p className={s.paidDetail}>{payment.kind === "UPGRADE"
           ? `Pagaste ${bs(payment.amount)}. Tu plan ${payment.planName} ya está activo.`
           : `Pagaste ${bs(payment.amount)}. Tu plan ${payment.planName} está activo hasta el ${fmt(payment.periodTo)}.`}</p>
         {payment.email && <p className={s.muted}>Te enviamos el comprobante a {payment.email}.</p>}
-        <button type="button" className={s.primary} onClick={onBack}>Volver a Mi plan</button>
+        <div className={s.bottom}>
+          <button type="button" className={s.primary} onClick={onBack}>Volver a Mi plan</button>
+        </div>
       </section>
     );
   }
@@ -282,29 +294,34 @@ function PaymentView({ payment, onUpdate, onRetry, onBack, onSimulate, busy, err
 
   return (
     <section className={s.page} aria-labelledby="pay-title">
-      <div>
-        <button type="button" className={s.back} onClick={onBack}>Volver a Mi plan</button>
-        <h2 id="pay-title" className={s.title}>Pagar mi plan</h2>
-        <p className={s.muted}>{payment.planName}</p>
+      {/* u1H7b / W3acxO: top bar with the back arrow, the title and the plan under it. */}
+      <div className={s.payHead}>
+        <button type="button" className={s.backIcon} onClick={onBack} aria-label="Volver a Mi plan">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+        </button>
+        <div>
+          <h2 id="pay-title" className={s.payTitle}>Pagar mi plan</h2>
+          <p className={s.small}>{payment.planName}</p>
+        </div>
       </div>
       <div className={s.card}>
         <p className={s.amount}>{bs(payment.amount)}</p>
-        <p className={s.detail}>{payment.kind === "UPGRADE"
+        <p className={s.payDetail}>{payment.kind === "UPGRADE"
           ? `Diferencia para activar ${payment.planName}, del ${fmt(payment.periodFrom)} al ${fmt(payment.periodTo)}.`
           : `Un mes del plan ${payment.planName}, del ${fmt(payment.periodFrom)} al ${fmt(payment.periodTo)}.`}</p>
-        <div ref={qrRef} className={`${s.qr} ${open ? "" : s.qrOld}`}>
+        <div className={`${s.qrFrame} ${open ? "" : s.qrOld}`}><div ref={qrRef} className={s.qr}>
           {payment.qrContentType === "IMAGE_BASE64" && payment.qrPayload
             // eslint-disable-next-line @next/next/no-img-element -- QR image returned by the bank
             ? <img src={`data:${payment.qrMimeType};base64,${payment.qrPayload}`} alt="QR de pago del plan" />
             : payment.qrPayload ? <QRCode value={payment.qrPayload} size={220} title="QR de pago del plan" style={{ width: "100%", height: "auto" }} />
             : <span className={s.qrEmpty} aria-hidden="true" />}
-        </div>
+        </div></div>
         {open ? (
           <>
-            <p className={s.timer}>Este QR vale por <span className={s.num}>{mm}:{ss}</span></p>
+            <p className={s.timer}><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>Este QR vale por <span className={s.num}>{mm}:{ss}</span></p>
             <p className={s.waiting} role="status"><span className={s.dot} aria-hidden="true" />Esperando tu pago</p>
           </>
-        ) : <p className={s.timer} role="status">Este QR venció. Genera otro para pagar.</p>}
+        ) : <p className={s.timer} role="status"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>Este QR venció. Genera otro para pagar.</p>}
       </div>
       <ol className={s.steps}>
         <li>Abre la app de tu banco y elige pagar con QR.</li>
@@ -314,8 +331,8 @@ function PaymentView({ payment, onUpdate, onRetry, onBack, onSimulate, busy, err
       {error && <p className={s.error} role="alert">{error}</p>}
       <div className={s.bottom}>
         {open
-          ? <button type="button" className={s.primary} onClick={download}>Descargar QR</button>
-          : <button type="button" className={s.primary} disabled={busy} onClick={onRetry}>Generar otro QR</button>}
+          ? <button type="button" className={s.download} onClick={download}><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" /></svg>Descargar QR</button>
+          : <button type="button" className={`${s.primary} ${s.withIcon}`} disabled={busy} aria-busy={busy} onClick={onRetry}><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M8 16H3v5" /></svg>Generar otro QR</button>}
         {open && onSimulate && (
           <button type="button" className={s.secondary} disabled={busy} onClick={onSimulate}>Simular pago (solo pruebas)</button>
         )}

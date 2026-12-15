@@ -246,3 +246,19 @@ Decidido con el usuario el 2026-12-11. Las tiendas se crean solas desde el marke
 - Si la tienda se suspendió automáticamente por falta de pago y tiene plan (alta propia), su ADMIN puede iniciar sesión. La sesión queda marcada `billingOnly` y la API solo le responde `/ops/plan*` y `/staff/auth/me|logout` (403 con «Tu tienda está suspendida por falta de pago…» en lo demás).
 - Una suspensión del operador, o una tienda sin plan (cobrada a mano en la consola), sigue bloqueando el inicio de sesión.
 - En la web: el login lleva directo a `/admin?section=plan`, que muestra «Tu tienda está suspendida» y solo «Mi plan». Al pagar, la tienda se reactiva (si no debe comisiones) y «Volver a Mi plan» abre Pedidos.
+
+## Paso a código A4: Mi plan contra V4 (2026-12-14, rama feat/admin-mi-plan)
+- Se mantiene lo de V6 (yCD7H, PR #130/#131): dos columnas desde 1024 px, tarjeta de activar, `products` de la API. Donde t7RRY y yCD7H difieren («Tus pagos» con el formato «{fecha}: Bs X, plan Y, pagado con QR.», «Tu plan» 14 px en computadora), manda yCD7H.
+- Cerrado contra el diseño:
+  - LJqqO: banda de tienda suspendida en $primario-texto con textos blancos y chip blanco «Suspendida» en $primario-texto;
+  - MbQhP: «Cambiar de plan» 16 px en celular (18 desde 1024); «Tu plan» 13 px y padding 12 en celular; nombre y precio con gap 6;
+  - u1H7b / W3acxO: barra con flecha (44 px, «Volver a Mi plan» como nombre accesible), título 17 px y el plan debajo en 12; detalle en $piedra; marco del QR en $fondo con radio 20; reloj junto al tiempo; «Esperando tu pago» en píldora $fondo con punto ámbar; pasos en tarjeta blanca; barra inferior blanca con «Descargar QR» ($fondo, icono) o «Generar otro QR» ($primario, icono); el QR vencido atenúa todo el marco;
+  - xQeev: barra con flecha y «Mi plan», icono 72 en $ok-suave con radio 20, detalle 15 en $piedra, «Volver a Mi plan» en la barra inferior.
+- Desvíos:
+  - el punto de «Esperando tu pago» usa #E0A526, el ámbar ya documentado en `admin-first-steps`, fuera de tokens.json;
+  - la barra inferior queda dentro del ancho de la sección (máx. 640 px) y no a todo el ancho de la pantalla, porque la sección vive en el shell de Administración;
+  - la flecha de la pantalla pagada dice a dónde lleva: «Volver a Mi plan» en Administración y «Volver a Pedidos» en la tienda suspendida (allí `onPaid` abre /ops). El botón de abajo conserva el texto aprobado «Volver a Mi plan» aunque en la tienda suspendida también abra Pedidos (ya era así). `seller-plan.spec.ts` usa `.last()` porque la flecha y el botón comparten nombre;
+- Validador: APROBADO CON OBSERVACIONES en dos pasadas; corregidos los desvíos 1-5, 8 y 9 y el nombre de la flecha de pagado. Sin probar en el navegador.
+- Pendientes de decisión del usuario:
+  - el grid de dos columnas se activa por el ancho de la ventana (1024); con la barra lateral de Admin la columna derecha puede quedar angosta a 1024. Opción: `@container` o subir el corte a 1200 (sin verificar en el navegador);
+  - la descripción de Tienda + Envíos en yCD7H («…con repartidores FastPay. Tu delivery sigue disponible.») sale de `platform_plans`; confirmar que la base tenga ese texto.
