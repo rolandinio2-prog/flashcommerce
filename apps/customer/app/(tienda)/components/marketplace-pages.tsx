@@ -27,10 +27,11 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` : `${n} ${many}`);
 
-/** «Ver todos los vivos»: every live on air and every running auction. */
+/** M3 «Todos los vivos» (design TBrxg computadora, oIQ5U celular): every live on air and every running auction. */
 export function MarketplaceLives() {
   const [feed, setFeed] = useState<MarketplaceLive | null>(null);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -40,7 +41,7 @@ export function MarketplaceLives() {
     load();
     const t = window.setInterval(load, 60_000);
     return () => { controller.abort(); window.clearInterval(t); };
-  }, []);
+  }, [attempt]);
 
   const lives = feed?.lives ?? [];
   const auctions = feed?.auctions ?? [];
@@ -49,7 +50,12 @@ export function MarketplaceLives() {
   return (
     <Shell>
       <PageHead crumb="En vivo y subastas" title="En vivo y subastas" summary={summary} />
-      {failed && !feed && <p role="alert" className={s.error}>No pudimos cargar los vivos. Revisa tu conexión y vuelve a intentarlo.</p>}
+      {failed && !feed && (
+        <div role="alert" className={s.error}>
+          <p>No pudimos cargar los vivos. Revisa tu conexión y vuelve a intentarlo.</p>
+          <button type="button" className={s.emptyAction} onClick={() => { setFailed(false); setAttempt((n) => n + 1); }}>Reintentar</button>
+        </div>
+      )}
       {!feed && !failed && <p className={s.sectionText} role="status">Cargando vivos…</p>}
       {feed && !lives.length && !auctions.length && (
         <div className={s.emptyBox}>
