@@ -48,7 +48,9 @@ export default function AdminPlan({ onPaid, onPaymentPaid, openDrivers = false }
   const [busy, setBusy] = useState(false);
   const opener = useRef<HTMLButtonElement | null>(null);
   const upgradeHeading = useRef<HTMLHeadingElement | null>(null);
-  const cancel = () => { setConfirm(null); opener.current?.focus(); };
+  const title = useRef<HTMLHeadingElement | null>(null);
+  // Opened from «Activar» in Envíos there is no button to go back to: the title takes the focus.
+  const cancel = () => { setConfirm(null); (opener.current ?? title.current)?.focus(); };
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -58,9 +60,11 @@ export default function AdminPlan({ onPaid, onPaymentPaid, openDrivers = false }
       if (openDrivers) {
         const prod = productsOf(p);
         const target = p.plans
-          .filter((x) => p.upgrades?.[x.code] && addsDeliveryTo(prod, p.planCode, x.code))
+          .filter((x) => addsDeliveryTo(prod, p.planCode, x.code))
           .sort((a, b) => a.monthlyPrice - b.monthlyPrice)[0];
-        if (target) setUpgradeTo(target);
+        // In the free trial (or with the month over) there is no difference to pay: ask to change the plan.
+        if (target && p.upgrades?.[target.code]) setUpgradeTo(target);
+        else if (target && target.code !== p.nextPlanCode) setConfirm(target);
       }
     }, (e: unknown) => { if (!ctrl.signal.aborted) setError(message(e)); });
     return () => ctrl.abort();
@@ -83,8 +87,7 @@ export default function AdminPlan({ onPaid, onPaymentPaid, openDrivers = false }
     setBusy(true);
     setError(null);
     try {
-      if (upgrade) await changeSellerPlan(upgrade.code);
-      setPayment(await createPlanPayment(phone.trim() || undefined, Boolean(upgrade)));
+      setPayment(await createPlanPayment(phone.trim() || undefined, upgrade?.code));
       setNeedPhone(false);
     } catch (e) {
       const m = message(e);
@@ -120,7 +123,7 @@ export default function AdminPlan({ onPaid, onPaymentPaid, openDrivers = false }
 
   return (
     <section className={s.page} aria-labelledby="plan-title">
-      <h2 id="plan-title" className={s.title}>Mi plan</h2>
+      <h2 id="plan-title" ref={title} tabIndex={-1} className={s.title}>Mi plan</h2>
 
       <div className={s.layout}>
         <div className={s.side}>
@@ -215,6 +218,7 @@ export default function AdminPlan({ onPaid, onPaymentPaid, openDrivers = false }
           {confirm && (
             <div className={s.confirm} role="alertdialog" aria-modal="false" aria-labelledby="plan-confirm" onKeyDown={(e) => { if (e.key === "Escape") cancel(); }}>
               <p id="plan-confirm"><strong>Cambiar a {confirm.name}: {bs(confirm.monthlyPrice)} al mes desde tu próximo pago</strong></p>
+              {plan.trial && <p className={s.muted}>{addsDrivers(confirm.code) ? "Incluye repartidores FastPay. " : ""}Se activa al confirmar y sigues con tu prueba gratis hasta el {fmt(plan.paidUntil)}.</p>}
               <div className={s.actions}>
                 <button type="button" className={s.secondary} onClick={cancel}>Cancelar</button>
                 <button type="button" className={s.primary} disabled={busy} autoFocus onClick={() => void run(() => changeSellerPlan(confirm.code), (p) => { setPlan(p); setConfirm(null); })}>Confirmar cambio</button>

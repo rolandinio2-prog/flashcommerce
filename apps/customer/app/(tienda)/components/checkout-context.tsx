@@ -26,7 +26,7 @@ export interface CheckoutValue {
   cartItems: CartItem[];
   cartReady: boolean;
   cashOnDeliveryAvailable: boolean;
-  storeDelivery?: boolean;
+  storeDelivery?: boolean | null;
   catalog: Catalog;
   checkoutError: string | null;
   checkoutFulfillmentValid: boolean;

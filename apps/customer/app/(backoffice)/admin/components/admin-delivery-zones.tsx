@@ -5,6 +5,7 @@ import {
   FlashApiError,
   createStaffDeliveryZone,
   deleteStaffDeliveryZone,
+  getSellerPlan,
   getStaffDeliveryZones,
   setStaffDeliveryEnabled,
   updateStaffDeliveryZone,
@@ -131,6 +132,21 @@ export default function AdminDeliveryZones({ onOpenLocation, onOpenPlan }: { onO
     if (ok) setForm(EMPTY);
   }
 
+  // V6: what the FastPay drivers add to the month: the cheapest plan that brings them, from Mi plan.
+  const [driversPrice, setDriversPrice] = useState<number | null>(null);
+  const storeOnly = data?.platformDelivery === false;
+  useEffect(() => {
+    if (!storeOnly) return;
+    const ctrl = new AbortController();
+    getSellerPlan(ctrl.signal).then((p) => {
+      const now = p.plans.find((x) => x.code === p.planCode);
+      const prices = p.plans.filter((x) => x.products?.includes("DELIVERY")).map((x) => x.monthlyPrice);
+      const more = now && prices.length ? Math.min(...prices) - now.monthlyPrice : 0;
+      setDriversPrice(more > 0 ? more : null);
+    }, () => undefined);
+    return () => ctrl.abort();
+  }, [storeOnly]);
+
   if (loading) return <section className={s.card}><p role="status" className={s.help}>Cargando delivery…</p></section>;
   if (!data) return (
     <section className={s.card}>
@@ -175,7 +191,7 @@ export default function AdminDeliveryZones({ onOpenLocation, onOpenPlan }: { onO
           {(data.platformDelivery === false
             ? [
                 { key: "store", on: true, name: "Tu delivery", text: "Yango, PedidosYa o tus motos. Tú lo contratas y te quedas con el envío.", tag: "Incluido en tu plan" },
-                { key: "fastpay", on: false, name: "Repartidores FastPay", text: "Te asignamos un repartidor y tu cliente lo sigue en el mapa. Bs 100 más al mes; puedes seguir usando tu delivery.", tag: null },
+                { key: "fastpay", on: false, name: "Repartidores FastPay", text: `Te asignamos un repartidor y tu cliente lo sigue en el mapa. ${driversPrice === null ? "" : `${bs(driversPrice)} más al mes. `}Puedes seguir usando tu delivery.`, tag: null },
               ]
             : [
                 { key: "fastpay", on: true, name: "Repartidores FastPay", text: "Te asignamos un repartidor y tu cliente lo sigue en el mapa.", tag: "Incluido en tu plan" },

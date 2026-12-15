@@ -57,6 +57,11 @@ interface TrackingDeliveryRow {
   destination_latitude: string | null;
   destination_longitude: string | null;
   driver_phone: string | null;
+
+  carrier: 'FASTPAY' | 'STORE';
+  store_carrier_name: string | null;
+  store_driver: string | null;
+  store_tracking_url: string | null;
 }
 
 @Injectable()
@@ -118,6 +123,10 @@ export class StaffTrackingService {
             d.id::text as delivery_id,
             d.tracking_token::text as tracking_token,
             d.status as delivery_status,
+            d.carrier,
+            d.store_carrier_name,
+            d.store_driver,
+            d.store_tracking_url,
 
             d.recipient_name,
             d.recipient_phone,
@@ -207,7 +216,7 @@ export class StaffTrackingService {
 
               max(e.created_at)
                 filter (
-                  where e.event_type = 'DRIVER_EN_ROUTE'
+                  where e.event_type in ('DRIVER_EN_ROUTE', 'STORE_DELIVERY_SENT')
                 ) as en_route_at,
 
               max(e.created_at)
@@ -217,7 +226,7 @@ export class StaffTrackingService {
 
               max(e.created_at)
                 filter (
-                  where e.event_type = 'DRIVER_DELIVERED'
+                  where e.event_type in ('DRIVER_DELIVERED', 'STORE_DELIVERY_DELIVERED')
                 ) as delivered_at
 
             from public.delivery_events e
@@ -272,6 +281,17 @@ export class StaffTrackingService {
       id: row.delivery_id,
       trackingToken: row.tracking_token,
       status: row.delivery_status,
+
+      // V6: sent with the store's own delivery (Yango, PedidosYa…): no FastPay driver and no GPS.
+      carrier: row.carrier,
+      store:
+        row.carrier === 'STORE'
+          ? {
+              company: row.store_carrier_name,
+              driver: row.store_driver,
+              trackingUrl: row.store_tracking_url,
+            }
+          : null,
 
       order: {
         id: row.order_id,
@@ -338,6 +358,7 @@ export class StaffTrackingService {
           : null,
 
       podVerified:
+        row.carrier !== 'STORE' &&
         row.delivery_status === 'DELIVERED' && row.delivered_at !== null,
 
       createdAt: row.delivery_created_at,

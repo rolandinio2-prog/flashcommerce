@@ -26,11 +26,13 @@ function dot(color: string, square = false) {
  * W3 map: the store, every driver (red when late) and the selected delivery's destination,
  * joined by a line. Points the API does not send are left out; with none, a plain note shows.
  */
-export default function TrackingOpsMap({ origin, drivers, destination, selectedId }: {
+export default function TrackingOpsMap({ origin, drivers, destination, selectedId, hasDrivers = true }: {
   origin: MapPoint | null;
   drivers: MapDriver[];
   destination: MapPoint | null;
   selectedId: string | null;
+  /** V6: without FastPay drivers the map only shows the store and the destination. */
+  hasDrivers?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<google.maps.Map | null>(null);
@@ -99,7 +101,7 @@ export default function TrackingOpsMap({ origin, drivers, destination, selectedI
   const empty = !origin && drivers.length === 0 && !destination;
   return (
     <div className={s.mapBox}>
-      <div ref={box} className={s.map} aria-label="Mapa de repartidores" role="region" />
+      <div ref={box} className={s.map} aria-label={hasDrivers ? "Mapa de repartidores" : "Mapa de envíos"} role="region" />
       {(failed || (ready && empty)) && (
         <p className={s.mapNote} role="status">
           {failed ? "No se pudo cargar el mapa. La lista sigue al día." : "Estos envíos no tienen ubicación en el mapa. Revisa la dirección en la lista."}
@@ -107,9 +109,12 @@ export default function TrackingOpsMap({ origin, drivers, destination, selectedI
       )}
       <div className={s.legend} aria-hidden="true">
         <span><i className={s.legendSquare} />Tienda</span>
-        <span><i style={{ background: TONE.late }} />Va tarde</span>
-        <span><i style={{ background: TONE.ontime }} />A tiempo</span>
-        <span><i style={{ background: TONE.pickup }} />Va a recoger</span>
+        <span><i style={{ background: "var(--tinta)" }} />Destino</span>
+        {hasDrivers && <>
+          <span><i style={{ background: TONE.late }} />Va tarde</span>
+          <span><i style={{ background: TONE.ontime }} />A tiempo</span>
+          <span><i style={{ background: TONE.pickup }} />Va a recoger</span>
+        </>}
       </div>
     </div>
   );

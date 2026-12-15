@@ -1002,9 +1002,14 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
       isDelivery
         ? "Realizar pedido adicional\n\n" +
             "Este será un nuevo pedido y tendrá su propio pago.\n\n" +
-            "Tu nuevo pedido intentará enviarse junto con tu pedido anterior mientras la entrega todavía no haya iniciado.\n\n" +
-            "Todos los productos de una entrega conjunta esperarán a estar listos antes de enviar al repartidor.\n\n" +
-            "La dirección actual se reutilizará por defecto. Si la cambias y seleccionas una nueva ubicación, el nuevo pedido se enviará en una entrega separada.\n\n" +
+            (storeDelivery
+              ? "La tienda lo envía con su propio delivery, en una entrega separada y con su propio costo de envío.\n\n" +
+                "La dirección actual se reutilizará por defecto; puedes cambiarla.\n\n"
+              : storeDelivery === null
+                ? "Puede salir en una entrega separada, con su propio costo de envío. Lo verás antes de confirmar.\n\n"
+              : "Tu nuevo pedido intentará enviarse junto con tu pedido anterior mientras la entrega todavía no haya iniciado.\n\n" +
+                "Todos los productos de una entrega conjunta esperarán a estar listos antes de enviar al repartidor.\n\n" +
+                "La dirección actual se reutilizará por defecto. Si la cambias y seleccionas una nueva ubicación, el nuevo pedido se enviará en una entrega separada.\n\n") +
             "¿Deseas continuar?"
         : "Realizar pedido adicional\n\n" +
             "Este será un nuevo pedido y tendrá su propio pago.\n\n" +

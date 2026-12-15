@@ -704,7 +704,7 @@ export default function OpsOrdersClient({
                         (deliveryStatus === "CREATED" || deliveryStatus === "WAITING_ASSIGNMENT") &&
                         !["ASSIGNED", "ACCEPTED"].includes(operationalDelivery.assignment?.status ?? "") &&
                         order.paymentStatus === "PAID";
-                      const canStoreDeliver = Boolean(capabilities?.orderStatuses.includes("COMPLETED"));
+                      const canStoreDeliver = Boolean(capabilities?.permissions.includes("orders.create"));
 
                       const handoffBusy =
                         operationalDelivery !== null &&

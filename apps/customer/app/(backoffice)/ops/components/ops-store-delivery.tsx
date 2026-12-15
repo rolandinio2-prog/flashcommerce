@@ -13,7 +13,7 @@ import shipStyles from "./ops-shipping.module.css";
 import s from "./ops-store-delivery.module.css";
 
 type Order = OperationalOrder & {
-  fulfillment?: { customerName?: string | null; customerPhone?: string | null; deliveryAddress?: string | null } | null;
+  fulfillment?: { customerName?: string | null; customerPhone?: string | null; deliveryAddress?: string | null; customerNotes?: string | null } | null;
 };
 
 const CARRIERS: { value: StoreCarrier; label: string }[] = [
@@ -50,6 +50,7 @@ export function OpsStoreDeliveryDialog({ order, editing, onClose, onDone }: { or
   const label = [
     `Para: ${[f?.customerName, f?.customerPhone].filter(Boolean).join(", ")}`,
     f?.deliveryAddress ?? "",
+    f?.customerNotes ? `Referencia: ${f.customerNotes}` : "",
     "Ya está pagado con QR: no cobrar nada.",
   ].filter(Boolean).join("\n");
   const companyName = carrier === "OTHER" ? otherName.trim() || "la empresa" : CARRIERS.find((c) => c.value === carrier)!.label;

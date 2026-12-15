@@ -86,6 +86,19 @@ export interface PlanPaymentView {
 }
 
 /**
+ * The plan a payment is for: an upgrade names it; without a name (one month, or an older page) it is
+ * the plan chosen for the next payment, or the current one.
+ */
+export function paymentPlanCode(
+  body: unknown,
+  current: string,
+  next: string | null,
+) {
+  const b = (body ?? {}) as { upgrade?: unknown; plan?: unknown };
+  return (b.upgrade === true && str(b.plan)) || next || current;
+}
+
+/**
  * A4 «Mi plan»: the seller sees the plan and the trial, changes plan (applied at once while nothing
  * was paid, otherwise from the next payment) and pays one month with a FastPay QR. The payment is
  * confirmed by asking the provider while the payment screen waits; once PAID it extends paid_until
@@ -266,7 +279,10 @@ export class SellerPlanService {
     );
   }
 
-  /** Opens (or returns the open) QR for one month of the plan that the payment will activate. */
+  /**
+   * Opens (or returns the open) QR for one month of the plan that the payment will activate.
+   * An upgrade names its plan in `plan`: nothing changes in the subscription until it is paid.
+   */
   async createPayment(
     staff: StaffSessionPrincipal,
     body: unknown,
@@ -276,19 +292,6 @@ export class SellerPlanService {
     // V6: «Pagar … y activar» pays only the difference for the days left; otherwise one month.
     const wantUpgrade = (body as { upgrade?: unknown })?.upgrade === true;
     const kind = wantUpgrade ? 'UPGRADE' : 'MONTH';
-    const open = await this.db.query<{ id: string; kind: string }>(
-      `select id::text, kind from public.tenant_plan_payments
-        where tenant_id = $1::uuid and status = 'CREATED' and expires_at > now()`,
-      [staff.tenantId],
-    );
-    if (open.rows[0]?.kind === kind)
-      return this.payment(staff, open.rows[0].id);
-    if (open.rows[0])
-      await this.db.query(
-        "update public.tenant_plan_payments set status = 'CANCELLED' where id = $1::uuid and status = 'CREATED'",
-        [open.rows[0].id],
-      );
-
     const info = await this.db.query<{
       paid_until: string;
       plan_code: string;
@@ -307,9 +310,34 @@ export class SellerPlanService {
     const s = info.rows[0];
     if (!s?.plan_code)
       throw new NotFoundException('Tu tienda no tiene un plan.');
-    const planCode = s.next_plan_code ?? s.plan_code;
     const allPlans = await this.plans();
-    const plan = allPlans.find((p) => p.code === planCode)!;
+    const planCode = paymentPlanCode(body, s.plan_code, s.next_plan_code);
+    const plan = allPlans.find((p) => p.code === planCode);
+    if (!plan) throw new BadRequestException('Elige un plan de la lista.');
+
+    // The open QR is reused only for the same plan and kind of payment; another one is closed,
+    // unless the provider says it was already paid.
+    const open = await this.db.query<{
+      id: string;
+      kind: string;
+      plan_code: string;
+    }>(
+      `select id::text, kind, plan_code from public.tenant_plan_payments
+        where tenant_id = $1::uuid and status = 'CREATED' and expires_at > now()`,
+      [staff.tenantId],
+    );
+    const previous = open.rows[0];
+    if (previous) {
+      const view = await this.payment(staff, previous.id);
+      const same = previous.kind === kind && previous.plan_code === plan.code;
+      if (view.status === 'PAID' || (same && view.status === 'CREATED'))
+        return view;
+      await this.db.query(
+        "update public.tenant_plan_payments set status = 'CANCELLED' where id = $1::uuid and status = 'CREATED'",
+        [previous.id],
+      );
+    }
+
     const current = allPlans.find((p) => p.code === s.plan_code)!;
     const paid = await this.db.query<{ paid: boolean }>(
       'select exists (select 1 from public.tenant_subscription_payments where tenant_id=$1::uuid and voided_at is null) as paid',

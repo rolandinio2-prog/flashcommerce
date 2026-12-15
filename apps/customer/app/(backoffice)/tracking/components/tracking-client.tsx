@@ -87,7 +87,16 @@ function gpsAge(d: StaffTrackingDelivery, now: number) {
 const time = (iso: string | null | undefined) =>
   iso ? new Intl.DateTimeFormat("es-BO", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso)) : "";
 
+/** V6: the store's own delivery (Yango, PedidosYa…) has no FastPay driver and no GPS. */
+const isStore = (d: StaffTrackingDelivery) => d.carrier === "STORE";
+const carrierName = (d: StaffTrackingDelivery) =>
+  isStore(d) ? d.store?.company ?? "Tu delivery" : d.assignment?.driver?.name ?? "Sin repartidor";
+
 function steps(d: StaffTrackingDelivery) {
+  if (isStore(d)) return [
+    { label: "En camino", at: d.timeline.enRouteAt },
+    { label: "Entregado", at: d.timeline.deliveredAt },
+  ];
   return [
     { label: "Asignado", at: d.assignment?.assignedAt },
     { label: "Aceptado", at: d.assignment?.acceptedAt },
@@ -162,7 +171,7 @@ export default function TrackingClient() {
     const q = search.trim().toLowerCase();
     if (!q) return source;
     return source.filter((d) =>
-      [d.order.orderNumber, d.recipient.name, d.recipient.phone, d.destination.address, d.assignment?.driver?.name ?? "", d.assignment?.driver?.code ?? ""]
+      [d.order.orderNumber, d.recipient.name, d.recipient.phone, d.destination.address, carrierName(d), d.store?.driver ?? "", d.assignment?.driver?.code ?? ""]
         .some((v) => v.toLowerCase().includes(q)),
     );
   }, [data, search, tab]);
@@ -199,6 +208,7 @@ export default function TrackingClient() {
 
   const activeCount = data?.summary.active ?? 0;
   const deliveredCount = data?.summary.delivered ?? 0;
+  const hasDrivers = capabilities?.products?.includes("DELIVERY") ?? true;
 
   return (
     <div className={w2.shell}>
@@ -208,7 +218,7 @@ export default function TrackingClient() {
         <header className={w2.head}>
           <div>
             <h1 className={w2.title}>Seguimiento</h1>
-            <p className={w2.subtitle}>Envíos en camino y dónde está cada repartidor.{data ? ` Última actualización ${time(data.generatedAt)}.` : ""}</p>
+            <p className={w2.subtitle}>{hasDrivers ? "Envíos en camino y dónde está cada repartidor." : "Envíos en camino con tu delivery."}{data ? ` Última actualización ${time(data.generatedAt)}.` : ""}</p>
           </div>
           <div className={w2.tools}>
             <div className={w2.filters} role="group" aria-label="Envíos">
@@ -217,7 +227,7 @@ export default function TrackingClient() {
             </div>
             <label className={w2.searchBox}>
               <NavIcon name="search" size={18} />
-              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Pedido, cliente o repartidor" aria-label="Buscar envío" className={w2.search} />
+              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={hasDrivers ? "Pedido, cliente o repartidor" : "Pedido, cliente o empresa"} aria-label="Buscar envío" className={w2.search} />
             </label>
             <button type="button" className={s.refresh} onClick={() => void loadTracking(true)} disabled={refreshing}>{refreshing ? "Actualizando…" : "Actualizar"}</button>
           </div>
@@ -229,7 +239,7 @@ export default function TrackingClient() {
           visible.length === 0 ? (
             <div className={s.empty}>
               <p className={s.emptyTitle}>{search ? "Ningún envío coincide con la búsqueda" : "No hay envíos en camino ahora"}</p>
-              <p className={s.emptyText}>{search ? "Revisa el número de pedido o el nombre." : "Cuando un repartidor recoja un pedido, aparece aquí con su ubicación."}</p>
+              <p className={s.emptyText}>{search ? "Revisa el número de pedido o el nombre." : hasDrivers ? "Cuando un repartidor recoja un pedido, aparece aquí con su ubicación." : "Cuando marques un pedido en camino con tu delivery, aparece aquí."}</p>
               {!search && deliveredCount > 0 && <button type="button" className={s.refresh} onClick={() => setTab("DELIVERED")}>Ver entregados hoy</button>}
             </div>
           ) : (
@@ -249,7 +259,7 @@ export default function TrackingClient() {
                         <span className={s.itemDriver}>{d.recipient.name}</span>
                         <span className={s.itemLine}>
                           {t.label && <span className={t.late ? s.lateText : undefined}>{t.label}, </span>}
-                          {d.assignment?.driver?.name ?? "Sin repartidor"}{lost ? "" : `, ${gps.label}`}
+                          {carrierName(d)}{lost || isStore(d) ? "" : `, ${gps.label}`}
                         </span>
                         {lost && <span className={s.signalLost}>Sin señal hace {Math.floor((gps.seconds ?? 0) / 60)} min, llama al repartidor</span>}
                       </button>
@@ -259,7 +269,7 @@ export default function TrackingClient() {
               </ul>
 
               <div className={s.side}>
-                <TrackingOpsMap origin={data?.origin ?? null} drivers={drivers} destination={selected?.destination.point ?? null} selectedId={selected?.id ?? null} />
+                <TrackingOpsMap origin={data?.origin ?? null} drivers={drivers} destination={selected?.destination.point ?? null} selectedId={selected?.id ?? null} hasDrivers={hasDrivers} />
                 {selected && <DeliveryDetail d={selected} now={now} />}
               </div>
             </div>
@@ -273,7 +283,7 @@ export default function TrackingClient() {
           <div className={s.tableWrap}>
             <table className={s.table}>
               <thead>
-                <tr><th>Pedido</th><th>Cliente</th><th>Repartidor</th><th>Dirección</th><th>Entregado</th><th>Tiempo</th><th>Prueba</th></tr>
+                <tr><th>Pedido</th><th>Cliente</th><th>{hasDrivers ? "Repartidor" : "Empresa"}</th><th>Dirección</th><th>Entregado</th><th>Tiempo</th><th>Prueba</th></tr>
               </thead>
               <tbody>
                 {visible.slice(0, shown).map((d) => {
@@ -284,11 +294,11 @@ export default function TrackingClient() {
                     <tr key={d.id}>
                       <td><a href={`/track/${d.trackingToken}`}>#{d.order.orderNumber}</a></td>
                       <td>{d.recipient.name}</td>
-                      <td>{d.assignment?.driver?.name ?? "Sin repartidor"}</td>
+                      <td>{carrierName(d)}</td>
                       <td className={s.addressCell}>{d.destination.address}</td>
                       <td>{time(d.timeline.deliveredAt)}</td>
                       <td className={lateRide ? s.lateText : undefined}>{total !== null ? `${total} min${lateRide ? ", tarde" : ""}` : ""}</td>
-                      <td><span className={`${s.chip} ${d.podVerified ? s.chipOk : s.chipNeutral}`}>{d.podVerified ? "Código verificado" : "Sin código"}</span></td>
+                      <td><span className={`${s.chip} ${d.podVerified ? s.chipOk : s.chipNeutral}`}>{d.podVerified ? "Código verificado" : isStore(d) ? "Marcado en Pedidos" : "Sin código"}</span></td>
                     </tr>
                   );
                 })}
@@ -300,7 +310,7 @@ export default function TrackingClient() {
           </div>
         )}
 
-        <p className={s.foot}>Solo lectura. El repartidor cambia el estado desde su app.</p>
+        <p className={s.foot}>{hasDrivers ? "Solo lectura. El repartidor cambia el estado desde su app; los envíos con tu delivery se marcan en Pedidos." : "Solo lectura. Los envíos con tu delivery se marcan en Pedidos."}</p>
       </main>
     </div>
   );
@@ -323,11 +333,14 @@ function DeliveryDetail({ d, now }: { d: StaffTrackingDelivery; now: number }) {
             {formatMoney(d.order.total, d.order.currency)}, {payment.toLowerCase()}{km}. {d.destination.address}{d.destination.reference ? `, ${d.destination.reference}` : ""}.
           </p>
           <p className={s.summary}>
-            Cliente {d.recipient.phone}. Repartidor {driver?.name ?? "sin asignar"}{driver?.phone ? `, ${driver.phone}` : ""}.
+            Cliente {d.recipient.phone}. {isStore(d)
+              ? `Va con ${d.store?.company ?? "tu delivery"}${d.store?.driver ? `, conductor ${d.store.driver}` : ""}.`
+              : `Repartidor ${driver?.name ?? "sin asignar"}${driver?.phone ? `, ${driver.phone}` : ""}.`}
           </p>
         </div>
         <div className={s.actions}>
           {driver?.phone && <a href={`tel:${driver.phone}`} className={s.secondary}>Llamar al repartidor</a>}
+          {isStore(d) && d.store?.trackingUrl && <a href={d.store.trackingUrl} target="_blank" rel="noopener noreferrer" className={s.secondary}>Abrir seguimiento{d.store.company ? ` de ${d.store.company}` : ""}</a>}
           <a href={`/track/${d.trackingToken}`} className={s.primary}>Ver seguimiento</a>
         </div>
       </div>

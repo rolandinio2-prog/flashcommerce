@@ -20,7 +20,7 @@ const STATES: [BranchServiceState, string][] = [['ENABLED', 'Activo'], ['DRAININ
 const shown = (services: BranchServices, key: BranchServiceKey) =>
   OFFER_OF[key] === null || !services.offered || services.offered.includes(OFFER_OF[key]);
 
-export default function AdminBranchOperationsPanel() {
+export default function AdminBranchOperationsPanel({ hasDrivers }: { hasDrivers: boolean }) {
   const [services, setServices] = useState<BranchServices | null>(null);
   const [draft, setDraft] = useState<BranchServices['states'] | null>(null);
   const [cod, setCod] = useState(false);
@@ -102,14 +102,15 @@ export default function AdminBranchOperationsPanel() {
             <p className={`${s.notice}`}>«Comer en el local» y «Reservas» son solo para el rubro Comida. Si tu negocio cambia de rubro, FastPay los activa.</p>
           )}
           {!services.deliveryConfigured && shown(services, 'DELIVERY') && <p className={`${s.notice} ${s.bad}`}>Delivery necesita su ubicación y tarifas antes de recibir pedidos.</p>}
-          <label className={s.row} style={{ alignItems: 'flex-start' }}>
+          {/* V6: only a FastPay driver collects cash; the store's own delivery leaves already paid with QR. */}
+          {hasDrivers && <label className={s.row} style={{ alignItems: 'flex-start' }}>
             <span className={s.grow}>
               <span className={s.itemName} style={{ display: 'block' }}>Efectivo al recibir</span>
               <span className={s.help} style={{ display: 'block' }}>En delivery, el cliente puede pagar en efectivo. El repartidor cobra y rinde en Caja. Los pedidos ya creados conservan su forma de pago.</span>
             </span>
             <input type="checkbox" role="switch" className="sr-only" checked={cod} disabled={busy || uncertain || !services.deliveryConfigured} onChange={(e) => { setCod(e.target.checked); setNotice(''); }} />
             <span className={`${s.switch} ${cod ? s.switchOn : ''}`} aria-hidden="true" style={{ marginTop: 9 }} />
-          </label>
+          </label>}
           <label className={s.label}>Motivo del cambio
             <input className={s.input} minLength={5} maxLength={200} disabled={busy || uncertain} placeholder="Ej.: cierre temporal de cocina" value={reason} onChange={(e) => setReason(e.target.value)} />
           </label>

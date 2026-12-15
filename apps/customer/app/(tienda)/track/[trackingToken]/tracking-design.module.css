@@ -151,7 +151,7 @@
 .pickupRow small { font-size: 13px; color: var(--piedra); }
 .pickupRow strong { font-size: 15px; font-weight: 600; color: var(--tinta); overflow-wrap: anywhere; }
 .pickupRow .pickupWaybill { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
-.copyButton { flex: none; min-height: 44px; min-width: 88px; padding: 0 14px; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); font: inherit; font-size: 14px; font-weight: 600; color: var(--tinta); cursor: pointer; }
+.copyButton { flex: none; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; min-height: 44px; min-width: 88px; padding: 0 14px; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); font: inherit; font-size: 14px; font-weight: 600; color: var(--tinta); cursor: pointer; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .facts { margin: 12px 0 0; display: grid; gap: 8px; font-size: 14px; }
 .facts > div { display: flex; justify-content: space-between; gap: 12px; }

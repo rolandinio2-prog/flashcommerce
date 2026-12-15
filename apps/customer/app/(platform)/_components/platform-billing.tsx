@@ -33,6 +33,8 @@ export function addMonths(d: string, months: number) {
   const day = Math.min(+d.slice(8, 10), new Date(Date.UTC(year, month + 1, 0)).getUTCDate());
   return iso(Date.UTC(year, month, day));
 }
+/** An upgrade pays the plan difference for the days left: no extra months. */
+const paidFor = (months: number) => (months === 0 ? "Diferencia de plan" : `${months} ${months === 1 ? "mes" : "meses"}`);
 /** Same rule as the API (extendPaidUntil): an expired business starts over from today. */
 const extendPaidUntil = (paidUntil: string, months: number) =>
   paidUntil >= today() ? addMonths(paidUntil, months) : addDays(addMonths(today(), months), -1);
@@ -306,7 +308,7 @@ export function SubscriptionCard({ tenant, prices, panel, setPanel, onChanged }:
         <div>
           <p className={s.factLabel}>Último pago</p>
           <p className={s.factValue}>{latest ? money(latest.amount) : "Ninguno"}</p>
-          <p className={s.help}>{latest ? `${latest.months} ${latest.months === 1 ? "mes" : "meses"}, el ${longDate(latest.createdAt)}` : "Todavía no hay pagos"}</p>
+          <p className={s.help}>{latest ? `${paidFor(latest.months)}, el ${longDate(latest.createdAt)}` : "Todavía no hay pagos"}</p>
         </div>
       </div>
       <div className={s.cardBody} style={{ paddingTop: 0 }}>
@@ -324,7 +326,7 @@ export function SubscriptionCard({ tenant, prices, panel, setPanel, onChanged }:
                 {sub.payments.map((p) => (
                   <tr key={p.id} className={p.voidedAt ? s.voided : undefined}>
                     <td>{shortDate(p.createdAt)}</td>
-                    <td>{p.voidedAt ? `Anulado: ${p.voidReason ?? "sin motivo"}` : `${p.months} ${p.months === 1 ? "mes" : "meses"}, hasta el ${longDate(p.paidUntilAfter)}`}</td>
+                    <td>{p.voidedAt ? `Anulado: ${p.voidReason ?? "sin motivo"}` : `${paidFor(p.months)}, hasta el ${longDate(p.paidUntilAfter)}`}</td>
                     <td>{METHOD_LABEL[p.method]}{p.reference ? `, ${p.reference}` : ""}</td>
                     <td className={s.wideOnly}>{p.operator ?? "Sin dato"}</td>
                     <td className={s.num}>{money(p.amount)}</td>
@@ -566,7 +568,7 @@ export function ServicesCard({ tenant, onSaved }: { tenant: TenantDetail; onSave
             <div key={x.key} className={s.listRow}>
               <div className={s.grow}>
                 <p className={s.rowName}>{x.name}</p>
-                <p className={s.help}>{x.product === "DELIVERY" && !tenant.products.DELIVERY ? "Necesita el producto Delivery." : x.short}</p>
+                <p className={s.help}>{x.key === "DELIVERY" ? (tenant.products.DELIVERY ? "Con repartidores FastPay o con su propio delivery" : "Con su propio delivery, pagado con QR") : x.short}</p>
               </div>
               <Switch checked={current.includes(x.key)} label={x.name} disabled={busy} onChange={(v) => void toggle(x.key, v)} />
             </div>

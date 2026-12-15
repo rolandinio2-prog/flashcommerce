@@ -73,7 +73,7 @@ export default function OrderTrackingModal() {
           )}
           {completedOrder.deliveryRelationship?.mode === "SEPARATE_DELIVERY" && (
             <p className={orderStyles.paymentNote} data-delivery-relationship="SEPARATE_DELIVERY">
-              <strong>Entrega separada.</strong> Este pedido tiene su propia entrega porque la anterior ya salió o cambió el destino.
+              <strong>Entrega separada.</strong> Este pedido tiene su propia entrega, aparte de la anterior.
             </p>
           )}
           {paymentPaid ? <>

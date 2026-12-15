@@ -181,6 +181,17 @@ export class BranchOperationsService {
         throw new ConflictException(
           'El efectivo contra entrega requiere que la sucursal tenga delivery configurado.',
         );
+      // V6: only a FastPay driver collects cash; the store's own delivery leaves already paid with QR.
+      if (enabled) {
+        const drivers = await c.query<{ ok: boolean }>(
+          'select public.tenant_platform_delivery_v1($1::uuid) as ok',
+          [p.tenantId],
+        );
+        if (!drivers.rows[0]?.ok)
+          throw new ConflictException(
+            'El efectivo al recibir lo cobran los repartidores FastPay. Actívalos en Mi plan.',
+          );
+      }
       if (branch.cash_on_delivery_enabled !== enabled) {
         await c.query(
           'update public.branches set cash_on_delivery_enabled=$3 where tenant_id=$1::uuid and id=$2::uuid',
