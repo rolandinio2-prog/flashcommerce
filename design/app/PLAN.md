@@ -140,6 +140,15 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
   - Desvío: la cabecera de la tarjeta muestra el estado en lugar de «Recogido hace 1 min». Pendiente de API: hora de recogida en `/driver/deliveries/active`.
   - Desvío: «Ana, 1,8 km desde la tienda» en lugar de «Ana, 1,8 km, unos 6 min»; no hay tiempo de viaje en la lista de entregas (sí en la pestaña Ruta).
   - Desvío por decidir: el detalle conserva «Ventana estimada del pedido: X a Y min», que no está en KYVJ2 ni en zMuec. Quitarlo o dibujarlo.
+- Paso a código, revisión de `Cobro en efectivo` (xyXI1) (2026-12-14, rama `feat/driver-cobro-efectivo`). En el código es la vista `cash`. No hay más marcos de cobro (error, monto insuficiente, enviando). `Código de entrega` (nHFYB, vista `pod`) es otra pantalla, pero comparte el formulario y el botón. Textos, total, campo y cambio ya coincidían. Corregido:
+  - «Registrar cobro» lleva el ícono de billete; «Entregar pedido» (pod) lleva un visto, que falta comprobar contra nHFYB;
+  - el botón marca `aria-busy` mientras registra;
+  - la tarjeta separa sus bloques 16 px, y la etiqueta y la línea de cambio quedan a 8 px del campo (también en pod);
+  - antes de escribir un monto válido, «Escribe cuánto te pagó para ver el cambio.» sale en `$piedra`, no en verde;
+  - si hay error, el campo queda marcado (`aria-invalid`) y su descripción incluye el mensaje (también el código en pod).
+  - Validador: 1.ª y 2.ª pasada APROBADO CON OBSERVACIONES, corregidas. Queda para la revisión de nHFYB: el ícono de «Entregar pedido» y la separación de la ayuda del código (hoy 16 px).
+  - Desvío: la cabecera muestra el estado en lugar de «Llegaste hace 1 min». Pendiente de API: hora de llegada.
+  - Pendiente de diseño: un marco «Cobro en efectivo, error» (monto que no alcanza, error al registrar). Con él se revisarán los textos «Procesando…», «Ingresa un monto válido que cubra el total a cobrar.» y «No se confirmó la operación. Revisa el mensaje de la entrega.».
 
 ### Seguimiento, botón de ayuda (2026-12-13)
 - «¿Problemas con tu pedido?» (WlBh0 en `Seguimiento`) y «¿Dudas con tu devolución?» (FeB1t / T99xqh, recreadas: las anteriores TFLOU / fuUGe se perdieron al recargar el documento) ya están en código: abren el WhatsApp de la tienda (Administración, Tienda) con un mensaje que nombra el pedido. Si la tienda no cargó su WhatsApp, el botón no aparece. Cierra el desvío de la parte 3 («no hay a dónde llevar») y el de LQ5.

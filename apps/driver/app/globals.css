@@ -63,12 +63,12 @@
 .fp-progress div{display:flex;gap:4px}.fp-progress i{display:block;width:28px;height:6px;border-radius:8px;background:var(--linea)}.fp-progress i.on{background:var(--primario)}
 .fp-primary.fp-next{min-height:64px;margin:0;border-radius:14px;font-size:19px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700}
 .fp-link-button{min-height:44px;border:0;background:none;color:var(--tinta);font-size:16px;font-weight:600;text-decoration:underline}
-.fp-step-form label{display:block;font-size:15px;font-weight:600;color:var(--tinta);margin:0 0 -6px}
+.fp-step-form label{display:block;font-size:15px;font-weight:600;color:var(--tinta);margin:0 0 -8px}
 .fp-money-input{display:flex;align-items:center;gap:8px;height:56px;padding:0 16px;border:1.5px solid var(--borde-campo);border-radius:12px;background:var(--blanco)}
 .fp-money-input:focus-within{outline:2px solid var(--primario);outline-offset:2px}
 .fp-money-input span{font-size:20px;font-weight:600;color:var(--piedra)}
 .fp-money-input input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;font:700 22px DriverPoppins,Arial,sans-serif;color:var(--tinta);font-variant-numeric:tabular-nums}
-.fp-change-line{font-size:16px;font-weight:600;color:var(--ok);margin:0}
+.fp-change-line{font-size:16px;font-weight:600;color:var(--ok);margin:-8px 0 0}
 .fp-code-input{width:100%;height:68px;padding:0 16px;border:1.5px solid var(--borde-campo);border-radius:12px;background:var(--blanco);font:700 32px DriverPoppins,Arial,sans-serif;letter-spacing:.6em;text-indent:.6em;text-align:center;color:var(--tinta);font-variant-numeric:tabular-nums}
 .fp-code-input::placeholder{color:var(--linea)}
 .fp-empty-state{display:grid;gap:14px;padding:48px 8px 24px}
@@ -141,3 +141,6 @@
 .fp-detail .fp-actionbar.fp-list-bar{bottom:calc(73px + env(safe-area-inset-bottom));padding:14px 20px;border-radius:0}
 .fp-delivery .fp-contact .fp-chip-button{white-space:normal;line-height:1.2;text-align:center}
 @media(min-width:768px){.fp-detail .fp-actionbar.fp-list-bar{margin:16px -24px 0}}
+/* xyXI1 «Cobro en efectivo»: card gap 16, hint before a valid amount */
+.fp-step-form .fp-delivery{gap:16px}
+.fp-change-line.hint{color:var(--piedra);font-weight:500}
