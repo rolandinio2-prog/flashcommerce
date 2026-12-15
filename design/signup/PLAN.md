@@ -201,6 +201,21 @@ Decidido con el usuario el 2026-12-11. Las tiendas se crean solas desde el marke
   - la consola usa su barra superior, no el menú lateral del diseño;
   - el contador del menú «Por verificar» queda para después.
 
+### A3, ajuste de fidelidad (2026-12-14, rama feat/admin-activa-cobros)
+- `admin-payouts.tsx` y su módulo, comparados con KPj36, o9GJwS, fSg0O y js6MD:
+  - aviso de corrección y error de campo con `primario-suave` / `primario` / `primario-texto` e ícono (sin hex propios);
+  - campos con fondo `fondo`, 48 px; tarjetas de radio 20; selector con la opción no elegida en `piedra`;
+  - fotos con fondo `fondo` e ícono de cámara; lista con `ok-suave` y texto `ok`;
+  - aviso «Lo pedimos una sola vez…» blanco con escudo verde; nota del titular con ícono de información;
+  - en Empresa, NIT y Razón social apilados;
+  - computadora: título y «Paso 3 de 4» en una fila, botón bajo la segunda columna y columna «Por qué lo pedimos» de 320 px.
+- Desvíos:
+  - la columna «Por qué lo pedimos» aparece desde 1280 px; de 1024 a 1279 (menú lateral del shell) se muestran dos columnas con el aviso superior del celular;
+  - «la titular del CI» se escribe «quien figura en el CI», porque no sabemos el género del titular (pendiente de decisión);
+  - la foto subida muestra la miniatura y «Cambiar foto» (pedido en «Para el código (A3)») en vez del ícono verde;
+  - «Estamos revisando tus datos» pasa de un fondo ámbar sin token a `blanco`;
+  - `--ok-suave` del shell vale #E6F2EC y el .pen #E6F4EC; no está en tokens.json (pendiente de decisión).
+
 ## A4 en código (2026-12-11, rama feat/self-signup-a4)
 - Migración `20261229000100_tenant_plan_payments_v1`: `tenant_subscriptions.plan_code` / `next_plan_code` (relleno desde el alta) y `tenant_plan_payments` (un QR abierto por tienda).
 - `GET/PUT /ops/plan`, `POST /ops/plan/payments`, `GET /ops/plan/payments/:id` (la pantalla consulta cada 4 s y el servidor pregunta al proveedor), `POST .../simulate-paid` (solo sandbox con herramientas de pago de prueba).
