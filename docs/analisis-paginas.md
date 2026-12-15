@@ -151,7 +151,7 @@ En «diferencias» solo figuran los desvíos documentados en los PLAN.md o los q
 | En camino y listo para salir | `zMuec`, `KYVJ2` | ✅ `view=detail` | — | DELIVERY |
 | Cobro en efectivo | `xyXI1` | ✅ `view=cash` | — | `cashOnDelivery` en la sucursal |
 | Código de entrega | `nHFYB` | ✅ `view=pod` | — | DELIVERY |
-| Ruta | `cQlaX` | ✅ `view=route` (`driver-tracking-map`), alineada al diseño (PR pendiente) | — | DELIVERY |
+| Ruta | `cQlaX` | ✅ `view=route` (`driver-tracking-map`) | — | DELIVERY |
 | Avisos | `Qt6q8` | ✅ `view=notices` | — | Push nativo (Capacitor) |
 | Mi cuenta (con ganancias) | `E6NYpE`, `w7JT6L` | ✅ `view=account` | — | — |
 | Mis ganancias (con efectivo pendiente) | `amX0o`, `GoYFW` | ✅ `view=earnings` (`driver-earnings`) | — | Liquidaciones LQ4 |
@@ -179,10 +179,12 @@ En «diferencias» solo figuran los desvíos documentados en los PLAN.md o los q
 | Repartidor | Código de entrega | #142, #143 | S102 |
 | Repartidor | Mi cuenta | #144 | S103 |
 | Repartidor | Mis ganancias | #145 | S104 |
-| Repartidor | Cuenta para depósitos | pendiente | — |
+| Repartidor | Cuenta para depósitos | #147 | S105 |
+| Repartidor | Ruta | #148 | S106 |
+| Repartidor | Avisos | pendiente | — |
 
 **Siguen sin pasada de fidelidad:**
-- **Repartidor:** Ruta, Avisos y Nuevo envío asignado.
+- **Repartidor:** Nuevo envío asignado.
 - **Tienda:**
   - Administración: catálogo, sucursal, envíos, equipo y liquidaciones;
   - Ops: todas sus pestañas;

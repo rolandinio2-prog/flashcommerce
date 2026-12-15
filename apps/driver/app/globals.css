@@ -173,3 +173,10 @@
 .fp-route:not([data-expanded=true]){display:flex;flex-direction:column}.fp-route>*{order:3}.fp-route>.fp-route-tools{order:0;justify-content:flex-end;margin-bottom:8px}.fp-route>[data-driver-interactive-map]{order:1;isolation:isolate;border-radius:20px 20px 0 0!important}.fp-route>.fp-route-card{order:2;position:relative;z-index:1}.fp-route:not([data-expanded=true]):has(>[data-driver-interactive-map])>.fp-route-card{margin-top:-20px}.fp-route-card .fp-maps,.fp-route-card .fp-info,.fp-route-card .fp-secondary,.fp-route-card .fp-primary{margin:0}
 .fp-route-card .fp-route-dest p{font-size:15px}
 .fp-gps-pill{min-height:36px;padding:0 12px;border:1px solid var(--linea)}
+/* «Avisos» (Pencil Qt6q8): título 26/700, tarjetas con relleno 16 y separación 8, lista con separación 12, «Actualizar avisos» con borde. */
+.fp-notices{display:flex;flex-direction:column;gap:12px;max-width:680px;margin:0 auto}.fp-notices .fp-delivery-grid{display:flex;flex-direction:column;gap:12px}
+.fp-notices .fp-notice{display:flex;flex-direction:column;gap:8px;margin:0;padding:16px}.fp-notices .fp-notice .fp-row{margin:0;gap:8px;justify-content:space-between;align-items:center}.fp-notices .fp-notice h2{font-size:16px;font-weight:700;color:var(--tinta);margin:0}
+.fp-notices .fp-notice .fp-badge{border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600}
+.fp-notice-body{margin:0;font-size:15px;line-height:1.4;color:var(--tinta)}.fp-notices .fp-notice .fp-muted{margin:0;font-size:13px;color:var(--piedra)}
+.fp-notices .fp-notice .fp-primary{min-height:48px;border-radius:14px;font-size:16px;font-weight:600;margin:0;width:100%}
+.fp-notices .fp-notices-refresh{margin:0;min-height:48px;border-radius:14px;border-color:var(--linea);color:var(--tinta);font-size:16px}.fp-notices-refresh svg{width:18px;height:18px}

@@ -196,6 +196,15 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
   - Desvío: no se muestra «unos 6 min», porque la API no da el tiempo de viaje. Se mantiene la referencia del destino.
   - Desvío: el mapa tiene las esquinas de arriba redondeadas y margen de 16 px (en el .pen ocupa todo el ancho); se revisa junto con el margen global de 20 px.
   - Validador: RECHAZADO (tarjeta separada del mapa, «Pedido #N» repetido) y, tras corregir, APROBADO.
+- Paso a código, revisión de `Avisos` (Qt6q8) (2026-12-15, rama `feat/driver-avisos`). En el código es la vista `notices` (`driver-workspace.tsx`). Textos, datos (GET /driver/notices) y «Ver entrega» (solo con entrega activa) ya coincidían. Corregido:
+  - título «Avisos» a 26/700 (`fp-account-heading`, solo en esta vista; antes, título compartido de 23 px);
+  - lista con separación 12 y ancho máximo de 680 px; tarjetas con relleno 16 y separación 8; insignia «Pedido #N» 13/600 con radio 8 y relleno 4/10; texto 15/1.4 `$tinta`; fecha y estado 13 `$piedra`;
+  - «Ver entrega» de 48 px, radio 14 y 16/600;
+  - «Actualizar avisos» de 48 px, radio 14, borde `$linea`, texto `$tinta` y el ícono `refresh-cw` de 18 px.
+  - Desvío: el trazo del ícono es de 1,8 (lucide usa 2), como el resto de la app; el margen lateral es de 16 (global).
+  - Pendiente de diseño: cargando, error y sin avisos; se mantienen como estaban.
+  - Validador: APROBADO CON OBSERVACIONES (ancho de la lista en escritorio, clase sin uso) y, tras corregir, APROBADO.
+- Decisión tomada (2026-12-15, usuario): se acepta la píldora «GPS activo» de 36 px con borde `$linea` en Ruta (cQlaX) y en Mis entregas (XTuUb).
 
 ### Seguimiento, botón de ayuda (2026-12-13)
 - «¿Problemas con tu pedido?» (WlBh0 en `Seguimiento`) y «¿Dudas con tu devolución?» (FeB1t / T99xqh, recreadas: las anteriores TFLOU / fuUGe se perdieron al recargar el documento) ya están en código: abren el WhatsApp de la tienda (Administración, Tienda) con un mensaje que nombra el pedido. Si la tienda no cargó su WhatsApp, el botón no aparece. Cierra el desvío de la parte 3 («no hay a dónde llevar») y el de LQ5.
