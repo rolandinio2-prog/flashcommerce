@@ -31,9 +31,10 @@ const QR_MINUTES = 15;
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 
 /**
- * V6: moving up to a pricier plan while the month is paid. The store pays the price difference for the
- * days left of that month (today included) and the new plan is active at once; paid_until does not move.
- * `monthDays` is the length of the calendar month of today.
+ * V6: moving up to a pricier plan while the store is paid. It pays the price difference for every day
+ * already paid (today included), also when it paid several months ahead, and the new plan is active at
+ * once; paid_until does not move. Each day costs its share of its own calendar month, so a full month
+ * is always the full difference. `monthDays` is the length of the calendar month of today.
  */
 export function upgradeQuote(
   currentPrice: number,
@@ -42,11 +43,15 @@ export function upgradeQuote(
   today: string,
 ) {
   if (newPrice <= currentPrice || paidUntil < today) return null;
-  const [y, m] = today.split('-').map(Number);
+  const [y, m, d] = today.split('-').map(Number);
   const monthDays = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  const daysLeft = Math.min(daysBetween(today, paidUntil) + 1, monthDays);
-  const amount =
-    Math.round(((newPrice - currentPrice) * daysLeft * 100) / monthDays) / 100;
+  const daysLeft = daysBetween(today, paidUntil) + 1;
+  const [endY, endM, endD] = paidUntil.split('-').map(Number);
+  const endMonthDays = new Date(Date.UTC(endY, endM, 0)).getUTCDate();
+  // Whole months between both dates, plus the paid part of the last month, minus the days before today.
+  const months =
+    (endY - y) * 12 + endM - m + endD / endMonthDays - (d - 1) / monthDays;
+  const amount = Math.round((newPrice - currentPrice) * months * 100) / 100;
   return amount > 0
     ? {
         amount,
