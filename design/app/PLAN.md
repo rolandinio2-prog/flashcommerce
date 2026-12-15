@@ -132,6 +132,14 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
   - Pendiente de diseño: tarjeta de pedido compartido («Incluye N pedidos») y lista con varias entregas en curso. Tampoco está dibujado el caso de una entrega en curso más un envío nuevo: hoy se ven dos botones rojos («Aceptar entrega» y el del paso).
   - Validador: 1.ª pasada con 16 desvíos (los del front corregidos); 2.ª y 3.ª APROBADO CON OBSERVACIONES, corregidas (barra a 73 px sobre las pestañas sin línea doble, «Aceptar entrega» a 16 px y con salto de línea a 360, borde de «Ver entrega» en `$borde-campo`, sin distancia si es menor de 0,1 km o sin coordenadas). Final: APROBADO.
   - Desvío: el borde de «Ver entrega» es `$borde-campo` (#8A909C), no #E2E4E9 como en w9glkh (YD2Tk), para llegar a 3:1 de contraste. Pendiente pasarlo a Pencil.
+- Paso a código, revisión del detalle de entrega (2026-12-14, rama `feat/driver-detalle-entrega`). En el código es la vista `detail`. Equivalencias: aceptada = tarjeta de `Entregas` (XTuUb); recogido = `Listo para salir` (KYVJ2); en camino = `En camino` (zMuec). «Llegó» lleva a las pantallas aparte `Cobro en efectivo` (xyXI1) y `Código de entrega` (nHFYB), fuera de esta revisión. «Entregado» no está dibujado: la entrega sale de la lista. Corregido:
+  - después de recoger solo se muestra «Entregar en», como en KYVJ2 y zMuec;
+  - en «Listo para salir» no aparece «Llamar a Ana» (KYVJ2 solo tiene la acción de mapa); en camino y al llegar están las dos;
+  - la barra de pestañas se ve también en el detalle, con «Entregas» como pestaña actual, y la barra del paso queda fija encima;
+  - los botones de llamar y ruta parten la línea a 360 px si el nombre es largo.
+  - Desvío: la cabecera de la tarjeta muestra el estado en lugar de «Recogido hace 1 min». Pendiente de API: hora de recogida en `/driver/deliveries/active`.
+  - Desvío: «Ana, 1,8 km desde la tienda» en lugar de «Ana, 1,8 km, unos 6 min»; no hay tiempo de viaje en la lista de entregas (sí en la pestaña Ruta).
+  - Desvío por decidir: el detalle conserva «Ventana estimada del pedido: X a Y min», que no está en KYVJ2 ni en zMuec. Quitarlo o dibujarlo.
 
 ### Seguimiento, botón de ayuda (2026-12-13)
 - «¿Problemas con tu pedido?» (WlBh0 en `Seguimiento`) y «¿Dudas con tu devolución?» (FeB1t / T99xqh, recreadas: las anteriores TFLOU / fuUGe se perdieron al recargar el documento) ya están en código: abren el WhatsApp de la tienda (Administración, Tienda) con un mensaje que nombra el pedido. Si la tienda no cargó su WhatsApp, el botón no aparece. Cierra el desvío de la parte 3 («no hay a dónde llevar») y el de LQ5.
