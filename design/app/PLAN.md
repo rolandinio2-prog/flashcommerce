@@ -117,6 +117,21 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
   - Desvío: la carga dice «Ingresando…» y «Guardando…», no «Procesando…» como dice la skill; se conserva porque es más claro.
   - Pendiente de diseño: el error se ve con el fondo gris de `.fp-info`. Hay que dibujar un estado de error (¿`$primario-suave` con `$primario-texto`?) y, con él, marcar los campos con `aria-invalid`.
   - Pendiente: no hay «¿Olvidaste tu contraseña?». Hoy la tienda la restablece; la ayuda solo cubre «¿No tienes código?».
+- Paso a código, revisión de `Entregas` (XTuUb), `Entregas sin entregas` (S3jZaC) y `Entregas con envío nuevo` (w9glkh) (2026-12-14, rama `feat/driver-mis-entregas`). En el código es la vista `list` («Mis entregas»). Corregido:
+  - la tarjeta de envío nuevo sigue w9glkh: campana, «Nuevo envío asignado», «Pedido #N» a la derecha, frases «Recoge en…», «Lleva a…», «Cobra Bs N en efectivo», y «Ver entrega» con borde junto a «Aceptar entrega»;
+  - con una sola entrega en curso, la barra «Paso N de M» y el botón del paso quedan sobre las pestañas, como en XTuUb. El botón del paso lleva ícono (también en el detalle);
+  - el estado («Listo para recoger») va bajo la sucursal y el destino muestra «Ana, 1,8 km desde la tienda»;
+  - medidas: título 26, tarjeta con relleno 20, «Pedido #N» 600 en `$piedra`, textos secundarios 14, pasos de 28 px, botón 19 px;
+  - pestaña Entregas con ícono de caja; las pestañas ya no se pintan de gris mientras se actualiza;
+  - el consejo del estado vacío lleva su ícono; `.fp-info` usa `$fondo` y `$piedra`.
+  - Desvío: la distancia es en línea recta desde la sucursal (la lista no tiene la ruta).
+  - Desvío: con una sola entrega en curso, la tarjeta conserva «Ver entrega» (con borde) para llegar a llamar al cliente y a la ruta; XTuUb no lo dibuja. Con varias entregas no hay barra: cada tarjeta tiene «Ver entrega» y la acción está en el detalle. El diseño no cubre varias entregas.
+  - Desvío: «Mis entregas» se ve siempre (en Pencil solo está en w9glkh) y queda «Actualizar entregas», que no está en ningún diseño; sirve si no llega la notificación.
+  - Pendiente de API: el nombre de la tienda en el encabezado sale de un `POLLO001 → Mr. Pollo` escrito a mano en `driver-session-client.tsx`; `/driver/me` debería devolver el nombre del negocio. Con él también «Recoge el pedido en Mr. Pollo».
+  - Pendiente de API: «Asignado hace 2 min» necesita la hora de asignación en `/driver/deliveries/active`.
+  - Pendiente de diseño: tarjeta de pedido compartido («Incluye N pedidos») y lista con varias entregas en curso. Tampoco está dibujado el caso de una entrega en curso más un envío nuevo: hoy se ven dos botones rojos («Aceptar entrega» y el del paso).
+  - Validador: 1.ª pasada con 16 desvíos (los del front corregidos); 2.ª y 3.ª APROBADO CON OBSERVACIONES, corregidas (barra a 73 px sobre las pestañas sin línea doble, «Aceptar entrega» a 16 px y con salto de línea a 360, borde de «Ver entrega» en `$borde-campo`, sin distancia si es menor de 0,1 km o sin coordenadas). Final: APROBADO.
+  - Desvío: el borde de «Ver entrega» es `$borde-campo` (#8A909C), no #E2E4E9 como en w9glkh (YD2Tk), para llegar a 3:1 de contraste. Pendiente pasarlo a Pencil.
 
 ### Seguimiento, botón de ayuda (2026-12-13)
 - «¿Problemas con tu pedido?» (WlBh0 en `Seguimiento`) y «¿Dudas con tu devolución?» (FeB1t / T99xqh, recreadas: las anteriores TFLOU / fuUGe se perdieron al recargar el documento) ya están en código: abren el WhatsApp de la tienda (Administración, Tienda) con un mensaje que nombra el pedido. Si la tienda no cargó su WhatsApp, el botón no aparece. Cierra el desvío de la parte 3 («no hay a dónde llevar») y el de LQ5.
