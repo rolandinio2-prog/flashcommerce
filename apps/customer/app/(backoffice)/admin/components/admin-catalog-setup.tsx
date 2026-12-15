@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 import {
   type CatalogCategory,
@@ -73,11 +73,11 @@ export function RowMenu({ label, items }: { label: string; items: { label: strin
 }
 
 /** A real file input styled as a button (tests can fill it); resizes and uploads, then hands back the image id. */
-export function FileButton({ label, className, disabled, onUploaded, onError }: { label: string; className?: string; disabled?: boolean; onUploaded: (id: string) => Promise<void>; onError: (e: unknown) => void }) {
+export function FileButton({ label, className, disabled, icon, onUploaded, onError }: { label: string; className?: string; disabled?: boolean; icon?: ReactNode; onUploaded: (id: string) => Promise<void>; onError: (e: unknown) => void }) {
   const [busy, setBusy] = useState(false);
   return (
     <label className={`${className ?? s.btn} ${busy || disabled ? s.disabledLabel : ""}`}>
-      {busy ? "Subiendo…" : label}
+      {icon}{busy ? "Subiendo…" : label}
       <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label={label} disabled={busy || disabled}
         onChange={async (e) => {
           const file = e.target.files?.[0];
