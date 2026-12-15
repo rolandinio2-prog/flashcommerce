@@ -133,9 +133,23 @@ export default function AdminHomeClient() {
     );
   }
 
+  // V6: FastPay drivers (and the cash they collect) come with the DELIVERY product.
+  const hasDrivers = capabilities?.products?.includes("DELIVERY") ?? true;
+  if (!isAdmin && !hasDrivers) {
+    return (
+      <main className={w2.shell}>
+        <div className={w2.content}>
+          <h1 className={w2.title}>Administración</h1>
+          <p className={w2.subtitle}>Como encargado gestionas a los repartidores FastPay, y el plan de tu tienda no los incluye. Lo demás lo cambia quien administra la tienda.</p>
+          <p style={{ marginTop: 16 }}><a href="/ops" className={s.btn}>Volver a Pedidos</a></p>
+        </div>
+      </main>
+    );
+  }
+
   const sections = SECTIONS.filter((x) => (!x.adminOnly || isAdmin) && (x.id !== "tests" || testsEnabled));
   const current: Section = section && sections.some((x) => x.id === section) ? section : sections[0].id;
-  const teamTab: TeamTab = isAdmin ? team ?? "operators" : "drivers";
+  const teamTab: TeamTab = !isAdmin ? "drivers" : hasDrivers ? team ?? "operators" : "operators";
   const storeHref = `/tienda/${encodeURIComponent(user.tenantCode)}/${encodeURIComponent(user.branchCode)}`;
 
   function go(next: Section) {
@@ -173,14 +187,14 @@ export default function AdminHomeClient() {
         {current === "products" && <AdminProductsSection key={"products:" + user.tenantCode} />}
         {current === "branch" && (
           <div className={`${s.grid} ${s.gridBranch}`}>
-            <AdminBranchOperationsPanel key={user.tenantCode + ":" + user.branchCode} />
-            <AdminBranchLocationPanel tenantCode={user.tenantCode} branchCode={user.branchCode} />
+            <AdminBranchOperationsPanel hasDrivers={hasDrivers} key={user.tenantCode + ":" + user.branchCode} />
+            <AdminBranchLocationPanel hasDrivers={hasDrivers} tenantCode={user.tenantCode} branchCode={user.branchCode} />
           </div>
         )}
         {current === "delivery" && <><AdminDeliveryZones key={"delivery:" + user.tenantCode + ":" + user.branchCode} onOpenLocation={() => go("branch")} onOpenPlan={() => { setPlanDrivers(true); go("plan"); }} />{offers(capabilities, "SHIPPING") && <AdminShipping key={"shipping:" + user.tenantCode + ":" + user.branchCode} />}</>}
         {current === "team" && (
           <div>
-            {isAdmin && (
+            {isAdmin && hasDrivers && (
               <div className={s.filters} role="group" aria-label="Equipo" style={{ width: "fit-content", marginBottom: 16 }}>
                 <button type="button" className={s.filter} aria-pressed={teamTab === "operators"} onClick={() => setTeam("operators")}>Operadores</button>
                 <button type="button" className={s.filter} aria-pressed={teamTab === "drivers"} onClick={() => setTeam("drivers")}>Repartidores</button>

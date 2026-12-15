@@ -58,6 +58,7 @@ export default function OpsStrip({ tenantCode, branchCode, operator, capabilitie
   onSelect?: (tab: OpsTab) => void;
   onLogout: () => void;
 }) {
+  const hasDrivers = capabilities?.products?.includes("DELIVERY") ?? true;
   return (
     <aside className={s.franja} aria-label="Operaciones">
       <div className={s.brand}>
@@ -98,10 +99,11 @@ export default function OpsStrip({ tenantCode, branchCode, operator, capabilitie
       </nav>
 
       <nav className={s.navSecondary} aria-label="Otras páginas">
-        {(operator.role === "ADMIN" || operator.role === "MANAGER" || operator.role === "CASHIER") && (
+        {(operator.role === "ADMIN" || operator.role === "MANAGER" || operator.role === "CASHIER") && (hasDrivers || offers(capabilities, "DELIVERY")) && (
           <a href="/tracking" aria-current={active === "TRACKING" ? "page" : undefined} className={s.navItem}><span className={s.navIcon}><NavIcon name="map" />Seguimiento</span></a>
         )}
-        {(operator.role === "ADMIN" || operator.role === "MANAGER") && (
+        {/* A MANAGER only handles FastPay drivers in Administración. */}
+        {(operator.role === "ADMIN" || (operator.role === "MANAGER" && hasDrivers)) && (
           <a href="/admin" aria-current={active === "ADMIN" ? "page" : undefined} className={s.navItem}><span className={s.navIcon}><NavIcon name="settings" />Administración</span></a>
         )}
       </nav>

@@ -110,11 +110,24 @@ export class StaffDriverService {
     };
   }
 
+  /** V6: FastPay drivers come with the DELIVERY product; without it the store uses its own delivery. */
+  private async assertFastpayDrivers(principal: StaffSessionPrincipal) {
+    const r = await this.databaseService.query<{ ok: boolean }>(
+      'select public.tenant_platform_delivery_v1($1::uuid) as ok',
+      [principal.tenantId],
+    );
+    if (!r.rows[0]?.ok)
+      throw new ConflictException(
+        'Los repartidores FastPay no están en tu plan. Actívalos en Mi plan.',
+      );
+  }
+
   async createBranchDriver(
     principal: StaffSessionPrincipal,
     input: DriverProfileInput,
   ) {
     const profile = this.normalizeProfile(input);
+    await this.assertFastpayDrivers(principal);
 
     for (let attempt = 0; attempt < 8; attempt += 1) {
       const driverCode = this.generateDriverCode();
@@ -392,6 +405,7 @@ export class StaffDriverService {
     if (status !== 'ACTIVE' && status !== 'INACTIVE') {
       throw new BadRequestException('status must be ACTIVE or INACTIVE');
     }
+    if (status === 'ACTIVE') await this.assertFastpayDrivers(principal);
 
     await this.databaseService.withTransaction(async (client) => {
       const currentResult = await client.query<{

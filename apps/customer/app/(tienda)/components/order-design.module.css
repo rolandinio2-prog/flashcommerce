@@ -220,7 +220,7 @@
 .checkoutSection input,.checkoutSection textarea { font-size:16px; }
 .addressField { display:flex; align-items:stretch; border:1px solid #ddd; border-radius:10px; margin-top:8px; background:white; overflow:hidden; }
 .addressField input { width:0!important; flex:1; min-width:0; margin:0!important; border:0!important; border-radius:0!important; padding:12px!important; }
-.addressMapButton { flex-shrink:0; width:64px; border:0; border-left:1px solid #eee; padding:6px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:2px; background:var(--primario-suave); color: var(--primario-texto); font-size:11px; min-height:48px; cursor:pointer; }
+.addressMapButton { flex-shrink:0; width:64px; border:0; border-left:1px solid #eee; padding:6px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:2px; background:var(--primario-suave); color: var(--primario-texto); font-size:12px; min-height:48px; cursor:pointer; }
 .addressMapButton svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; }
 .checkoutPayment { margin:20px 0; }
 .checkoutPayment>div { display:flex; flex-direction:column; gap:3px; border:1px solid var(--order-primary); border-radius:10px; padding:12px; }

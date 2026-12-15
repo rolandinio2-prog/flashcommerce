@@ -326,6 +326,7 @@ export interface AdditionalDeliveryPreflightRow {
 
 export interface AdditionalDeliveryOrderContextRow extends AdditionalDeliveryPreflightRow {
   has_active_assignment: boolean;
+  carrier: 'FASTPAY' | 'STORE';
 }
 
 export interface CreatedTableSessionRow {

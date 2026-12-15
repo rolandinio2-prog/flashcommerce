@@ -164,11 +164,12 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
   const [storeDelivery,setStoreDelivery]=useState<StoreDeliveryView|null>(null);
   useResetOnChange([trackingToken],()=>setStoreDelivery(null));
   useEffect(()=>{
+    // Every refresh of the order reads it again: the store can add the driver or the link after it left.
     if(!isUuid(trackingToken)||order?.orderType!=='DELIVERY')return;
     const controller=new AbortController();
     getStoreDeliveryTracking(trackingToken,controller.signal).then(r=>setStoreDelivery(r.delivery),()=>undefined);
     return()=>controller.abort();
-  },[trackingToken,order?.orderType,order?.status,fcG4114DeliveryLocation?.delivery.status]);
+  },[trackingToken,order,fcG4114DeliveryLocation?.delivery.status]);
   // Pencil upP4o: a clock so «Ubicación de hace N min» keeps counting between location polls.
   const [nowMs,setNowMs]=useState(()=>Date.now());
   useEffect(()=>{const timer=setInterval(()=>setNowMs(Date.now()),15000);return()=>clearInterval(timer);},[]);

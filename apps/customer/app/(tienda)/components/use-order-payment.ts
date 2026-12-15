@@ -39,8 +39,8 @@ export function useOrderPayment({
   // Delivery orders: QR now, or cash to the driver where the branch allows it.
   const [paymentChoice, setPaymentChoice] = useState<'QR' | 'CASH'>('QR');
   const [cashOnDeliveryAvailable, setCashOnDeliveryAvailable] = useState(false);
-  // V6: the store sends delivery orders with its own delivery (QR only).
-  const [storeDelivery, setStoreDelivery] = useState(false);
+  // V6: the store sends delivery orders with its own delivery (QR only); null while it is not known.
+  const [storeDelivery, setStoreDelivery] = useState<boolean | null>(null);
 
   const [paymentBusy, setPaymentBusy] = useState(false);
 
@@ -104,9 +104,11 @@ export function useOrderPayment({
     }
   }
 
-  // Whether this branch takes cash on delivery, checked when the customer picks delivery.
+  // Whether this branch takes cash on delivery and who delivers, checked when the customer picks
+  // delivery and while a placed delivery order is open (it can start an additional order).
+  const placedDelivery = completedOrder?.orderType === 'DELIVERY';
   useEffect(() => {
-    if (!checkoutOpen || orderType !== 'DELIVERY') return;
+    if (!(checkoutOpen && orderType === 'DELIVERY') && !placedDelivery) return;
     const controller = new AbortController();
     getPublicBranchServices(tenantCode, branchCode, controller.signal)
       .then((r) => {
@@ -117,7 +119,7 @@ export function useOrderPayment({
       })
       .catch(() => { if (!controller.signal.aborted) { setCashOnDeliveryAvailable(false); setPaymentChoice('QR'); } });
     return () => controller.abort();
-  }, [checkoutOpen, orderType, tenantCode, branchCode]);
+  }, [checkoutOpen, orderType, placedDelivery, tenantCode, branchCode]);
 
   return {
     orderPayment,

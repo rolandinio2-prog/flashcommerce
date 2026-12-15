@@ -171,6 +171,9 @@ export interface StaffTrackingDelivery {
   id: string;
   trackingToken: string;
   status: StaffTrackingDeliveryStatus;
+  /** V6: sent with the store's own delivery (no FastPay driver, no GPS); missing on an older API. */
+  carrier?: "FASTPAY" | "STORE";
+  store?: { company: string | null; driver: string | null; trackingUrl: string | null } | null;
   order: {
     id: string;
     orderNumber: string;
@@ -2449,6 +2452,7 @@ export interface PlanPayment{id:string;status:'CREATED'|'PAID'|'EXPIRED'|'CANCEL
 const PLAN='/api/v1/ops/plan';
 export function getSellerPlan(signal?:AbortSignal){return apiRequest<SellerPlan>(PLAN,{cache:'no-store',signal});}
 export function changeSellerPlan(plan:string){return apiRequest<SellerPlan>(PLAN,{method:'PUT',body:JSON.stringify({plan})});}
-export function createPlanPayment(phone?:string,upgrade?:boolean){return apiRequest<PlanPayment>(PLAN+'/payments',{method:'POST',body:JSON.stringify({...(phone?{phone}:{}),...(upgrade?{upgrade:true}:{})})});}
+/** `upgradeTo`: the pricier plan to activate now by paying the difference; without it, one month of the plan. */
+export function createPlanPayment(phone?:string,upgradeTo?:string){return apiRequest<PlanPayment>(PLAN+'/payments',{method:'POST',body:JSON.stringify({...(phone?{phone}:{}),...(upgradeTo?{upgrade:true,plan:upgradeTo}:{})})});}
 export function getPlanPayment(id:string,signal?:AbortSignal){return apiRequest<PlanPayment>(`${PLAN}/payments/${encodeURIComponent(id)}`,{cache:'no-store',signal});}
 export function simulatePlanPaymentPaid(id:string){return apiRequest<PlanPayment>(`${PLAN}/payments/${encodeURIComponent(id)}/simulate-paid`,{method:'POST',body:'{}'});}

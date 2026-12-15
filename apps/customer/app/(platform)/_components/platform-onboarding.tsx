@@ -52,8 +52,7 @@ export function NewBusinessWizard({ onCancel, onOpen }: { onCancel: () => void; 
   const [products, setProducts] = useState<PlatformProduct[]>(["COMMERCE"]);
   // P5: null = the usual services for the rubro, until the operator changes one.
   const [chosen, setChosen] = useState<OfferedService[] | null>(null);
-  const services = (chosen ?? defaultOfferedFor(category)).filter((k) =>
-    servicesFor(category).some((x) => x.key === k) && (k !== "DELIVERY" || products.includes("DELIVERY")));
+  const services = (chosen ?? defaultOfferedFor(category)).filter((k) => servicesFor(category).some((x) => x.key === k));
   const toggleService = (k: OfferedService) =>
     setChosen(services.includes(k) ? services.filter((x) => x !== k) : [...services, k]);
   const [billing, setBilling] = useState<Billing>("TRIAL");
@@ -300,16 +299,16 @@ export function NewBusinessWizard({ onCancel, onOpen }: { onCancel: () => void; 
           <legend className={s.label}>¿Qué ofrece este negocio?</legend>
           <span className={s.fieldHelp}>{category ? `Marcamos lo habitual para el rubro ${CATEGORY_LABEL[category] ?? "elegido"}.` : "Marcamos lo habitual."} Lo que no marques no aparece en su tienda ni en su panel.</span>
           {servicesFor(category).map((x) => {
-            const needsProduct = x.product === "DELIVERY" && !products.includes("DELIVERY");
             return (
               <label key={x.key} className={s.choice}>
-                <input type="checkbox" checked={services.includes(x.key)} disabled={needsProduct} onChange={() => toggleService(x.key)} />
+                <input type="checkbox" checked={services.includes(x.key)} onChange={() => toggleService(x.key)} />
                 <span className={s.grow}>
                   <span className={s.rowName} style={{ fontSize: 15 }}>{x.name}</span>
-                  <span className={s.help}>{needsProduct ? "Necesita el producto Delivery." : x.help}</span>
+                  <span className={s.help}>{x.help}</span>
                 </span>
                 {x.restaurantOnly && <span className={s.tag}>Solo Comida</span>}
-                {x.product === "DELIVERY" && !needsProduct && <span className={s.tag}>Incluido en Delivery</span>}
+                {/* V6: without the DELIVERY product the business delivers with its own delivery. */}
+                {x.key === "DELIVERY" && <span className={s.tag}>{products.includes("DELIVERY") ? "Con repartidores FastPay" : "Con su propio delivery"}</span>}
               </label>
             );
           })}

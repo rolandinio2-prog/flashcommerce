@@ -14,7 +14,7 @@ apps/customer/app/(backoffice)/
   ops/page.tsx, ops/users/page.tsx          /ops (pestañas) — /ops/users redirige a /admin/operators
   ops/components/ops-*.tsx                  ops-session-client (sesión), ops-orders-client (shell: monta OpsStrip y los paneles), ops-strip (navegación + gating), un panel por pestaña
   ops/components/ops-w2.module.css          shell compartido Ops/Admin (w2.shell, w2.content, w2.head, w2.title, w2.subtitle)
-  admin/page.tsx                            /admin → <AdminHomeClient tenantCode branchCode/>
+  admin/page.tsx                            /admin → <AdminHomeClient />
   admin/components/admin-home-client.tsx    sesión, capabilities, SECTIONS, ?section=
   admin/components/admin-*.tsx              una sección (o parte) por archivo
   admin/drivers, admin/operators            páginas propias

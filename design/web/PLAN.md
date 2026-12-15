@@ -681,3 +681,16 @@ Desvíos:
   - **#c9cdd6** para el texto secundario sobre $tinta, fuera de tokens (igual que el .pen y que `admin-first-steps`). Propuesta: un token nuevo.
   - La barra superior con flecha no se programa: la sección vive en el shell de Administración.
 - Validador (2026-12-14): APROBADO CON OBSERVACIONES en dos pasadas. Corregido: el error ya no se muestra dos veces; «Pago vencido» sigue en verde como antes. Sin probar en el navegador.
+
+### V6, correcciones de la revisión (2026-12-15), rama fix/store-delivery-and-plans
+
+- **Pedido adicional:** con el delivery de la tienda cada pedido sale en su propia entrega (antes se unían y no se podían enviar).
+- **Subir de plan:** «Activar ahora» no cambia nada hasta que el QR se paga, y el QR abierto solo se reutiliza para el mismo plan. La migración `plan_upgrade_payment_dates_v1` corrige la regla que rechazaba todo pago de la diferencia.
+- **Sin el producto Delivery:** Equipo no muestra «Repartidores», Sucursal no muestra «Efectivo al recibir» y la API responde 409 a ambos. Un encargado no ve Administración, porque allí solo gestiona repartidores.
+- **Seguimiento:** los envíos con el delivery de la tienda muestran la empresa, el conductor y el link, sin GPS ni «Sin repartidor».
+- **Seguimiento del cliente:** el conductor y el link que se agregan después aparecen en la siguiente actualización.
+- **Plataforma:** «Delivery» se puede ofrecer sin el producto; la etiqueta dice «Con su propio delivery» o «Con repartidores FastPay».
+- Desvío: el precio «Bs 100 más al mes» de rvLBw se calcula con los precios de los planes; si no se pueden leer, no se muestra.
+- Desvío: el texto para el conductor (kj7kT) agrega la línea «Referencia: …» con la nota del cliente.
+- Desvío: en la prueba gratis, el cambio de plan agrega «Se activa al confirmar y sigues con tu prueba gratis hasta el …».
+- Validador (2026-12-15): APROBADO CON OBSERVACIONES. Corregido: leyenda del mapa y textos de la ubicación sin repartidores, foco al cancelar, mención de los repartidores en la prueba gratis y texto neutro si no se sabe quién entrega. rvLBw, kj7kT, S0bhFh y FZbKz siguen SIN VERIFICAR contra Pencil.

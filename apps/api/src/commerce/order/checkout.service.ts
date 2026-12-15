@@ -110,6 +110,25 @@ interface PersistOrderContext {
   shipping: { city: string; document: string } | null;
 }
 
+/**
+ * An additional order rides with the previous one only while FastPay still has to assign a driver.
+ * With the store's own delivery (V6) every order leaves on its own: Ops sends them one by one.
+ */
+export function joinsExistingDelivery(
+  source: Pick<
+    AdditionalDeliveryOrderContextRow,
+    'delivery_status' | 'has_active_assignment' | 'carrier'
+  >,
+  sameDestination: boolean,
+) {
+  return (
+    source.carrier !== 'STORE' &&
+    source.delivery_status === 'CREATED' &&
+    !source.has_active_assignment &&
+    sameDestination
+  );
+}
+
 @Injectable()
 export class CheckoutService {
   constructor(
@@ -786,7 +805,9 @@ export class CheckoutService {
                       'ASSIGNED',
                       'ACCEPTED'
                     )
-                ) as has_active_assignment
+                ) as has_active_assignment,
+
+                d.carrier
 
               from public.orders o
 
@@ -923,12 +944,10 @@ export class CheckoutService {
           Math.abs(effectiveLatitude - sourceLatitude) <= 0.000001 &&
           Math.abs(effectiveLongitude - sourceLongitude) <= 0.000001;
 
-        joinAdditionalToExistingDelivery =
-          additionalDeliveryContext.delivery_status === 'CREATED' &&
-          !additionalDeliveryContext.has_active_assignment &&
-          sameRecipient &&
-          sameAddress &&
-          sameCoordinates;
+        joinAdditionalToExistingDelivery = joinsExistingDelivery(
+          additionalDeliveryContext,
+          sameRecipient && sameAddress && sameCoordinates,
+        );
       }
       // --------------------------------------------------
       // PEDIDO ADICIONAL DINE-In V1
