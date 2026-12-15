@@ -155,7 +155,7 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
   - «Entregar pedido» lleva el ícono de círculo con visto (circle-check), no el visto suelto;
   - arriba a la derecha: «Cobrado Bs N» cuando el pedido se cobró en efectivo; si no, el estado.
   - Validador: APROBADO.
-  - Desvío: se quitó «No le pidas su código de recuperación.» de la ayuda porque nHFYB no lo tiene. Pendiente de decisión del usuario: si se quiere esa advertencia, hay que agregarla al diseño.
+  - Decisión del usuario (2026-12-15): la nota mantiene «No le pidas su código de recuperación.» tras el texto de nHFYB. Pendiente: sumarla a la nota (K9BNu4) en el .pen.
   - Desvío ya existente: el enlace «Cancelar» bajo el botón, igual que en `cash`.
   - Pendiente de diseño: un marco «Código de entrega, error». Hoy, con código inválido, las casillas se marcan en `--fp-warning` y aparece el mensaje. Detalle del .pen: las casillas usan `#8A909C` fijo en lugar de `$borde-campo`.
 
