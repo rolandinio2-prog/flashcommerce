@@ -34,6 +34,10 @@ async function shrink(file: File): Promise<Blob> {
 
 type Side = "front" | "back";
 
+/**
+ * LQ4a «Cuenta para depósitos», vista `deposit` (design/app/PLAN.md; Pencil jqH7F, corrección DJ4dq).
+ * El título y la flecha atrás los pone driver-workspace.tsx.
+ */
 export default function DriverPayoutAccount({ token, onBack }: { token: string; onBack: () => void }) {
   const [data, setData] = useState<DriverPayoutAccountView | null>(null);
   const [error, setError] = useState("");
@@ -117,9 +121,9 @@ export default function DriverPayoutAccount({ token, onBack }: { token: string; 
   };
 
   return (
-    <form className="fp-account fp-payout-form" onSubmit={send} noValidate>
+    <form className={"fp-account fp-payout-form" + (field ? " correction" : "")} onSubmit={send} noValidate>
       {field ? (
-        <div className="fp-correction" role="status"><strong>{FIELD_LABEL[field] ?? "Corrige un dato"}</strong>{a?.correction?.reason && <p>{a.correction.reason}</p>}</div>
+        <div className="fp-correction" role="status"><strong>{FIELD_LABEL[field] ?? "Corrige un dato"}</strong>{a?.correction?.reason && field !== "BANK_ACCOUNT" && <p>{a.correction.reason}</p>}</div>
       ) : (
         <p className="fp-muted">Aquí te depositamos lo que ganas con tus envíos. FastPay revisa los datos una sola vez.</p>
       )}
@@ -133,8 +137,7 @@ export default function DriverPayoutAccount({ token, onBack }: { token: string; 
       <div className="fp-field"><label htmlFor="po-number">Número de cuenta</label><input id="po-number" inputMode="numeric" value={form.accountNumber} onChange={set("accountNumber")} aria-invalid={bad("BANK_ACCOUNT") || undefined} aria-describedby={bad("BANK_ACCOUNT") ? "po-number-error" : undefined} />{bad("BANK_ACCOUNT") && a?.correction?.reason && <p className="fp-field-error" id="po-number-error">{a.correction.reason}</p>}</div>
       <fieldset className="fp-field"><legend>Fotos del carnet</legend><div className="fp-photos">{photo("front", "Frente")}{photo("back", "Reverso")}</div></fieldset>
       {error && <p className="fp-warning" role="alert">{error}</p>}
-      <button className="fp-primary" type="submit" disabled={!!busy}>{busy === "send" ? "Enviando…" : field ? "Enviar corrección" : "Enviar para revisión"}</button>
-      <button type="button" className="fp-link-button" disabled={!!busy} onClick={onBack}>Volver a Mi cuenta</button>
+      <button className="fp-primary" type="submit" disabled={!!busy} aria-busy={busy === "send"}>{busy === "send" ? "Enviando…" : field ? "Enviar corrección" : "Enviar para revisión"}</button>
     </form>
   );
 }
