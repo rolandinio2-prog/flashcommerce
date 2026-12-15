@@ -49,7 +49,7 @@ function initialForm(d: PayoutVerification): Form {
   };
 }
 
-/** A3 «Activa tus cobros» (design V3: KPj36 phone, o9GJwS correction, js6MD company, fSg0O desktop). */
+/** A3 «Activa tus cobros» (design/marketplace/fastpay-marketplace.pen V3: KPj36 celular, o9GJwS dato por corregir, js6MD empresa, fSg0O computadora). */
 export default function AdminPayouts() {
   const [data, setData] = useState<PayoutVerification | null>(null);
   const [form, setForm] = useState<Form | null>(null);
@@ -122,16 +122,19 @@ export default function AdminPayouts() {
     <section className={s.page} aria-labelledby="payouts-title">
       <header className={s.head}>
         <h2 id="payouts-title" className={s.title}>Activa tus cobros</h2>
-        <p className={s.muted}>{correction ? "Hay un dato por corregir" : "Paso 3 de 4"}</p>
+        <p className={s.status}>{correction ? "Hay un dato por corregir" : "Paso 3 de 4"}</p>
       </header>
 
       {correction ? (
         <div className={s.alert} role="status">
-          <strong>Revisamos tus datos y falta corregir uno</strong>
-          <span>Corrige {FIELD_NAME[correction.field]} y vuelve a enviar.</span>
+          <Icon name="alert" className={s.alertIcon} />
+          <div>
+            <strong>Revisamos tus datos y falta corregir uno</strong>
+            <span>Corrige {FIELD_NAME[correction.field]} y vuelve a enviar.</span>
+          </div>
         </div>
       ) : (
-        <p className={s.why}>Lo pedimos una sola vez para que el dinero de tus ventas llegue a ti y a nadie más.</p>
+        <p className={s.why}><Icon name="shield" className={s.whyIcon} />Lo pedimos una sola vez para que el dinero de tus ventas llegue a ti y a nadie más.</p>
       )}
 
       <div className={s.cols}>
@@ -149,7 +152,7 @@ export default function AdminPayouts() {
               {(id, err) => <input id={id} aria-invalid={err} className={s.input} value={form.personName} onChange={(e) => set("personName", e.target.value)} autoComplete="name" />}
             </Field>
           )}
-          <div className={s.row}>
+          <div className={company ? s.rowStack : s.row}>
             <Field label={company ? "NIT" : "Número de CI"} error={wrong("DOCUMENT") ? correction!.reason : null}>
               {(id, err) => <input id={id} aria-invalid={err} className={s.input} inputMode="numeric" value={form.documentNumber} onChange={(e) => set("documentNumber", e.target.value)} />}
             </Field>
@@ -194,15 +197,23 @@ export default function AdminPayouts() {
             {(id, err) => <input id={id} aria-invalid={err} className={s.input} inputMode="numeric" value={form.accountNumber} onChange={(e) => set("accountNumber", e.target.value)} />}
           </Field>
           <p className={s.holder}>
+            <Icon name="info" size={18} className={s.holderIcon} />
             {holderName ? `La cuenta debe estar a nombre de ${holderName}, ${company ? "la empresa del NIT" : "quien figura en el CI"}.` : "La cuenta debe estar a nombre de quien cobra."}
           </p>
         </fieldset>
-      </div>
 
-      <div className={s.bottom}>
-        {error && <p className={s.error} role="alert">{error}</p>}
-        <button type="button" className={s.primary} disabled={busy} onClick={() => void send()}>{busy ? "Enviando…" : correction ? "Volver a enviar" : "Enviar para revisión"}</button>
-        <p className={s.small}>Lo revisamos en menos de un día y te avisamos por correo.</p>
+        <div className={s.bottom}>
+          {error && <p className={s.error} role="alert">{error}</p>}
+          <button type="button" className={s.primary} disabled={busy} aria-busy={busy} onClick={() => void send()}>{busy ? "Enviando…" : correction ? "Volver a enviar" : "Enviar para revisión"}</button>
+          <p className={s.small}>Lo revisamos en menos de un día y te avisamos por correo.</p>
+        </div>
+
+        <aside className={s.aside} aria-labelledby="payouts-why">
+          <Icon name="shield" size={24} className={s.asideIcon} />
+          <h3 id="payouts-why" className={s.asideTitle}>Por qué lo pedimos</h3>
+          <p className={s.asideText}>FastPay cobra tus ventas con QR y te las deposita cada día. Verificamos una sola vez que la cuenta sea tuya para que el dinero llegue a ti y a nadie más.</p>
+          <p className={s.asideNote}>Tus datos solo los ve el equipo de FastPay.</p>
+        </aside>
       </div>
     </section>
   );
@@ -225,8 +236,7 @@ function Photo({ label, id, error, onChange, onError }: { label: string; id: str
   return (
     <div className={`${s.photo} ${id ? s.photoDone : ""} ${error ? s.fieldError : ""}`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- private image served by the API with the session cookie */}
-      {id ? <img src={payoutDocumentUrl(id)} alt="" className={s.thumb} /> : <span className={s.photoIcon} aria-hidden="true">+</span>}
-      <span className={s.photoLabel}>{busy ? "Subiendo…" : id ? `${label} lista` : label}</span>
+      {id ? <img src={payoutDocumentUrl(id)} alt="" className={s.thumb} /> : <Icon name="camera" size={24} className={s.photoIcon} />}      <span className={s.photoLabel}>{busy ? "Subiendo…" : id ? `${label} lista` : label}</span>
       <label htmlFor={inputId} className={s.photoButton}>{id ? "Cambiar foto" : "Subir foto"}<span className={s.vh}> {label}</span></label>
       <input id={inputId} type="file" accept="image/jpeg,image/png,image/webp" className={s.fileInput} disabled={busy}
         onChange={async (e) => {
@@ -238,5 +248,21 @@ function Photo({ label, id, error, onChange, onError }: { label: string; id: str
         }} />
       {error && <p className={s.fieldMsg}>{error}</p>}
     </div>
+  );
+}
+
+/* Lucide icons of the design (circle-alert, info, camera, shield-check), drawn with currentColor. */
+const ICONS = {
+  alert: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 8v4M12 16h.01",
+  info: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 16v-4M12 8h.01",
+  camera: "M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3zM12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
+  shield: "M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1zM9 12l2 2 4-4",
+} as const;
+
+function Icon({ name, size = 20, className }: { name: keyof typeof ICONS; size?: number; className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" width={size} height={size} className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+      <path d={ICONS[name]} />
+    </svg>
   );
 }
