@@ -174,9 +174,19 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
   - tarjetas con relleno 8/16, título de tarjeta sin relleno propio y filas de 12 px; los divisores solo van en «Hoy», no en «Depósitos anteriores»;
   - «Te depositamos» y «Queda por rendir» a peso 400.
   - Validador: APROBADO CON OBSERVACIONES (fidelidad sin desvíos); se quitó también el `role="status"` de la banda.
-  - Pendiente de aprobación del usuario (estados sin marco): la banda sin cuenta o en revisión ahora dice «Por depositar» (antes «Tienes Bs N por depositar», que repetía el importe); el error dice «No pudimos cargar tus ganancias. Revisa tu conexión y vuelve a intentar.» con «Reintentar» (antes mostraba el mensaje del servidor).
+  - APROBADO por el usuario (2026-12-15), estados sin marco: la banda sin cuenta o en revisión ahora dice «Por depositar» (antes «Tienes Bs N por depositar», que repetía el importe); el error dice «No pudimos cargar tus ganancias. Revisa tu conexión y vuelve a intentar.» con «Reintentar» (antes mostraba el mensaje del servidor).
   - Pendiente de diseño: marcos de sin cuenta, cuenta en revisión, cargando, error y sin depósitos anteriores (hoy se oculta la tarjeta).
   - Fuera de esta revisión: `Cuenta para depósitos` (jqH7F, DJ4dq).
+- Paso a código, revisión de `Cuenta para depósitos` (jqH7F) y `Cuenta para depósitos con corrección` (DJ4dq) (2026-12-15, rama `feat/driver-cuenta-depositos`). En el código es la vista `deposit` (`driver-payout-account.tsx`). Textos, campos y lógica LQ4a (enviar, corrección, reenvío, confirmación) ya coincidían. Corregido:
+  - encabezado como en Mis ganancias: volver de 44 px con flecha, sin borde, radio 14 y fondo `$blanco`, y título «Cuenta para depósitos» a 24/700;
+  - se quitó el enlace «Volver a Mi cuenta» del pie del formulario (el diseño solo tiene la flecha del encabezado);
+  - etiquetas a 6 px del campo (sumaban 12) y el texto de las fotos del carnet a 13/400 (heredaba 14/500 de la etiqueta de campo);
+  - en corrección (DJ4dq) el formulario se compacta: separación de 10 px, campos de 46 px y fotos de 56 px;
+  - `aria-busy` en el botón de envío.
+  - selector de tipo de cuenta con relleno de 2 px: 48 px de alto como en jqH7F, con opciones de 44 px; título de la banda de corrección a peso 600.
+  - Desvío: en corrección el selector mide 48 px (el diseño pide 44) para no bajar el área táctil de 44 px.
+  - Desvío: la API da un solo motivo de corrección; se muestra en la banda o, si el campo es el número de cuenta, solo bajo el campo para no repetirlo (el diseño muestra dos textos distintos). Validador: APROBADO CON OBSERVACIONES, todo corregido.
+  - Pendiente de diseño: la cuenta en revisión y verificada (resumen con «Cambiar cuenta» y «Volver a Mi cuenta»), cargando y error; se mantienen como estaban.
 
 ### Seguimiento, botón de ayuda (2026-12-13)
 - «¿Problemas con tu pedido?» (WlBh0 en `Seguimiento`) y «¿Dudas con tu devolución?» (FeB1t / T99xqh, recreadas: las anteriores TFLOU / fuUGe se perdieron al recargar el documento) ya están en código: abren el WhatsApp de la tienda (Administración, Tienda) con un mensaje que nombra el pedido. Si la tienda no cargó su WhatsApp, el botón no aparece. Cierra el desvío de la parte 3 («no hay a dónde llevar») y el de LQ5.

@@ -65,7 +65,7 @@ Las urgencias se muestran como `alertdialog` a pantalla completa (patrón «Nuev
 | `pod` (comparte formulario con `cash`) | `nHFYB` | PR #142, #143 |
 | `account` | `E6NYpE` (sin ganancias), `w7JT6L` (con ganancias) | PR #144 |
 | `earnings` (`driver-earnings.tsx`) | `amX0o`, `GoYFW` | PR #145 |
-| `deposit` (`driver-payout-account.tsx`) | `jqH7F`, `DJ4dq` | pendiente |
+| `deposit` (`driver-payout-account.tsx`) | `jqH7F`, `DJ4dq` | PR pendiente |
 | `route` (`driver-tracking-map.tsx`) | `cQlaX` | pendiente |
 | `notices` | `Qt6q8` | pendiente |
 | Nuevo envío asignado (`alertdialog fp-incoming`) | `itenH` | pendiente |

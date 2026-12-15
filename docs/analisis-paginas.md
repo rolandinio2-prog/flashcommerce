@@ -179,9 +179,10 @@ En «diferencias» solo figuran los desvíos documentados en los PLAN.md o los q
 | Repartidor | Código de entrega | #142, #143 | S102 |
 | Repartidor | Mi cuenta | #144 | S103 |
 | Repartidor | Mis ganancias | #145 | S104 |
+| Repartidor | Cuenta para depósitos | pendiente | — |
 
 **Siguen sin pasada de fidelidad:**
-- **Repartidor:** Cuenta para depósitos, Ruta, Avisos y Nuevo envío asignado.
+- **Repartidor:** Ruta, Avisos y Nuevo envío asignado.
 - **Tienda:**
   - Administración: catálogo, sucursal, envíos, equipo y liquidaciones;
   - Ops: todas sus pestañas;
