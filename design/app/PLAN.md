@@ -102,6 +102,13 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
   - los avisos guardados antes del cambio conservan «→» y «Bs 158.00»;
   - «Notificaciones» y la versión solo se ven en la app instalada.
 - Nodos D1: componente `Tab Bar Repartidor` (czjne), `Ingreso` (p23eXJ), `Primer ingreso` (RbSLy), `Entregas` (XTuUb) y `Entregas sin entregas` (S3jZaC).
+- Paso a código, revisión de `Primer ingreso` (RbSLy) (2026-12-14, rama `feat/driver-primer-ingreso`). Textos, campos y reglas ya coincidían. Corregido en `apps/driver/app/globals.css`:
+  - la nota queda a 28 px del título (antes 16, por un margen negativo);
+  - se carga Poppins 500 (`Poppins-Medium.ttf`), que pedían «Repartidor», el valor del campo y las reglas cumplidas, y el navegador dibujaba con 400;
+  - el área segura superior ya no se suma dos veces (`.driver-shell` ya la aplica). Afecta también a `Ingreso` (p23eXJ);
+  - la marca se alinea al centro, como en el diseño.
+  - Desvío: el pie lleva un segundo botón, «Cerrar sesión», que no está en RbSLy. Es la única salida si el repartidor no puede cambiar la contraseña. Igualado al principal en alto (56) y radio (14). Pendiente: agregarlo al diseño (Footer qWn2Z) o decidir otra forma.
+  - Pendiente de diseño: el estado de error (mensaje bajo las reglas) no está dibujado.
 
 ### Seguimiento, botón de ayuda (2026-12-13)
 - «¿Problemas con tu pedido?» (WlBh0 en `Seguimiento`) y «¿Dudas con tu devolución?» (FeB1t / T99xqh, recreadas: las anteriores TFLOU / fuUGe se perdieron al recargar el documento) ya están en código: abren el WhatsApp de la tienda (Administración, Tienda) con un mensaje que nombra el pedido. Si la tienda no cargó su WhatsApp, el botón no aparece. Cierra el desvío de la parte 3 («no hay a dónde llevar») y el de LQ5.
