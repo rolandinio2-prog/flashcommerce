@@ -56,6 +56,8 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
   const [capabilities, setCapabilities] = useState<OperationsCapabilities | null>(null);
   const [testsEnabled, setTestsEnabled] = useState(false);
   const [reopened, setReopened] = useState(false);
+  // V6: «Activar» in Envíos opens Mi plan with the same «Activar repartidores FastPay» card.
+  const [planDrivers, setPlanDrivers] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [section, setSection] = useState<Section | null>(readSection);
@@ -136,6 +138,7 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
   const teamTab: TeamTab = isAdmin ? team ?? "operators" : "drivers";
 
   function go(next: Section) {
+    if (next !== "plan") setPlanDrivers(false);
     setSection(next);
     const url = new URL(window.location.href);
     url.searchParams.set("section", next);
@@ -173,7 +176,7 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
             <AdminBranchLocationPanel tenantCode={user.tenantCode} branchCode={user.branchCode} />
           </div>
         )}
-        {current === "delivery" && <><AdminDeliveryZones key={"delivery:" + user.tenantCode + ":" + user.branchCode} onOpenLocation={() => go("branch")} onOpenPlan={() => go("plan")} />{offers(capabilities, "SHIPPING") && <AdminShipping key={"shipping:" + user.tenantCode + ":" + user.branchCode} />}</>}
+        {current === "delivery" && <><AdminDeliveryZones key={"delivery:" + user.tenantCode + ":" + user.branchCode} onOpenLocation={() => go("branch")} onOpenPlan={() => { setPlanDrivers(true); go("plan"); }} />{offers(capabilities, "SHIPPING") && <AdminShipping key={"shipping:" + user.tenantCode + ":" + user.branchCode} />}</>}
         {current === "team" && (
           <div>
             {isAdmin && (
@@ -185,7 +188,7 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
             <AdminTeam key={teamTab} tab={teamTab} isAdmin={isAdmin} currentUserId={user.userId} />
           </div>
         )}
-        {current === "plan" && <AdminPlan key={"plan:" + user.tenantCode} />}
+        {current === "plan" && <AdminPlan key={"plan:" + user.tenantCode} openDrivers={planDrivers} />}
         {current === "payouts" && <AdminPayouts key={"payouts:" + user.tenantCode} />}
         {current === "settlements" && <AdminSettlements key={"settlements:" + user.tenantCode} />}
         {current === "tests" && <AdminDevQrPaymentClient />}
