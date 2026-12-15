@@ -162,7 +162,7 @@ def main():
         # R3: /ops comes from the backoffice build (assets under /_bo), / from the store build.
         c = http.client.HTTPConnection('127.0.0.1', 80, timeout=20); c.request('GET', '/ops', headers={'Host': 'ops.fastpay.com.bo', 'X-Forwarded-Proto': 'https'})
         html = c.getresponse().read().decode('utf-8', 'replace'); c.close()
-        m = re.search(r'/_bo/_next/static/[^"]+.js', html); assert m, 'ops not served by the backoffice build'
+        m = re.search(r'/_bo/_next/static/[^"]+?\.js(?=")', html); assert m, 'ops not served by the backoffice build'
         assert http_status('ops.fastpay.com.bo', m.group(0)) == 200, 'backoffice asset not served'
         # M1: the driver app origin gets CORS on the API.
         c = http.client.HTTPConnection('127.0.0.1', 80, timeout=20)
