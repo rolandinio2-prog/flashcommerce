@@ -1609,7 +1609,8 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
         <section className={orderStyles.reservationEntry} aria-labelledby="reserve-tables-title">
           <div><h2 id="reserve-tables-title">Reserva de mesas</h2><p>Elige cuándo venir y disfruta en el local.</p></div>
           <TableReservationClient
-            restaurantName={catalog.tenant.code === "POLLO001" ? "Mr. Pollo" : catalog.tenant.name}
+            logoUrl={catalog.tenant.logoUrl}
+            restaurantName={catalog.tenant.name}
             branchName={catalog.branch.name}
             tenantCode={catalog.tenant.code}
             branchCode={catalog.branch.code}

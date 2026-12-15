@@ -40,6 +40,13 @@ Los planes están en `platform_plans`. La consola edita los precios:
   - verificada: cobra con QR y aparece en el marketplace;
   - suspendida.
 
+### 2.1 Envío con terceros y con repartidores FastPay (regla del usuario, 2026-12-15)
+
+- **Todo negocio, también los de comida, puede enviar con terceros** (Yango, PedidosYa, sus motos u otra empresa) desde el plan Tienda. No se pide el producto `DELIVERY`.
+- **Los repartidores FastPay solo se habilitan al contratarlos**: producto `DELIVERY` activo (plan Tienda + Envíos o Completo). Ahí aparecen el equipo de repartidores, el monitor y el efectivo contra entrega.
+- Con terceros, el pedido se paga antes con QR y no entra a la cola de repartidores. Con repartidores FastPay, la tienda puede seguir mandando un pedido suelto con terceros.
+- Lo decide la base (`tenant_platform_delivery_v1`, `deliveries.carrier` `STORE` o `FASTPAY`), no el front. Detalle en `design/web/PLAN.md`, «V6».
+
 ## 3. Cómo se decide qué pantalla se muestra (gating)
 
 Regla: **nunca ramificar por rubro ni por tipo de negocio en el front**. Se decide con los datos que da el servidor, en cuatro capas:
@@ -82,6 +89,7 @@ Los códigos tipo `core.catalog` **no existen** en el repo. Cuando alguien los u
 | `sales.scheduled` | Estado de sucursal `PICKUP` (retiro programado; cuelga de `TAKEAWAY`) |
 | `sales.dine_in` | Servicio `DINE_IN` (solo `COMIDA`) + permiso `tables.read` en Ops |
 | `booking.tables` | Servicio `RESERVATIONS` (solo `COMIDA`) + permiso `reservations.read` |
+| `delivery.thirdparty` | Incluido en todos los planes, también el plan Tienda: servicio `DELIVERY` + `branches.delivery_enabled`, **sin** producto `DELIVERY` (§2.1) |
 | `delivery.own` | Producto `DELIVERY` + servicio `DELIVERY` + `branches.delivery_enabled`; en Ops, permiso `courier.read` |
 | (envío nacional) | Servicio `SHIPPING` |
 | `pay.qr_bank` | Siempre disponible si la tienda está verificada (cobro QR) |
@@ -92,6 +100,11 @@ Los códigos tipo `core.catalog` **no existen** en el repo. Cuando alguien los u
 
 ## 5. Reglas del equipo que afectan a las páginas
 
+- **Ningún negocio concreto en el código**, en ninguna de las 4 apps ni en la API: ni códigos (`POLLO001`, `ROPA001`), ni nombres, colores, fotos o pines de una tienda, ni un negocio «por defecto».
+  - El nombre, el logo y el color salen de la API (`tenant.name`, `logoUrl`, `brandColor`). Si el dato no existe, va un aspecto neutro igual para todos.
+  - Si falta el código del negocio, la API responde 400 (`requireScopeCode`) y la web lo pide.
+  - Antes del lanzamiento se borran todos los datos de producción: la página tiene que servir para un negocio creado hoy desde «Crear mi tienda».
+  - Única excepción, por decisión del usuario: las dos salsas incluidas (`sauce-pricing.ts`, `cart.service.ts`, `flash-menu-client.tsx`), hasta que sea una opción de cada negocio.
 - Los cambios van en una rama, nunca en `main`. Claude no hace commit ni push: entrega los comandos, el mensaje de commit y la descripción del PR (en inglés).
 - No leer `apps/api/.env` ni imprimir secretos. No borrar contenedores Docker sin preguntar.
 - La UI está en español de Bolivia, con «tú», montos «Bs 12» o «Bs 12.50» y fechas con `es-BO`.

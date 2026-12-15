@@ -34,7 +34,7 @@ function Field({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-export default function OpsCourierPanel({ tenantCode, canManage }: { tenantCode: string; canManage: boolean }) {
+export default function OpsCourierPanel({ canManage }: { canManage: boolean }) {
   const [section, setSection] = useState<Section>("NEW");
   const [clients, setClients] = useState<CourierClient[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -90,10 +90,10 @@ export default function OpsCourierPanel({ tenantCode, canManage }: { tenantCode:
         ))}
       </nav>
       {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">{error}</p>}
-      {section === "NEW" && <NewRequest tenantCode={tenantCode} origin={origin} clients={clients.filter((c) => c.status === "ACTIVE")} />}
+      {section === "NEW" && <NewRequest origin={origin} clients={clients.filter((c) => c.status === "ACTIVE")} />}
       {section === "LIST" && <RequestList />}
       {section === "CASH" && <CashRemittances />}
-      {section === "CLIENTS" && <Clients tenantCode={tenantCode} origin={origin} clients={clients} onChanged={loadClients} />}
+      {section === "CLIENTS" && <Clients origin={origin} clients={clients} onChanged={loadClients} />}
       {section === "RATES" && <Rates clients={clients} />}
       {section === "STATEMENTS" && <ClientStatements clients={clients} />}
       {section === "PAYOUTS" && <DriverPayouts />}
@@ -103,7 +103,7 @@ export default function OpsCourierPanel({ tenantCode, canManage }: { tenantCode:
 
 // ------------------------------------------------------------------ new request
 
-function NewRequest({ tenantCode, origin, clients }: { tenantCode: string; origin: BranchPoint | null; clients: CourierClient[] }) {
+function NewRequest({ origin, clients }: { origin: BranchPoint | null; clients: CourierClient[] }) {
   const [clientId, setClientId] = useState("");
   const [pickupName, setPickupName] = useState("");
   const [pickupPhone, setPickupPhone] = useState("");
@@ -227,7 +227,7 @@ function NewRequest({ tenantCode, origin, clients }: { tenantCode: string; origi
           <span className="text-zinc-600">{pickupPoint ? `Punto: ${pickupPoint.latitude.toFixed(5)}, ${pickupPoint.longitude.toFixed(5)}` : "Punto: la sucursal"}</span>
           <button type="button" className={secondary} onClick={() => setEditPickup((v) => !v)}>{editPickup ? "Listo" : "Cambiar punto en el mapa"}</button>
         </div>
-        {editPickup && <AdminBranchMap tenantCode={tenantCode} point={pickupPoint} fallbackCenter={origin} onChange={(p) => { setPickupPoint(p); setQuote(null); }} disabled={busy} />}
+        {editPickup && <AdminBranchMap point={pickupPoint} fallbackCenter={origin} onChange={(p) => { setPickupPoint(p); setQuote(null); }} disabled={busy} />}
         <h2 className="pt-2 text-lg font-black">3. Paquete</h2>
         <Field title="Qué se lleva"><input className={input} value={packageDescription} onChange={(e) => setPackageDescription(e.target.value)} maxLength={500} placeholder="Ej.: sobre, caja pequeña, medicamentos" /></Field>
         <Field title="Notas para el conductor"><textarea className={input} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} /></Field>
@@ -241,7 +241,7 @@ function NewRequest({ tenantCode, origin, clients }: { tenantCode: string; origi
         </div>
         <Field title="Dirección"><input className={input} required value={addressText} onChange={(e) => setAddressText(e.target.value)} maxLength={500} /></Field>
         <Field title="Referencia"><input className={input} value={addressReference} onChange={(e) => setAddressReference(e.target.value)} maxLength={500} /></Field>
-        <AdminBranchMap tenantCode={tenantCode} point={destination} fallbackCenter={pickupPoint ?? origin} onChange={(p) => { setDestination(p); setQuote(null); }} disabled={busy} />
+        <AdminBranchMap point={destination} fallbackCenter={pickupPoint ?? origin} onChange={(p) => { setDestination(p); setQuote(null); }} disabled={busy} />
         <div className="grid gap-3 sm:grid-cols-2">
           <Field title="Latitud destino">
             <input className={input} inputMode="decimal" aria-label="Latitud destino" value={destLat} onChange={(e) => { setDestLat(e.target.value); setQuote(null); }} />
@@ -360,7 +360,7 @@ function RequestList() {
 
 const emptyClient = { code: "", name: "", phone: "", taxId: "", pickupAddress: "", pickupReference: "", billingMode: "PER_DELIVERY" as const };
 
-function Clients({ tenantCode, origin, clients, onChanged }: { tenantCode: string; origin: BranchPoint | null; clients: CourierClient[]; onChanged: () => Promise<void> }) {
+function Clients({ origin, clients, onChanged }: { origin: BranchPoint | null; clients: CourierClient[]; onChanged: () => Promise<void> }) {
   const [editing, setEditing] = useState<CourierClient | null>(null);
   const [form, setForm] = useState<typeof emptyClient | Omit<CourierClient, "id" | "status" | "pickupLatitude" | "pickupLongitude">>(emptyClient);
   const [point, setPoint] = useState<BranchPoint | null>(null);
@@ -440,7 +440,7 @@ function Clients({ tenantCode, origin, clients, onChanged }: { tenantCode: strin
         </Field>
         <Field title="Dirección de recogida"><input className={input} value={form.pickupAddress ?? ""} onChange={set("pickupAddress")} maxLength={500} /></Field>
         <Field title="Referencia"><input className={input} value={form.pickupReference ?? ""} onChange={set("pickupReference")} maxLength={500} /></Field>
-        <AdminBranchMap tenantCode={tenantCode} point={point} fallbackCenter={origin} onChange={setPoint} disabled={busy} />
+        <AdminBranchMap point={point} fallbackCenter={origin} onChange={setPoint} disabled={busy} />
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         <div className="flex gap-2">
           <button type="submit" className={primary} disabled={busy}>{editing ? "Guardar cambios" : "Crear cliente"}</button>

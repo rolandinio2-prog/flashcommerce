@@ -51,7 +51,7 @@ function readSection(): Section | null {
 }
 
 /** W4: Administración split into sections, inside the shared Ops side strip. */
-export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode: string; branchCode: string }) {
+export default function AdminHomeClient() {
   const [user, setUser] = useState<StaffSessionUser | null>(null);
   const [capabilities, setCapabilities] = useState<OperationsCapabilities | null>(null);
   const [testsEnabled, setTestsEnabled] = useState(false);

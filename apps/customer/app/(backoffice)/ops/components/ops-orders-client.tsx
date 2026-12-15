@@ -1146,7 +1146,6 @@ export default function OpsOrdersClient({
           />
         ) : activeTab === "COURIER" && capabilities?.permissions.includes("courier.read") && (capabilities.products?.includes("DELIVERY") ?? true) ? (
           <OpsCourierPanel
-            tenantCode={tenantCode}
             canManage={capabilities.permissions.includes("courier.manage")}
           />
         ) : activeTab === "LIVE" && capabilities?.permissions.includes("live.manage") && capabilities.products?.includes("LIVE") ? (

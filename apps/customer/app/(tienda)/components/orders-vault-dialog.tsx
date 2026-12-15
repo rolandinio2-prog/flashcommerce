@@ -43,7 +43,7 @@ export default function OrdersVaultDialog() {
         // Design v3 Mis pedidos (t1cYg): the order in progress as a band, earlier orders as rows.
         const active = orderVault.filter(entry => entry.status !== 'COMPLETED' && entry.status !== 'CANCELLED');
         const past = orderVault.filter(entry => !active.includes(entry));
-        const logo = <span aria-hidden="true" className={vaultStyles.logo} style={catalog.tenant.code === "POLLO001" ? { background: "#c8102e" } : undefined}>{storeInitials(catalog.tenant.name)}</span>;
+        const logo = <span aria-hidden="true" className={vaultStyles.logo} style={catalog.tenant.brandColor ? { background: catalog.tenant.brandColor } : undefined}>{storeInitials(catalog.tenant.name)}</span>;
         const when = (iso: string) => new Date(iso).toLocaleDateString("es-BO", { day: "numeric", month: "long", timeZone: catalog.branch.timezone });
         // Design v3 wording: "Entregado", "Retirado en tienda", "Cancelado, sin cobro".
         const pastStatus = (entry: typeof orderVault[number]) => entry.status === 'CANCELLED'

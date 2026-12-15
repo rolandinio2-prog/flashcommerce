@@ -17,14 +17,44 @@ import {
 import OpsOrdersClient from "./ops-orders-client";
 
 interface OpsSessionClientProps {
-  tenantCode: string;
-  branchCode: string;
+  /** Null when /ops was opened without a business: no business is assumed. */
+  tenantCode: string | null;
+  branchCode: string | null;
+}
+
+type Business = { tenantCode: string; branchCode: string };
+
+/** The business this device last signed in to, so /ops opens on it again after signing out. */
+const LAST_BUSINESS = "fastpay_ops_last_business";
+
+function readLastBusiness(): Business | null {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(LAST_BUSINESS) ?? "null") as Partial<Business> | null;
+    return typeof saved?.tenantCode === "string" && typeof saved.branchCode === "string"
+      ? { tenantCode: saved.tenantCode, branchCode: saved.branchCode }
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveLastBusiness({ tenantCode, branchCode }: Business) {
+  try {
+    window.localStorage.setItem(LAST_BUSINESS, JSON.stringify({ tenantCode, branchCode }));
+  } catch {
+    // Not remembered: the codes are asked for again next time.
+  }
 }
 
 export default function OpsSessionClient({
-  tenantCode,
-  branchCode,
+  tenantCode: urlTenant,
+  branchCode: urlBranch,
 }: OpsSessionClientProps) {
+  const [business, setBusiness] = useState<Business | null>(
+    urlTenant && urlBranch ? { tenantCode: urlTenant, branchCode: urlBranch } : null,
+  );
+  const tenantCode = business?.tenantCode ?? "";
+  const branchCode = business?.branchCode ?? "";
   const [sessionUser, setSessionUser] = useState<StaffSessionUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [bootstrapRequired, setBootstrapRequired] = useState(false);
@@ -62,12 +92,20 @@ export default function OpsSessionClient({
         const session = await getStaffSession();
 
         if (!cancelled) {
+          saveLastBusiness(session.user);
+          setBusiness({ tenantCode: session.user.tenantCode, branchCode: session.user.branchCode });
           setSessionUser(session.user);
           setBootstrapRequired(false);
         }
       } catch {
+        const target =
+          urlTenant && urlBranch
+            ? { tenantCode: urlTenant, branchCode: urlBranch }
+            : readLastBusiness();
+        if (!target || cancelled) return;
+        setBusiness(target);
         try {
-          const status = await getStaffBootstrapStatus(tenantCode, branchCode);
+          const status = await getStaffBootstrapStatus(target.tenantCode, target.branchCode);
 
           if (!cancelled) {
             setBootstrapRequired(status.bootstrapRequired);
@@ -93,7 +131,7 @@ export default function OpsSessionClient({
     return () => {
       cancelled = true;
     };
-  }, [tenantCode, branchCode]);
+  }, [urlTenant, urlBranch]);
 
   // A4: a store suspended for not paying only opens «Mi plan».
   useEffect(() => {
@@ -119,6 +157,7 @@ export default function OpsSessionClient({
         password,
       );
 
+      saveLastBusiness(result.user);
       setSessionUser(result.user);
       setPassword("");
       setCreatedCredentials(null);
@@ -277,6 +316,40 @@ export default function OpsSessionClient({
     );
   }
 
+  const businessForm = (
+    <form action="/ops" method="get" className="mt-4 grid gap-3">
+      <label className="grid gap-1 text-sm font-semibold">
+        Código del negocio
+        <input name="tenantCode" defaultValue={tenantCode} required minLength={2} maxLength={50}
+          pattern="[A-Za-z0-9_-]{2,50}" autoCapitalize="characters" autoCorrect="off" spellCheck={false}
+          className="min-w-0 rounded-lg border border-zinc-300 px-3 py-3 text-base" />
+      </label>
+      <label className="grid gap-1 text-sm font-semibold">
+        Código de sucursal
+        <input name="branchCode" defaultValue={branchCode} required minLength={2} maxLength={50}
+          pattern="[A-Za-z0-9_-]{2,50}" autoCapitalize="characters" autoCorrect="off" spellCheck={false}
+          className="min-w-0 rounded-lg border border-zinc-300 px-3 py-3 text-base" />
+      </label>
+      <button type="submit" className="rounded-lg bg-zinc-950 px-4 py-3 font-bold text-white">
+        Continuar con este negocio
+      </button>
+    </form>
+  );
+
+  if (!sessionUser && !business) {
+    return (
+      <main className="min-h-screen bg-zinc-100 px-5 py-10 text-zinc-950">
+        <div className="mx-auto max-w-lg">
+          <h1 className="text-3xl font-black">Acceso de operadores</h1>
+          <p className="mt-2 text-sm text-zinc-600">
+            Escribe los códigos de tu negocio. Están en el correo que recibiste al crear tu tienda o te los da tu administrador.
+          </p>
+          <div className="mt-6 rounded-xl border border-zinc-300 bg-white p-4">{businessForm}</div>
+        </div>
+      </main>
+    );
+  }
+
   if (!sessionUser) {
     return (
       <main className="min-h-screen bg-zinc-100 px-5 py-10 text-zinc-950">
@@ -293,23 +366,7 @@ export default function OpsSessionClient({
 
           <details className="mb-5 rounded-xl border border-zinc-300 bg-white p-4">
             <summary className="cursor-pointer font-bold">Cambiar negocio o sucursal</summary>
-            <form action="/ops" method="get" className="mt-4 grid gap-3">
-              <label className="grid gap-1 text-sm font-semibold">
-                Código del negocio
-                <input name="tenantCode" defaultValue={tenantCode} required minLength={2} maxLength={50}
-                  pattern="[A-Za-z0-9_-]{2,50}" autoCapitalize="characters" autoCorrect="off" spellCheck={false}
-                  className="min-w-0 rounded-lg border border-zinc-300 px-3 py-3 text-base" />
-              </label>
-              <label className="grid gap-1 text-sm font-semibold">
-                Código de sucursal
-                <input name="branchCode" defaultValue={branchCode} required minLength={2} maxLength={50}
-                  pattern="[A-Za-z0-9_-]{2,50}" autoCapitalize="characters" autoCorrect="off" spellCheck={false}
-                  className="min-w-0 rounded-lg border border-zinc-300 px-3 py-3 text-base" />
-              </label>
-              <button type="submit" className="rounded-lg bg-zinc-950 px-4 py-3 font-bold text-white">
-                Continuar con este negocio
-              </button>
-            </form>
+            {businessForm}
           </details>
 
           {createdCredentials && (

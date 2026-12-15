@@ -20,7 +20,7 @@ const subscribe = (cb: () => void) => {
 };
 
 /**
- * M1 mobile app: the driver types their business (or courier company) code once; it is remembered on
+ * Web and mobile app: the driver types their business (or courier company) code once; it is remembered on
  * the device. The login that follows checks it, so a wrong code only means a failed sign-in.
  */
 export function DriverTenantGate() {
@@ -81,7 +81,8 @@ export function DriverTenantGate() {
             autoCapitalize="characters"
             autoComplete="off"
             spellCheck={false}
-            placeholder="Ej.: POLLO001"
+            placeholder="Ej.: MITIENDA"
+            style={{ minHeight: 48, padding: "0 14px", border: "1px solid var(--borde-campo)", borderRadius: 12, font: "inherit" }}
             maxLength={40}
             required
           />

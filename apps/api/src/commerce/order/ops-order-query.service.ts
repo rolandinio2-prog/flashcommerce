@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+
+import { requireScopeCode } from '../../core/scope-code';
 import { DatabaseService } from '../../core/database/database.service';
 import { type OpsOrderRow } from './order.types';
 
@@ -14,9 +16,9 @@ export class OpsOrderQueryService {
     tenantCode: string | undefined,
     branchCode: string | undefined,
   ) {
-    const tenant = tenantCode?.trim() || 'POLLO001';
+    const tenant = requireScopeCode(tenantCode, 'tenant');
 
-    const branch = branchCode?.trim() || 'SUC001';
+    const branch = requireScopeCode(branchCode, 'branch');
 
     const result = await this.databaseService.query<OpsOrderRow>(
       `

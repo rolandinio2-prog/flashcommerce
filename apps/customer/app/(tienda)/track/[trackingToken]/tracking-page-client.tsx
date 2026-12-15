@@ -207,7 +207,6 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
     <a className={styles.backFloating} href={backHref} aria-label="Volver al pedido"><BackIcon/></a>
     {showMap&&fcG4114DeliveryLocation&&<section id="tracking-map-region" data-fc-g4114-public-customer-map="true" className={styles.mapTop}>
       <TrackingMapClient
-        tenantCode={order.tenant.code}
         key={trackingToken+':'+(fcG4114DeliveryLocation.routeIdentity??'legacy')}
         trackingToken={trackingToken+':'+(fcG4114DeliveryLocation.routeIdentity??'legacy')}
         driverPosition={fcG4114DeliveryLocation.location?{latitude:fcG4114DeliveryLocation.location.latitude,longitude:fcG4114DeliveryLocation.location.longitude}:null}

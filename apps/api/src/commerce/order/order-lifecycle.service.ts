@@ -6,6 +6,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+
+import { requireScopeCode } from '../../core/scope-code';
 import { DatabaseService } from '../../core/database/database.service';
 import {
   type OrderType,
@@ -275,9 +277,9 @@ export class OrderLifecycleService {
     tenantCode: string | undefined,
     branchCode: string | undefined,
   ) {
-    const tenant = tenantCode?.trim() || 'POLLO001';
+    const tenant = requireScopeCode(tenantCode, 'tenant');
 
-    const branch = branchCode?.trim() || 'SUC001';
+    const branch = requireScopeCode(branchCode, 'branch');
 
     return this.databaseService.withTransaction(async (client) => {
       // -------------------------------------------------
