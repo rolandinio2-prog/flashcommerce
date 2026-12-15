@@ -64,6 +64,8 @@ type Plan = {
   name: string;
   description: string;
   monthlyPrice: number;
+  /** Products the plan brings (COMMERCE, DELIVERY, LIVE): Mi plan offers the drivers by product, never by code. */
+  products: string[];
 };
 
 export interface PlanPaymentView {
@@ -116,14 +118,16 @@ export class SellerPlanService {
       name: string;
       description: string;
       monthly_price: string;
+      products: string[] | null;
     }>(
-      'select code, name, description, monthly_price::text from public.platform_plans order by sort',
+      'select code, name, description, monthly_price::text, products from public.platform_plans order by sort',
     );
     return r.rows.map((p) => ({
       code: p.code,
       name: p.name,
       description: p.description,
       monthlyPrice: Number(p.monthly_price),
+      products: p.products ?? [],
     }));
   }
 

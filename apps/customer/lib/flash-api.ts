@@ -2442,7 +2442,7 @@ export function payoutDocumentUrl(id:string){return `${getApiUrl()}${PV}/documen
 export function submitPayoutVerification(input:PayoutVerificationInput){return apiRequest<PayoutVerification>(PV,{method:'PUT',body:JSON.stringify(input)});}
 
 /** A4 «Mi plan»: plan, plan change and one month paid with a FastPay QR. */
-export interface SellerPlanOption{code:string;name:string;description:string;monthlyPrice:number}
+export interface SellerPlanOption{code:string;name:string;description:string;monthlyPrice:number;/** COMMERCE, DELIVERY, LIVE; missing on an older API. */products?:string[]}
 export interface PlanUpgradeQuote{amount:number;daysLeft:number;monthDays:number;difference:number;from:string;to:string}
 export interface SellerPlan{plans:SellerPlanOption[];upgrades?:Record<string,PlanUpgradeQuote>;planCode:string;nextPlanCode:string|null;paidUntil:string;trial:boolean;state:'ACTIVE'|'DUE_SOON'|'GRACE'|'OVERDUE'|'SUSPENDED';nextPeriod:{from:string;to:string};canSimulatePayment?:boolean;payments:{amount:number;paidAt:string;planName:string}[]}
 export interface PlanPayment{id:string;status:'CREATED'|'PAID'|'EXPIRED'|'CANCELLED';planName:string;amount:number;periodFrom:string;periodTo:string;qrPayload:string|null;qrContentType:'TEXT'|'IMAGE_BASE64'|null;qrMimeType:string|null;expiresAt:string;paidAt:string|null;email:string|null;kind?:'MONTH'|'UPGRADE'}
