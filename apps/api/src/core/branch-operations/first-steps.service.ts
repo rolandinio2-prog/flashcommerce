@@ -22,6 +22,7 @@ export class FirstStepsService {
       plan_price: string | null;
       paid_until: string | null;
       days_left: number | null;
+      paid: boolean;
     }>(
       `select t.payments_status,
               exists (select 1 from public.tenant_branding tb
@@ -31,7 +32,9 @@ export class FirstStepsService {
                 where bp.tenant_id = t.id and bp.is_available) as products,
               pp.name as plan_name, pp.monthly_price::text as plan_price,
               ts.paid_until::text as paid_until,
-              (ts.paid_until - (now() at time zone 'America/La_Paz')::date) as days_left
+              (ts.paid_until - (now() at time zone 'America/La_Paz')::date) as days_left,
+              exists (select 1 from public.tenant_subscription_payments sp
+                       where sp.tenant_id = t.id and sp.voided_at is null) as paid
          from public.tenants t
          left join public.seller_signups ss on ss.tenant_id = t.id and ss.status = 'CONFIRMED'
          left join public.platform_plans pp on pp.code = ss.plan_code
@@ -62,7 +65,8 @@ export class FirstStepsService {
       ].filter(Boolean).length,
       total: 4,
       trial:
-        row.plan_name === null
+        // Once the store pays, it is no longer on the free trial.
+        row.plan_name === null || row.paid
           ? null
           : {
               planName: row.plan_name,

@@ -694,3 +694,4 @@ Desvíos:
 - Desvío: el texto para el conductor (kj7kT) agrega la línea «Referencia: …» con la nota del cliente.
 - Desvío: en la prueba gratis, el cambio de plan agrega «Se activa al confirmar y sigues con tu prueba gratis hasta el …».
 - Validador (2026-12-15): APROBADO CON OBSERVACIONES. Corregido: leyenda del mapa y textos de la ubicación sin repartidores, foco al cancelar, mención de los repartidores en la prueba gratis y texto neutro si no se sabe quién entrega. rvLBw, kj7kT, S0bhFh y FZbKz siguen SIN VERIFICAR contra Pencil.
+- Decisión del usuario (2026-12-15): la diferencia al subir de plan cubre todos los días ya pagados, también con varios meses por adelantado (antes, un mes como máximo). Desvío de yCD7H: el texto dice «por los días que ya tienes pagados», y con más de un mes la fila muestra «62 días» en lugar de «N de 31». «Primeros pasos» deja de decir «prueba gratis» después del primer pago.

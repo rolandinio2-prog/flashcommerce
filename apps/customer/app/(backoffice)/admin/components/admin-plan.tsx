@@ -195,10 +195,10 @@ export default function AdminPlan({ onPaid, onPaymentPaid, openDrivers = false }
             return (
               <section id="upgrade-card" className={s.upgrade} aria-labelledby="upgrade-title">
                 <h3 id="upgrade-title" ref={upgradeHeading} tabIndex={-1} className={s.upgradeTitle}>{addsDrivers(upgradeTo.code) ? "Activar repartidores FastPay" : `Activar ${upgradeTo.name}`}</h3>
-                <p className={s.muted}>Se activan apenas pagues. Pagas solo la diferencia por los días que quedan de tu mes.</p>
+                <p className={s.muted}>Se activan apenas pagues. Pagas solo la diferencia por los días que ya tienes pagados.</p>
                 <dl className={s.upgradeRows}>
                   <div><dt>Diferencia de plan</dt><dd>{bs(q.difference)} al mes</dd></div>
-                  <div><dt>Días que quedan, del {fmt(q.from)} al {fmt(q.to)}</dt><dd>{q.daysLeft} de {q.monthDays}</dd></div>
+                  <div><dt>Días que quedan, del {fmt(q.from)} al {fmt(q.to)}</dt><dd>{q.daysLeft > q.monthDays ? `${q.daysLeft} días` : `${q.daysLeft} de ${q.monthDays}`}</dd></div>
                   <div className={s.upgradeTotal}><dt>Pagas hoy</dt><dd>{bs(q.amount)}</dd></div>
                 </dl>
                 <p className={s.muted}>Desde el {after} pagas {bs(upgradeTo.monthlyPrice)} al mes por {upgradeTo.name}.</p>

@@ -59,9 +59,15 @@ describe('V6 plan upgrade quote', () => {
     expect(upgradeQuote(150, 250, '2026-12-10', '2026-12-14')).toBeNull();
   });
 
-  it('never charges more than one month of difference', () => {
-    expect(upgradeQuote(150, 250, '2027-02-20', '2026-12-14')?.amount).toBe(
-      100,
+  it('charges every day already paid when the store paid months ahead', () => {
+    // 17 of 31 days of December, all of January and 14 of 28 days of February.
+    expect(upgradeQuote(150, 250, '2027-02-14', '2026-12-15')).toMatchObject({
+      amount: 204.84,
+      daysLeft: 62,
+    });
+    // A full year is twelve months of difference, whatever month it starts in.
+    expect(upgradeQuote(150, 250, '2028-01-31', '2027-02-01')?.amount).toBe(
+      1200,
     );
   });
 });

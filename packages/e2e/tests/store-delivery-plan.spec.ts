@@ -120,6 +120,9 @@ test('plan Tienda: own delivery, no FastPay drivers until the upgrade is paid', 
     await expect(customer.getByRole('link', { name: /Abrir seguimiento de Yango/ })).toBeVisible();
     await customer.close();
 
+    const banner = async () => ((await (await page.request.get(api('/ops/first-steps'), { headers })).json()) as { trial: unknown }).trial;
+    expect(await banner()).not.toBeNull();
+
     // One month paid, then «Activar ahora»: opening the QR changes nothing until it is paid.
     const pay = async (data: object) => {
       const r = await page.request.post(api('/ops/plan/payments'), { headers, data: { phone: '70012345', ...data } });
@@ -132,6 +135,7 @@ test('plan Tienda: own delivery, no FastPay drivers until the upgrade is paid', 
     };
     const plan = async () => (await (await page.request.get(api('/ops/plan'), { headers })).json()) as Plan;
     await simulate((await pay({})).id);
+    expect(await banner()).toBeNull();
 
     await page.goto('/admin?section=plan');
     await page.getByRole('button', { name: 'Activar Completo ahora' }).click();
