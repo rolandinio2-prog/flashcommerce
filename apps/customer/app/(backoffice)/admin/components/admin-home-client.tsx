@@ -156,7 +156,7 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
           </div>
         </header>
 
-        {isAdmin && current !== "payouts" && current !== "plan" && <AdminFirstSteps go={go} />}
+        {isAdmin && current !== "payouts" && current !== "plan" && <AdminFirstSteps key={"first-steps:" + user.tenantCode} go={go} firstName={user.firstName} storeHref={`/tienda/${encodeURIComponent(user.tenantCode)}/${encodeURIComponent(user.branchCode)}`} />}
 
         {sections.length > 1 && (
           <nav className={s.sections} aria-label="Secciones de Administración">
