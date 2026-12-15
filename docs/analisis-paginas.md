@@ -151,7 +151,7 @@ En «diferencias» solo figuran los desvíos documentados en los PLAN.md o los q
 | En camino y listo para salir | `zMuec`, `KYVJ2` | ✅ `view=detail` | — | DELIVERY |
 | Cobro en efectivo | `xyXI1` | ✅ `view=cash` | — | `cashOnDelivery` en la sucursal |
 | Código de entrega | `nHFYB` | ✅ `view=pod` | — | DELIVERY |
-| Ruta | `cQlaX` | ✅ `view=route` (`driver-tracking-map`) | — | DELIVERY |
+| Ruta | `cQlaX` | ✅ `view=route` (`driver-tracking-map`), alineada al diseño (PR pendiente) | — | DELIVERY |
 | Avisos | `Qt6q8` | ✅ `view=notices` | — | Push nativo (Capacitor) |
 | Mi cuenta (con ganancias) | `E6NYpE`, `w7JT6L` | ✅ `view=account` | — | — |
 | Mis ganancias (con efectivo pendiente) | `amX0o`, `GoYFW` | ✅ `view=earnings` (`driver-earnings`) | — | Liquidaciones LQ4 |

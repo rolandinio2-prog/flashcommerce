@@ -187,6 +187,15 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
   - Desvío: en corrección el selector mide 48 px (el diseño pide 44) para no bajar el área táctil de 44 px.
   - Desvío: la API da un solo motivo de corrección; se muestra en la banda o, si el campo es el número de cuenta, solo bajo el campo para no repetirlo (el diseño muestra dos textos distintos). Validador: APROBADO CON OBSERVACIONES, todo corregido.
   - Pendiente de diseño: la cuenta en revisión y verificada (resumen con «Cambiar cuenta» y «Volver a Mi cuenta»), cargando y error; se mantienen como estaban.
+- Paso a código, revisión de `Ruta` (cQlaX) (2026-12-15, rama `feat/driver-ruta`). En el código es la vista `route` (`driver-workspace.tsx`, con el mapa de `driver-tracking-map.tsx`, que no se tocó). Corregido:
+  - sin título visible: «Ruta de entrega» queda como h1 `sr-only` solo en esta vista (antes, título compartido de 23 px), porque el encabezado de la app ya lleva nombre, tienda y «GPS activo»;
+  - se quitaron la insignia GPS repetida y «Pedido #N» encima del mapa; arriba solo queda «Ampliar mapa»;
+  - tarjeta de destino blanca con radio 20 20 0 0, relleno 18/20 y separación de 12, pegada bajo el mapa; dentro, la dirección (18/700), «Pedido #N para X, N km desde la tienda» (15) y «Abrir en Google Maps» primero;
+  - píldora «GPS activo» de 36 px con borde `$linea`, como en cQlaX y XTuUb (también cambia en Entregas).
+  - Desvío: se mantienen, debajo del botón de Maps, el estado del GPS (ahora con la hora de la última ubicación), «Iniciar GPS» / «Detener GPS», la acción del paso y las leyendas del mapa: son funciones que el .pen no dibuja.
+  - Desvío: no se muestra «unos 6 min», porque la API no da el tiempo de viaje. Se mantiene la referencia del destino.
+  - Desvío: el mapa tiene las esquinas de arriba redondeadas y margen de 16 px (en el .pen ocupa todo el ancho); se revisa junto con el margen global de 20 px.
+  - Validador: RECHAZADO (tarjeta separada del mapa, «Pedido #N» repetido) y, tras corregir, APROBADO.
 
 ### Seguimiento, botón de ayuda (2026-12-13)
 - «¿Problemas con tu pedido?» (WlBh0 en `Seguimiento`) y «¿Dudas con tu devolución?» (FeB1t / T99xqh, recreadas: las anteriores TFLOU / fuUGe se perdieron al recargar el documento) ya están en código: abren el WhatsApp de la tienda (Administración, Tienda) con un mensaje que nombra el pedido. Si la tienda no cargó su WhatsApp, el botón no aparece. Cierra el desvío de la parte 3 («no hay a dónde llevar») y el de LQ5.

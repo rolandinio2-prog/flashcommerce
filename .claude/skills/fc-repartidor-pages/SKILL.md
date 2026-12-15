@@ -66,7 +66,7 @@ Las urgencias se muestran como `alertdialog` a pantalla completa (patrón «Nuev
 | `account` | `E6NYpE` (sin ganancias), `w7JT6L` (con ganancias) | PR #144 |
 | `earnings` (`driver-earnings.tsx`) | `amX0o`, `GoYFW` | PR #145 |
 | `deposit` (`driver-payout-account.tsx`) | `jqH7F`, `DJ4dq` | PR pendiente |
-| `route` (`driver-tracking-map.tsx`) | `cQlaX` | pendiente |
+| `route` (`driver-tracking-map.tsx`) | `cQlaX` | PR pendiente |
 | `notices` | `Qt6q8` | pendiente |
 | Nuevo envío asignado (`alertdialog fp-incoming`) | `itenH` | pendiente |
 
@@ -79,7 +79,7 @@ Revisar a 360 y 390. Las acciones usan `disabled` y `aria-busy`; la etiqueta de 
 - **API:** `/driver/me` no devuelve el nombre del negocio; `driver-session-client.tsx` traduce a mano `POLLO001` → «Mr. Pollo». `/driver/deliveries/active` no trae la hora de asignación, recogida ni llegada («hace N min»), ni el tiempo de viaje.
 - **Diseño:**
   - el margen lateral es de 16 px en todas las vistas y Pencil pide 20; cambiarlo afecta a toda la app;
-  - «Avisos» y «Ruta» usan el título compartido de 23 px.
+  - «Avisos» usa el título compartido de 23 px («Ruta» ya no muestra título: lo oculta con `sr-only`, como pide cQlaX).
 - **Decisiones del usuario abiertas:**
   - «Ventana estimada del pedido» en `detail`;
   - el título «Mis entregas» y «Actualizar entregas» en `list`;
