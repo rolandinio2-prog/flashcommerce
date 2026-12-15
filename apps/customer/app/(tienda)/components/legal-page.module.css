@@ -1,0 +1,20 @@
+@font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+@font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+/* Legal pages (Pencil S5c9i). FastPay tokens; no shadows. */
+.page {
+  --primario: #D62828; --tinta: #141820; --piedra: #5B6170; --fondo: #F2F3F5; --blanco: #FFFFFF;
+  min-height: 100dvh; background: var(--blanco); color: var(--tinta);
+  font-family: FastPayPoppins, Poppins, Arial, sans-serif; font-size: 16px; line-height: 1.55;
+}
+.content { max-width: 680px; margin: 0 auto; padding: 8px 20px 32px; display: flex; flex-direction: column; gap: 24px; }
+.back { width: 44px; height: 44px; border-radius: 22px; background: var(--fondo); color: var(--tinta); display: flex; align-items: center; justify-content: center; }
+.head { display: flex; flex-direction: column; gap: 8px; }
+.head h1 { font-size: 26px; font-weight: 700; line-height: 1.25; letter-spacing: -0.5px; }
+.since { font-size: 15px; color: var(--piedra); }
+.draft { font-size: 14px; font-weight: 600; background: var(--fondo); border-radius: 12px; padding: 12px 14px; }
+.section { display: flex; flex-direction: column; gap: 8px; }
+.section h2 { font-size: 18px; font-weight: 600; line-height: 1.35; }
+.section a, .other a { color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; }
+.other a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 600; }
+.back:focus-visible, .section a:focus-visible, .other a:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
