@@ -1,12 +1,15 @@
 'use client';
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 
 import { getMarketplaceLive, type BusinessCategory, type MarketplaceLive, type MarketplaceStore } from '../../../lib/flash-api';
 import {
   AuctionReel, LiveReel, MarketBar, MarketFooter, MpIcon, RUBROS, SELL_URL, SearchForm, StoreCard, storeHref,
 } from './marketplace-shared';
 import s from './marketplace.module.css';
+
+/** The home shows the first lives and auctions; «Ver todos los vivos» has the rest. */
+const REELS = 12;
 
 /* M1 «Marketplace, inicio» (design/marketplace/fastpay-marketplace.pen: s8VQM computadora, Xt6TO celular). */
 
@@ -16,6 +19,7 @@ export default function MarketplaceHome({ stores, loadError, currentOrder }: {
   currentOrder?: ReactNode;
 }) {
   const [feed, setFeed] = useState<MarketplaceLive | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -23,7 +27,8 @@ export default function MarketplaceHome({ stores, loadError, currentOrder }: {
     load();
     const t = window.setInterval(load, 60_000);
     return () => { controller.abort(); window.clearInterval(t); };
-  }, []);
+  }, [attempt]);
+  const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   const lives = feed?.lives ?? [];
   const auctions = feed?.auctions ?? [];
@@ -74,8 +79,8 @@ export default function MarketplaceHome({ stores, loadError, currentOrder }: {
               <a href="/tiendas/vivos" className={s.seeAll}>Ver todos<span className={s.seeAllWide}> los vivos</span><MpIcon name="chevron" className={s.seeAllIcon} /></a>
             </div>
             <ul className={s.reels}>
-              {lives.map((l) => <li key={l.id}><LiveReel live={l} /></li>)}
-              {auctions.map((a) => <li key={a.id}><AuctionReel auction={a} /></li>)}
+              {lives.slice(0, REELS).map((l) => <li key={l.id}><LiveReel live={l} /></li>)}
+              {auctions.slice(0, REELS).map((a) => <li key={a.id}><AuctionReel auction={a} onEnd={reload} /></li>)}
             </ul>
           </section>
         )}

@@ -468,8 +468,8 @@ export class LiveService {
 
   /** The branch's live session on air, or the next scheduled one, with featured products. */
   /**
-   * M1 marketplace home: the lives on air now and the auctions running in them, across every
-   * store with the Live product. Public, read only, no customer data.
+   * M1/M3 marketplace: the lives on air now and the auctions running in them, across every store with
+   * the Live product (the home shows the first ones, «Todos los vivos» all). Public, read only, no customer data.
    */
   async marketplace() {
     const [lives, auctions] = await Promise.all([
@@ -494,7 +494,7 @@ export class LiveService {
           where l.status = 'LIVE'
             and exists(select 1 from public.tenant_products p where p.tenant_id=t.id and p.product='LIVE' and p.status='ACTIVE')
           order by l.started_at desc nulls last
-          limit 12`,
+          limit 100`,
       ),
       this.db.query<{
         id: string;
@@ -517,8 +517,9 @@ export class LiveService {
            join public.tenants t on t.id = a.tenant_id and t.status = 'ACTIVE' and t.payments_status = 'VERIFIED'
            join public.branches b on b.tenant_id = a.tenant_id and b.id = a.branch_id and b.status = 'ACTIVE'
           where a.status = 'RUNNING' and a.ends_at > now()
+            and exists(select 1 from public.tenant_products p2 where p2.tenant_id=t.id and p2.product='LIVE' and p2.status='ACTIVE')
           order by a.ends_at
-          limit 12`,
+          limit 100`,
       ),
     ]);
     const image = (id: string | null) =>

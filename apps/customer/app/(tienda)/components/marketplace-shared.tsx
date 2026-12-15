@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type { MarketplaceLive, MarketplaceStore } from '../../../lib/flash-api';
 import { formatMoney } from '../../../lib/money';
@@ -51,15 +51,25 @@ export function liveHref(tenant: string, branch: string) {
   return `/live/${encodeURIComponent(tenant)}/${encodeURIComponent(branch)}`;
 }
 
-/** "04:12" until the auction ends; refreshes every second, «Terminó» at zero. */
-export function Countdown({ endsAt }: { endsAt: string }) {
+/** Seconds until the auction ends, every second; `onEnd` runs once, just after the time is up, when the API has closed it. */
+export function useSecondsLeft(endsAt: string, onEnd?: () => void) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const t = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(t);
   }, []);
-  const left = Math.max(0, Math.floor((Date.parse(endsAt) - now) / 1000));
-  if (!left) return <>Terminó</>;
+  const left = Math.max(0, Math.ceil((Date.parse(endsAt) - now) / 1000));
+  const told = useRef<string | null>(null);
+  useEffect(() => {
+    if (left || told.current === endsAt) return;
+    const t = window.setTimeout(() => { told.current = endsAt; onEnd?.(); }, 1500);
+    return () => window.clearTimeout(t);
+  }, [left, endsAt, onEnd]);
+  return left;
+}
+
+/** "04:12" until the auction ends. */
+export function Countdown({ left }: { left: number }) {
   const h = Math.floor(left / 3600);
   const m = Math.floor((left % 3600) / 60);
   const sec = left % 60;
@@ -139,15 +149,17 @@ export function LiveReel({ live }: { live: MarketplaceLiveItem }) {
   );
 }
 
-export function AuctionReel({ auction }: { auction: MarketplaceAuction }) {
+/** At zero it offers the live, not a bid; the list is read again and drops or extends it. */
+export function AuctionReel({ auction, onEnd }: { auction: MarketplaceAuction; onEnd?: () => void }) {
+  const left = useSecondsLeft(auction.endsAt, onEnd);
   return (
     <a className={s.reel} href={liveHref(auction.store.code, auction.store.branchCode)} style={auction.imageUrl ? { backgroundImage: `url(${auction.imageUrl})` } : undefined}>
       <span className={s.tagAuction}><MpIcon name="gavel" className={s.tagIcon} />Subasta</span>
       <span className={s.reelFoot}>
         <span className={`${s.reelStore} ${s.reelStoreAuction}`}>{auction.store.name}</span>
         <span className={s.reelTitle}>{auction.productName}</span>
-        <span className={s.reelBid}>Puja actual {formatMoney(auction.price)}, termina en <Countdown endsAt={auction.endsAt} /></span>
-        <span className={`${s.reelButton} ${s.reelButtonBid}`}>Pujar</span>
+        <span className={s.reelBid}>{left ? <>Puja actual {formatMoney(auction.price)}, termina en <Countdown left={left} /></> : `Subasta terminada en ${formatMoney(auction.price)}`}</span>
+        <span className={`${s.reelButton} ${left ? s.reelButtonBid : ''}`}>{left ? 'Pujar' : 'Entrar al vivo'}</span>
       </span>
     </a>
   );
