@@ -158,3 +158,22 @@ Todos los lotes fueron aprobados por el usuario: M1, M2, T1, T2 y T3.
 - Nuevo: tarjeta «Promoción» (texto de hasta 80 letras y fecha de fin), que se publica con los demás cambios y se muestra en la tienda (celular) hasta que termina. Migración 79 `tenant_store_promotion_v1`.
   - Desvío: la promoción no lleva texto secundario ni botón «Ver jeans»; solo título y «Termina el 13 dic, 23:59».
   - Desvío: «Vivos en redes» no está en esta pantalla; el enlace del vivo (YouTube o Facebook) se sigue pegando en Operación, En vivo, al iniciar cada vivo.
+
+### T2, ajuste de fidelidad (2026-12-14, rama feat/admin-personaliza-tienda)
+- `admin-store-design.tsx` y su módulo, comparados con vqJXY y pXA1x:
+  - cabecera «Personaliza tu tienda» con «Cambios sin publicar» / «Tu tienda está al día», «Ver mi tienda» (otra pestaña) y «Publicar cambios» en $primario; en el celular, «Vista previa» (abre la vista previa completa) y barra inferior blanca con «Publicar cambios» de 48 px;
+  - tarjetas blancas de radio 20 sin borde (20/14 en computadora, 16/12 en celular), títulos 17/16;
+  - «Color de tu marca»: las 5 muestras del diseño, redondas con check, y «Otro», que abre el código del color;
+  - «Logo y portada»: logo 96 y portada 96 con radio 14, «Cambiar logo» y «Cambiar portada» con ícono de subir; en el celular, filas con detalle;
+  - «Promoción»: campos «Título» y «Termina» con fondo $fondo; en el celular, fila con el título, «Termina el …» y «Editar»;
+  - vista previa: portada 200 (110 en celular), logo 72 (48), nombre 22 (17), mensaje de bienvenida como descripción, «Seguir tienda» y franja de la promoción con el color de la tienda; selector Computadora/Celular. Se quitó la grilla de productos (no está en T2). En el celular, vista rápida arriba (portada 110, logo 48, nombre).
+  - «Primeros pasos» no se muestra en esta sección (igual que Cobros y Mi plan), para no duplicar «Ver mi tienda».
+- Desvíos:
+  - vive en el shell de Administración: la cabecera es una tarjeta (padding 12/20, radio 20) y no una barra a todo el ancho con flecha «Volver»;
+  - se mantienen, debajo de las tarjetas de T2, «Estilo en la computadora», «Mensaje de bienvenida» y «Horarios y contacto» (ya funcionaban, no tienen diseño en T2); también «Descartar» (en la cabecera; en el celular, en la barra inferior), los «Quitar» de logo y portada, y el aviso de contraste del color;
+  - la promoción se guarda con «Guardar promoción» y se borra con «Quitar promoción» (no están en el diseño); «Termina» usa el selector de fecha y hora del navegador, que no se ve como «13 dic, 23:59»;
+  - sin logo o portada, los botones dicen «Subir logo» / «Subir portada» (estado sin dibujo); sin portada se ve un bloque $fondo;
+  - el motivo que bloquea la publicación (color ilegible, promoción incompleta) se muestra bajo la cabecera; no tiene dibujo;
+  - corte del celular en 720 px; dos columnas (480 + vista previa) desde 1100 px; entre 720 y 1099 la vista previa va debajo.
+- Validador (sección G): APROBADO CON OBSERVACIONES y luego APROBADO; corregidos la ayuda del color y de la promoción en el celular, el texto repetido bajo la cabecera y «Descartar» en el celular. Sin captura en el navegador.
+- e2e: `catalog-setup.spec.ts` espera «Cambios sin publicar» y abre «Otro» antes de escribir el código del color.

@@ -136,6 +136,7 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
   const sections = SECTIONS.filter((x) => (!x.adminOnly || isAdmin) && (x.id !== "tests" || testsEnabled));
   const current: Section = section && sections.some((x) => x.id === section) ? section : sections[0].id;
   const teamTab: TeamTab = isAdmin ? team ?? "operators" : "drivers";
+  const storeHref = `/tienda/${encodeURIComponent(user.tenantCode)}/${encodeURIComponent(user.branchCode)}`;
 
   function go(next: Section) {
     if (next !== "plan") setPlanDrivers(false);
@@ -156,7 +157,7 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
           </div>
         </header>
 
-        {isAdmin && current !== "payouts" && current !== "plan" && <AdminFirstSteps key={"first-steps:" + user.tenantCode} go={go} firstName={user.firstName} storeHref={`/tienda/${encodeURIComponent(user.tenantCode)}/${encodeURIComponent(user.branchCode)}`} />}
+        {isAdmin && current !== "payouts" && current !== "plan" && current !== "store" && <AdminFirstSteps key={"first-steps:" + user.tenantCode} go={go} firstName={user.firstName} storeHref={storeHref} />}
 
         {sections.length > 1 && (
           <nav className={s.sections} aria-label="Secciones de Administración">
@@ -168,7 +169,7 @@ export default function AdminHomeClient({ tenantCode, branchCode }: { tenantCode
 
         {current === "catalog" && <AdminCatalogSetup key={"catalog:" + user.tenantCode} />}
         {current === "catalog" && <AdminSizeGuides key={"size-guides:" + user.tenantCode} />}
-        {current === "store" && <AdminStoreDesign key={"store:" + user.tenantCode} />}
+        {current === "store" && <AdminStoreDesign key={"store:" + user.tenantCode} storeHref={storeHref} />}
         {current === "products" && <AdminProductsSection key={"products:" + user.tenantCode} />}
         {current === "branch" && (
           <div className={`${s.grid} ${s.gridBranch}`}>

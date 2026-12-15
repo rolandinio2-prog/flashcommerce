@@ -188,8 +188,10 @@ test('store design: Admin «Tienda» uploads a logo, fixes the color and publish
     await expect(page.getByText('Tu tienda está al día')).toBeVisible({ timeout: 20_000 });
     await page.getByLabel('Subir logo').setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: png([16, 185, 129]) });
     await expect(page.getByRole('img', { name: 'Logo del negocio' })).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText('Tienes 1 cambio sin publicar')).toBeVisible();
+    await expect(page.getByText('Cambios sin publicar')).toBeVisible();
+    await expect(page.getByLabel('Cambiar logo')).toBeAttached();
 
+    await page.getByRole('button', { name: 'Otro', exact: true }).click();
     await page.getByLabel('Código del color').fill('#FFD84D');
     await page.getByLabel('Código del color').blur();
     await expect(page.getByText('Este color no se lee bien.')).toBeVisible();
