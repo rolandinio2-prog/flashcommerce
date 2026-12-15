@@ -181,7 +181,8 @@ En «diferencias» solo figuran los desvíos documentados en los PLAN.md o los q
 | Repartidor | Mis ganancias | #145 | S104 |
 | Repartidor | Cuenta para depósitos | #147 | S105 |
 | Repartidor | Ruta | #148 | S106 |
-| Repartidor | Avisos | pendiente | — |
+| Repartidor | Avisos | #149 | — |
+| Repartidor | Nuevo envío asignado | pendiente | — |
 
 **Siguen sin pasada de fidelidad:**
 - **Repartidor:** Nuevo envío asignado.

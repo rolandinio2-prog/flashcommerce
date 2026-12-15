@@ -203,6 +203,16 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
   - «Actualizar avisos» de 48 px, radio 14, borde `$linea`, texto `$tinta` y el ícono `refresh-cw` de 18 px.
   - Desvío: el trazo del ícono es de 1,8 (lucide usa 2), como el resto de la app; el margen lateral es de 16 (global).
   - Pendiente de diseño: cargando, error y sin avisos; se mantienen como estaban.
+- Paso a código de `Nuevo envío asignado` (itenH) (2026-12-15, rama `feat/driver-nuevo-envio`). En el código es el `alertdialog` a pantalla completa `fp-incoming full` (`driver-workspace.tsx`). Con esta pantalla queda alineada toda la App Repartidor. Corregido:
+  - la cabecera de la app (nombre, negocio y píldora GPS) arriba del diálogo, reutilizada desde `driver-session-client.tsx` (prop `header`), con relleno 8/20/12;
+  - cuerpo con relleno 4/20/16 y separación 16 (margen de 20 solo en esta pantalla);
+  - «Aceptar entrega» con el ícono `check`; las dos acciones en una barra blanca fija abajo con borde superior `$linea` y relleno 14/20;
+  - «Cobrar en efectivo» a 500.
+  - Sin cambios: foco atrapado y devolución de foco, Escape = «Más tarde», sonido y vibración, apertura desde push y el aviso sin entrega (`fp-incoming-card`, sin diseño).
+  - Desvío: en lugar de «Hace un momento» se muestra el estado «Por aceptar» (la API no da la hora de asignación); no se muestra «Listo en 5 min» (sin dato).
+  - Desvío: se mantiene «Incluye N pedidos» en entregas compartidas; pendiente de sumar al .pen.
+  - Desvío: ícono `bell` en lugar de `bell-ring`, trazo 1,8 (global).
+  - Validador: APROBADO.
   - Validador: APROBADO CON OBSERVACIONES (ancho de la lista en escritorio, clase sin uso) y, tras corregir, APROBADO.
 - Decisión tomada (2026-12-15, usuario): se acepta la píldora «GPS activo» de 36 px con borde `$linea` en Ruta (cQlaX) y en Mis entregas (XTuUb).
 

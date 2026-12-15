@@ -67,8 +67,8 @@ Las urgencias se muestran como `alertdialog` a pantalla completa (patrón «Nuev
 | `earnings` (`driver-earnings.tsx`) | `amX0o`, `GoYFW` | PR #145 |
 | `deposit` (`driver-payout-account.tsx`) | `jqH7F`, `DJ4dq` | PR #147 |
 | `route` (`driver-tracking-map.tsx`) | `cQlaX` | PR #148 |
-| `notices` | `Qt6q8` | PR pendiente |
-| Nuevo envío asignado (`alertdialog fp-incoming`) | `itenH` | pendiente |
+| `notices` | `Qt6q8` | PR #149 |
+| Nuevo envío asignado (`alertdialog fp-incoming`, con la cabecera de la app por la prop `header`) | `itenH` | PR pendiente |
 
 No existen en Pencil: «Primeros pasos» del repartidor, «entregado», recuperar contraseña ni los estados de error, carga y varias entregas en curso. Sin diseño aprobado no se programa una pantalla nueva.
 
