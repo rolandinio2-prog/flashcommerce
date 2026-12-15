@@ -168,6 +168,15 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
   - Pendiente: el título 26 solo se aplicó a Mi cuenta. Hay que revisar los títulos de Avisos y Ruta en sus tareas.
   - Pendiente de API ya conocido: «Tienda» muestra solo las sucursales; falta el nombre del negocio en `/driver/me`.
   - Sin cambios: «Notificaciones» y la versión solo se ven en la app instalada. El aviso de batería nativo está en `native-bridge-installer.tsx` y no se tocó.
+- Paso a código, revisión de `Mis ganancias` (amX0o) y `Mis ganancias con efectivo pendiente` (GoYFW) (2026-12-15, rama `feat/driver-mis-ganancias`). En el código es la vista `earnings` (`driver-earnings.tsx`). Textos, montos y lógica LQ4b ya coincidían. Corregido:
+  - encabezado: volver de 44 px con flecha, sin borde, radio 14 y fondo `$blanco`, a 8 px del título «Mis ganancias» (26/700), y 12 px hasta la banda;
+  - la barra de pestañas se ve en Mis ganancias, con «Cuenta» como pestaña actual;
+  - tarjetas con relleno 8/16, título de tarjeta sin relleno propio y filas de 12 px; los divisores solo van en «Hoy», no en «Depósitos anteriores»;
+  - «Te depositamos» y «Queda por rendir» a peso 400.
+  - Validador: APROBADO CON OBSERVACIONES (fidelidad sin desvíos); se quitó también el `role="status"` de la banda.
+  - Pendiente de aprobación del usuario (estados sin marco): la banda sin cuenta o en revisión ahora dice «Por depositar» (antes «Tienes Bs N por depositar», que repetía el importe); el error dice «No pudimos cargar tus ganancias. Revisa tu conexión y vuelve a intentar.» con «Reintentar» (antes mostraba el mensaje del servidor).
+  - Pendiente de diseño: marcos de sin cuenta, cuenta en revisión, cargando, error y sin depósitos anteriores (hoy se oculta la tarjeta).
+  - Fuera de esta revisión: `Cuenta para depósitos` (jqH7F, DJ4dq).
 
 ### Seguimiento, botón de ayuda (2026-12-13)
 - «¿Problemas con tu pedido?» (WlBh0 en `Seguimiento`) y «¿Dudas con tu devolución?» (FeB1t / T99xqh, recreadas: las anteriores TFLOU / fuUGe se perdieron al recargar el documento) ya están en código: abren el WhatsApp de la tienda (Administración, Tienda) con un mensaje que nombra el pedido. Si la tienda no cargó su WhatsApp, el botón no aparece. Cierra el desvío de la parte 3 («no hay a dónde llevar») y el de LQ5.
