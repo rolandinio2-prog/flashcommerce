@@ -28,6 +28,12 @@
 .sellButton { margin-left: auto; min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--primario-suave); color: var(--primario-texto) !important; font-weight: 600; font-size: 14px; text-decoration: none; display: flex; align-items: center; }
 .iconButton { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; border: 0; background: none; color: var(--tinta); cursor: pointer; }
 .barSearch { order: 3; flex-basis: 100%; }
+/* Pages with Volver: on the phone the bar is one row, Volver + search only (CzXbP: padding 12/16, gap 8). */
+@media (max-width: 899.98px) {
+  .barBack { flex-wrap: nowrap; gap: 8px; padding: 12px 16px; }
+  .barBack .barSearch { order: 0; flex: 1; flex-basis: auto; min-width: 0; }
+  .barBack .ordersLink, .barBack .sellButton { display: none; }
+}
 .searchField { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--fondo); color: var(--piedra); }
 .searchField input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: inherit; font-size: 16px; color: var(--tinta); min-height: 44px; }
 .searchField input::placeholder { color: var(--piedra); }
@@ -169,7 +175,7 @@
 .seeAll { flex-shrink: 0; min-height: 44px; display: flex; align-items: center; gap: 4px; font-weight: 600; font-size: 14px; color: var(--primario-texto) !important; text-decoration: none; }
 .seeAllWide { display: none; }
 .seeAllIcon { width: 16px; height: 16px; }
-.pageSection { padding-bottom: 32px; }
+.pageSection { padding-bottom: 28px; }
 .pageSectionTitle { margin: 0; font-size: 20px; font-weight: 600; }
 .reelGrid { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .storeGrid { list-style: none; margin: 0; padding: 0 0 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -276,4 +282,21 @@
   .orderRow > :first-child { width: 48px !important; height: 48px !important; }
   .orderTotal { text-align: right; font-size: 16px; }
   .orderNote { max-width: 880px; margin-bottom: 96px; }
+}
+
+/* M3 «Todos los vivos» (oIQ5U) and M1 home (Xt6TO), phone reels: title first, then the store;
+   no viewers, no store on auctions, tags without dot or gavel; page sections without subtitle.
+   Desktop (TBrxg, s8VQM) keeps store above title, viewers, dot 8 px and gavel. */
+@media (max-width: 899.98px) {
+  .reelTitle { order: -1; }
+  .reelData, .reelStoreAuction, .tagIcon { display: none; }
+  .reelBid { font-weight: 400; }
+  .tagLive::before { display: none; }
+  .pageSection > .sectionText { display: none; }
+}
+@media (min-width: 900px) {
+  .tagLive, .tagAuction { font-size: 12px; padding: 5px 10px; }
+  .tagLive::before { width: 8px; height: 8px; }
+  .reelStore { font-weight: 500; color: #E4E6EB; }
+  .reelData { color: #E4E6EB; }
 }

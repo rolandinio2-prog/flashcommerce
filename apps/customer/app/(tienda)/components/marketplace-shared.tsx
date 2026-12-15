@@ -71,11 +71,12 @@ export function MpIcon({ name, className }: { name: IconName; className?: string
   return <Icon name={name} className={className ?? s.icon} />;
 }
 
-/** Top bar of the marketplace pages: brand, optional search and «Crear mi tienda». */
+/** Top bar of the marketplace pages: brand, optional search and «Crear mi tienda».
+    With `back`, the phone bar is only Volver + search (design CzXbP, oIQ5U, JrvCQ, Z95o5L); the links stay on desktop. */
 export function MarketBar({ search, back }: { search?: React.ReactNode; back?: string }) {
   return (
     <header className={s.bar}>
-      <div className={s.barInner}>
+      <div className={`${s.barInner} ${back ? s.barBack : ''}`}>
         {back ? (
           <a href={back} className={s.iconButton} aria-label="Volver al inicio"><MpIcon name="back" /></a>
         ) : null}
@@ -143,7 +144,7 @@ export function AuctionReel({ auction }: { auction: MarketplaceAuction }) {
     <a className={s.reel} href={liveHref(auction.store.code, auction.store.branchCode)} style={auction.imageUrl ? { backgroundImage: `url(${auction.imageUrl})` } : undefined}>
       <span className={s.tagAuction}><MpIcon name="gavel" className={s.tagIcon} />Subasta</span>
       <span className={s.reelFoot}>
-        <span className={s.reelStore}>{auction.store.name}</span>
+        <span className={`${s.reelStore} ${s.reelStoreAuction}`}>{auction.store.name}</span>
         <span className={s.reelTitle}>{auction.productName}</span>
         <span className={s.reelBid}>Puja actual {formatMoney(auction.price)}, termina en <Countdown endsAt={auction.endsAt} /></span>
         <span className={`${s.reelButton} ${s.reelButtonBid}`}>Pujar</span>

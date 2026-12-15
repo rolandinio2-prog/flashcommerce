@@ -89,7 +89,7 @@ Todos los lotes fueron aprobados por el usuario: M1, M2, T1, T2 y T3.
 - Validación del código (sección G): aprobado con observaciones. Resuelto:
   - el texto dice «navegador» en los dos tamaños; JrvCQ y cL6rA se actualizaron en Pencil.
 - Desvíos:
-  - «Mis pedidos» también está en la barra superior del celular, porque estas páginas no tienen barra inferior;
+  - ~~«Mis pedidos» también está en la barra superior del celular~~ (reemplazado el 2026-12-14: ver «Ajuste de Todas las tiendas»);
   - el estado viene del pedido, no del envío: «Listo» en lugar de «En camino»;
   - «Subasta activa» en la tarjeta de tienda: la API no lo informa, así que se muestra «Abierto» o «En vivo ahora»;
   - la tarjeta de subasta en el celular incluye «termina en mm:ss»;
@@ -100,7 +100,8 @@ Todos los lotes fueron aprobados por el usuario: M1, M2, T1, T2 y T3.
   - 56 px entre el filtro y la grilla, y botones del filtro con 16 de relleno en computadora;
   - el error trae el botón «Reintentar»;
   - desvío: sin tiendas muestra «Todavía no hay tiendas abiertas. Vuelve pronto.», que no tiene pantalla en Pencil;
-  - desvío: «Crear mi tienda» también sigue en la barra del celular (CzXbP solo tiene Volver y el buscador). Pendiente de decisión, porque la barra es compartida con los vivos y los pedidos.
+  - ajuste de «Todos los vivos» (rama feat/marketplace-todos-vivos, 2026-12-14), según TBrxg y oIQ5U: en el celular, reels con el título arriba y la tienda debajo, sin espectadores, sin tienda en las subastas y etiquetas sin punto ni martillo (igual que Xt6TO, así que también cambia el inicio); secciones sin subtítulo y separadas 28 px; en computadora, etiqueta de 12 px con punto de 8 px y tienda en peso 500; el error trae «Reintentar». Validador: APROBADO CON OBSERVACIONES; corregido el peso de la puja en celular (400) y el color de «personas mirando» en computadora (#E4E6EB). Pendiente (ya existía): el velo de los reels no coincide con Ct3xK y J7UVq9 (paradas y sombra superior en computadora);
+  - barra del celular (decisión del usuario, 2026-12-14): en las páginas con «Volver» (todos los vivos, todas las tiendas, mis pedidos y búsqueda) la barra es solo «Volver» y el buscador, en una fila, como oIQ5U, CzXbP, JrvCQ y Z95o5L. «Mis pedidos» y «Crear mi tienda» quedan solo en computadora y en el inicio. Esto reemplaza el desvío anterior de «Mis pedidos» en la barra del celular.
 
 ## Notas de validación
 ### M2 (2026-12-10): RECHAZADO, luego corregido
