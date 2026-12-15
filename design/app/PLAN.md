@@ -149,6 +149,15 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
   - Validador: 1.ª y 2.ª pasada APROBADO CON OBSERVACIONES, corregidas. Queda para la revisión de nHFYB: el ícono de «Entregar pedido» y la separación de la ayuda del código (hoy 16 px).
   - Desvío: la cabecera muestra el estado en lugar de «Llegaste hace 1 min». Pendiente de API: hora de llegada.
   - Pendiente de diseño: un marco «Cobro en efectivo, error» (monto que no alcanza, error al registrar). Con él se revisarán los textos «Procesando…», «Ingresa un monto válido que cubra el total a cobrar.» y «No se confirmó la operación. Revisa el mensaje de la entrega.».
+- Paso a código, revisión de `Código de entrega` (nHFYB) (2026-12-15, rama `feat/driver-codigo-entrega`). En el código es la vista `pod`. No hay más marcos de código (error, enviando). Corregido:
+  - el código se ve en 4 casillas de 68 px (separación 10, borde 1.5 `$borde-campo`, la siguiente con borde 2 `$tinta` al enfocar) sobre un único campo con etiqueta solo para lector de pantalla;
+  - «Llamar a Ana» va antes de la ayuda, y la ayuda es la nota con ícono de información sobre `$fondo` (16 px de la tarjeta, como en nHFYB);
+  - «Entregar pedido» lleva el ícono de círculo con visto (circle-check), no el visto suelto;
+  - arriba a la derecha: «Cobrado Bs N» cuando el pedido se cobró en efectivo; si no, el estado.
+  - Validador: APROBADO.
+  - Desvío: se quitó «No le pidas su código de recuperación.» de la ayuda porque nHFYB no lo tiene. Pendiente de decisión del usuario: si se quiere esa advertencia, hay que agregarla al diseño.
+  - Desvío ya existente: el enlace «Cancelar» bajo el botón, igual que en `cash`.
+  - Pendiente de diseño: un marco «Código de entrega, error». Hoy, con código inválido, las casillas se marcan en `--fp-warning` y aparece el mensaje. Detalle del .pen: las casillas usan `#8A909C` fijo en lugar de `$borde-campo`.
 
 ### Seguimiento, botón de ayuda (2026-12-13)
 - «¿Problemas con tu pedido?» (WlBh0 en `Seguimiento`) y «¿Dudas con tu devolución?» (FeB1t / T99xqh, recreadas: las anteriores TFLOU / fuUGe se perdieron al recargar el documento) ya están en código: abren el WhatsApp de la tienda (Administración, Tienda) con un mensaje que nombra el pedido. Si la tienda no cargó su WhatsApp, el botón no aparece. Cierra el desvío de la parte 3 («no hay a dónde llevar») y el de LQ5.
