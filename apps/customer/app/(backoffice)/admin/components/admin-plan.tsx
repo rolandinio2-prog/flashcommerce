@@ -8,6 +8,7 @@ import {
   createPlanPayment,
   getPlanPayment,
   getSellerPlan,
+  getSignupPlans,
   simulatePlanPaymentPaid,
   type PlanPayment,
   type SellerPlan,
@@ -20,9 +21,19 @@ const fmt = (d: string) => day.format(new Date(d.slice(0, 10) + "T00:00:00Z"));
 const bs = (n: number) => `Bs ${Number.isInteger(n) ? n : n.toFixed(2)}`;
 const message = (e: unknown) => (e instanceof Error ? e.message : "No pudimos completar la acción. Inténtalo de nuevo.");
 
-/** A4 «Mi plan» (design V4: MbQhP, u1H7b, W3acxO, xQeev, LJqqO, t7RRY). */
-export default function AdminPlan({ onPaid, onPaymentPaid }: { onPaid?: () => void; onPaymentPaid?: () => void } = {}) {
+/** Plan code to its products (COMMERCE, DELIVERY, LIVE) from the public plan list; null if it did not load. */
+type PlanProducts = Record<string, string[]> | null;
+const addsDeliveryTo = (products: PlanProducts, from: string, to: string) =>
+  Boolean(products && !products[from]?.includes("DELIVERY") && products[to]?.includes("DELIVERY"));
+
+/**
+ * A4 «Mi plan» (design V4: MbQhP, u1H7b, W3acxO, xQeev, LJqqO, t7RRY) and
+ * V6 «Mi plan, activar repartidores FastPay (computadora)» (yCD7H).
+ * `openDrivers`: opened from «Activar» in Envíos, so it shows the same upgrade card at once.
+ */
+export default function AdminPlan({ onPaid, onPaymentPaid, openDrivers = false }: { onPaid?: () => void; onPaymentPaid?: () => void; openDrivers?: boolean } = {}) {
   const [plan, setPlan] = useState<SellerPlan | null>(null);
+  const [products, setProducts] = useState<PlanProducts>(null);
   const [payment, setPaymentState] = useState<PlanPayment | null>(null);
   const setPayment = useCallback((p: PlanPayment | null) => {
     setPaymentState(p);
@@ -36,13 +47,33 @@ export default function AdminPlan({ onPaid, onPaymentPaid }: { onPaid?: () => vo
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const opener = useRef<HTMLButtonElement | null>(null);
+  const upgradeHeading = useRef<HTMLHeadingElement | null>(null);
   const cancel = () => { setConfirm(null); opener.current?.focus(); };
 
   useEffect(() => {
     const ctrl = new AbortController();
-    getSellerPlan(ctrl.signal).then(setPlan, (e: unknown) => { if (!ctrl.signal.aborted) setError(message(e)); });
+    const planP = getSellerPlan(ctrl.signal);
+    planP.then(setPlan, (e: unknown) => { if (!ctrl.signal.aborted) setError(message(e)); });
+    // Which plan brings FastPay drivers comes from the plan's products, never from its code.
+    const productsP = getSignupPlans(ctrl.signal).then((r) => Object.fromEntries(r.plans.map((p) => [p.code, p.products])) as Record<string, string[]>);
+    productsP.then(setProducts, () => undefined);
+    // Opened from «Activar» in Envíos: show the card of the cheapest plan that adds the drivers.
+    if (openDrivers) {
+      Promise.all([planP, productsP]).then(([p, prod]) => {
+        if (ctrl.signal.aborted) return;
+        const target = p.plans
+          .filter((x) => p.upgrades?.[x.code] && addsDeliveryTo(prod, p.planCode, x.code))
+          .sort((a, b) => a.monthlyPrice - b.monthlyPrice)[0];
+        if (target) setUpgradeTo(target);
+      }, () => undefined);
+    }
     return () => ctrl.abort();
-  }, []);
+  }, [openDrivers]);
+
+  // The drivers offer only exists while the current plan lacks DELIVERY (and the products are known).
+  const addsDrivers = (code: string) => Boolean(plan && addsDeliveryTo(products, plan.planCode, code));
+
+  useEffect(() => { if (upgradeTo) upgradeHeading.current?.focus(); }, [upgradeTo]);
 
   async function run<T>(fn: () => Promise<T>, then: (v: T) => void) {
     setBusy(true);
@@ -69,7 +100,7 @@ export default function AdminPlan({ onPaid, onPaymentPaid }: { onPaid?: () => vo
   if (payment) {
     return <PaymentView payment={payment} onUpdate={setPayment} onRetry={() => void pay(payment.kind === "UPGRADE" ? upgradeTo ?? undefined : undefined)} busy={busy} error={error}
       onSimulate={plan?.canSimulatePayment ? () => void run(() => simulatePlanPaymentPaid(payment.id), setPayment) : undefined}
-      onBack={() => { if (payment.status === "PAID" && onPaid) { onPaid(); return; } setPayment(null); void getSellerPlan().then(setPlan); }} />;
+      onBack={() => { if (payment.status === "PAID" && onPaid) { onPaid(); return; } setPayment(null); setUpgradeTo(null); void getSellerPlan().then(setPlan); }} />;
   }
   if (!plan) return error ? <p className={s.error} role="alert">{error}</p> : <p className={s.muted}>Cargando…</p>;
 
@@ -78,109 +109,122 @@ export default function AdminPlan({ onPaid, onPaymentPaid }: { onPaid?: () => vo
   if (!current || !next) return <p className={s.error} role="alert">No encontramos tu plan. Escríbenos para revisarlo.</p>;
   const suspended = plan.state === "SUSPENDED" || plan.state === "OVERDUE";
   const chip = suspended ? "Suspendida" : plan.trial ? "Prueba gratis" : plan.state === "GRACE" ? "Pago vencido" : "Al día";
+  const nextPay = fmt(plan.nextPeriod.from);
 
   let detail: string;
   if (suspended) detail = `Tu pago venció el ${fmt(plan.paidUntil)}. Tus clientes no pueden comprar hasta que pagues ${bs(next.monthlyPrice)}.`;
   else if (plan.trial) detail = `Gratis hasta el ${fmt(plan.paidUntil)}. Desde ese día, ${bs(next.monthlyPrice)} al mes.`;
   else if (plan.state === "GRACE") detail = `Tu pago venció el ${fmt(plan.paidUntil)}. Paga ${bs(next.monthlyPrice)} para que tu tienda siga abierta.`;
-  else detail = `Pagado hasta el ${fmt(plan.paidUntil)}. Después, ${bs(next.monthlyPrice)} al mes.`;
-  const payNote = suspended ? "Al pagar, tu tienda vuelve a abrir en el momento." : `Si pagas ahora, tu ${plan.trial ? "primer" : "próximo"} mes empieza el ${fmt(plan.nextPeriod.from)}.`;
+  else detail = `Pagado hasta el ${fmt(plan.paidUntil)}. Desde el ${nextPay}, ${bs(next.monthlyPrice)} al mes.`;
+  const payNote = suspended ? "Al pagar, tu tienda vuelve a abrir en el momento." : `Si pagas ahora, tu ${plan.trial ? "primer" : "próximo"} mes empieza el ${nextPay}.`;
+  const hasUpgrades = Boolean(plan.upgrades && Object.keys(plan.upgrades).length);
 
   return (
     <section className={s.page} aria-labelledby="plan-title">
       <h2 id="plan-title" className={s.title}>Mi plan</h2>
 
-      <div className={s.current}>
-        <div className={s.currentRow}>
-          <span className={s.muted}>Tu plan</span>
-          <span className={`${s.chip} ${suspended ? s.chipBad : plan.trial ? s.chipTrial : ""}`}>{chip}</span>
-        </div>
-        <p className={s.planName}>{current.name}</p>
-        <p className={s.detail}>{detail}</p>
-        {plan.nextPlanCode && plan.nextPlanCode !== plan.planCode && <p className={s.detail}>Desde tu próximo pago pasas al plan {next.name}.</p>}
-        {needPhone && (
-          <div className={s.field}>
-            <label htmlFor="plan-phone">Tu número de celular</label>
-            <input id="plan-phone" className={s.input} inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
-          </div>
-        )}
-        <button type="button" className={s.primary} disabled={busy} onClick={() => void pay()}>Pagar mi plan</button>
-        <p className={s.small}>{payNote}</p>
-        {error && <p className={s.error} role="alert">{error}</p>}
-      </div>
-
-      <h3 className={s.subtitle}>Cambiar de plan</h3>
-      <ul className={s.plans}>
-        {plan.plans.map((p) => {
-          const mine = p.code === (plan.nextPlanCode ?? plan.planCode);
-          const upgrade = !mine && p.code !== plan.planCode ? plan.upgrades?.[p.code] : undefined;
-          return (
-            <li key={p.code} className={`${s.plan} ${mine ? s.planMine : ""}`}>
-              <div className={s.planText}>
-                <p><strong>{p.name}</strong> <span className={s.price}>{bs(p.monthlyPrice)} al mes</span></p>
-                <p className={s.muted}>{p.description}</p>
-              </div>
-              {mine ? <span className={s.mine}>Tu plan</span> : upgrade ? (
-                <button type="button" className={s.secondary} disabled={busy} onClick={() => { setUpgradeTo(p); setConfirm(null); }} aria-label={`Activar ${p.name} ahora`}>Activar ahora</button>
-              ) : (
-                <button type="button" className={s.secondary} disabled={busy} onClick={(e) => { opener.current = e.currentTarget; setConfirm(p); }} aria-label={`Cambiar a ${p.name}`}>Cambiar</button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      <p className={s.small}>{plan.upgrades && Object.keys(plan.upgrades).length
-        ? "Subir de plan se activa al pagar la diferencia. Bajar de plan corre desde tu próximo pago."
-        : "Al cambiar de plan, el nuevo precio corre desde tu próximo pago."}</p>
-
-      {/* Design V6 `Mi plan, activar repartidores FastPay` (yCD7H). */}
-      {upgradeTo && plan.upgrades?.[upgradeTo.code] && (() => {
-        const q = plan.upgrades[upgradeTo.code];
-        const drivers = upgradeTo.code !== "COMPLETO";
-        return (
-          <section className={s.upgrade} aria-labelledby="upgrade-title">
-            <h3 id="upgrade-title" className={s.upgradeTitle}>{drivers ? "Activar repartidores FastPay" : `Activar ${upgradeTo.name}`}</h3>
-            <p className={s.muted}>Se activan apenas pagues. Pagas solo la diferencia por los días que quedan de tu mes.</p>
-            <dl className={s.upgradeRows}>
-              <div><dt>Diferencia de plan</dt><dd>{bs(q.difference)} al mes</dd></div>
-              <div><dt>Días que quedan, del {fmt(q.from)} al {fmt(q.to)}</dt><dd>{q.daysLeft} de {q.monthDays}</dd></div>
-              <div className={s.upgradeTotal}><dt>Pagas hoy</dt><dd>{bs(q.amount)}</dd></div>
-            </dl>
-            <p className={s.muted}>Desde el {fmt(new Date(Date.parse(q.to.slice(0, 10) + "T00:00:00Z") + 86400000).toISOString())} pagas {bs(upgradeTo.monthlyPrice)} al mes por {upgradeTo.name}.</p>
-            {needPhone && (
-              <div className={s.field}>
-                <label htmlFor="upgrade-phone">Tu número de celular</label>
-                <input id="upgrade-phone" className={s.input} inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+      <div className={s.layout}>
+        <div className={s.side}>
+          <div className={s.current}>
+            <div className={s.currentRow}>
+              <span className={s.currentMuted}>Tu plan</span>
+              <span className={`${s.chip} ${suspended ? s.chipBad : ""}`}>{chip}</span>
+            </div>
+            <p className={s.planName}>{current.name}</p>
+            <p className={s.currentDetail}>{detail}</p>
+            {plan.nextPlanCode && plan.nextPlanCode !== plan.planCode && <p className={s.currentDetail}>Desde tu próximo pago pasas al plan {next.name}.</p>}
+            {needPhone && !upgradeTo && (
+              <div className={`${s.field} ${s.fieldDark}`}>
+                <label htmlFor="plan-phone">Tu número de celular</label>
+                <input id="plan-phone" className={s.input} inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
               </div>
             )}
-            <div className={s.actions}>
-              <button type="button" className={s.secondary} onClick={() => setUpgradeTo(null)}>Cancelar</button>
-              <button type="button" className={s.primary} disabled={busy} onClick={() => void pay(upgradeTo)}>Pagar {bs(q.amount)} con QR y activar</button>
-            </div>
-          </section>
-        );
-      })()}
+            <button type="button" className={s.payPlan} disabled={busy} aria-busy={busy} onClick={() => void pay()}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4" /></svg>Pagar mi plan
+            </button>
+            <p className={s.currentSmall}>{payNote}</p>
+            {error && !upgradeTo && !confirm && <p className={s.errorDark} role="alert">{error}</p>}
+          </div>
 
-      {confirm && (
-        <div className={s.confirm} role="alertdialog" aria-modal="false" aria-labelledby="plan-confirm" onKeyDown={(e) => { if (e.key === "Escape") cancel(); }}>
-          <p id="plan-confirm"><strong>Cambiar a {confirm.name}: {bs(confirm.monthlyPrice)} al mes desde tu próximo pago</strong></p>
-          <div className={s.actions}>
-            <button type="button" className={s.secondary} onClick={cancel}>Cancelar</button>
-            <button type="button" className={s.primary} disabled={busy} autoFocus onClick={() => void run(() => changeSellerPlan(confirm.code), (p) => { setPlan(p); setConfirm(null); })}>Confirmar cambio</button>
+          <div className={s.paymentsCard}>
+            <h3 className={s.cardTitle}>Tus pagos</h3>
+            {plan.payments.length === 0 ? (
+              <p className={s.muted}>Todavía no hiciste pagos. Tu primer pago vence el {fmt(plan.paidUntil)}.</p>
+            ) : (
+              <ul className={s.payments}>
+                {plan.payments.map((p) => (
+                  <li key={p.paidAt}>{fmt(p.paidAt)}: <span className={s.num}>{bs(p.amount)}</span>, plan {p.planName}, pagado con QR.</li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
-      )}
 
-      <h3 className={s.subtitle}>Tus pagos</h3>
-      {plan.payments.length === 0 ? (
-        <p className={s.muted}>Todavía no hiciste pagos. Tu primer pago vence el {fmt(plan.paidUntil)}.</p>
-      ) : (
-        <ul className={s.payments}>
-          {plan.payments.map((p) => (
-            <li key={p.paidAt}><span>{fmt(p.paidAt)}, plan {p.planName}</span><span className={s.price}>{bs(p.amount)}</span></li>
-          ))}
-        </ul>
-      )}
+        <div className={s.main}>
+          <h3 className={s.subtitle}>Cambiar de plan</h3>
+          <ul className={s.plans}>
+            {plan.plans.map((p) => {
+              const mine = p.code === (plan.nextPlanCode ?? plan.planCode);
+              const upgrade = !mine && p.code !== plan.planCode ? plan.upgrades?.[p.code] : undefined;
+              return (
+                <li key={p.code} className={s.plan}>
+                  <div className={s.planText}>
+                    <p><strong>{p.name}</strong> <span className={s.price}>{bs(p.monthlyPrice)} al mes</span></p>
+                    <p className={s.muted}>{p.description}</p>
+                  </div>
+                  {mine ? <span className={s.mine}>Tu plan</span> : upgrade ? (
+                    <button type="button" className={s.activate} disabled={busy} aria-expanded={upgradeTo?.code === p.code} aria-controls="upgrade-card"
+                      onClick={() => { setUpgradeTo(p); setConfirm(null); setError(null); }} aria-label={`Activar ${p.name} ahora`}>Activar ahora</button>
+                  ) : (
+                    <button type="button" className={s.change} disabled={busy} onClick={(e) => { opener.current = e.currentTarget; setUpgradeTo(null); setConfirm(p); }} aria-label={`Cambiar a ${p.name}`}>Cambiar</button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <p className={s.small}>{hasUpgrades
+            ? "Subir de plan se activa al pagar la diferencia. Bajar de plan corre desde tu próximo pago."
+            : "Al cambiar de plan, el nuevo precio corre desde tu próximo pago."}</p>
+
+          {/* Design V6 `Mi plan, activar repartidores FastPay` (yCD7H). */}
+          {upgradeTo && plan.upgrades?.[upgradeTo.code] && (() => {
+            const q = plan.upgrades[upgradeTo.code];
+            const after = fmt(new Date(Date.parse(q.to.slice(0, 10) + "T00:00:00Z") + 86400000).toISOString());
+            return (
+              <section id="upgrade-card" className={s.upgrade} aria-labelledby="upgrade-title">
+                <h3 id="upgrade-title" ref={upgradeHeading} tabIndex={-1} className={s.upgradeTitle}>{addsDrivers(upgradeTo.code) ? "Activar repartidores FastPay" : `Activar ${upgradeTo.name}`}</h3>
+                <p className={s.muted}>Se activan apenas pagues. Pagas solo la diferencia por los días que quedan de tu mes.</p>
+                <dl className={s.upgradeRows}>
+                  <div><dt>Diferencia de plan</dt><dd>{bs(q.difference)} al mes</dd></div>
+                  <div><dt>Días que quedan, del {fmt(q.from)} al {fmt(q.to)}</dt><dd>{q.daysLeft} de {q.monthDays}</dd></div>
+                  <div className={s.upgradeTotal}><dt>Pagas hoy</dt><dd>{bs(q.amount)}</dd></div>
+                </dl>
+                <p className={s.muted}>Desde el {after} pagas {bs(upgradeTo.monthlyPrice)} al mes por {upgradeTo.name}.</p>
+                {needPhone && (
+                  <div className={s.field}>
+                    <label htmlFor="upgrade-phone">Tu número de celular</label>
+                    <input id="upgrade-phone" className={s.input} inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                  </div>
+                )}
+                {error && <p className={s.error} role="alert">{error}</p>}
+                <button type="button" className={s.payUpgrade} disabled={busy} aria-busy={busy} onClick={() => void pay(upgradeTo)}>Pagar <span className={s.num}>{bs(q.amount)}</span> con QR y activar</button>
+                <button type="button" className={s.back} onClick={() => { setUpgradeTo(null); setError(null); }}>Cancelar</button>
+              </section>
+            );
+          })()}
+
+          {confirm && (
+            <div className={s.confirm} role="alertdialog" aria-modal="false" aria-labelledby="plan-confirm" onKeyDown={(e) => { if (e.key === "Escape") cancel(); }}>
+              <p id="plan-confirm"><strong>Cambiar a {confirm.name}: {bs(confirm.monthlyPrice)} al mes desde tu próximo pago</strong></p>
+              <div className={s.actions}>
+                <button type="button" className={s.secondary} onClick={cancel}>Cancelar</button>
+                <button type="button" className={s.primary} disabled={busy} autoFocus onClick={() => void run(() => changeSellerPlan(confirm.code), (p) => { setPlan(p); setConfirm(null); })}>Confirmar cambio</button>
+              </div>
+              {error && <p className={s.error} role="alert">{error}</p>}
+            </div>
+          )}
+        </div>
+      </div>
     </section>
   );
 }

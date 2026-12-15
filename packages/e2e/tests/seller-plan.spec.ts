@@ -62,5 +62,5 @@ test('seller plan: trial, plan change and one month paid with QR', async ({ page
 
   await page.getByRole('button', { name: 'Volver a Mi plan' }).click();
   await expect(page.getByText('Al día')).toBeVisible();
-  await expect(page.getByText(/plan Completo$/)).toBeVisible();
+  await expect(page.getByText(/plan Completo, pagado con QR\.$/)).toBeVisible();
 });

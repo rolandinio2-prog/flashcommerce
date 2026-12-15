@@ -664,3 +664,20 @@ Desvíos:
   - **Checkout:** la opción sigue diciendo «Delivery», porque la comparten todas las tiendas, y la nota dice «La tienda».
 - Las 3 tiendas de producción tienen el producto DELIVERY activo, así que hoy ninguna cambia de comportamiento.
 - Validador sección G (2026-12-14): APROBADO CON OBSERVACIONES. Corregido: la ayuda de Administración dice «Delivery», igual que el checkout; Mi plan dice «Desde el {fecha} pagas…»; Ops dice «ve el link de seguimiento de {empresa}»; se quitaron los colores de respaldo de los tokens. Sin probar todavía en el navegador ni en staging.
+
+### V6, Mi plan contra yCD7H (2026-12-14), rama feat/admin-plan-repartidores
+- `admin-plan.tsx` se ajustó a yCD7H (y a MbQhP en una columna):
+  - dos columnas desde 1024 px: plan actual y «Tus pagos» a la izquierda (440), «Cambiar de plan» y la tarjeta a la derecha;
+  - banda del plan actual en $tinta, chip verde, botón blanco «Pagar mi plan» con icono QR;
+  - filas de plan sin borde, con «Tu plan» en $fondo y «Cambiar» / «Activar ahora» en $primario-suave;
+  - «Tus pagos» en tarjeta, con el texto «{fecha}: Bs X, plan Y, pagado con QR.»;
+  - botón «Pagar Bs X con QR y activar» de ancho completo y 48 px.
+- «Activar» en Administración, Envíos, abre Mi plan con la misma tarjeta ya abierta (prop `openDrivers`), la del plan más barato que suma DELIVERY.
+- Gating: el título «Activar repartidores FastPay» solo sale si el plan actual no tiene DELIVERY y el destino sí. Los productos de cada plan salen de `GET /signup/plans` (ya público), porque la API de Mi plan no los trae. Si esa lista no carga, la tarjeta dice «Activar {plan}». Ya no se decide por el código COMPLETO.
+- Desvíos (pendientes de decisión del usuario):
+  - **Productos por plan:** la API de Mi plan no devuelve `products`; se leen de `/signup/plans`. Propuesta: agregar `products` a `plans` en `seller-plan.service.ts` (una columna más en el select) y dejar de llamar a signup.
+  - **«Cancelar»** bajo el botón de pago de la tarjeta: no está en yCD7H; es la única forma de cerrarla.
+  - **«Activar ahora»** en $primario-texto en lugar de $rojo: $rojo sobre $primario-suave da 4.4:1 a 13 px.
+  - **#c9cdd6** para el texto secundario sobre $tinta, fuera de tokens (igual que el .pen y que `admin-first-steps`). Propuesta: un token nuevo.
+  - La barra superior con flecha no se programa: la sección vive en el shell de Administración.
+- Validador (2026-12-14): APROBADO CON OBSERVACIONES en dos pasadas. Corregido: el error ya no se muestra dos veces; «Pago vencido» sigue en verde como antes. Sin probar en el navegador.

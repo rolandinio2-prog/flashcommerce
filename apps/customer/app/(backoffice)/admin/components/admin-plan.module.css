@@ -1,20 +1,43 @@
-/* A4 «Mi plan» (design/marketplace V4: MbQhP, u1H7b, W3acxO, xQeev, LJqqO, t7RRY). */
+/* A4 «Mi plan» (design/marketplace V4: MbQhP, u1H7b, W3acxO, xQeev, LJqqO, t7RRY; V6 yCD7H). */
 .page { display: flex; flex-direction: column; gap: 12px; max-width: 640px; }
+/* yCD7H: plan and payments on the left (440), changing plan on the right. One column under 1024. */
+.page:has(> .layout) { max-width: 1200px; }
+.layout { display: flex; flex-direction: column; gap: 20px; }
+.side, .main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.side { display: contents; }
+.side > .current { order: 0; }
+.main { order: 1; }
+.side > .paymentsCard { order: 2; }
+@media (min-width: 1024px) {
+  .layout { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .side { display: flex; gap: 20px; }
+  .side > .current, .main, .side > .paymentsCard { order: 0; }
+}
 .title { margin: 0; font-size: 20px; font-weight: 700; color: var(--tinta); }
 .bigTitle { margin: 0; font-size: 24px; font-weight: 700; color: var(--tinta); }
-.subtitle { margin: 8px 0 0; font-size: 16px; font-weight: 700; color: var(--tinta); }
+.subtitle { margin: 0; font-size: 18px; font-weight: 700; color: var(--tinta); }
+.cardTitle { margin: 0; font-size: 16px; font-weight: 700; color: var(--tinta); }
 .muted { margin: 0; font-size: 13px; color: var(--piedra); }
 .small { margin: 0; font-size: 12px; color: var(--piedra); }
 .detail { margin: 0; font-size: 14px; color: var(--tinta); }
 .error { margin: 0; font-size: 13px; font-weight: 600; color: var(--error, #c62828); }
 .price, .num, .amount { font-variant-numeric: tabular-nums; }
 
-.current { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 20px; background: var(--blanco); }
-.currentRow { display: flex; justify-content: space-between; align-items: center; }
-.chip { padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; background: var(--ok-suave); color: var(--tinta); }
-.chipTrial { background: var(--primario-suave); color: var(--primario-texto); }
-.chipBad { background: var(--error-suave, #fdecec); color: var(--error, #c62828); }
-.planName { margin: 0; font-size: 22px; font-weight: 700; color: var(--tinta); }
+/* Dark band as in MbQhP and yCD7H; #c9cdd6 is the muted text on $tinta, as in admin-first-steps (.trialText). */
+.current { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 20px; background: var(--tinta); color: var(--blanco); }
+.currentRow { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.currentMuted { font-size: 13px; color: #c9cdd6; }
+.currentDetail { margin: 0; font-size: 14px; color: #c9cdd6; }
+.currentSmall { margin: 0; font-size: 12px; color: #c9cdd6; }
+.chip { padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; background: var(--ok); color: var(--blanco); }
+.chipBad { background: var(--primario); color: var(--blanco); }
+.planName { margin: 0; font-size: 22px; font-weight: 700; color: var(--blanco); }
+.payPlan { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--blanco); color: var(--tinta); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.payPlan:disabled { opacity: 0.6; cursor: default; }
+.payPlan:focus-visible { outline: 2px solid var(--blanco); outline-offset: 2px; }
+.fieldDark label { color: var(--blanco); }
+.errorDark { margin: 0; font-size: 13px; font-weight: 600; color: var(--blanco); }
+.paymentsCard { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; background: var(--blanco); }
 
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field label { font-size: 13px; font-weight: 600; color: var(--tinta); }
@@ -27,19 +50,23 @@
 .primary:focus-visible, .secondary:focus-visible, .back:focus-visible, .input:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
 
 .plans { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.plan { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--linea); border-radius: 14px; background: var(--blanco); }
-.planMine { border: 2px solid var(--primario); }
-.planText { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.plan { display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 14px; background: var(--blanco); }
+.planText { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .planText p { margin: 0; font-size: 15px; color: var(--tinta); }
 .planText .price { font-size: 13px; color: var(--piedra); font-weight: 400; }
-.mine { font-size: 13px; font-weight: 600; color: var(--primario-texto); }
+.mine, .change, .activate { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.mine { background: var(--fondo); color: var(--piedra); }
+.change, .activate { background: var(--primario-suave); color: var(--primario-texto); cursor: pointer; }
+.activate { padding: 0 12px; font-size: 13px; }
+.change:disabled, .activate:disabled { opacity: 0.6; cursor: default; }
+.change:focus-visible, .activate:focus-visible, .payUpgrade:focus-visible, .upgradeTitle:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
 
 .confirm { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; background: var(--primario-suave); }
 .confirm p { margin: 0; font-size: 14px; color: var(--tinta); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 
 .payments { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.payments li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--blanco); font-size: 14px; color: var(--tinta); }
+.payments li { font-size: 13px; color: var(--piedra); }
 
 .back { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--primario-texto); cursor: pointer; }
 .card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px 16px; border-radius: 20px; background: var(--blanco); text-align: center; }
@@ -68,3 +95,6 @@
 .upgradeTotal { padding-top: 10px; border-top: 1px solid var(--linea); }
 .upgradeTotal dt { font-size: 15px; font-weight: 600; color: var(--tinta); }
 .upgradeTotal dd { font-size: 18px; font-weight: 700; }
+.payUpgrade { min-height: 48px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--primario); color: var(--blanco); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.payUpgrade:disabled { opacity: 0.6; cursor: default; }
+.upgrade .back { align-self: center; }
