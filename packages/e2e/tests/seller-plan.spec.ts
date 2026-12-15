@@ -60,7 +60,8 @@ test('seller plan: trial, plan change and one month paid with QR', async ({ page
   await expect(page.getByRole('heading', { name: 'Recibimos tu pago' })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText(/^Pagaste Bs 350\. Tu plan Completo está activo hasta el /)).toBeVisible();
 
-  await page.getByRole('button', { name: 'Volver a Mi plan' }).click();
+  // The top arrow and the bottom button share the name; use the bottom button (xQeev).
+  await page.getByRole('button', { name: 'Volver a Mi plan' }).last().click();
   await expect(page.getByText('Al día')).toBeVisible();
   await expect(page.getByText(/plan Completo, pagado con QR\.$/)).toBeVisible();
 });

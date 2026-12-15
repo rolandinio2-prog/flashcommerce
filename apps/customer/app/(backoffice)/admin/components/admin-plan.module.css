@@ -1,3 +1,4 @@
+/* #E0A526 (waiting dot, u1H7b) is the documented amber of admin-first-steps. */
 /* A4 «Mi plan» (design/marketplace V4: MbQhP, u1H7b, W3acxO, xQeev, LJqqO, t7RRY; V6 yCD7H). */
 .page { display: flex; flex-direction: column; gap: 12px; max-width: 640px; }
 /* yCD7H: plan and payments on the left (440), changing plan on the right. One column under 1024. */
@@ -15,11 +16,11 @@
 }
 .title { margin: 0; font-size: 20px; font-weight: 700; color: var(--tinta); }
 .bigTitle { margin: 0; font-size: 24px; font-weight: 700; color: var(--tinta); }
-.subtitle { margin: 0; font-size: 18px; font-weight: 700; color: var(--tinta); }
+.subtitle { margin: 0; font-size: 16px; font-weight: 700; color: var(--tinta); }
+@media (min-width: 1024px) { .subtitle { font-size: 18px; } }
 .cardTitle { margin: 0; font-size: 16px; font-weight: 700; color: var(--tinta); }
 .muted { margin: 0; font-size: 13px; color: var(--piedra); }
 .small { margin: 0; font-size: 12px; color: var(--piedra); }
-.detail { margin: 0; font-size: 14px; color: var(--tinta); }
 .error { margin: 0; font-size: 13px; font-weight: 600; color: var(--error, #c62828); }
 .price, .num, .amount { font-variant-numeric: tabular-nums; }
 
@@ -30,7 +31,10 @@
 .currentDetail { margin: 0; font-size: 14px; color: #c9cdd6; }
 .currentSmall { margin: 0; font-size: 12px; color: #c9cdd6; }
 .chip { padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; background: var(--ok); color: var(--blanco); }
-.chipBad { background: var(--primario); color: var(--blanco); }
+/* LJqqO: suspended band in $primario-texto, white text, white chip. */
+.currentBad { background: var(--primario-texto); }
+.currentBad .currentMuted, .currentBad .currentDetail, .currentBad .currentSmall { color: var(--blanco); }
+.chipBad { background: var(--blanco); color: var(--primario-texto); }
 .planName { margin: 0; font-size: 22px; font-weight: 700; color: var(--blanco); }
 .payPlan { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--blanco); color: var(--tinta); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .payPlan:disabled { opacity: 0.6; cursor: default; }
@@ -52,10 +56,13 @@
 .plans { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .plan { display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 14px; background: var(--blanco); }
 .planText { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.planHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
 .planText p { margin: 0; font-size: 15px; color: var(--tinta); }
 .planText .price { font-size: 13px; color: var(--piedra); font-weight: 400; }
 .mine, .change, .activate { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; }
-.mine { background: var(--fondo); color: var(--piedra); }
+.mine { background: var(--fondo); color: var(--piedra); padding: 0 12px; font-size: 13px; }
+/* yCD7H (computadora): «Tu plan» 14 px, padding 14; MbQhP/LJqqO: 13 px, padding 12. */
+@media (min-width: 1024px) { .mine { padding: 0 14px; font-size: 14px; } }
 .change, .activate { background: var(--primario-suave); color: var(--primario-texto); cursor: pointer; }
 .activate { padding: 0 12px; font-size: 13px; }
 .change:disabled, .activate:disabled { opacity: 0.6; cursor: default; }
@@ -69,22 +76,34 @@
 .payments li { font-size: 13px; color: var(--piedra); }
 
 .back { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--primario-texto); cursor: pointer; }
-.card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px 16px; border-radius: 20px; background: var(--blanco); text-align: center; }
+.card { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px; border-radius: 20px; background: var(--blanco); text-align: center; }
 .amount { margin: 0; font-size: 32px; font-weight: 700; color: var(--tinta); }
-.qr { width: 220px; max-width: 100%; padding: 12px; border: 1px solid var(--linea); border-radius: 14px; background: var(--blanco); }
+.qrFrame { padding: 8px; border-radius: 20px; background: var(--fondo); max-width: 100%; }
+.qr { width: 220px; max-width: 100%; padding: 12px; border-radius: 14px; background: var(--blanco); }
 .qr img { width: 100%; display: block; }
 .qrOld { opacity: 0.25; }
 .qrEmpty { display: block; aspect-ratio: 1; }
-.timer { margin: 0; font-size: 13px; color: var(--piedra); }
-.waiting { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--tinta); }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); animation: pulse 1.4s ease-in-out infinite; }
+.timer { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--piedra); }
+.waiting { margin: 0; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 8px; background: var(--fondo); font-size: 13px; font-weight: 600; color: var(--tinta); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #E0A526; animation: pulse 1.4s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
-.steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--tinta); }
-.bottom { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px 0; background: var(--fondo); }
+.steps { margin: 0; padding: 16px 16px 16px 36px; border-radius: 14px; background: var(--blanco); display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--tinta); }
+.bottom { position: sticky; bottom: 0; align-self: stretch; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; background: var(--blanco); }
+.bottom .primary, .download { min-height: 48px; }
+.withIcon, .download { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.download { padding: 0 16px; border: 0; border-radius: 12px; background: var(--fondo); color: var(--tinta); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.download:focus-visible, .backIcon:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
+/* u1H7b top bar: arrow (44) + title + plan. */
+.payHead { display: flex; align-items: center; gap: 4px; }
+.backIcon { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--tinta); cursor: pointer; }
+.payDetail { margin: 0; font-size: 14px; color: var(--piedra); }
+.paidDetail { margin: 0; font-size: 15px; color: var(--piedra); }
 
-.paid { align-items: center; text-align: center; padding-top: 24px; }
-.paidIcon { width: 64px; height: 64px; border-radius: 32px; display: grid; place-items: center; background: var(--ok); color: var(--blanco); }
+.paid { align-items: center; text-align: center; padding-bottom: 0; }
+.paidHead { align-self: stretch; text-align: left; margin-bottom: 36px; }
+.payTitle { margin: 0; font-size: 17px; font-weight: 700; color: var(--tinta); }
+.paidIcon { width: 72px; height: 72px; border-radius: 20px; display: grid; place-items: center; background: var(--ok-suave); color: var(--ok); }
 
 /* V6 «Activar repartidores FastPay» (yCD7H): pay the difference and the plan is active at once. */
 .upgrade { display: flex; flex-direction: column; gap: 14px; padding: 20px; border: 2px solid var(--primario); border-radius: 14px; background: var(--blanco); }
