@@ -37,6 +37,7 @@ Un pedido del tipo «crea la página X de la app Y», a veces con los IDs de nod
 ## Reglas
 - Trabaja en la rama actual si no es `main`. Si estás en `main`, crea una rama `feat/<area>-<pagina>`. Nunca hagas `git commit`, `git push` ni merge.
 - No leas `apps/api/.env`, no imprimas secretos y no borres contenedores Docker.
+- **Nada de un negocio concreto en el código** (códigos, nombres, colores, fotos, valores por defecto). Los nombres del .pen, como «Mr. Pollo», son ejemplos: el dato sale de la API. Regla completa en `flashcommerce-contexto` §5.
 - No cambies tokens, textos aprobados ni diseños sin la decisión del usuario.
 - **Textos de seguridad, legales o de dinero no se quitan** aunque falten en el diseño (por ejemplo «No le pidas su código de recuperación.»). Mantenlos y anótalos como pendiente de sumar al .pen; si crees que sobran, pregunta.
 - No toques `apps/api` salvo que el pedido lo diga. Un dato que la API no da es un pendiente, no un cambio de API.

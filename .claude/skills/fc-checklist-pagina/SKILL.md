@@ -23,6 +23,7 @@ Marca cada punto con OK, FALLA o N/A y su evidencia (archivo:línea, comando o c
 ## B. Gating (ver `flashcommerce-contexto` §3 y §4)
 
 - [ ] La página o pestaña se muestra u oculta solo con `permissions`, `products`, `services` o los estados de sucursal. Nunca con el rubro ni con el nombre de la tienda.
+- [ ] Ningún código, nombre, color o imagen de un negocio concreto en el código (`git diff main | grep -nE "^\+.*(POLLO001|ROPA001|SUC001)"` sale vacío, salvo pruebas). La página sirve para un negocio recién creado, sin logo, color ni productos.
 - [ ] Mismo criterio que `ops-strip.tsx`:
   - sin permiso, oculta;
   - sin `services` (API antigua), visible;

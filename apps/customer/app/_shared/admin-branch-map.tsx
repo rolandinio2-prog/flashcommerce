@@ -5,7 +5,7 @@ import {containMapGestures} from '../../lib/map-gestures';
 import styles from './admin-branch-location.module.css';
 export type BranchPoint={latitude:number;longitude:number};
 /** `fallbackCenter` centers the map (without choosing a point) while `point` is still empty. */
-export default function AdminBranchMap({point,onChange,disabled,tenantCode,fallbackCenter}:{tenantCode:string;point:BranchPoint|null;onChange:(p:BranchPoint)=>void;disabled:boolean;fallbackCenter?:BranchPoint|null}) {
+export default function AdminBranchMap({point,onChange,disabled,fallbackCenter}:{point:BranchPoint|null;onChange:(p:BranchPoint)=>void;disabled:boolean;fallbackCenter?:BranchPoint|null}) {
   const container=useRef<HTMLDivElement>(null),map=useRef<google.maps.Map|null>(null),alive=useRef(false),manual=useRef(0);
   const onChangeRef=useRef(onChange),disabledRef=useRef(disabled);
   const initial=useRef(point),gpsBusy=useRef(false);
@@ -42,7 +42,7 @@ export default function AdminBranchMap({point,onChange,disabled,tenantCode,fallb
       onChangeRef.current(p);map.current?.setCenter({lat:p.latitude,lng:p.longitude});map.current?.setZoom(18);
     },()=>{if(alive.current){gpsBusy.current=false;setLocating(false);setError('No pudimos obtener tu ubicación. Puedes elegirla en el mapa o ingresar las coordenadas.');}}, {enableHighAccuracy:true,timeout:10000,maximumAge:0});
   }
-  return <><div className={styles.mapShell}><div className={styles.mapArea}><div ref={container} className={styles.map} aria-label="Mapa de ubicación de la sucursal"/>{ready&&(tenantCode==='POLLO001'?<span aria-hidden="true" className={styles.pin} style={{width:64,height:64,marginTop:3}}><img src="/images/maps/mr-pollo-branch-pin-v1.png" width={64} height={64} alt="" draggable={false} style={{display:'block'}}/></span>:<span aria-hidden="true" className={styles.pin}>📍</span>)}{disabled&&<div className={styles.mapBlock}>Edición deshabilitada</div>}</div>
+  return <><div className={styles.mapShell}><div className={styles.mapArea}><div ref={container} className={styles.map} aria-label="Mapa de ubicación de la sucursal"/>{ready&&<span aria-hidden="true" className={styles.pin}>📍</span>}{disabled&&<div className={styles.mapBlock}>Edición deshabilitada</div>}</div>
     <div className={styles.mapBar}><span className={styles.hint}>{ready?'Toca el mapa o muévelo hasta la puerta del local.':error?'Mapa no disponible':'Cargando mapa…'}</span><button type="button" className={styles.secondary} onClick={locate} disabled={!ready||disabled||locating}>{locating?'Ubicando…':'Usar mi ubicación'}</button></div></div>
     {error&&<p role="status" className={`${styles.notice} ${styles.error}`}>{error}</p>}<p className={styles.hint}>Usa tu ubicación solo si estás en la sucursal. Revisa el punto antes de guardar.</p></>;
 }

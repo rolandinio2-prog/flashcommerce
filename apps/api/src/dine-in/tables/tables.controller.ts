@@ -78,7 +78,7 @@ export class TablesController {
   //
   // Ejemplo:
   //
-  // /api/v1/tables?tenant=POLLO001&branch=SUC001
+  // /api/v1/tables?tenant=TIENDA01&branch=CENTRAL
   // =======================================================
 
   @Get()
@@ -110,7 +110,7 @@ export class OpsTablesController {
   //
   // Ejemplo:
   //
-  // /api/v1/ops/tables?tenant=POLLO001&branch=SUC001
+  // /api/v1/ops/tables?tenant=TIENDA01&branch=CENTRAL
   // =======================================================
 
   @Get()

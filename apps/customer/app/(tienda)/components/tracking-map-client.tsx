@@ -535,7 +535,6 @@ type MapPoint = {
 };
 
 type TrackingMapClientProps = {
-  tenantCode: string;
   trackingToken: string;
   driverPosition: MapPoint | null;
   /** Pencil upP4o: the last GPS position is old, so the rider marker turns grey. */
@@ -546,7 +545,7 @@ type TrackingMapClientProps = {
 };
 
 export default function TrackingMapClient({
-  tenantCode, trackingToken, driverPosition, driverStale = false, branchOrigin,
+  trackingToken, driverPosition, driverStale = false, branchOrigin,
   destination,
   encodedPolyline,
 }: TrackingMapClientProps) {
@@ -661,8 +660,8 @@ export default function TrackingMapClient({
         if (destinationLatLng) bounds.extend(destinationLatLng);
         if (branchLatLng) {
           mapObjects.push(new google.maps.Marker({map, position: branchLatLng,
-            label: tenantCode === 'POLLO001' ? undefined : "S", title: "Sucursal: " + branchOrigin!.name,
-            icon: tenantCode === 'POLLO001' ? {url: "/images/maps/mr-pollo-branch-pin-v1.png", scaledSize: new google.maps.Size(64,64), anchor: new google.maps.Point(32,61)} : {path: google.maps.SymbolPath.CIRCLE, scale: 14, fillColor: "#60a5fa", fillOpacity: 1, strokeColor: "#1e40af", strokeWeight: 2}, zIndex: 3}));
+            label: "S", title: "Sucursal: " + branchOrigin!.name,
+            icon: {path: google.maps.SymbolPath.CIRCLE, scale: 14, fillColor: "#60a5fa", fillOpacity: 1, strokeColor: "#1e40af", strokeWeight: 2}, zIndex: 3}));
           bounds.extend(branchLatLng);
         }
 
@@ -791,7 +790,7 @@ const fcG4102Progress = fcG4114GuardProgress(
       }
     };
   }, [
-    tenantCode, trackingToken,
+    trackingToken,
     destination?.latitude,
     destination?.longitude,
     branchOrigin?.latitude,
@@ -811,7 +810,7 @@ const fcG4102Progress = fcG4114GuardProgress(
       style={{touchAction:"none",overscrollBehavior:"contain"}}
       aria-label="Mapa del seguimiento del delivery"
     />
-    <p style={{fontSize:12,margin:"6px 0",color:"#475569"}}>{branchOrigin ? `S: ${tenantCode === 'POLLO001' ? "Mr. Pollo, " : ""}${branchOrigin.name}. ` : ""}{destination ? "D: punto de entrega." : ""}{driverPosition ? " R: repartidor." : ""}</p>
+    <p style={{fontSize:12,margin:"6px 0",color:"#475569"}}>{branchOrigin ? `S: ${branchOrigin.name}. ` : ""}{destination ? "D: punto de entrega." : ""}{driverPosition ? " R: repartidor." : ""}</p>
     {loadError ? <p role="alert">{loadError}</p> : null}
     </>
   );

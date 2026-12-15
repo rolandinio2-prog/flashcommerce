@@ -40,7 +40,8 @@ PUBLIC_CHECKS = [('app.fastpay.com.bo', '/', 200), ('ops.fastpay.com.bo', '/ops'
                  ('app.fastpay.com.bo', '/live/NADIE/X/qr', 200),
                  ('api.fastpay.com.bo', '/api/v1/driver/push-devices', 404),  # POST-only route: GET is 404 before and after
                  ('api.fastpay.com.bo', '/api/v1/driver/notices', 401),
-                 ('api.fastpay.com.bo', '/api/v1/catalog/services?tenant=POLLO001&branch=SUC001', 200),
+                 # No check names a real store: production data can be emptied without breaking a release.
+                 ('api.fastpay.com.bo', '/api/v1/catalog/services?tenant=NADIE&branch=X', 404),
                  ('app.fastpay.com.bo', '/tiendas', 200),
                  ('api.fastpay.com.bo', '/api/v1/catalog/stores', 200),
                  ('app.fastpay.com.bo', '/.well-known/assetlinks.json', 200)]

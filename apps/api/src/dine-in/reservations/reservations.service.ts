@@ -5,6 +5,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+
+import { requireScopeCode } from '../../core/scope-code';
 import { randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
 
@@ -342,8 +344,8 @@ export class ReservationsService {
     durationMinutesInput: string | undefined,
     partySizeInput: string | undefined,
   ): Promise<ReservationAvailabilityResponse> {
-    const tenant = this.normalizeCode(tenantCode, 'POLLO001');
-    const branch = this.normalizeCode(branchCode, 'SUC001');
+    const tenant = requireScopeCode(tenantCode, 'tenant');
+    const branch = requireScopeCode(branchCode, 'branch');
     const partySize = this.parseInteger(partySizeInput, 'partySize', 1, 50);
     const durationMinutes = this.parseDuration(durationMinutesInput);
     const window = this.parseFutureWindow(reservedForInput, durationMinutes);
@@ -458,8 +460,8 @@ export class ReservationsService {
   async createReservation(
     input: CreateReservationInput | undefined,
   ): Promise<CreateReservationResponse> {
-    const tenant = this.normalizeCode(input?.tenantCode, 'POLLO001');
-    const branch = this.normalizeCode(input?.branchCode, 'SUC001');
+    const tenant = requireScopeCode(input?.tenantCode, 'tenant');
+    const branch = requireScopeCode(input?.branchCode, 'branch');
     const tableId = this.requireUuid(input?.tableId, 'tableId');
     const partySize = this.parseInteger(input?.partySize, 'partySize', 1, 50);
     const durationMinutes = this.parseDuration(input?.durationMinutes);
@@ -665,8 +667,8 @@ export class ReservationsService {
     toInput: string | undefined,
     statusInput: string | undefined,
   ): Promise<OperationalReservationsResponse> {
-    const tenant = this.normalizeCode(tenantCode, 'POLLO001');
-    const branch = this.normalizeCode(branchCode, 'SUC001');
+    const tenant = requireScopeCode(tenantCode, 'tenant');
+    const branch = requireScopeCode(branchCode, 'branch');
     const now = Date.now();
     const from = this.parseOptionalDate(
       fromInput,
@@ -733,8 +735,8 @@ export class ReservationsService {
     tenantCode: string | undefined,
     branchCode: string | undefined,
   ): Promise<UpdateReservationStatusResponse> {
-    const tenant = this.normalizeCode(tenantCode, 'POLLO001');
-    const branch = this.normalizeCode(branchCode, 'SUC001');
+    const tenant = requireScopeCode(tenantCode, 'tenant');
+    const branch = requireScopeCode(branchCode, 'branch');
     const targetStatus = this.parseOperationalTargetStatus(statusInput);
 
     return this.databaseService.withTransaction(async (client) => {
@@ -936,8 +938,8 @@ export class ReservationsService {
     tenantCode: string | undefined,
     branchCode: string | undefined,
   ): Promise<CheckInReservationResponse> {
-    const tenant = this.normalizeCode(tenantCode, 'POLLO001');
-    const branch = this.normalizeCode(branchCode, 'SUC001');
+    const tenant = requireScopeCode(tenantCode, 'tenant');
+    const branch = requireScopeCode(branchCode, 'branch');
 
     return this.databaseService.withTransaction(async (client) => {
       const reservation = await this.loadReservationById(
@@ -1241,10 +1243,6 @@ export class ReservationsService {
       createdAt: reservation.created_at,
       updatedAt: reservation.updated_at,
     };
-  }
-
-  private normalizeCode(value: string | undefined, fallback: string): string {
-    return value?.trim() || fallback;
   }
 
   private requireUuid(value: string | undefined, field: string): string {

@@ -64,7 +64,7 @@ export default function StoreHeader({
             // eslint-disable-next-line @next/next/no-img-element -- business logo served by the API
             <img src={catalog.tenant.logoUrl} alt="" width={56} height={56} className={storeStyles.logo} fetchPriority="high" />
           ) : (
-            <span aria-hidden="true" className={storeStyles.logoText} style={catalog.tenant.code === "POLLO001" ? { background: "#c8102e" } : undefined}>{storeInitials(catalog.tenant.name)}</span>
+            <span aria-hidden="true" className={storeStyles.logoText} style={catalog.tenant.brandColor ? { background: catalog.tenant.brandColor } : undefined}>{storeInitials(catalog.tenant.name)}</span>
           )}
           <div className={storeStyles.titleBlock}>
             <h1 className={storeStyles.name}>{catalog.tenant.name}</h1>

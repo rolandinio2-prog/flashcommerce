@@ -1,12 +1,6 @@
 import AdminHomeClient from "./components/admin-home-client";
 
+/** The business comes from the staff session. */
 export default function AdminPage() {
-  return (
-    <>
-      <AdminHomeClient
-        tenantCode="POLLO001"
-        branchCode="SUC001"
-      />
-    </>
-  );
+  return <AdminHomeClient />;
 }

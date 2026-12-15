@@ -6,6 +6,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
+import { requireScopeCode } from '../../core/scope-code';
+
 import { DatabaseService } from '../../core/database/database.service';
 import {
   getTableContextExpiration,
@@ -339,9 +341,9 @@ export class TablesService {
     // explícitamente desde la sesión/contexto Flash.
     // -----------------------------------------------------
 
-    const tenant = tenantCode?.trim() || 'POLLO001';
+    const tenant = requireScopeCode(tenantCode, 'tenant');
 
-    const branch = branchCode?.trim() || 'SUC001';
+    const branch = requireScopeCode(branchCode, 'branch');
 
     // -----------------------------------------------------
     // Una mesa activa se considera OCCUPIED solamente
@@ -479,9 +481,9 @@ export class TablesService {
     tenantCode: string | undefined,
     branchCode: string | undefined,
   ): Promise<OperationalTableQrContextResponse> {
-    const tenant = tenantCode?.trim() || 'POLLO001';
+    const tenant = requireScopeCode(tenantCode, 'tenant');
 
-    const branch = branchCode?.trim() || 'SUC001';
+    const branch = requireScopeCode(branchCode, 'branch');
 
     const result = await this.databaseService.query<TableContextRow>(
       `
@@ -789,9 +791,9 @@ export class TablesService {
     tenantCode: string | undefined,
     branchCode: string | undefined,
   ): Promise<OperationalTablesResponse> {
-    const tenant = tenantCode?.trim() || 'POLLO001';
+    const tenant = requireScopeCode(tenantCode, 'tenant');
 
-    const branch = branchCode?.trim() || 'SUC001';
+    const branch = requireScopeCode(branchCode, 'branch');
 
     const result = await this.databaseService.query<OperationalDiningTableRow>(
       `
@@ -952,9 +954,9 @@ export class TablesService {
     tenantCode: string | undefined,
     branchCode: string | undefined,
   ): Promise<OccupyOperationalTableResponse> {
-    const tenant = tenantCode?.trim() || 'POLLO001';
+    const tenant = requireScopeCode(tenantCode, 'tenant');
 
-    const branch = branchCode?.trim() || 'SUC001';
+    const branch = requireScopeCode(branchCode, 'branch');
 
     return this.databaseService.withTransaction(async (client) => {
       const tableResult = await client.query<LockedOperationalDiningTableRow>(
@@ -1094,9 +1096,9 @@ export class TablesService {
     tenantCode: string | undefined,
     branchCode: string | undefined,
   ): Promise<CloseOperationalTableSessionResponse> {
-    const tenant = tenantCode?.trim() || 'POLLO001';
+    const tenant = requireScopeCode(tenantCode, 'tenant');
 
-    const branch = branchCode?.trim() || 'SUC001';
+    const branch = requireScopeCode(branchCode, 'branch');
 
     return this.databaseService.withTransaction(async (client) => {
       const sessionResult =
@@ -1222,9 +1224,9 @@ export class TablesService {
     tenantCode: string | undefined,
     branchCode: string | undefined,
   ): Promise<AssignOrderTableResponse> {
-    const tenant = tenantCode?.trim() || 'POLLO001';
+    const tenant = requireScopeCode(tenantCode, 'tenant');
 
-    const branch = branchCode?.trim() || 'SUC001';
+    const branch = requireScopeCode(branchCode, 'branch');
 
     return this.databaseService.withTransaction(async (client) => {
       const orderResult = await client.query<AssignableOrderRow>(

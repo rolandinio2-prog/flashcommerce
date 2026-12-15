@@ -41,7 +41,7 @@ export default function DriverTrackingMap({tenantCode,pickupName,deliveryId,curr
       instance=new maps.Map(containerRef.current,{zoom:15,center:latLng(currentLocation ?? branchOrigin ?? destination),gestureHandling:"greedy",zoomControl:true,minZoom:3,maxZoom:20,fullscreenControl:false,mapTypeControl:false,streetViewControl:false,clickableIcons:false});
       currentMarkerRef.current=new google.maps.Marker({map:instance,label:"YO",title:"Tu ubicacion"});
       destinationMarkerRef.current=new google.maps.Marker({map:instance,label:"D",title:"Punto de entrega"});
-      branchMarkerRef.current=new google.maps.Marker({map:instance,label:tenantCode === 'POLLO001' ? undefined : "S",title:"Sucursal",icon:tenantCode === 'POLLO001' ? {url: "/images/maps/mr-pollo-branch-pin-v1.png", scaledSize: new google.maps.Size(64,64), anchor: new google.maps.Point(32,61)} : {path:google.maps.SymbolPath.CIRCLE,scale:14,fillColor:"#60a5fa",fillOpacity:1,strokeColor:"#1e40af",strokeWeight:2},zIndex:3});
+      branchMarkerRef.current=new google.maps.Marker({map:instance,label:"S",title:"Sucursal",icon:{path:google.maps.SymbolPath.CIRCLE,scale:14,fillColor:"#60a5fa",fillOpacity:1,strokeColor:"#1e40af",strokeWeight:2},zIndex:3});
       setLoadError(null); setMap(instance);
     }).catch(()=>{if(!cancelled) setLoadError("No se pudo cargar el mapa del reparto.");});
     return ()=>{

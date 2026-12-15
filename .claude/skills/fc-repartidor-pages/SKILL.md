@@ -81,7 +81,8 @@ Revisar a 360 y 390. Las acciones usan `disabled` y `aria-busy`; la etiqueta de 
   - `/driver/me` → `tenant.name`; `placeName` arma «Mr. Pollo, Sucursal Equipetrol» y `pickupName` no antepone el negocio en un pedido de courier, porque se recoge en el cliente;
   - `/driver/deliveries/active` → `assignment.assignedAt`, `pickedUpAt` y `arrivedAt`; `stepTime` arma «Asignado / Recogido / Llegaste hace N min»;
   - son opcionales en `flash-api.ts`: con una API anterior se muestra el código del negocio y el estado de la entrega.
-  - El pin de Mr. Pollo en el mapa sigue ligado a `POLLO001` (es una imagen, no un nombre).
+  - El pin de la sucursal en el mapa es el mismo para todos los negocios («S»).
+  - La web y el teléfono piden el código del negocio una vez (`driver-tenant-gate.tsx`) y lo recuerdan. `NEXT_PUBLIC_FLASH_TENANT_CODE` solo se usa en un despliegue para un único negocio.
 - **Diseño:**
   - el margen lateral es de 16 px en todas las vistas y Pencil pide 20; cambiarlo afecta a toda la app;
   - «Avisos» ya usa el título de 26/700 de Qt6q8 (`fp-account-heading`, solo en esta vista); «Ruta» no muestra título (`sr-only`, como pide cQlaX);
