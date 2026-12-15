@@ -8,7 +8,6 @@ import {
   createPlanPayment,
   getPlanPayment,
   getSellerPlan,
-  getSignupPlans,
   simulatePlanPaymentPaid,
   type PlanPayment,
   type SellerPlan,
@@ -21,8 +20,10 @@ const fmt = (d: string) => day.format(new Date(d.slice(0, 10) + "T00:00:00Z"));
 const bs = (n: number) => `Bs ${Number.isInteger(n) ? n : n.toFixed(2)}`;
 const message = (e: unknown) => (e instanceof Error ? e.message : "No pudimos completar la acción. Inténtalo de nuevo.");
 
-/** Plan code to its products (COMMERCE, DELIVERY, LIVE) from the public plan list; null if it did not load. */
+/** Plan code to its products (COMMERCE, DELIVERY, LIVE), from Mi plan; null on an older API without them. */
 type PlanProducts = Record<string, string[]> | null;
+const productsOf = (p: SellerPlan | null): PlanProducts =>
+  p && p.plans.every((x) => x.products) ? Object.fromEntries(p.plans.map((x) => [x.code, x.products ?? []])) : null;
 const addsDeliveryTo = (products: PlanProducts, from: string, to: string) =>
   Boolean(products && !products[from]?.includes("DELIVERY") && products[to]?.includes("DELIVERY"));
 
@@ -33,7 +34,6 @@ const addsDeliveryTo = (products: PlanProducts, from: string, to: string) =>
  */
 export default function AdminPlan({ onPaid, onPaymentPaid, openDrivers = false }: { onPaid?: () => void; onPaymentPaid?: () => void; openDrivers?: boolean } = {}) {
   const [plan, setPlan] = useState<SellerPlan | null>(null);
-  const [products, setProducts] = useState<PlanProducts>(null);
   const [payment, setPaymentState] = useState<PlanPayment | null>(null);
   const setPayment = useCallback((p: PlanPayment | null) => {
     setPaymentState(p);
@@ -52,25 +52,23 @@ export default function AdminPlan({ onPaid, onPaymentPaid, openDrivers = false }
 
   useEffect(() => {
     const ctrl = new AbortController();
-    const planP = getSellerPlan(ctrl.signal);
-    planP.then(setPlan, (e: unknown) => { if (!ctrl.signal.aborted) setError(message(e)); });
-    // Which plan brings FastPay drivers comes from the plan's products, never from its code.
-    const productsP = getSignupPlans(ctrl.signal).then((r) => Object.fromEntries(r.plans.map((p) => [p.code, p.products])) as Record<string, string[]>);
-    productsP.then(setProducts, () => undefined);
-    // Opened from «Activar» in Envíos: show the card of the cheapest plan that adds the drivers.
-    if (openDrivers) {
-      Promise.all([planP, productsP]).then(([p, prod]) => {
-        if (ctrl.signal.aborted) return;
+    getSellerPlan(ctrl.signal).then((p) => {
+      setPlan(p);
+      // Opened from «Activar» in Envíos: show the card of the cheapest plan that adds the drivers.
+      if (openDrivers) {
+        const prod = productsOf(p);
         const target = p.plans
           .filter((x) => p.upgrades?.[x.code] && addsDeliveryTo(prod, p.planCode, x.code))
           .sort((a, b) => a.monthlyPrice - b.monthlyPrice)[0];
         if (target) setUpgradeTo(target);
-      }, () => undefined);
-    }
+      }
+    }, (e: unknown) => { if (!ctrl.signal.aborted) setError(message(e)); });
     return () => ctrl.abort();
   }, [openDrivers]);
 
-  // The drivers offer only exists while the current plan lacks DELIVERY (and the products are known).
+  // Which plan brings FastPay drivers comes from the plan's products, never from its code;
+  // the offer only exists while the current plan lacks DELIVERY (and the products are known).
+  const products = productsOf(plan);
   const addsDrivers = (code: string) => Boolean(plan && addsDeliveryTo(products, plan.planCode, code));
 
   useEffect(() => { if (upgradeTo) upgradeHeading.current?.focus(); }, [upgradeTo]);

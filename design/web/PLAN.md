@@ -673,9 +673,9 @@ Desvíos:
   - «Tus pagos» en tarjeta, con el texto «{fecha}: Bs X, plan Y, pagado con QR.»;
   - botón «Pagar Bs X con QR y activar» de ancho completo y 48 px.
 - «Activar» en Administración, Envíos, abre Mi plan con la misma tarjeta ya abierta (prop `openDrivers`), la del plan más barato que suma DELIVERY.
-- Gating: el título «Activar repartidores FastPay» solo sale si el plan actual no tiene DELIVERY y el destino sí. Los productos de cada plan salen de `GET /signup/plans` (ya público), porque la API de Mi plan no los trae. Si esa lista no carga, la tarjeta dice «Activar {plan}». Ya no se decide por el código COMPLETO.
+- Gating: el título «Activar repartidores FastPay» solo sale si el plan actual no tiene DELIVERY y el destino sí. Los productos de cada plan vienen en la API de Mi plan (`plans[].products`, de `platform_plans.products`). Con una API anterior sin ese dato, la tarjeta dice «Activar {plan}». Ya no se decide por el código COMPLETO.
 - Desvíos (pendientes de decisión del usuario):
-  - **Productos por plan:** la API de Mi plan no devuelve `products`; se leen de `/signup/plans`. Propuesta: agregar `products` a `plans` en `seller-plan.service.ts` (una columna más en el select) y dejar de llamar a signup.
+  - ~~**Productos por plan:** se leían de `/signup/plans`~~. Resuelto el 2026-12-14 (decisión del usuario): `seller-plan.service.ts` devuelve `products` en cada plan y Mi plan ya no llama a signup.
   - **«Cancelar»** bajo el botón de pago de la tarjeta: no está en yCD7H; es la única forma de cerrarla.
   - **«Activar ahora»** en $primario-texto en lugar de $rojo: $rojo sobre $primario-suave da 4.4:1 a 13 px.
   - **#c9cdd6** para el texto secundario sobre $tinta, fuera de tokens (igual que el .pen y que `admin-first-steps`). Propuesta: un token nuevo.
