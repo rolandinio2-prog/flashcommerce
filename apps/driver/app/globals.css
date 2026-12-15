@@ -95,14 +95,22 @@
 .fp-later{min-height:52px;border:1px solid var(--linea);border-radius:14px;background:var(--blanco);color:var(--tinta);font-size:16px;font-weight:600}
 .fp-primary.fp-accept{flex:1;margin:0;min-height:52px;border-radius:14px;font-size:15px}
 .fp-notice{border:0;border-radius:20px}.fp-notice h2{font-size:16px}
-.fp-account{display:grid;gap:14px;max-width:680px;margin:0 auto}
+.fp-account{display:grid;gap:12px;max-width:680px;margin:0 auto}
+.fp-account.with-links{gap:10px}
+.fp-account-heading{max-width:680px;margin:0 auto 12px}
+.fp-account-heading.with-links{margin-bottom:10px}
+.fp-page-heading.fp-account-heading h1{font-size:26px;font-weight:700;line-height:1.2;color:var(--tinta)}
+.fp-card-list.fp-settings dt{font-size:16px;color:var(--tinta)}
+.fp-card-list.fp-settings dd{font-size:15px}
+.fp-card-list.fp-settings dt svg{width:20px;height:20px;flex-shrink:0}
+.fp-logout svg{width:20px;height:20px;flex-shrink:0}
 .fp-card-list{margin:0;padding:4px 16px;background:var(--blanco);border-radius:20px}
 .fp-card-list>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--linea)}.fp-card-list>div:last-child{border-bottom:0}
 .fp-card-list dt{display:inline-flex;align-items:center;gap:12px;font-size:15px;color:var(--piedra)}.fp-card-list dd{margin:0;font-size:16px;font-weight:600;color:var(--tinta);text-align:right}
 .fp-card-list dd.ok{color:var(--ok)}.fp-card-list dd.off{color:var(--primario-texto)}
 .fp-card-list dt svg{color:var(--tinta)}
-.fp-chip-button.fp-logout{background:var(--blanco);border:1px solid var(--linea);color:var(--primario-texto)}
-.fp-account .fp-app-version{text-align:center;margin-top:0}
+.fp-chip-button.fp-logout{background:var(--blanco);border:1px solid var(--linea);color:var(--primario-texto);font-size:16px}
+.fp-account .fp-app-version{text-align:center;margin-top:0;font-size:13px}
 .fp-route-dest strong{display:block;font-size:18px;font-weight:700;color:var(--tinta)}.fp-route-dest p{margin-top:4px}
 .fp-maps{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;margin-top:12px;border-radius:14px;background:var(--tinta);color:var(--blanco);font-size:17px;font-weight:600;text-decoration:none}
 .fp-notice .fp-badge{background:var(--fondo);color:var(--tinta)}
@@ -111,7 +119,7 @@
 .fp-map-legend{font-size:13px;color:var(--piedra);margin-top:8px}
 /* LQ4a: «Cuenta para depósitos» (Pencil jqH7F / DJ4dq, entry in w7JT6L). */
 .fp-links{padding:4px 16px}.fp-links button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:14px 0;border:0;border-bottom:1px solid var(--linea);background:none;color:var(--tinta);text-align:left;font:inherit}.fp-links button:last-child{border-bottom:0}
-.fp-links button>span{display:grid;gap:2px}.fp-links strong{font-size:16px;font-weight:500}.fp-links span span{font-size:14px;color:var(--piedra)}.fp-links svg{color:var(--piedra);flex:none}
+.fp-links button>span{display:grid;gap:2px}.fp-links strong{font-size:16px;font-weight:400}.fp-links span span{font-size:14px;color:var(--piedra)}.fp-links svg{color:var(--piedra);flex:none}
 .fp-payout-form{gap:12px}.fp-payout-form>.fp-muted{margin:0;font-size:15px;line-height:1.4}
 .fp-field{display:grid;gap:6px;margin:0;padding:0;border:0;min-width:0}.fp-field label,.fp-field legend{font-size:14px;font-weight:500;color:var(--tinta);padding:0;margin-bottom:6px}
 .fp-field input:not([type=radio]):not([type=file]),.fp-field select{width:100%;height:52px;padding:0 14px;border:1px solid var(--borde-campo);border-radius:12px;background:var(--blanco);color:var(--tinta);font:400 16px DriverPoppins,Arial,sans-serif}

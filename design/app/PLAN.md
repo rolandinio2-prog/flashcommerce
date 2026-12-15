@@ -158,6 +158,16 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
   - Decisión del usuario (2026-12-15): la nota mantiene «No le pidas su código de recuperación.» tras el texto de nHFYB. Pendiente: sumarla a la nota (K9BNu4) en el .pen.
   - Desvío ya existente: el enlace «Cancelar» bajo el botón, igual que en `cash`.
   - Pendiente de diseño: un marco «Código de entrega, error». Hoy, con código inválido, las casillas se marcan en `--fp-warning` y aparece el mensaje. Detalle del .pen: las casillas usan `#8A909C` fijo en lugar de `$borde-campo`.
+- Paso a código, revisión de `Mi cuenta` (E6NYpE) y `Mi cuenta con ganancias` (w7JT6L) (2026-12-15, rama `feat/driver-mi-cuenta`). En el código es la vista `account`. Textos, filas y accesos ya coincidían. Corregido:
+  - el título «Mi cuenta» va a 26/700, a 12 px de la primera tarjeta (10 con la tarjeta de ganancias), y los bloques se separan 12 (10 con ganancias);
+  - «Cerrar sesión» lleva el ícono log-out de 20 y la letra a 16;
+  - ajustes: «Notificaciones» y «Ubicación» a 16 en `$tinta` con íconos de 20, y los valores a 15/600;
+  - «Mis ganancias» y «Cuenta para depósitos» a peso 400, y la versión a 13 px.
+  - Validador: tras corregir las observaciones de varias pasadas, APROBADO.
+  - Fuera de esta revisión: `Mis ganancias` (amX0o, GoYFW) y `Cuenta para depósitos` (jqH7F, DJ4dq), que son vistas aparte; también el encabezado común y el margen lateral de 16 px (el diseño usa 20) de todas las vistas.
+  - Pendiente: el título 26 solo se aplicó a Mi cuenta. Hay que revisar los títulos de Avisos y Ruta en sus tareas.
+  - Pendiente de API ya conocido: «Tienda» muestra solo las sucursales; falta el nombre del negocio en `/driver/me`.
+  - Sin cambios: «Notificaciones» y la versión solo se ven en la app instalada. El aviso de batería nativo está en `native-bridge-installer.tsx` y no se tocó.
 
 ### Seguimiento, botón de ayuda (2026-12-13)
 - «¿Problemas con tu pedido?» (WlBh0 en `Seguimiento`) y «¿Dudas con tu devolución?» (FeB1t / T99xqh, recreadas: las anteriores TFLOU / fuUGe se perdieron al recargar el documento) ya están en código: abren el WhatsApp de la tienda (Administración, Tienda) con un mensaje que nombra el pedido. Si la tienda no cargó su WhatsApp, el botón no aparece. Cierra el desvío de la parte 3 («no hay a dónde llevar») y el de LQ5.
