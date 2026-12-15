@@ -89,9 +89,12 @@
 .fp-change-line.short{color:var(--primario-texto)}
 /* Rediseño v3, parte 3 (Pencil «Nuevo envío asignado» itenH, «Entregas con envío nuevo» w9glkh, «Avisos» Qt6q8, «Mi cuenta» E6NYpE, «Ruta» cQlaX). */
 .fp-incoming.full{align-items:stretch;padding:0;background:var(--fondo)}
-.fp-incoming-screen{display:flex;flex-direction:column;gap:14px;width:min(520px,100%);margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));overflow-y:auto}
+.fp-incoming-screen{display:flex;flex-direction:column;width:min(520px,100%);min-height:100%;margin:0 auto;padding-top:env(safe-area-inset-top);overflow-y:auto}
+.fp-incoming-screen>.fp-app-header{padding:8px 20px 12px}
+.fp-incoming .fp-cash span{font-weight:500}
+.fp-incoming-body{flex:1;display:flex;flex-direction:column;gap:16px;padding:4px 20px 16px}
 .fp-incoming-alert{display:flex;align-items:center;gap:10px;margin:0;padding:12px 16px;border-radius:14px;background:var(--primario-suave);color:var(--primario-texto);font-size:15px;font-weight:600}
-.fp-incoming-actions{margin-top:auto;display:grid;gap:10px}
+.fp-incoming-actions{position:sticky;bottom:0;display:grid;gap:10px;padding:14px 20px calc(14px + env(safe-area-inset-bottom));background:var(--blanco);border-top:1px solid var(--linea)}
 .fp-later{min-height:52px;border:1px solid var(--linea);border-radius:14px;background:var(--blanco);color:var(--tinta);font-size:16px;font-weight:600}
 .fp-primary.fp-accept{flex:1;margin:0;min-height:52px;border-radius:14px;font-size:15px}
 .fp-notice{border:0;border-radius:20px}.fp-notice h2{font-size:16px}
