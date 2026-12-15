@@ -102,6 +102,12 @@ Todos los lotes fueron aprobados por el usuario: M1, M2, T1, T2 y T3.
   - desvío: sin tiendas muestra «Todavía no hay tiendas abiertas. Vuelve pronto.», que no tiene pantalla en Pencil;
   - ajuste de «Todos los vivos» (rama feat/marketplace-todos-vivos, 2026-12-14), según TBrxg y oIQ5U: en el celular, reels con el título arriba y la tienda debajo, sin espectadores, sin tienda en las subastas y etiquetas sin punto ni martillo (igual que Xt6TO, así que también cambia el inicio); secciones sin subtítulo y separadas 28 px; en computadora, etiqueta de 12 px con punto de 8 px y tienda en peso 500; el error trae «Reintentar». Validador: APROBADO CON OBSERVACIONES; corregido el peso de la puja en celular (400) y el color de «personas mirando» en computadora (#E4E6EB). Pendiente (ya existía): el velo de los reels no coincide con Ct3xK y J7UVq9 (paradas y sombra superior en computadora);
   - barra del celular (decisión del usuario, 2026-12-14): en las páginas con «Volver» (todos los vivos, todas las tiendas, mis pedidos y búsqueda) la barra es solo «Volver» y el buscador, en una fila, como oIQ5U, CzXbP, JrvCQ y Z95o5L. «Mis pedidos» y «Crear mi tienda» quedan solo en computadora y en el inicio. Esto reemplaza el desvío anterior de «Mis pedidos» en la barra del celular.
+- Ajuste de «Mis pedidos» (rama feat/marketplace-mis-pedidos, 2026-12-14), según alsdC, JrvCQ, z0oWK y cL6rA:
+  - etiquetas de estado como el diseño: «Por confirmar» y «Listo» con fondo gris y texto tinta; «Entregado» con fondo gris y texto verde; logo de radio 12 con inicial de 18 (celular) y 20 (computadora); tienda 16 y detalle 14 en computadora;
+  - sin pedidos: ícono de bolsa de 32, relleno 32 y separación 12;
+  - desvío: «Preparando» y «Confirmado» usan `--primario-texto` (#B71F1F) en vez de #D62828, porque #D62828 sobre #FBEAEA da 4.3:1 a 13 px; «Confirmado» y «Cancelado» (gris en piedra) no tienen diseño;
+  - desvío: si falla la actualización del estado, se mantienen los pedidos guardados y aparece «No pudimos actualizar el estado de tus pedidos. Revisa tu conexión y vuelve a intentarlo.» con «Reintentar» (mismo patrón que Todos los vivos); no tiene pantalla en Pencil;
+  - validador: APROBADO CON OBSERVACIONES; corregido el tamaño de la inicial del logo.
 
 ## Notas de validación
 ### M2 (2026-12-10): RECHAZADO, luego corregido

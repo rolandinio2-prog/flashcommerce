@@ -10,6 +10,7 @@ import { formatMoney } from '../../../lib/money';
 import {
   AuctionReel, LiveReel, MarketBar, MarketFooter, PageHead, RUBROS, SearchForm, StoreCard, StoreLogo,
 } from './marketplace-shared';
+import { Icon } from './fp-icons';
 import s from './marketplace.module.css';
 
 /* M3 «Enlaces pendientes» (design/marketplace/fastpay-marketplace.pen):
@@ -162,12 +163,14 @@ function readSavedOrders(): SavedOrder[] {
   return [...unique.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
+/* Tones as in alsdC / JrvCQ: neutral «En camino» (fondo + tinta), «Preparando» (primario-suave),
+   «Entregado» (fondo + ok). «Cancelado» has no design: neutral in piedra. */
 const STATUS: Record<FlashOrderStatus, { label: string; tone: string }> = {
-  PENDING: { label: 'Por confirmar', tone: s.statusClosed },
+  PENDING: { label: 'Por confirmar', tone: s.orderToneNeutral },
   CONFIRMED: { label: 'Confirmado', tone: s.statusLive },
   PREPARING: { label: 'Preparando', tone: s.statusLive },
-  READY: { label: 'Listo', tone: s.statusClosed },
-  COMPLETED: { label: 'Entregado', tone: s.statusOpen },
+  READY: { label: 'Listo', tone: s.orderToneNeutral },
+  COMPLETED: { label: 'Entregado', tone: s.orderToneDone },
   CANCELLED: { label: 'Cancelado', tone: s.statusClosed },
 };
 
@@ -184,20 +187,24 @@ function when(iso: string) {
   return d.toLocaleDateString('es-BO', { day: 'numeric', month: 'long', ...(d.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) });
 }
 
-/** «Mis pedidos»: the orders saved in this browser across every store, with their current status. */
+/** M3 «Mis pedidos» (design: alsdC, JrvCQ; sin pedidos z0oWK, cL6rA): the orders saved in this browser
+    across every store, with their current status. */
 export function MarketplaceOrders() {
   const [orders, setOrders] = useState<SavedOrder[] | null>(null);
   const [stores, setStores] = useState<MarketplaceStore[]>([]);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
     const saved = readSavedOrders();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reads localStorage after mount (browser-only; SSR-safe)
-    setOrders(saved);
+    setOrders((current) => current ?? saved);
     getMarketplaceStores(controller.signal).then((r) => setStores(r.stores)).catch(() => { /* names fall back to the order */ });
-    // Refresh the status of the latest orders; a failure keeps what was saved.
+    // Refresh the status of the latest orders; a failure keeps what was saved and offers «Reintentar».
     void Promise.allSettled(saved.slice(0, 20).map((o) => getOrderTracking(o.trackingToken, controller.signal))).then((results) => {
       if (controller.signal.aborted) return;
+      setFailed(results.some((r) => r.status === 'rejected'));
       setOrders((current) => (current ?? []).map((o) => {
         const r = results[saved.findIndex((x) => x.trackingToken === o.trackingToken)];
         if (!r || r.status !== 'fulfilled') return o;
@@ -205,7 +212,7 @@ export function MarketplaceOrders() {
       }));
     });
     return () => controller.abort();
-  }, []);
+  }, [attempt]);
 
   const byCode = useMemo(() => new Map(stores.map((st) => [st.code, st])), [stores]);
 
@@ -214,7 +221,8 @@ export function MarketplaceOrders() {
       <PageHead crumb="Mis pedidos" title="Mis pedidos" summary="Los pedidos que hiciste desde este navegador, en todas las tiendas." />
       {!orders && <p className={s.sectionText} role="status">Cargando tus pedidos…</p>}
       {orders && !orders.length && (
-        <div className={s.emptyBox}>
+        <div className={`${s.emptyBox} ${s.ordersEmpty}`}>
+          <Icon name="bag" size={32} className={s.ordersEmptyIcon} />
           <p className={s.emptyTitle}>Todavía no hiciste pedidos desde este navegador</p>
           <p className={s.sectionText}>Cuando compres en una tienda, tu pedido aparecerá aquí para que veas cómo va.</p>
           <a href="/tiendas/todas" className={s.emptyCta}>Ver tiendas</a>
@@ -222,6 +230,12 @@ export function MarketplaceOrders() {
       )}
       {orders && orders.length > 0 && (
         <>
+          {failed && (
+            <div role="alert" className={`${s.error} ${s.ordersError}`}>
+              <p>No pudimos actualizar el estado de tus pedidos. Revisa tu conexión y vuelve a intentarlo.</p>
+              <button type="button" className={s.emptyAction} onClick={() => { setFailed(false); setAttempt((n) => n + 1); }}>Reintentar</button>
+            </div>
+          )}
           <ul className={s.orderList}>
             {orders.map((o) => {
               const store = byCode.get(o.tenant);
