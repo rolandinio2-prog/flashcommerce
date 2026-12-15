@@ -9,13 +9,15 @@ Marca cada punto con OK, FALLA o N/A y su evidencia (archivo:línea, comando o c
 
 ## A. Fidelidad al diseño (delegada)
 
-- [ ] Lanza el agente `design-validator` con el URI del .pen, los IDs de nodo de las pantallas, los archivos cambiados y las decisiones del lote. Su sección G compara el código con el diseño.
+- [ ] Lanza el agente `design-validator` **en primer plano** con el URI del .pen, los IDs de nodo de las pantallas, los archivos cambiados y las decisiones del lote. Espera su veredicto en el mismo turno: no entregues ni te detengas «esperando al validador». Su sección G compara el código con el diseño.
 - [ ] Corrige todo lo que marque como FAIL. Si el veredicto fue RECHAZADO, vuelve a lanzarlo.
+- [ ] El validador compara código con el .pen, no la app en marcha. Si no hubo capturas reales, el informe lo dice.
 - [ ] Revisa la página real en los anchos de la app:
   - celular a 360 y 390;
   - consola, Ops y Admin a 1440, 1280 y 1024.
 - [ ] `node .claude/skills/fastpay-pencil/scripts/check-css-tokens.mjs` sale con código 0.
 - [ ] Los textos son los del diseño, sin reescribirlos.
+- [ ] Ningún texto de seguridad, legal o de dinero se quitó por faltar en el diseño. Se mantiene y se anota como pendiente del .pen.
 - [ ] Cada desvío obligado por la API está anotado en el `PLAN.md` del lote.
 
 ## B. Gating (ver `flashcommerce-contexto` §3 y §4)
@@ -52,4 +54,5 @@ Marca cada punto con OK, FALLA o N/A y su evidencia (archivo:línea, comando o c
 - [ ] Al menos `pnpm --dir apps/<app> build` si cambió una ruta. Lee `AGENTS.md`: Next 16.
 - [ ] Si el flujo está cubierto por `packages/e2e/tests`, la prueba está actualizada. Si no se pudo correr, se dice.
 - [ ] El comentario JSDoc del componente cita el lote y los IDs de Pencil.
-- [ ] Todo está en una rama, sin commit. Se entregan los comandos, el mensaje de commit y la descripción del PR en inglés.
+- [ ] Todo está en una rama, sin commit. Se entregan los comandos para PowerShell (`git commit` con un `-m` por párrafo, sin comillas escapadas, último `-m` con `Co-Authored-By`) y la descripción del PR en inglés.
+- [ ] La página se suma a la tabla §3.5 «Avance del paso a diseño» de `docs/analisis-paginas.md` (PR «pendiente» hasta el merge). En el repartidor, también se actualiza la tabla de `fc-repartidor-pages`.
