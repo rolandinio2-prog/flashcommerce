@@ -131,10 +131,14 @@
 /* LQ4b: «Mis ganancias» (Pencil amX0o / GoYFW). */
 .fp-earn-band{display:grid;gap:6px;padding:20px;border-radius:20px;background:var(--blanco)}.fp-earn-band span{font-size:15px;color:var(--piedra)}.fp-earn-band strong{font-size:34px;font-weight:700;color:var(--tinta);font-variant-numeric:tabular-nums}.fp-earn-band p{margin:0;font-size:14px;line-height:1.4;color:var(--piedra)}
 .fp-earn-band.owes{background:var(--primario-suave)}.fp-earn-band.owes span,.fp-earn-band.owes strong,.fp-earn-band.owes p{color:var(--primario-texto)}
-.fp-earn-card h2{margin:0;padding:14px 0 4px;font-size:15px;font-weight:600;color:var(--piedra)}
-.fp-earn-card>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--linea)}.fp-earn-card>div:last-child{border-bottom:0}
+.fp-card-list.fp-earn-card{padding:8px 16px}
+.fp-earn-card h2{margin:0;padding:0;font-size:15px;font-weight:600;line-height:1.4;color:var(--piedra)}
+.fp-earn-card.plain>div{border-bottom:0}
+.fp-earn-heading{gap:8px}
+.fp-earn-heading .fp-icon{border:0;border-radius:14px;background:var(--blanco);color:var(--tinta)}
+.fp-earn-card>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--linea)}.fp-earn-card>div:last-child{border-bottom:0}
 .fp-earn-card span{display:grid;gap:2px}.fp-earn-card strong{font-size:16px;font-weight:400;color:var(--tinta)}.fp-earn-card small{font-size:14px;color:var(--piedra)}
-.fp-earn-card b{font-size:16px;font-weight:500;color:var(--tinta);white-space:nowrap;font-variant-numeric:tabular-nums}.fp-earn-card b.minus{color:var(--primario-texto)}.fp-earn-card .total strong{font-weight:500}.fp-earn-card .total b{font-size:18px;font-weight:700}
+.fp-earn-card b{font-size:16px;font-weight:500;color:var(--tinta);white-space:nowrap;font-variant-numeric:tabular-nums}.fp-earn-card b.minus{color:var(--primario-texto)}.fp-earn-card .total b{font-size:18px;font-weight:700}
 .fp-earn-help{margin:0;font-size:14px;line-height:1.4}
 /* D1/D3 «Entregas» (XTuUb, S3jZaC, w9glkh) */
 .fp-bottom-nav button:disabled{background:none!important;color:var(--fp-muted)!important;border-color:transparent!important}
