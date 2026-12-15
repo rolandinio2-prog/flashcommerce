@@ -142,9 +142,44 @@ test('push: assigning a delivery notifies the driver phone', async ({ request })
     // «Mi cuenta»: the session carries the plate (null when unset) and the branches the driver serves.
     const meResponse = await request.get(`${env.apiUrl}/api/v1/driver/me`, { headers: driverHeaders });
     expect(meResponse.status()).toBe(200);
-    const me = (await meResponse.json()) as { driver: { vehiclePlate: string | null; branches: string[] } };
+    const me = (await meResponse.json()) as { tenant: { name: string }; driver: { vehiclePlate: string | null; branches: string[] } };
+    const tenantName = await db.query<{ name: string }>(`select name from public.tenants where id = $1`, [tenantId]);
+    expect(me.tenant.name).toBe(tenantName.rows[0].name);
     expect(me.driver).toHaveProperty('vehiclePlate');
     expect(Array.isArray(me.driver.branches) && me.driver.branches.length > 0).toBe(true);
+
+    // The delivery list carries when each step happened («Asignado hace N min», «Recogido…», «Llegaste…»).
+    const stepTimes = async () => {
+      const response = await request.get(`${env.apiUrl}/api/v1/driver/deliveries/active`, { headers: driverHeaders });
+      expect(response.status(), await response.text()).toBe(200);
+      const { deliveries } = (await response.json()) as {
+        deliveries: {
+          delivery: { id: string };
+          assignment: { assignedAt: string; pickedUpAt: string | null; arrivedAt: string | null };
+        }[];
+      };
+      return deliveries.find((d) => d.delivery.id === assignedDelivery)!.assignment;
+    };
+    const before = await stepTimes();
+    expect(Math.abs(Date.now() - Date.parse(before.assignedAt))).toBeLessThan(5 * 60_000);
+    expect(before).toMatchObject({ pickedUpAt: null, arrivedAt: null });
+    if (viaOps) {
+      // A pickup by an earlier driver is ignored; one during this assignment counts.
+      const addPickup = (at: string) =>
+        db.query(
+          `insert into public.delivery_events (tenant_id, branch_id, delivery_id, event_type, from_status, to_status, created_at)
+           select d.tenant_id, d.branch_id, d.id, 'E2E_PICKED_UP', 'ACCEPTED', 'PICKED_UP', a.assigned_at + $2::interval
+             from public.deliveries d join public.delivery_assignments a on a.delivery_id = d.id and a.driver_id = $3
+            where d.id = $1`,
+          [deliveryId, at, driverId],
+        );
+      await addPickup('-1 hour');
+      expect((await stepTimes()).pickedUpAt).toBeNull();
+      await addPickup('1 second');
+      const after = await stepTimes();
+      expect(Date.parse(after.pickedUpAt!) - Date.parse(after.assignedAt)).toBe(1000);
+      expect(after.arrivedAt).toBeNull();
+    }
 
     // The app's "Avisos" screen lists it once, with its order number, for this driver only.
     const noticesResponse = await request.get(`${env.apiUrl}/api/v1/driver/notices`, { headers: driverHeaders });

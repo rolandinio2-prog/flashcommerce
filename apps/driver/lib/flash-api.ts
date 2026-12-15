@@ -7,6 +7,8 @@ export type DriverSession = {
   tenant: {
     id: string;
     code: string;
+    /** Business name; absent with an older API. */
+    name?: string | null;
   };
   driver: {
     id: string;
@@ -87,6 +89,10 @@ export type DriverActiveDelivery = {
     id: string;
     number: number;
     status: string;
+    /** ISO times of this assignment's steps; absent with an older API, null when not reached. */
+    assignedAt?: string | null;
+    pickedUpAt?: string | null;
+    arrivedAt?: string | null;
   };
 
   recipient: {

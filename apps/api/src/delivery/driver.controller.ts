@@ -81,6 +81,7 @@ export class DriverController {
       tenant: {
         id: identity.tenantId,
         code: identity.tenantCode,
+        name: profile.tenantName,
       },
 
       driver: {

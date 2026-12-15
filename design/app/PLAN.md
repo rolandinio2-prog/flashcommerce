@@ -127,8 +127,8 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
   - Desvío: la distancia es en línea recta desde la sucursal (la lista no tiene la ruta).
   - Desvío: con una sola entrega en curso, la tarjeta conserva «Ver entrega» (con borde) para llegar a llamar al cliente y a la ruta; XTuUb no lo dibuja. Con varias entregas no hay barra: cada tarjeta tiene «Ver entrega» y la acción está en el detalle. El diseño no cubre varias entregas.
   - Desvío: «Mis entregas» se ve siempre (en Pencil solo está en w9glkh) y queda «Actualizar entregas», que no está en ningún diseño; sirve si no llega la notificación.
-  - Pendiente de API: el nombre de la tienda en el encabezado sale de un `POLLO001 → Mr. Pollo` escrito a mano en `driver-session-client.tsx`; `/driver/me` debería devolver el nombre del negocio. Con él también «Recoge el pedido en Mr. Pollo».
-  - Pendiente de API: «Asignado hace 2 min» necesita la hora de asignación en `/driver/deliveries/active`.
+  - Nombre de la tienda en el encabezado y en «Recoge el pedido en Mr. Pollo»: resuelto en «datos del repartidor» (abajo).
+  - «Asignado hace 2 min»: resuelto en «datos del repartidor» (abajo).
   - Pendiente de diseño: tarjeta de pedido compartido («Incluye N pedidos») y lista con varias entregas en curso. Tampoco está dibujado el caso de una entrega en curso más un envío nuevo: hoy se ven dos botones rojos («Aceptar entrega» y el del paso).
   - Validador: 1.ª pasada con 16 desvíos (los del front corregidos); 2.ª y 3.ª APROBADO CON OBSERVACIONES, corregidas (barra a 73 px sobre las pestañas sin línea doble, «Aceptar entrega» a 16 px y con salto de línea a 360, borde de «Ver entrega» en `$borde-campo`, sin distancia si es menor de 0,1 km o sin coordenadas). Final: APROBADO.
   - Desvío: el borde de «Ver entrega» es `$borde-campo` (#8A909C), no #E2E4E9 como en w9glkh (YD2Tk), para llegar a 3:1 de contraste. Pendiente pasarlo a Pencil.
@@ -137,7 +137,7 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
   - en «Listo para salir» no aparece «Llamar a Ana» (KYVJ2 solo tiene la acción de mapa); en camino y al llegar están las dos;
   - la barra de pestañas se ve también en el detalle, con «Entregas» como pestaña actual, y la barra del paso queda fija encima;
   - los botones de llamar y ruta parten la línea a 360 px si el nombre es largo.
-  - Desvío: la cabecera de la tarjeta muestra el estado en lugar de «Recogido hace 1 min». Pendiente de API: hora de recogida en `/driver/deliveries/active`.
+  - «Recogido hace 1 min» en la cabecera de la tarjeta: resuelto en «datos del repartidor» (abajo).
   - Desvío: «Ana, 1,8 km desde la tienda» en lugar de «Ana, 1,8 km, unos 6 min»; no hay tiempo de viaje en la lista de entregas (sí en la pestaña Ruta).
   - Desvío por decidir: el detalle conserva «Ventana estimada del pedido: X a Y min», que no está en KYVJ2 ni en zMuec. Quitarlo o dibujarlo.
 - Paso a código, revisión de `Cobro en efectivo` (xyXI1) (2026-12-14, rama `feat/driver-cobro-efectivo`). En el código es la vista `cash`. No hay más marcos de cobro (error, monto insuficiente, enviando). `Código de entrega` (nHFYB, vista `pod`) es otra pantalla, pero comparte el formulario y el botón. Textos, total, campo y cambio ya coincidían. Corregido:
@@ -147,7 +147,7 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
   - antes de escribir un monto válido, «Escribe cuánto te pagó para ver el cambio.» sale en `$piedra`, no en verde;
   - si hay error, el campo queda marcado (`aria-invalid`) y su descripción incluye el mensaje (también el código en pod).
   - Validador: 1.ª y 2.ª pasada APROBADO CON OBSERVACIONES, corregidas. Queda para la revisión de nHFYB: el ícono de «Entregar pedido» y la separación de la ayuda del código (hoy 16 px).
-  - Desvío: la cabecera muestra el estado en lugar de «Llegaste hace 1 min». Pendiente de API: hora de llegada.
+  - «Llegaste hace 1 min» en la cabecera: resuelto en «datos del repartidor» (abajo).
   - Pendiente de diseño: un marco «Cobro en efectivo, error» (monto que no alcanza, error al registrar). Con él se revisarán los textos «Procesando…», «Ingresa un monto válido que cubra el total a cobrar.» y «No se confirmó la operación. Revisa el mensaje de la entrega.».
 - Paso a código, revisión de `Código de entrega` (nHFYB) (2026-12-15, rama `feat/driver-codigo-entrega`). En el código es la vista `pod`. No hay más marcos de código (error, enviando). Corregido:
   - el código se ve en 4 casillas de 68 px (separación 10, borde 1.5 `$borde-campo`, la siguiente con borde 2 `$tinta` al enfocar) sobre un único campo con etiqueta solo para lector de pantalla;
@@ -166,7 +166,7 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
   - Validador: tras corregir las observaciones de varias pasadas, APROBADO.
   - Fuera de esta revisión: `Mis ganancias` (amX0o, GoYFW) y `Cuenta para depósitos` (jqH7F, DJ4dq), que son vistas aparte; también el encabezado común y el margen lateral de 16 px (el diseño usa 20) de todas las vistas.
   - Pendiente: el título 26 solo se aplicó a Mi cuenta. Hay que revisar los títulos de Avisos y Ruta en sus tareas.
-  - Pendiente de API ya conocido: «Tienda» muestra solo las sucursales; falta el nombre del negocio en `/driver/me`.
+  - Nombre del negocio en «Tienda»: resuelto en «datos del repartidor» (abajo).
   - Sin cambios: «Notificaciones» y la versión solo se ven en la app instalada. El aviso de batería nativo está en `native-bridge-installer.tsx` y no se tocó.
 - Paso a código, revisión de `Mis ganancias` (amX0o) y `Mis ganancias con efectivo pendiente` (GoYFW) (2026-12-15, rama `feat/driver-mis-ganancias`). En el código es la vista `earnings` (`driver-earnings.tsx`). Textos, montos y lógica LQ4b ya coincidían. Corregido:
   - encabezado: volver de 44 px con flecha, sin borde, radio 14 y fondo `$blanco`, a 8 px del título «Mis ganancias» (26/700), y 12 px hasta la banda;
@@ -209,11 +209,16 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
   - «Aceptar entrega» con el ícono `check`; las dos acciones en una barra blanca fija abajo con borde superior `$linea` y relleno 14/20;
   - «Cobrar en efectivo» a 500.
   - Sin cambios: foco atrapado y devolución de foco, Escape = «Más tarde», sonido y vibración, apertura desde push y el aviso sin entrega (`fp-incoming-card`, sin diseño).
-  - Desvío: en lugar de «Hace un momento» se muestra el estado «Por aceptar» (la API no da la hora de asignación); no se muestra «Listo en 5 min» (sin dato).
+  - «Hace un momento»: resuelto en «datos del repartidor» (abajo). No se muestra «Listo en 5 min» (sin dato).
   - Desvío: se mantiene «Incluye N pedidos» en entregas compartidas; pendiente de sumar al .pen.
   - Desvío: ícono `bell` en lugar de `bell-ring`, trazo 1,8 (global).
   - Validador: APROBADO.
   - Validador: APROBADO CON OBSERVACIONES (ancho de la lista en escritorio, clase sin uso) y, tras corregir, APROBADO.
+- Datos del repartidor (2026-12-15, rama `feat/driver-business-name-times`). La API da el nombre del negocio (`/driver/me`) y las horas de cada paso (`/driver/deliveries/active`); sin migración, las horas de recogida y llegada salen de `delivery_events`.
+  - «Mr. Pollo, Sucursal Equipetrol» en el encabezado, «Recoger en», la tarjeta de envío nuevo, la leyenda del mapa y «Tienda». En un pedido de courier se muestra solo el cliente donde se recoge.
+  - «Asignado hace N min» (XTuUb), «Recogido hace N min» (KYVJ2, zMuec), «Llegaste hace N min» (xyXI1) y «Hace un momento» (itenH). Se actualizan cada 30 s.
+  - En el detalle de una entrega aceptada, el estado («Listo para recoger») pasa debajo de la sucursal, como en XTuUb.
+  - Sigue pendiente: tiempo de viaje («unos 6 min») y «Listo en 5 min».
 - Decisión tomada (2026-12-15, usuario): se acepta la píldora «GPS activo» de 36 px con borde `$linea` en Ruta (cQlaX) y en Mis entregas (XTuUb).
 
 ### Seguimiento, botón de ayuda (2026-12-13)
