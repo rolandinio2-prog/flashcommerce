@@ -200,6 +200,8 @@
 .orderButton { grid-area: button; min-height: 44px; padding: 0 16px; border: 1px solid var(--linea); border-radius: 12px; font-weight: 600; font-size: 14px; text-decoration: none; display: flex; align-items: center; }
 .orderNote { margin: 12px 0 32px; color: var(--piedra); font-size: 13px; }
 /* alsdC / JrvCQ: logo radius 12, neutral and delivered status tones; empty state z0oWK / cL6rA. */
+/* An order that no longer exists keeps the column, so totals and states line up. */
+.orderNoButton { visibility: hidden; }
 .orderRow > :first-child { border-radius: 12px; font-size: 18px !important; }
 .orderToneNeutral { background: var(--fondo); color: var(--tinta); }
 .orderToneDone { background: var(--fondo); color: var(--ok); }

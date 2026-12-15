@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { getMarketplaceLive, type MarketplaceLive } from "../../../lib/flash-api";
 import { formatMoney } from "../../../lib/money";
 import { Icon } from "./fp-icons";
-import { Countdown, liveHref } from "./marketplace-shared";
+import { Countdown, liveHref, useSecondsLeft } from "./marketplace-shared";
 import s from "./store-page.module.css";
 
 /* T1 «Tienda» (design/marketplace: jzwZf computadora, k9wBu5 celular): share and the store's running auction. */
@@ -40,9 +40,13 @@ export function ShareStoreButton({ store }: { store: string }) {
   );
 }
 
+type Auction = MarketplaceLive["auctions"][number];
+
 /** The auction this store is running in its live, with the bid and the time left. */
 export function StoreAuctionCard({ tenant, branch }: { tenant: string; branch: string }) {
-  const [auction, setAuction] = useState<MarketplaceLive["auctions"][number] | null>(null);
+  const [auction, setAuction] = useState<Auction | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const reload = useCallback(() => setAttempt((n) => n + 1), []);
   useEffect(() => {
     const controller = new AbortController();
     const load = () =>
@@ -52,10 +56,14 @@ export function StoreAuctionCard({ tenant, branch }: { tenant: string; branch: s
     void load();
     const t = window.setInterval(load, 30_000);
     return () => { controller.abort(); window.clearInterval(t); };
-  }, [tenant, branch]);
-  if (!auction) return null;
+  }, [tenant, branch, attempt]);
+  return auction ? <AuctionCard auction={auction} href={liveHref(tenant, branch)} onEnd={reload} /> : null;
+}
+
+function AuctionCard({ auction, href, onEnd }: { auction: Auction; href: string; onEnd: () => void }) {
+  const left = useSecondsLeft(auction.endsAt, onEnd);
   return (
-    <a className={s.auctionCard} href={liveHref(tenant, branch)}>
+    <a className={s.auctionCard} href={href}>
       {auction.imageUrl
         // eslint-disable-next-line @next/next/no-img-element -- product photo served by the API
         ? <img src={auction.imageUrl} alt="" className={s.auctionPhoto} />
@@ -63,10 +71,10 @@ export function StoreAuctionCard({ tenant, branch }: { tenant: string; branch: s
       <span className={s.auctionBody}>
         <span className={s.auctionTag}>Subasta</span>
         <span className={s.auctionName}>{auction.productName}</span>
-        <span className={s.auctionBid}>Puja actual {formatMoney(auction.price)}</span>
-        <span className={s.auctionTime}>Termina en <Countdown endsAt={auction.endsAt} /></span>
+        <span className={s.auctionBid}>{left ? "Puja actual" : "Terminó en"} {formatMoney(auction.price)}</span>
+        <span className={s.auctionTime}>{left ? <>Termina en <Countdown left={left} /></> : "Subasta terminada"}</span>
       </span>
-      <span className={s.auctionButton}>Pujar</span>
+      <span className={`${s.auctionButton} ${left ? "" : s.auctionButtonEnded}`}>{left ? "Pujar" : "Entrar al vivo"}</span>
     </a>
   );
 }

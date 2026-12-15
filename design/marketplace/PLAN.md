@@ -177,3 +177,11 @@ Todos los lotes fueron aprobados por el usuario: M1, M2, T1, T2 y T3.
   - corte del celular en 720 px; dos columnas (480 + vista previa) desde 1100 px; entre 720 y 1099 la vista previa va debajo.
 - Validador (sección G): APROBADO CON OBSERVACIONES y luego APROBADO; corregidos la ayuda del color y de la promoción en el celular, el texto repetido bajo la cabecera y «Descartar» en el celular. Sin captura en el navegador.
 - e2e: `catalog-setup.spec.ts` espera «Cambios sin publicar» y abre «Otro» antes de escribir el código del color.
+
+### M3, correcciones de la revisión (2026-12-15), rama fix/marketplace-orders-and-lives
+- **Mis pedidos:** un solo lector (`saved-orders.ts`) para la página y la pestaña «Pedidos» de la app: mismos nombres de estado, estado actualizado y guardado, y una lista dañada no oculta las demás. En la pestaña, PENDING pasa de «Recibido» a «Por confirmar».
+  - Desvío de alsdC, JrvCQ y t1cYg: un pedido que la API ya no tiene dice «No disponible», sin «Ver pedido». Antes mostraba para siempre «Revisa tu conexión».
+- **Subastas:** al llegar a cero la tarjeta dice «Subasta terminada en Bs X» y «Entrar al vivo», y la lista se vuelve a pedir (una puja tardía pudo extenderla). También en la tarjeta de la tienda.
+- **Todos los vivos:** la API devuelve hasta 100 vivos y 100 subastas (antes 12); el inicio sigue mostrando 12 de cada uno.
+- Una tienda sin el producto LIVE ya no sale «En vivo ahora» ni con subastas.
+- Validador (2026-12-15): APROBADO CON OBSERVACIONES. Corregido: la lista se relee 1,5 s después del cierre (antes se adelantaba hasta 1 s), columnas alineadas con pedidos no disponibles y tarjeta de la tienda al terminar.

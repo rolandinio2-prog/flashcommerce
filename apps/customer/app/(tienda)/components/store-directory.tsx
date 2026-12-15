@@ -13,6 +13,7 @@ import {
 import { formatMoney } from '../../../lib/money';
 import { Icon as FpIcon, type IconName } from './fp-icons';
 import MarketplaceHome from './marketplace-home';
+import { orderLabel, isFinished, useSavedOrders, type SavedOrder } from './saved-orders';
 import s from './store-directory.module.css';
 
 /* Design v3 (design/app/fastpay-app.pen): Inicio EV2df, Buscar vz2My, Mis pedidos t1cYg. */
@@ -54,34 +55,6 @@ function storeFacts(store: MarketplaceStore) {
     pickup: pickup.length ? Math.min(...pickup) : null,
   };
 }
-
-type SavedOrder = { trackingToken: string; orderNumber: string; status: string; total: number; currency: string; createdAt: string; tenant: string };
-
-/** Orders this phone placed (each store keeps its own list in this browser), newest first. */
-function savedOrders(): SavedOrder[] {
-  const out: SavedOrder[] = [];
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i) ?? '';
-      if (!key.startsWith('flashcommerce.orderVault:v1:')) continue;
-      const tenant = key.split(':')[2] ?? '';
-      const list = JSON.parse(localStorage.getItem(key) ?? '[]') as unknown;
-      if (!Array.isArray(list)) continue;
-      for (const e of list as Partial<SavedOrder>[]) {
-        if (typeof e?.trackingToken === 'string' && typeof e.orderNumber === 'string' && typeof e.createdAt === 'string')
-          out.push({ trackingToken: e.trackingToken, orderNumber: e.orderNumber, status: String(e.status ?? ''), total: Number(e.total ?? 0), currency: String(e.currency ?? 'BOB'), createdAt: e.createdAt, tenant });
-      }
-    }
-  } catch {
-    // storage unavailable: no saved orders on this phone
-  }
-  return out.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-}
-
-const STATUS_LABEL: Record<string, string> = {
-  PENDING: 'Recibido', CONFIRMED: 'Confirmado', PREPARING: 'Preparando', READY: 'Listo',
-  COMPLETED: 'Entregado', CANCELLED: 'Cancelado',
-};
 
 /** The four steps of the current-order band; the order status says how many are done. */
 const STEPS = ['Confirmado', 'Preparando', 'Listo', 'Entregado'] as const;
@@ -134,7 +107,7 @@ function CurrentOrder({ order, store, compact }: { order: SavedOrder; store: str
   return (
     <section className={compact ? s.bandCompact : s.band} aria-label="Pedido en curso">
       <p className={s.bandMeta}>Pedido #{order.orderNumber} de {store}</p>
-      <p className={compact ? s.bandStatusSmall : s.bandStatus}>{STATUS_LABEL[order.status] ?? 'En curso'}</p>
+      <p className={compact ? s.bandStatusSmall : s.bandStatus}>{orderLabel(order)}</p>
       <p className={s.bandLine}>Total {money(order.total, order.currency)}</p>
       {!compact && (
         <ol className={s.steps} aria-label={done ? `Paso ${done} de ${STEPS.length}` : 'Esperando confirmación'}>
@@ -157,8 +130,8 @@ export default function StoreDirectory() {
   const [results, setResults] = useState<MarketplaceSearch | null>(null);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState('');
-  const [orders, setOrders] = useState<SavedOrder[]>([]);
-  const [checkedAt, setCheckedAt] = useState(0);
+  const { orders: saved, failed: ordersFailed, checkedAt, retry: retryOrders } = useSavedOrders({ onlyOpen: true });
+  const orders = saved ?? [];
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -166,10 +139,7 @@ export default function StoreDirectory() {
     getMarketplaceStores(controller.signal)
       .then((r) => setStores(r.stores))
       .catch(() => { if (!controller.signal.aborted) setLoadError(true); });
-    const refreshOrders = () => { setOrders(savedOrders()); setCheckedAt(Date.now()); };
-    refreshOrders();
-    window.addEventListener('focus', refreshOrders);
-    return () => { controller.abort(); window.removeEventListener('focus', refreshOrders); };
+    return () => controller.abort();
   }, []);
 
   const term = query.trim();
@@ -190,10 +160,10 @@ export default function StoreDirectory() {
   const byCode = useMemo(() => new Map((stores ?? []).map((st) => [st.code, st])), [stores]);
   const live = stores?.filter((st) => st.liveNow) ?? [];
   // An order placed in the last 12 hours that is not finished yet.
-  const current = orders.find((o) => !['COMPLETED', 'CANCELLED'].includes(o.status) && checkedAt - Date.parse(o.createdAt) < 12 * 3600_000);
+  const current = orders.find((o) => !o.missing && !isFinished(o) && checkedAt - Date.parse(o.createdAt) < 12 * 3600_000);
   const past = orders.filter((o) => o !== current);
   const showingSearch = term.length >= 2;
-  const storeName = (code: string) => byCode.get(code)?.name ?? code;
+  const storeName = (order: SavedOrder) => byCode.get(order.tenant)?.name ?? order.tenantName ?? order.tenant;
 
   function go(next: View) {
     setView(next);
@@ -241,7 +211,7 @@ export default function StoreDirectory() {
         <MarketplaceHome
           stores={stores}
           loadError={loadError}
-          currentOrder={current ? <div className={s.marketOrder}><CurrentOrder order={current} store={storeName(current.tenant)} /></div> : null}
+          currentOrder={current ? <div className={s.marketOrder}><CurrentOrder order={current} store={storeName(current)} /></div> : null}
         />
         {nav}
       </div>
@@ -267,12 +237,18 @@ export default function StoreDirectory() {
             {current && (
               <section className={s.section} aria-labelledby="current-title">
                 <h2 id="current-title" className={s.sectionTitle}>En curso</h2>
-                <CurrentOrder order={current} store={storeName(current.tenant)} compact />
+                <CurrentOrder order={current} store={storeName(current)} compact />
               </section>
             )}
             <section className={s.section} aria-labelledby="orders-title">
               <h2 id="orders-title" className={s.sectionTitle}>{current ? 'Anteriores' : 'Tus pedidos'}</h2>
-              {!orders.length && (
+              {ordersFailed && orders.length > 0 && (
+                <div role="alert" className={s.error}>
+                  <p>No pudimos actualizar el estado de tus pedidos. Revisa tu conexión y vuelve a intentarlo.</p>
+                  <button type="button" className={s.emptyAction} onClick={retryOrders}>Reintentar</button>
+                </div>
+              )}
+              {saved && !orders.length && (
                 <div className={s.empty}>
                   <p className={s.rowSub}>Todavía no hiciste pedidos desde este teléfono.</p>
                   <button type="button" className={s.emptyAction} onClick={() => go('inicio')}>Ver tiendas</button>
@@ -282,20 +258,22 @@ export default function StoreDirectory() {
                 <ul className={s.box}>
                   {past.map((o) => {
                     const st = byCode.get(o.tenant);
-                    const cancelled = o.status === 'CANCELLED';
+                    const cancelled = o.missing || o.status === 'CANCELLED';
+                    const name = storeName(o);
                     return (
                       <li key={o.trackingToken}>
-                        <a className={s.pastOrder} href={`/track/${encodeURIComponent(o.trackingToken)}`}>
+                        {/* Without href it is plain text: the order no longer exists. */}
+                        <a className={s.pastOrder} href={o.missing ? undefined : `/track/${encodeURIComponent(o.trackingToken)}`}>
                           <span className={s.pastHead}>
-                            <StoreMark name={st?.name ?? o.tenant} logoUrl={st?.logoUrl ?? null} small />
+                            <StoreMark name={name} logoUrl={st?.logoUrl ?? null} small />
                             <span className={s.rowBody}>
-                              <span className={s.rowTitle}>{st?.name ?? o.tenant}</span>
+                              <span className={s.rowTitle}>{name}</span>
                               <span className={s.rowSub}>Pedido #{o.orderNumber}, {new Date(o.createdAt).toLocaleDateString('es-BO', { day: 'numeric', month: 'long' })}</span>
                             </span>
                             <span className={`${s.total} ${cancelled ? s.totalMuted : ''}`}>{money(o.total, o.currency)}</span>
                           </span>
-                          <Fact icon={cancelled ? 'cancel' : o.status === 'COMPLETED' ? 'check' : 'timer'} tone={o.status === 'COMPLETED' ? 'ok' : undefined}>
-                            {cancelled ? 'Cancelado' : STATUS_LABEL[o.status] ?? o.status}
+                          <Fact icon={cancelled ? 'cancel' : o.status === 'COMPLETED' ? 'check' : 'timer'} tone={!o.missing && o.status === 'COMPLETED' ? 'ok' : undefined}>
+                            {orderLabel(o)}
                           </Fact>
                         </a>
                       </li>

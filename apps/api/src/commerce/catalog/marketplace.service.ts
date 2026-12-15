@@ -64,7 +64,9 @@ export class MarketplaceService {
               (b.cash_on_delivery_enabled and public.tenant_platform_delivery_v1(t.id)) as cash_on_delivery_enabled,
               s.states,
               exists (select 1 from public.live_sessions l
-                       where l.tenant_id = t.id and l.branch_id = b.id and l.status = 'LIVE') as live_now,
+                       where l.tenant_id = t.id and l.branch_id = b.id and l.status = 'LIVE'
+                         and exists (select 1 from public.tenant_products p
+                                      where p.tenant_id = t.id and p.product = 'LIVE' and p.status = 'ACTIVE')) as live_now,
               b.delivery_default_prep_minutes as prep_minutes,
               z.fee_from::text as fee_from, z.minimum_order::text as minimum_order, z.eta_min, z.eta_max
          from public.tenants t
