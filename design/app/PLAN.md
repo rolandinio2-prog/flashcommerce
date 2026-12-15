@@ -109,6 +109,14 @@ La banda roja (primario) del pedido en curso en Inicio: número de pedido, estad
   - la marca se alinea al centro, como en el diseño.
   - Desvío: el pie lleva un segundo botón, «Cerrar sesión», que no está en RbSLy. Es la única salida si el repartidor no puede cambiar la contraseña. Igualado al principal en alto (56) y radio (14). Pendiente: agregarlo al diseño (Footer qWn2Z) o decidir otra forma.
   - Pendiente de diseño: el estado de error (mensaje bajo las reglas) no está dibujado.
+- Paso a código, revisión de `Ingreso` (p23eXJ) (2026-12-14, rama `feat/driver-ingreso`). Textos y medidas ya coincidían. En la página no hay marcos de error, carga ni recuperar contraseña. Validador: aprobado con observaciones y, tras corregir, APROBADO. Corregido:
+  - el botón «Ver» queda a unos 16 px del borde del campo, no a 6 (afecta también a `Primer ingreso`);
+  - alto de línea 1.4 en la marca, las etiquetas y la ayuda, como en el diseño;
+  - «Iniciar sesión» y «Guardar mi contraseña» llevan `aria-busy` mientras procesan;
+  - el mensaje de las dos pantallas de ingreso se anuncia con `role="alert"`, porque ahí solo muestra errores.
+  - Desvío: la carga dice «Ingresando…» y «Guardando…», no «Procesando…» como dice la skill; se conserva porque es más claro.
+  - Pendiente de diseño: el error se ve con el fondo gris de `.fp-info`. Hay que dibujar un estado de error (¿`$primario-suave` con `$primario-texto`?) y, con él, marcar los campos con `aria-invalid`.
+  - Pendiente: no hay «¿Olvidaste tu contraseña?». Hoy la tienda la restablece; la ayuda solo cubre «¿No tienes código?».
 
 ### Seguimiento, botón de ayuda (2026-12-13)
 - «¿Problemas con tu pedido?» (WlBh0 en `Seguimiento`) y «¿Dudas con tu devolución?» (FeB1t / T99xqh, recreadas: las anteriores TFLOU / fuUGe se perdieron al recargar el documento) ya están en código: abren el WhatsApp de la tienda (Administración, Tienda) con un mensaje que nombra el pedido. Si la tienda no cargó su WhatsApp, el botón no aparece. Cierra el desvío de la parte 3 («no hay a dónde llevar») y el de LQ5.
