@@ -1,0 +1,167 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+
+import { accountApi, refreshAccountStatus, safeNext, showPhone } from "../../../lib/account-api";
+import { FlashApiError } from "../../../lib/flash-api";
+import { Icon, type IconName } from "./fp-icons";
+import SignIn from "./sign-in";
+import s from "./account.module.css";
+
+export function SignInPage({ next }: { next?: string }) {
+  const go = () => window.location.replace(safeNext(next));
+  return <main className={`${s.screen} ${s.page}`}><SignIn onDone={go} onLeave={go} /></main>;
+}
+
+const loadAccount = async () => {
+  const [me, { sessions }] = await Promise.all([accountApi.me(), accountApi.sessions()]);
+  return { me, sessions };
+};
+
+/** The account and its sessions; without a session it goes to «Ingresar» and comes back. */
+function useAccount() {
+  const [data, setData] = useState<Awaited<ReturnType<typeof loadAccount>> | null>(null);
+  const [error, setError] = useState(false);
+  const reload = useCallback(async () => {
+    try {
+      const answer = await loadAccount();
+      setData(answer);
+      setError(false);
+    } catch (failure) {
+      if (failure instanceof FlashApiError && failure.status === 401) {
+        void refreshAccountStatus();
+        window.location.replace(`/ingresar?next=${encodeURIComponent(window.location.pathname)}`);
+      } else setError(true);
+    }
+  }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- the state changes after the request
+  useEffect(() => { void reload(); }, [reload]);
+  return { data, error, reload };
+}
+
+function Waiting({ error, onRetry }: { error: boolean; onRetry: () => void }) {
+  if (!error) return <p role="status" className={s.help}>Cargando…</p>;
+  return (
+    <>
+      <p role="alert" className={s.alert}><Icon name="alert" size={18} /><span>No pudimos cargar tu cuenta. Revisa tu conexión e inténtalo otra vez.</span></p>
+      <button type="button" className={s.quiet} onClick={onRetry}>Reintentar</button>
+    </>
+  );
+}
+
+function LinkRow({ href, icon, title, detail }: { href: string; icon: IconName; title: string; detail: string }) {
+  return (
+    <li>
+      <a className={s.row} href={href}>
+        <Icon name={icon} />
+        <span className={s.rowText}><strong>{title}</strong><small>{detail}</small></span>
+        <Icon name="chevron" />
+      </a>
+    </li>
+  );
+}
+
+/** «Mi cuenta» (Pencil kuT75). Personal data, promotions and deleting the account come in later stages. */
+export function AccountPage() {
+  const { data, error, reload } = useAccount();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function leave() {
+    setBusy(true);
+    setFailed(false);
+    try {
+      await accountApi.logout();
+      window.location.replace("/tiendas");
+    } catch {
+      setBusy(false);
+      setFailed(true);
+    }
+  }
+
+  return (
+    <main className={`${s.screen} ${s.page}`}>
+      <div className={`${s.content} ${s.account}`}>
+        <a href="/tiendas" className={s.round} aria-label="Volver a las tiendas"><Icon name="back" /></a>
+        {!data ? <Waiting error={error} onRetry={() => void reload()} /> : (
+          <>
+            <div className={s.head}><h1>{data.me.firstName} {data.me.lastName}</h1><p>+591 {showPhone(data.me.phone)}</p></div>
+            <ul className={s.rows}>
+              <LinkRow href="/cuenta/seguridad" icon="shield" title="Ingreso y seguridad" detail={`Celular, ${data.sessions.length === 1 ? "1 dispositivo" : `${data.sessions.length} dispositivos`}`} />
+              <LinkRow href="/tiendas/pedidos" icon="orders" title="Mis pedidos" detail="Los guardados en este celular" />
+              <LinkRow href="/privacidad" icon="file" title="Términos y privacidad" detail="Qué datos guardamos y para qué" />
+            </ul>
+            <div>
+              <button type="button" className={s.row} disabled={busy} onClick={() => void leave()}>
+                <Icon name="logout" /><span className={s.rowText}><strong>{busy ? "Cerrando sesión…" : "Cerrar sesión"}</strong></span>
+              </button>
+              {failed && <p role="alert" className={s.error}><Icon name="alert" size={16} /><span>No pudimos cerrar la sesión. Inténtalo otra vez.</span></p>}
+            </div>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
+
+const lastSeen = (iso: string) => new Date(iso).toLocaleDateString("es-BO", { day: "numeric", month: "long" });
+const isPhone = (device: string) => /android|iphone|ipad|app/i.test(device);
+
+/** «Ingreso y seguridad» (Pencil mDSMc). Changing the phone, Google and Apple come in later stages. */
+export function SecurityPage() {
+  const { data, error, reload } = useAccount();
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  async function close(request: () => Promise<{ closed: number }>) {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const { closed } = await request();
+      setNotice(closed === 1 ? "Cerramos 1 sesión." : `Cerramos ${closed} sesiones.`);
+    } catch {
+      setNotice("No pudimos cerrar la sesión. Inténtalo otra vez.");
+    }
+    // Also after a failure: if this session ended, reading the account again leads to «Ingresar».
+    await reload();
+    setBusy(false);
+  }
+
+  return (
+    <main className={`${s.screen} ${s.page}`}>
+      <div className={`${s.content} ${s.account}`}>
+        <a href="/cuenta" className={s.round} aria-label="Volver a Mi cuenta"><Icon name="back" /></a>
+        <div className={s.head}><h1>Ingreso y seguridad</h1><p>Revisa cómo ingresas y dónde está abierta tu cuenta.</p></div>
+        {!data ? <Waiting error={error} onRetry={() => void reload()} /> : (
+          <>
+            <section className={s.rows} aria-labelledby="account-methods">
+              <h2 id="account-methods">Cómo ingresas</h2>
+              <div className={s.row}><Icon name="phone" /><span className={s.rowText}><strong>Celular</strong><small>Terminado en {data.me.phone.slice(-4)}</small></span></div>
+            </section>
+            <section className={s.rows} aria-labelledby="account-sessions">
+              <h2 id="account-sessions">Dónde está abierta tu cuenta</h2>
+              {data.sessions.map((session) => {
+                const phone = isPhone(session.device);
+                return (
+                  <div key={session.id} className={s.row}>
+                    <Icon name={phone ? "phone" : "computer"} />
+                    <span className={s.rowText}>
+                      <strong>{session.device}</strong>
+                      <small data-here={session.current}>{!session.current ? `Última vez: ${lastSeen(session.lastSeenAt)}` : phone ? "Este celular" : "Este equipo"}</small>
+                    </span>
+                    {!session.current && (
+                      <button type="button" className={s.rowAction} disabled={busy} aria-label={`Cerrar la sesión de ${session.device}`}
+                        onClick={() => void close(() => accountApi.closeSession(session.id))}>Cerrar</button>
+                    )}
+                  </div>
+                );
+              })}
+            </section>
+            <p role="status" className={s.help}>{notice}</p>
+            {data.sessions.length > 1 && <button type="button" className={s.quiet} disabled={busy} onClick={() => void close(accountApi.closeOthers)}>Cerrar las demás sesiones</button>}
+          </>
+        )}
+      </div>
+    </main>
+  );
+}

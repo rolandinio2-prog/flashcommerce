@@ -68,8 +68,8 @@ Al volver, el carrito y el checkout quedan como estaban.
 
 ## Etapas
 1. Diseño en Pencil. Hecho.
-2. Base: cuenta única, sesiones, IP real detrás de nginx y páginas legales. En código, sin desplegar (ver «Etapa 2»).
-3. Celular: WhatsApp, SMS y paso de las cuentas con PIN.
+2. Base: cuenta única, sesiones, IP real detrás de nginx y páginas legales. Hecho (PR #158).
+3. Celular: WhatsApp, SMS y paso de las cuentas con PIN. En código, apagado mientras no haya proveedor (ver «Etapa 3»).
 4. Google y Apple en la web.
 5. Google y Apple en las apps, con versión nueva.
 6. Eliminar cuenta, pruebas e2e, `security-review` y revisión de Apple.
@@ -81,7 +81,44 @@ Al volver, el carrito y el checkout quedan como estaban.
 - IP real: `apps/api/src/core/http/client-ip.ts`. Solo se confía en saltos de red privada. El límite cuenta por IPv4 o por /64 en IPv6.
 - Páginas `/terminos` y `/privacidad` con `LEGAL.draft = true` (`apps/customer/lib/legal.ts`): avisan que son borrador, no se indexan y nada las enlaza.
 - Pruebas: `client-ip.spec.ts`, `device-label.spec.ts` y `customer-account.spec.ts` (e2e).
-- Falta probar en staging la IP real a través de Cloudflare y nginx.
+- La IP real se comprobó en staging v136 a través de nginx y la web.
+
+## Etapa 3 (2026-12-16)
+- Migración `20261231001100_customer_phone_code_v1`: códigos (solo su HMAC, dos días), bloqueos por número, comprobantes de registro y el enlace entre la sesión de la tienda y la de FastPay. Un trigger cierra la de la tienda cuando se cierra la de FastPay.
+- API: `GET /account/status`, `POST /account/code`, `/account/code/verify`, `/account/signup` y `/account/store-session`.
+- Páginas `/ingresar`, `/cuenta` y `/cuenta/seguridad`. El mismo ingreso se abre como diálogo desde el checkout, Mis pedidos, la reserva de mesas, el chat y la subasta, sin perder lo que estaba abierto.
+- **Interruptor:** `CUSTOMER_CODE_PROVIDER`.
+  - Vacío: apagado. La tienda sigue con su PIN y no aparece ningún acceso nuevo.
+  - `simulated`: no envía nada y la pantalla muestra el código. Solo local y staging; en producción la API no arranca.
+  - `whatsapp`: envía con la API de Meta.
+- Variables: `CUSTOMER_CODE_SECRET` (32 caracteres o más); para WhatsApp, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_CODE_TEMPLATE`, `WHATSAPP_TEMPLATE_LANGUAGE` (`es`) y `WHATSAPP_API_VERSION` (`v27.0`). Opcionales: `CUSTOMER_CODE_DAILY_WHATSAPP` (1000), `CUSTOMER_CODE_DAILY_SMS` (100) y `CUSTOMER_CODE_ALERT_EMAIL`.
+- La plantilla de Meta es de categoría autenticación, con botón de copiar código.
+- Con el ingreso encendido, el invitado da solo nombre y celular; ya no crea un PIN.
+- Límites: por número, 1 cada 60 s, 5 por hora y 10 por día; por IP, 30 por hora y 150 por día, porque las redes móviles comparten dirección.
+- Al cambiar el texto de los términos, cambia la versión en `apps/customer/lib/legal.ts` y en `apps/api/src/customer-account/terms.ts`.
+
+### Desvíos
+- Sin Google ni Apple (etapa 4), y sin el separador «o».
+- Mi cuenta no muestra Datos personales, Promociones ni Eliminar mi cuenta. Ingreso y seguridad no permite cambiar ni conectar métodos, y por eso tiene otro subtítulo.
+- Con un error, el reenvío aparece recién cuando pasan los 60 s.
+- En el celular, el botón de cuenta ocupa el lugar de «Mis pedidos» en la barra: la pestaña Pedidos ya está abajo.
+- Con sesión, el nombre y el celular del checkout son de solo lectura.
+- No hay límite por dispositivo: se evita borrando la cookie.
+
+### Antes de encenderlo en producción
+- Empresa verificada en Meta, número dedicado y plantilla aprobada.
+- Elegir el proveedor de SMS: hasta entonces solo hay WhatsApp.
+- Términos y Política de privacidad aprobados: `LEGAL.draft = false` en la web y `TERMS_DRAFT = false` en la API. Mientras sean borrador, la API no arranca en producción con el ingreso encendido.
+- Dónde desactivar las promociones, antes de enviar la primera.
+- Comprobación humana (Turnstile) ante señales de abuso: la pide la skill y no está hecha.
+
+### Revisiones
+- Seguridad (2026-12-16): sin saltos de ingreso. Se cerraron dos carreras: un PIN que entraba justo mientras el dueño tomaba la cuenta, y una sesión de tienda abierta mientras se cerraba la de FastPay. `deploy/staging/anonymize.sql` borra ahora las cuentas FastPay copiadas de producción.
+- Diseño (2026-12-16): RECHAZADO por pedir otro código justo después de usar uno, textos del PIN con la sesión abierta, foco perdido y la frase de vencimiento. Todo corregido; el validador no volvió a revisar.
+
+### Por decidir
+- Si quien tiene sesión puede escribir otro nombre para quien recibe el pedido.
+- Eliminar mi cuenta (etapa 6) antes de subir una versión de la app a Apple o Google.
 
 ## Pendiente del usuario
 - Nombre legal, NIT, domicilio y contacto para pedidos sobre datos personales: sin eso no se publican las páginas legales.

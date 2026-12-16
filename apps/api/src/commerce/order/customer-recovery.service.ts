@@ -135,7 +135,7 @@ export class CustomerRecoveryService {
       const created = await this.databaseService.query<{
         id: string;
         tenant_id: string;
-        pin_hash: string;
+        pin_hash: string | null;
         failed_attempts: number;
         locked_until: string | Date | null;
       }>(
@@ -203,7 +203,7 @@ export class CustomerRecoveryService {
 
     const sessionToken = await this.createCustomerRecoverySession(
       order.tenant_id,
-      account.id,
+      account,
     );
 
     const recoveredResult = await this.databaseService.query<{
@@ -237,14 +237,17 @@ export class CustomerRecoveryService {
       throw new UnauthorizedException('Recovery session required');
     const result = await this.databaseService.query<{
       full_name: string | null;
+      fastpay: boolean;
     }>(
-      'select full_name from public.customer_accounts where id=$1::uuid and tenant_id=$2::uuid',
+      'select full_name, fastpay_customer_id is not null as fastpay from public.customer_accounts where id=$1::uuid and tenant_id=$2::uuid',
       [session.customer_account_id, session.tenant_id],
     );
     return {
       fullName: result.rows[0]?.full_name ?? '',
       phone: recoveryPhone(session.phone_normalized),
       tenantCode,
+      // The buyer's FastPay account: the name is changed there, not in the store.
+      fastpayAccount: result.rows[0]?.fastpay ?? false,
     };
   }
 
@@ -316,7 +319,7 @@ export class CustomerRecoveryService {
     // An explicit, session-bound and PIN-verified action updates the name.
     const sessionToken = authenticated
       ? raw!
-      : await this.createCustomerRecoverySession(tenant.id, account.id);
+      : await this.createCustomerRecoverySession(tenant.id, account);
     return { sessionToken, tenantCode, fullName, phone };
   }
 
@@ -419,7 +422,7 @@ export class CustomerRecoveryService {
 
     const sessionToken = await this.createCustomerRecoverySession(
       tenant.id,
-      account.id,
+      account,
     );
 
     return {
@@ -614,7 +617,7 @@ export class CustomerRecoveryService {
     const result = await this.databaseService.query<{
       id: string;
       tenant_id: string;
-      pin_hash: string;
+      pin_hash: string | null;
       failed_attempts: number;
       locked_until: string | Date | null;
     }>(
@@ -647,7 +650,7 @@ export class CustomerRecoveryService {
   private async assertCustomerRecoveryPin(
     account: {
       id: string;
-      pin_hash: string;
+      pin_hash: string | null;
       failed_attempts: number;
       locked_until: string | Date | null;
     },
@@ -668,6 +671,12 @@ export class CustomerRecoveryService {
         },
         HttpStatus.TOO_MANY_REQUESTS,
       );
+    }
+
+    // The account belongs to a FastPay customer: it opens with a code to their phone, not with a PIN.
+    if (!account.pin_hash) {
+      this.performDummyCustomerRecoveryPinWork(pin);
+      throw new UnauthorizedException('Invalid recovery credentials');
     }
 
     const valid = this.verifyCustomerRecoveryPin(pin, account.pin_hash);
@@ -707,19 +716,21 @@ export class CustomerRecoveryService {
     return createHash('sha256').update(token, 'utf8').digest('hex');
   }
 
+  /**
+   * Opens a session with the PIN that was just checked. The account may become a FastPay customer's in the
+   * meantime, which ends its PIN and its sessions: `for share` waits for that and reads the row again.
+   */
   private async createCustomerRecoverySession(
     tenantId: string,
-    customerAccountId: string,
+    account: { id: string; pin_hash: string | null },
   ): Promise<string> {
     const rawToken = randomBytes(32).toString('base64url');
-
-    const tokenHash = this.hashCustomerRecoverySessionToken(rawToken);
 
     const expiresAt = new Date(
       Date.now() + this.customerRecoverySessionMaxAgeMs,
     );
 
-    await this.databaseService.query(
+    const opened = await this.databaseService.query(
       `
         insert into public.customer_sessions (
           tenant_id,
@@ -727,15 +738,26 @@ export class CustomerRecoveryService {
           token_hash,
           expires_at
         )
-        values (
-          $1::uuid,
-          $2::uuid,
-          $3,
-          $4::timestamptz
-        )
+        select a.tenant_id, a.id, $3, $4::timestamptz
+        from public.customer_accounts a
+        where a.tenant_id = $1::uuid
+          and a.id = $2::uuid
+          and a.status = 'ACTIVE'
+          and a.pin_hash = $5
+        for share of a
+        returning id
       `,
-      [tenantId, customerAccountId, tokenHash, expiresAt.toISOString()],
+      [
+        tenantId,
+        account.id,
+        this.hashCustomerRecoverySessionToken(rawToken),
+        expiresAt.toISOString(),
+        account.pin_hash,
+      ],
     );
+
+    if (!opened.rows.length)
+      throw new UnauthorizedException('Invalid recovery credentials');
 
     return rawToken;
   }

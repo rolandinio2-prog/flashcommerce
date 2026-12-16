@@ -12,6 +12,9 @@ import type { CustomerRecoveryProfile } from "../../../lib/flash-api";
 export interface OrdersVaultValue {
   catalog: Catalog;
   checkoutProfile: CustomerRecoveryProfile | null;
+  /** The buyer signs in with a code instead of a PIN. */
+  accountsOn: boolean;
+  syncCustomerRecoveryOrders: (silent?: boolean) => Promise<number | null>;
   customerRecoveryAuthenticated: boolean;
   customerRecoveryBusy: boolean;
   customerRecoveryError: string | null;

@@ -329,7 +329,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     customerRecoveryAuthenticated, setCustomerRecoveryAuthenticated, checkoutProfile, setCheckoutProfile,
     registrationPin, setRegistrationPin, contactMode, setContactMode, editingContact, setEditingContact,
     registrationBusy, registrationLoading, registrationError, setRegistrationError, isRegistrationLocked,
-    markContactEdited, sameProfilePhone, registrationReady, registrationEnabled, registrationSaved,
+    markContactEdited, sameProfilePhone, guestCheckout, accountsOn, registrationReady, registrationEnabled, registrationSaved,
     registrationMessage, saveCheckoutRegistration, syncCustomerRecoveryOrders, handleEnrollCustomerRecovery,
     handleLoginCustomerRecovery, handleLogoutCustomerRecovery,
   } = useCustomerAccount({
@@ -1153,7 +1153,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     catalog,
     draftRestoring,
     isRegistrationLocked,
-    registrationSaved,
+    guestCheckout, registrationSaved,
     sauceSummary,
     setCheckoutError,
     selectedDeliveryAddress,
@@ -1341,6 +1341,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     registrationSaved,
     reservationPreorder,
     sameProfilePhone,
+    guestCheckout,
     sauceSummary,
     saveCheckoutRegistration,
     scheduledFor,
@@ -1381,6 +1382,8 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   const ordersVaultValue: OrdersVaultValue = {
     catalog,
     checkoutProfile,
+    accountsOn,
+    syncCustomerRecoveryOrders,
     customerRecoveryAuthenticated,
     customerRecoveryBusy,
     customerRecoveryError,
@@ -1605,7 +1608,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
           <Icon name="orders" size={22} />
           <span><strong>Mis pedidos</strong><small>{orderVault.length > 0
             ? `${orderVault.length} ${orderVault.length === 1 ? "pedido guardado" : "pedidos guardados"} en este celular`
-            : "Recupéralos con tu número y tu código"}</small></span>
+            : accountsOn && !customerRecoveryAuthenticated ? "Ingresa para verlos en este celular" : "Recupéralos con tu número y tu código"}</small></span>
           <Icon name="chevron" size={20} />
         </button>
       </div>

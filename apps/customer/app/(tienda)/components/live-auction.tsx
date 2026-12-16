@@ -5,6 +5,7 @@ import QRCode from "react-qr-code";
 
 import { FlashApiError, type PaymentAttempt, createQrPayment, getOrderPayment } from "../../../lib/flash-api";
 import { formatMoney } from "../../../lib/money";
+import LiveSignIn from "./live-sign-in";
 import styles from "./live.module.css";
 import { useLiveChanges } from "../../../lib/live-realtime";
 import { type AuctionBid, type LiveAuction, type MyAuctionResult, livePublic } from "../../../lib/live-api";
@@ -59,7 +60,7 @@ function WinnerPayment({ result }: { result: MyAuctionResult }) {
 }
 
 /** R5b: the auction of the live session: countdown from the server clock, bids and the result. */
-export default function LiveAuctionBox({ sessionId, menuHref }: { sessionId: string; menuHref: string }) {
+export default function LiveAuctionBox({ tenant, sessionId, menuHref }: { tenant: string; sessionId: string; menuHref: string }) {
   const [auction, setAuction] = useState<LiveAuction | null>(null);
   const [bids, setBids] = useState<AuctionBid[]>([]);
   const [now, setNow] = useState(() => Date.now());
@@ -95,11 +96,11 @@ export default function LiveAuctionBox({ sessionId, menuHref }: { sessionId: str
   useEffect(() => {
     if (!closedId) return;
     let alive = true;
-    livePublic.me(closedId).then((r) => alive && setMine(r), () => alive && setMine({ won: false }));
+    livePublic.me(tenant, closedId).then((r) => alive && setMine(r), () => alive && setMine({ won: false }));
     return () => {
       alive = false;
     };
-  }, [closedId]);
+  }, [tenant, closedId]);
 
   if (!auction) return null;
   const remaining = auction.endsAt ? Math.max(0, Math.ceil((Date.parse(auction.endsAt) - (now + offset)) / 1000)) : 0;
@@ -107,7 +108,7 @@ export default function LiveAuctionBox({ sessionId, menuHref }: { sessionId: str
   async function bid(value: number) {
     setNotice(null);
     try {
-      await livePublic.bid(auction!.id, value);
+      await livePublic.bid(tenant, auction!.id, value);
       setAmount("");
       setMyBid(value);
       setChoice(null);
@@ -155,7 +156,7 @@ export default function LiveAuctionBox({ sessionId, menuHref }: { sessionId: str
 
       {running ? (
         needLogin ? (
-          <p className={styles.auctionNote}>Para pujar, ingresa con tu celular en <a href={menuHref}>Mis pedidos</a> y vuelve aquí.</p>
+          <LiveSignIn action="pujar" menuHref={menuHref} className={styles.auctionNote} onDone={() => setNeedLogin(false)} />
         ) : (
           <>
             <div className={styles.quick} role="group" aria-label="Elige tu puja">
@@ -164,7 +165,7 @@ export default function LiveAuctionBox({ sessionId, menuHref }: { sessionId: str
               ))}
             </div>
             <p className={styles.auctionRule}>Si ganas, pagas con QR en los próximos {auction.paymentMinutes} minutos y lo recoges en la tienda.</p>
-            <button type="button" className={styles.bid} onClick={() => void bid(chosen)}>Pujar {bs(chosen)}</button>
+            <button type="button" data-after-sign-in="pujar" className={styles.bid} onClick={() => void bid(chosen)}>Pujar {bs(chosen)}</button>
             <details className={styles.more}>
               <summary>Pujar otro monto</summary>
               <form onSubmit={(e) => { e.preventDefault(); void bid(Number(amount)); }}>

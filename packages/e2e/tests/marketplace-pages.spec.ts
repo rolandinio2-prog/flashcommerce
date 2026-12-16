@@ -122,9 +122,13 @@ test('marketplace home: one-row phone bar, landmarks, retry and aligned order ro
   await expect(rubros.getByRole('link', { name: 'Todo' })).toHaveAttribute('aria-current', 'page');
   await expect(rubros.getByRole('link', { name: 'En vivo' })).toHaveAttribute('href', '/tiendas/vivos');
   const bar = page.getByRole('banner').first();
+  // With the FastPay account on, its button takes the place of «Mis pedidos» (the Pedidos tab is below).
+  const account = await page.request.get('/api/v1/account/status');
+  const accountsOn = account.ok() && ((await account.json()) as { phoneSignIn: boolean }).phoneSignIn;
+  if (accountsOn) await expect(bar.getByRole('link', { name: 'Ingresar' })).toBeVisible();
   for (const width of [360, 375, 390]) {
     await page.setViewportSize({ width, height: 780 });
-    const tops = await Promise.all(['FastPay', 'Mis pedidos', 'Crear mi tienda'].map(async (name) => (await bar.getByRole('link', { name, exact: true }).boundingBox())!.y));
+    const tops = await Promise.all(['FastPay', accountsOn ? 'Ingresar' : 'Mis pedidos', 'Crear mi tienda'].map(async (name) => (await bar.getByRole('link', { name, exact: true }).boundingBox())!.y));
     expect(Math.max(...tops) - Math.min(...tops), `bar in one row at ${width}`).toBeLessThan(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   }

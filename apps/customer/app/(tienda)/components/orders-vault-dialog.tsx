@@ -1,5 +1,8 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
+
 import OrdersDialog from "./orders-dialog";
+import SignInDialog from "./sign-in-dialog";
 import vaultStyles from "./orders-history.module.css";
 import RecoveryCodeInput from "./recovery-code-input";
 import RecoveryLogin from "./recovery-login";
@@ -13,6 +16,8 @@ import AppVersionLabel from "../../_shared/app-version-label";
 export default function OrdersVaultDialog() {
   const {
     catalog,
+    accountsOn,
+    syncCustomerRecoveryOrders,
     checkoutProfile,
     customerRecoveryAuthenticated,
     customerRecoveryBusy,
@@ -36,6 +41,11 @@ export default function OrdersVaultDialog() {
     setCustomerRecoverySelectedTrackingToken,
     setOrderVaultOpen,
   } = useOrdersVault();
+  const [signIn, setSignIn] = useState(false);
+  const account = accountsOn && customerRecoveryAuthenticated;
+  const title = useRef<HTMLHeadingElement>(null);
+  const signedIn = useRef(false);
+  useEffect(() => { if (account && signedIn.current) { signedIn.current = false; title.current?.focus(); } }, [account]);
 
   return (
     <OrdersDialog onClose={() => {setOrderVaultOpen(false); setCustomerRecoveryPin('');}}>
@@ -58,7 +68,7 @@ export default function OrdersVaultDialog() {
           {orderVaultError && <p className={vaultStyles.error} role="alert">{orderVaultError}</p>}
           {!orderVaultBusy && orderVault.length === 0 && <div className={vaultStyles.empty}>
             <h3>Aún no hay pedidos aquí</h3>
-            <p>Si pediste desde otro celular o navegador, recupéralos con tu número y tu código.</p>
+            <p>{account ? 'Los pedidos que hagas en esta tienda con tu cuenta aparecen aquí.' : accountsOn ? 'Si pediste desde otro celular o navegador, ingresa y aparecen aquí.' : 'Si pediste desde otro celular o navegador, recupéralos con tu número y tu código.'}</p>
           </div>}
           {active.length > 0 && <section aria-labelledby="vault-current-title" className={vaultStyles.section}>
             <h3 id="vault-current-title">En curso</h3>
@@ -104,11 +114,16 @@ export default function OrdersVaultDialog() {
         {customerRecoveryAuthenticated ? <div className={vaultStyles.recoveryOn}>
           <Icon name="check" size={22} />
           <div>
-            <h3>Tus pedidos están protegidos</h3>
+            <h3 ref={title} tabIndex={-1}>Tus pedidos están protegidos</h3>
             {checkoutProfile && <p>{checkoutProfile.fullName ? `${checkoutProfile.fullName}, ` : ''}{checkoutProfile.phone}</p>}
-            <p>Puedes verlos en otro celular con tu número y tu código.</p>
-            <button type="button" disabled={customerRecoveryBusy} onClick={() => void handleLogoutCustomerRecovery()} className={vaultStyles.link}>Salir en este celular</button>
+            <p>{account ? 'Ingresa con tu celular en otro equipo y los verás ahí.' : 'Puedes verlos en otro celular con tu número y tu código.'}</p>
+            <button type="button" disabled={customerRecoveryBusy} onClick={() => void handleLogoutCustomerRecovery()} className={vaultStyles.link}>{account ? 'Cerrar sesión' : 'Salir en este celular'}</button>
           </div>
+        </div> : accountsOn ? <div className={vaultStyles.recoveryStep}>
+          <h3>Ve tus pedidos en cualquier celular</h3>
+          <p>Ingresa con tu número y aparecen los pedidos que hiciste en esta tienda con tu cuenta.</p>
+          <button type="button" className={vaultStyles.primary} onClick={() => setSignIn(true)}>Ingresar</button>
+          {signIn && <SignInDialog onClose={() => setSignIn(false)} onDone={() => { signedIn.current = true; setSignIn(false); void syncCustomerRecoveryOrders(true); }} />}
         </div> : <>
           <RecoveryLogin phone={customerRecoveryPhone} code={customerRecoveryPin} busy={customerRecoveryBusy}
             onPhone={value => { setCustomerRecoveryPhone(value); setCustomerRecoveryPin(''); setCustomerRecoveryError(null); setCustomerRecoveryMessage(null); }}

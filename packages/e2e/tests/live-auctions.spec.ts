@@ -105,7 +105,8 @@ test('live auctions: the live page shows the running auction with quick bids', a
     await expect(box.getByRole('group', { name: 'Elige tu puja' }).getByRole('button')).toHaveCount(3);
     await expect(box.getByLabel(/^Quedan \d+ segundos$/)).toBeVisible();
     await box.getByRole('button', { name: 'Pujar Bs 80' }).click();
-    await expect(box.getByRole('link', { name: 'Mis pedidos' })).toBeVisible(); // not signed in
+    // Not signed in: «Ingresar» over the live, or the link to Mis pedidos while the FastPay account is off.
+    await expect(box.getByRole('button', { name: 'Ingresar' }).or(box.getByRole('link', { name: 'Mis pedidos' }))).toBeVisible();
     expect(errors).toEqual([]);
   });
 });

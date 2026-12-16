@@ -38,13 +38,19 @@ test('checkout: take-away order with simulated QR payment', async ({ page, reque
   const checkout = page.getByRole('dialog', { name: 'Confirma tu pedido' });
   await checkout.getByRole('radio', { name: /Retiro en tienda/ }).check();
   await expect(checkout).toContainText(/Total\s*Bs 24(?!\d)/);
-  await checkout.getByRole('button', { name: 'Primera vez' }).click();
-  const customer = checkout.getByRole('region', { name: 'Tus datos y recuperación' });
+  // With the FastPay account on (stage 3) a guest gives only name and phone; before, they also created a PIN.
+  const account = await request.get(`${env.apiUrl}/api/v1/account/status`);
+  const guest = account.ok() && ((await account.json()) as { phoneSignIn: boolean }).phoneSignIn;
+  if (!guest) await checkout.getByRole('button', { name: 'Primera vez' }).click();
+  const customer = checkout.getByRole('region', { name: /^Tus datos/ });
   const phone = '7' + String(Math.floor(Math.random() * 1e7)).padStart(7, '0');
   await customer.getByRole('textbox', { name: 'Nombre completo' }).fill('QA Checkout');
   await customer.getByRole('textbox', { name: /Celular/i }).fill(phone);
-  await customer.getByRole('textbox', { name: /Código de recuperación/i }).fill('246810');
-  await expect(customer.getByRole('status')).toHaveText(/Datos verificados/, { timeout: 20_000 });
+  if (guest) await expect(customer.getByRole('button', { name: 'Ingresar' })).toBeVisible();
+  else {
+    await customer.getByRole('textbox', { name: /Código de recuperación/i }).fill('246810');
+    await expect(customer.getByRole('status')).toHaveText(/Datos verificados/, { timeout: 20_000 });
+  }
 
   // 3. Confirm -> order + QR
   const confirm = checkout.getByRole('button', { name: /^Pagar con QR/ });

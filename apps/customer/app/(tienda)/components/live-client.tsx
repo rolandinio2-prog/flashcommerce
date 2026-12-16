@@ -6,6 +6,7 @@ import { FlashApiError } from "../../../lib/flash-api";
 import { type LiveChatMessage, type LiveProduct, type PublicLive, liveDate, liveDay, livePublic, watching } from "../../../lib/live-api";
 import { formatMoney } from "../../../lib/money";
 import { Icon } from "./fp-icons";
+import LiveSignIn from "./live-sign-in";
 import LiveAuctionBox from "./live-auction";
 import LiveHoldBox from "./live-hold";
 import { RemindButton } from "./live-follow";
@@ -39,7 +40,7 @@ function ProductCard({ p, href, pinned = false }: { p: LiveProduct; href: string
 }
 
 /** Live chat: messages over the video (read again when the live says the chat changed) and the input bar. */
-function useLiveChat(sessionId: string | null) {
+function useLiveChat(tenant: string, sessionId: string | null) {
   const [messages, setMessages] = useState<LiveChatMessage[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [needLogin, setNeedLogin] = useState(false);
@@ -66,7 +67,7 @@ function useLiveChat(sessionId: string | null) {
   async function send(text: string) {
     setNotice(null);
     try {
-      await livePublic.send(sessionId!, text);
+      await livePublic.send(tenant, sessionId!, text);
       await poll();
       return true;
     } catch (err) {
@@ -75,7 +76,7 @@ function useLiveChat(sessionId: string | null) {
       return false;
     }
   }
-  return { messages, received, notice, needLogin, send };
+  return { messages, received, notice, needLogin, signedIn: () => setNeedLogin(false), send };
 }
 
 /** L2: heartbeat while the live page is open and visible; returns how many are watching. */
@@ -134,7 +135,7 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
   }, [load, hasSession]);
   // L4: status, pinned product and featured list arrive as soon as they change.
   useLiveChanges(s?.id ?? null, "session", load, { fallbackMs: 10_000 });
-  const chat = useLiveChat(s?.status === "LIVE" ? s.id : null);
+  const chat = useLiveChat(tenant, s?.status === "LIVE" ? s.id : null);
   const viewers = useWatching(s?.status === "LIVE" ? s.id : null, s?.viewers ?? 0);
   // L4 (CsRKV): stay at the newest message unless the customer scrolled up to read; then count the new ones.
   const [unread, setUnread] = useState(0);
@@ -253,7 +254,7 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
             </ul>
           </section>
         )}
-        {live && s && <LiveAuctionBox sessionId={s.id} menuHref={menuHref} />}
+        {live && s && <LiveAuctionBox tenant={tenant} sessionId={s.id} menuHref={menuHref} />}
         {live && s && <LiveHoldBox sessionId={s.id} pinned={pinned} tenant={tenant} branch={branch} store={data.tenant.name} />}
         </div>
         {(scheduled || ended || live) && (pinned || others.length > 0) && (
@@ -273,10 +274,10 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
       {live && s && <div className={styles.inputBar}>
         {chatOpen ? (
           chat.needLogin ? (
-            <p>Para comentar, ingresa con tu celular en <a href={menuHref}>Mis pedidos</a> de la tienda y vuelve aquí.</p>
+            <LiveSignIn action="comentar" menuHref={menuHref} onDone={chat.signedIn} />
           ) : (
             <form onSubmit={submit}>
-              <input aria-label="Escribe una pregunta" autoComplete="off" maxLength={280} required value={text} onChange={(e) => setText(e.target.value)} placeholder="Escribe una pregunta" />
+              <input data-after-sign-in="comentar" aria-label="Escribe una pregunta" autoComplete="off" maxLength={280} required value={text} onChange={(e) => setText(e.target.value)} placeholder="Escribe una pregunta" />
               <button type="submit" aria-label="Enviar"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" /></svg></button>
             </form>
           )

@@ -1,3 +1,4 @@
+import { withStoreSession } from "./account-api";
 import { apiRequest } from "./flash-api";
 
 // R5a: FlashCommerce Live (live selling). Shared by the store page and the Ops panel.
@@ -191,11 +192,12 @@ export const livePublic = {
     apiRequest<PublicLive>(`/api/v1/live/current?tenant=${encodeURIComponent(tenant)}&branch=${encodeURIComponent(branch)}`, { cache: "no-store" }),
   messages: (sessionId: string, after = "0") =>
     apiRequest<{ messages: LiveChatMessage[] }>(`/api/v1/live/sessions/${sessionId}/chat?after=${after}`, { cache: "no-store" }),
-  send: (sessionId: string, body: string) =>
-    apiRequest<LiveChatMessage>(`/api/v1/live/sessions/${sessionId}/chat`, post({ body })),
+  send: (tenant: string, sessionId: string, body: string) =>
+    withStoreSession(tenant, () => apiRequest<LiveChatMessage>(`/api/v1/live/sessions/${sessionId}/chat`, post({ body }))),
   auction: (sessionId: string) =>
     apiRequest<{ auction: LiveAuction | null; bids: AuctionBid[] }>(`/api/v1/live/sessions/${sessionId}/auction`, { cache: "no-store" }),
-  bid: (auctionId: string, amount: number) => apiRequest<AuctionBid>(`/api/v1/live/auctions/${auctionId}/bids`, post({ amount })),
+  bid: (tenant: string, auctionId: string, amount: number) =>
+    withStoreSession(tenant, () => apiRequest<AuctionBid>(`/api/v1/live/auctions/${auctionId}/bids`, post({ amount }))),
   /** L4: pass to listen to the live's private realtime topic. */
   realtime: (sessionId: string) =>
     apiRequest<{ topic: string; accessToken: string; expiresAt: string }>(`/api/v1/live/sessions/${sessionId}/realtime`, post({})),
@@ -204,7 +206,8 @@ export const livePublic = {
     apiRequest<{ holdMinutes: number; hold: LiveHold | null }>(`/api/v1/live/sessions/${sessionId}/holds`, post(body)),
   myHold: (sessionId: string, holder: string) =>
     apiRequest<{ holdMinutes: number; hold: LiveHold | null }>(`/api/v1/live/sessions/${sessionId}/holds/mine`, post({ holder })),
-  me: (auctionId: string) => apiRequest<MyAuctionResult>(`/api/v1/live/auctions/${auctionId}/me`, { cache: "no-store" }),
+  me: (tenant: string, auctionId: string) =>
+    withStoreSession(tenant, () => apiRequest<MyAuctionResult>(`/api/v1/live/auctions/${auctionId}/me`, { cache: "no-store" })),
 };
 
 /** L3: follow a store's lives or ask for one live (FastPay app only: the phone is the follower). */
