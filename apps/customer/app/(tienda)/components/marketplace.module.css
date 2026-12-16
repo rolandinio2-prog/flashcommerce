@@ -336,7 +336,7 @@
   .reelBid { font-weight: 400; }
   .tagLive::before { display: none; }
   .pageSection > .sectionText, .sectionHead .sectionText { display: none; }
-  /* M1 home (Xt6TO): compact store card, logo and name only; the bar fits in one row from 360 px. */
+  /* M1 home (Xt6TO): compact store card, logo and name, plus the state only when closed; the bar fits in one row from 360 px. */
   .brand { font-size: 20px; }
   .ordersLink { padding: 0; }
   .footerInner { flex-direction: column; align-items: flex-start; }
@@ -347,7 +347,7 @@
   .storeRow .logoText { font-size: 18px !important; }
   .storeRow .storeName { font-size: 14px; }
   .storeRow .storeRubro { font-size: 12px; }
-  .storeRow .status { display: none; }
+  .storeRow .status:not(.statusClosed) { display: none; }
 }
 @media (max-width: 379.98px) {
   .sellButton { padding: 0 10px; }
