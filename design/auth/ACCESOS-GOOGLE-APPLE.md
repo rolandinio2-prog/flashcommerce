@@ -13,6 +13,8 @@ Se registra una por cada dirección donde se puede ingresar. Tienen que ser idé
 
 La API ofrece Google y Apple solo en las direcciones de `FLASH_CUSTOMER_URL` y `FLASH_ALLOWED_ORIGINS`. Si una de esas no está registrada en el proveedor, el ingreso fallará ahí.
 
+En staging, Apple vuelve con un envío `POST` sin la sesión de Cloudflare Access. Por eso esa dirección exacta necesita dos excepciones: una aplicación de Access con la política **Bypass** y la regla de `deploy/staging/nginx-staging.conf`.
+
 ## Google
 1. Entra a Google Cloud Console con el proyecto de FastPay.
 2. En la pantalla de consentimiento de OAuth: tipo externo, nombre FastPay, correo de soporte, logo, dominio `fastpay.com.bo` y los enlaces a `/privacidad` y `/terminos`. Permisos: solo `openid`, `email` y `profile`.
