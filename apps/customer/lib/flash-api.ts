@@ -532,7 +532,7 @@ export function getApiUrl(): string {
 }
 
 export class FlashApiError extends Error {
-  constructor(message: string, public status: number, public retryAfterSeconds: number | null) { super(message); this.name = 'FlashApiError'; }
+  constructor(message: string, public status: number, public retryAfterSeconds: number | null, /** Which case it is, when the API says it. */ public code: string | null = null) { super(message); this.name = 'FlashApiError'; }
 }
 
 export function normalizeRecoveryContactPhone(value: string): string {
@@ -551,7 +551,7 @@ export function recoveryAccessError(error: unknown): string {
   return 'No pudimos verificar el acceso en este momento. Comprueba tu conexión. Tus pedidos existentes se conservan.';
 }
 
-export interface CustomerRecoveryProfile { fullName: string; phone: string; tenantCode: string; }
+export interface CustomerRecoveryProfile { fullName: string; phone: string; tenantCode: string; /** The data comes from the buyer's FastPay account. */ fastpayAccount?: boolean }
 export function getCustomerRecoveryProfile(tenantCode: string) {
   return apiRequest<CustomerRecoveryProfile>('/api/v1/orders/recovery/profile?tenant=' + encodeURIComponent(tenantCode), {cache: 'no-store'});
 }
@@ -577,6 +577,7 @@ export async function apiRequest<T>(path: string, options?: RequestInit): Promis
   if (!response.ok) {
     let message = `Flash API error: ${response.status}`;
     let retryAfterSeconds = Number(response.headers.get("Retry-After")) || null;
+    let code: string | null = null;
 
     try {
       const error = await response.json();
@@ -585,11 +586,12 @@ export async function apiRequest<T>(path: string, options?: RequestInit): Promis
       if (typeof error?.message === "string") {
         message = error.message;
       }
+      if (typeof error?.code === "string") code = error.code;
     } catch {
       // Conservamos el mensaje HTTP.
     }
 
-    throw new FlashApiError(message, response.status, retryAfterSeconds);
+    throw new FlashApiError(message, response.status, retryAfterSeconds, code);
   }
 
   if (response.status === 204) {

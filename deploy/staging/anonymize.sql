@@ -21,6 +21,13 @@ update public.customer_accounts set
 from (select id as rid, row_number() over (order by created_at, id) as row_number_id from public.customer_accounts) n
 where n.rid = customer_accounts.id;
 delete from public.customer_sessions;
+-- FastPay buyer accounts: none is kept. In staging the sign-in code is shown on screen, so a copied account
+-- would open to anyone who types its phone. The backup may be older than these tables.
+do $$ declare t text; begin
+  foreach t in array array['fastpay_phone_codes', 'fastpay_phone_locks', 'fastpay_signup_tickets', 'fastpay_customers'] loop
+    if to_regclass('public.' || t) is not null then execute format('delete from public.%I', t); end if;
+  end loop;
+end $$;
 
 -- Orders, deliveries, reservations
 update public.orders set

@@ -1,0 +1,112 @@
+import { useEffect, useSyncExternalStore } from "react";
+
+import { FlashApiError, apiRequest, getCustomerRecoveryProfile } from "./flash-api";
+import { LEGAL } from "./legal";
+
+/* The buyer's FastPay account (design/auth/PLAN.md, stage 3): one sign-in for every store. */
+
+export type CodeChannel = "WHATSAPP" | "SMS";
+export interface AccountStatus { phoneSignIn: boolean; sms: boolean; signedIn: boolean }
+export interface SentCode {
+  channel: CodeChannel;
+  resendInSeconds: number;
+  expiresInSeconds: number;
+  /** Local and staging only. */
+  testCode?: string;
+}
+export interface Account { firstName: string; lastName: string; phone: string; email: string | null; marketing: boolean; methods: string[] }
+export interface AccountSession { id: string; device: string; lastSeenAt: string; current: boolean }
+
+const post = (body: object = {}): RequestInit => ({ method: "POST", body: JSON.stringify(body) });
+const path = (rest: string) => `/api/v1/account${rest}`;
+
+export const accountApi = {
+  me: () => apiRequest<Account>(path(""), { cache: "no-store" }),
+  sessions: () => apiRequest<{ sessions: AccountSession[] }>(path("/sessions"), { cache: "no-store" }),
+  closeSession: (id: string) => apiRequest<{ closed: number }>(path(`/sessions/${id}/close`), post()),
+  closeOthers: () => apiRequest<{ closed: number }>(path("/sessions/close-others"), post()),
+  sendCode: (phone: string, channel: CodeChannel) => apiRequest<SentCode>(path("/code"), post({ phone, channel })),
+  verifyCode: async (phone: string, code: string) => {
+    const result = await apiRequest<{ status: "SIGNED_IN" | "PROFILE_REQUIRED" }>(path("/code/verify"), post({ phone, code }));
+    if (result.status === "SIGNED_IN") refreshAccountStatus();
+    return result;
+  },
+  signUp: async (input: { firstName: string; lastName: string; email: string; marketing: boolean; acceptTerms: boolean }) => {
+    await apiRequest(path("/signup"), post({ ...input, termsVersion: LEGAL.version }));
+    refreshAccountStatus();
+  },
+  logout: async () => {
+    await apiRequest(path("/logout"), post());
+    refreshAccountStatus();
+  },
+};
+
+// One answer shared by the whole page; signing in or out asks again.
+const OFF: AccountStatus = { phoneSignIn: false, sms: false, signedIn: false };
+let status: AccountStatus | null = null;
+let pending: Promise<AccountStatus> | null = null;
+const listeners = new Set<() => void>();
+
+function accountStatus(): Promise<AccountStatus> {
+  if (pending) return pending;
+  const request: Promise<AccountStatus> = apiRequest<AccountStatus>(path("/status"), { cache: "no-store" })
+    .catch(() => OFF) // An older API or no connection: the store works as before, without accounts.
+    .then((answer) => {
+      if (pending !== request) return pending ?? answer;
+      status = answer;
+      listeners.forEach((listener) => listener());
+      return answer;
+    });
+  pending = request;
+  return request;
+}
+
+/** The last answer stays on screen until the new one arrives. */
+export function refreshAccountStatus(): Promise<AccountStatus> {
+  pending = null;
+  return accountStatus();
+}
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+};
+
+/** null until the API answers. */
+export function useAccountStatus(): AccountStatus | null {
+  useEffect(() => { void accountStatus(); }, []);
+  return useSyncExternalStore(subscribe, () => status, () => null);
+}
+
+/**
+ * Orders, lives and auctions use a session of that store. When it is missing (401) or belongs to another
+ * store (404) and the buyer has a FastPay account open, this opens it and tries once more.
+ */
+export async function withStoreSession<T>(tenantCode: string, request: () => Promise<T>): Promise<T> {
+  try {
+    return await request();
+  } catch (error) {
+    if (!(error instanceof FlashApiError) || (error.status !== 401 && error.status !== 404)) throw error;
+    if (!(await accountStatus()).signedIn) throw error;
+    const { opened } = await apiRequest<{ opened: boolean }>(path("/store-session"), post({ tenantCode })).catch(() => ({ opened: false }));
+    if (!opened) throw error;
+    return request();
+  }
+}
+
+/** Name and phone of the buyer in this store. */
+export const storeProfile = (tenantCode: string) => withStoreSession(tenantCode, () => getCustomerRecoveryProfile(tenantCode));
+
+/** A path of this same site, or the marketplace. Never another address. */
+export function safeNext(value: string | null | undefined): string {
+  if (!value || !value.startsWith("/")) return "/tiendas";
+  try {
+    const url = new URL(value, "https://fastpay.invalid");
+    if (url.origin === "https://fastpay.invalid" && !url.pathname.startsWith("//") && url.pathname !== "/ingresar")
+      return `${url.pathname}${url.search}${url.hash}`;
+  } catch { /* Not an address: go to the marketplace. */ }
+  return "/tiendas";
+}
+
+/** «7 123 4567» */
+export const showPhone = (digits: string) => [digits.slice(0, 1), digits.slice(1, 4), digits.slice(4, 8)].filter(Boolean).join(" ");

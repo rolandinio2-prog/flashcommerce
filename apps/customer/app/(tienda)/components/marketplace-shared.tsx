@@ -8,6 +8,7 @@ import { formatMoney } from '../../../lib/money';
 import { RUBROS } from './marketplace-rubros';
 export { RUBROS, rubroFromSlug } from './marketplace-rubros';
 import { storePath } from '../../../lib/store-wording';
+import AccountLink from './account-link';
 import { Icon, type IconName } from './fp-icons';
 import s from './marketplace.module.css';
 
@@ -95,6 +96,7 @@ export function MarketBar({ search, back }: { search?: React.ReactNode; back?: s
         {search ?? <span className={s.barSpacer} />}
         <a href="/tiendas/pedidos" className={s.ordersLink}>Mis pedidos</a>
         <a href={SELL_URL} className={s.sellButton}>Crear mi tienda</a>
+        <AccountLink className={s.accountLink} />
       </div>
     </header>
   );

@@ -54,6 +54,7 @@ export default function CheckoutPanel() {
     registrationSaved,
     reservationPreorder,
     sameProfilePhone,
+    guestCheckout,
     sauceSummary,
     saveCheckoutRegistration,
     scheduledFor,
@@ -490,6 +491,7 @@ export default function CheckoutPanel() {
           onName={value => {markContactEdited(); setCustomerName(value);}}
           onPhone={value => {markContactEdited(); if(checkoutProfile){setCustomerName(''); setCheckoutProfile(null); setEditingContact(false);} setCustomerPhone(value); setRegistrationPin('');}}
           disabled={orderBusy || registrationBusy || registrationLoading} pin={registrationPin} onPin={setRegistrationPin}
+          guest={guestCheckout} account={sameProfilePhone && Boolean(checkoutProfile?.fastpayAccount)}
           saved={registrationSaved} samePhone={sameProfilePhone} saving={registrationBusy} error={registrationError}
           pending={!editingContact && registrationReady && !registrationSaved && !registrationLoading && !registrationBusy && !registrationError}
           message={registrationMessage} retryDisabled={!registrationReady || registrationLoading || !registrationEnabled}
@@ -539,7 +541,7 @@ export default function CheckoutPanel() {
               <div className={orderStyles.checkoutGrandTotal}><dt>Total</dt><dd>{formatMoney(quote ? quote.total : totalAmount + (shipCity?.price ?? 0), currency)}</dd></div>
             </dl>;
           })()}
-          {orderType && orderType !== 'DINE_IN' && !registrationSaved && <p className={orderStyles.checkoutHint}>Completa y verifica tus datos para continuar.</p>}
+          {orderType && orderType !== 'DINE_IN' && !registrationSaved && <p className={orderStyles.checkoutHint}>{guestCheckout ? 'Completa tu nombre y celular para continuar.' : 'Completa y verifica tus datos para continuar.'}</p>}
           {sauceSummary.missing > 0 && <button type="button" className={orderStyles.secondary} onClick={showSauces}>Elegir mis {sauceSummary.missing} salsas incluidas pendientes</button>}
           <button
             type="button"

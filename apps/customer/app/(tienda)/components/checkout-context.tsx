@@ -63,6 +63,8 @@ export interface CheckoutValue {
   registrationSaved: boolean;
   reservationPreorder: TableReservation | null;
   sameProfilePhone: boolean;
+  /** Buys with name and phone, without an account or PIN (stage 3). */
+  guestCheckout: boolean;
   sauceSummary: SauceSummary;
   saveCheckoutRegistration: () => Promise<void>;
   scheduledFor: string;

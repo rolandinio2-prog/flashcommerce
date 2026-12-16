@@ -56,6 +56,7 @@ export interface OrderSubmissionInput {
   // Customer account
   isRegistrationLocked: () => boolean;
   registrationSaved: boolean;
+  guestCheckout: boolean;
   setRegistrationError: (value: string | null) => void;
   setCheckoutProfile: (value: null) => void;
   // Table
@@ -110,6 +111,7 @@ export function useOrderSubmission({
   draftRestoring,
   isRegistrationLocked,
   registrationSaved,
+  guestCheckout,
   sauceSummary,
   setCheckoutError,
   selectedDeliveryAddress,
@@ -530,7 +532,7 @@ export function useOrderSubmission({
       setRegistrationError('Verifica tus datos antes de confirmar el pedido.');
       setCheckoutError('Completa el registro en Tus datos y recuperación.'); return;
     }
-    if (orderType !== 'DINE_IN') fulfillment.requireRecoveryProfile = true;
+    if (orderType !== 'DINE_IN' && !guestCheckout) fulfillment.requireRecoveryProfile = true;
     if (orderType === 'DELIVERY') fulfillment.deliveryQuoteToken = currentDeliveryQuote!.quoteToken;
     checkoutRequestBusy.current = true;
     setOrderBusy(true);

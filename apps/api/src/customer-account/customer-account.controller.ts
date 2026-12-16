@@ -13,6 +13,7 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 
+import { CustomerRecoveryService } from '../commerce/order/customer-recovery.service';
 import { RecoveryRequestGuard } from '../commerce/order/recovery-request.guard';
 import {
   CustomerSessionService,
@@ -23,7 +24,10 @@ import {
 /** The signed-in buyer: who they are and where their account is open (Pencil kuT75, mDSMc). */
 @Controller('account')
 export class CustomerAccountController {
-  constructor(private readonly sessions: CustomerSessionService) {}
+  constructor(
+    private readonly sessions: CustomerSessionService,
+    private readonly recovery: CustomerRecoveryService,
+  ) {}
 
   @Get()
   @Header('Cache-Control', 'no-store')
@@ -66,6 +70,12 @@ export class CustomerAccountController {
     await this.sessions.logout(cookie);
     response.clearCookie(
       customerSessionCookieName(),
+      customerSessionCookieOptions(),
+    );
+    // The store's session ends too, also one opened with the old PIN.
+    await this.recovery.logoutCustomerRecovery(cookie);
+    response.clearCookie(
+      this.recovery.getCustomerRecoverySessionCookieName(),
       customerSessionCookieOptions(),
     );
     return { authenticated: false };
