@@ -703,6 +703,17 @@ Desvíos:
   - panel del pedido: muestra la dirección del cliente en los pedidos con envío (antes no salía);
   - rvLBw: 12 px entre opciones.
 - Desvíos que siguen:
-  - el panel del pedido no tiene «Historial» ni los botones fijos abajo, en ninguna modalidad;
+  - ~~el panel del pedido no tiene «Historial» ni los botones fijos abajo~~ (hecho el 2026-12-16, ver abajo);
   - el radio apagado usa $piedra y no #8A909C; «Activar» mide 44 px de alto;
   - FZbKz: sigue el desvío del despacho automático, ya anotado arriba.
+
+### Panel del pedido en Ops: historial y botones fijos (2026-12-16), rama feat/ops-order-history
+- Según S0bhFh (RRPSr y CM3Sv), para todos los tipos de pedido.
+- API `GET /ops/orders/:id/history` (permiso `orders.read`, solo pedidos de la sucursal): junta las horas guardadas del pedido, sus pagos, su envío y su encomienda. No se inventa ningún paso.
+- «Confirmado» no se repite si el pago lo confirmó en ese momento, y «Entregado» sale una sola vez.
+- Los pasos de otro día llevan la fecha: «21/11, 18:04».
+- Los botones quedan fijos abajo; si no entran en una fila, se apilan. El aviso «En camino con …» sube al inicio del panel.
+- Estados sin pantalla en Pencil: «Cargando historial…» y «No pudimos cargar el historial.» con «Reintentar».
+- Desvío: los pagos en revisión o fallidos no tienen hora guardada, así que no salen en el historial; se ven en el recuadro «Pago».
+- Desvío: el panel sigue sin los títulos «Cliente» y «Productos» ni la línea «Total pagado con QR»; el total está arriba, junto al número.
+- Validador (2026-12-16): APROBADO CON OBSERVACIONES. Corregido: foco al reintentar y bajo la barra fija, espacio antes de la barra, horas alineadas y contraste de la acción apagada.

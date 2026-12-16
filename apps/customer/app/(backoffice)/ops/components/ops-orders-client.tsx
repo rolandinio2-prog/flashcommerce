@@ -27,7 +27,8 @@ import OpsReservationsPanel from "./ops-reservations-panel";
 import OpsCourierPanel from "../../../(delivery)/_components/ops-courier-panel";
 import OpsLivePanel from "./ops-live-panel";
 import { OpsShipDialog, OpsShipmentInfo } from "./ops-shipping";
-import { OpsStoreDeliveryButton, OpsStoreDeliveryDialog, OpsStoreDeliveryOnTheWay } from "./ops-store-delivery";
+import OpsOrderHistory from "./ops-order-history";
+import { OpsStoreDeliveryActions, OpsStoreDeliveryButton, OpsStoreDeliveryDialog, OpsStoreDeliveryNotice } from "./ops-store-delivery";
 import OpsVideosPanel from "./ops-videos-panel";
 import OpsRefunds from "./ops-refunds";
 import CommercialLinksPanel from "./commercial-links-panel";
@@ -710,6 +711,118 @@ export default function OpsOrdersClient({
                         operationalDelivery !== null &&
                         busyHandoffDeliveryId === operationalDelivery?.id;
 
+                      // In the panel these stay fixed at the bottom; on the card they follow the order.
+                      const cashButton = canOperateCash && canReceiveCashPayment(order) && (
+                            <button
+                              type="button"
+                              disabled={busyOrderId !== null || cashBusy}
+                              onClick={() => openCashPayment(order)}
+                              className="mt-3 w-full rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-50"
+                            >
+                              {order.paymentStatus === "AWAITING_CONFIRMATION"
+                                ? "Cobrar en efectivo y anular el QR"
+                                : "Cobrar en efectivo"}
+                            </button>
+                          );
+                      const action = storeOnTheWay ? (
+                            <>
+                              {!detail && <OpsStoreDeliveryNotice order={order} />}
+                              <OpsStoreDeliveryActions order={order} canAct={canStoreDeliver}
+                                onEdit={() => setStoreOrder({ order, editing: true })} onDelivered={() => void loadOrders()} />
+                            </>
+                          ) : storeSendable && operationalDelivery?.carrier === "STORE" && order.status === "READY" ? (
+                            <OpsStoreDeliveryButton disabled={!canStoreDeliver} onClick={() => setStoreOrder({ order, editing: false })} />
+                          ) : order.shipCity && order.status === "READY" ? (
+                            <button type="button" className="mt-5 w-full rounded-xl bg-[var(--primario)] px-4 py-3 text-sm font-bold text-white disabled:bg-zinc-400"
+                              disabled={!capabilities?.orderStatuses.includes("COMPLETED")} onClick={() => setShipOrder(order)}>
+                              {capabilities?.orderStatuses.includes("COMPLETED") ? "Marcar como enviado" : "Acción no disponible para tu rol"}
+                            </button>
+                          ) : isReadyDelivery ? (
+                            <div className="mt-5 space-y-3">
+                              {operationalDriver && (
+                                <p className="text-xs font-semibold text-zinc-600">
+                                  Repartidor: {operationalDriver.name ?? operationalDriver.code}
+                                  {operationalDriver.name && operationalDriver.code
+                                    ? ` (${operationalDriver.code})`
+                                    : ""}
+                                </p>
+                              )}
+
+                              {operationalDelivery?.status === "ACCEPTED" ? (
+                                <button
+                                  type="button"
+                                  disabled={handoffBusy}
+                                  onClick={() =>
+                                    void handoffDeliveryToDriver(order)
+                                  }
+                                  className="w-full rounded-xl bg-[var(--tinta)] px-4 py-3 text-sm font-bold text-white disabled:bg-zinc-400"
+                                >
+                                  {handoffBusy
+                                    ? "Entregando al repartidor..."
+                                    : "Entregar al repartidor"}
+                                </button>
+                              ) : operationalDelivery?.status === "ASSIGNED" ? (
+                                <button
+                                  type="button"
+                                  disabled
+                                  className="w-full rounded-xl bg-zinc-400 px-4 py-3 text-sm font-bold text-white"
+                                >
+                                  Esperando aceptación del repartidor
+                                </button>
+                              ) : operationalDelivery?.status ===
+                                  "WAITING_ASSIGNMENT" ||
+                                operationalDelivery?.status === "CREATED" ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    disabled
+                                    className="w-full rounded-xl bg-zinc-400 px-4 py-3 text-sm font-bold text-white"
+                                  >
+                                    Buscando repartidor
+                                  </button>
+                                  {storeSendable && (
+                                    <OpsStoreDeliveryButton alt disabled={!canStoreDeliver} onClick={() => setStoreOrder({ order, editing: false })} />
+                                  )}
+                                </>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled
+                                  className="w-full rounded-xl bg-zinc-400 px-4 py-3 text-sm font-bold text-white"
+                                >
+                                  Actualizando despacho...
+                                </button>
+                              )}
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled={
+                                !capabilities?.orderStatuses.includes(getNextStatus(order.status) ?? "") ||
+                                busyOrderId === order.id ||
+                                paymentLocked ||
+                                preparationLocked
+                              }
+                              onClick={() => void advanceOrder(order)}
+                              className="mt-5 w-full rounded-xl bg-[var(--tinta)] px-4 py-3 text-sm font-bold text-white disabled:bg-zinc-400"
+                            >
+                              {!capabilities?.orderStatuses.includes(getNextStatus(order.status) ?? "") ? "Acción no disponible para tu rol" : busyOrderId === order.id
+                                ? "Actualizando..."
+                                : paymentLocked
+                                  ? "Esperando confirmación del pago"
+                                  : preparationLocked
+                                    ? `Preparación disponible desde ${formatBoliviaTime(
+                                        new Date(
+                                          new Date(
+                                            order.reservation!.reservedFor,
+                                          ).getTime() -
+                                            60 * 60 * 1000,
+                                        ).toISOString(),
+                                      )}`
+                                    : getActionLabel(order.status)}
+                            </button>
+                          );
+
                       return (
                         <article
                           key={order.id}
@@ -778,6 +891,8 @@ export default function OpsOrdersClient({
                             </div>
                           </div>
 
+                          {detail && storeOnTheWay && <OpsStoreDeliveryNotice order={order} />}
+
                           <div
                             className={`mt-4 rounded-xl border p-3 ${
                               paymentVerified
@@ -791,7 +906,7 @@ export default function OpsOrdersClient({
                           >
                             <div className="flex items-center justify-between gap-3">
                               <div>
-                                <p className="text-xs font-bold text-zinc-500">
+                                <p className="text-xs font-bold text-[var(--piedra)]">
                                   Pago
                                 </p>
 
@@ -832,18 +947,7 @@ export default function OpsOrdersClient({
                             )}
                           </div>
 
-                          {canOperateCash && canReceiveCashPayment(order) && (
-                            <button
-                              type="button"
-                              disabled={busyOrderId !== null || cashBusy}
-                              onClick={() => openCashPayment(order)}
-                              className="mt-3 w-full rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-50"
-                            >
-                              {order.paymentStatus === "AWAITING_CONFIRMATION"
-                                ? "Cobrar en efectivo y anular el QR"
-                                : "Cobrar en efectivo"}
-                            </button>
-                          )}
+                          {!detail && cashButton}
 
                           {order.reservation && (detail ? (
                             <div className="mt-4 rounded-xl border border-sky-200 bg-sky-50 p-3">
@@ -982,101 +1086,12 @@ export default function OpsOrdersClient({
 
                           {detail && order.shipCity && <OpsShipmentInfo orderId={order.id} />}
 
-                          {storeOnTheWay ? (
-                            <OpsStoreDeliveryOnTheWay order={order} canAct={canStoreDeliver}
-                              onEdit={() => setStoreOrder({ order, editing: true })} onDelivered={() => void loadOrders()} />
-                          ) : storeSendable && operationalDelivery?.carrier === "STORE" && order.status === "READY" ? (
-                            <OpsStoreDeliveryButton disabled={!canStoreDeliver} onClick={() => setStoreOrder({ order, editing: false })} />
-                          ) : order.shipCity && order.status === "READY" ? (
-                            <button type="button" className="mt-5 w-full rounded-xl bg-[var(--primario)] px-4 py-3 text-sm font-bold text-white disabled:bg-zinc-400"
-                              disabled={!capabilities?.orderStatuses.includes("COMPLETED")} onClick={() => setShipOrder(order)}>
-                              {capabilities?.orderStatuses.includes("COMPLETED") ? "Marcar como enviado" : "Acción no disponible para tu rol"}
-                            </button>
-                          ) : isReadyDelivery ? (
-                            <div className="mt-5 space-y-3">
-                              {operationalDriver && (
-                                <p className="text-xs font-semibold text-zinc-600">
-                                  Repartidor: {operationalDriver.name ?? operationalDriver.code}
-                                  {operationalDriver.name && operationalDriver.code
-                                    ? ` (${operationalDriver.code})`
-                                    : ""}
-                                </p>
-                              )}
-
-                              {operationalDelivery?.status === "ACCEPTED" ? (
-                                <button
-                                  type="button"
-                                  disabled={handoffBusy}
-                                  onClick={() =>
-                                    void handoffDeliveryToDriver(order)
-                                  }
-                                  className="w-full rounded-xl bg-[var(--tinta)] px-4 py-3 text-sm font-bold text-white disabled:bg-zinc-400"
-                                >
-                                  {handoffBusy
-                                    ? "Entregando al repartidor..."
-                                    : "Entregar al repartidor"}
-                                </button>
-                              ) : operationalDelivery?.status === "ASSIGNED" ? (
-                                <button
-                                  type="button"
-                                  disabled
-                                  className="w-full rounded-xl bg-zinc-400 px-4 py-3 text-sm font-bold text-white"
-                                >
-                                  Esperando aceptación del repartidor
-                                </button>
-                              ) : operationalDelivery?.status ===
-                                  "WAITING_ASSIGNMENT" ||
-                                operationalDelivery?.status === "CREATED" ? (
-                                <>
-                                  <button
-                                    type="button"
-                                    disabled
-                                    className="w-full rounded-xl bg-zinc-400 px-4 py-3 text-sm font-bold text-white"
-                                  >
-                                    Buscando repartidor
-                                  </button>
-                                  {storeSendable && (
-                                    <OpsStoreDeliveryButton alt disabled={!canStoreDeliver} onClick={() => setStoreOrder({ order, editing: false })} />
-                                  )}
-                                </>
-                              ) : (
-                                <button
-                                  type="button"
-                                  disabled
-                                  className="w-full rounded-xl bg-zinc-400 px-4 py-3 text-sm font-bold text-white"
-                                >
-                                  Actualizando despacho...
-                                </button>
-                              )}
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              disabled={
-                                !capabilities?.orderStatuses.includes(getNextStatus(order.status) ?? "") ||
-                                busyOrderId === order.id ||
-                                paymentLocked ||
-                                preparationLocked
-                              }
-                              onClick={() => void advanceOrder(order)}
-                              className="mt-5 w-full rounded-xl bg-[var(--tinta)] px-4 py-3 text-sm font-bold text-white disabled:bg-zinc-400"
-                            >
-                              {!capabilities?.orderStatuses.includes(getNextStatus(order.status) ?? "") ? "Acción no disponible para tu rol" : busyOrderId === order.id
-                                ? "Actualizando..."
-                                : paymentLocked
-                                  ? "Esperando confirmación del pago"
-                                  : preparationLocked
-                                    ? `Preparación disponible desde ${formatBoliviaTime(
-                                        new Date(
-                                          new Date(
-                                            order.reservation!.reservedFor,
-                                          ).getTime() -
-                                            60 * 60 * 1000,
-                                        ).toISOString(),
-                                      )}`
-                                    : getActionLabel(order.status)}
-                            </button>
-                          )}
+                          {detail ? (
+                            <>
+                              <OpsOrderHistory order={order} />
+                              <div className={s.panelActions}>{cashButton}{action}</div>
+                            </>
+                          ) : action}
                         </article>
                       );
   }

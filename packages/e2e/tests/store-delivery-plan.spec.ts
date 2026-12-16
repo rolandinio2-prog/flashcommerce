@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { expect, test } from '@playwright/test';
 import pg from 'pg';
 
@@ -108,6 +110,19 @@ test('plan Tienda: own delivery, no FastPay drivers until the upgrade is paid', 
     await page.getByRole('button', { name: /^Ver el pedido #/ }).first().click();
     await expect(page.getByText(/^Envío con tu delivery\. En camino desde las \d{1,2}:\d{2}/)).toBeVisible();
     await expect(page.getByText('Calle Libertad 310', { exact: true })).toBeVisible();
+    // «Historial» has the stored steps, in order, and only of this business.
+    const history = page.getByRole('region', { name: 'Historial' }).getByRole('listitem');
+    await expect(history.first()).toContainText('Pedido recibido desde el menú');
+    await expect(history.filter({ hasText: 'Pagado con QR' })).toHaveCount(1);
+    await expect(history.last()).toContainText('En camino con Yango');
+    const foreign = await db.query<{ id: string }>('select o.id::text from public.orders o join public.tenants t on t.id=o.tenant_id where t.code=$1 limit 1', [env.tenantCode]);
+    for (const id of [randomUUID(), ...foreign.rows.map((r) => r.id)])
+      expect((await page.request.get(api(`/ops/orders/${id}/history`), { headers })).status()).toBe(404);
+    // The actions stay in sight on a short screen, without scrolling.
+    const viewport = page.viewportSize()!;
+    await page.setViewportSize({ width: 1024, height: 420 });
+    await expect(page.getByRole('dialog', { name: /^Pedido #/ }).getByRole('button', { name: 'Marcar como entregado' })).toBeInViewport({ ratio: 1 });
+    await page.setViewportSize(viewport);
     // kj7kT: the same dialog that sent it changes its data.
     await page.getByRole('button', { name: 'Cambiar datos del envío' }).last().click();
     const dialog = page.getByRole('dialog', { name: 'Cambiar datos del envío' });

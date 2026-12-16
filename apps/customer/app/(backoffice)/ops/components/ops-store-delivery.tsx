@@ -118,20 +118,11 @@ export function OpsStoreDeliveryDialog({ order, editing, onClose, onDone }: { or
   );
 }
 
-/** Design V6 `Ops, pedido en camino con tu delivery` (S0bhFh): company, driver and «Marcar como entregado». */
-export function OpsStoreDeliveryOnTheWay({ order, canAct, onEdit, onDelivered }: { order: Order; canAct: boolean; onEdit: () => void; onDelivered: () => void }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+/** Design V6 `Ops, pedido en camino con tu delivery` (S0bhFh): company, driver and tracking link. */
+export function OpsStoreDeliveryNotice({ order }: { order: Order }) {
   const store = order.delivery?.store;
   const name = order.fulfillment?.customerName?.split(" ")[0] || "Tu cliente";
-  const delivered = async () => {
-    setBusy(true); setError(null);
-    try { await markStoreDelivered(order.id); onDelivered(); }
-    catch (e) { setError(e instanceof Error ? e.message : "No se pudo marcar como entregado."); }
-    finally { setBusy(false); }
-  };
   return (
-    <>
       <section className={s.onTheWay} aria-label="Envío con tu delivery">
         <p className={s.onTheWayTitle}>En camino con {store?.company ?? "tu delivery"}</p>
         <p>
@@ -141,6 +132,21 @@ export function OpsStoreDeliveryOnTheWay({ order, canAct, onEdit, onDelivered }:
         </p>
         {store?.trackingUrl && <a href={store.trackingUrl} target="_blank" rel="noopener noreferrer">Abrir seguimiento</a>}
       </section>
+  );
+}
+
+/** The two actions of an order on the way with the store's delivery (S0bhFh). */
+export function OpsStoreDeliveryActions({ order, canAct, onEdit, onDelivered }: { order: Order; canAct: boolean; onEdit: () => void; onDelivered: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const delivered = async () => {
+    setBusy(true); setError(null);
+    try { await markStoreDelivered(order.id); onDelivered(); }
+    catch (e) { setError(e instanceof Error ? e.message : "No se pudo marcar como entregado."); }
+    finally { setBusy(false); }
+  };
+  return (
+    <>
       {error && <p role="alert" className={s.error}>{error}</p>}
       <div className={s.actions}>
         <button type="button" className={s.secondary} disabled={busy || !canAct} onClick={onEdit}>Cambiar datos del envío</button>
