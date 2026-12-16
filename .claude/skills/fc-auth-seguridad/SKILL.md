@@ -1,6 +1,6 @@
 ---
 name: fc-auth-seguridad
-description: Reglas de seguridad de la cuenta del comprador de FastPay — ingreso y registro con celular (código por WhatsApp o SMS), Google y Apple, sesiones, unión de cuentas, cambio de celular o correo, eliminación de cuenta y datos personales. Úsala antes de diseñar, programar o revisar cualquier cosa de login, registro, OTP, código de verificación, PIN, «Completa tus datos», «Mi cuenta», sesiones, límites de intentos, OAuth, Sign in with Apple o Google, customer_accounts o customer_sessions, en apps/api, apps/customer y apps/mobile-customer.
+description: Reglas de seguridad de la cuenta del comprador de FastPay — ingreso y registro con celular (código por WhatsApp), Google y Apple, sesiones, unión de cuentas, cambio de celular o correo, eliminación de cuenta y datos personales. Úsala antes de diseñar, programar o revisar cualquier cosa de login, registro, OTP, código de verificación, PIN, «Completa tus datos», «Mi cuenta», sesiones, límites de intentos, OAuth, Sign in with Apple o Google, customer_accounts o customer_sessions, en apps/api, apps/customer y apps/mobile-customer.
 ---
 
 # Cuenta del comprador: ingreso y seguridad
@@ -17,7 +17,7 @@ Comprueba el código antes de confiar en esta tabla; es del 2026-12-16.
 | Código al celular (WhatsApp) | Existe, apagado sin `CUSTOMER_CODE_PROVIDER`: `phone-code*.ts` en `apps/api/src/customer-account` |
 | Pasar las cuentas con PIN a la cuenta única | Existe: `store-account.service.ts` |
 | Cuenta única y sus sesiones | Existe: `apps/api/src/customer-account`, tablas `fastpay_customer*` |
-| Google, Apple, proveedor de SMS | **No existen** |
+| Google, Apple | **No existen** |
 | Correo transaccional (Resend) | Existe: `apps/api/src/signup/mailer.ts` |
 | OAuth con `state` firmado y tokens cifrados (YouTube) | Existe, sirve de ejemplo: `apps/api/src/live/live-youtube.service.ts` |
 | IP real para los límites | Existe: `apps/api/src/core/http/client-ip.ts` |
@@ -27,7 +27,7 @@ Comprueba el código antes de confiar en esta tabla; es del 2026-12-16.
 
 - Primero, solo compradores. Cajeros y repartidores siguen con su código y contraseña. Los dueños de tienda podrán sumar Google después.
 - Métodos: celular, Google y Apple. Facebook y LinkedIn no.
-- El código va por WhatsApp directo con Meta; el SMS es solo respaldo.
+- El código va solo por WhatsApp, directo con Meta. Sin SMS (2026-12-16).
 - Al entrar con celular, el correo es opcional.
 - Se amplían las sesiones propias de la API. No se migra a Supabase Auth.
 
@@ -71,7 +71,7 @@ No cambies una de estas decisiones sin preguntar.
 
 - **IP real:** usa `clientIpKey(req.ip)`. `trust proxy` confía solo en redes privadas (`TRUSTED_PROXIES`); nunca lo pongas en `true`, porque permitiría falsear `X-Forwarded-For`. Si cambia el recorrido de red, vuelve a probarlo en staging con dos IP.
 - Límites de envío en la base, no solo en memoria: por número, por IP y total del día. La memoria se pierde al reiniciar.
-- Tope de gasto diario con aviso al operador. Al llegar, se apaga el SMS antes que WhatsApp.
+- Tope de gasto diario con aviso al operador. Al llegar, se detiene el envío.
 - Solo `+591` y celulares (8 dígitos que empiezan en 6 o 7). Abrir otro país es decisión del usuario.
 - Turnstile aparece solo ante señales de abuso y se valida en el servidor.
 
