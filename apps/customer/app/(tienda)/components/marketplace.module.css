@@ -27,7 +27,8 @@
 .barSpacer { flex: 1; }
 .sellButton { margin-left: auto; min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--primario-suave); color: var(--primario-texto) !important; font-weight: 600; font-size: 14px; text-decoration: none; display: flex; align-items: center; }
 .iconButton { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; border: 0; background: none; color: var(--tinta); cursor: pointer; }
-.barSearch { order: 3; flex-basis: 100%; }
+/* min-width: the input's natural width, different on each system, must not widen the page. */
+.barSearch { order: 3; flex-basis: 100%; min-width: 0; }
 /* Account (faJKT): a round 44 px button. */
 .accountLink { flex-shrink: 0; width: 44px; height: 44px; border-radius: 22px; background: var(--fondo); display: grid; place-items: center; }
 /* Pages with Volver: on the phone the bar is one row, Volver + search only (CzXbP: padding 12/16, gap 8). */
