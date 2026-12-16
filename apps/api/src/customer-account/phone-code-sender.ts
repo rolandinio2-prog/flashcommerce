@@ -59,10 +59,9 @@ export class PhoneCodeSender implements OnModuleInit {
     return env('CUSTOMER_CODE_SECRET');
   }
 
-  /** The SMS company is still to be chosen: until then only the simulator offers that channel. */
+  /** Only WhatsApp: FastPay sends no SMS (user decision, 2026-12-16). The screens hide that option. */
   channels(): CodeChannel[] {
-    if (this.mode === 'off') return [];
-    return this.mode === 'simulated' ? ['WHATSAPP', 'SMS'] : ['WHATSAPP'];
+    return this.mode === 'off' ? [] : ['WHATSAPP'];
   }
 
   /** Codes per day. SMS costs more, so its cap is lower and it stops first. */

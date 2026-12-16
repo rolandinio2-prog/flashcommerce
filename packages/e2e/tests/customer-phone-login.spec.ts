@@ -49,8 +49,8 @@ const post = (request: APIRequestContext, path: string, data: object = {}, Cooki
 /** Moves the phone's codes to the past, as if the time had gone by. */
 const age = (phone: string, interval: string) =>
   db.query('update public.fastpay_phone_codes set created_at=created_at-$2::interval, expires_at=expires_at-$2::interval where phone_normalized=$1', [phone, interval]);
-async function sendCode(request: APIRequestContext, phone: string, channel = 'WHATSAPP') {
-  const sent = await post(request, '/account/code', { phone, channel });
+async function sendCode(request: APIRequestContext, phone: string) {
+  const sent = await post(request, '/account/code', { phone });
   expect(sent.status(), await sent.text()).toBe(200);
   return (await sent.json()) as { channel: string; testCode: string; resendInSeconds: number };
 }
@@ -76,7 +76,7 @@ test('a new buyer proves the phone, fills in their data and comes back with anot
   expect(await (await me(request, session)).json()).toMatchObject({ firstName: 'Ana', lastName: 'Gutiérrez', phone, email: null, marketing: false, methods: ['PHONE'] });
 
   // The first code was used, so another one can be asked for at once.
-  const again = await verify(request, phone, (await sendCode(request, phone, 'SMS')).testCode, session);
+  const again = await verify(request, phone, (await sendCode(request, phone)).testCode, session);
   expect(await again.json()).toEqual({ status: 'SIGNED_IN' });
   expect((await me(request, cookie(again, 'fastpay_session'))).status()).toBe(200);
   // The session this browser had before ends with the new one.
@@ -97,6 +97,7 @@ test('the answer is the same with and without an account, and no code or phone i
 
   for (const phone of ['41234567', '+5491171234567', '7123'])
     expect(await errorCode(await post(request, '/account/code', { phone }))).toBe('PHONE_INVALID');
+  expect(await errorCode(await post(request, '/account/code', { phone: unknown, channel: 'SMS' }))).toBe('CHANNEL_OFF');
   const foreign = await request.post(url('/account/code'), { headers: { Origin: 'https://example.com' }, data: { phone: unknown } });
   expect(foreign.status()).toBe(403);
 });
