@@ -10,8 +10,10 @@ import { env } from '../support/env';
  * so the test writes the customer and its sessions the way stage 3 will.
  */
 const api = (path: string) => `${env.apiUrl}/api/v1/account${path}`;
-const secure = env.baseUrl.startsWith('https://') || process.env.E2E_SECURE_COOKIES === 'true';
-const COOKIE = secure ? '__Host-fastpay_session' : 'fastpay_session';
+// The API names the cookie by its own settings (`__Host-` when it runs with HTTPS, as staging does), which
+// the test cannot see from its URL. Send the token under both names; the API reads only its own.
+const COOKIES = ['__Host-fastpay_session', 'fastpay_session'];
+const cookies = (token: string) => COOKIES.map((name) => `${name}=${token}`).join('; ');
 
 class Buyers {
   private readonly ids: string[] = [];
@@ -42,7 +44,7 @@ class Buyers {
        values ($1, $2, $3, now() - interval '31 days', now() + $4::interval) returning id`,
       [customerId, createHash('sha256').update(token).digest('hex'), device, expired ? '-1 minute' : '1 day'],
     );
-    return { id: row.rows[0].id, headers: { Cookie: `${COOKIE}=${token}`, Origin: env.baseUrl } };
+    return { id: row.rows[0].id, headers: { Cookie: cookies(token), Origin: env.baseUrl } };
   }
 
   async close() {
@@ -87,13 +89,13 @@ test('a buyer sees their account and closes sessions, only their own', async ({ 
 
   const logout = await request.post(api('/logout'), { headers: phone.headers, data: {} });
   expect(logout.status()).toBe(200);
-  expect(logout.headers()['set-cookie']).toContain(`${COOKIE}=;`);
+  expect(logout.headers()['set-cookie']).toMatch(/^(__Host-)?fastpay_session=;/);
   expect((await request.get(api(''), { headers: phone.headers })).status()).toBe(401);
 });
 
 test('no session, an expired one, a deleted buyer or a foreign origin get nothing', async ({ request }) => {
   expect((await request.get(api(''))).status()).toBe(401);
-  expect((await request.get(api(''), { headers: { Cookie: `${COOKIE}=nope` } })).status()).toBe(401);
+  expect((await request.get(api(''), { headers: { Cookie: cookies('nope') } })).status()).toBe(401);
 
   const ana = await buyers.create('Ana');
   const old = await buyers.session(ana, 'App en Android', true);
