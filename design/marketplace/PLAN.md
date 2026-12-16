@@ -109,6 +109,21 @@ Todos los lotes fueron aprobados por el usuario: M1, M2, T1, T2 y T3.
   - desvío: si falla la actualización del estado, se mantienen los pedidos guardados y aparece «No pudimos actualizar el estado de tus pedidos. Revisa tu conexión y vuelve a intentarlo.» con «Reintentar» (mismo patrón que Todos los vivos); no tiene pantalla en Pencil;
   - validador: APROBADO CON OBSERVACIONES; corregido el tamaño de la inicial del logo.
 
+### Ajuste del inicio (rama fix/marketplace-home-fidelity, 2026-12-15), según s8VQM y Xt6TO
+- Celular: barra en una sola fila desde 360 px; chips «Todo» (actual) y «En vivo»; portada, títulos de sección, tarjetas de tienda y franja «Vende» como Xt6TO.
+- Computadora: contenido de 1360 px en 1440, portada de 520 px con fotos de 420 px, títulos y enlaces en tinta. Rubros en 3 columnas y beneficios en 2 por debajo de 1280 px.
+- El inicio tiene `<main>` y «Reintentar» si no cargan las tiendas. «Mis pedidos»: el total termina donde termina el botón (JrvCQ).
+- Términos y Privacidad aparecen en el pie cuando `LEGAL.draft` sea `false`. «Ayuda» todavía no tiene página.
+- Desvíos que siguen:
+  - portada sin foto propia (fondo tinta) hasta tener fotos reales; por eso en el celular mide lo que ocupa el texto y no 300 px;
+  - marca en rojo sin ícono y barra igual a la de TBrxg en computadora;
+  - el velo de los reels es más oscuro que en Pencil, para que el texto se lea sobre fotos claras;
+  - hasta 8 tiendas en lugar de 4, sin «Subasta activa»;
+  - «Mis pedidos» en la barra del celular (decisión del 2026-12-14), aunque Xt6TO no lo dibuja;
+  - textos de la franja «Vende» en blanco y no en #FFE3E3, que sobre el rojo da 4.14:1; falta cambiarlo en Pencil (DVjXK, E3vzpp y los otros beneficios);
+  - buscador de la portada con radio 14, que es el del token, y no 16.
+- Validador: APROBADO CON OBSERVACIONES; corregidos el foco visible y el contraste de la franja, el tamaño de nombres, iniciales e íconos, el pie del celular y el toque de las migas.
+
 ## Notas de validación
 ### M2 (2026-12-10): RECHAZADO, luego corregido
 - Pantallas: `Rubro Ropa y moda (computadora)` IPtaa y `Rubro Ropa y moda (celular)` Z95o5L.

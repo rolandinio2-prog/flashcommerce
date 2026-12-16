@@ -13,9 +13,10 @@ const REELS = 12;
 
 /* M1 «Marketplace, inicio» (design/marketplace/fastpay-marketplace.pen: s8VQM computadora, Xt6TO celular). */
 
-export default function MarketplaceHome({ stores, loadError, currentOrder }: {
+export default function MarketplaceHome({ stores, loadError, onRetry, currentOrder }: {
   stores: MarketplaceStore[] | null;
   loadError: boolean;
+  onRetry: () => void;
   currentOrder?: ReactNode;
 }) {
   const [feed, setFeed] = useState<MarketplaceLive | null>(null);
@@ -40,19 +41,21 @@ export default function MarketplaceHome({ stores, loadError, currentOrder }: {
     <div className={s.page}>
       <MarketBar search={<SearchForm />} />
 
-      {categories.length > 1 && (
-        <nav className={s.mobileChips} aria-label="Rubros">
-          {categories.map((c) => (
-            <a key={c} className={s.chip} href={`/tiendas/buscar?rubro=${RUBROS[c].slug}`}>{RUBROS[c].label}</a>
-          ))}
-        </nav>
-      )}
+      <nav className={s.mobileChips} aria-label="Rubros">
+        <a className={`${s.chip} ${s.chipCurrent}`} href="/tiendas" aria-current="page">Todo</a>
+        <a className={s.chip} href="/tiendas/vivos">En vivo</a>
+        {categories.map((c) => (
+          <a key={c} className={s.chip} href={`/tiendas/buscar?rubro=${RUBROS[c].slug}`}>{RUBROS[c].label}</a>
+        ))}
+      </nav>
 
+      <main>
       <section className={s.hero} aria-labelledby="hero-title">
         <div className={`${s.heroMain} ${covers.length ? '' : s.heroSolo}`}>
           {liveStores > 0 && <p className={s.heroChip}>{liveStores === 1 ? '1 tienda en vivo ahora' : `${liveStores} tiendas en vivo ahora`}</p>}
           <h1 id="hero-title" className={s.heroTitle}>Compra en vivo en las tiendas de Santa Cruz</h1>
-          <p className={s.heroText}>Mira el vivo, puja en la subasta y paga con QR. Te lo llevamos a la puerta.</p>
+          <p className={`${s.heroText} ${s.onPhone}`}>Mira el vivo, puja y paga con QR.</p>
+          <p className={`${s.heroText} ${s.onComputer}`}>Mira el vivo, puja en la subasta y paga con QR. Te lo llevamos a la puerta.</p>
           <SearchForm big />
         </div>
         {covers.length > 0 && (
@@ -73,7 +76,7 @@ export default function MarketplaceHome({ stores, loadError, currentOrder }: {
           <section className={`${s.section} ${s.liveSection}`} aria-labelledby="live-title">
             <div className={s.sectionHead}>
               <div>
-                <h2 id="live-title" className={s.sectionTitle}>En vivo y subastas</h2>
+                <h2 id="live-title" className={`${s.sectionTitle} ${s.liveHeading}`}>En vivo y subastas</h2>
                 <p className={s.sectionText}>Entra al vivo, pide con «Lo quiero» o puja antes de que termine el tiempo.</p>
               </div>
               <a href="/tiendas/vivos" className={s.seeAll}>Ver todos<span className={s.seeAllWide}> los vivos</span><MpIcon name="chevron" className={s.seeAllIcon} /></a>
@@ -93,9 +96,14 @@ export default function MarketplaceHome({ stores, loadError, currentOrder }: {
               <h2 id="stores-title" className={s.sectionTitle}>Tiendas en FastPay</h2>
               <p className={s.sectionText}>Cada tienda tiene sus colores, sus promociones y su propio vivo.</p>
             </div>
-            {stores && stores.length > 0 && <a href="/tiendas/todas" className={s.seeAll}>Ver todas<span className={s.seeAllWide}> las tiendas</span><MpIcon name="chevron" className={s.seeAllIcon} /></a>}
+            {stores && stores.length > 0 && <a href="/tiendas/todas" className={s.seeAll}>Ver todas<span className={s.seeAllWide}> las tiendas</span></a>}
           </div>
-          {loadError && <p role="alert" className={s.error}>No pudimos cargar las tiendas. Revisa tu conexión y vuelve a intentarlo.</p>}
+          {loadError && !stores && (
+            <div role="alert" className={s.error}>
+              <p>No pudimos cargar las tiendas. Revisa tu conexión y vuelve a intentarlo.</p>
+              <button type="button" className={s.emptyAction} onClick={onRetry}>Reintentar</button>
+            </div>
+          )}
           {!stores && !loadError && <p className={s.sectionText} role="status">Cargando tiendas…</p>}
           {stores && !stores.length && <p className={s.empty}>Todavía no hay tiendas abiertas. Vuelve pronto.</p>}
           <ul className={s.storeRow}>
@@ -130,9 +138,10 @@ export default function MarketplaceHome({ stores, loadError, currentOrder }: {
           <div className={s.sellBand}>
             <div className={s.sellLead}>
               <h2 id="sell-title" className={s.sellTitle}>Tu tienda, tus colores, tu vivo</h2>
+              <p className={`${s.sellText} ${s.onPhone}`}>Personaliza tu tienda, vende en vivo en YouTube o Facebook, publica subastas y cobra con QR.</p>
               <a href={SELL_URL} className={s.sellCta}>Crear mi tienda</a>
             </div>
-            <ul className={s.sellList}>
+            <ul className={`${s.sellList} ${s.onComputer}`}>
               <li><strong>Personaliza</strong>Colores, banner y promociones de tu marca.</li>
               <li><strong>Vende en vivo</strong>Transmite en YouTube o Facebook y recibe pedidos.</li>
               <li><strong>Subastas</strong>Publica una subasta con tiempo y puja mínima.</li>
@@ -141,6 +150,7 @@ export default function MarketplaceHome({ stores, loadError, currentOrder }: {
           </div>
         </div>
       </section>
+      </main>
 
       <MarketFooter />
     </div>
