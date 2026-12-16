@@ -45,3 +45,16 @@ Hace falta la cuenta de Apple Developer con la que se publican las apps.
 - Cada proveedor aparece cuando están sus variables.
 - Los dos necesitan el código al celular: sin `CUSTOMER_CODE_PROVIDER` no se muestran.
 - Con Google en la app de iPhone hay que ofrecer también Apple (Guideline 4.8).
+
+## Twilio (código por SMS)
+1. Crea la cuenta en twilio.com y carga saldo: la cuenta de prueba solo envía a números verificados y agrega un texto de Twilio.
+2. En **Messaging → Settings → Geo permissions**, deja marcado solo **Bolivia**.
+3. En **Messaging → Services**, crea el servicio `FastPay códigos` y agrégale un remitente: el nombre `FastPay` (Alpha Sender) o un número comprado.
+4. Anota el **Account SID** (`AC…`), el **Auth Token** y el **Messaging Service SID** (`MG…`). En staging se cargan con `sudo /opt/fastpay/staging-v1/set-sms-login.sh`.
+
+| Variable | Valor |
+|---|---|
+| `CUSTOMER_CODE_PROVIDER` | `sms` |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` | La cuenta |
+| `TWILIO_MESSAGING_SERVICE_SID` | El servicio; o `TWILIO_FROM` con un número |
+| `CUSTOMER_CODE_DAILY_SMS` | Tope de SMS en 24 horas. Por omisión, 300 |

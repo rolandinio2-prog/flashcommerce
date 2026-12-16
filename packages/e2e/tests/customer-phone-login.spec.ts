@@ -97,7 +97,7 @@ test('the answer is the same with and without an account, and no code or phone i
 
   for (const phone of ['41234567', '+5491171234567', '7123'])
     expect(await errorCode(await post(request, '/account/code', { phone }))).toBe('PHONE_INVALID');
-  expect(await errorCode(await post(request, '/account/code', { phone: unknown, channel: 'SMS' }))).toBe('CHANNEL_OFF');
+  expect(await errorCode(await post(request, '/account/code', { phone: unknown, channel: 'WHATSAPP' }))).toBe('CHANNEL_OFF');
   const foreign = await request.post(url('/account/code'), { headers: { Origin: 'https://example.com' }, data: { phone: unknown } });
   expect(foreign.status()).toBe(403);
 });
@@ -264,7 +264,7 @@ test.describe('on a phone', () => {
     await field.blur();
     await expect(page.getByText('Escribe un celular de Bolivia')).toBeVisible();
     await field.fill(phone);
-    await page.getByRole('button', { name: 'Enviar código por WhatsApp' }).click();
+    await page.getByRole('button', { name: 'Enviar código por SMS' }).click();
 
     await expect(page.getByRole('heading', { name: 'Ingresa tu código' })).toBeVisible();
     await expect(page.getByText(`terminado en ${phone.slice(-4)}`)).toBeVisible();
@@ -304,7 +304,7 @@ test.describe('on a phone', () => {
     const signIn = async (on: typeof page) => {
       const dialog = on.getByRole('dialog', { name: 'Ingresar' });
       await dialog.getByLabel('Celular').fill(phone);
-      await dialog.getByRole('button', { name: 'Enviar código por WhatsApp' }).click();
+      await dialog.getByRole('button', { name: 'Enviar código por SMS' }).click();
       await dialog.getByLabel('Código de 6 dígitos').fill((await dialog.getByText('Modo de prueba').locator('b').textContent())!);
       await dialog.getByRole('button', { name: 'Confirmar código' }).click();
       await expect(dialog).toBeHidden();

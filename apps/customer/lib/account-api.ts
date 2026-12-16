@@ -7,7 +7,10 @@ import { LEGAL } from "./legal";
 
 export type CodeChannel = "WHATSAPP" | "SMS";
 export type OauthProvider = "APPLE" | "GOOGLE";
-export interface AccountStatus { phoneSignIn: boolean; sms: boolean; signedIn: boolean; /** Google and Apple, where they can be used. */ providers?: OauthProvider[] }
+export interface AccountStatus { phoneSignIn: boolean; sms: boolean; signedIn: boolean; /** Where the code goes. */ channel?: CodeChannel | null; /** Google and Apple, where they can be used. */ providers?: OauthProvider[] }
+/** The channel of the code; an API without `channel` sent it by WhatsApp unless it offered SMS. */
+export const codeChannel = (status: AccountStatus | null): CodeChannel => status?.channel ?? (status?.sms ? "SMS" : "WHATSAPP");
+export const CHANNEL_NAME: Record<CodeChannel, string> = { SMS: "SMS", WHATSAPP: "WhatsApp" };
 /** What Google or Apple told us about someone who has no account yet. */
 export interface OauthDraft { provider: OauthProvider; firstName: string; lastName: string; email: string | null }
 export interface ProfileForm { firstName: string; lastName: string; email: string; marketing: boolean; acceptTerms: boolean }

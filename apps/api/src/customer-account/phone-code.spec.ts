@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -185,6 +186,79 @@ describe('code provider', () => {
     expect(await sender.send('WHATSAPP', '71234567', '004211')).toBe(false);
     expect(await sender.send('SMS', '71234567', '004211')).toBe(false);
     fetchMock.mockRestore();
+  });
+
+  const twilio = {
+    CUSTOMER_CODE_PROVIDER: 'sms',
+    TWILIO_ACCOUNT_SID: `AC${'0'.repeat(32)}`,
+    TWILIO_AUTH_TOKEN: 'token',
+    TWILIO_MESSAGING_SERVICE_SID: `MG${'1'.repeat(32)}`,
+  };
+
+  it('offers one channel: SMS with Twilio or the simulator, WhatsApp only when chosen', () => {
+    start({ CUSTOMER_CODE_PROVIDER: 'simulated' });
+    expect(new PhoneCodeSender().channels()).toEqual(['SMS']);
+    start(twilio);
+    expect(new PhoneCodeSender().channels()).toEqual(['SMS']);
+    start({
+      CUSTOMER_CODE_PROVIDER: 'whatsapp',
+      WHATSAPP_PHONE_NUMBER_ID: '1',
+      WHATSAPP_ACCESS_TOKEN: 't',
+      WHATSAPP_CODE_TEMPLATE: 'codigo',
+    });
+    expect(new PhoneCodeSender().channels()).toEqual(['WHATSAPP']);
+  });
+
+  it('needs the Twilio account, token and a sender', () => {
+    expect(() => start({ ...twilio, TWILIO_ACCOUNT_SID: 'x' })).toThrow(
+      /TWILIO_ACCOUNT_SID/,
+    );
+    expect(() => start({ ...twilio, TWILIO_AUTH_TOKEN: '' })).toThrow(
+      /TWILIO_AUTH_TOKEN/,
+    );
+    expect(() =>
+      start({ ...twilio, TWILIO_MESSAGING_SERVICE_SID: '' }),
+    ).toThrow(/TWILIO_FROM/);
+    expect(() =>
+      start({
+        ...twilio,
+        TWILIO_MESSAGING_SERVICE_SID: '',
+        TWILIO_FROM: '+15550001111',
+      }),
+    ).not.toThrow();
+  });
+
+  it('sends the SMS to +591 with FastPay named and logs no phone number', async () => {
+    start(twilio);
+    const fetchMock = jest
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response('{}', { status: 201 }))
+      .mockResolvedValueOnce(
+        new Response('{"code":21211,"message":"+59171234567 is invalid"}', {
+          status: 400,
+        }),
+      );
+    const logged = jest
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined);
+    const sender = new PhoneCodeSender();
+    expect(await sender.send('SMS', '71234567', '004211')).toBe(true);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(String(url)).toContain(
+      `/Accounts/AC${'0'.repeat(32)}/Messages.json`,
+    );
+    const form = new URLSearchParams(String(init?.body));
+    expect(form.get('To')).toBe('+59171234567');
+    expect(form.get('MessagingServiceSid')).toBe(
+      twilio.TWILIO_MESSAGING_SERVICE_SID,
+    );
+    expect(form.get('Body')).toMatch(/^Tu código de FastPay es 004211\./);
+    expect(await sender.send('SMS', '71234567', '004211')).toBe(false);
+    expect(JSON.stringify(logged.mock.calls)).toContain('21211');
+    expect(JSON.stringify(logged.mock.calls)).not.toContain('71234567');
+    expect(await sender.send('WHATSAPP', '71234567', '004211')).toBe(false);
+    fetchMock.mockRestore();
+    logged.mockRestore();
   });
 });
 
