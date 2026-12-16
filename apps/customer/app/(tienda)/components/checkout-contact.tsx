@@ -4,7 +4,8 @@ import RecoveryCodeInput from './recovery-code-input';
 import SignInDialog from './sign-in-dialog';
 import styles from './order-design.module.css';
 
-export default function CheckoutContact({ name, phone, onName, onPhone, disabled, pin, onPin, saved, samePhone, saving, error, onRetry, retryDisabled, pending, message, savedHint = "Recuperación activada para Delivery, Retiro y Retiro programado.", namePlaceholder = "¿Quién recibirá el pedido?", mode="register", onMode, editing=false, onEdit, onCancelEdit, onSaveEdit, guest=false, account=false }: {
+export default function CheckoutContact({ name, phone, onName, onPhone, disabled, pin, onPin, saved, samePhone, saving, error, onRetry, retryDisabled, pending, message, savedHint = "Recuperación activada para Delivery, Retiro y Retiro programado.", namePlaceholder = "¿Quién recibirá el pedido?", mode="register", onMode, editing=false, onEdit, onCancelEdit, onSaveEdit, guest=false, account=false, resume=false }: {
+  /** In the checkout, which opens again after a trip to Google or Apple. */ resume?: boolean;
   /** Name and phone only, with «Ingresar» beside the title (Pencil Ydk0b). */ guest?: boolean;
   /** Signed in: the data comes from the FastPay account. */ account?: boolean;
   mode?: 'recover'|'register'; onMode?: (mode:'recover'|'register')=>void;
@@ -22,7 +23,7 @@ export default function CheckoutContact({ name, phone, onName, onPhone, disabled
   return <section className={`${styles.checkoutContact} ${account ? styles.contactLocked : ''}`} aria-label={guest || account ? 'Tus datos' : 'Tus datos y recuperación'} aria-busy={saving}>
     <div className={styles.contactHead}><h3 ref={title} tabIndex={-1}>Tus datos</h3>
       {guest && <button type="button" className={styles.contactSignIn} disabled={disabled} onClick={() => setSignIn(true)}>Ingresar</button>}</div>
-    {signIn && <SignInDialog onDone={() => { signedIn.current = true; setSignIn(false); }} onClose={() => setSignIn(false)} />}
+    {signIn && <SignInDialog resume={resume} onDone={() => { signedIn.current = true; setSignIn(false); }} onClose={() => setSignIn(false)} />}
     {!guest && !samePhone && onMode && <div className={styles.contactModes} role="group" aria-label="Acceso a tus datos">
       <button type="button" aria-pressed={mode==='recover'} disabled={disabled} onClick={()=>onMode('recover')}>Ya soy cliente</button>
       <button type="button" aria-pressed={mode==='register'} disabled={disabled} onClick={()=>onMode('register')}>Primera vez</button>

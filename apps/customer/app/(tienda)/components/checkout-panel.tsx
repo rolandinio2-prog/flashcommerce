@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isRestaurant } from "../../../lib/store-wording";
 import CheckoutContact from "./checkout-contact";
 import CheckoutModeSelector from "./checkout-mode-selector";
@@ -86,6 +86,9 @@ export default function CheckoutPanel() {
     totalAmount,
   } = useCheckout();
   const ship = useShipChoice();
+  // The keyboard starts in the checkout, not in the menu behind it.
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { title.current?.focus(); }, []);
   const [showAllCities, setShowAllCities] = useState(false);
   const currency = cartItems[0]?.product.currency ?? 'BOB';
   const shipping = orderType === 'TAKEAWAY' && ship.active;
@@ -100,7 +103,7 @@ export default function CheckoutPanel() {
           <button type="button" className={orderStyles.iconButton} aria-label="Volver a tu pedido" disabled={orderBusy}
             onClick={() => { setCheckoutOpen(false); setCheckoutError(null); setCartOpen(true); }}><Icon name="back" /></button>
           <div>
-            <h2 id="checkout-title">Confirma tu pedido</h2>
+            <h2 id="checkout-title" ref={title} tabIndex={-1}>Confirma tu pedido</h2>
             <p>{catalog.tenant.name}, {catalog.branch.name}</p>
           </div>
         </header>
@@ -491,7 +494,7 @@ export default function CheckoutPanel() {
           onName={value => {markContactEdited(); setCustomerName(value);}}
           onPhone={value => {markContactEdited(); if(checkoutProfile){setCustomerName(''); setCheckoutProfile(null); setEditingContact(false);} setCustomerPhone(value); setRegistrationPin('');}}
           disabled={orderBusy || registrationBusy || registrationLoading} pin={registrationPin} onPin={setRegistrationPin}
-          guest={guestCheckout} account={sameProfilePhone && Boolean(checkoutProfile?.fastpayAccount)}
+          resume guest={guestCheckout} account={sameProfilePhone && Boolean(checkoutProfile?.fastpayAccount)}
           saved={registrationSaved} samePhone={sameProfilePhone} saving={registrationBusy} error={registrationError}
           pending={!editingContact && registrationReady && !registrationSaved && !registrationLoading && !registrationBusy && !registrationError}
           message={registrationMessage} retryDisabled={!registrationReady || registrationLoading || !registrationEnabled}

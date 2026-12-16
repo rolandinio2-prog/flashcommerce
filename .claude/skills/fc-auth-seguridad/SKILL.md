@@ -17,7 +17,8 @@ Comprueba el código antes de confiar en esta tabla; es del 2026-12-16.
 | Código al celular (WhatsApp) | Existe, apagado sin `CUSTOMER_CODE_PROVIDER`: `phone-code*.ts` en `apps/api/src/customer-account` |
 | Pasar las cuentas con PIN a la cuenta única | Existe: `store-account.service.ts` |
 | Cuenta única y sus sesiones | Existe: `apps/api/src/customer-account`, tablas `fastpay_customer*` |
-| Google, Apple | **No existen** |
+| Google y Apple en la web | Existen, apagados sin sus accesos: `oauth-*.ts` en `apps/api/src/customer-account` |
+| Google y Apple en las apps, conectar o quitar un método | **No existen** |
 | Correo transaccional (Resend) | Existe: `apps/api/src/signup/mailer.ts` |
 | OAuth con `state` firmado y tokens cifrados (YouTube) | Existe, sirve de ejemplo: `apps/api/src/live/live-youtube.service.ts` |
 | IP real para los límites | Existe: `apps/api/src/core/http/client-ip.ts` |
@@ -78,9 +79,9 @@ No cambies una de estas decisiones sin preguntar.
 ## 6. Google y Apple
 
 - La API valida el `id_token`: firma con las claves públicas del proveedor, `iss`, `aud` (lista de nuestros client id), `exp` y `nonce` de un solo uso. No confíes en datos que mande el front.
-- En la web: código de autorización con PKCE y `state` de un solo uso.
+- En la web: código de autorización con `state` de un solo uso atado al navegador y `nonce`; PKCE con Google (Apple no lo documenta para la web).
 - **Google prohíbe su login en un WebView.** La app de clientes carga la web en uno, así que usa un plugin nativo. Si la app instalada no lo trae, se ocultan los botones de Google y Apple.
-- Tiendas en subdominio o dominio propio: el ingreso ocurre en `app.fastpay.com.bo` y vuelve con un código de un solo uso, de vida corta y atado a ese destino. El destino se valida contra los dominios registrados; nunca una URL libre. No compartas la cookie con `Domain=.fastpay.com.bo`.
+- **Sin hacer:** tiendas en subdominio o dominio propio (hoy ahí solo se ingresa con celular). La regla: el ingreso ocurre en `app.fastpay.com.bo` y vuelve con un código de un solo uso, de vida corta y atado a ese destino. El destino se valida contra los dominios registrados; nunca una URL libre. No compartas la cookie con `Domain=.fastpay.com.bo`.
 - Apple:
   - manda el nombre solo la primera vez: guárdalo en ese momento;
   - el correo puede ser `@privaterelay.appleid.com`, y hay que registrar nuestro remitente para que llegue;
@@ -109,7 +110,7 @@ No cambies una de estas decisiones sin preguntar.
 ### Eliminar la cuenta
 - Se hace dentro de la app, no por correo ni llamada. Desactivar no es eliminar.
 - Pide un código y no procede con un pedido en curso, una devolución o una subasta ganada sin pagar.
-- Borra identidades, sesiones, correo, direcciones y avisos; revoca Apple; quita los datos personales de los pedidos que deban conservarse por contabilidad.
+- Borra las **filas** de identidades (si queda una, esa cuenta de Google o Apple no podrá registrarse otra vez), sesiones, correo, direcciones y avisos; revoca Apple; quita los datos personales de los pedidos que deban conservarse por contabilidad.
 - El plazo y los datos que se conservan los define el usuario con su contador o abogado.
 
 ## 9. Textos

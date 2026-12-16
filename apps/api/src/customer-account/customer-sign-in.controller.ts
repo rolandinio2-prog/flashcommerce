@@ -16,13 +16,14 @@ import type { Request, Response } from 'express';
 import { CustomerRecoveryService } from '../commerce/order/customer-recovery.service';
 import { RecoveryRequestGuard } from '../commerce/order/recovery-request.guard';
 import { clientIpKey } from '../core/http/client-ip';
+import { AccountBrowserService, signInOrigin } from './account-browser.service';
 import {
   CUSTOMER_SESSION_MAX_AGE_MS,
   CustomerSessionService,
   customerSessionCookieName,
   customerSessionCookieOptions,
-  type CustomerSession,
 } from './customer-session.service';
+import { OauthProviders } from './oauth-providers';
 import { PhoneCodeSender } from './phone-code-sender';
 import { PhoneCodeService } from './phone-code.service';
 import {
@@ -45,17 +46,27 @@ export class CustomerSignInController {
     private readonly sessions: CustomerSessionService,
     private readonly stores: StoreAccountService,
     private readonly recovery: CustomerRecoveryService,
+    private readonly browser: AccountBrowserService,
+    private readonly providers: OauthProviders,
   ) {}
 
   /** What the pages need before showing «Ingresar»; it answers the same to anyone without a session. */
   @Get('status')
   @Header('Cache-Control', 'no-store')
-  async status(@Headers('cookie') cookie: string | undefined) {
+  async status(
+    @Headers('cookie') cookie: string | undefined,
+    @Req() request: Request,
+  ) {
     const channels = this.sender.channels();
-    const session = await this.current(cookie);
+    const session = await this.browser.current(cookie);
     return {
       phoneSignIn: channels.length > 0,
       sms: channels.includes('SMS'),
+      // They need the phone code, and a return address registered with the provider.
+      providers:
+        channels.length && signInOrigin(request)
+          ? this.providers.available()
+          : [],
       signedIn: Boolean(session),
     };
   }
@@ -88,7 +99,7 @@ export class CustomerSignInController {
   ) {
     const result = await this.signIn.verify(body?.phone, body?.code, userAgent);
     if ('session' in result) {
-      await this.signedIn(result.session, cookie, response);
+      await this.browser.signedIn(result.session, cookie, response);
       return { status: 'SIGNED_IN' };
     }
     response.cookie(ticketCookieName(), result.ticket, {
@@ -114,7 +125,7 @@ export class CustomerSignInController {
       userAgent,
     );
     response.clearCookie(ticketCookieName(), customerSessionCookieOptions());
-    await this.signedIn(token, cookie, response);
+    await this.browser.signedIn(token, cookie, response);
     return { status: 'SIGNED_IN' };
   }
 
@@ -129,7 +140,7 @@ export class CustomerSignInController {
   ) {
     const tenantCode =
       typeof body?.tenantCode === 'string' ? body.tenantCode.trim() : '';
-    const session = tenantCode ? await this.current(cookie) : null;
+    const session = tenantCode ? await this.browser.current(cookie) : null;
     const token = session ? await this.stores.open(session, tenantCode) : null;
     if (!token) return { opened: false };
     response.cookie(
@@ -141,35 +152,5 @@ export class CustomerSignInController {
       },
     );
     return { opened: true };
-  }
-
-  /** The sessions this browser had before belong to whoever used it: they end with a new sign-in. */
-  private async signedIn(
-    token: string,
-    cookie: string | undefined,
-    response: Response,
-  ) {
-    await this.sessions.logout(cookie);
-    await this.recovery.logoutCustomerRecovery(cookie);
-    response.clearCookie(
-      this.recovery.getCustomerRecoverySessionCookieName(),
-      customerSessionCookieOptions(),
-    );
-    response.cookie(customerSessionCookieName(), token, {
-      ...customerSessionCookieOptions(),
-      maxAge: CUSTOMER_SESSION_MAX_AGE_MS,
-    });
-  }
-
-  private async current(
-    cookie: string | undefined,
-  ): Promise<CustomerSession | null> {
-    if (!this.sessions.token(cookie)) return null;
-    try {
-      return await this.sessions.find(cookie);
-    } catch (error) {
-      if (error instanceof Error && 'getStatus' in error) return null;
-      throw error;
-    }
   }
 }

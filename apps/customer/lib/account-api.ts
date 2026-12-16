@@ -6,7 +6,12 @@ import { LEGAL } from "./legal";
 /* The buyer's FastPay account (design/auth/PLAN.md, stage 3): one sign-in for every store. */
 
 export type CodeChannel = "WHATSAPP" | "SMS";
-export interface AccountStatus { phoneSignIn: boolean; sms: boolean; signedIn: boolean }
+export type OauthProvider = "APPLE" | "GOOGLE";
+export interface AccountStatus { phoneSignIn: boolean; sms: boolean; signedIn: boolean; /** Google and Apple, where they can be used. */ providers?: OauthProvider[] }
+/** What Google or Apple told us about someone who has no account yet. */
+export interface OauthDraft { provider: OauthProvider; firstName: string; lastName: string; email: string | null }
+export interface ProfileForm { firstName: string; lastName: string; email: string; marketing: boolean; acceptTerms: boolean }
+export type OauthVerified = { status: "SIGNED_IN" } | { status: "LINK_REQUIRED"; account: { name: string; phone: string } };
 export interface SentCode {
   channel: CodeChannel;
   resendInSeconds: number;
@@ -14,7 +19,7 @@ export interface SentCode {
   /** Local and staging only. */
   testCode?: string;
 }
-export interface Account { firstName: string; lastName: string; phone: string; email: string | null; marketing: boolean; methods: string[] }
+export interface Account { firstName: string; lastName: string; phone: string; email: string | null; marketing: boolean; methods: string[]; identities?: { provider: OauthProvider; email: string | null }[] }
 export interface AccountSession { id: string; device: string; lastSeenAt: string; current: boolean }
 
 const post = (body: object = {}): RequestInit => ({ method: "POST", body: JSON.stringify(body) });
@@ -31,9 +36,22 @@ export const accountApi = {
     if (result.status === "SIGNED_IN") refreshAccountStatus();
     return result;
   },
-  signUp: async (input: { firstName: string; lastName: string; email: string; marketing: boolean; acceptTerms: boolean }) => {
+  signUp: async (input: ProfileForm) => {
     await apiRequest(path("/signup"), post({ ...input, termsVersion: LEGAL.version }));
     refreshAccountStatus();
+  },
+  /** The provider's page; it comes back to `next`, or to «Completa tus datos» the first time. */
+  oauthStart: (provider: OauthProvider, next = "/tiendas") => path(`/oauth/${provider.toLowerCase()}/start?next=${encodeURIComponent(next)}`),
+  oauthDraft: () => apiRequest<OauthDraft>(path("/oauth/draft"), { cache: "no-store" }),
+  oauthCode: (input: ProfileForm & { phone: string }) => apiRequest<SentCode>(path("/oauth/code"), post({ ...input, termsVersion: LEGAL.version })),
+  oauthVerify: async (code: string) => {
+    const result = await apiRequest<OauthVerified>(path("/oauth/verify"), post({ code }));
+    if (result.status === "SIGNED_IN") void refreshAccountStatus();
+    return result;
+  },
+  oauthLink: async () => {
+    await apiRequest(path("/oauth/link"), post());
+    void refreshAccountStatus();
   },
   logout: async () => {
     await apiRequest(path("/logout"), post());
@@ -93,6 +111,29 @@ export async function withStoreSession<T>(tenantCode: string, request: () => Pro
     return request();
   }
 }
+
+/**
+ * Google refuses its sign-in inside an app's own browser (FastPay's app, Instagram, TikTok…), and Apple must be offered
+ * together with it: there only the phone is shown. The FastPay app gets both in stage 5.
+ */
+export function providersHere(answer: AccountStatus): OauthProvider[] {
+  const app = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();
+  const embedded = /; wv\)|FBAN|FBAV|Instagram|TikTok|musical_ly|Line\//i.test(navigator.userAgent);
+  return app || embedded ? [] : answer.providers ?? [];
+}
+
+// Leaving for Google or Apple closes the checkout: the store opens it again when the buyer comes back to that page.
+const RESUME_KEY = "fp-resume-checkout";
+export const resumeCheckout = {
+  remember() { try { window.sessionStorage.setItem(RESUME_KEY, window.location.pathname); } catch { /* Private mode: they open it by hand. */ } },
+  take(): boolean {
+    try {
+      if (window.sessionStorage.getItem(RESUME_KEY) !== window.location.pathname) return false;
+      window.sessionStorage.removeItem(RESUME_KEY);
+      return true;
+    } catch { return false; }
+  },
+};
 
 /** Name and phone of the buyer in this store. */
 export const storeProfile = (tenantCode: string) => withStoreSession(tenantCode, () => getCustomerRecoveryProfile(tenantCode));

@@ -1,9 +1,8 @@
 /* eslint-disable @typescript-eslint/require-await -- the fakes mirror async Google and database calls */
 import { randomBytes } from 'node:crypto';
 
+import { decryptToken, encryptToken } from '../core/crypto/sealed-token';
 import {
-  decryptToken,
-  encryptToken,
   LiveYoutubeService,
   signState,
   verifyState,

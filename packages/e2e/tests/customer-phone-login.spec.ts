@@ -273,6 +273,7 @@ test.describe('on a phone', () => {
     await boxes.fill(wrong(code));
     await page.getByRole('button', { name: 'Confirmar código' }).click();
     await expect(page.getByText('El código no coincide. Te quedan 4 intentos.')).toBeVisible();
+    await expect(boxes).toBeFocused();
     await boxes.fill(code);
     await page.getByRole('button', { name: 'Confirmar código' }).click();
 

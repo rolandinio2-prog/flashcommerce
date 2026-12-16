@@ -70,7 +70,7 @@ Al volver, el carrito y el checkout quedan como estaban.
 1. Diseño en Pencil. Hecho.
 2. Base: cuenta única, sesiones, IP real detrás de nginx y páginas legales. Hecho (PR #158).
 3. Celular: WhatsApp y paso de las cuentas con PIN. Hecho (PR #165), apagado mientras no haya proveedor (ver «Etapa 3»).
-4. Google y Apple en la web.
+4. Google y Apple en la web. En código, apagado mientras no estén los accesos (ver «Etapa 4»).
 5. Google y Apple en las apps, con versión nueva.
 6. Eliminar cuenta, pruebas e2e, `security-review` y revisión de Apple.
 
@@ -119,11 +119,28 @@ Al volver, el carrito y el checkout quedan como estaban.
 - Si quien tiene sesión puede escribir otro nombre para quien recibe el pedido.
 - Eliminar mi cuenta (etapa 6) antes de subir una versión de la app a Apple o Google.
 
+## Etapa 4 (2026-12-16)
+- Migración `20261231001200_customer_oauth_v1`: viajes al proveedor, comprobantes de registro y el token cifrado de Apple.
+- API `account/oauth`: `:provider/start`, `google/callback`, `apple/callback`, `draft`, `code`, `verify` y `link`.
+- La identidad es el `sub` del proveedor. El celular siempre se confirma con un código, y unir cuentas pide una confirmación aparte.
+- Vuelve a la página de donde salió. Desde el checkout, lo abre otra vez con el carrito y la forma de entrega.
+- `CUSTOMER_OAUTH_PROVIDER=simulated` reemplaza a los dos con una página de prueba: solo local y staging.
+- Accesos y variables: `design/auth/ACCESOS-GOOGLE-APPLE.md`.
+
+### Desvíos
+- Solo se ofrece en las direcciones de FastPay. En el subdominio o dominio propio de una tienda se ingresa con el celular: falta el paso de la sesión entre dominios que pide la skill.
+- Dentro de la app y de los navegadores de Instagram, Facebook y TikTok no se muestran, porque Google los rechaza. La app los tendrá en la etapa 5.
+- En Ingreso y seguridad se ven las cuentas conectadas, sin conectar ni quitar.
+
+### Revisiones
+- Seguridad (2026-12-16): sin hallazgos. Si alguien abandona «Completa tus datos», Apple no vuelve a dar su nombre y tendrá que escribirlo.
+- Diseño (2026-12-16): RECHAZADO por un error que no se veía a 360 px y foco perdido en tres pasos. Todo corregido; el validador no volvió a revisar.
+
 ## Pendiente del usuario
 - Nombre legal, NIT, domicilio y contacto para pedidos sobre datos personales: sin eso no se publican las páginas legales.
 - Definir qué pasa con un pedido pagado con QR y cancelado: hoy las devoluciones solo aceptan pedidos completados.
 - Verificar la empresa en Meta y dedicar un número a WhatsApp.
-- Crear los clientes OAuth de Google y activar Sign in with Apple.
+- Crear los accesos de Google y Apple: pasos en `ACCESOS-GOOGLE-APPLE.md`.
 - Textos de Términos y Política de privacidad.
 - Confirmar con contador o abogado qué datos de compras se conservan al eliminar una cuenta, y por cuánto tiempo.
 

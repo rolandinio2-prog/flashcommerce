@@ -89,12 +89,12 @@ export class CustomerSessionService {
       phone_normalized: string;
       email: string | null;
       marketing: boolean;
-      providers: string[];
+      identities: { provider: string; email: string | null }[];
     }>(
       `select c.first_name, c.last_name, c.phone_normalized, c.email,
               c.marketing_accepted_at is not null as marketing,
-              array(select i.provider::text from public.fastpay_customer_identities i
-                     where i.customer_id=c.id order by i.provider) as providers
+              (select coalesce(json_agg(json_build_object('provider', i.provider, 'email', i.email) order by i.provider), '[]'::json)
+                 from public.fastpay_customer_identities i where i.customer_id=c.id) as identities
          from public.fastpay_customers c where c.id=$1::uuid and c.status='ACTIVE'`,
       [customerId],
     );
@@ -106,7 +106,8 @@ export class CustomerSessionService {
       phone: row.phone_normalized,
       email: row.email,
       marketing: row.marketing,
-      methods: ['PHONE', ...row.providers],
+      methods: ['PHONE', ...row.identities.map((item) => item.provider)],
+      identities: row.identities,
     };
   }
 
