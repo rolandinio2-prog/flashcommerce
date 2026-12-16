@@ -587,7 +587,7 @@
 /* ===== Design v3, Checkout (Y8JFN) ===== */
 .checkoutPanel { box-shadow: none; padding: 0 20px 20px; }
 .checkoutHeader { flex-direction: row; align-items: center; gap: 12px; border-bottom: 0; margin-bottom: 8px; }
-.checkoutHeader h2 { text-align: left; font-size: 26px; line-height: 1.2; color: var(--tinta); }
+.checkoutHeader h2 { outline: none; text-align: left; font-size: 26px; line-height: 1.2; color: var(--tinta); }
 .checkoutHeader p { margin: 2px 0 0; font-size: 14px; color: var(--piedra); }
 .checkoutModes legend, .checkoutContact h3, .checkoutPayment legend,
 .checkoutSection label[for="deliveryAddress"], .checkoutSection > div > p.text-sm { display: block; font-size: 18px; font-weight: 600; color: var(--tinta); margin: 0 0 12px; padding: 0; }

@@ -5,14 +5,9 @@ import {
   type OnModuleDestroy,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import {
-  createCipheriv,
-  createDecipheriv,
-  createHmac,
-  randomBytes,
-  timingSafeEqual,
-} from 'node:crypto';
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
+import { decryptToken, encryptToken } from '../core/crypto/sealed-token';
 import { DatabaseService } from '../core/database/database.service';
 import type { StaffSessionPrincipal } from '../core/staff/staff.types';
 import { LiveFollowsService } from './live-follows.service';
@@ -45,25 +40,6 @@ export function youtubeConfig(
   const key = Buffer.from(rawKey, 'base64');
   if (key.length !== 32 || !redirectUri.startsWith('https://')) return null;
   return { clientId, clientSecret, redirectUri, key };
-}
-
-/** AES-256-GCM: iv.tag.ciphertext, base64url. */
-export function encryptToken(key: Buffer, plain: string): string {
-  const iv = randomBytes(12);
-  const c = createCipheriv('aes-256-gcm', key, iv);
-  const data = Buffer.concat([c.update(plain, 'utf8'), c.final()]);
-  return [iv, c.getAuthTag(), data]
-    .map((b) => b.toString('base64url'))
-    .join('.');
-}
-
-export function decryptToken(key: Buffer, sealed: string): string {
-  const [iv, tag, data] = sealed
-    .split('.')
-    .map((p) => Buffer.from(p, 'base64url'));
-  const d = createDecipheriv('aes-256-gcm', key, iv);
-  d.setAuthTag(tag);
-  return Buffer.concat([d.update(data), d.final()]).toString('utf8');
 }
 
 interface StatePayload {

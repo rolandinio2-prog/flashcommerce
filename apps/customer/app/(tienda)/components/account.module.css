@@ -38,7 +38,7 @@
 .error, .ok { margin: 0; display: flex; gap: 6px; font-size: 13px; font-weight: 500; color: var(--error); }
 .error svg, .ok svg { margin-top: 1.5px; }
 .ok { color: var(--ok); }
-.alert { margin: 0; display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--error-suave); color: var(--error); font-size: 14px; font-weight: 500; }
+.alert { margin: 0; display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--error-suave); color: var(--error); font-size: 14px; font-weight: 500; outline: none; }
 .note { margin: 0; display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--fondo); font-size: 14px; }
 .note svg, .alert svg { margin-top: 1px; }
 
@@ -49,6 +49,17 @@
 .quiet:disabled { color: var(--piedra); cursor: default; }
 .legal { display: flex; justify-content: center; gap: 24px; }
 .legal a { min-height: 44px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 500; color: var(--tinta); text-decoration: underline; text-underline-offset: 3px; }
+
+.or { margin: 0; display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--piedra); }
+.or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--linea); }
+.providers { display: flex; flex-direction: column; gap: 12px; }
+.provider { min-height: 52px; padding: 8px 16px; border: 1px solid var(--borde); border-radius: 14px; background: var(--blanco); color: var(--tinta); font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.provider[aria-disabled="true"] { opacity: .5; }
+.lead, .leadTitle { margin: 0; font-size: 15px; }
+.leadTitle { font-weight: 600; }
+.row:has(.accountIcon) { padding-block: 14px; }
+.accountIcon + .rowText strong { font-weight: 600; }
+.accountIcon { flex-shrink: 0; width: 44px; height: 44px; border-radius: 12px; background: var(--fondo); display: grid; place-items: center; }
 
 .consents { display: flex; flex-direction: column; }
 .consents .legal { justify-content: flex-start; padding-left: 36px; }

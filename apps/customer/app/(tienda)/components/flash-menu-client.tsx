@@ -3,6 +3,7 @@ import { useResetOnChange } from '../../../lib/use-reset-on-change';
 
 import dynamic from 'next/dynamic';
 import RemoteDraftCard from './remote-draft-card';
+import { resumeCheckout } from '../../../lib/account-api';
 import { clearCheckoutDraft } from '../../../lib/checkout-draft';
 import CustomerPageZoomGuard from '../../_shared/customer-page-zoom-guard';
 import { useDeliveryQuote } from './use-delivery-quote';
@@ -1463,6 +1464,11 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   const storeLayout = storeLayoutOf(catalog.tenant.storeLayout);
   const layoutClass = { VITRINA: "vitrina", MOSTRADOR: "mostrador", LIBRETA: "libreta" }[storeLayout];
   const cartCurrency = cartItems[0]?.product.currency ?? "BOB";
+  // Back from Google or Apple: the checkout they left opens again once the cart and its form are here.
+  useEffect(() => {
+    if (!cartReady || draftRestoring || !cartItems.length || !resumeCheckout.take()) return;
+    window.setTimeout(() => setCheckoutOpen(true), 0);
+  }, [cartReady, draftRestoring, cartItems.length]);
   const continueToCheckout = () => {
     if (cartActions.isBusy() || cartUncertain || cartLoading) return;
     setCartOpen(false);

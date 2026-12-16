@@ -1,66 +1,74 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type MouseEvent } from "react";
 
-import { accountApi, showPhone, useAccountStatus, type CodeChannel } from "../../../lib/account-api";
+import {
+  accountApi, providersHere, resumeCheckout, showPhone, useAccountStatus,
+  type CodeChannel, type OauthDraft, type OauthProvider, type ProfileForm,
+} from "../../../lib/account-api";
 import { FlashApiError } from "../../../lib/flash-api";
 import { Icon, type IconName } from "./fp-icons";
+import { Alert, FieldError, Head, isPhone, LegalLinks, PhoneField, PROVIDER_NAME, ProviderButtons, ProviderLogo, TextField } from "./sign-in-parts";
 import s from "./account.module.css";
 
-type Step = "phone" | "code" | "locked" | "profile";
-type SignInResult = "SIGNED_IN" | "PROFILE_REQUIRED";
+type Step = "draft" | "phone" | "code" | "locked" | "profile" | "link";
+type ProfileField = "firstName" | "lastName" | "email" | "phone" | "terms";
+type ProfileErrors = Partial<Record<ProfileField, string>>;
 
 const OFFLINE = "No pudimos conectarnos. Revisa tu conexión e inténtalo otra vez.";
+const FIELD_OF_CODE: Record<string, ProfileField> = { FIRST_NAME: "firstName", LAST_NAME: "lastName", EMAIL: "email", TERMS: "terms", PHONE_INVALID: "phone" };
+const EMPTY_FORM: ProfileForm = { firstName: "", lastName: "", email: "", marketing: false, acceptTerms: false };
 const apiError = (error: unknown) => (error instanceof FlashApiError && error.code ? error : null);
 const inSeconds = (seconds: number) => Date.now() + seconds * 1000;
 
 /** «las 10:41», or «mañana a las 10:41» when the wait passes midnight. */
 function clock(at: number) {
   const date = new Date(at);
-  const time = date.toLocaleTimeString("es-BO", { hour: "numeric", minute: "2-digit", hour12: false });
-  return date.toDateString() === new Date().toDateString() ? `las ${time}` : `mañana a las ${time}`;
-}
-
-function FieldError({ id, children }: { id: string; children: ReactNode }) {
-  return <p id={id} role="alert" className={s.error}><Icon name="alert" size={16} /><span>{children}</span></p>;
-}
-
-function Alert({ children }: { children: ReactNode }) {
-  return <p role="alert" className={s.alert}><Icon name="alert" size={18} /><span>{children}</span></p>;
-}
-
-function Head({ title, textId, children }: { title: string; textId?: string; children: ReactNode }) {
-  const heading = useRef<HTMLHeadingElement>(null);
-  // Each step replaces the last one: a screen reader starts at its title.
-  useEffect(() => { heading.current?.focus(); }, []);
-  return <div className={s.head}><h1 ref={heading} tabIndex={-1}>{title}</h1><p id={textId}>{children}</p></div>;
-}
-
-function LegalLinks() {
-  return (
-    <div className={s.legal}>
-      <a href="/terminos" target="_blank" rel="noreferrer">Términos</a>
-      <a href="/privacidad" target="_blank" rel="noreferrer">Política de privacidad</a>
-    </div>
-  );
+  const time = `${date.getHours() === 1 ? "la" : "las"} ${date.getHours()}:${String(date.getMinutes()).padStart(2, "0")}`;
+  return date.toDateString() === new Date().toDateString() ? time : `mañana a ${time}`;
 }
 
 /**
- * Sign in or sign up with a phone (Pencil gtCgF, oV7U5, aQTP2, yJsAS, piKJs, dmYt7, D6U522, X50WD, Qk4cW, XB5iY,
- * G0b3d, Q5OTK, L1Ap5). `onDone` runs with the session open; `onLeave` keeps the buyer as a guest.
+ * Sign in or sign up (Pencil gtCgF, oV7U5, aQTP2, yJsAS, piKJs, dmYt7, X50WD, Qk4cW, XB5iY, G0b3d, Q5OTK, L1Ap5; with
+ * Google and Apple u2ssl, Xtxfn, Bojwk, fuuXR, v9gH6t). `onDone` runs with the session open; `onLeave` keeps the buyer
+ * as a guest. `next` is where Google and Apple bring them back; `fromProvider` says they just did.
  */
-export default function SignIn({ onDone, onLeave }: { onDone: () => void; onLeave: () => void }) {
+export default function SignIn({ onDone, onLeave, next, resume = false, fromProvider = false, failed }: {
+  onDone: () => void; onLeave: () => void; next?: string;
+  /** It opened over the checkout, which must open again on the way back. */ resume?: boolean;
+  fromProvider?: boolean; failed?: OauthProvider;
+}) {
   const status = useAccountStatus();
-  const [step, setStep] = useState<Step>("phone");
+  const [step, setStep] = useState<Step>(fromProvider ? "draft" : "phone");
+  const [draft, setDraft] = useState<OauthDraft | null>(null);
   const [phone, setPhone] = useState("");
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [errors, setErrors] = useState<ProfileErrors>({});
+  const [owner, setOwner] = useState({ name: "", phone: "" });
   const [channel, setChannel] = useState<CodeChannel>("WHATSAPP");
   const [testCode, setTestCode] = useState<string>();
   const [resendAt, setResendAt] = useState(0);
   const [wait, setWait] = useState({ until: 0, minutes: 15 });
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(failed ? `No se completó el ingreso con ${PROVIDER_NAME[failed]}. Inténtalo otra vez o usa tu celular.` : null);
 
-  const toPhone = useCallback(() => { setStep("phone"); setError(null); setWait({ until: 0, minutes: 15 }); }, []);
+  const goTo = useCallback((target: Step, message: string | null = null) => { setStep(target); setError(message); setWait({ until: 0, minutes: 15 }); }, []);
+  const restart = useCallback((message: string) => { setDraft(null); setForm(EMPTY_FORM); goTo("phone", message); }, [goTo]);
+  // Where the phone is written: its own step or, coming from Google or Apple, the form.
+  const toPhone = () => goTo(draft ? "profile" : "phone");
+
+  useEffect(() => {
+    if (!fromProvider) return;
+    let active = true;
+    accountApi.oauthDraft().then((answer) => {
+      if (!active) return;
+      setDraft(answer);
+      setForm({ ...EMPTY_FORM, firstName: answer.firstName, lastName: answer.lastName });
+      goTo("profile");
+    }, (failure: unknown) => { if (active) goTo("phone", apiError(failure)?.message ?? OFFLINE); });
+    return () => { active = false; };
+  }, [fromProvider, goTo]);
+
   function lock(seconds: number) {
     setWait({ until: inSeconds(seconds), minutes: Math.max(1, Math.ceil(seconds / 60)) });
     setStep("locked");
@@ -70,7 +78,7 @@ export default function SignIn({ onDone, onLeave }: { onDone: () => void; onLeav
     setBusy(true);
     setError(null);
     try {
-      const sent = await accountApi.sendCode(phone, via);
+      const sent = await (draft ? accountApi.oauthCode({ ...form, phone }) : accountApi.sendCode(phone, via));
       setChannel(via);
       setTestCode(sent.testCode);
       setResendAt(inSeconds(sent.resendInSeconds));
@@ -79,7 +87,10 @@ export default function SignIn({ onDone, onLeave }: { onDone: () => void; onLeav
     } catch (failure) {
       const known = apiError(failure);
       const seconds = known?.retryAfterSeconds ?? 0;
-      if (known?.code === "PHONE_LOCKED") lock(seconds);
+      const field = draft && known?.code ? FIELD_OF_CODE[known.code] : undefined;
+      if (known && field) { setErrors({ [field]: known.message }); setStep("profile"); }
+      else if (known?.code === "SIGNUP_EXPIRED") restart(known.message);
+      else if (known?.code === "PHONE_LOCKED") lock(seconds);
       else if (known?.code === "SEND_COOLDOWN") {
         // The last code is still the valid one: go back to it.
         setResendAt(inSeconds(seconds));
@@ -95,7 +106,35 @@ export default function SignIn({ onDone, onLeave }: { onDone: () => void; onLeav
     }
   }
 
-  if (!status) return <div className={s.flow}><div className={s.content}><p role="status" className={s.help}>Cargando…</p></div></div>;
+  async function verify(code: string) {
+    if (!draft) {
+      if ((await accountApi.verifyCode(phone, code)).status === "SIGNED_IN") onDone(); else goTo("profile");
+      return;
+    }
+    const result = await accountApi.oauthVerify(code);
+    if (result.status === "SIGNED_IN") { onDone(); return; }
+    setOwner(result.account);
+    goTo("link");
+  }
+
+  /** The last step of each way in: creating the account or joining the two. */
+  async function finish(request: () => Promise<void>) {
+    setBusy(true);
+    setError(null);
+    try {
+      await request();
+      onDone();
+    } catch (failure) {
+      const known = apiError(failure);
+      const field = known?.code ? FIELD_OF_CODE[known.code] : undefined;
+      if (known?.code === "SIGNUP_EXPIRED") restart(known.message);
+      else if (known && field) setErrors({ [field]: known.message });
+      else setError(known?.message ?? OFFLINE);
+      setBusy(false);
+    }
+  }
+
+  if (!status || step === "draft") return <div className={s.flow}><div className={s.content}><p role="status" className={s.help}>Cargando…</p></div></div>;
 
   if (!status.phoneSignIn) return (
     <div className={s.flow}>
@@ -107,18 +146,28 @@ export default function SignIn({ onDone, onLeave }: { onDone: () => void; onLeav
     </div>
   );
 
+  const providers = providersHere(status);
+  const leaveForProvider = () => { if (resume) resumeCheckout.remember(); };
+
   if (step === "phone") return (
     <PhoneStep phone={phone} busy={busy} alert={error} waitUntil={wait.until} onSend={() => void send("WHATSAPP")} onLeave={onLeave}
+      providers={providers} next={next} onLeaveForProvider={leaveForProvider}
       onPhone={(value) => { setPhone(value); setError(null); setWait({ until: 0, minutes: 15 }); }} />
   );
 
   if (step === "locked") return (
     <div className={s.flow}>
-      <div className={s.content}>
+      <div className={`${s.content} ${s.codeContent}`}>
         <button type="button" className={s.round} aria-label="Volver al celular" onClick={toPhone}><Icon name="back" /></button>
         <Head title={wait.minutes === 1 ? "Espera 1 minuto" : `Espera ${wait.minutes} minutos`}>
           Hubo demasiados intentos con el número terminado en {phone.slice(-4)}. Para proteger tu cuenta, podrás pedir otro código desde {clock(wait.until)}.
         </Head>
+        {!draft && providers.length > 0 && (
+          <div className={s.providers}>
+            <p className={s.leadTitle}>Si ya conectaste otra cuenta, ingresa con ella</p>
+            <ProviderButtons providers={providers} next={next} onLeave={leaveForProvider} />
+          </div>
+        )}
       </div>
       <div className={s.actions}>
         <button type="button" className={s.quiet} onClick={() => { setPhone(""); toPhone(); }}>Usar otro número</button>
@@ -129,17 +178,52 @@ export default function SignIn({ onDone, onLeave }: { onDone: () => void; onLeav
 
   if (step === "code") return (
     <CodeStep phone={phone} channel={channel} sms={status.sms} testCode={testCode} resendAt={resendAt} sending={busy} sendError={error}
-      onResend={send} onBack={toPhone} onLocked={lock}
-      onVerified={(result) => { if (result === "SIGNED_IN") onDone(); else setStep("profile"); }} />
+      onVerify={verify} onResend={send} onBack={toPhone} onLocked={lock} onExpired={restart} />
   );
 
-  return <ProfileStep phone={phone} onBack={toPhone} onDone={onDone} onExpired={(message) => { toPhone(); setError(message); }} />;
+  if (step === "link" && draft) return (
+    <div className={s.flow}>
+      <div className={`${s.content} ${s.codeContent}`}>
+        <button type="button" className={s.round} aria-label="Volver a tus datos" disabled={busy} onClick={toPhone}><Icon name="back" /></button>
+        <Head title="Ya tienes una cuenta">
+          El número terminado en {owner.phone} ya tiene una cuenta de FastPay. Acabas de confirmar que es tuyo, así que puedes unirla con {PROVIDER_NAME[draft.provider]}.
+        </Head>
+        {error && <Alert>{error}</Alert>}
+        <ul className={s.rows}>
+          <li className={s.row}>
+            <span className={s.accountIcon}><Icon name="phone" /></span>
+            <span className={s.rowText}><strong>Tu cuenta de FastPay</strong><small>{owner.name}, celular terminado en {owner.phone}</small></span>
+          </li>
+          <li className={s.row}>
+            <span className={s.accountIcon}><ProviderLogo provider={draft.provider} /></span>
+            <span className={s.rowText}><strong>Tu cuenta de {PROVIDER_NAME[draft.provider]}</strong><small>{shownEmail(draft.email) ?? "Sin correo"}</small></span>
+          </li>
+        </ul>
+        <p className={s.lead}>Después podrás ingresar con cualquiera de las dos y verás los mismos pedidos.</p>
+      </div>
+      <div className={s.actions}>
+        <button type="button" className={s.primary} disabled={busy} onClick={() => void finish(accountApi.oauthLink)}>
+          {busy ? <><span className={s.spinner} aria-hidden="true" />Uniendo tus cuentas…</> : "Unir mis cuentas"}
+        </button>
+        <button type="button" className={s.quiet} disabled={busy} onClick={toPhone}>Usar otro número</button>
+      </div>
+    </div>
+  );
+
+  return (
+    <ProfileStep draft={draft} phone={phone} form={form} errors={errors} busy={busy} alert={error}
+      onPhone={setPhone} onForm={setForm} onErrors={setErrors} onBack={() => (draft ? restart("") : goTo("phone"))}
+      onSubmit={() => void (draft ? send("WHATSAPP") : finish(() => accountApi.signUp(form)))} />
+  );
 }
 
-function PhoneStep({ phone, onPhone, busy, alert, waitUntil, onSend, onLeave }: {
+/** Apple lets people hide their address behind a relay of its own. */
+export const shownEmail = (email: string | null) => (email?.endsWith("@privaterelay.appleid.com") ? "Correo oculto por Apple" : email);
+
+function PhoneStep({ phone, onPhone, busy, alert, waitUntil, onSend, onLeave, providers, next, onLeaveForProvider }: {
   phone: string; onPhone: (value: string) => void; busy: boolean; alert: string | null; waitUntil: number; onSend: () => void; onLeave: () => void;
+  providers: OauthProvider[]; next?: string; onLeaveForProvider: () => void;
 }) {
-  const id = useId();
   const [invalid, setInvalid] = useState(false);
   // The wait that already ended; the button opens by itself when the current one does.
   const [ended, setEnded] = useState(0);
@@ -149,7 +233,7 @@ function PhoneStep({ phone, onPhone, busy, alert, waitUntil, onSend, onLeave }: 
     return () => window.clearTimeout(timer);
   }, [waitUntil]);
   const waiting = waitUntil > ended;
-  const ready = /^[67]\d{7}$/.test(phone);
+  const ready = isPhone(phone);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -164,23 +248,16 @@ function PhoneStep({ phone, onPhone, busy, alert, waitUntil, onSend, onLeave }: 
         <Head title="Ingresa o crea tu cuenta">Una sola cuenta para todas las tiendas de FastPay.</Head>
         {alert && <Alert>{alert}</Alert>}
         <div className={s.form}>
-          <div className={s.field}>
-            <label htmlFor={`${id}-phone`}>Celular</label>
-            <div className={s.input} data-invalid={invalid}>
-              <span className={s.prefix}>+591</span>
-              <input id={`${id}-phone`} type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="7 000 0000" value={showPhone(phone)} disabled={busy}
-                aria-invalid={invalid} aria-describedby={`${id}-help`}
-                onBlur={() => setInvalid(phone.length > 0 && !ready)}
-                onChange={(event) => { setInvalid(false); onPhone(event.target.value.replace(/\D/g, "").replace(/^(?:00591|591)(?=[67])/, "").slice(0, 8)); }} />
-            </div>
-            {invalid
-              ? <FieldError id={`${id}-help`}>Escribe un celular de Bolivia: 8 dígitos que empiezan en 6 o 7.</FieldError>
-              : <p id={`${id}-help`} className={s.help}>Lo usamos para tu ingreso. También lo ven la tienda y el repartidor de tus pedidos.</p>}
-          </div>
+          <PhoneField value={phone} invalid={invalid} disabled={busy} help="Lo usamos para tu ingreso. También lo ven la tienda y el repartidor de tus pedidos."
+            onBlur={() => setInvalid(phone.length > 0 && !ready)} onChange={(value) => { setInvalid(false); onPhone(value); }} />
           <button type="submit" className={s.primary} disabled={!ready || busy || waiting}>
             {busy ? <><span className={s.spinner} aria-hidden="true" />Enviando código…</> : "Enviar código por WhatsApp"}
           </button>
         </div>
+        {providers.length > 0 && <>
+          <p className={s.or}>o</p>
+          <ProviderButtons providers={providers} next={next} disabled={busy} onLeave={onLeaveForProvider} />
+        </>}
       </div>
       <div className={s.actions}>
         <button type="button" className={s.quiet} disabled={busy} onClick={onLeave}>Seguir como invitado</button>
@@ -190,9 +267,10 @@ function PhoneStep({ phone, onPhone, busy, alert, waitUntil, onSend, onLeave }: 
   );
 }
 
-function CodeStep({ phone, channel, sms, testCode, resendAt, sending, sendError, onResend, onBack, onLocked, onVerified }: {
+function CodeStep({ phone, channel, sms, testCode, resendAt, sending, sendError, onVerify, onResend, onBack, onLocked, onExpired }: {
   phone: string; channel: CodeChannel; sms: boolean; testCode?: string; resendAt: number; sending: boolean; sendError: string | null;
-  onResend: (channel: CodeChannel) => Promise<boolean>; onBack: () => void; onLocked: (seconds: number) => void; onVerified: (result: SignInResult) => void;
+  onResend: (channel: CodeChannel) => Promise<boolean>; onBack: () => void; onLocked: (seconds: number) => void; onExpired: (message: string) => void;
+  /** Checks the code and goes on to the next step. */ onVerify: (code: string) => Promise<void>;
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -208,22 +286,22 @@ function CodeStep({ phone, channel, sms, testCode, resendAt, sending, sendError,
     return () => { window.clearTimeout(first); window.clearInterval(timer); };
   }, [resendAt]);
 
-  // The keyboard opens here, so the phone can offer the code it receives.
-  useEffect(() => { input.current?.focus(); }, []);
+  // The keyboard opens here, so the phone can offer the code it receives, and stays after a wrong one.
+  useEffect(() => { if (!busy) input.current?.focus(); }, [busy]);
 
   async function confirm(event: FormEvent) {
     event.preventDefault();
     if (code.length !== 6 || busy || error) return;
     setBusy(true);
     try {
-      onVerified((await accountApi.verifyCode(phone, code)).status);
+      await onVerify(code);
     } catch (failure) {
       const known = apiError(failure);
       if (known?.code === "PHONE_LOCKED") { onLocked(known.retryAfterSeconds ?? 900); return; }
+      if (known?.code === "SIGNUP_EXPIRED") { onExpired(known.message); return; }
       setError(known?.message ?? OFFLINE);
       setExpired(known?.code === "CODE_EXPIRED");
       setBusy(false);
-      requestAnimationFrame(() => input.current?.focus());
     }
   }
   async function again(event: MouseEvent<HTMLButtonElement>) {
@@ -278,112 +356,99 @@ function CodeStep({ phone, channel, sms, testCode, resendAt, sending, sendError,
   );
 }
 
-type ProfileField = "firstName" | "lastName" | "email" | "terms";
-type ProfileErrors = Partial<Record<ProfileField, string>>;
-const FIELD_OF_CODE: Record<string, ProfileField> = { FIRST_NAME: "firstName", LAST_NAME: "lastName", EMAIL: "email", TERMS: "terms" };
-
 function emailProblem(email: string) {
   if (!email || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return undefined;
   return /^[^\s@]+@[^\s@.]+$/.test(email) ? "Revisa el correo: le falta el final, como .com." : "Revisa el correo: debe ser como nombre@correo.com.";
 }
 
-function TextField({ label, value, onChange, error, help, disabled, ...input }: {
-  label: ReactNode; value: string; onChange: (value: string) => void; error?: string; help?: string; disabled: boolean;
-  type?: string; autoComplete: string; maxLength: number; placeholder?: string; required?: boolean;
+/** «Completa tus datos»: after the phone code, or with what Google or Apple told us and the phone still to confirm. */
+function ProfileStep({ draft, phone, form, errors, busy, alert, onPhone, onForm, onErrors, onBack, onSubmit }: {
+  draft: OauthDraft | null; phone: string; form: ProfileForm; errors: ProfileErrors; busy: boolean; alert: string | null;
+  onPhone: (value: string) => void; onForm: (form: ProfileForm) => void; onErrors: (errors: ProfileErrors) => void; onBack: () => void; onSubmit: () => void;
 }) {
   const id = useId();
-  return (
-    <div className={s.field}>
-      <label htmlFor={id}>{label}</label>
-      <div className={s.input} data-invalid={Boolean(error)}>
-        <input {...input} id={id} value={value} disabled={disabled} aria-invalid={Boolean(error)} aria-describedby={error || help ? `${id}-help` : undefined}
-          onChange={(event) => onChange(event.target.value)} />
-      </div>
-      {error ? <FieldError id={`${id}-help`}>{error}</FieldError> : help && <p id={`${id}-help`} className={s.help}>{help}</p>}
-    </div>
-  );
-}
+  const element = useRef<HTMLFormElement>(null);
+  const provider = draft && PROVIDER_NAME[draft.provider];
+  const emailGiven = draft?.email ?? null;
+  const hidden = emailGiven !== null && shownEmail(emailGiven) !== emailGiven;
 
-function ProfileStep({ phone, onBack, onDone, onExpired }: { phone: string; onBack: () => void; onDone: () => void; onExpired: (message: string) => void }) {
-  const id = useId();
-  const form = useRef<HTMLFormElement>(null);
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState("");
-  const [terms, setTerms] = useState(false);
-  const [marketing, setMarketing] = useState(false);
-  const [errors, setErrors] = useState<ProfileErrors>({});
-  const [alert, setAlert] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  const edit = (field: ProfileField, change: () => void) => { setErrors((current) => ({ ...current, [field]: undefined })); change(); };
-  function show(found: ProfileErrors) {
-    setErrors(found);
-    requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('input[aria-invalid="true"]')?.focus());
+  useEffect(() => {
+    if (Object.values(errors).some(Boolean)) element.current?.querySelector<HTMLElement>('input[aria-invalid="true"]')?.focus();
+  }, [errors]);
+  function edit(field: ProfileField, change: Partial<ProfileForm>) {
+    if (errors[field]) onErrors({ ...errors, [field]: undefined });
+    onForm({ ...form, ...change });
   }
 
-  async function submit(event: FormEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
     const found: ProfileErrors = {
-      firstName: firstName.trim() ? undefined : "Escribe tu nombre.",
-      lastName: lastName.trim() ? undefined : "Escribe tu apellido.",
-      email: emailProblem(email.trim()),
-      terms: terms ? undefined : "Acepta los términos para crear tu cuenta.",
+      firstName: form.firstName.trim() ? undefined : "Escribe tu nombre.",
+      lastName: form.lastName.trim() ? undefined : "Escribe tu apellido.",
+      email: emailGiven ? undefined : emailProblem(form.email.trim()),
+      phone: draft && !isPhone(phone) ? "phone" : undefined,
+      terms: form.acceptTerms ? undefined : "Acepta los términos para crear tu cuenta.",
     };
-    if (Object.values(found).some(Boolean)) { show(found); return; }
-    setBusy(true);
-    setAlert(null);
-    try {
-      await accountApi.signUp({ firstName, lastName, email: email.trim(), marketing, acceptTerms: terms });
-      onDone();
-    } catch (failure) {
-      setBusy(false);
-      const known = apiError(failure);
-      if (known?.code === "SIGNUP_EXPIRED") { onExpired(known.message); return; }
-      const field = known?.code ? FIELD_OF_CODE[known.code] : undefined;
-      if (known && field) show({ [field]: known.message });
-      else setAlert(known?.message ?? OFFLINE);
-    }
+    onErrors(found);
+    if (!Object.values(found).some(Boolean)) onSubmit();
   }
 
+  const name = draft?.firstName && draft.lastName;
+  const intro = !draft ? "Los pedimos una sola vez para tus pedidos en cualquier tienda."
+    : !name ? `${provider} no nos dio tu nombre. Escríbelo junto con tu celular.`
+    : hidden ? "Trajimos tu nombre de Apple y mantenemos tu correo oculto. Solo falta tu celular."
+    : emailGiven ? `Trajimos tu nombre y tu correo de ${provider}. Solo falta tu celular.`
+    : `Trajimos tu nombre de ${provider}. Solo falta tu celular.`;
+  const email = emailGiven
+    ? <TextField label="Correo" value={shownEmail(emailGiven) ?? ""} locked help={hidden ? "Apple nos reenvía los avisos a tu correo." : `Viene de tu cuenta de ${provider}.`} />
+    : <TextField label={<>Correo <span>(opcional)</span></>} value={form.email} onChange={(value) => edit("email", { email: value })} error={errors.email} disabled={busy}
+      type="email" autoComplete="email" maxLength={254} placeholder="nombre@correo.com" help="Te avisaremos por aquí si cambia algo en tu cuenta." />;
+
   return (
-    <form ref={form} className={s.flow} noValidate onSubmit={(event) => void submit(event)}>
+    <form ref={element} className={s.flow} noValidate onSubmit={submit}>
       <div className={s.content}>
-        <button type="button" className={s.round} aria-label="Volver al celular" disabled={busy} onClick={onBack}><Icon name="back" /></button>
-        <Head title="Completa tus datos">Los pedimos una sola vez para tus pedidos en cualquier tienda.</Head>
+        <button type="button" className={s.round} aria-label={draft ? "Volver a Ingresar" : "Volver al celular"} disabled={busy} onClick={onBack}><Icon name="back" /></button>
+        <Head title="Completa tus datos">{intro}</Head>
         {alert && <Alert>{alert}</Alert>}
         <div className={s.form}>
-          <TextField label="Nombre" value={firstName} onChange={(value) => edit("firstName", () => setFirstName(value))} error={errors.firstName} disabled={busy} autoComplete="given-name" maxLength={60} required />
-          <TextField label="Apellido" value={lastName} onChange={(value) => edit("lastName", () => setLastName(value))} error={errors.lastName} disabled={busy} autoComplete="family-name" maxLength={60} required />
-          <div className={s.field}>
-            <label htmlFor={`${id}-phone`}>Celular</label>
-            <div className={`${s.input} ${s.locked}`}>
-              <span className={s.prefix}>+591</span>
-              <input id={`${id}-phone`} value={showPhone(phone)} readOnly aria-describedby={`${id}-phone-ok`} />
-              <Icon name="lock" size={16} />
+          <TextField label="Nombre" value={form.firstName} onChange={(value) => edit("firstName", { firstName: value })} error={errors.firstName} disabled={busy} autoComplete="given-name" maxLength={60} required />
+          <TextField label="Apellido" value={form.lastName} onChange={(value) => edit("lastName", { lastName: value })} error={errors.lastName} disabled={busy} autoComplete="family-name" maxLength={60} required />
+          {draft ? <>
+            {email}
+            <PhoneField value={phone} invalid={Boolean(errors.phone)} disabled={busy} help="Confirmaremos que es tuyo con un código."
+              onChange={(value) => { if (errors.phone) onErrors({ ...errors, phone: undefined }); onPhone(value); }} />
+          </> : <>
+            <div className={s.field}>
+              <label htmlFor={`${id}-phone`}>Celular</label>
+              <div className={`${s.input} ${s.locked}`}>
+                <span className={s.prefix}>+591</span>
+                <input id={`${id}-phone`} value={showPhone(phone)} readOnly aria-describedby={`${id}-phone-ok`} />
+                <Icon name="lock" size={16} />
+              </div>
+              <p id={`${id}-phone-ok`} className={s.ok}><Icon name="check" size={16} />Verificado</p>
             </div>
-            <p id={`${id}-phone-ok`} className={s.ok}><Icon name="check" size={16} />Verificado</p>
-          </div>
-          <TextField label={<>Correo <span>(opcional)</span></>} value={email} onChange={(value) => edit("email", () => setEmail(value))} error={errors.email} disabled={busy}
-            type="email" autoComplete="email" maxLength={254} placeholder="nombre@correo.com" help="Te avisaremos por aquí si cambia algo en tu cuenta." />
+            {email}
+          </>}
         </div>
         <div className={s.consents}>
           <label className={s.check}>
-            <input type="checkbox" checked={terms} disabled={busy} aria-invalid={Boolean(errors.terms)} aria-describedby={errors.terms ? `${id}-terms` : undefined}
-              onChange={(event) => { const { checked } = event.target; edit("terms", () => setTerms(checked)); }} />
+            <input type="checkbox" checked={form.acceptTerms} disabled={busy} aria-invalid={Boolean(errors.terms)} aria-describedby={errors.terms ? `${id}-terms` : undefined}
+              onChange={(event) => edit("terms", { acceptTerms: event.target.checked })} />
             <span>Acepto los Términos y la Política de privacidad.</span>
           </label>
           {errors.terms && <FieldError id={`${id}-terms`}>{errors.terms}</FieldError>}
           <LegalLinks />
           <label className={s.check}>
-            <input type="checkbox" checked={marketing} disabled={busy} onChange={(event) => setMarketing(event.target.checked)} />
+            <input type="checkbox" checked={form.marketing} disabled={busy} onChange={(event) => onForm({ ...form, marketing: event.target.checked })} />
             <span>Quiero recibir promociones de FastPay por WhatsApp.</span>
           </label>
         </div>
       </div>
       <div className={s.actions}>
-        <button type="submit" className={s.primary} disabled={busy}>{busy ? <><span className={s.spinner} aria-hidden="true" />Creando tu cuenta…</> : "Crear mi cuenta"}</button>
+        <button type="submit" className={s.primary} disabled={busy}>
+          {busy ? <><span className={s.spinner} aria-hidden="true" />{draft ? "Enviando código…" : "Creando tu cuenta…"}</> : draft ? "Enviar código por WhatsApp" : "Crear mi cuenta"}
+        </button>
       </div>
     </form>
   );

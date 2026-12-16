@@ -2,15 +2,16 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { accountApi, refreshAccountStatus, safeNext, showPhone } from "../../../lib/account-api";
+import { accountApi, refreshAccountStatus, safeNext, showPhone, type OauthProvider } from "../../../lib/account-api";
 import { FlashApiError } from "../../../lib/flash-api";
 import { Icon, type IconName } from "./fp-icons";
-import SignIn from "./sign-in";
+import SignIn, { shownEmail } from "./sign-in";
+import { PROVIDER_NAME, ProviderLogo } from "./sign-in-parts";
 import s from "./account.module.css";
 
-export function SignInPage({ next }: { next?: string }) {
+export function SignInPage({ next, fromProvider, failed }: { next?: string; fromProvider?: boolean; failed?: OauthProvider }) {
   const go = () => window.location.replace(safeNext(next));
-  return <main className={`${s.screen} ${s.page}`}><SignIn onDone={go} onLeave={go} /></main>;
+  return <main className={`${s.screen} ${s.page}`}><SignIn onDone={go} onLeave={go} next={safeNext(next)} fromProvider={fromProvider} failed={failed} /></main>;
 }
 
 const loadAccount = async () => {
@@ -61,6 +62,9 @@ function LinkRow({ href, icon, title, detail }: { href: string; icon: IconName; 
   );
 }
 
+/** «Celular», «Celular y Google» or «Celular, Apple y Google». */
+const methods = (connected: string[] = []) => ["Celular", ...connected].join(", ").replace(/, ([^,]*)$/, " y $1");
+
 /** «Mi cuenta» (Pencil kuT75). Personal data, promotions and deleting the account come in later stages. */
 export function AccountPage() {
   const { data, error, reload } = useAccount();
@@ -87,7 +91,7 @@ export function AccountPage() {
           <>
             <div className={s.head}><h1>{data.me.firstName} {data.me.lastName}</h1><p>+591 {showPhone(data.me.phone)}</p></div>
             <ul className={s.rows}>
-              <LinkRow href="/cuenta/seguridad" icon="shield" title="Ingreso y seguridad" detail={`Celular, ${data.sessions.length === 1 ? "1 dispositivo" : `${data.sessions.length} dispositivos`}`} />
+              <LinkRow href="/cuenta/seguridad" icon="shield" title="Ingreso y seguridad" detail={`${methods(data.me.identities?.map((item) => PROVIDER_NAME[item.provider]))}, ${data.sessions.length === 1 ? "1 dispositivo" : `${data.sessions.length} dispositivos`}`} />
               <LinkRow href="/tiendas/pedidos" icon="orders" title="Mis pedidos" detail="Los guardados en este celular" />
               <LinkRow href="/privacidad" icon="file" title="Términos y privacidad" detail="Qué datos guardamos y para qué" />
             </ul>
@@ -137,6 +141,12 @@ export function SecurityPage() {
             <section className={s.rows} aria-labelledby="account-methods">
               <h2 id="account-methods">Cómo ingresas</h2>
               <div className={s.row}><Icon name="phone" /><span className={s.rowText}><strong>Celular</strong><small>Terminado en {data.me.phone.slice(-4)}</small></span></div>
+              {data.me.identities?.map((item) => (
+                <div key={item.provider} className={s.row}>
+                  <ProviderLogo provider={item.provider} />
+                  <span className={s.rowText}><strong>{PROVIDER_NAME[item.provider]}</strong><small>{shownEmail(item.email) ?? "Conectada"}</small></span>
+                </div>
+              ))}
             </section>
             <section className={s.rows} aria-labelledby="account-sessions">
               <h2 id="account-sessions">Dónde está abierta tu cuenta</h2>
