@@ -103,6 +103,18 @@ test('plan Tienda: own delivery, no FastPay drivers until the upgrade is paid', 
     }
 
     // Seguimiento names the company and never a missing driver.
+    // S0bhFh: the order panel tells who carries it and since when.
+    await page.goto('/ops');
+    await page.getByRole('button', { name: /^Ver el pedido #/ }).first().click();
+    await expect(page.getByText(/^Envío con tu delivery\. En camino desde las \d{1,2}:\d{2}/)).toBeVisible();
+    await expect(page.getByText('Calle Libertad 310', { exact: true })).toBeVisible();
+    // kj7kT: the same dialog that sent it changes its data.
+    await page.getByRole('button', { name: 'Cambiar datos del envío' }).last().click();
+    const dialog = page.getByRole('dialog', { name: 'Cambiar datos del envío' });
+    await expect(dialog.getByText(/^Para: /)).toBeVisible();
+    await expect(dialog.getByLabel('Link de seguimiento (opcional)')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Cancelar' }).click();
+
     await page.goto('/tracking');
     const list = page.getByRole('list', { name: 'Envíos en reparto' });
     await expect(list.getByRole('button')).toHaveCount(2);

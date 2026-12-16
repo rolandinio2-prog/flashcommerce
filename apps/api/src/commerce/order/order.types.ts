@@ -253,6 +253,7 @@ export interface OpsOrderRow {
   store_carrier_name?: string | null;
   store_driver?: string | null;
   store_tracking_url?: string | null;
+  store_sent_at?: Date | string | null;
   platform_delivery?: boolean | null;
   operational_assignment_id: string | null;
   operational_assignment_status: string | null;

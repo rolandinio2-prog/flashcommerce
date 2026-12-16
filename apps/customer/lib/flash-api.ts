@@ -1432,7 +1432,7 @@ export interface OperationalOrder {
     /** V6: FastPay drivers or the store's own delivery; missing on an older API. */
     carrier?: "FASTPAY" | "STORE";
     platformDelivery?: boolean;
-    store?: { company: string; driver: string | null; trackingUrl: string | null } | null;
+    store?: { company: string; driver: string | null; trackingUrl: string | null; sentAt?: string | null } | null;
 
     assignment: {
       id: string;

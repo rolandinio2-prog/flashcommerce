@@ -47,12 +47,13 @@ export function OpsStoreDeliveryDialog({ order, editing, onClose, onDone }: { or
 
   const f = order.fulfillment;
   const name = f?.customerName?.split(" ")[0] || "Tu cliente";
-  const label = [
-    `Para: ${[f?.customerName, f?.customerPhone].filter(Boolean).join(", ")}`,
+  const to = `Para: ${[f?.customerName, f?.customerPhone].filter(Boolean).join(", ")}`;
+  const details = [
     f?.deliveryAddress ?? "",
     f?.customerNotes ? `Referencia: ${f.customerNotes}` : "",
     "Ya está pagado con QR: no cobrar nada.",
   ].filter(Boolean).join("\n");
+  const label = `${to}\n${details}`;
   const companyName = carrier === "OTHER" ? otherName.trim() || "la empresa" : CARRIERS.find((c) => c.value === carrier)!.label;
 
   const submit = async () => {
@@ -71,16 +72,20 @@ export function OpsStoreDeliveryDialog({ order, editing, onClose, onDone }: { or
   };
 
   return (
-    <dialog ref={dialog} className={shipStyles.dialog} aria-labelledby="store-delivery-title" onClose={onClose} onCancel={(e) => { if (busy) e.preventDefault(); }}>
+    <dialog ref={dialog} className={`${shipStyles.dialog} ${s.dialog}`} aria-labelledby="store-delivery-title" onClose={onClose} onCancel={(e) => { if (busy) e.preventDefault(); }}>
       <form method="dialog" noValidate onSubmit={(e) => { e.preventDefault(); void submit(); }}>
         <h2 id="store-delivery-title">{editing ? "Cambiar datos del envío" : "Entregar con tu delivery"}</h2>
         <p className={shipStyles.help}>{name} verá con qué empresa va su pedido y, si lo pones, el link para seguir al conductor.</p>
-        <div className={shipStyles.parcel}>
+        <div className={`${shipStyles.parcel} ${s.parcel}`}>
           <div className={shipStyles.parcelHead}>
             <strong>Pásale esto al conductor</strong>
-            <button type="button" className={shipStyles.secondary} onClick={() => { navigator.clipboard?.writeText(label).then(() => { setCopied(true); setTimeout(() => setCopied(false), 3000); }, () => undefined); }}>{copied ? "Copiado" : "Copiar"}</button>
+            <button type="button" className={`${shipStyles.secondary} ${s.copy}`} onClick={() => { navigator.clipboard?.writeText(label).then(() => { setCopied(true); setTimeout(() => setCopied(false), 3000); }, () => undefined); }}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="8" y="8" width="14" height="14" rx="2" /><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2" /></svg>
+              {copied ? "Copiado" : "Copiar"}
+            </button>
           </div>
-          <p className={shipStyles.parcelText}>{label}</p>
+          <p className={s.parcelTo}>{to}</p>
+          <p className={`${shipStyles.parcelText} ${s.parcelDetails}`}>{details}</p>
           <span role="status" className="sr-only">{copied ? "Datos para el conductor copiados" : ""}</span>
         </div>
         <fieldset className={s.chips} disabled={busy}>
@@ -97,10 +102,10 @@ export function OpsStoreDeliveryDialog({ order, editing, onClose, onDone }: { or
             <input value={otherName} onChange={(e) => setOtherName(e.target.value)} maxLength={40} disabled={busy} autoComplete="off" />
           </label>
         )}
-        <label className={shipStyles.field}><span>Conductor y celular <span className={s.optional}>(opcional)</span></span>
+        <label className={shipStyles.field}>Conductor y celular (opcional)
           <input value={driver} onChange={(e) => setDriver(e.target.value)} maxLength={80} disabled={busy} autoComplete="off" placeholder="Ej.: Marco, +591 7 654 3210" />
         </label>
-        <label className={shipStyles.field}><span>Link de seguimiento <span className={s.optional}>(opcional)</span></span>
+        <label className={shipStyles.field}>Link de seguimiento (opcional)
           <input value={link} onChange={(e) => setLink(e.target.value)} maxLength={500} disabled={busy} inputMode="url" autoComplete="off" placeholder={`Pega el link que te da la app de ${companyName}`} />
         </label>
         {error && <p role="alert" className={shipStyles.error}>{error}</p>}
