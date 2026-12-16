@@ -104,7 +104,7 @@
 .bandOrder { margin: 0; font-size: 14px; font-weight: 500; color: #FFFFFF; }
 .band h1 { margin: 4px 0 2px; font-size: 34px; line-height: 1.15; font-weight: 700; color: #fff; }
 .bandEta { margin: 0; font-size: 16px; color: #fff; }
-.steps { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.steps { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(min-content, 1fr)); gap: 6px; }
 .steps li { display: grid; gap: 8px; font-size: 12px; line-height: 1.3; color: #FFFFFF; }
 .steps li > span { display: block; height: 4px; border-radius: 2px; background: #ffffff40; }
 .steps li[data-reached=true] { color: #fff; }

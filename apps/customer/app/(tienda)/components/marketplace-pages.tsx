@@ -50,7 +50,10 @@ export function MarketplaceLives() {
 
   const lives = feed?.lives ?? [];
   const auctions = feed?.auctions ?? [];
-  const summary = feed && (lives.length || auctions.length) ? `${plural(lives.length, 'vivo al aire', 'vivos al aire')} y ${plural(auctions.length, 'subasta en curso', 'subastas en curso')}` : null;
+  const summary = [
+    lives.length ? plural(lives.length, 'vivo al aire', 'vivos al aire') : '',
+    auctions.length ? plural(auctions.length, 'subasta en curso', 'subastas en curso') : '',
+  ].filter(Boolean).join(' y ') || null;
 
   return (
     <Shell>

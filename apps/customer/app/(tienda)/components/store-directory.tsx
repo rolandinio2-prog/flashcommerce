@@ -125,6 +125,7 @@ export default function StoreDirectory() {
   const [view, setView] = useState<View>('inicio');
   const [stores, setStores] = useState<MarketplaceStore[] | null>(null);
   const [loadError, setLoadError] = useState(false);
+  const [storesAttempt, setStoresAttempt] = useState(0);
   const [kind, setKind] = useState<ResultKind>('todo');
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<MarketplaceSearch | null>(null);
@@ -137,10 +138,10 @@ export default function StoreDirectory() {
   useEffect(() => {
     const controller = new AbortController();
     getMarketplaceStores(controller.signal)
-      .then((r) => setStores(r.stores))
+      .then((r) => { setStores(r.stores); setLoadError(false); })
       .catch(() => { if (!controller.signal.aborted) setLoadError(true); });
     return () => controller.abort();
-  }, []);
+  }, [storesAttempt]);
 
   const term = query.trim();
   useEffect(() => {
@@ -211,6 +212,7 @@ export default function StoreDirectory() {
         <MarketplaceHome
           stores={stores}
           loadError={loadError}
+          onRetry={() => { setLoadError(false); setStoresAttempt((n) => n + 1); }}
           currentOrder={current ? <div className={s.marketOrder}><CurrentOrder order={current} store={storeName(current)} /></div> : null}
         />
         {nav}

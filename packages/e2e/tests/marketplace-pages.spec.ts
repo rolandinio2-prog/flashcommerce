@@ -90,3 +90,49 @@ test('marketplace orders: empty, missing order, damaged list and no connection',
   await expect(page.getByText('Pedido #900002')).toBeVisible();
   await expect(page.getByText('No disponible')).toBeVisible();
 });
+
+/** M1 home (Xt6TO / s8VQM) and the order rows (JrvCQ) with fixed data: layout, landmarks and retry. */
+test('marketplace home: one-row phone bar, landmarks, retry and aligned order rows', async ({ page }) => {
+  const store = (code: string, name: string, category: string) => ({
+    code, name, category, logoUrl: null, coverUrl: null, brandColor: '#7B2D8E', liveNow: false,
+    branches: [{ code: 'CENTRAL', name: 'Central', open: true, liveNow: false, delivery: true, takeaway: true, cashOnDelivery: false, deliveryEta: null, deliveryFeeFrom: null, minimumOrder: null, pickupMinutes: null }],
+  });
+  const stores = [store('AAA', 'Boutique de prueba con nombre largo', 'ROPA'), store('BBB', 'Tienda B', 'COMIDA')];
+  let down = true;
+  await page.route('**/catalog/stores', (r) => (down ? r.abort() : r.fulfill({ json: { categories: ['ROPA', 'COMIDA'], stores } })));
+  await page.route('**/live/marketplace', (r) => r.fulfill({ json: { lives: [], auctions: [] } }));
+  await page.route('**/orders/track/**', (r) => r.abort());
+
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto('/tiendas');
+  const retry = page.getByRole('button', { name: 'Reintentar' });
+  await expect(retry).toBeVisible();
+  down = false;
+  await retry.click();
+  await expect(page.getByRole('main').getByText('Tienda B', { exact: true })).toBeVisible();
+  await expect(retry).toHaveCount(0);
+
+  const rubros = page.getByRole('navigation', { name: 'Rubros' });
+  await expect(rubros.getByRole('link', { name: 'Todo' })).toHaveAttribute('aria-current', 'page');
+  await expect(rubros.getByRole('link', { name: 'En vivo' })).toHaveAttribute('href', '/tiendas/vivos');
+  const bar = page.getByRole('banner').first();
+  for (const width of [360, 375, 390]) {
+    await page.setViewportSize({ width, height: 780 });
+    const tops = await Promise.all(['FastPay', 'Mis pedidos', 'Crear mi tienda'].map(async (name) => (await bar.getByRole('link', { name, exact: true }).boundingBox())!.y));
+    expect(Math.max(...tops) - Math.min(...tops), `bar in one row at ${width}`).toBeLessThan(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  }
+
+  await page.evaluate(() => {
+    const entry = (n: string, total: number) => ({ trackingToken: `00000000-0000-4000-8000-00000000000${n}`, orderNumber: n, status: 'PENDING', paymentStatus: 'PENDING', orderType: 'TAKEAWAY', currency: 'BOB', total, createdAt: new Date().toISOString(), savedAt: new Date().toISOString() });
+    localStorage.setItem('flashcommerce.orderVault:v1:AAA:CENTRAL', JSON.stringify([entry('1', 2450.5), entry('2', 8)]));
+  });
+  await page.goto('/tiendas/pedidos');
+  const rows = page.getByRole('listitem').filter({ hasText: 'Pedido #' });
+  await expect(rows).toHaveCount(2);
+  for (let i = 0; i < 2; i += 1) {
+    const total = (await rows.nth(i).getByText(/^Bs /).boundingBox())!;
+    const button = (await rows.nth(i).getByRole('link').boundingBox())!;
+    expect(Math.abs(total.x + total.width - button.x - button.width), 'the total ends where the button ends').toBeLessThan(2);
+  }
+});
