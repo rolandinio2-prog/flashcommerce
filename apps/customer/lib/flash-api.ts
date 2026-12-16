@@ -1663,6 +1663,18 @@ export function getOperationalOrders(
   );
 }
 
+export interface OrderHistoryEvent {
+  at: string;
+  type: "RECEIVED" | "QR_CREATED" | "QR_EXPIRED" | "PAID_QR" | "PAID_CASH" | "CONFIRMED" | "PREPARING" | "READY" | "COMPLETED" | "CANCELLED"
+    | "ASSIGNED" | "ACCEPTED" | "PICKED_UP" | "EN_ROUTE" | "ARRIVED" | "DELIVERED" | "SHIPPED";
+  company: string | null;
+  driver: string | null;
+}
+/** «Historial» of the Ops order panel: only stored times. */
+export function getOrderHistory(orderId: string, signal?: AbortSignal) {
+  return apiRequest<{ events: OrderHistoryEvent[] }>(`/api/v1/ops/orders/${orderId}/history`, { cache: "no-store", signal });
+}
+
 // LQ5 «Registrar devolución» (Pencil hbQQN / EN8v4 / aJ6AY).
 export interface RefundableOrder {
   id: string;

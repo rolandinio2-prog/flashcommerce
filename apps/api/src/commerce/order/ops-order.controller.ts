@@ -16,6 +16,7 @@ import {
 
 import { OrderLifecycleService } from './order-lifecycle.service';
 import { OpsOrderQueryService } from './ops-order-query.service';
+import { OrderHistoryService } from './order-history.service';
 import { OrderRefundService } from './order-refund.service';
 
 interface UpdateOrderStatusBody {
@@ -29,6 +30,7 @@ export class OpsOrderController {
     private readonly lifecycle: OrderLifecycleService,
     private readonly opsQuery: OpsOrderQueryService,
     private readonly refunds: OrderRefundService,
+    private readonly history: OrderHistoryService,
   ) {}
 
   // LQ5: QR-paid orders delivered in the last 7 days, with their return if any.
@@ -55,6 +57,16 @@ export class OpsOrderController {
       request.staff.tenantCode,
       request.staff.branchCode,
     );
+  }
+
+  // «Historial» of the order panel.
+  @Get(':orderId/history')
+  @OperationPermission('orders.read')
+  getOrderHistory(
+    @Req() request: StaffAuthenticatedRequest,
+    @Param('orderId', new ParseUUIDPipe()) orderId: string,
+  ) {
+    return this.history.list(request.staff, orderId);
   }
 
   @Patch(':orderId/status')

@@ -17,6 +17,7 @@ import { CustomerRecoveryService } from './customer-recovery.service';
 import { OrderTrackingService } from './order-tracking.service';
 import { OrderLifecycleService } from './order-lifecycle.service';
 import { OpsOrderQueryService } from './ops-order-query.service';
+import { OrderHistoryService } from './order-history.service';
 import { OrderRefundService } from './order-refund.service';
 import { StockReservationExpiryService } from './stock-reservation-expiry.service';
 
@@ -38,6 +39,7 @@ import { StockReservationExpiryService } from './stock-reservation-expiry.servic
     OrderTrackingService,
     OrderLifecycleService,
     OpsOrderQueryService,
+    OrderHistoryService,
     OrderRefundService,
     OpsPosService,
     CartService,
