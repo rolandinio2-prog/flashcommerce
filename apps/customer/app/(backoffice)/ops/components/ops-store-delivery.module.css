@@ -4,14 +4,19 @@
 .chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); font-size: 14px; font-weight: 500; color: var(--tinta); cursor: pointer; }
 .chip:has(input:checked) { border: 2px solid var(--primario); background: var(--primario-suave); font-weight: 600; color: var(--primario-texto); }
 .chip:has(input:focus-visible) { outline: 3px solid var(--primario); outline-offset: 2px; }
-.optional { font-weight: 400; color: var(--piedra); }
+/* kj7kT: wider than the shipping dialog, the addressee first and in bold. */
+.dialog.dialog { width: min(520px, calc(100vw - 32px)); }
+.parcel.parcel { gap: 6px; padding: 16px; }
+.copy { display: inline-flex; align-items: center; gap: 6px; padding: 0 14px !important; }
+.parcelTo { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.parcelDetails.parcelDetails { font-size: 14px; line-height: 1.4; }
 
 .onTheWay { margin-top: 16px; display: grid; gap: 4px; padding: 16px; border-radius: 14px; background: var(--ok-suave); font-size: 13px; line-height: 1.5; color: var(--tinta); }
 .onTheWay p { margin: 0; }
 .onTheWayTitle { font-size: 15px; font-weight: 600; color: var(--ok); }
 .onTheWay a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--tinta); }
 .actions { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.secondary, .primary { min-height: 52px; padding: 0 12px; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.secondary, .primary { min-height: 52px; padding: 0 8px; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .secondary { border: 1px solid var(--linea); background: var(--blanco); color: var(--tinta); }
 .primary { border: 0; background: var(--primario); color: var(--blanco); }
 .primary:disabled, .secondary:disabled { opacity: 0.6; cursor: default; }

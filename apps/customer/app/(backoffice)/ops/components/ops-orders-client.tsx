@@ -756,8 +756,10 @@ export default function OpsOrdersClient({
                                 </button>
                               )}
 
-                              <p className="mt-1 whitespace-nowrap text-sm font-semibold text-[var(--piedra)]">
-                                {order.shipCity ? `Encomienda a ${order.shipCity}` : getOrderTypeLabel(order.orderType)}
+                              <p className={`mt-1 text-sm font-semibold text-[var(--piedra)] ${detail && storeOnTheWay ? "" : "whitespace-nowrap"}`}>
+                                {detail && storeOnTheWay
+                                  ? `Envío con tu delivery.${operationalDelivery?.store?.sentAt ? ` En camino desde las ${formatBoliviaTime(operationalDelivery.store.sentAt)}.` : ""}`
+                                  : order.shipCity ? `Encomienda a ${order.shipCity}` : getOrderTypeLabel(order.orderType)}
                               </p>
                             </div>
 
@@ -919,6 +921,12 @@ export default function OpsOrdersClient({
                                     </p>
                                   )}
                                 </div>
+                              )}
+
+                              {detail && fulfillment.deliveryAddress && (
+                                <p className="mt-1 text-sm [overflow-wrap:anywhere]">
+                                  {fulfillment.deliveryAddress}
+                                </p>
                               )}
                             </div>
                           )}

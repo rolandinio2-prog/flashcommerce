@@ -85,6 +85,9 @@ export class OpsOrderQueryService {
           max(operational_delivery.store_tracking_url)
             as store_tracking_url,
 
+          max(operational_delivery.store_sent_at)
+            as store_sent_at,
+
           bool_and(public.tenant_platform_delivery_v1(o.tenant_id))
             as platform_delivery,
 
@@ -174,6 +177,7 @@ export class OpsOrderQueryService {
             d.store_carrier_name,
             d.store_driver,
             d.store_tracking_url,
+            d.store_sent_at,
 
             m.role as membership_role,
 
@@ -396,6 +400,7 @@ export class OpsOrderQueryService {
                       company: order.store_carrier_name,
                       driver: order.store_driver ?? null,
                       trackingUrl: order.store_tracking_url ?? null,
+                      sentAt: order.store_sent_at ?? null,
                     }
                   : null,
 

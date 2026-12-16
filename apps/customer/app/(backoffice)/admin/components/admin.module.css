@@ -201,7 +201,7 @@ textarea.input { padding: 10px 14px; }
 .gridSettlements { gap: 24px; }
 
 /* V6 «¿Quién lleva tus pedidos?» (rvLBw): the store's own delivery or FastPay drivers. */
-.carrierModes { display: flex; flex-direction: column; gap: 10px; }
+.carrierModes { display: flex; flex-direction: column; gap: 12px; }
 .carrierMode { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); }
 .carrierMode > .grow { display: flex; flex-direction: column; gap: 2px; }
 .carrierModeOn { border: 2px solid var(--primario); }

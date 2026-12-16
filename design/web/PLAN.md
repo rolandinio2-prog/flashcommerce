@@ -695,3 +695,14 @@ Desvíos:
 - Desvío: en la prueba gratis, el cambio de plan agrega «Se activa al confirmar y sigues con tu prueba gratis hasta el …».
 - Validador (2026-12-15): APROBADO CON OBSERVACIONES. Corregido: leyenda del mapa y textos de la ubicación sin repartidores, foco al cancelar, mención de los repartidores en la prueba gratis y texto neutro si no se sabe quién entrega. rvLBw, kj7kT, S0bhFh y FZbKz siguen SIN VERIFICAR contra Pencil.
 - Decisión del usuario (2026-12-15): la diferencia al subir de plan cubre todos los días ya pagados, también con varios meses por adelantado (antes, un mes como máximo). Desvío de yCD7H: el texto dice «por los días que ya tienes pagados», y con más de un mes la fila muestra «62 días» en lugar de «N de 31». «Primeros pasos» deja de decir «prueba gratis» después del primer pago.
+
+### V6, comparación con Pencil (2026-12-16), rama design/sync-marketplace-delivery
+- rvLBw, kj7kT, S0bhFh y FZbKz comparados con el código. Corregido:
+  - kj7kT: diálogo de 520 px, «Para: …» en negrita de 16 px, botón «Copiar» con ícono y etiquetas «(opcional)» en el mismo tono;
+  - S0bhFh: «Envío con tu delivery. En camino desde las HH:MM.» (la API de pedidos de Ops agrega `store.sentAt`) y botones con radio 12;
+  - panel del pedido: muestra la dirección del cliente en los pedidos con envío (antes no salía);
+  - rvLBw: 12 px entre opciones.
+- Desvíos que siguen:
+  - el panel del pedido no tiene «Historial» ni los botones fijos abajo, en ninguna modalidad;
+  - el radio apagado usa $piedra y no #8A909C; «Activar» mide 44 px de alto;
+  - FZbKz: sigue el desvío del despacho automático, ya anotado arriba.

@@ -2497,7 +2497,7 @@
                           "type": "text",
                           "id": "E3vzpp",
                           "name": "Texto",
-                          "fill": "#FFE3E3",
+                          "fill": "$blanco",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
                           "content": "Colores, banner y promociones de tu marca.",
@@ -2529,7 +2529,7 @@
                           "type": "text",
                           "id": "DEhlf",
                           "name": "Texto",
-                          "fill": "#FFE3E3",
+                          "fill": "$blanco",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
                           "content": "Transmite en YouTube o Facebook y recibe pedidos.",
@@ -2561,7 +2561,7 @@
                           "type": "text",
                           "id": "qA2Oc",
                           "name": "Texto",
-                          "fill": "#FFE3E3",
+                          "fill": "$blanco",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
                           "content": "Publica una subasta con tiempo y puja mínima.",
@@ -2593,7 +2593,7 @@
                           "type": "text",
                           "id": "jmt6y",
                           "name": "Texto",
-                          "fill": "#FFE3E3",
+                          "fill": "$blanco",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
                           "content": "El dinero llega a tu cuenta cada día.",
@@ -3636,62 +3636,95 @@
                           "id": "HWag2",
                           "name": "Cuerpo",
                           "width": "fill_container",
+                          "layout": "vertical",
                           "gap": 10,
                           "padding": 12,
-                          "alignItems": "center",
                           "children": [
                             {
                               "type": "frame",
-                              "id": "xVxEW",
-                              "name": "Logo",
-                              "width": 44,
-                              "height": 44,
-                              "fill": "#C8102E",
-                              "cornerRadius": 12,
-                              "justifyContent": "center",
+                              "id": "f8T0d",
+                              "name": "Marca",
+                              "width": "fill_container",
+                              "gap": 10,
                               "alignItems": "center",
                               "children": [
                                 {
-                                  "type": "text",
-                                  "id": "N85ya",
-                                  "name": "Inicial",
-                                  "fill": "#FFFFFF",
-                                  "content": "M",
-                                  "fontFamily": "$font",
-                                  "fontSize": 18,
-                                  "fontWeight": "700"
+                                  "type": "frame",
+                                  "id": "xVxEW",
+                                  "name": "Logo",
+                                  "width": 44,
+                                  "height": 44,
+                                  "fill": "#C8102E",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "N85ya",
+                                      "name": "Inicial",
+                                      "fill": "#FFFFFF",
+                                      "content": "M",
+                                      "fontFamily": "$font",
+                                      "fontSize": 18,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "BacAH",
+                                  "name": "Txt",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "bS9tc",
+                                      "name": "Nombre",
+                                      "fill": "$tinta",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "Mr. Pollo (ejemplo)",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "600"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "CQYy2",
+                                      "name": "Rubro",
+                                      "fill": "$piedra",
+                                      "content": "Comida",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
                                 }
                               ]
                             },
                             {
                               "type": "frame",
-                              "id": "BacAH",
-                              "name": "Txt",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "gap": 2,
+                              "id": "HJAsm",
+                              "name": "Estado cerrado",
+                              "fill": "$fondo",
+                              "cornerRadius": 8,
+                              "padding": [
+                                4,
+                                10
+                              ],
                               "children": [
                                 {
                                   "type": "text",
-                                  "id": "bS9tc",
-                                  "name": "Nombre",
-                                  "fill": "$tinta",
-                                  "textGrowth": "fixed-width",
-                                  "width": "fill_container",
-                                  "content": "Mr. Pollo (ejemplo)",
-                                  "fontFamily": "$font",
-                                  "fontSize": 14,
-                                  "fontWeight": "600"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "CQYy2",
-                                  "name": "Rubro",
+                                  "id": "LVFnC",
+                                  "name": "Txt",
                                   "fill": "$piedra",
-                                  "content": "Comida",
+                                  "content": "Cerrado por ahora",
                                   "fontFamily": "$font",
-                                  "fontSize": 12,
-                                  "fontWeight": "normal"
+                                  "fontSize": 13,
+                                  "fontWeight": "600"
                                 }
                               ]
                             }
@@ -4010,7 +4043,7 @@
                       "type": "text",
                       "id": "DVjXK",
                       "name": "Texto",
-                      "fill": "#FFE3E3",
+                      "fill": "$blanco",
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
                       "content": "Personaliza tu tienda, vende en vivo en YouTube o Facebook, publica subastas y cobra con QR.",
@@ -35270,7 +35303,8 @@
                               "width": "fill_container",
                               "content": "Pedido #42, hoy, 10:15",
                               "fontFamily": "Poppins",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -35419,7 +35453,8 @@
                               "width": "fill_container",
                               "content": "Pedido #118, hoy, 09:02",
                               "fontFamily": "Poppins",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -35568,7 +35603,8 @@
                               "width": "fill_container",
                               "content": "Pedido #9, 12 de diciembre",
                               "fontFamily": "Poppins",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -35655,7 +35691,8 @@
                   "width": "fill_container",
                   "content": "Se guardan en este navegador. Si borras los datos del navegador o entras desde otro equipo, no los verás aquí.",
                   "fontFamily": "Poppins",
-                  "fontSize": 13
+                  "fontSize": 13,
+                  "fontWeight": "normal"
                 }
               ]
             },
