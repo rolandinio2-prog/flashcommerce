@@ -105,6 +105,7 @@
 .band h1 { margin: 4px 0 2px; font-size: 34px; line-height: 1.15; font-weight: 700; color: #fff; }
 .bandEta { margin: 0; font-size: 16px; color: #fff; }
 .steps { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(min-content, 1fr)); gap: 6px; }
+@media (max-width: 379.98px) { .band { padding-inline: 16px; } .steps { gap: 4px; } }
 .steps li { display: grid; gap: 8px; font-size: 12px; line-height: 1.3; color: #FFFFFF; }
 .steps li > span { display: block; height: 4px; border-radius: 2px; background: #ffffff40; }
 .steps li[data-reached=true] { color: #fff; }
@@ -165,6 +166,8 @@
 .v3 .warning { margin: 0; }
 .mapTop > div:first-child { border-radius: 0; min-height: 0; }
 .mapTop > p:not([class]):not([role]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+/* Without a map there is nothing to expand, and the button covered the message. */
+.mapTop:has(> p[role=alert]) .expandMap[aria-expanded=false] { display: none; }
 .mapTop > p[role=alert] { position: absolute; left: 16px; right: 16px; bottom: 36px; margin: 0; padding: 10px 12px; border-radius: 12px; background: #fff; font-size: 13px; }
 .v3 { font-family: FastPayPoppins, Poppins, Arial, sans-serif; }
 
