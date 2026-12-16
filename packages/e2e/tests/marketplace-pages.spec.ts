@@ -97,7 +97,9 @@ test('marketplace home: one-row phone bar, landmarks, retry and aligned order ro
     code, name, category, logoUrl: null, coverUrl: null, brandColor: '#7B2D8E', liveNow: false,
     branches: [{ code: 'CENTRAL', name: 'Central', open: true, liveNow: false, delivery: true, takeaway: true, cashOnDelivery: false, deliveryEta: null, deliveryFeeFrom: null, minimumOrder: null, pickupMinutes: null }],
   });
-  const stores = [store('AAA', 'Boutique de prueba con nombre largo', 'ROPA'), store('BBB', 'Tienda B', 'COMIDA')];
+  const closed = store('CCC', 'Tienda C', 'COMIDA');
+  closed.branches[0].open = false;
+  const stores = [store('AAA', 'Boutique de prueba con nombre largo', 'ROPA'), store('BBB', 'Tienda B', 'COMIDA'), closed];
   let down = true;
   await page.route('**/catalog/stores', (r) => (down ? r.abort() : r.fulfill({ json: { categories: ['ROPA', 'COMIDA'], stores } })));
   await page.route('**/live/marketplace', (r) => r.fulfill({ json: { lives: [], auctions: [] } }));
@@ -111,6 +113,10 @@ test('marketplace home: one-row phone bar, landmarks, retry and aligned order ro
   await retry.click();
   await expect(page.getByRole('main').getByText('Tienda B', { exact: true })).toBeVisible();
   await expect(retry).toHaveCount(0);
+  // The phone card only tells the state when the store is closed.
+  const card = (name: string) => page.getByRole('main').getByRole('listitem').filter({ hasText: name });
+  await expect(card('Tienda C').getByText('Cerrado por ahora')).toBeVisible();
+  await expect(card('Tienda B').getByText('Abierto')).toBeHidden();
 
   const rubros = page.getByRole('navigation', { name: 'Rubros' });
   await expect(rubros.getByRole('link', { name: 'Todo' })).toHaveAttribute('aria-current', 'page');
