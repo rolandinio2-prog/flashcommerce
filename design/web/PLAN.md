@@ -714,6 +714,7 @@ Desvíos:
 - Los pasos de otro día llevan la fecha: «21/11, 18:04».
 - Los botones quedan fijos abajo; si no entran en una fila, se apilan. El aviso «En camino con …» sube al inicio del panel.
 - Estados sin pantalla en Pencil: «Cargando historial…» y «No pudimos cargar el historial.» con «Reintentar».
+- Desvío: donde el diseño dice «Pedido recibido desde el menú», el historial y Devoluciones dicen «Pedido recibido desde la tienda en línea», porque sirve para todos los rubros (decisión del usuario, 2026-12-16).
 - Desvío: los pagos en revisión o fallidos no tienen hora guardada, así que no salen en el historial; se ven en el recuadro «Pago».
 - Desvío: el panel sigue sin los títulos «Cliente» y «Productos» ni la línea «Total pagado con QR»; el total está arriba, junto al número.
 - Validador (2026-12-16): APROBADO CON OBSERVACIONES. Corregido: foco al reintentar y bajo la barra fija, espacio antes de la barra, horas alineadas y contraste de la acción apagada.

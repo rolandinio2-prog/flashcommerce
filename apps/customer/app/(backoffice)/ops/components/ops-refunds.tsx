@@ -24,7 +24,7 @@ const when = (v: string) => (dayKey(v) === today() ? `hoy a las ${time(v)}` : `e
 const cents = (v: number) => Math.round(v * 100) / 100;
 const TYPE: Record<string, string> = { DELIVERY: "Envío", TAKEAWAY: "Para llevar", PICKUP: "Para llevar", DINE_IN: "En el local" };
 const EVENT: Record<string, string> = {
-  PENDING: "Pedido recibido desde el menú",
+  PENDING: "Pedido recibido desde la tienda en línea",
   CONFIRMED: "QR pagado y confirmado por el banco",
   PREPARING: "En preparación",
   READY: "Listo",
