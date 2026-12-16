@@ -112,7 +112,7 @@ test('plan Tienda: own delivery, no FastPay drivers until the upgrade is paid', 
     await expect(page.getByText('Calle Libertad 310', { exact: true })).toBeVisible();
     // «Historial» has the stored steps, in order, and only of this business.
     const history = page.getByRole('region', { name: 'Historial' }).getByRole('listitem');
-    await expect(history.first()).toContainText('Pedido recibido desde el menú');
+    await expect(history.first()).toContainText('Pedido recibido desde la tienda en línea');
     await expect(history.filter({ hasText: 'Pagado con QR' })).toHaveCount(1);
     await expect(history.last()).toContainText('En camino con Yango');
     const foreign = await db.query<{ id: string }>('select o.id::text from public.orders o join public.tenants t on t.id=o.tenant_id where t.code=$1 limit 1', [env.tenantCode]);

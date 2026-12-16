@@ -6,7 +6,7 @@ import { getOrderHistory, type OperationalOrder, type OrderHistoryEvent } from "
 import s from "./ops-order-history.module.css";
 
 const RECEIVED: Partial<Record<string, string>> = {
-  PUBLIC_MENU: "Pedido recibido desde el menú",
+  PUBLIC_MENU: "Pedido recibido desde la tienda en línea",
   TABLE_QR: "Pedido recibido desde el QR de la mesa",
   BRANCH_QR: "Pedido recibido desde el QR de la sucursal",
   OPS_STAFF: "Pedido registrado en caja",
