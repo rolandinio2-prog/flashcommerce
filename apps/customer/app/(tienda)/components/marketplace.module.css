@@ -350,6 +350,8 @@
   .storeRow .status:not(.statusClosed) { display: none; }
 }
 @media (max-width: 379.98px) {
+  /* Text is up to 1 px wider on some devices: keep room to spare or the button drops to a second row. */
+  .barInner { column-gap: 8px; }
   .sellButton { padding: 0 10px; }
   .rubro { padding: 12px; gap: 10px; }
 }
