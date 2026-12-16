@@ -4,7 +4,8 @@ import { formatMoney } from "../../../lib/money";
 import {useEffect,useLayoutEffect,useMemo,useRef,useState} from "react";
 import {createTableReservation,getReservationAvailability,getTableReservationTracking,type ReservationAvailabilityResponse,type TableReservation} from "../../../lib/flash-api";
 import CheckoutContact from "./checkout-contact";
-import {FlashApiError,getCustomerRecoveryProfile,registerCustomerRecovery,loginCustomerRecovery,updateCustomerRecoveryName,normalizeRecoveryContactPhone,recoveryAccessError,type CustomerRecoveryProfile} from "../../../lib/flash-api";
+import {storeProfile,useAccountStatus} from "../../../lib/account-api";
+import {FlashApiError,registerCustomerRecovery,loginCustomerRecovery,updateCustomerRecoveryName,normalizeRecoveryContactPhone,recoveryAccessError,type CustomerRecoveryProfile} from "../../../lib/flash-api";
 import styles from "./reservation-design.module.css";
 
 interface TableReservationClientProps {tenantCode:string;branchCode:string;timeZone:string;restaurantName?:string;logoUrl?:string|null;branchName?:string;onStartPreorder?:(reservation:TableReservation)=>void;onProfileSaved?:(profile:CustomerRecoveryProfile)=>void;}
@@ -46,25 +47,28 @@ export default function TableReservationClient({tenantCode,branchCode,timeZone,r
  const contactFlight=useRef(false),contactEdited=useRef(false);
  const contactName=name.trim().replace(/\s+/g," "),contactPhone=normalizeRecoveryContactPhone(phone);
  const samePhone=Boolean(profile&&profile.tenantCode===tenantCode&&profile.phone===contactPhone);
+ const account=useAccountStatus(),signedIn=account?.signedIn??false;
+ // With the FastPay account on, a reservation needs only name and phone; signing in fills them.
+ const guest=Boolean(account?.phoneSignIn)&&!samePhone;
  const nameValid=contactName.length>=2&&contactName.length<=120,phoneValid=/^[0-9]{7,15}$/.test(contactPhone);
  const contactReady=phoneValid&&(samePhone?nameValid&&(!editingContact||/^[0-9]{6}$/.test(pin)):/^[0-9]{6}$/.test(pin)&&(contactMode==="recover"||nameValid));
- const contactSaved=!editingContact&&contactReady&&samePhone&&profile?.fullName===contactName&&!contactBusy&&!contactLoading&&!contactError;
+ const contactSaved=(guest&&nameValid&&/^[0-9]{8,15}$/.test(contactPhone)&&!contactLoading)||!editingContact&&contactReady&&samePhone&&profile?.fullName===contactName&&!contactBusy&&!contactLoading&&!contactError;
  const contactEnabled=open&&step==="contact"&&!busy;
  const contactKey=JSON.stringify([tenantCode,name,phone,pin,contactMode,editingContact,open,step]);
  // Bumps whenever contact inputs change; an in-flight save compares it to drop stale responses.
  const contactVersion=useRef(0);
  useLayoutEffect(()=>{contactVersion.current++;},[contactKey]);
  const contactMessage=contactLoading?"Verificando tus datos guardados…":(contactMode==="register"||samePhone)&&!nameValid?"Completa tu nombre completo.":!phoneValid?"Ingresa un teléfono válido.":!contactReady?"Completa tu código de recuperación de 6 dígitos.":"Tus datos se guardarán automáticamente.";
- useResetOnChange([open,tenantCode],()=>{if(open)setContactLoading(true);});
+ useResetOnChange([open,tenantCode,signedIn],()=>{if(open)setContactLoading(true);});
  useEffect(()=>{
   if(!open)return;let disposed=false;
-  void getCustomerRecoveryProfile(tenantCode).then(p=>{
+  void storeProfile(tenantCode).then(p=>{
    if(disposed||p.tenantCode!==tenantCode)return;setProfile(p);setPin("");setContactError(null);
-   if(!contactEdited.current){setName(p.fullName);setPhone(p.phone);setEditingContact(!p.fullName);}
+   if(p.fastpayAccount||!contactEdited.current){setName(p.fullName);setPhone(p.phone);setEditingContact(!p.fullName);}
   }).catch(()=>{if(!disposed)setProfile(null);})
     .finally(()=>{if(!disposed)setContactLoading(false);});
   return()=>{disposed=true;};
- },[open,tenantCode]);
+ },[open,tenantCode,signedIn]);
  async function saveContact(){
   if(contactFlight.current||contactLoading||!contactEnabled||!contactReady)return;
   const version=contactVersion.current;
@@ -73,7 +77,7 @@ export default function TableReservationClient({tenantCode,branchCode,timeZone,r
    if(editingContact&&samePhone)await updateCustomerRecoveryName(tenantCode,contactName,contactPhone,pin);
    else if(!samePhone&&contactMode==="recover")await loginCustomerRecovery(tenantCode,contactPhone,pin);
    else if(!samePhone)await registerCustomerRecovery(tenantCode,contactName,contactPhone,pin);
-   const p=await getCustomerRecoveryProfile(tenantCode);
+   const p=await storeProfile(tenantCode);
    if(!alive.current)return;
    if(version!==contactVersion.current)throw Error("Stale profile response");
    if(p.tenantCode!==tenantCode||p.phone!==contactPhone||(editingContact&&p.fullName!==contactName))throw Error("Profile mismatch");
@@ -121,14 +125,14 @@ export default function TableReservationClient({tenantCode,branchCode,timeZone,r
  const displayName=restaurantName||tenantCode,displayBranch=branchName||branchCode;
  function reset(){request.current++;setAvailability(null);setTableId("");setZone("");setError("");}
  function close(){if(flight.current||contactFlight.current)return;setOpen(false);}
- function contactValid(){if(contactSaved)return true;setError("Completa tus datos y espera a que se confirme el guardado automático.");return false;} async function load(){if(flight.current)return;flight.current=true;setBusy(true);setError("");const seq=++request.current;
+ function contactValid(){if(contactSaved)return true;setError(guest?"Completa tu nombre y celular.":"Completa tus datos y espera a que se confirme el guardado automático.");return false;} async function load(){if(flight.current)return;flight.current=true;setBusy(true);setError("");const seq=++request.current;
  try{const when=reservationInstant(date,time,timeZone);if(Date.parse(when)<=Date.now())throw Error("Elige una fecha y hora futuras.");const result=await getReservationAvailability(tenantCode,branchCode,when,duration,party);
  if(seq!==request.current||!alive.current)return;if(result.tenant!==tenantCode||result.branch!==branchCode)throw Error("No pudimos validar la sucursal.");setAvailability(result);setTableId("");setZone("");setStep("table");
  }catch(e){if(alive.current)setError(e instanceof Error?e.message:"No pudimos consultar las mesas. Intenta otra hora.");}finally{flight.current=false;if(alive.current)setBusy(false);}}
  async function confirm(){if(flight.current||contactFlight.current||uncertain)return;if(!selected){setError("Selecciona una mesa disponible.");setStep("table");return;}if(!contactValid()){setStep("contact");return;}
  flight.current=true;setBusy(true);setError("");let submitted=false;
  try{let verified:CustomerRecoveryProfile;
- try{verified=await getCustomerRecoveryProfile(tenantCode);if(verified.tenantCode!==tenantCode||verified.phone!==contactPhone||verified.fullName!==contactName)throw Error("Profile mismatch");}
+ if(!guest)try{verified=await storeProfile(tenantCode);if(verified.tenantCode!==tenantCode||verified.phone!==contactPhone||verified.fullName!==contactName)throw Error("Profile mismatch");}
  catch(e){setProfile(null);setContactError(recoveryAccessError(e));setStep("contact");throw Error("Verifica tus datos de recuperación antes de confirmar la reserva.");}
  const when=reservationInstant(date,time,timeZone);const latest=await getReservationAvailability(tenantCode,branchCode,when,duration,party);
  if(latest.tenant!==tenantCode||latest.branch!==branchCode)throw Error("No pudimos validar la sucursal.");setAvailability(latest);
@@ -151,7 +155,7 @@ export default function TableReservationClient({tenantCode,branchCode,timeZone,r
      {step==="welcome"&&<><div className={styles.hero}><div><span>BUENA COMIDA, MEJORES MOMENTOS</span><h3>Tu próxima visita<br/>empieza aquí.</h3></div></div><div className={styles.branchCard}>{logoUrl&&<img src={logoUrl} alt=""/>}<h3>{displayName}</h3><p>{displayBranch}</p><span className={styles.tag}>Sucursal de este menú</span></div><p className={styles.muted}>Elige la fecha, consulta las mesas disponibles y envía tu reserva en pocos pasos.</p></>}
      {step==="schedule"&&<><h3>¿Cuántas personas?</h3><div className={styles.stepper}><button aria-label="Quitar una persona" disabled={party<=1||busy} onClick={()=>{setParty(p=>p-1);reset();}}>−</button><output aria-live="polite">{party}</output><button aria-label="Agregar una persona" disabled={party>=50||busy} onClick={()=>{setParty(p=>p+1);reset();}}>+</button></div><h3>Selecciona la fecha</h3><div className={styles.dateStrip}>{dates.map(d=><button key={d} disabled={busy} aria-pressed={date===d} onClick={()=>{setDate(d);reset();}}>{dateLabel(d)}</button>)}</div><label className={styles.field}>Otra fecha<input type="date" value={date} min={today} disabled={busy} onChange={e=>{setDate(e.target.value);reset();}}/></label><div className={styles.columns}><label className={styles.field}>Horario<input type="time" step="900" value={time} disabled={busy} onChange={e=>{setTime(e.target.value);reset();}}/></label><label className={styles.field}>Duración<select value={duration} disabled={busy} onChange={e=>{setDuration(Number(e.target.value));reset();}}>{[60,90,120,150,180].map(n=><option key={n} value={n}>{n} minutos</option>)}</select></label></div><p className={styles.info}>Hora local de la sucursal. Consultaremos disponibilidad para {party} {party===1?"persona":"personas"} durante {duration} minutos.</p></>}
      {step==="table"&&<><h3>Elige dónde disfrutar</h3><p className={styles.muted}>{availability?.available||0} mesas disponibles para tu grupo.</p><div className={styles.zones}><button aria-pressed={!zone} onClick={()=>setZone("")}>Todas las zonas</button>{zones.map(z=><button key={z} aria-pressed={zone===z} onClick={()=>{setZone(z);setTableId("");}}>{z}</button>)}</div><div className={styles.tables}>{availability?.tables.filter(t=>!zone||(t.zone||"Salón")===zone).map(t=><button key={t.id} className={styles.tableCard} disabled={!t.available} aria-pressed={tableId===t.id} onClick={()=>{setTableId(t.id);setError("");}}><span className={styles.tableIcon} aria-hidden="true">▤</span><strong>{t.name}</strong><span>{t.zone||"Salón"}, hasta {t.capacity} personas</span><small>{!t.available?(t.slotAvailability==="CAPACITY"?"Capacidad insuficiente":"No disponible"):tableId===t.id?"✓ Seleccionada":"Disponible"}</small></button>)}</div>{!availability?.available&&<div className={styles.info}><p>No hay mesas disponibles para ese horario.</p><button className={styles.secondary} onClick={()=>setStep("schedule")}>Elegir otro horario</button></div>}<p className={styles.info}>La disponibilidad se comprueba otra vez antes de registrar tu reserva.</p></>}
-     {step==="contact"&&<><CheckoutContact name={name} phone={phone} pin={pin}
+     {step==="contact"&&<><CheckoutContact guest={guest} account={samePhone&&Boolean(profile?.fastpayAccount)} name={name} phone={phone} pin={pin}
  mode={contactMode} onMode={v=>{contactEdited.current=true;setContactMode(v);setName("");setPin("");setContactError(null);setEditingContact(false);}}
  editing={editingContact} onEdit={()=>{setEditingContact(true);setPin("");setContactError(null);}} onCancelEdit={()=>{setName(profile?.fullName??"");setEditingContact(false);setPin("");setContactError(null);}} onSaveEdit={()=>void saveContact()} onName={v=>{contactEdited.current=true;setName(v);}} onPhone={v=>{contactEdited.current=true;if(profile){setName("");setProfile(null);setEditingContact(false);}setPhone(v);setPin("");}} onPin={setPin}
  disabled={busy||contactBusy||contactLoading} saved={contactSaved} samePhone={samePhone} saving={contactBusy} error={contactError}

@@ -166,8 +166,12 @@ export class CustomerSessionService {
       );
   }
 
-  private token(cookieHeader: string | undefined): string | null {
-    const prefix = `${customerSessionCookieName()}=`;
+  /** The token in one of the account's cookies, if it has the right form. */
+  token(
+    cookieHeader: string | undefined,
+    name = customerSessionCookieName(),
+  ): string | null {
+    const prefix = `${name}=`;
     const pair = (cookieHeader ?? '')
       .split(';')
       .map((part) => part.trim())

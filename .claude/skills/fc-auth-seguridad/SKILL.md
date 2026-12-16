@@ -9,14 +9,15 @@ Lee antes `flashcommerce-contexto`. Para pantallas, además `fastpay-pencil` y `
 
 ## 1. Estado: qué existe y qué no
 
-Comprueba el código antes de confiar en esta tabla; es del 2026-12-15.
+Comprueba el código antes de confiar en esta tabla; es del 2026-12-16.
 
 | Pieza | Estado |
 |---|---|
 | Celular + PIN de 6 dígitos, **por tienda** (`customer_accounts.tenant_id`) | Existe: `apps/api/src/commerce/order/customer-recovery.service.ts` |
-| Verificar que el celular es de quien lo escribe | **No existe** |
-| Cuenta única y sus sesiones | Base lista: `apps/api/src/customer-account`, tablas `fastpay_customer*`. Todavía nada crea cuentas |
-| Google, Apple, WhatsApp, SMS | **No existen** |
+| Código al celular (WhatsApp) | Existe, apagado sin `CUSTOMER_CODE_PROVIDER`: `phone-code*.ts` en `apps/api/src/customer-account` |
+| Pasar las cuentas con PIN a la cuenta única | Existe: `store-account.service.ts` |
+| Cuenta única y sus sesiones | Existe: `apps/api/src/customer-account`, tablas `fastpay_customer*` |
+| Google, Apple, proveedor de SMS | **No existen** |
 | Correo transaccional (Resend) | Existe: `apps/api/src/signup/mailer.ts` |
 | OAuth con `state` firmado y tokens cifrados (YouTube) | Existe, sirve de ejemplo: `apps/api/src/live/live-youtube.service.ts` |
 | IP real para los límites | Existe: `apps/api/src/core/http/client-ip.ts` |
@@ -63,13 +64,13 @@ No cambies una de estas decisiones sin preguntar.
 - Un hash simple no basta: 6 dígitos se prueban todos en segundos si se filtra la tabla.
 - Incrementa los intentos de forma atómica en SQL, como hace `assertCustomerRecoveryPin`.
 - La respuesta de «enviar código» es igual exista o no la cuenta.
-- El código no aparece en logs, errores, respuestas de la API ni analítica. El celular se registra enmascarado (`•••• 4567`).
+- El código no aparece en logs, errores, respuestas de la API ni analítica. Única excepción: en modo simulado la respuesta trae `testCode`. El celular se registra enmascarado (`•••• 4567`).
 - En staging y local el proveedor es simulado. **En producción, la API no arranca si está en modo simulado.**
 
 ## 5. Abuso y costo
 
 - **IP real:** usa `clientIpKey(req.ip)`. `trust proxy` confía solo en redes privadas (`TRUSTED_PROXIES`); nunca lo pongas en `true`, porque permitiría falsear `X-Forwarded-For`. Si cambia el recorrido de red, vuelve a probarlo en staging con dos IP.
-- Límites de envío en la base, no solo en memoria: por número, por IP, por dispositivo y total del día. La memoria se pierde al reiniciar.
+- Límites de envío en la base, no solo en memoria: por número, por IP y total del día. La memoria se pierde al reiniciar.
 - Tope de gasto diario con aviso al operador. Al llegar, se apaga el SMS antes que WhatsApp.
 - Solo `+591` y celulares (8 dígitos que empiezan en 6 o 7). Abrir otro país es decisión del usuario.
 - Turnstile aparece solo ante señales de abuso y se valida en el servidor.

@@ -233,3 +233,8 @@
 .bids li { min-height: 32px; align-items: center; font-size: 14px; }
 .bids b { font-variant-numeric: tabular-nums; }
 .bidMine span { color: var(--ok); font-weight: 600; }
+/* Sign in over the live (stage 3 of design/auth/PLAN.md). */
+.signIn { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.signIn > p { margin: 0; }
+.signIn > button { display: block; flex-shrink: 0; width: auto; height: auto; min-height: 44px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--primario); color: var(--blanco); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.signIn > button:focus-visible { outline: 3px solid var(--blanco); outline-offset: 2px; }

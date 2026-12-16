@@ -1,9 +1,10 @@
 "use client";
+import { accountApi, storeProfile, useAccountStatus, withStoreSession } from "../../../lib/account-api";
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 
 import { useResetOnChange } from "../../../lib/use-reset-on-change";
 import {
-  FlashApiError, getCustomerRecoveryProfile, registerCustomerRecovery, updateCustomerRecoveryName, normalizeRecoveryContactPhone, recoveryAccessError, type CustomerRecoveryProfile,
+  FlashApiError, registerCustomerRecovery, updateCustomerRecoveryName, normalizeRecoveryContactPhone, recoveryAccessError, type CustomerRecoveryProfile,
   enrollCustomerRecovery,
   getCustomerRecoveryOrders,
   getOrderTracking,
@@ -78,6 +79,10 @@ export function useCustomerAccount({
   const registrationLock = useRef(false);
   const registrationMounted = useRef(false);
   const contactEdited = useRef(false);
+  // With the FastPay account on, nobody types a PIN: the buyer signs in with a code or buys as a guest.
+  const account = useAccountStatus();
+  const accountsOn = account?.phoneSignIn ?? false;
+  const signedIn = account?.signedIn ?? false;
   const normalizedRegistrationName = customerName.trim().replace(/\s+/g, ' ');
   const normalizedRegistrationPhone = normalizeRecoveryContactPhone(customerPhone);
   const sameProfilePhone = Boolean(checkoutProfile && checkoutProfile.tenantCode === tenantCode && normalizedRegistrationPhone === checkoutProfile.phone);
@@ -85,8 +90,10 @@ export function useCustomerAccount({
   const registrationPhoneValid = /^[0-9]{7,15}$/.test(normalizedRegistrationPhone);
   const registrationReady = registrationPhoneValid && (sameProfilePhone ? registrationNameValid && (!editingContact || /^[0-9]{6}$/.test(registrationPin)) : /^[0-9]{6}$/.test(registrationPin) && (contactMode === 'recover' || registrationNameValid));
   const registrationEnabled = checkoutOpen && Boolean(orderType) && orderType !== 'DINE_IN' && !draftRestoring && !orderBusy && !customerRecoveryBusy;
-  const registrationSaved = !editingContact && registrationReady && sameProfilePhone && normalizedRegistrationName === checkoutProfile?.fullName && !registrationBusy && !registrationLoading && !registrationError;
-  const registrationMessage = registrationLoading ? 'Verificando tus datos guardados…' : (contactMode === 'register' || sameProfilePhone) && !registrationNameValid ? 'Completa tu nombre completo.' : !registrationPhoneValid ? 'Ingresa un teléfono válido.' : !registrationReady ? 'Completa tu código de recuperación de 6 dígitos.' : 'Tus datos se guardarán automáticamente.';
+  const guestCheckout = accountsOn && !sameProfilePhone;
+  const guestReady = guestCheckout && registrationNameValid && /^[0-9]{8,15}$/.test(normalizedRegistrationPhone) && !registrationLoading;
+  const registrationSaved = guestReady || !editingContact && registrationReady && sameProfilePhone && normalizedRegistrationName === checkoutProfile?.fullName && !registrationBusy && !registrationLoading && !registrationError;
+  const registrationMessage = registrationLoading ? 'Verificando tus datos guardados…' : guestCheckout ? (!registrationNameValid ? 'Completa tu nombre completo.' : guestReady ? 'Compras como invitado.' : 'Ingresa un teléfono válido.') : (contactMode === 'register' || sameProfilePhone) && !registrationNameValid ? 'Completa tu nombre completo.' : !registrationPhoneValid ? 'Ingresa un teléfono válido.' : !registrationReady ? 'Completa tu código de recuperación de 6 dígitos.' : 'Tus datos se guardarán automáticamente.';
   // This key stays in memory only. Versions invalidate a late result after edits,
   // draft restoration, checkout closure or a tenant change (including A -> B -> A).
   const registrationKey = JSON.stringify([tenantCode, customerName, customerPhone, registrationPin, contactMode, editingContact, checkoutOpen, orderType === 'DINE_IN', draftRestoring]);
@@ -100,16 +107,16 @@ export function useCustomerAccount({
     return () => { registrationMounted.current = false; registrationVersion.current.value++; };
   }, []);
 
-  useResetOnChange([tenantCode, checkoutOpen], () => setRegistrationLoading(true));
+  useResetOnChange([tenantCode, checkoutOpen, signedIn], () => setRegistrationLoading(true));
   useEffect(() => {
     let active = true;
     const version = registrationVersion.current.value;
-    getCustomerRecoveryProfile(tenantCode).then(profile => {
+    storeProfile(tenantCode).then(profile => {
       if (!active || version !== registrationVersion.current.value || profile.tenantCode !== tenantCode) return;
       setCheckoutProfile(profile); setRegistrationError(null); setRegistrationPin('');
       setCustomerRecoveryAuthenticated(true);
       setCustomerRecoveryPhone(profile.phone);
-      if (!contactEdited.current || (!editingContact && normalizedRegistrationPhone === profile.phone)) {
+      if (profile.fastpayAccount || !contactEdited.current || (!editingContact && normalizedRegistrationPhone === profile.phone)) {
         setCustomerName(profile.fullName);
         setCustomerPhone(profile.phone);
         setEditingContact(!profile.fullName);
@@ -121,7 +128,7 @@ export function useCustomerAccount({
     })
       .finally(() => { if (active) setRegistrationLoading(false); });
     return () => { active = false; };
-  }, [tenantCode, checkoutOpen]);
+  }, [tenantCode, checkoutOpen, signedIn]);
 
   async function saveCheckoutRegistration() {
     if (registrationLock.current || registrationLoading || !registrationEnabled || !registrationReady) return;
@@ -136,7 +143,7 @@ export function useCustomerAccount({
       else if (!sameProfilePhone && contactMode === 'recover') await loginCustomerRecovery(tenant, phone, registrationPin);
       else if (!sameProfilePhone) await registerCustomerRecovery(tenant, name, phone, registrationPin);
       // Enabling checkout requires a verified HttpOnly session, not just a POST success.
-      const profile = await getCustomerRecoveryProfile(tenant);
+      const profile = await storeProfile(tenant);
       if (!registrationMounted.current) return;
       if (version !== registrationVersion.current.value) {
         setCheckoutProfile(null);
@@ -197,7 +204,7 @@ export function useCustomerAccount({
 
     try {
       // A successful read proves the session before any local-order association.
-      let page = await getCustomerRecoveryOrders(tenantCode, branchCode);
+      let page = await withStoreSession(tenantCode, () => getCustomerRecoveryOrders(tenantCode, branchCode));
       const localTokens = readOrderVault().map(entry => entry.trackingToken);
       for (let index=0; index<localTokens.length; index+=100) {
         await linkCustomerRecoveryOrders(tenantCode, branchCode, localTokens.slice(index,index+100));
@@ -305,7 +312,7 @@ export function useCustomerAccount({
       );
 
       setCustomerRecoveryPin('');
-      try { const profile = await getCustomerRecoveryProfile(tenantCode); setCheckoutProfile(profile);
+      try { const profile = await storeProfile(tenantCode); setCheckoutProfile(profile);
         setCustomerName(profile.fullName); setCustomerPhone(profile.phone); setEditingContact(!profile.fullName); setRegistrationPin(''); } catch { /* Orders still recover if profile fetch fails. */ }
       const recoveredCount = await syncCustomerRecoveryOrders(false);
 
@@ -331,11 +338,12 @@ export function useCustomerAccount({
     setCustomerRecoveryMessage(null);
 
     try {
-      await logoutCustomerRecovery();
+      if (signedIn) await accountApi.logout();
+      else await logoutCustomerRecovery();
       setCheckoutProfile(null); setRegistrationPin(''); setEditingContact(false); setContactMode('recover'); setCustomerName(''); setCustomerPhone('');
       setCustomerRecoveryAuthenticated(false);
       setCustomerRecoveryMessage(
-        "Sesión de recuperación cerrada. Los pedidos guardados en este navegador permanecen aquí.",
+        signedIn ? "Cerraste sesión. Los pedidos guardados en este navegador siguen aquí." : "Sesión de recuperación cerrada. Los pedidos guardados en este navegador permanecen aquí.",
       );
     } catch (error) {
       setCustomerRecoveryError(
@@ -384,6 +392,8 @@ export function useCustomerAccount({
     isRegistrationLocked,
     markContactEdited,
     sameProfilePhone,
+    guestCheckout,
+    accountsOn,
     registrationReady,
     registrationEnabled,
     registrationSaved,

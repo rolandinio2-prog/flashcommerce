@@ -466,6 +466,13 @@
 .contactModes button[aria-pressed="true"] {border-color:var(--order-primary);background:var(--primario-suave);color: var(--primario-texto);font-weight:600;}
 .contactModes button:disabled,.contactEdit:disabled {opacity:.5;cursor:wait;}
 .contactModes button:focus-visible,.contactEdit:focus-visible {outline:2px solid var(--order-primary);outline-offset:2px;}
+.contactHead {display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.checkoutContact .contactHead h3 {margin:0;}
+.contactSignIn {min-height:44px;padding:0 8px;margin-right:-8px;border:0;background:none;color:var(--primario);font:inherit;font-size:15px;font-weight:600;cursor:pointer;}
+.contactHead h3 {outline:none;}
+.checkoutContact .contactLocked input {background:var(--fondo);color:var(--tinta);}
+.contactSignIn:focus-visible {outline:2px solid var(--primario);outline-offset:2px;}
+.contactSignIn:disabled {opacity:.5;cursor:wait;}
 .contactEdit {margin-top:8px;color:var(--primario);}
 /* R4c: photos uploaded by a business (catalog images) are shown whole and centred, whatever their
    proportions (clothes are usually photographed in portrait). Built-in menu photos keep `cover`. */
