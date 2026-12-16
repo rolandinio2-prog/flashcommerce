@@ -1213,7 +1213,7 @@ export default function OpsOrdersClient({
                     <h2 id={`col-${column.status}`} className={s.columnTitle}>{column.title}</h2>
                     <span className={s.columnCount}>{columnOrders.length}</span>
                   </div>
-                  <p className={s.columnHint}>{column.hint}</p>
+                  <p className={s.columnHint}>{column.status === "READY" && !offers(capabilities, "DELIVERY") ? "Esperan al cliente." : column.hint}</p>
 
                   <div className="space-y-3">
                     {columnOrders.length === 0 && (
