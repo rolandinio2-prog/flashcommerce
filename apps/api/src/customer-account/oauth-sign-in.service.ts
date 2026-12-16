@@ -237,7 +237,7 @@ export class OauthSignInService {
       ],
     );
     if (!saved.rows.length) throw expired();
-    return this.codes.send(phone, 'VERIFY_PHONE', 'WHATSAPP', ipKey);
+    return this.codes.send(phone, 'VERIFY_PHONE', ipKey);
   }
 
   /** A right code creates the account or, when the phone already has one, asks to join them. */

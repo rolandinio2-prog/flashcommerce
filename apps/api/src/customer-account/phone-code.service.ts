@@ -64,16 +64,16 @@ export class PhoneCodeService {
   async send(
     phone: string,
     purpose: CodePurpose,
-    channel: CodeChannel,
     ipKey: string,
+    asked?: CodeChannel,
   ) {
-    if (!this.sender.channels().includes(channel))
+    // The channel on offer; one asked for that is not on offer is refused.
+    const channel = asked ?? this.sender.channels()[0];
+    if (!channel || !this.sender.channels().includes(channel))
       throw accountError(
         HttpStatus.SERVICE_UNAVAILABLE,
         'CHANNEL_OFF',
-        channel === 'SMS'
-          ? 'El envío por SMS no está disponible. Pide el código por WhatsApp.'
-          : 'El ingreso con celular no está disponible por ahora. Puedes seguir como invitado.',
+        'El ingreso con celular no está disponible por ahora. Puedes seguir como invitado.',
       );
     const id = randomUUID();
     const code = newCode();
@@ -269,9 +269,7 @@ export class PhoneCodeService {
       throw accountError(
         HttpStatus.SERVICE_UNAVAILABLE,
         'CHANNEL_OFF',
-        channel === 'SMS'
-          ? 'El envío por SMS no está disponible. Pide el código por WhatsApp.'
-          : 'Por ahora no podemos enviar códigos. Puedes seguir como invitado.',
+        'Por ahora no podemos enviar códigos. Puedes seguir como invitado.',
       );
     if (today + 1 !== cap && today + 1 !== Math.ceil(cap * 0.8)) return;
     const text = `Códigos de ingreso por ${channel}: ${today + 1} de ${cap} en las últimas 24 horas.${today + 1 === cap ? ' Se detuvo el envío por este canal.' : ''}`;

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type MouseEvent } from "react";
 
 import {
-  accountApi, providersHere, resumeCheckout, showPhone, useAccountStatus,
+  accountApi, CHANNEL_NAME, codeChannel, providersHere, resumeCheckout, showPhone, useAccountStatus,
   type CodeChannel, type OauthDraft, type OauthProvider, type ProfileForm,
 } from "../../../lib/account-api";
 import { FlashApiError } from "../../../lib/flash-api";
@@ -45,7 +45,7 @@ export default function SignIn({ onDone, onLeave, next, resume = false, fromProv
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState<ProfileErrors>({});
   const [owner, setOwner] = useState({ name: "", phone: "" });
-  const [channel, setChannel] = useState<CodeChannel>("WHATSAPP");
+  const [channel, setChannel] = useState<CodeChannel>("SMS");
   const [testCode, setTestCode] = useState<string>();
   const [resendAt, setResendAt] = useState(0);
   const [wait, setWait] = useState({ until: 0, minutes: 15 });
@@ -79,7 +79,7 @@ export default function SignIn({ onDone, onLeave, next, resume = false, fromProv
     setError(null);
     try {
       const sent = await (draft ? accountApi.oauthCode({ ...form, phone }) : accountApi.sendCode(phone, via));
-      setChannel(via);
+      setChannel(sent.channel ?? via);
       setTestCode(sent.testCode);
       setResendAt(inSeconds(sent.resendInSeconds));
       setStep("code");
@@ -147,10 +147,11 @@ export default function SignIn({ onDone, onLeave, next, resume = false, fromProv
   );
 
   const providers = providersHere(status);
+  const offered = codeChannel(status);
   const leaveForProvider = () => { if (resume) resumeCheckout.remember(); };
 
   if (step === "phone") return (
-    <PhoneStep phone={phone} busy={busy} alert={error} waitUntil={wait.until} onSend={() => void send("WHATSAPP")} onLeave={onLeave}
+    <PhoneStep phone={phone} busy={busy} alert={error} waitUntil={wait.until} via={offered} onSend={() => void send(offered)} onLeave={onLeave}
       providers={providers} next={next} onLeaveForProvider={leaveForProvider}
       onPhone={(value) => { setPhone(value); setError(null); setWait({ until: 0, minutes: 15 }); }} />
   );
@@ -177,7 +178,7 @@ export default function SignIn({ onDone, onLeave, next, resume = false, fromProv
   );
 
   if (step === "code") return (
-    <CodeStep phone={phone} channel={channel} sms={status.sms} testCode={testCode} resendAt={resendAt} sending={busy} sendError={error}
+    <CodeStep phone={phone} channel={channel} testCode={testCode} resendAt={resendAt} sending={busy} sendError={error}
       onVerify={verify} onResend={send} onBack={toPhone} onLocked={lock} onExpired={restart} />
   );
 
@@ -212,16 +213,16 @@ export default function SignIn({ onDone, onLeave, next, resume = false, fromProv
 
   return (
     <ProfileStep draft={draft} phone={phone} form={form} errors={errors} busy={busy} alert={error}
-      onPhone={setPhone} onForm={setForm} onErrors={setErrors} onBack={() => (draft ? restart("") : goTo("phone"))}
-      onSubmit={() => void (draft ? send("WHATSAPP") : finish(() => accountApi.signUp(form)))} />
+      via={offered} onPhone={setPhone} onForm={setForm} onErrors={setErrors} onBack={() => (draft ? restart("") : goTo("phone"))}
+      onSubmit={() => void (draft ? send(offered) : finish(() => accountApi.signUp(form)))} />
   );
 }
 
 /** Apple lets people hide their address behind a relay of its own. */
 export const shownEmail = (email: string | null) => (email?.endsWith("@privaterelay.appleid.com") ? "Correo oculto por Apple" : email);
 
-function PhoneStep({ phone, onPhone, busy, alert, waitUntil, onSend, onLeave, providers, next, onLeaveForProvider }: {
-  phone: string; onPhone: (value: string) => void; busy: boolean; alert: string | null; waitUntil: number; onSend: () => void; onLeave: () => void;
+function PhoneStep({ phone, via, onPhone, busy, alert, waitUntil, onSend, onLeave, providers, next, onLeaveForProvider }: {
+  phone: string; via: CodeChannel; onPhone: (value: string) => void; busy: boolean; alert: string | null; waitUntil: number; onSend: () => void; onLeave: () => void;
   providers: OauthProvider[]; next?: string; onLeaveForProvider: () => void;
 }) {
   const [invalid, setInvalid] = useState(false);
@@ -251,7 +252,7 @@ function PhoneStep({ phone, onPhone, busy, alert, waitUntil, onSend, onLeave, pr
           <PhoneField value={phone} invalid={invalid} disabled={busy} help="Lo usamos para tu ingreso. También lo ven la tienda y el repartidor de tus pedidos."
             onBlur={() => setInvalid(phone.length > 0 && !ready)} onChange={(value) => { setInvalid(false); onPhone(value); }} />
           <button type="submit" className={s.primary} disabled={!ready || busy || waiting}>
-            {busy ? <><span className={s.spinner} aria-hidden="true" />Enviando código…</> : "Enviar código por WhatsApp"}
+            {busy ? <><span className={s.spinner} aria-hidden="true" />Enviando código…</> : `Enviar código por ${CHANNEL_NAME[via]}`}
           </button>
         </div>
         {providers.length > 0 && <>
@@ -267,8 +268,8 @@ function PhoneStep({ phone, onPhone, busy, alert, waitUntil, onSend, onLeave, pr
   );
 }
 
-function CodeStep({ phone, channel, sms, testCode, resendAt, sending, sendError, onVerify, onResend, onBack, onLocked, onExpired }: {
-  phone: string; channel: CodeChannel; sms: boolean; testCode?: string; resendAt: number; sending: boolean; sendError: string | null;
+function CodeStep({ phone, channel, testCode, resendAt, sending, sendError, onVerify, onResend, onBack, onLocked, onExpired }: {
+  phone: string; channel: CodeChannel; testCode?: string; resendAt: number; sending: boolean; sendError: string | null;
   onResend: (channel: CodeChannel) => Promise<boolean>; onBack: () => void; onLocked: (seconds: number) => void; onExpired: (message: string) => void;
   /** Checks the code and goes on to the next step. */ onVerify: (code: string) => Promise<void>;
 }) {
@@ -313,15 +314,14 @@ function CodeStep({ phone, channel, sms, testCode, resendAt, sending, sendError,
   }
 
   const problem = error ?? sendError;
-  const resend: { via: CodeChannel; label: string; icon: IconName }[] = [{ via: "WHATSAPP", label: "Enviar otro por WhatsApp", icon: "chat" }];
-  if (sms) resend.push({ via: "SMS", label: "Enviar por SMS", icon: "sms" });
+  const resend: { via: CodeChannel; label: string; icon: IconName }[] = [{ via: channel, label: `Enviar otro por ${CHANNEL_NAME[channel]}`, icon: channel === "SMS" ? "sms" : "chat" }];
 
   return (
     <form className={s.flow} noValidate onSubmit={(event) => void confirm(event)}>
       <div className={`${s.content} ${s.codeContent}`}>
         <button type="button" className={s.round} aria-label="Volver al celular" disabled={busy} onClick={onBack}><Icon name="back" /></button>
         <Head title="Ingresa tu código" textId={`${id}-sent`}>
-          Enviamos un código de 6 dígitos por {channel === "SMS" ? "SMS" : "WhatsApp"} al número terminado en {phone.slice(-4)}.{expired ? "" : " Vence en 5 minutos."}
+          Enviamos un código de 6 dígitos por {CHANNEL_NAME[channel]} al número terminado en {phone.slice(-4)}.{expired ? "" : " Vence en 5 minutos."}
         </Head>
         <div className={s.codeBlock}>
           <div className={s.boxes} data-invalid={Boolean(error)}>
@@ -362,8 +362,8 @@ function emailProblem(email: string) {
 }
 
 /** «Completa tus datos»: after the phone code, or with what Google or Apple told us and the phone still to confirm. */
-function ProfileStep({ draft, phone, form, errors, busy, alert, onPhone, onForm, onErrors, onBack, onSubmit }: {
-  draft: OauthDraft | null; phone: string; form: ProfileForm; errors: ProfileErrors; busy: boolean; alert: string | null;
+function ProfileStep({ draft, via, phone, form, errors, busy, alert, onPhone, onForm, onErrors, onBack, onSubmit }: {
+  draft: OauthDraft | null; via: CodeChannel; phone: string; form: ProfileForm; errors: ProfileErrors; busy: boolean; alert: string | null;
   onPhone: (value: string) => void; onForm: (form: ProfileForm) => void; onErrors: (errors: ProfileErrors) => void; onBack: () => void; onSubmit: () => void;
 }) {
   const id = useId();
@@ -447,7 +447,7 @@ function ProfileStep({ draft, phone, form, errors, busy, alert, onPhone, onForm,
       </div>
       <div className={s.actions}>
         <button type="submit" className={s.primary} disabled={busy}>
-          {busy ? <><span className={s.spinner} aria-hidden="true" />{draft ? "Enviando código…" : "Creando tu cuenta…"}</> : draft ? "Enviar código por WhatsApp" : "Crear mi cuenta"}
+          {busy ? <><span className={s.spinner} aria-hidden="true" />{draft ? "Enviando código…" : "Creando tu cuenta…"}</> : draft ? `Enviar código por ${CHANNEL_NAME[via]}` : "Crear mi cuenta"}
         </button>
       </div>
     </form>

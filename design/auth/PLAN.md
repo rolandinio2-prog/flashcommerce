@@ -6,7 +6,7 @@ Plan aprobado por el usuario el 2026-12-15. Reglas de seguridad: skill `fc-auth-
 - Una sola cuenta de FastPay para todas las tiendas. Hoy la cuenta es por tienda, con celular y PIN, y el celular no se verifica.
 - Solo compradores por ahora. Cajeros y repartidores siguen con su código y contraseña.
 - Métodos: celular +591, Google y Apple.
-- El código llega solo por WhatsApp, directo con Meta. No hay SMS (decisión del usuario, 2026-12-16).
+- El código llega por SMS con Twilio (decisión del usuario, 2026-12-16, que reemplaza la de solo WhatsApp del mismo día). WhatsApp queda programado y apagado para más adelante, igual que las promociones por WhatsApp.
 - Correo opcional al entrar con celular. No se piden CI ni fecha de nacimiento.
 - Comprar como invitado sigue disponible.
 - Se amplían las sesiones propias de la API, sin Supabase Auth.
@@ -42,7 +42,7 @@ Segunda fila, y=5300:
 | Ingresar, enviando código | aQTP2 |
 | Ingresar, no se pudo enviar | yJsAS |
 | Ingresar, límite de envíos | piKJs |
-| Código de ingreso, por SMS (no se usa) | D6U522 |
+| Código de ingreso, por SMS | D6U522 |
 | Código de ingreso, confirmando | Qk4cW |
 | Código de ingreso, vencido | XB5iY |
 | Completa tus datos, con Apple | Bojwk |
@@ -69,7 +69,7 @@ Al volver, el carrito y el checkout quedan como estaban.
 ## Etapas
 1. Diseño en Pencil. Hecho.
 2. Base: cuenta única, sesiones, IP real detrás de nginx y páginas legales. Hecho (PR #158).
-3. Celular: WhatsApp y paso de las cuentas con PIN. Hecho (PR #165), apagado mientras no haya proveedor (ver «Etapa 3»).
+3. Celular: código por SMS y paso de las cuentas con PIN. Hecho (PR #165), apagado mientras no haya proveedor (ver «Etapa 3»).
 4. Google y Apple en la web. En código, apagado mientras no estén los accesos (ver «Etapa 4»).
 5. Google y Apple en las apps, con versión nueva.
 6. Eliminar cuenta, pruebas e2e, `security-review` y revisión de Apple.
@@ -90,7 +90,10 @@ Al volver, el carrito y el checkout quedan como estaban.
 - **Interruptor:** `CUSTOMER_CODE_PROVIDER`.
   - Vacío: apagado. La tienda sigue con su PIN y no aparece ningún acceso nuevo.
   - `simulated`: no envía nada y la pantalla muestra el código. Solo local y staging; en producción la API no arranca.
-  - `whatsapp`: envía con la API de Meta.
+  - `sms`: envía con Twilio. Es el canal elegido.
+  - `whatsapp`: envía con la API de Meta. Apagado, para más adelante.
+- Se ofrece un solo canal a la vez. `GET /account/status` lo dice en `channel` y las pantallas lo nombran: «Enviar código por SMS», «Enviamos un código de 6 dígitos por SMS».
+- Twilio: `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` y `TWILIO_MESSAGING_SERVICE_SID` (o `TWILIO_FROM`). Opcional: `CUSTOMER_CODE_DAILY_SMS` (300). El texto empieza con «Tu código de FastPay es…», porque en Bolivia algunos operadores cambian el nombre del remitente por un número. En Twilio, los permisos geográficos de SMS permiten solo Bolivia.
 - Variables: `CUSTOMER_CODE_SECRET` (32 caracteres o más); para WhatsApp, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_CODE_TEMPLATE`, `WHATSAPP_TEMPLATE_LANGUAGE` (`es`) y `WHATSAPP_API_VERSION` (`v27.0`). Opcionales: `CUSTOMER_CODE_DAILY_WHATSAPP` (1000) y `CUSTOMER_CODE_ALERT_EMAIL`.
 - La plantilla de Meta es de categoría autenticación, con botón de copiar código.
 - Con el ingreso encendido, el invitado da solo nombre y celular; ya no crea un PIN.
@@ -139,7 +142,7 @@ Al volver, el carrito y el checkout quedan como estaban.
 ## Pendiente del usuario
 - Nombre legal, NIT, domicilio y contacto para pedidos sobre datos personales: sin eso no se publican las páginas legales.
 - Definir qué pasa con un pedido pagado con QR y cancelado: hoy las devoluciones solo aceptan pedidos completados.
-- Verificar la empresa en Meta y dedicar un número a WhatsApp.
+- Cuenta de Twilio de pago para producción. Meta (verificación, número y plantilla) solo cuando se encienda WhatsApp.
 - Crear los accesos de Google y Apple: pasos en `ACCESOS-GOOGLE-APPLE.md`.
 - Textos de Términos y Política de privacidad.
 - Confirmar con contador o abogado qué datos de compras se conservan al eliminar una cuenta, y por cuánto tiempo.

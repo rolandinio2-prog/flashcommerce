@@ -1,6 +1,6 @@
 ---
 name: fc-auth-seguridad
-description: Reglas de seguridad de la cuenta del comprador de FastPay — ingreso y registro con celular (código por WhatsApp), Google y Apple, sesiones, unión de cuentas, cambio de celular o correo, eliminación de cuenta y datos personales. Úsala antes de diseñar, programar o revisar cualquier cosa de login, registro, OTP, código de verificación, PIN, «Completa tus datos», «Mi cuenta», sesiones, límites de intentos, OAuth, Sign in with Apple o Google, customer_accounts o customer_sessions, en apps/api, apps/customer y apps/mobile-customer.
+description: Reglas de seguridad de la cuenta del comprador de FastPay — ingreso y registro con celular (código por SMS), Google y Apple, sesiones, unión de cuentas, cambio de celular o correo, eliminación de cuenta y datos personales. Úsala antes de diseñar, programar o revisar cualquier cosa de login, registro, OTP, código de verificación, PIN, «Completa tus datos», «Mi cuenta», sesiones, límites de intentos, OAuth, Sign in with Apple o Google, customer_accounts o customer_sessions, en apps/api, apps/customer y apps/mobile-customer.
 ---
 
 # Cuenta del comprador: ingreso y seguridad
@@ -14,7 +14,7 @@ Comprueba el código antes de confiar en esta tabla; es del 2026-12-16.
 | Pieza | Estado |
 |---|---|
 | Celular + PIN de 6 dígitos, **por tienda** (`customer_accounts.tenant_id`) | Existe: `apps/api/src/commerce/order/customer-recovery.service.ts` |
-| Código al celular (WhatsApp) | Existe, apagado sin `CUSTOMER_CODE_PROVIDER`: `phone-code*.ts` en `apps/api/src/customer-account` |
+| Código al celular (SMS con Twilio; WhatsApp apagado) | Existe, apagado sin `CUSTOMER_CODE_PROVIDER`: `phone-code*.ts` en `apps/api/src/customer-account` |
 | Pasar las cuentas con PIN a la cuenta única | Existe: `store-account.service.ts` |
 | Cuenta única y sus sesiones | Existe: `apps/api/src/customer-account`, tablas `fastpay_customer*` |
 | Google y Apple en la web | Existen, apagados sin sus accesos: `oauth-*.ts` en `apps/api/src/customer-account` |
@@ -28,7 +28,7 @@ Comprueba el código antes de confiar en esta tabla; es del 2026-12-16.
 
 - Primero, solo compradores. Cajeros y repartidores siguen con su código y contraseña. Los dueños de tienda podrán sumar Google después.
 - Métodos: celular, Google y Apple. Facebook y LinkedIn no.
-- El código va solo por WhatsApp, directo con Meta. Sin SMS (2026-12-16).
+- El código va por SMS con Twilio (2026-12-16). WhatsApp está programado y apagado. Se ofrece un solo canal a la vez; nunca registres el número ni el texto de error del proveedor.
 - Al entrar con celular, el correo es opcional.
 - Se amplían las sesiones propias de la API. No se migra a Supabase Auth.
 

@@ -62,6 +62,8 @@ export class CustomerSignInController {
     return {
       phoneSignIn: channels.length > 0,
       sms: channels.includes('SMS'),
+      /** Where the code goes; the pages name it. */
+      channel: channels[0] ?? null,
       // They need the phone code, and a return address registered with the provider.
       providers:
         channels.length && signInOrigin(request)
@@ -82,8 +84,10 @@ export class CustomerSignInController {
     return this.codes.send(
       this.codes.phone(body?.phone),
       'LOGIN',
-      body?.channel === 'SMS' ? 'SMS' : 'WHATSAPP',
       clientIpKey(request.ip),
+      body?.channel === 'SMS' || body?.channel === 'WHATSAPP'
+        ? body.channel
+        : undefined,
     );
   }
 

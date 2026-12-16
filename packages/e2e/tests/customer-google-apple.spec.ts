@@ -64,7 +64,7 @@ async function fillProfile(page: Page, phone: string) {
   await expect(page.getByRole('heading', { name: 'Completa tus datos' })).toBeVisible();
   await page.getByLabel('Celular').fill(phone);
   await page.getByLabel(/Acepto los Términos/).check();
-  await page.getByRole('button', { name: 'Enviar código por WhatsApp' }).click();
+  await page.getByRole('button', { name: 'Enviar código por SMS' }).click();
 }
 const signOut = async (page: Page) => {
   await page.goto('/cuenta');
@@ -80,7 +80,7 @@ test('a new buyer signs up with Google and next time enters directly', async ({ 
   await expect(page.getByLabel('Correo')).toHaveValue(email);
   await expect(page.getByLabel('Correo')).not.toBeEditable();
 
-  await page.getByRole('button', { name: 'Enviar código por WhatsApp' }).click();
+  await page.getByRole('button', { name: 'Enviar código por SMS' }).click();
   await expect(page.getByText('Escribe un celular de Bolivia')).toBeVisible();
   await expect(page.getByText('Acepta los términos para crear tu cuenta.')).toBeVisible();
   // The button is far below on a small phone: a failure must be seen and read.
@@ -90,7 +90,7 @@ test('a new buyer signs up with Google and next time enters directly', async ({ 
   const problem = page.getByRole('alert').filter({ hasText: 'No pudimos conectarnos' });
   await expect(problem).toBeInViewport();
   await expect(problem).toBeFocused();
-  await page.getByRole('button', { name: 'Enviar código por WhatsApp' }).click();
+  await page.getByRole('button', { name: 'Enviar código por SMS' }).click();
   await typeCode(page);
   await expect(page).toHaveURL(/\/cuenta$/);
   await expect(page.getByText('Celular y Google, 1 dispositivo')).toBeVisible();
@@ -108,7 +108,7 @@ test('Apple with a hidden email joins the account that phone already has', async
   const phone = newPhone();
   await page.goto('/ingresar?next=/cuenta');
   await page.getByLabel('Celular').fill(phone);
-  await page.getByRole('button', { name: 'Enviar código por WhatsApp' }).click();
+  await page.getByRole('button', { name: 'Enviar código por SMS' }).click();
   await typeCode(page);
   await page.getByLabel('Nombre').fill('Ana');
   await page.getByLabel('Apellido').fill('Rojas');
@@ -162,7 +162,7 @@ test('the same email as another buyer does not open their account', async ({ pag
   expect(link.status()).toBe(401);
   await page.getByLabel('Celular').fill(phone);
   await page.getByLabel(/Acepto los Términos/).check();
-  await page.getByRole('button', { name: 'Enviar código por WhatsApp' }).click();
+  await page.getByRole('button', { name: 'Enviar código por SMS' }).click();
   await expect(page.getByRole('heading', { name: 'Ingresa tu código' })).toBeVisible();
   expect((await page.request.post('/api/v1/account/oauth/link', { headers: { Origin: env.baseUrl }, data: {} })).status()).toBe(401);
 });
