@@ -718,3 +718,4 @@ Desvíos:
 - Desvío: los pagos en revisión o fallidos no tienen hora guardada, así que no salen en el historial; se ven en el recuadro «Pago».
 - Desvío: el panel sigue sin los títulos «Cliente» y «Productos» ni la línea «Total pagado con QR»; el total está arriba, junto al número.
 - Validador (2026-12-16): APROBADO CON OBSERVACIONES. Corregido: foco al reintentar y bajo la barra fija, espacio antes de la barra, horas alineadas y contraste de la acción apagada.
+- 2026-12-17: en pantallas de 400 px de alto o menos (un celular de costado), la barra de botones deja de estar fija y va al final del panel, para no tapar el pedido.
