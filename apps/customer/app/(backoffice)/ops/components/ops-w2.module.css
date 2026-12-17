@@ -99,6 +99,8 @@
 .panelActions > div, .panelActions > p { flex-basis: 100%; }
 .panelActions button { min-height: 52px; border-radius: 12px; font-size: 15px; font-weight: 600; }
 /* A disabled action is the only text that says what the order waits for: it must be readable. */
+/* Very low screens (a phone turned sideways): a fixed bar would cover most of the panel, so it goes at the end. */
+@media (max-height: 400px) { .panel { scroll-padding-bottom: 0; } .panelActions { position: static; } }
 .panelActions button:disabled { background: var(--linea); color: var(--piedra); opacity: 1; }
 .detail .orderNumber, .detail h2 { font-size: 26px; font-weight: 700; margin: 0; }
 

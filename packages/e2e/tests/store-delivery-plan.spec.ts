@@ -122,6 +122,12 @@ test('plan Tienda: own delivery, no FastPay drivers until the upgrade is paid', 
     const viewport = page.viewportSize()!;
     await page.setViewportSize({ width: 1024, height: 420 });
     await expect(page.getByRole('dialog', { name: /^Pedido #/ }).getByRole('button', { name: 'Marcar como entregado' })).toBeInViewport({ ratio: 1 });
+    // On a very low screen the bar goes at the end of the panel, so it never covers the order.
+    await page.setViewportSize({ width: 844, height: 390 });
+    const done = page.getByRole('dialog', { name: /^Pedido #/ }).getByRole('button', { name: 'Marcar como entregado' });
+    expect(await done.evaluate((b) => getComputedStyle(b.parentElement!.closest('[class*="panelActions"]')!).position)).toBe('static');
+    await done.scrollIntoViewIfNeeded();
+    await expect(done).toBeInViewport({ ratio: 1 });
     await page.setViewportSize(viewport);
     // kj7kT: the same dialog that sent it changes its data.
     await page.getByRole('button', { name: 'Cambiar datos del envío' }).last().click();
