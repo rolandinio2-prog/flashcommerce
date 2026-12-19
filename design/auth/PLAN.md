@@ -139,12 +139,21 @@ Al volver, el carrito y el checkout quedan como estaban.
 - Seguridad (2026-12-16): sin hallazgos. Si alguien abandona «Completa tus datos», Apple no vuelve a dar su nombre y tendrá que escribirlo.
 - Diseño (2026-12-16): RECHAZADO por un error que no se veía a 360 px y foco perdido en tres pasos. Todo corregido; el validador no volvió a revisar.
 
+## Textos legales (2026-12-18)
+- Textos completos en `/terminos` y `/privacidad`, versión 2026-12-18. Siguen como borrador. Reglas en la skill `fc-textos-legales`.
+- Empresa y contacto en `COMPANY` (`apps/customer/lib/legal.ts`): `soporte@` para reclamos y `privacidad@` para datos personales.
+- Decisiones del usuario: devolver el 100 % de un pedido pagado con QR que se cancela, edad mínima de 18 años y borrar las ubicaciones de los repartidores a los 90 días.
+
+### Falta en el código antes de publicarlos
+- Devolver un pedido pagado con QR y cancelado: hoy las devoluciones solo aceptan pedidos completados.
+- Borrar las ubicaciones de los repartidores a los 90 días: hoy no se borran.
+- Eliminar la cuenta y dejar las promociones: el texto dice que se piden por correo. Falta definir cómo lo hace el equipo.
+- Las tiendas ya aceptan los Términos al crearse, pero no ven los enlaces mientras son borrador. Al publicarlos, hay que pedirles que los acepten de nuevo.
+
 ## Pendiente del usuario
-- Nombre legal, NIT, domicilio y contacto para pedidos sobre datos personales: sin eso no se publican las páginas legales.
-- Definir qué pasa con un pedido pagado con QR y cancelado: hoy las devoluciones solo aceptan pedidos completados.
 - Cuenta de Twilio de pago para producción. Meta (verificación, número y plantilla) solo cuando se encienda WhatsApp.
 - Crear los accesos de Google y Apple: pasos en `ACCESOS-GOOGLE-APPLE.md`.
-- Textos de Términos y Política de privacidad.
+- Revisión de Términos y Política de privacidad por un abogado, y aprobación del usuario.
 - Confirmar con contador o abogado qué datos de compras se conservan al eliminar una cuenta, y por cuánto tiempo.
 
 ## Notas para el código
