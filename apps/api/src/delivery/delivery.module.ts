@@ -14,6 +14,7 @@ import { CourierSettlementController } from './courier/courier-settlement.contro
 import { CourierCashService } from './courier/courier-cash.service';
 import { CourierCashController } from './courier/courier-cash.controller';
 import { DriverDeliveryService } from './driver-delivery.service';
+import { DriverLocationRetentionService } from './driver-location-retention.service';
 import { DeliveryOpsService } from './delivery-ops.service';
 import { DeliveryPublicTrackingService } from './delivery-public-tracking.service';
 import { DeliveryDispatchQueueService } from './delivery-dispatch-queue.service';
@@ -66,6 +67,7 @@ import { DeliveryMonitorRealtimeSessionService } from './delivery-monitor-realti
     DeliveryRoutingService,
     DeliveryCheckoutService,
     DriverDeliveryService,
+    DriverLocationRetentionService,
     DriverPayoutAccountService,
     DeliveryOpsService,
     DeliveryPublicTrackingService,
