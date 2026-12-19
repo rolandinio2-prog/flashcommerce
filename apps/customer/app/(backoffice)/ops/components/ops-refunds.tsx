@@ -14,6 +14,7 @@ import r from "./ops-refunds.module.css";
 // LQ5 «Registrar devolución» (Pencil hbQQN / EN8v4 / aJ6AY): QR-paid orders delivered in the last
 // 7 days. The business registers a return; FastPay transfers it to the customer in the daily cut,
 // takes it from the business balance and gives back the proportional commission.
+// Orders cancelled after being paid come first: everything paid goes back, with no deadline.
 
 const TZ = "America/La_Paz";
 const time = (v: string) => new Date(v).toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: TZ });
@@ -35,6 +36,7 @@ const BANKS = ["Banco Nacional de Bolivia", "Banco Mercantil Santa Cruz", "Banco
 
 /** Same rule as the API (refund-rules.ts): lines at their share after the discount; commission proportional. */
 function preview(order: RefundableOrder, qty: Record<string, number>) {
+  if (order.cancelled) return { amount: order.paidAmount, commission: order.commission, net: cents(order.paidAmount - order.commission), rate: null };
   const base = Math.max(order.subtotal - order.discountTotal, 0);
   const factor = order.subtotal > 0 ? base / order.subtotal : 0;
   const raw = order.items.reduce((t, i) => t + (qty[i.id] ? (i.lineTotal * qty[i.id]) / i.quantity : 0), 0);
@@ -76,15 +78,16 @@ export default function OpsRefunds() {
 
   return (
     <>
-      <p className={r.listHint}>Pedidos pagados con QR y entregados en los últimos {data.days} días. Ábrelos para registrar una devolución.</p>
+      <p className={r.listHint}>Pedidos pagados con QR: los cancelados que falta devolver y los entregados en los últimos {data.days} días. Ábrelos para registrar una devolución.</p>
       {data.orders.length === 0 ? (
-        <div className={s.empty}>No hay pedidos pagados con QR entregados en los últimos {data.days} días.</div>
+        <div className={s.empty}>No hay pedidos cancelados por devolver ni entregados en los últimos {data.days} días.</div>
       ) : (
         <div className={r.list}>
           {data.orders.map((o) => (
-            <button key={o.id} type="button" className={s.cashRow} onClick={(e) => { opener.current = e.currentTarget; setOpenId(o.id); setForm(false); }}>
+            <button key={o.id} type="button" className={`${s.cashRow} ${r.row}`} onClick={(e) => { opener.current = e.currentTarget; setOpenId(o.id); setForm(false); }}>
               <span className={s.cashRowNumber}>#{o.orderNumber}</span>
-              <span className={s.cashRowText}>{o.customerName ?? "Cliente"}, entregado {when(o.doneAt)}</span>
+              <span className={`${s.cashRowText} ${r.rowText}`}>{o.customerName ?? "Cliente"}, {o.cancelled ? "cancelado" : "entregado"} {when(o.doneAt)}</span>
+              {o.cancelled && !o.refund && <span className={`${r.chip} ${r.chipDue}`}>Falta devolver</span>}
               {o.refund && <span className={`${r.chip} ${o.refund.status === "PAID" ? r.chipOk : ""}`}>{o.refund.status === "PAID" ? "Devuelto" : "Devolución registrada"}</span>}
               <span className={s.cashRowTotal}>{formatMoney(o.total)}</span>
             </button>
@@ -120,12 +123,12 @@ function OrderView({ order, onRefund }: { order: RefundableOrder; onRefund: () =
   const f = order.refund;
   return (
     <>
-      <p className={r.sub}>{TYPE[order.orderType] ?? "Pedido"}. Entregado {when(order.doneAt)}.</p>
+      <p className={r.sub}>{TYPE[order.orderType] ?? "Pedido"}. {order.cancelled ? "Cancelado" : "Entregado"} {when(order.doneAt)}.</p>
       {f ? (
         <div className={`${r.notice} ${r.noticeOk}`}>
           <p className={r.noticeTitle}>{f.status === "PAID" ? `Devuelto, ${formatMoney(f.amount)}` : `Devolución registrada, ${formatMoney(f.amount)}`}</p>
           <p className={r.noticeText}>
-            {f.items.map((i) => `${i.quantity} ${i.name}`).join(", ")}. {f.reason}.{" "}
+            {order.cancelled ? "Todo lo que pagó" : f.items.map((i) => `${i.quantity} ${i.name}`).join(", ")}. {f.reason}.{" "}
             {f.status === "PAID"
               ? `FastPay le transfirió a ${f.holderName}${f.paidAt ? ` el ${longDay(dayKey(f.paidAt))}` : ""}.`
               : `FastPay le transfiere a ${f.holderName} en el próximo depósito y descontamos ${formatMoney(cents(f.amount - f.commissionReturned))} de tu saldo.`}
@@ -133,11 +136,13 @@ function OrderView({ order, onRefund }: { order: RefundableOrder; onRefund: () =
         </div>
       ) : (
         <div className={r.notice}>
-          <p className={r.noticeTitle}>Pagado con QR</p>
+          <p className={r.noticeTitle}>{order.cancelled ? `Falta devolver ${formatMoney(order.paidAmount)}` : "Pagado con QR"}</p>
           <p className={r.noticeText}>
-            {order.canRefund
-              ? `Si algo salió mal, registra una devolución hasta el ${longDay(order.deadline)}. FastPay le transfiere al cliente y lo descuenta de tu saldo.`
-              : `El plazo para devolver este pedido terminó el ${longDay(order.deadline)}.`}
+            {order.cancelled
+              ? "El cliente ya había pagado con QR. Pídele los datos de su cuenta y registra la devolución. FastPay le transfiere todo lo que pagó y lo descuenta de tu saldo."
+              : order.canRefund
+              ? `Si algo salió mal, registra una devolución hasta el ${longDay(order.deadline ?? today())}. FastPay le transfiere al cliente y lo descuenta de tu saldo.`
+              : `El plazo para devolver este pedido terminó el ${longDay(order.deadline ?? today())}.`}
           </p>
         </div>
       )}
@@ -161,12 +166,12 @@ function OrderView({ order, onRefund }: { order: RefundableOrder; onRefund: () =
         {order.history.map((h, i) => (
           <div key={i} className={r.event}><time dateTime={h.at}>{time(h.at)}</time><span>{h.status === "COMPLETED" && order.driverName ? `Entregado por ${order.driverName}` : EVENT[h.status] ?? h.status}</span></div>
         ))}
-        {!order.history.some((h) => h.status === "COMPLETED") && <div className={r.event}><time dateTime={order.doneAt}>{time(order.doneAt)}</time><span>{order.driverName ? `Entregado por ${order.driverName}` : "Entregado"}</span></div>}
+        {!order.cancelled && !order.history.some((h) => h.status === "COMPLETED") && <div className={r.event}><time dateTime={order.doneAt}>{time(order.doneAt)}</time><span>{order.driverName ? `Entregado por ${order.driverName}` : "Entregado"}</span></div>}
         {f && <div className={r.event}><time dateTime={f.createdAt}>{time(f.createdAt)}</time><span>Devolución registrada{f.createdBy ? ` por ${f.createdBy}` : ""}</span></div>}
       </div>
       {order.canRefund && (
         <div className={r.actions}>
-          <button type="button" className={r.btnOutline} onClick={onRefund}>Registrar devolución</button>
+          <button type="button" className={order.cancelled ? r.btnPrimary : r.btnOutline} onClick={onRefund}>Registrar devolución</button>
         </div>
       )}
     </>
@@ -204,8 +209,9 @@ function RefundForm({ order, reasons, onCancel, onDone }: { order: RefundableOrd
     <>
       <p className={r.sub}>{order.customerName ?? "Cliente"}. Pagado con QR {order.paidAt ? when(order.paidAt) : ""}.</p>
       <fieldset className={r.section} style={{ border: 0, padding: 0, margin: "0 0 20px" }}>
-        <legend className={r.label}>Qué devuelves</legend>
+        <legend className={r.label}>{order.cancelled ? "Se devuelve todo el pedido" : "Qué devuelves"}</legend>
         {order.items.map((i) => {
+          if (order.cancelled) return <div key={i.id} className={r.line}><span>{i.quantity} {i.name}</span><span>{formatMoney(i.lineTotal)}</span></div>;
           const on = (qty[i.id] ?? 0) > 0;
           return (
             <div key={i.id} className={r.pickRow}>
@@ -221,14 +227,16 @@ function RefundForm({ order, reasons, onCancel, onDone }: { order: RefundableOrd
             </div>
           );
         })}
-        {order.deliveryFee > 0 && <p className={r.help}>El envío no se devuelve: el viaje se hizo.</p>}
+        {order.cancelled && order.discountTotal > 0 && <div className={r.line}><span>Descuento</span><span>− {formatMoney(order.discountTotal)}</span></div>}
+        {order.cancelled && order.deliveryFee > 0 && <div className={r.line}><span>Envío</span><span>{formatMoney(order.deliveryFee)}</span></div>}
+        {!order.cancelled && order.deliveryFee > 0 && <p className={r.help}>El envío no se devuelve: el viaje se hizo.</p>}
       </fieldset>
-      <div className={r.section}>
+      {!order.cancelled && <div className={r.section}>
         <label className={r.label} htmlFor="refund-reason">Motivo</label>
         <select id="refund-reason" className={r.select} value={reason} onChange={(e) => setReason(e.target.value)}>
           {reasons.map((x) => <option key={x}>{x}</option>)}
         </select>
-      </div>
+      </div>}
       <fieldset className={r.section} style={{ border: 0, padding: 0, margin: "0 0 20px" }}>
         <legend className={r.label}>Cuenta del cliente para la transferencia</legend>
         <div className={r.fields}>
@@ -242,7 +250,7 @@ function RefundForm({ order, reasons, onCancel, onDone }: { order: RefundableOrd
       </fieldset>
       <div className={r.summary} aria-live="polite">
         <div className={r.line}><span>Le transferimos a {first}</span><span>{formatMoney(p.amount)}</span></div>
-        <div className={r.line}><span>Te devolvemos la comisión, {String(p.rate).replace(".", ",")} %</span><span>+ {formatMoney(p.commission)}</span></div>
+        <div className={r.line}><span>Te devolvemos la comisión{p.rate === null ? " completa" : `, ${String(p.rate).replace(".", ",")} %`}</span><span>+ {formatMoney(p.commission)}</span></div>
         <div className={`${r.line} ${r.summaryStrong}`}><span>Se descuenta de tu saldo</span><strong>{formatMoney(p.net)}</strong></div>
         <p className={r.help}>La transferencia sale en el próximo depósito de FastPay.</p>
       </div>

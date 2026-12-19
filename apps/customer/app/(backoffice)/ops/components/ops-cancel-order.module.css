@@ -1,0 +1,11 @@
+/* «Cancelar pedido» in the order panel: tokens come from the Ops shell (ops-w2.module.css). */
+.open, .keep, .yes { min-height: 52px; padding: 0 12px; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.open, .keep { border: 1px solid var(--linea); background: var(--blanco); color: var(--tinta); }
+.yes { border: 0; background: var(--primario); color: var(--blanco); }
+.confirm { display: flex; flex-direction: column; gap: 8px; }
+.title { margin: 0; font-size: 16px; font-weight: 600; color: var(--tinta); }
+.text { margin: 0; font-size: 14px; line-height: 1.5; color: var(--tinta); }
+.error { margin: 0; padding: 12px; border-radius: 12px; background: var(--primario-suave); color: var(--primario-texto); font-size: 13px; }
+.buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+.done { margin: 0 0 16px; padding: 16px; border-radius: 14px; background: var(--blanco); border: 1px solid var(--linea); font-size: 14px; font-weight: 600; line-height: 1.5; color: var(--tinta); }
+.done:focus-visible, .open:focus-visible, .keep:focus-visible, .yes:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }

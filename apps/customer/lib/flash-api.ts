@@ -404,6 +404,7 @@ export interface OrderRefundInfo {
 }
 
 export interface CreatedOrder {
+  paidWithQr?: boolean;
   refund?: OrderRefundInfo | null;
   id: string;
   orderNumber: string;
@@ -1401,6 +1402,8 @@ export interface OperationalOrder {
   paymentStatus: OrderPaymentStatus;
   /** The customer chose cash on delivery: the driver collects it, preparation is not blocked. */
   cashOnDelivery?: boolean;
+  /** Paid by QR: cancelling it means returning the money. */
+  paidWithQr?: boolean;
   /** V5: the city of a courier shipment (null when it is not one). */
   shipCity?: string | null;
   orderOrigin: OrderOrigin;
@@ -1689,11 +1692,16 @@ export interface RefundableOrder {
   total: number;
   currency: string;
   commission: number;
+  /** Cancelled after being paid: everything paid goes back, with no deadline. */
+  cancelled: boolean;
+  paidAmount: number;
+  /** When it was delivered, completed or cancelled. */
   doneAt: string;
   paidAt: string | null;
   /** The driver who delivered it, for «Entregado por …». */
   driverName?: string | null;
-  deadline: string;
+  /** null when cancelled. */
+  deadline: string | null;
   items: { id: string; name: string; quantity: number; lineTotal: number }[];
   history: { at: string; status: string }[];
   canRefund: boolean;

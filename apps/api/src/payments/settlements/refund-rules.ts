@@ -22,6 +22,9 @@ export interface RefundPick {
   quantity: number;
 }
 
+/** The reason stored when the order was cancelled after being paid by QR. */
+export const CANCELLED_REASON = 'El pedido se canceló';
+
 const cents = (v: number) => Math.round(v * 100) / 100;
 
 /**
@@ -74,6 +77,28 @@ export function computeRefund(
       name: c.name,
       quantity: c.quantity,
       amount: cents(c.amount * factor),
+    })),
+  };
+}
+
+/**
+ * An order cancelled after being paid by QR: the customer gets back everything paid, delivery fee
+ * included, and the business its whole commission, so its balance ends at zero for that order.
+ */
+export function computeCancelledRefund(
+  lines: RefundLine[],
+  order: { paid: number; commission: number },
+) {
+  const amount = cents(order.paid);
+  if (amount <= 0) throw new Error('Esta devolución no tiene monto.');
+  return {
+    amount,
+    commissionReturned: Math.min(cents(order.commission), amount),
+    items: lines.map((l) => ({
+      orderItemId: l.id,
+      name: l.name,
+      quantity: l.quantity,
+      amount: cents(l.lineTotal),
     })),
   };
 }

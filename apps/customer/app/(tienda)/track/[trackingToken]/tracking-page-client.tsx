@@ -232,12 +232,12 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
         <p className={styles.bandEta}>{refundDone
           ?`Te transferimos ${formatMoney(refund.amount,order.currency)} el ${new Date(refund.paidAt!).toLocaleDateString('es-BO',{day:'numeric',month:'long',timeZone:'America/La_Paz'})} a tu cuenta del ${refundBank} terminada en ${refund.lastDigits}.`
           :`${order.tenant.name||order.branch.name||'La tienda'} te devuelve ${formatMoney(refund.amount,order.currency)}. Te los transferimos en el próximo depósito a tu cuenta del ${refundBank} terminada en ${refund.lastDigits}.`}</p>
-        <ol className={styles.steps} aria-label="Progreso de la devolución">{['Entregado','Devolución','Devuelto'].map((label,index)=>{const at=refundDone?2:1;return <li key={label} data-reached={index<=at} aria-current={index===at?'step':undefined}><span aria-hidden="true"/>{label}</li>;})}</ol>
+        <ol className={styles.steps} aria-label="Progreso de la devolución">{[order.status==='CANCELLED'?'Cancelado':'Entregado','Devolución','Devuelto'].map((label,index)=>{const at=refundDone?2:1;return <li key={label} data-reached={index<=at} aria-current={index===at?'step':undefined}><span aria-hidden="true"/>{label}</li>;})}</ol>
       </section>:
       <section className={`${styles.band} ${order.status==='CANCELLED'?styles.bandCancelled:''}`} aria-labelledby="tracking-title">
         <p className={styles.bandOrder}>Pedido #{order.orderNumber} de {order.tenant.name||order.branch.name||order.branch.code}</p>
         <h1 id="tracking-title" aria-live="polite" aria-atomic="true">{title}</h1>
-        <p className={styles.bandEta}>{order.status==='CANCELLED'?'Este pedido no continuará.':eta}</p>
+        <p className={styles.bandEta}>{order.status==='CANCELLED'?(order.paidWithQr?`Te devolvemos los ${formatMoney(order.totals.total,order.currency)} que pagaste. ${order.tenant.name||order.branch.name||'La tienda'} te pedirá los datos de tu cuenta bancaria y te transferimos en el siguiente depósito.`:'Este pedido no continuará.'):eta}</p>
         {order.status!=='CANCELLED'&&<ol className={styles.steps} aria-label="Progreso del pedido">{steps.map((label,index)=><li key={label} data-reached={index<=current} aria-current={index===current?'step':undefined}><span aria-hidden="true"/>{label}</li>)}</ol>}
       </section>}
       {error && <p role="status" className={styles.warning}>No pudimos actualizar. Mostramos la última información y volvemos a intentar.</p>}
@@ -291,7 +291,8 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
           {isDelivery&&<p><span>Envío</span><strong>{formatMoney(order.totals.deliveryFee,order.currency)}</strong></p>}
           <p className={styles.orderTotal}><span>{order.paymentStatus==='PAID'?(shipment?'Total pagado con QR':'Total pagado'):`Total, pago ${PAYMENT_LABELS[order.paymentStatus].toLowerCase()}`}</span><strong>{formatMoney(order.totals.total,order.currency)}</strong></p>
           {refund&&<p className={styles.refundLine}><span>{refundDone?'Te devolvimos':'Te devolveremos'}</span><strong>{formatMoney(refund.amount,order.currency)}</strong></p>}
-          {refund&&<p className={styles.refundNote}>{refund.reason}. Se devuelve {refund.items.map(i=>`${i.quantity} ${i.name}`).join(', ')}{isDelivery?'; el envío no entra':''}{order.items.length>refund.items.length?'. El resto del pedido no se devuelve':''}.</p>}
+          {refund&&order.status==='CANCELLED'&&<p className={styles.refundNote}>{refund.reason}. Se devuelve todo lo que pagaste.</p>}
+          {refund&&order.status!=='CANCELLED'&&<p className={styles.refundNote}>{refund.reason}. Se devuelve {refund.items.map(i=>`${i.quantity} ${i.name}`).join(', ')}{isDelivery?'; el envío no entra':''}{order.items.length>refund.items.length?'. El resto del pedido no se devuelve':''}.</p>}
         </div>
         <dl className={styles.facts}>
           <div><dt>Modalidad</dt><dd>{shipment?'Envío a otra ciudad':ORDER_TYPE_LABELS[order.orderType]}</dd></div>

@@ -1,9 +1,27 @@
-import { computeRefund, refundDeadline } from './refund-rules';
+import {
+  computeCancelledRefund,
+  computeRefund,
+  refundDeadline,
+} from './refund-rules';
 
 const lines = [
   { id: 'a', name: 'Pollo a la Parrilla, medio', quantity: 1, lineTotal: 55 },
   { id: 'b', name: 'Papas fritas', quantity: 2, lineTotal: 18 },
 ];
+
+describe('computeCancelledRefund', () => {
+  it('returns everything paid, delivery included, and the whole commission', () => {
+    const r = computeCancelledRefund(lines, { paid: 83, commission: 4.38 });
+    expect(r).toMatchObject({ amount: 83, commissionReturned: 4.38 });
+    expect(r.items).toHaveLength(2);
+  });
+
+  it('refuses an order with nothing paid', () => {
+    expect(() =>
+      computeCancelledRefund(lines, { paid: 0, commission: 0 }),
+    ).toThrow();
+  });
+});
 
 describe('computeRefund', () => {
   it('returns the line and the proportional commission (pencil EN8v4)', () => {

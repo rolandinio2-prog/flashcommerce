@@ -37,6 +37,7 @@ export class OrderTrackingService {
             o.order_type,
             o.status,
             o.payment_status,
+            exists (select 1 from public.order_payments q where q.order_id = o.id and q.method = 'QR' and q.status = 'PAID') as paid_with_qr,
             o.order_origin,
             o.currency,
 
@@ -176,6 +177,8 @@ export class OrderTrackingService {
       status: order.status,
 
       paymentStatus: order.payment_status,
+
+      paidWithQr: order.paid_with_qr === true,
 
       orderOrigin: order.order_origin,
 

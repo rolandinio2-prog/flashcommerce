@@ -31,6 +31,8 @@ import OpsOrderHistory from "./ops-order-history";
 import { OpsStoreDeliveryActions, OpsStoreDeliveryButton, OpsStoreDeliveryDialog, OpsStoreDeliveryNotice } from "./ops-store-delivery";
 import OpsVideosPanel from "./ops-videos-panel";
 import OpsRefunds from "./ops-refunds";
+import OpsCancelOrder from "./ops-cancel-order";
+import cancelStyles from "./ops-cancel-order.module.css";
 import CommercialLinksPanel from "./commercial-links-panel";
 import { formatMoney } from "../../../../lib/money";
 import s from "./ops-w2.module.css";
@@ -339,6 +341,17 @@ export default function OpsOrdersClient({
     const opener = panelOpener.current;
     panelOpener.current = null;
     window.setTimeout(() => opener?.focus(), 0);
+  }
+  // The card is gone after cancelling: the notice says what is left to do and takes the focus.
+  const [cancelled, setCancelled] = useState<string | null>(null);
+  const cancelledRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (cancelled) cancelledRef.current?.focus(); }, [cancelled]);
+  function orderCancelled(order: OperationalOrderWithFulfillment, canRefund: boolean) {
+    panelOpener.current = null;
+    setSelectedOrderId(null);
+    setCancelled(`Pedido #${order.orderNumber} cancelado. Falta devolver ${formatMoney(order.total, order.currency)}: ${canRefund ? "abre el pedido y registra la cuenta del cliente." : "avisa a administración para que registre la cuenta del cliente."}`);
+    if (canRefund) setTypeFilter("REFUNDS");
+    void loadOrders();
   }
 
   const [loading, setLoading] = useState(true);
@@ -1089,7 +1102,15 @@ export default function OpsOrdersClient({
                           {detail ? (
                             <>
                               <OpsOrderHistory order={order} />
-                              <div className={s.panelActions}>{cashButton}{action}</div>
+                              <div className={s.panelActions}>
+                                {order.paidWithQr && (order.status === "PENDING" || order.status === "CONFIRMED") && capabilities?.orderStatuses.includes("CANCELLED") ? (
+                                  <OpsCancelOrder order={order} disabled={busyOrderId !== null}
+                                    canRefund={capabilities.permissions.includes("orders.refund")}
+                                    onCancelled={() => orderCancelled(order, capabilities.permissions.includes("orders.refund"))}>
+                                    {cashButton}{action}
+                                  </OpsCancelOrder>
+                                ) : <>{cashButton}{action}</>}
+                              </div>
                             </>
                           ) : action}
                         </article>
@@ -1192,7 +1213,7 @@ export default function OpsOrdersClient({
             <div className={s.tools}>
               <div className={s.filters} role="group" aria-label="Tipo de pedido">
                 {TYPE_FILTERS.filter((f) => (f.value !== "DINE_IN" || offers(capabilities, "DINE_IN")) && (f.value !== "REFUNDS" || Boolean(capabilities?.permissions.includes("orders.refund")))).map((f) => (
-                  <button key={f.value} type="button" className={s.filter} aria-pressed={typeFilter === f.value} onClick={() => setTypeFilter(f.value)}>
+                  <button key={f.value} type="button" className={s.filter} aria-pressed={typeFilter === f.value} onClick={() => { setTypeFilter(f.value); setCancelled(null); }}>
                     {f.label}
                   </button>
                 ))}
@@ -1210,6 +1231,7 @@ export default function OpsOrdersClient({
               </div>
             </div>
           </div>
+          {cancelled && <p ref={cancelledRef} role="status" tabIndex={-1} className={cancelStyles.done}>{cancelled}</p>}
           {typeFilter === "REFUNDS" ? (
             <OpsRefunds />
           ) : loading ? (

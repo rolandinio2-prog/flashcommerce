@@ -158,6 +158,7 @@ export interface CreatedOrderRow {
 }
 
 export interface TrackingOrderRow {
+  paid_with_qr: boolean;
   id: string;
   order_number: string;
   tracking_token: string;
@@ -217,6 +218,7 @@ export interface OpsOrderRow {
   status: OrderStatus;
   payment_status: OrderPaymentStatus;
   cash_on_delivery?: boolean;
+  paid_with_qr?: boolean;
   ship_city?: string | null;
   order_origin: OrderOrigin;
   currency: string;

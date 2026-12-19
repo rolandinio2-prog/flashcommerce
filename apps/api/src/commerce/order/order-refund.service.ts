@@ -8,6 +8,8 @@ import {
 import { DatabaseService } from '../../core/database/database.service';
 import type { StaffSessionPrincipal } from '../../core/staff/staff.types';
 import {
+  CANCELLED_REASON,
+  computeCancelledRefund,
   computeRefund,
   REFUND_DAYS,
   REFUND_REASONS,
@@ -26,7 +28,8 @@ const str = (v: unknown, max: number) =>
 
 /**
  * LQ5 «Registrar devolución» in Ops (Pencil hbQQN / EN8v4 / aJ6AY): QR-paid orders delivered or
- * completed in the last 7 days, and the return the business registers for one of them.
+ * completed in the last 7 days, and the return the business registers for one of them. Also the
+ * orders cancelled after being paid: those have no deadline and everything paid goes back.
  */
 @Injectable()
 export class OrderRefundService {
@@ -40,18 +43,26 @@ export class OrderRefundService {
   ) {
     const r = await c.query<Row>(
       `with done as (
-         select o.id,
+         select o.id, false as cancelled,
                 coalesce((select max(h.changed_at) from public.order_status_history h where h.order_id=o.id and h.status='COMPLETED'),
                          (select max(a.completed_at) from public.delivery_order_memberships m
                             join public.delivery_assignments a on a.tenant_id=m.tenant_id and a.delivery_id=m.delivery_id and a.status='COMPLETED'
                            where m.tenant_id=o.tenant_id and m.order_id=o.id)) as done_at
            from public.orders o
           where o.tenant_id=$1::uuid and o.branch_id=$2::uuid and ($3::uuid is null or o.id=$3::uuid)
-            and o.status <> 'CANCELLED')
+            and o.status <> 'CANCELLED'
+         union all
+         select o.id, true, coalesce((select max(h.changed_at) from public.order_status_history h where h.order_id=o.id and h.status='CANCELLED'), o.updated_at)
+           from public.orders o
+          where o.tenant_id=$1::uuid and o.branch_id=$2::uuid and ($3::uuid is null or o.id=$3::uuid)
+            and o.status = 'CANCELLED'
+            -- Only money FastPay really holds (a test store never enters the ledger).
+            and (exists (select 1 from public.tenant_ledger_entries e where e.order_id=o.id and e.kind='SALE')
+                 or exists (select 1 from public.tenants t where t.id=o.tenant_id and t.payment_test)))
        select o.id::text, o.order_number::text, o.order_type, o.customer_name, o.customer_phone, o.delivery_address,
               o.subtotal::text, o.discount_total::text, o.delivery_fee::text, o.total::text, o.currency,
               d.done_at::text, ((d.done_at at time zone 'America/La_Paz')::date)::text as done_date,
-              p.paid_at::text,
+              d.cancelled, p.paid_at::text, p.amount::text as paid_amount,
               (select dr.display_name from public.delivery_order_memberships m
                  join public.delivery_assignments a on a.tenant_id=m.tenant_id and a.delivery_id=m.delivery_id and a.status='COMPLETED'
                  join public.delivery_drivers dr on dr.id=a.driver_id
@@ -66,21 +77,23 @@ export class OrderRefundService {
               f.created_at::text as refund_at, f.created_by_name, b.status as batch_status, b.paid_at::text as refund_paid_at
          from done d
          join public.orders o on o.id=d.id
-         join lateral (select q.paid_at from public.order_payments q
+         join lateral (select q.paid_at, q.amount from public.order_payments q
                         where q.order_id=o.id and q.method='QR' and q.status='PAID' order by q.paid_at limit 1) p on true
          left join public.order_refunds f on f.order_id=o.id
          left join public.payout_items i on i.id=f.payout_item_id
          left join public.payout_batches b on b.id=i.batch_id
         where d.done_at is not null
-          and ($3::uuid is not null or d.done_at > now() - make_interval(days => $4::int + 1) or f.created_at > now() - interval '30 days')
-        order by d.done_at desc
+          and ($3::uuid is not null or d.done_at > now() - make_interval(days => $4::int + 1)
+               or (d.cancelled and f.id is null) or f.created_at > now() - interval '30 days')
+        order by (d.cancelled and f.id is null) desc, d.done_at desc
         limit 100
         ${lock ? 'for update of o' : ''}`,
       [staff.tenantId, staff.branchId, orderId, REFUND_DAYS],
     );
     const today = todayLaPaz();
     return r.rows.map((x) => {
-      const deadline = refundDeadline(String(x.done_date));
+      const cancelled = x.cancelled === true;
+      const deadline = cancelled ? null : refundDeadline(String(x.done_date));
       return {
         id: String(x.id),
         orderNumber: String(x.order_number),
@@ -94,6 +107,8 @@ export class OrderRefundService {
         total: n(x.total),
         currency: String(x.currency),
         commission: n(x.commission),
+        cancelled,
+        paidAmount: n(x.paid_amount),
         doneAt: String(x.done_at),
         paidAt: (x.paid_at as string) ?? null,
         driverName: (x.driver_name as string) ?? null,
@@ -107,7 +122,7 @@ export class OrderRefundService {
         history: ((x.history as { at: string; status: string }[]) ?? []).map(
           (h) => ({ at: h.at, status: h.status }),
         ),
-        canRefund: !x.refund_id && today <= deadline,
+        canRefund: !x.refund_id && (deadline === null || today <= deadline),
         refund: x.refund_id
           ? {
               amount: n(x.refund_amount),
@@ -146,8 +161,7 @@ export class OrderRefundService {
 
   async create(staff: StaffSessionPrincipal, orderId: string, body: unknown) {
     const b = (body ?? {}) as Record<string, unknown>;
-    const reason = str(b.reason, 120);
-    if (reason.length < 3) throw new BadRequestException('Elige el motivo.');
+    const picked = str(b.reason, 120);
     const a = (b.account ?? {}) as Record<string, unknown>;
     const account = {
       bank: str(a.bank, 80),
@@ -171,7 +185,7 @@ export class OrderRefundService {
       const [order] = await this.orders(c, staff, orderId, true);
       if (!order)
         throw new NotFoundException(
-          'Solo se devuelven pedidos pagados con QR y ya entregados.',
+          'Solo se devuelven pedidos pagados con QR y ya entregados o cancelados.',
         );
       if (order.refund)
         throw new ConflictException('Este pedido ya tiene una devolución.');
@@ -179,13 +193,21 @@ export class OrderRefundService {
         throw new ConflictException(
           `El plazo para devolver este pedido terminó el ${order.deadline}.`,
         );
+      if (!order.cancelled && picked.length < 3)
+        throw new BadRequestException('Elige el motivo.');
+      const reason = order.cancelled ? CANCELLED_REASON : picked;
+      const lines = order.items.map((i) => ({
+        ...i,
+        lineTotal: n(i.lineTotal),
+      }));
       let calc: ReturnType<typeof computeRefund>;
       try {
-        calc = computeRefund(
-          order.items.map((i) => ({ ...i, lineTotal: n(i.lineTotal) })),
-          picks,
-          order,
-        );
+        calc = order.cancelled
+          ? computeCancelledRefund(lines, {
+              paid: order.paidAmount,
+              commission: order.commission,
+            })
+          : computeRefund(lines, picks, order);
       } catch (e) {
         throw new BadRequestException((e as Error).message);
       }

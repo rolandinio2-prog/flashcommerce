@@ -145,7 +145,7 @@ Al volver, el carrito y el checkout quedan como estaban.
 - Decisiones del usuario: devolver el 100 % de un pedido pagado con QR que se cancela, edad mínima de 18 años y borrar las ubicaciones de los repartidores a los 90 días.
 
 ### Falta en el código antes de publicarlos
-- Devolver un pedido pagado con QR y cancelado: hoy las devoluciones solo aceptan pedidos completados.
+- ~~Devolver un pedido pagado con QR y cancelado~~ (hecho, ver «LQ5, pedidos cancelados» en `design/web/PLAN.md`).
 - Borrar las ubicaciones de los repartidores a los 90 días: hoy no se borran.
 - Eliminar la cuenta y dejar las promociones: el texto dice que se piden por correo. Falta definir cómo lo hace el equipo.
 - Las tiendas ya aceptan los Términos al crearse, pero no ven los enlaces mientras son borrador. Al publicarlos, hay que pedirles que los acepten de nuevo.

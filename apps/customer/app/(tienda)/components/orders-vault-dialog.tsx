@@ -57,7 +57,7 @@ export default function OrdersVaultDialog() {
         const when = (iso: string) => new Date(iso).toLocaleDateString("es-BO", { day: "numeric", month: "long", timeZone: catalog.branch.timezone });
         // Design v3 wording: "Entregado", "Retirado en tienda", "Cancelado, sin cobro".
         const pastStatus = (entry: typeof orderVault[number]) => entry.status === 'CANCELLED'
-          ? (entry.paymentStatus === 'REFUNDED' || entry.paymentStatus === 'REFUND_PENDING' ? `Cancelado, ${getCustomerPaymentStatusLabel(entry.paymentStatus).toLowerCase()}` : 'Cancelado, sin cobro')
+          ? (entry.paymentStatus === 'PAID' ? 'Cancelado, mira el detalle en el seguimiento' : entry.paymentStatus === 'REFUNDED' || entry.paymentStatus === 'REFUND_PENDING' ? `Cancelado, ${getCustomerPaymentStatusLabel(entry.paymentStatus).toLowerCase()}` : 'Cancelado, sin cobro')
           : entry.status === 'COMPLETED' ? (entry.orderType === 'DELIVERY' ? 'Entregado' : entry.orderType === 'DINE_IN' ? 'Servido en el local' : 'Retirado en tienda')
           : `${getCustomerOrderStatusLabel(entry.status)}, ${getCustomerPaymentStatusLabel(entry.paymentStatus).toLowerCase()}`;
         const related = (entry: typeof orderVault[number]) => entry.orderGroup ? orderVault.filter(c => c.trackingToken !== entry.trackingToken && c.orderGroup === entry.orderGroup) : [];
