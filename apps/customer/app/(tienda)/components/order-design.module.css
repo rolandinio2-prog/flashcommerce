@@ -722,7 +722,8 @@
 .cardPhoto .thumbnail { width: 100%; height: 100%; border-radius: 0; }
 .cardPhoto .thumbnail img, .cardPhoto .thumbnail img[src^="/api/v1/catalog/images/"] { object-fit: cover; object-position: center; background: none; }
 .cardPhoto .thumbnail > span { width: 100%; height: 100%; display: grid; place-items: center; background: var(--fondo); color: var(--piedra); font-size: 14px; font-weight: 500; }
-.productCard[data-sold-out] .cardPhoto { opacity: .5; }
+.productCard[data-sold-out] .cardPhoto { opacity: .55; }
+.productCard[data-sold-out] .cardPrice { color: var(--piedra); }
 .cardVideo { position: absolute; left: 8px; bottom: 8px; min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; border-radius: 12px; background: var(--blanco); color: var(--tinta); font-size: 13px; font-weight: 600; text-decoration: none; }
 .cardBody { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 12px; }
 .cardName { margin: 0; font-size: 14px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
@@ -739,6 +740,7 @@
 .cardAdd:focus-visible, .cardVideo:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
 .cardCount { display: none; }
 .tarjetas .catalogCompact { padding-inline: 16px; }
+@media (max-width: 639px) { .cardName { min-height: 38px; } }
 @media (min-width: 640px) { .cardGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } .cardPhoto { height: 280px; } }
 @media (min-width: 1024px) {
   .cardGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -751,7 +753,8 @@
   .cardName { font-size: 16px; }
   .cardDetail { font-size: 14px; }
   .cardSwatch { width: 18px; height: 18px; }
-  .cardLow, .cardSoldOut { font-size: 13px; }
+  .cardLow { font-size: 13px; }
+  .cardSoldOut { font-size: 14px; }
   .cardPrice { font-size: 18px; }
   .cardFrom { display: inline; color: inherit; font-size: inherit; font-weight: inherit; }
 }

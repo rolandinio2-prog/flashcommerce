@@ -83,7 +83,7 @@ export default function StoreCatalog() {
   return (
     <>
       {/* Audit mockup v2: categories pinned while scrolling (same grouping as the sections below). */}
-      <CategoryTabs tabs={[
+      <CategoryTabs stickyTop={cards ? 160 : undefined} tabs={[
         ...visibleCategories.filter(category => !['guarniciones','bebidas','jugos','salsas'].includes(category.slug)).map(category => ({ id: `menu-category-${category.id}`, label: category.name })),
         ...visibleCategories.filter(category => category.slug === 'guarniciones').slice(0, 1).map(category => ({ id: `menu-category-${category.id}`, label: 'Guarniciones' })),
         ...visibleCategories.filter(category => ['bebidas','jugos'].includes(category.slug)).slice(0, 1).map(category => ({ id: `menu-category-${category.id}`, label: 'Bebidas y jugos' })),

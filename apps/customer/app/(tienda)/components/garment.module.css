@@ -75,3 +75,11 @@
 .guideTable tr[data-selected] th, .guideTable tr[data-selected] td { background: var(--primario-suave); color: var(--primario-texto); font-weight: 600; }
 .guideNote { margin: 0; font-size: 13px; color: var(--piedra); }
 .guideTip { margin: 0; padding: 14px; border-radius: 12px; background: var(--fondo); display: flex; gap: 10px; font-size: 14px; line-height: 1.5; }
+/* Inside the product sheet, which has no side padding of its own, the text and the button keep a margin. */
+:global(dialog) .garment .body { padding-inline: 20px; }
+:global(dialog) .garment .bar { padding: 12px 20px 16px; }
+/* On a computer or tablet the photo leaves room for the colour, the size and the button. */
+@media (min-width: 640px) {
+  :global(dialog) .garment > :first-child:not(.gallery), :global(dialog) .garment .track { aspect-ratio: auto; height: min(44vh, 460px); }
+  :global(dialog) .garment .track img { object-position: center 25%; }
+}

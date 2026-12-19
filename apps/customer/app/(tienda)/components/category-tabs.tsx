@@ -8,9 +8,9 @@ export type CategoryTab = { id: string; label: string };
 
 /**
  * Design v3 "Category Tabs": underlined tabs pinned at the top while scrolling; the one in view is
- * marked and a tap jumps to it.
+ * marked and a tap jumps to it. `stickyTop` is how much of a computer screen the pinned bars cover.
  */
-export default function CategoryTabs({ tabs }: { tabs: CategoryTab[] }) {
+export default function CategoryTabs({ tabs, stickyTop = 72 }: { tabs: CategoryTab[]; stickyTop?: number }) {
   const [active, setActive] = useState<string | null>(tabs[0]?.id ?? null);
   const bar = useRef<HTMLDivElement>(null);
   const key = tabs.map((t) => t.id).join('|');
@@ -18,17 +18,18 @@ export default function CategoryTabs({ tabs }: { tabs: CategoryTab[] }) {
   useEffect(() => {
     const sections = tabs.map((t) => document.getElementById(t.id)).filter((el): el is HTMLElement => Boolean(el));
     if (!sections.length || typeof IntersectionObserver === 'undefined') return;
+    const top = window.matchMedia('(min-width: 1024px)').matches ? stickyTop : 72;
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
         if (visible[0]) setActive(visible[0].target.id);
       },
-      { rootMargin: '-72px 0px -60% 0px' },
+      { rootMargin: `-${top}px 0px -60% 0px` },
     );
     sections.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-observe only when the set of categories changes
-  }, [key]);
+  }, [key, stickyTop]);
 
   // Keep the active tab visible inside the bar.
   useEffect(() => {

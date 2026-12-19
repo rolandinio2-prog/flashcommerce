@@ -150,10 +150,11 @@
 .cardsIcon:hover { background: var(--linea); }
 .cardsSearch { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 12px; background: var(--fondo); color: var(--piedra); }
 .cardsSearch input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; font: inherit; font-size: 16px; color: var(--tinta); outline: none; }
-.cardsSearch input::placeholder { color: var(--piedra); opacity: 1; }
+.cardsSearch input::placeholder { color: var(--piedra); opacity: 1; font-size: 14px; }
 .cardsSearch:focus-within, .cardsIcon:focus-visible, .cardsOrder:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
-.cardsShare { display: contents; }
-.cardsOrder { display: none; }
+.cardsShare { position: relative; flex: none; }
+.cardsShare .shareToast { position: absolute; top: calc(100% + 4px); right: 0; z-index: 2; white-space: nowrap; background: var(--blanco); }
+.cardsOrderSlot { display: none; }
 .tarjetas .headerInner { padding: 8px 16px 16px; }
 .cardsCover { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
 .cardsCover .facts { grid-column: 1 / -1; gap: 6px 14px; }
@@ -161,11 +162,14 @@
 .cardsCover .storeActions .shareButton, .cardsPhotos { display: none; }
 .tarjetas .tabs { border-top: 0; }
 .tarjetas .tabsInner { padding: 0 16px; gap: 20px; }
+.tarjetas .tab { font-size: 14px; }
+.tarjetas .tab[aria-current='true'] { color: var(--primario-texto); }
 
 @media (min-width: 1024px) {
-  .cardsSticky { position: sticky; top: 0; z-index: 31; background: var(--blanco); }
+  .cardsSticky { position: sticky; top: 0; padding-top: var(--safe-top, 0px); z-index: 31; background: var(--blanco); }
   .cardsBar { min-height: 80px; padding: 16px 20px; justify-content: space-between; }
   .cardsSearch { flex: 0 1 560px; height: 48px; margin: 0 auto; }
+  .cardsOrderSlot { flex: none; display: flex; justify-content: flex-end; min-width: 230px; }
   .cardsShare { display: none; }
   .cardsOrder { flex: none; display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--primario); color: var(--blanco); font: inherit; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
   .cardsOrder:hover { background: var(--primario-hover); }
@@ -174,14 +178,16 @@
   .cardsCover:has(.cardsPhotos) { padding-right: 580px; }
   .cardsCover .identity { gap: 20px; }
   .cardsCover .logo, .cardsCover .logoText { width: 88px; height: 88px; }
-  .cardsCover .name { font-size: 34px; letter-spacing: -0.6px; }
+  .cardsCover .branch { font-size: 16px; }
+  .cardsCover .fact { font-size: 14px; }
+  .cardsCover .name { font-size: 36px; letter-spacing: -0.6px; }
   .cardsCover .facts { order: 1; gap: 8px 22px; }
   .cardsCover .storeActions { order: 2; }
   .cardsCover .storeActions button { margin-left: 0; background: var(--blanco); color: var(--tinta); }
   .cardsCover .storeActions .shareButton { display: inline-flex; }
   .cardsPhotos { position: absolute; inset: 0 0 0 auto; display: flex; gap: 8px; width: 544px; }
   .cardsPhotos img { flex: 1; min-width: 0; height: 100%; object-fit: cover; }
-  .tarjetas .tabs { top: 80px; border: 0; }
+  .tarjetas .tabs { top: calc(80px + var(--safe-top, 0px)); border: 0; }
   .tarjetas .tabsInner { max-width: 1240px; gap: 12px; padding: 14px 20px; }
   .tarjetas .tab { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--fondo); color: var(--tinta); }
   .tarjetas .tab[aria-current='true'] { background: var(--tinta); color: var(--blanco); }

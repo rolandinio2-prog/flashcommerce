@@ -22,7 +22,7 @@ export function StoreCardsBar({ store, atTable, search, onSearch, orderTotal, on
           <input type="search" value={search} onChange={(event) => onSearch(event.target.value)} placeholder="Buscar en la tienda" aria-label="Buscar en la tienda" autoComplete="off" enterKeyHint="search" />
         </label>
         {!atTable && <div className={s.cardsShare}><ShareStoreButton compact store={store} /></div>}
-        {orderTotal && <button type="button" className={s.cardsOrder} onClick={onOpenOrder}><Icon name="bag" size={20} />Ver mi pedido, {orderTotal}</button>}
+        <div className={s.cardsOrderSlot}>{orderTotal && <button type="button" className={s.cardsOrder} onClick={onOpenOrder}><Icon name="bag" size={20} />Ver mi pedido, {orderTotal}</button>}</div>
       </div>
     </div>
   );
