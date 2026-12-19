@@ -18,6 +18,7 @@ Comprueba el código antes de confiar en esta tabla; es del 2026-12-16.
 | Pasar las cuentas con PIN a la cuenta única | Existe: `store-account.service.ts` |
 | Cuenta única y sus sesiones | Existe: `apps/api/src/customer-account`, tablas `fastpay_customer*` |
 | Google y Apple en la web | Existen, apagados sin sus accesos: `oauth-*.ts` en `apps/api/src/customer-account` |
+| Eliminar la cuenta | Existe: `account-deletion*.ts` en `apps/api/src/customer-account`, pantalla `/cuenta/eliminar` |
 | Google y Apple en las apps, conectar o quitar un método | **No existen** |
 | Correo transaccional (Resend) | Existe: `apps/api/src/signup/mailer.ts` |
 | OAuth con `state` firmado y tokens cifrados (YouTube) | Existe, sirve de ejemplo: `apps/api/src/live/live-youtube.service.ts` |
@@ -109,7 +110,7 @@ No cambies una de estas decisiones sin preguntar.
 
 ### Eliminar la cuenta
 - Se hace dentro de la app, no por correo ni llamada. Desactivar no es eliminar.
-- Pide un código y no procede con un pedido en curso, una devolución o una subasta ganada sin pagar.
+- Pide un código y no procede con un pedido en curso, una devolución, una subasta sin terminar o sin pagar, o una reserva de mesa vigente.
 - Borra las **filas** de identidades (si queda una, esa cuenta de Google o Apple no podrá registrarse otra vez), sesiones, correo, direcciones y avisos; revoca Apple; quita los datos personales de los pedidos que deban conservarse por contabilidad.
 - El plazo y los datos que se conservan los define el usuario con su contador o abogado.
 

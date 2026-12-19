@@ -98,7 +98,7 @@ export class PhoneSignInService {
 
   private async findByPhone(client: PoolClient, phone: string) {
     const found = await client.query<{ id: string }>(
-      "select id::text from public.fastpay_customers where phone_normalized=$1 and status='ACTIVE'",
+      "select id::text from public.fastpay_customers where phone_normalized=$1 and status='ACTIVE' for share",
       [phone],
     );
     return found.rows[0]?.id ?? null;

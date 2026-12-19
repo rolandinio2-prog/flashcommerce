@@ -7,12 +7,11 @@ import { type PaymentAttempt, type ShippingCity, chooseHoldShipping, createQrPay
 import { validShipDocument } from "../../../lib/ship-choice";
 import { type LiveHold, type LiveProduct, type LiveVariant, livePublic } from "../../../lib/live-api";
 import { formatMoney } from "../../../lib/money";
+import { PERSON_KEY, SAVED_CI_KEY } from "../../../lib/buyer-device";
 import { Icon } from "./fp-icons";
 import styles from "./live.module.css";
 
 const HOLDER_KEY = "fp-live-holder";
-const PERSON_KEY = "fp-live-person";
-const SAVED_CI_KEY = "fp-ship-ci";
 
 /** The phone's own id for «Lo quiero»; the API keeps only its hash. */
 function holderId() {

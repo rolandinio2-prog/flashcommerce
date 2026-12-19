@@ -15,14 +15,14 @@ type Step = "draft" | "phone" | "code" | "locked" | "profile" | "link";
 type ProfileField = "firstName" | "lastName" | "email" | "phone" | "terms";
 type ProfileErrors = Partial<Record<ProfileField, string>>;
 
-const OFFLINE = "No pudimos conectarnos. Revisa tu conexión e inténtalo otra vez.";
+export const OFFLINE = "No pudimos conectarnos. Revisa tu conexión e inténtalo otra vez.";
 const FIELD_OF_CODE: Record<string, ProfileField> = { FIRST_NAME: "firstName", LAST_NAME: "lastName", EMAIL: "email", TERMS: "terms", PHONE_INVALID: "phone" };
 const EMPTY_FORM: ProfileForm = { firstName: "", lastName: "", email: "", marketing: false, acceptTerms: false };
-const apiError = (error: unknown) => (error instanceof FlashApiError && error.code ? error : null);
-const inSeconds = (seconds: number) => Date.now() + seconds * 1000;
+export const apiError = (error: unknown) => (error instanceof FlashApiError && error.code ? error : null);
+export const inSeconds = (seconds: number) => Date.now() + seconds * 1000;
 
 /** «las 10:41», or «mañana a las 10:41» when the wait passes midnight. */
-function clock(at: number) {
+export function clock(at: number) {
   const date = new Date(at);
   const time = `${date.getHours() === 1 ? "la" : "las"} ${date.getHours()}:${String(date.getMinutes()).padStart(2, "0")}`;
   return date.toDateString() === new Date().toDateString() ? time : `mañana a ${time}`;
@@ -268,9 +268,16 @@ function PhoneStep({ phone, via, onPhone, busy, alert, waitUntil, onSend, onLeav
   );
 }
 
-function CodeStep({ phone, channel, testCode, resendAt, sending, sendError, onVerify, onResend, onBack, onLocked, onExpired }: {
+/** What the code is for; «Eliminar mi cuenta» brings its own. */
+const SIGN_IN_COPY = {
+  title: "Ingresa tu código", back: "Volver al celular", submit: "Confirmar código", busy: "Confirmando…", other: "Usar otro número",
+  text: (via: string, ending: string, expired: boolean) => `Enviamos un código de 6 dígitos por ${via} al número terminado en ${ending}.${expired ? "" : " Vence en 5 minutos."}`,
+};
+
+export function CodeStep({ phone, channel, testCode, resendAt, sending, sendError, copy = SIGN_IN_COPY, onVerify, onResend, onBack, onOther = onBack, onLocked, onExpired }: {
+  copy?: typeof SIGN_IN_COPY; /** The second button, when it is not going back. */ onOther?: () => void;
   phone: string; channel: CodeChannel; testCode?: string; resendAt: number; sending: boolean; sendError: string | null;
-  onResend: (channel: CodeChannel) => Promise<boolean>; onBack: () => void; onLocked: (seconds: number) => void; onExpired: (message: string) => void;
+  onResend: (channel: CodeChannel) => Promise<boolean>; onBack: () => void; onLocked: (seconds: number) => void; onExpired?: (message: string) => void;
   /** Checks the code and goes on to the next step. */ onVerify: (code: string) => Promise<void>;
 }) {
   const id = useId();
@@ -299,7 +306,7 @@ function CodeStep({ phone, channel, testCode, resendAt, sending, sendError, onVe
     } catch (failure) {
       const known = apiError(failure);
       if (known?.code === "PHONE_LOCKED") { onLocked(known.retryAfterSeconds ?? 900); return; }
-      if (known?.code === "SIGNUP_EXPIRED") { onExpired(known.message); return; }
+      if (known?.code === "SIGNUP_EXPIRED" && onExpired) { onExpired(known.message); return; }
       setError(known?.message ?? OFFLINE);
       setExpired(known?.code === "CODE_EXPIRED");
       setBusy(false);
@@ -319,9 +326,9 @@ function CodeStep({ phone, channel, testCode, resendAt, sending, sendError, onVe
   return (
     <form className={s.flow} noValidate onSubmit={(event) => void confirm(event)}>
       <div className={`${s.content} ${s.codeContent}`}>
-        <button type="button" className={s.round} aria-label="Volver al celular" disabled={busy} onClick={onBack}><Icon name="back" /></button>
-        <Head title="Ingresa tu código" textId={`${id}-sent`}>
-          Enviamos un código de 6 dígitos por {CHANNEL_NAME[channel]} al número terminado en {phone.slice(-4)}.{expired ? "" : " Vence en 5 minutos."}
+        <button type="button" className={s.round} aria-label={copy.back} disabled={busy} onClick={onBack}><Icon name="back" /></button>
+        <Head title={copy.title} textId={`${id}-sent`}>
+          {copy.text(CHANNEL_NAME[channel], phone.slice(-4), expired)}
         </Head>
         <div className={s.codeBlock}>
           <div className={s.boxes} data-invalid={Boolean(error)}>
@@ -348,9 +355,9 @@ function CodeStep({ phone, channel, testCode, resendAt, sending, sendError, onVe
       </div>
       <div className={s.actions}>
         <button type="submit" className={s.primary} disabled={code.length !== 6 || busy || Boolean(error)}>
-          {busy ? <><span className={s.spinner} aria-hidden="true" />Confirmando…</> : "Confirmar código"}
+          {busy ? <><span className={s.spinner} aria-hidden="true" />{copy.busy}</> : copy.submit}
         </button>
-        {!busy && <button type="button" className={s.quiet} onClick={onBack}>Usar otro número</button>}
+        {!busy && <button type="button" className={s.quiet} onClick={onOther}>{copy.other}</button>}
       </div>
     </form>
   );

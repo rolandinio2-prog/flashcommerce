@@ -72,7 +72,7 @@ Al volver, el carrito y el checkout quedan como estaban.
 3. Celular: código por SMS y paso de las cuentas con PIN. Hecho (PR #165), apagado mientras no haya proveedor (ver «Etapa 3»).
 4. Google y Apple en la web. En código, apagado mientras no estén los accesos (ver «Etapa 4»).
 5. Google y Apple en las apps, con versión nueva.
-6. Eliminar cuenta, pruebas e2e, `security-review` y revisión de Apple.
+6. Eliminar la cuenta. En código (ver «Etapa 6»). Falta la revisión de Apple, que va con la versión nueva de la app.
 
 ## Etapa 2 (2026-12-15)
 - Migración `20261231001000_customer_identity_base_v1`: `fastpay_customers`, `fastpay_customer_identities`, `fastpay_customer_sessions` y `customer_accounts.fastpay_customer_id`.
@@ -102,7 +102,7 @@ Al volver, el carrito y el checkout quedan como estaban.
 
 ### Desvíos
 - Sin Google ni Apple (etapa 4), y sin el separador «o».
-- Mi cuenta no muestra Datos personales, Promociones ni Eliminar mi cuenta. Ingreso y seguridad no permite cambiar ni conectar métodos, y por eso tiene otro subtítulo.
+- Mi cuenta no muestra Datos personales, Promociones. Ingreso y seguridad no permite cambiar ni conectar métodos, y por eso tiene otro subtítulo.
 - Con un error, el reenvío aparece recién cuando pasan los 60 s.
 - En el celular, el botón de cuenta ocupa el lugar de «Mis pedidos» en la barra: la pestaña Pedidos ya está abajo.
 - Con sesión, el nombre y el celular del checkout son de solo lectura.
@@ -120,7 +120,6 @@ Al volver, el carrito y el checkout quedan como estaban.
 
 ### Por decidir
 - Si quien tiene sesión puede escribir otro nombre para quien recibe el pedido.
-- Eliminar mi cuenta (etapa 6) antes de subir una versión de la app a Apple o Google.
 
 ## Etapa 4 (2026-12-16)
 - Migración `20261231001200_customer_oauth_v1`: viajes al proveedor, comprobantes de registro y el token cifrado de Apple.
@@ -139,6 +138,28 @@ Al volver, el carrito y el checkout quedan como estaban.
 - Seguridad (2026-12-16): sin hallazgos. Si alguien abandona «Completa tus datos», Apple no vuelve a dar su nombre y tendrá que escribirlo.
 - Diseño (2026-12-16): RECHAZADO por un error que no se veía a 360 px y foco perdido en tres pasos. Todo corregido; el validador no volvió a revisar.
 
+## Etapa 6 (2026-12-19)
+- Migración `20261231001400_customer_account_deletion_v1`: cola para retirar el permiso de Apple.
+- API `account/deletion`: ver qué lo impide, enviar el código y eliminar. El código va siempre al celular de la cuenta y uno de ingreso no sirve.
+- Web `/cuenta/eliminar`, con entrada en «Mi cuenta». Al terminar, también se borran del navegador el nombre, el celular, el carnet y los borradores de pedido.
+- Todo ocurre en una sola transacción. Si un pedido entra mientras se escribe el código, no se elimina nada.
+- Apple se reintenta cada hora, hasta 30 días. Solo se puede probar con una cuenta real de Apple.
+- Pruebas: `customer-delete-account.spec.ts`, con códigos simulados. No corre en staging mientras el código salga por SMS real.
+
+### Desvíos
+- También lo impiden una reserva de mesa vigente y ir ganando una subasta en curso. No están dibujados; siguen el estilo de ifMWG.
+- Con varios motivos a la vez se muestra una lista, y cada pedido lleva a su seguimiento.
+- Dice «en curso», no «en camino», y qué hacer si la tienda no cerró el pedido.
+- Se avisa que se guardan los datos de la cuenta de una devolución y de quien recogió una encomienda: hoy se conservan hasta decidir el plazo.
+
+### Límites conocidos
+- Un pedido pagado que la tienda nunca cierra impide eliminar la cuenta: lo resuelve soporte con la tienda.
+- Las reservas se reconocen por el celular escrito. Si otra persona reservó con ese número, la tienda tiene que cancelarla.
+
+### Revisiones
+- Seguridad (2026-12-19): sin saltos de ingreso ni forma de eliminar la cuenta de otra persona.
+- Diseño (2026-12-19): APROBADO CON OBSERVACIONES. Se corrigieron el foco al aparecer un bloqueo y cuatro textos; el validador no volvió a revisar. Faltan dibujar en ifMWG la reserva, ir ganando una subasta y la lista con varios motivos.
+
 ## Textos legales (2026-12-18)
 - Textos completos en `/terminos` y `/privacidad`, versión 2026-12-19. Siguen como borrador. Reglas en la skill `fc-textos-legales`.
 - Empresa y contacto en `COMPANY` (`apps/customer/lib/legal.ts`): `soporte@` para reclamos y `privacidad@` para datos personales.
@@ -147,7 +168,7 @@ Al volver, el carrito y el checkout quedan como estaban.
 ### Falta en el código antes de publicarlos
 - ~~Devolver un pedido pagado con QR y cancelado~~ (hecho, ver «LQ5, pedidos cancelados» en `design/web/PLAN.md`).
 - ~~Borrar las ubicaciones de los repartidores a los 90 días~~ (hecho, `DriverLocationRetentionService`; en producción desde la S114). Las copias diarias las conservan 14 días más, y la Política lo dice.
-- Eliminar la cuenta y dejar las promociones: el texto dice que se piden por correo. El procedimiento está en `docs/ATENDER-PEDIDOS-DE-DATOS.md`. Falta programar la eliminación (etapa 6), decidir qué datos de compras se conservan y aprobar los plazos.
+- ~~Eliminar la cuenta~~ (hecho, etapa 6). Dejar las promociones se pide por correo, con el procedimiento de `docs/ATENDER-PEDIDOS-DE-DATOS.md`. Falta decidir qué datos de compras se conservan y aprobar los plazos.
 - Las tiendas ya aceptan los Términos al crearse, pero no ven los enlaces mientras son borrador. Al publicarlos, hay que pedirles que los acepten de nuevo.
 
 ## Pendiente del usuario

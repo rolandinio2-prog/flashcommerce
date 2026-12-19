@@ -72,6 +72,12 @@ export class StoreAccountService {
         'select pg_advisory_xact_lock(hashtextextended($1, 0))',
         [`store-account:${tenantId}:${customerId}`],
       );
+      // While the account is being deleted, wait: nothing of it may be written again.
+      const active = await client.query(
+        "select 1 from public.fastpay_customers where id=$1::uuid and status='ACTIVE' for share",
+        [customerId],
+      );
+      if (!active.rows.length) return null;
       await this.claim(client, customerId, tenantId);
       await client.query(
         `insert into public.customer_accounts (tenant_id, phone_normalized, full_name, fastpay_customer_id)
