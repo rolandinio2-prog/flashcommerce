@@ -827,6 +827,28 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   }, [activeTrackingToken, orderStorageKey]);
 
   // =========================================================
+  // 7.0 ABRIR MODAL SOLO SI EL PEDIDO ES PENDING CON QR
+  //
+  // Si el usuario recarga con un QR sin pagar, el modal se abre
+  // automáticamente para mostrar el QR. Otros estados no abren.
+  // =========================================================
+
+  useEffect(() => {
+    if (!completedOrder || orderModalOpen) {
+      return;
+    }
+
+    const isPendingWithQr =
+      completedOrder.status === "PENDING" &&
+      orderPayment?.status === "AWAITING_CONFIRMATION" &&
+      orderPayment?.qrPayload;
+
+    if (isPendingWithQr) {
+      setOrderModalOpen(true);
+    }
+  }, [completedOrder, orderPayment, orderModalOpen]);
+
+  // =========================================================
   // 7.1 POLLING DE UBICACION DEL REPARTIDOR CADA 10 SEGUNDOS
   //
   // Es independiente del polling del pedido y del pago.
