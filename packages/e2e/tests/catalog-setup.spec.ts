@@ -115,6 +115,9 @@ test('catalog setup: categories, product photo and logo for a new business', asy
     const restyled = (await (await request.get(api(`/catalog?tenant=${code}&branch=CENTRAL`))).json()) as { tenant: { storeLayout: string; logoUrl: string | null } };
     expect(restyled.tenant).toMatchObject({ storeLayout: 'LIBRETA', logoUrl: `/api/v1/catalog/images/${logo.id}` });
 
+    // V7: the cards style is accepted too.
+    expect(await (await request.patch(cfg('/branding/store-layout'), { headers: admin, data: { storeLayout: 'TARJETAS' } })).json()).toEqual({ storeLayout: 'TARJETAS' });
+
     // Hiding a category hides it from the store.
     await request.patch(cfg(`/categories/${blusas.id}`), { headers: admin, data: { active: false } });
     const after = (await (await request.get(api(`/catalog?tenant=${code}&branch=CENTRAL`))).json()) as { categories: { name: string }[] };

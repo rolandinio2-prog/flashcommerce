@@ -9,11 +9,14 @@ import storeStyles from "./store-page.module.css";
 import { storeInitials } from "./customer-order-labels";
 import { Icon } from "./fp-icons";
 import { customStoreHost, storeSubdomainFromHost } from "../../../lib/store-host";
+import type { StoreLayout } from "./store-desktop";
+import { StoreCardsPhotos } from "./store-cards";
 import type { Catalog } from "./flash-menu-client";
 import type { DiningTableContextResponse, TableReservation } from "../../../lib/flash-api";
 
 interface StoreHeaderProps {
   catalog: Catalog;
+  layout: StoreLayout;
   reservationPreorder: TableReservation | null;
   setReservationPreorder: Dispatch<SetStateAction<TableReservation | null>>;
   resetFulfillmentForm: () => void;
@@ -27,13 +30,14 @@ interface StoreHeaderProps {
  * Store header: logo and name, open/closed info, live banner, video feed link and the
  * reservation preorder / table QR notices. Moved unchanged out of FlashMenuClient (composition phase 7).
  */
-const noSubscribe = () => () => {};
+export const noSubscribe = () => () => {};
 /** Inside FastPay (app or app.fastpay.com.bo), not on the business's own address. False while rendering on the server. */
-const insideFastPay = () =>
+export const insideFastPay = () =>
   !storeSubdomainFromHost(window.location.host) && !customStoreHost(window.location.host);
 
 export default function StoreHeader({
   catalog,
+  layout,
   reservationPreorder,
   setReservationPreorder,
   resetFulfillmentForm,
@@ -45,6 +49,7 @@ export default function StoreHeader({
   // Back to the store list, only when the customer came from it: not on the business's own address
   // and not when ordering from a table QR.
   const showBack = useSyncExternalStore(noSubscribe, insideFastPay, () => false) && !tableContext;
+  const cards = layout === "TARJETAS";
   return (
     <header className={storeStyles.header}>
       {/* T1: on a phone the store opens with its own cover (computers show it in the store style's cover). */}
@@ -52,13 +57,14 @@ export default function StoreHeader({
         <div className={storeStyles.phoneCover} style={{ backgroundImage: `url(${catalog.tenant.coverUrl})` }} aria-hidden="true" />
       )}
       <div className={storeStyles.headerInner}>
-        {showBack && (
+        {showBack && !cards && (
           // Design v3 "Tienda sin portada" Back Button: 44 px round button with the arrow only.
           <a href="/tiendas" className={storeStyles.backToStores} aria-label="Volver a tiendas" title="Volver a tiendas">
             <Icon name="back" size={20} />
           </a>
         )}
         {/* Design v3 "Store Identity": the store's logo next to its name; actions stay FastPay blue. */}
+        <div className={cards ? storeStyles.cardsCover : storeStyles.plain}>
         <div className={storeStyles.identity}>
           {catalog.tenant.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- business logo served by the API
@@ -82,6 +88,8 @@ export default function StoreHeader({
 
         {/* Etapa 1: open/closed, how it delivers and how it can be paid. */}
         <StoreInfoBar tenant={catalog.tenant.code} branch={catalog.branch.code} />
+        {cards && <StoreCardsPhotos catalog={catalog} />}
+        </div>
 
         {/* Live Social: live now or the next scheduled live (only when the business has Live). */}
         <LiveBanner tenant={catalog.tenant.code} branch={catalog.branch.code} />
@@ -92,8 +100,8 @@ export default function StoreHeader({
         {/* T1: the auction running in the store's live. */}
         {!tableContext && <StoreAuctionCard tenant={catalog.tenant.code} branch={catalog.branch.code} />}
 
-        {/* R5c: product videos feed. */}
-        {catalog.categories.some((c) => c.products.some((p) => p.video)) && (
+        {/* R5c: product videos feed (Tarjetas shows «Ver video» on each product instead). */}
+        {!cards && catalog.categories.some((c) => c.products.some((p) => p.video)) && (
           <a
             href={`/videos/${encodeURIComponent(catalog.tenant.code)}/${encodeURIComponent(catalog.branch.code)}`}
             className="mt-4 flex items-center justify-between rounded-2xl bg-zinc-950 px-4 py-3 font-bold text-white"

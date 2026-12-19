@@ -3,6 +3,7 @@
 Pega en el chat nuevo: «Lee `design/app/HANDOFF.md` y continúa con el pendiente que elijas». Los rediseños web (W1 a W4) y de plataforma (P1 a P4) ya están en producción.
 
 > Rediseño web (Ops/Admin, consola de plataforma y tienda en computadora): tiene su propio apartado en [`design/web/PLAN.md`](../web/PLAN.md) y su archivo `design/web/fastpay-web.pen`. Usa los mismos tokens y reglas que este documento.
+> Tienda de ropa con tarjetas (2026-12-19, aprobado): «V7» en `design/web/PLAN.md`, pantallas aT6JE y KRMHc.
 >
 > Plataforma (consola de FastPay y personalización de tiendas): apartado propio en [`design/platform/PLAN.md`](../platform/PLAN.md) y su archivo `design/platform/fastpay-platform.pen`.
 

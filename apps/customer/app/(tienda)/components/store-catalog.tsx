@@ -3,11 +3,21 @@ import CategoryTabs from "./category-tabs";
 import { isRestaurant } from "../../../lib/store-wording";
 import { CatalogSection } from "./catalog-section";
 import { ProductRow } from "./product-row";
+import { storeLayoutOf } from "./store-desktop";
 import { SauceCounter, SauceSelector } from "./sauce-selector";
 import orderStyles from "./order-design.module.css";
 import { cartLineKey } from "./cart-model";
 import type { Category } from "./flash-menu-client";
 import { useCatalog } from "./catalog-context";
+
+/** «4 prendas» when everything in the category has sizes, «4 productos» otherwise. */
+function countLabel(category: Category, all: Category[]) {
+  const variants = all.flatMap((c) => c.products);
+  const roots = category.products.filter((p) => !p.presentationParentId);
+  const garments = roots.length > 0 && roots.every((p) => variants.some((c) => c.presentationParentId === p.id && c.variantSize));
+  const noun = garments ? "prenda" : "producto";
+  return `${roots.length} ${noun}${roots.length === 1 ? "" : "s"}`;
+}
 
 /**
  * The menu: category tabs, main dishes as rows, sides and drinks as tiles, and the sauces.
@@ -33,18 +43,22 @@ export default function StoreCatalog() {
     decreaseProduct,
   } = useCatalog();
 
+  const cards = storeLayoutOf(catalog.tenant.storeLayout) === "TARJETAS";
+  const videosHref = `/videos/${encodeURIComponent(catalog.tenant.code)}/${encodeURIComponent(catalog.branch.code)}`;
+
   function renderCategory(category: Category, showTitle = true) {
     return (<section className={orderStyles.category} id={`menu-category-${category.id}`} key={category.id}>
-              {showTitle && <h2 className="mb-4 text-xl font-bold">{category.name.trim().toLocaleLowerCase("es") === "guarniciones" ? "Guarniciones (Extras)" : category.name}</h2>}
+              {showTitle && <h2 className="mb-4 text-xl font-bold">{category.name.trim().toLocaleLowerCase("es") === "guarniciones" ? "Guarniciones (Extras)" : category.name}{cards && <span className={orderStyles.cardCount}>{countLabel(category, catalog.categories)}</span>}</h2>}
 
               {/* Design v3: rows for main dishes, a two-column grid for sides and drinks; sizes and rice in a sheet. */}
-              <div className={["guarniciones", "bebidas", "jugos"].includes(category.name.trim().toLocaleLowerCase("es")) ? orderStyles.tileGrid : orderStyles.rowList} role="region" aria-label={"Productos de " + category.name}>
+              <div className={cards ? orderStyles.cardGrid : ["guarniciones", "bebidas", "jugos"].includes(category.name.trim().toLocaleLowerCase("es")) ? orderStyles.tileGrid : orderStyles.rowList} role="region" aria-label={"Productos de " + category.name}>
                 {category.products.map((product) => {
                   const cartItem = cart[product.id];
 
                   return (
                     <ProductRow
-                      variant={["guarniciones", "bebidas", "jugos"].includes(category.name.trim().toLocaleLowerCase("es")) ? "tile" : "row"}
+                      videosHref={videosHref}
+                      variant={cards ? "card" : ["guarniciones", "bebidas", "jugos"].includes(category.name.trim().toLocaleLowerCase("es")) ? "tile" : "row"}
                       requiresRice={category.slug === 'pollos'}
                       riceQuantities={Object.fromEntries(Object.entries(cart).map(([key,item]) => [key,item.quantity]))}
                       totalQuantities={Object.values(cart).reduce<Record<string,number>>((counts,item)=>{const id=item.product.baseProductId ?? item.product.id;counts[id]=(counts[id] ?? 0)+item.quantity;return counts;},{})}

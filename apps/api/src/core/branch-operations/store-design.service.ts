@@ -44,7 +44,7 @@ const COLUMN: Record<DesignField, string> = {
   promoText: 'promo_text',
   promoEndsAt: 'promo_ends_at',
 };
-const LAYOUTS = ['VITRINA', 'MOSTRADOR', 'LIBRETA'];
+const LAYOUTS = ['VITRINA', 'MOSTRADOR', 'LIBRETA', 'TARJETAS'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const MIN_CONTRAST = 4.5;
 
@@ -97,7 +97,9 @@ export function normalizeField(field: DesignField, v: unknown): string | null {
     }
     case 'storeLayout':
       if (typeof v !== 'string' || !LAYOUTS.includes(v))
-        throw new BadRequestException('Elige Vitrina, Mostrador o Libreta.');
+        throw new BadRequestException(
+          'Elige Vitrina, Mostrador, Libreta o Tarjetas.',
+        );
       return v;
     case 'welcomeMessage':
       return text(v, 120, 'El mensaje de bienvenida');

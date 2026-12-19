@@ -15,7 +15,12 @@ import {
 } from './branch-operations.service';
 
 export const MAX_IMAGE_BYTES = 512_000;
-const STORE_LAYOUTS: readonly string[] = ['VITRINA', 'MOSTRADOR', 'LIBRETA'];
+const STORE_LAYOUTS: readonly string[] = [
+  'VITRINA',
+  'MOSTRADOR',
+  'LIBRETA',
+  'TARJETAS',
+];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const imageUrl = (id: string) => `/api/v1/catalog/images/${id}`;
 
@@ -337,7 +342,9 @@ export class CatalogSetupService {
     const v = objectInput(input, ['storeLayout']);
     const layout = v.storeLayout;
     if (typeof layout !== 'string' || !STORE_LAYOUTS.includes(layout)) {
-      throw new BadRequestException('Elige Vitrina, Mostrador o Libreta.');
+      throw new BadRequestException(
+        'Elige Vitrina, Mostrador, Libreta o Tarjetas.',
+      );
     }
     return this.db.withTransaction(async (c) => {
       await this.operations.authorize(c, p, true);

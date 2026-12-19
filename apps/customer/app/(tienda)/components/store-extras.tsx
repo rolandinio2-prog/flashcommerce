@@ -11,7 +11,7 @@ import s from "./store-page.module.css";
 /* T1 «Tienda» (design/marketplace: jzwZf computadora, k9wBu5 celular): share and the store's running auction. */
 
 /** Shares the store link with the phone's share sheet, or copies it on a computer. */
-export function ShareStoreButton({ store }: { store: string }) {
+export function ShareStoreButton({ store, compact = false }: { store: string; compact?: boolean }) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
@@ -32,8 +32,8 @@ export function ShareStoreButton({ store }: { store: string }) {
   }
   return (
     <>
-      <button type="button" className={s.shareButton} onClick={() => void share()}>
-        <Icon name="share" size={18} />Compartir
+      <button type="button" className={compact ? s.cardsIcon : s.shareButton} aria-label={compact ? "Compartir" : undefined} onClick={() => void share()}>
+        <Icon name="share" size={compact ? 20 : 18} />{!compact && "Compartir"}
       </button>
       <span role="status" className={s.shareToast}>{copied ? "Enlace copiado." : ""}</span>
     </>

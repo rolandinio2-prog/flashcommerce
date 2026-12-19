@@ -268,7 +268,7 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
           </section>
 
           <section className={t.card} aria-labelledby="style-title">
-            <CardHead id="style-title" title="Estilo en la computadora" help="En el celular la tienda se ve igual con cualquier estilo." design={design} card="style" />
+            <CardHead id="style-title" title="Estilo de la tienda" help="Vitrina, Mostrador y Libreta cambian solo la computadora. Tarjetas cambia también el celular." design={design} card="style" />
             <fieldset className={s.styles} disabled={busy}>
               <legend className="sr-only">Estilo de la tienda</legend>
               {STORE_LAYOUTS.map((l) => (

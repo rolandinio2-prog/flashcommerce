@@ -94,6 +94,7 @@ export const STORE_LAYOUTS: { value: StoreLayoutValue; name: string; detail: str
   { value: "VITRINA", name: "Vitrina", detail: "Portada oscura con tu producto estrella y fotos grandes." },
   { value: "MOSTRADOR", name: "Mostrador", detail: "Foto a todo el ancho, menú en lista y el pedido siempre a la vista." },
   { value: "LIBRETA", name: "Libreta", detail: "Categorías a la izquierda, tarjetas de productos y el pedido a la derecha." },
+  { value: "TARJETAS", name: "Tarjetas", detail: "Portada clara y tarjetas con fotos, tallas y colores. También cambia tu tienda en el celular." },
 ];
 
 export function Preview({ value }: { value: StoreLayoutValue }) {
@@ -102,6 +103,9 @@ export function Preview({ value }: { value: StoreLayoutValue }) {
   );
   if (value === "MOSTRADOR") return (
     <span className={s.preview} aria-hidden="true"><span className={s.pStone} /><span className={s.previewRow}><span className={s.previewCol}><span className={s.pb} /><span className={s.pb} /><span className={s.pb} /></span><span className={s.pOrder} /></span></span>
+  );
+  if (value === "TARJETAS") return (
+    <span className={s.preview} aria-hidden="true"><span className={s.pStone} /><span className={s.previewRow}><span className={s.pb} /><span className={s.pb} /><span className={s.pb} /><span className={s.pb} /></span></span>
   );
   return (
     <span className={s.preview} aria-hidden="true"><span className={s.previewRow}><span className={s.pSide} /><span className={s.previewCol}><span className={s.previewRow}><span className={s.pb} /><span className={s.pb} /></span><span className={s.previewRow}><span className={s.pb} /><span className={s.pb} /></span></span><span className={s.pOrder} /></span></span>
