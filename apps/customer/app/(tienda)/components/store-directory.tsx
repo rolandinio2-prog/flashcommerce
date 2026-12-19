@@ -56,10 +56,6 @@ function storeFacts(store: MarketplaceStore) {
   };
 }
 
-/** The four steps of the current-order band; the order status says how many are done. */
-const STEPS = ['Confirmado', 'Preparando', 'Listo', 'Entregado'] as const;
-const STEP_OF: Record<string, number> = { PENDING: 0, CONFIRMED: 1, PREPARING: 2, READY: 3, COMPLETED: 4 };
-
 function Icon({ name, className = s.icon }: { name: IconName; className?: string }) {
   return <FpIcon name={name} className={className} />;
 }
@@ -100,23 +96,15 @@ function StoreRow({ store }: { store: MarketplaceStore }) {
   );
 }
 
-/** The blue band: the one loud element of the app (design: "Current Order Band"). */
-function CurrentOrder({ order, store, compact }: { order: SavedOrder; store: string; compact?: boolean }) {
-  const done = STEP_OF[order.status] ?? 0;
+/** The order in progress, only in «Pedidos»: the home is public and never shows an order. */
+function CurrentOrder({ order, store }: { order: SavedOrder; store: string }) {
   const href = `/track/${encodeURIComponent(order.trackingToken)}`;
   return (
-    <section className={compact ? s.bandCompact : s.band} aria-label="Pedido en curso">
+    <section className={s.bandCompact} aria-label="Pedido en curso">
       <p className={s.bandMeta}>Pedido #{order.orderNumber} de {store}</p>
-      <p className={compact ? s.bandStatusSmall : s.bandStatus}>{orderLabel(order)}</p>
+      <p className={s.bandStatusSmall}>{orderLabel(order)}</p>
       <p className={s.bandLine}>Total {money(order.total, order.currency)}</p>
-      {!compact && (
-        <ol className={s.steps} aria-label={done ? `Paso ${done} de ${STEPS.length}` : 'Esperando confirmación'}>
-          {STEPS.map((label, i) => (
-            <li key={label} className={i < done ? s.stepDone : ''} aria-current={i === done - 1 ? 'step' : undefined}>{label}</li>
-          ))}
-        </ol>
-      )}
-      <a className={s.bandButton} href={href}>Ver seguimiento{compact && <Icon name="chevron" className={s.factIcon} />}</a>
+      <a className={s.bandButton} href={href}>Ver seguimiento<Icon name="chevron" className={s.factIcon} /></a>
     </section>
   );
 }
@@ -213,7 +201,6 @@ export default function StoreDirectory() {
           stores={stores}
           loadError={loadError}
           onRetry={() => { setLoadError(false); setStoresAttempt((n) => n + 1); }}
-          currentOrder={current ? <div className={s.marketOrder}><CurrentOrder order={current} store={storeName(current)} /></div> : null}
         />
         {nav}
       </div>
@@ -239,7 +226,7 @@ export default function StoreDirectory() {
             {current && (
               <section className={s.section} aria-labelledby="current-title">
                 <h2 id="current-title" className={s.sectionTitle}>En curso</h2>
-                <CurrentOrder order={current} store={storeName(current)} compact />
+                <CurrentOrder order={current} store={storeName(current)} />
               </section>
             )}
             <section className={s.section} aria-labelledby="orders-title">

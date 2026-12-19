@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { getMarketplaceLive, type BusinessCategory, type MarketplaceLive, type MarketplaceStore } from '../../../lib/flash-api';
 import {
@@ -13,11 +13,10 @@ const REELS = 12;
 
 /* M1 «Marketplace, inicio» (design/marketplace/fastpay-marketplace.pen: s8VQM computadora, Xt6TO celular). */
 
-export default function MarketplaceHome({ stores, loadError, onRetry, currentOrder }: {
+export default function MarketplaceHome({ stores, loadError, onRetry }: {
   stores: MarketplaceStore[] | null;
   loadError: boolean;
   onRetry: () => void;
-  currentOrder?: ReactNode;
 }) {
   const [feed, setFeed] = useState<MarketplaceLive | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -70,8 +69,6 @@ export default function MarketplaceHome({ stores, loadError, onRetry, currentOrd
       </section>
 
       <div className={s.content}>
-        {currentOrder}
-
         {(lives.length > 0 || auctions.length > 0) && (
           <section className={`${s.section} ${s.liveSection}`} aria-labelledby="live-title">
             <div className={s.sectionHead}>

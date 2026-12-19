@@ -26,21 +26,13 @@
 .search input::-webkit-search-cancel-button { display: none; }
 .clear { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--piedra); cursor: pointer; border-radius: 12px; }
 
-/* The memorable element: blue band of the current order. */
-.band, .bandCompact { background: var(--primario); color: var(--blanco); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 2px; }
-.bandCompact { border-radius: 14px; padding: 16px; }
-.band p, .bandCompact p { margin: 0; }
+/* The order in progress, in «Pedidos». */
+.bandCompact { background: var(--primario); color: var(--blanco); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 2px; }
+.bandCompact p { margin: 0; }
 .bandMeta { color: var(--primario-claro); font-size: 14px; font-weight: 500; }
-.bandStatus { font-size: 34px; font-weight: 700; letter-spacing: -0.8px; line-height: 1.2; }
 .bandStatusSmall { font-size: 20px; font-weight: 700; }
 .bandLine { font-size: 16px; font-variant-numeric: tabular-nums; }
 .bandCompact .bandLine { font-size: 14px; }
-.steps { list-style: none; margin: 14px 0 2px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.steps li { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--primario-claro); }
-.steps li::before { content: ''; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .27); }
-.steps .stepDone { color: var(--blanco); }
-.steps .stepDone::before { background: var(--blanco); }
-.steps [aria-current='step'] { font-weight: 600; }
 .bandButton { margin-top: 14px; min-height: 48px; border-radius: 12px; background: var(--blanco); color: var(--primario); font-size: 15px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .bandCompact .bandButton { min-height: 44px; font-size: 14px; margin-top: 12px; }
 
@@ -95,11 +87,10 @@
 .row:focus-visible, .chip:focus-visible, .navBtn:focus-visible, .bandButton:focus-visible, .liveTile:focus-visible, .pastOrder:focus-visible, .clear:focus-visible {
   outline: 2px solid var(--primario); outline-offset: 2px;
 }
-.band .bandButton:focus-visible { outline-color: var(--blanco); }
+.bandCompact .bandButton:focus-visible { outline-color: var(--blanco); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* M1: the marketplace home keeps the app's bottom bar on phones; computers use the top bar. */
 .marketShell { --primario: #D62828; --primario-suave: #FBEAEA; --primario-texto: #B71F1F; --rojo: #D62828; --tinta: #141820; --piedra: #5b6170;
   --linea: #e2e4e9; --fondo: #f2f3f5; --blanco: #fff; --ok: #0a7a45; --primario-claro: #FFFFFF; font-family: FastPayPoppins, Poppins, Arial, sans-serif; }
-.marketOrder { padding-top: 24px; }
 @media (min-width: 900px) { .marketShell .nav { display: none; } }

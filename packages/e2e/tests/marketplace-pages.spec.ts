@@ -145,4 +145,12 @@ test('marketplace home: one-row phone bar, landmarks, retry and aligned order ro
     const button = (await rows.nth(i).getByRole('link').boundingBox())!;
     expect(Math.abs(total.x + total.width - button.x - button.width), 'the total ends where the button ends').toBeLessThan(2);
   }
+
+  // The home never shows an order, not even to who placed it; «Pedidos» does.
+  await page.goto('/tiendas');
+  await expect(card('Tienda B').first()).toBeVisible();
+  await expect(page.getByText(/Pedido #/)).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Ver seguimiento' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Pedidos', exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Pedido en curso' }).getByRole('link', { name: 'Ver seguimiento' })).toBeVisible();
 });
