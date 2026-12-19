@@ -749,3 +749,6 @@ Pedido del usuario: fotos más pequeñas, tarjetas y más productos para mostrar
 - Desvío: los datos de ejemplo usan «Shorts» y «Faldas» por separado, para no cambiar el nombre de una categoría ya creada por la tienda.
 - Desvío: «Mis pedidos» usa el componente que ya existía, y «Pago QR» conserva su texto.
 - «Ver video» abre los videos de la tienda. La barra negra «Mira los productos en video» no sale con este estilo.
+- Validador del código (2026-12-19): APROBADO CON OBSERVACIONES. Corregido en la rama fix/store-cards-details, sin volver a pasar el validador: categoría marcada en computadora, texto del buscador a 360 px, «Compartir» alineado, buscador fijo con y sin pedido, tamaños de letra de la portada, precio de la prenda agotada y nombres alineados en celular.
+- En la misma rama, la hoja de la prenda: márgenes laterales en celular y foto más baja desde 640 px, para que se vean el color, la talla y el botón sin bajar.
+- Aceptado: el ícono de volver es el ángulo que ya usa la app.
