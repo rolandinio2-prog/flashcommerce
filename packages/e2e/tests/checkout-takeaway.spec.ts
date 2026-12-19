@@ -68,6 +68,20 @@ test('checkout: take-away order with simulated QR payment', async ({ page, reque
   await expect(received.locator('img[alt^="QR de pago"], svg[aria-label="QR de pago"]').first()).toBeVisible();
   await expect(received).toContainText('Bs 24');
 
+  // Reloading with the QR unpaid brings it back once; after the buyer closes it, polling (5 s) leaves it closed.
+  const paymentRead = () => page.waitForResponse((r) => r.request().method() === 'GET' && r.url().includes('/api/v1/payments/orders/') && r.ok(), { timeout: 20_000 });
+  const openOrder = page.getByRole('button', { name: new RegExp(`^Ver pedido #${orderNumber}\\b`) });
+  await page.reload();
+  await expect(page.getByRole('dialog', { name: 'Paga con QR' })).toBeVisible({ timeout: 30_000 });
+  await received.getByRole('button', { name: 'Volver al menú' }).first().click();
+  await expect(received).toBeHidden();
+  await paymentRead();
+  await paymentRead();
+  await expect(openOrder).toBeVisible();
+  await expect(received).toBeHidden();
+  await openOrder.click();
+  await expect(page.getByRole('dialog', { name: 'Paga con QR' })).toBeVisible();
+
   const fixture = await StaffFixture.open();
   try {
     expect(await fixture.orderState(orderNumber)).toMatchObject({
@@ -98,6 +112,12 @@ test('checkout: take-away order with simulated QR payment', async ({ page, reque
     await expect(vault).toBeVisible({ timeout: 15_000 });
     await expect(vault).toContainText(new RegExp(`Pedido #${orderNumber}(?!\\d)`), { timeout: 20_000 });
     await expect(vault).toContainText('Pagado');
+
+    // 7. Coming back with the order already paid shows the store, not the order.
+    await page.reload();
+    await expect(openOrder).toBeVisible({ timeout: 30_000 });
+    await paymentRead();
+    await expect(received).toBeHidden();
   } finally {
     await fixture.dispose();
   }

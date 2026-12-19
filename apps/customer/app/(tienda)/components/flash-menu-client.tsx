@@ -17,7 +17,7 @@ import orderStyles from "./order-design.module.css";
 import storeStyles from "./store-page.module.css";
 import { formatMoney } from "../../../lib/money";
 
-import { useDeferredValue, useEffect, useRef, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { pickupDateError } from "../../../lib/pickup-date-validation";
 
 import {
@@ -317,9 +317,8 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     deliveryAddress: string;
   } | null>(null);
 
-  // Rastrear si ya se decidió automáticamente abrir el modal para un pedido restaurado.
-  // Se llena cuando se restaura el token y se vacía después de la primera respuesta de pago.
-  const autoOpenDecidedRef = useRef<string | null>(null);
+  // Pedido restaurado al entrar o recargar: la primera respuesta de pago decide, una sola vez, si se abre el modal.
+  const restoredTokenRef = useRef<string | null>(null);
 
   const {
     orderVault, orderVaultOpen, setOrderVaultOpen, orderVaultBusy, setOrderVaultBusy,
@@ -604,9 +603,8 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   // 6. RESTAURAR TOKEN DEL PEDIDO AL ENTRAR / F5
   //
   // IMPORTANTE:
-  // Este efecto carga QUÉ pedido seguir desde localStorage.
-  // Llena el ref para decidir automáticamente una sola vez si se abre el modal
-  // (si el pedido es PENDING con QR). No abre directamente.
+  // Este efecto sólo decide QUÉ pedido seguir. El modal se abre solo
+  // únicamente si ese pedido tiene un QR sin pagar (sección 7).
   // =========================================================
 
   useEffect(() => {
@@ -625,7 +623,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
       setOrderPayment(null);
       setPaymentError(null);
       setOrderModalOpen(false);
-      autoOpenDecidedRef.current = null;
+      restoredTokenRef.current = null;
 
       return;
     }
@@ -633,7 +631,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     setActiveTrackingToken(trackingToken);
     setOrderPayment(null);
     setPaymentError(null);
-    autoOpenDecidedRef.current = trackingToken;
+    restoredTokenRef.current = trackingToken;
   }, [orderStorageKey, setOrderPayment, setPaymentError]);
 
   useEffect(() => {
@@ -781,20 +779,23 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
 
           setOrderPayment(paymentResult.value.payment);
           setPaymentError(null);
+
+          if (restoredTokenRef.current === trackingToken) {
+            restoredTokenRef.current = null;
+            const { payment } = paymentResult.value;
+            const qrWaiting = order.status === "PENDING" &&
+              payment?.status === "AWAITING_CONFIRMATION" && Boolean(payment.qrPayload) &&
+              (!payment.expiresAt || new Date(payment.expiresAt).getTime() > Date.now());
+            if (qrWaiting) setOrderModalOpen(true);
+          }
         } else {
           setPaymentError(getErrorMessage(paymentResult.reason));
         }
 
         // Actualizamos los datos del pedido,
-        // pero NO volvemos a abrir el modal.
+        // pero NO volvemos a abrir el modal en cada consulta.
         setCompletedOrder(order);
         upsertOrderVaultOrder(order);
-
-        // Vaciar el ref después de la primera respuesta de pago:
-        // ya no haremos cambios automáticos al modal para este pedido.
-        if (autoOpenDecidedRef.current === trackingToken) {
-          autoOpenDecidedRef.current = null;
-        }
 
         // Si el pedido terminó, detenemos el polling.
         if (order.status === "COMPLETED" || order.status === "CANCELLED") {
@@ -838,36 +839,6 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
       }
     };
   }, [activeTrackingToken, orderStorageKey]);
-
-  // =========================================================
-  // 7.0 ABRIR MODAL AUTOMATICAMENTE SOLO PARA PENDING CON QR
-  //
-  // Cuando se restaura un pedido desde localStorage, si es PENDING
-  // con QR esperando confirmación, abre el modal una sola vez.
-  // No se reabre durante el polling ni para otros estados.
-  // =========================================================
-
-  useEffect(() => {
-    // Solo se ejecuta si:
-    // 1. Hay un ref lleno (pedido restaurado y aún no se decidió)
-    // 2. El ref coincide con el token actual
-    // 3. El modal está cerrado
-    if (!autoOpenDecidedRef.current || autoOpenDecidedRef.current !== activeTrackingToken || orderModalOpen) {
-      return;
-    }
-
-    const isPendingWithQr =
-      completedOrder?.status === "PENDING" &&
-      orderPayment?.status === "AWAITING_CONFIRMATION" &&
-      orderPayment?.qrPayload;
-
-    if (isPendingWithQr) {
-      setOrderModalOpen(true);
-    }
-
-    // Marcar que ya se tomó la decisión para este pedido.
-    // El ref se vaciará cuando llegue la siguiente respuesta de pago.
-  }, [activeTrackingToken, completedOrder?.status, orderPayment?.status, orderPayment?.qrPayload, orderModalOpen]);
 
   // =========================================================
   // 7.1 POLLING DE UBICACION DEL REPARTIDOR CADA 10 SEGUNDOS
