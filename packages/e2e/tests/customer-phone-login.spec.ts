@@ -336,7 +336,7 @@ test.describe('on a phone', () => {
 
     const other = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await other.goto(`${env.baseUrl}/menu/${env.tenantCode}/${env.branchCode}`);
-    await other.getByRole('button', { name: /^Mis pedidos/ }).click();
+    await other.getByRole('button', { name: /^Mis pedidos/ }).first().click();
     await other.getByRole('dialog', { name: 'Mis pedidos' }).getByRole('button', { name: 'Ingresar' }).click();
     await signIn(other);
     await expect(other.getByText(new RegExp(`Pedido #${number}\\b`)).first()).toBeVisible({ timeout: 20_000 });

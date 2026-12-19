@@ -40,6 +40,17 @@ export function ShareStoreButton({ store, compact = false }: { store: string; co
   );
 }
 
+/** «Mis pedidos» in the bar that stays pinned: icon with a short word on a phone, the full name on a computer. */
+export function BarOrdersButton({ onOpen }: { onOpen: () => void }) {
+  return (
+    <button type="button" className={s.barOrders} aria-label="Mis pedidos" aria-haspopup="dialog" onClick={onOpen}>
+      <Icon name="orders" size={20} />
+      <span className={s.barOrdersShort}>Pedidos</span>
+      <span className={s.barOrdersFull}>Mis pedidos</span>
+    </button>
+  );
+}
+
 type Auction = MarketplaceLive["auctions"][number];
 
 /** The auction this store is running in its live, with the bid and the time left. */
