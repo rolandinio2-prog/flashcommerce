@@ -107,7 +107,7 @@ test('checkout: take-away order with simulated QR payment', async ({ page, reque
     // 6. "Mis pedidos" lists the order for this browser/customer.
     await received.getByRole('button', { name: 'Volver al menú' }).click();
     await expect(received).toBeHidden();
-    await page.getByRole('button', { name: /^Mis pedidos/ }).click();
+    await page.getByRole('button', { name: /^Mis pedidos/ }).first().click();
     const vault = page.locator('dialog[open]').filter({ hasText: /Mis pedidos/ });
     await expect(vault).toBeVisible({ timeout: 15_000 });
     await expect(vault).toContainText(new RegExp(`Pedido #${orderNumber}(?!\\d)`), { timeout: 20_000 });

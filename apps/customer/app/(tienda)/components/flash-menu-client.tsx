@@ -1390,6 +1390,8 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     totalAmount,
   };
 
+  const openOrderVault = () => { setOrderVaultOpen(true); void refreshOrderVault().then(() => syncCustomerRecoveryOrders(true)); };
+
   // Everything the Mis pedidos dialog reads, handed over through OrdersVaultContext.
   const ordersVaultValue: OrdersVaultValue = {
     catalog,
@@ -1507,9 +1509,9 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
         }}
       />}
 
-      {storeLayout === "TARJETAS" && <StoreCardsBar store={catalog.tenant.name} atTable={Boolean(tableContext)}
+      {storeLayout === "TARJETAS" && <StoreCardsBar atTable={Boolean(tableContext)}
         search={catalogSearch} onSearch={setCatalogSearch}
-        orderTotal={totalItems > 0 ? formatMoney(totalAmount, cartCurrency) : null} onOpenOrder={() => setCartOpen(true)} />}
+        orderTotal={totalItems > 0 ? formatMoney(totalAmount, cartCurrency) : null} onOpenOrder={() => setCartOpen(true)} onOpenOrders={openOrderVault} />}
 
       <StoreHeader
         catalog={catalog}
@@ -1553,7 +1555,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
       <div className={storeStyles.storeBody}>
         <StoreCover layout={storeLayout} catalog={catalog} />
         <CatalogContext value={catalogValue}>
-          <StoreCatalog />
+          <StoreCatalog onOpenOrders={openOrderVault} />
         </CatalogContext>
         {(storeLayout === "MOSTRADOR" || storeLayout === "LIBRETA") && <DesktopOrder businessCategory={catalog.tenant.businessCategory}
           items={cartItems} total={totalAmount} currency={cartCurrency}
@@ -1626,7 +1628,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
 
       <div className={vaultStyles.entryWrap}>
         <button type="button" className={vaultStyles.entry}
-          onClick={() => { setOrderVaultOpen(true); void refreshOrderVault().then(() => syncCustomerRecoveryOrders(true)); }}>
+          onClick={openOrderVault}>
           <Icon name="orders" size={22} />
           <span><strong>Mis pedidos</strong><small>{orderVault.length > 0
             ? `${orderVault.length} ${orderVault.length === 1 ? "pedido guardado" : "pedidos guardados"} en este celular`

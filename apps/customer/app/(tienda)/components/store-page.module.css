@@ -21,10 +21,18 @@
 .factOff, .factOff svg { color: var(--piedra); }
 
 .tabs { position: sticky; top: var(--safe-top, 0px); z-index: 30; background: var(--blanco); border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
-.tabsInner { max-width: 1152px; margin: 0 auto; display: flex; gap: 22px; overflow-x: auto; padding: 0 20px; scrollbar-width: none; }
+.tabsRow { max-width: 1152px; margin: 0 auto; display: flex; align-items: stretch; }
+.tabsInner { flex: 1; min-width: 0; display: flex; gap: 22px; overflow-x: auto; padding: 0 20px; scrollbar-width: none; }
 .tab { flex-shrink: 0; min-height: 48px; padding: 0; border: 0; border-bottom: 3px solid transparent; background: none; font: inherit; font-size: 15px; font-weight: 500; color: var(--piedra); cursor: pointer; }
 .tab[aria-current='true'] { color: var(--primario); font-weight: 600; border-bottom-color: var(--primario); }
 .tab:focus-visible { outline: 2px solid var(--primario); outline-offset: -2px; }
+
+/* V7b: «Mis pedidos» in the pinned bar of every store style (design: aT6JE, v2djw9, B4NtTK, hwGfK, JnXqw, XRgqy). */
+.barOrders { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 56px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--tinta); font: inherit; font-size: 12px; line-height: 1.3; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.barOrders:hover { color: var(--primario-texto); }
+.barOrders:focus-visible { outline: 2px solid var(--primario); outline-offset: -2px; }
+.barOrdersFull { display: none; }
+.tabs .barOrders { min-width: 72px; border-left: 1px solid var(--linea); }
 
 .cartBar { position: fixed; bottom: 0; inset-inline: 0; z-index: 40; padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--blanco); border-top: 1px solid var(--linea); }
 .cartButton { max-width: 1112px; margin: 0 auto; width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 18px; border: 0; border-radius: 14px; background: var(--primario); color: var(--blanco); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
@@ -76,6 +84,11 @@
   .coverButton:disabled { opacity: .6; cursor: not-allowed; }
   .coverStar { width: 100%; height: 100%; min-height: 480px; object-fit: cover; }
   .vitrina .tabs { border-top: 0; }
+  .barOrders { flex-direction: row; gap: 8px; font-size: 15px; line-height: 1.5; }
+  .barOrdersShort { display: none; }
+  .barOrdersFull { display: inline; }
+  .tabs .barOrders { align-self: center; border: 0; margin: 0 20px 0 16px; }
+  main.vitrina [id^='menu-category-'], main.vitrina #menu-sauces { scroll-margin-top: 92px; }
   .vitrina .tabsInner { gap: 12px; padding-block: 16px; }
   .vitrina .tab { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--fondo); color: var(--tinta); }
   .vitrina .tab[aria-current='true'] { background: var(--tinta); color: var(--blanco); border: 0; }
@@ -92,7 +105,9 @@
   .mostrador .headerInner { max-width: none; padding-inline: 56px; }
   .coverStore { margin: 0; font-size: 44px; line-height: 1.15; font-weight: 700; color: var(--blanco); }
   .coverBranch { margin: 6px 0 0; font-size: 16px; color: var(--sobre-oscuro); }
-  .mostrador .tabsInner { max-width: none; padding: 0 56px; gap: 32px; }
+  .mostrador .tabsRow { max-width: none; }
+  .mostrador .tabs .barOrders { margin-right: 56px; }
+  .mostrador .tabsInner { padding: 0 0 0 56px; gap: 32px; }
   .mostrador .tab { min-height: 56px; }
   .mostrador .desktopOrder { display: flex; grid-column: 2; grid-row: 1 / -1; position: sticky; top: var(--safe-top, 0px); align-self: start; max-height: 100vh; padding: 32px; }
 
@@ -101,7 +116,9 @@
   .libreta .header { border-bottom: 1px solid var(--linea); }
   .libreta .storeBody { display: grid; grid-template-columns: 200px minmax(0, 1fr) 340px; gap: 32px; max-width: 1256px; margin: 0 auto; padding: 32px 20px 48px; align-items: start; }
   .libreta .tabs { position: sticky; top: 24px; background: none; border: 0; }
-  .libreta .tabsInner { flex-direction: column; gap: 4px; padding: 0; overflow: visible; }
+  .libreta .tabsRow { flex-direction: column; max-height: calc(100vh - 48px); }
+  .libreta .tabsInner { flex: 0 1 auto; min-height: 0; flex-direction: column; gap: 4px; padding: 0; overflow: hidden auto; scrollbar-width: thin; }
+  .libreta .tabs .barOrders { align-self: stretch; justify-content: flex-start; min-height: 53px; margin: 8px 0 0; padding: 8px 14px 0; border-top: 1px solid var(--linea); }
   .libreta .tab { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; text-align: left; }
   .libreta .tab[aria-current='true'] { background: var(--blanco); color: var(--primario-texto); border: 0; }
   .libreta .desktopOrder { display: flex; position: sticky; top: 24px; max-height: calc(100vh - 48px); padding: 24px; border-radius: 14px; background: var(--blanco); }
@@ -145,6 +162,7 @@
 
 /* V7 Tarjetas (design/web/fastpay-web.pen aT6JE computer, KRMHc phone): the only style that also changes the phone. */
 .plain { display: contents; }
+.cardsSticky { position: sticky; top: 0; z-index: 31; background: var(--blanco); }
 .cardsBar { display: flex; align-items: center; gap: 8px; max-width: 1240px; margin: 0 auto; padding: calc(12px + var(--safe-top, 0px)) 16px 12px; }
 .cardsIcon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: var(--fondo); color: var(--tinta); cursor: pointer; text-decoration: none; }
 .cardsIcon:hover { background: var(--linea); }
@@ -152,24 +170,34 @@
 .cardsSearch input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; font: inherit; font-size: 16px; color: var(--tinta); outline: none; }
 .cardsSearch input::placeholder { color: var(--piedra); opacity: 1; font-size: 14px; }
 .cardsSearch:focus-within, .cardsIcon:focus-visible, .cardsOrder:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
-.cardsShare { position: relative; flex: none; }
+.cardsShare { position: relative; grid-column: 1 / -1; grid-row: 2; justify-self: end; }
 .cardsShare .shareToast { position: absolute; top: calc(100% + 4px); right: 0; z-index: 2; white-space: nowrap; background: var(--blanco); }
-.cardsOrderSlot { display: none; }
+.cardsOrderSlot { flex: none; display: flex; }
+.cardsOrder { display: none; }
 .tarjetas .headerInner { padding: 8px 16px 16px; }
 .cardsCover { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
-.cardsCover .facts { grid-column: 1 / -1; gap: 6px 14px; }
+.cardsCover .facts { grid-column: 1 / -1; grid-row: 2; gap: 6px 14px; padding-right: 56px; }
 .cardsCover .name { font-size: 20px; letter-spacing: -0.2px; }
 .cardsCover .storeActions .shareButton, .cardsPhotos { display: none; }
-.tarjetas .tabs { border-top: 0; }
+.tarjetas .tabs { top: calc(68px + var(--safe-top, 0px)); border-top: 0; }
+main.tarjetas [id^='menu-category-'], main.tarjetas #menu-sauces { scroll-margin-top: calc(132px + var(--safe-top, 0px)); }
 .tarjetas .tabsInner { padding: 0 16px; gap: 20px; }
 .tarjetas .tab { font-size: 14px; }
 .tarjetas .tab[aria-current='true'] { color: var(--primario-texto); }
 
+/* A phone on its side: only the search bar with «Mis pedidos» stays pinned, so the products keep most of the screen. */
+@media (max-width: 1023px) and (max-height: 480px) {
+  .tarjetas .tabs { position: static; }
+  main.tarjetas [id^='menu-category-'], main.tarjetas #menu-sauces { scroll-margin-top: calc(84px + var(--safe-top, 0px)); }
+}
+
 @media (min-width: 1024px) {
-  .cardsSticky { position: sticky; top: 0; padding-top: var(--safe-top, 0px); z-index: 31; background: var(--blanco); }
+  .cardsSticky { padding-top: var(--safe-top, 0px); }
   .cardsBar { min-height: 80px; padding: 16px 20px; justify-content: space-between; }
   .cardsSearch { flex: 0 1 560px; height: 48px; margin: 0 auto; }
-  .cardsOrderSlot { flex: none; display: flex; justify-content: flex-end; min-width: 230px; }
+  .cardsOrderSlot { justify-content: flex-end; gap: 12px; min-width: 412px; }
+  .cardsSticky .barOrders { height: 48px; padding: 0 16px; border-radius: 12px; background: var(--fondo); }
+  .cardsSticky .barOrders:hover { background: var(--linea); color: var(--tinta); }
   .cardsShare { display: none; }
   .cardsOrder { flex: none; display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--primario); color: var(--blanco); font: inherit; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
   .cardsOrder:hover { background: var(--primario-hover); }
@@ -181,14 +209,15 @@
   .cardsCover .branch { font-size: 16px; }
   .cardsCover .fact { font-size: 14px; }
   .cardsCover .name { font-size: 36px; letter-spacing: -0.6px; }
-  .cardsCover .facts { order: 1; gap: 8px 22px; }
+  .cardsCover .facts { grid-row: auto; padding-right: 0; order: 1; gap: 8px 22px; }
   .cardsCover .storeActions { order: 2; }
   .cardsCover .storeActions button { margin-left: 0; background: var(--blanco); color: var(--tinta); }
   .cardsCover .storeActions .shareButton { display: inline-flex; }
   .cardsPhotos { position: absolute; inset: 0 0 0 auto; display: flex; gap: 8px; width: 544px; }
   .cardsPhotos img { flex: 1; min-width: 0; height: 100%; object-fit: cover; }
   .tarjetas .tabs { top: calc(80px + var(--safe-top, 0px)); border: 0; }
-  .tarjetas .tabsInner { max-width: 1240px; gap: 12px; padding: 14px 20px; }
+  .tarjetas .tabsRow { max-width: 1240px; }
+  .tarjetas .tabsInner { gap: 12px; padding: 14px 20px; }
   .tarjetas .tab { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--fondo); color: var(--tinta); }
   .tarjetas .tab[aria-current='true'] { background: var(--tinta); color: var(--blanco); }
   main.tarjetas [id^='menu-category-'], main.tarjetas #menu-sauces { scroll-margin-top: 168px; }

@@ -4,6 +4,7 @@ import { isRestaurant } from "../../../lib/store-wording";
 import { CatalogSection } from "./catalog-section";
 import { ProductRow } from "./product-row";
 import { storeLayoutOf } from "./store-desktop";
+import { BarOrdersButton } from "./store-extras";
 import { SauceCounter, SauceSelector } from "./sauce-selector";
 import orderStyles from "./order-design.module.css";
 import { cartLineKey } from "./cart-model";
@@ -23,7 +24,7 @@ function countLabel(category: Category, all: Category[]) {
  * The menu: category tabs, main dishes as rows, sides and drinks as tiles, and the sauces.
  * Moved unchanged out of FlashMenuClient (composition phase 7).
  */
-export default function StoreCatalog() {
+export default function StoreCatalog({ onOpenOrders }: { onOpenOrders: () => void }) {
   const {
     catalog,
     cart,
@@ -83,7 +84,7 @@ export default function StoreCatalog() {
   return (
     <>
       {/* Audit mockup v2: categories pinned while scrolling (same grouping as the sections below). */}
-      <CategoryTabs stickyTop={cards ? 160 : undefined} tabs={[
+      <CategoryTabs action={cards ? undefined : <BarOrdersButton onOpen={onOpenOrders} />} tabs={[
         ...visibleCategories.filter(category => !['guarniciones','bebidas','jugos','salsas'].includes(category.slug)).map(category => ({ id: `menu-category-${category.id}`, label: category.name })),
         ...visibleCategories.filter(category => category.slug === 'guarniciones').slice(0, 1).map(category => ({ id: `menu-category-${category.id}`, label: 'Guarniciones' })),
         ...visibleCategories.filter(category => ['bebidas','jugos'].includes(category.slug)).slice(0, 1).map(category => ({ id: `menu-category-${category.id}`, label: 'Bebidas y jugos' })),

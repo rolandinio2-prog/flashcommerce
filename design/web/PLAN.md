@@ -752,3 +752,12 @@ Pedido del usuario: fotos más pequeñas, tarjetas y más productos para mostrar
 - Validador del código (2026-12-19): APROBADO CON OBSERVACIONES. Corregido en la rama fix/store-cards-details, sin volver a pasar el validador: categoría marcada en computadora, texto del buscador a 360 px, «Compartir» alineado, buscador fijo con y sin pedido, tamaños de letra de la portada, precio de la prenda agotada y nombres alineados en celular.
 - En la misma rama, la hoja de la prenda: márgenes laterales en celular y foto más baja desde 640 px, para que se vean el color, la talla y el botón sin bajar.
 - Aceptado: el ícono de volver es el ángulo que ya usa la app.
+
+### V7b. «Mis pedidos» en la barra fija (aprobado por el usuario y en código), 2026-12-19
+Pedido del usuario: entrar a «Mis pedidos» desde la barra que queda fija al bajar, al lado del buscador, como en `/tiendas`.
+- Ropa (`TARJETAS`): junto al buscador en computadora (`Ropa, inicio` aT6JE, grupo W0SWL) y en celular (KRMHc, v2djw9 a 360 px). En celular la barra del buscador pasa a quedar fija, y «Compartir» baja junto a los datos de la tienda (MTciE).
+- Los demás estilos no se rediseñan: va a la derecha de las categorías, que ya quedan fijas, en `Vitrina, inicio` hwGfK (dj3FS), `Mostrador, inicio` JnXqw (EIj3G) y en celular (`Comida, al bajar en celular` B4NtTK). En `Libreta, inicio` XRgqy va al final de la columna (wgkyG).
+- Se aparta de «El celular no cambia» de W1b solo por este botón. La entrada del pie sigue, y las dos abren el mismo diálogo de la tienda.
+- Validador: APROBADO CON OBSERVACIONES. Corregido después, sin volver a pasarlo: fondo blanco en las barras fijas, el mismo ícono en el pie y borde derecho alineado.
+- Para el código: solo las categorías se desplazan y el botón queda quieto; el buscador se encoge a 1024 px; `aria-label` «Mis pedidos»; `scroll-margin-top` de 132 px (ropa) y 64 px (comida) en celular; en ropa con el celular de costado queda fijo solo el buscador con «Mis pedidos»; tiendas con una sola categoría muestran igual la barra; en Libreta la lista larga se desplaza sin esconder el botón.
+- Código en la rama feat/store-orders-in-bar. Validador del código: APROBADO CON OBSERVACIONES; corregido después, sin volver a pasarlo: salto y categoría marcada con el celular de costado y en iPhone con muesca, y barra de desplazamiento visible en Libreta.

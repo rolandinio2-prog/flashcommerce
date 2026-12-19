@@ -88,6 +88,7 @@ export default function StoreHeader({
 
         {/* Etapa 1: open/closed, how it delivers and how it can be paid. */}
         <StoreInfoBar tenant={catalog.tenant.code} branch={catalog.branch.code} />
+        {cards && !tableContext && <div className={storeStyles.cardsShare}><ShareStoreButton compact store={catalog.tenant.name} /></div>}
         {cards && <StoreCardsPhotos catalog={catalog} />}
         </div>
 

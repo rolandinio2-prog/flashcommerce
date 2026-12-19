@@ -4922,6 +4922,7 @@
                 20,
                 112
               ],
+              "alignItems": "center",
               "children": [
                 {
                   "type": "frame",
@@ -5012,6 +5013,51 @@
                       "fontSize": 14,
                       "fontWeight": "500",
                       "content": "Salsas"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Pa3OR",
+                  "name": "Espacio",
+                  "width": "fill_container",
+                  "height": 1
+                },
+                {
+                  "type": "frame",
+                  "id": "jkKsJ",
+                  "name": "Mis pedidos",
+                  "height": 44,
+                  "fill": "$blanco",
+                  "cornerRadius": 12,
+                  "gap": 8,
+                  "padding": [
+                    0,
+                    0,
+                    0,
+                    16
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "MOHLI",
+                      "name": "Ícono pedidos",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "receipt-text",
+                      "fill": "$tinta"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Me8rT",
+                      "name": "Texto Mis pedidos",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "600",
+                      "content": "Mis pedidos"
                     }
                   ]
                 }
@@ -6414,7 +6460,7 @@
                       "width": 28,
                       "height": 28,
                       "library": "lucide",
-                      "icon": "receipt",
+                      "icon": "receipt-text",
                       "fill": "$primario-texto"
                     },
                     {
@@ -11587,11 +11633,13 @@
                   "strokeWidth": {
                     "bottom": 1
                   },
+                  "fill": "$blanco",
                   "gap": 32,
                   "padding": [
                     0,
                     56
                   ],
+                  "alignItems": "center",
                   "children": [
                     {
                       "type": "frame",
@@ -11686,6 +11734,51 @@
                           "fontSize": 15,
                           "fontWeight": "normal",
                           "content": "Salsas"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Lve7P",
+                      "name": "Espacio",
+                      "width": "fill_container",
+                      "height": 1
+                    },
+                    {
+                      "type": "frame",
+                      "id": "AUrdv",
+                      "name": "Mis pedidos",
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        0,
+                        0,
+                        16
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "ernaL",
+                          "name": "Ícono pedidos",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "receipt-text",
+                          "fill": "$tinta"
+                        },
+                        {
+                          "type": "text",
+                          "id": "GdZX3",
+                          "name": "Texto Mis pedidos",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "Mis pedidos"
                         }
                       ]
                     }
@@ -12920,7 +13013,7 @@
                           "width": 24,
                           "height": 24,
                           "library": "lucide",
-                          "icon": "receipt",
+                          "icon": "receipt-text",
                           "fill": "$primario-texto"
                         },
                         {
@@ -13916,6 +14009,62 @@
                           "fontSize": 15,
                           "fontWeight": "normal",
                           "content": "Salsas"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "wgkyG",
+                      "name": "Zona pedidos",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "layout": "vertical",
+                      "padding": [
+                        8,
+                        0,
+                        0,
+                        0
+                      ],
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "AdCa0",
+                          "name": "Mis pedidos",
+                          "width": "fill_container",
+                          "height": 44,
+                          "fill": "#FFFFFF00",
+                          "cornerRadius": 12,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "Ht5yl",
+                              "name": "Ícono pedidos",
+                              "width": 20,
+                              "height": 20,
+                              "library": "lucide",
+                              "icon": "receipt-text",
+                              "fill": "$tinta"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Y0lgt",
+                              "name": "Texto Mis pedidos",
+                              "fill": "$tinta",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "600",
+                              "content": "Mis pedidos"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -15404,7 +15553,7 @@
                               "width": 24,
                               "height": 24,
                               "library": "lucide",
-                              "icon": "receipt",
+                              "icon": "receipt-text",
                               "fill": "$primario-texto"
                             },
                             {
@@ -92289,6 +92438,7 @@
               "id": "SLyaJ",
               "name": "Barra",
               "width": "fill_container",
+              "fill": "$blanco",
               "gap": 24,
               "padding": [
                 16,
@@ -92359,37 +92509,82 @@
                 },
                 {
                   "type": "frame",
-                  "id": "Z00b8c",
-                  "name": "Tu pedido",
-                  "height": 48,
-                  "fill": "$primario",
-                  "cornerRadius": 14,
-                  "gap": 10,
-                  "padding": [
-                    0,
-                    20
-                  ],
+                  "id": "W0SWL",
+                  "name": "Pedidos",
+                  "gap": 12,
                   "alignItems": "center",
                   "children": [
                     {
-                      "type": "icon",
-                      "id": "KSBni",
-                      "name": "Ícono pedido",
-                      "width": 20,
-                      "height": 20,
-                      "library": "lucide",
-                      "icon": "shopping-bag",
-                      "fill": "$blanco"
+                      "type": "frame",
+                      "id": "dOKHy",
+                      "name": "Mis pedidos",
+                      "height": 48,
+                      "fill": "$fondo",
+                      "cornerRadius": 12,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "SDnDc",
+                          "name": "Ícono pedidos",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "receipt-text",
+                          "fill": "$tinta"
+                        },
+                        {
+                          "type": "text",
+                          "id": "fCbbs",
+                          "name": "Texto Mis pedidos",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "Mis pedidos"
+                        }
+                      ]
                     },
                     {
-                      "type": "text",
-                      "id": "a6owx",
-                      "name": "Texto pedido",
-                      "fill": "$blanco",
-                      "fontFamily": "$font",
-                      "fontSize": 15,
-                      "fontWeight": "600",
-                      "content": "Ver mi pedido, Bs 205"
+                      "type": "frame",
+                      "id": "Z00b8c",
+                      "name": "Tu pedido",
+                      "height": 48,
+                      "fill": "$primario",
+                      "cornerRadius": 14,
+                      "gap": 10,
+                      "padding": [
+                        0,
+                        20
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "KSBni",
+                          "name": "Ícono pedido",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "shopping-bag",
+                          "fill": "$blanco"
+                        },
+                        {
+                          "type": "text",
+                          "id": "a6owx",
+                          "name": "Texto pedido",
+                          "fill": "$blanco",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "Ver mi pedido, Bs 205"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -92722,6 +92917,7 @@
               "id": "P8Aab",
               "name": "Categorías",
               "width": "fill_container",
+              "fill": "$blanco",
               "gap": 12,
               "padding": [
                 20,
@@ -95567,7 +95763,7 @@
                       "width": 28,
                       "height": 28,
                       "library": "lucide",
-                      "icon": "receipt",
+                      "icon": "receipt-text",
                       "fill": "$primario-texto"
                     },
                     {
@@ -95649,6 +95845,7 @@
               "id": "t3jd0K",
               "name": "Barra",
               "width": "fill_container",
+              "fill": "$blanco",
               "gap": 8,
               "padding": [
                 12,
@@ -95718,24 +95915,34 @@
                 },
                 {
                   "type": "frame",
-                  "id": "xV5qT",
-                  "name": "Compartir",
-                  "width": 44,
+                  "id": "sxZlp",
+                  "name": "Mis pedidos",
+                  "width": 56,
                   "height": 44,
-                  "fill": "$fondo",
-                  "cornerRadius": 22,
+                  "layout": "vertical",
+                  "gap": 2,
                   "justifyContent": "center",
                   "alignItems": "center",
                   "children": [
                     {
                       "type": "icon",
-                      "id": "etqRh",
-                      "name": "Ícono Compartir",
+                      "id": "m19Xg",
+                      "name": "Ícono pedidos",
                       "width": 20,
                       "height": 20,
                       "library": "lucide",
-                      "icon": "share-2",
+                      "icon": "receipt-text",
                       "fill": "$tinta"
+                    },
+                    {
+                      "type": "text",
+                      "id": "I1ezaC",
+                      "name": "Texto Pedidos",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "content": "Pedidos"
                     }
                   ]
                 }
@@ -95856,72 +96063,112 @@
                 },
                 {
                   "type": "frame",
-                  "id": "M9EW0x",
-                  "name": "Datos",
-                  "layout": "vertical",
-                  "gap": 6,
+                  "id": "MTciE",
+                  "name": "Datos y compartir",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
                   "children": [
                     {
                       "type": "frame",
-                      "id": "QNMza",
-                      "name": "Datos línea 1",
-                      "gap": 14,
+                      "id": "M9EW0x",
+                      "name": "Datos",
+                      "layout": "vertical",
+                      "gap": 6,
                       "children": [
                         {
                           "type": "frame",
-                          "id": "euah6",
-                          "name": "Dato Recibiendo pedidos",
-                          "gap": 6,
-                          "alignItems": "center",
+                          "id": "QNMza",
+                          "name": "Datos línea 1",
+                          "gap": 14,
                           "children": [
                             {
-                              "type": "icon",
-                              "id": "cPJGf",
-                              "name": "Ícono Recibiendo pedidos",
-                              "width": 16,
-                              "height": 16,
-                              "library": "lucide",
-                              "icon": "circle-check",
-                              "fill": "$ok"
+                              "type": "frame",
+                              "id": "euah6",
+                              "name": "Dato Recibiendo pedidos",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "cPJGf",
+                                  "name": "Ícono Recibiendo pedidos",
+                                  "width": 16,
+                                  "height": 16,
+                                  "library": "lucide",
+                                  "icon": "circle-check",
+                                  "fill": "$ok"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "csWwY",
+                                  "name": "Texto Recibiendo pedidos",
+                                  "fill": "$ok",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "500",
+                                  "content": "Recibiendo pedidos"
+                                }
+                              ]
                             },
                             {
-                              "type": "text",
-                              "id": "csWwY",
-                              "name": "Texto Recibiendo pedidos",
-                              "fill": "$ok",
-                              "fontFamily": "$font",
-                              "fontSize": 13,
-                              "fontWeight": "500",
-                              "content": "Recibiendo pedidos"
+                              "type": "frame",
+                              "id": "d5QiY",
+                              "name": "Dato Retiro en 20 min",
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "NOxX0",
+                                  "name": "Ícono Retiro en 20 min",
+                                  "width": 16,
+                                  "height": 16,
+                                  "library": "lucide",
+                                  "icon": "store",
+                                  "fill": "$tinta"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "Ukbyw",
+                                  "name": "Texto Retiro en 20 min",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "500",
+                                  "content": "Retiro en 20 min"
+                                }
+                              ]
                             }
                           ]
                         },
                         {
                           "type": "frame",
-                          "id": "d5QiY",
-                          "name": "Dato Retiro en 20 min",
+                          "id": "y3ApF0",
+                          "name": "Dato Pago con QR",
                           "gap": 6,
                           "alignItems": "center",
                           "children": [
                             {
                               "type": "icon",
-                              "id": "NOxX0",
-                              "name": "Ícono Retiro en 20 min",
+                              "id": "xRcT3",
+                              "name": "Ícono Pago con QR",
                               "width": 16,
                               "height": 16,
                               "library": "lucide",
-                              "icon": "store",
+                              "icon": "qr-code",
                               "fill": "$tinta"
                             },
                             {
                               "type": "text",
-                              "id": "Ukbyw",
-                              "name": "Texto Retiro en 20 min",
+                              "id": "X9IyVD",
+                              "name": "Texto Pago con QR",
                               "fill": "$tinta",
                               "fontFamily": "$font",
                               "fontSize": 13,
                               "fontWeight": "500",
-                              "content": "Retiro en 20 min"
+                              "content": "Pago con QR"
                             }
                           ]
                         }
@@ -95929,30 +96176,24 @@
                     },
                     {
                       "type": "frame",
-                      "id": "y3ApF0",
-                      "name": "Dato Pago con QR",
-                      "gap": 6,
+                      "id": "KheFc",
+                      "name": "Compartir",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$fondo",
+                      "cornerRadius": 22,
+                      "justifyContent": "center",
                       "alignItems": "center",
                       "children": [
                         {
                           "type": "icon",
-                          "id": "xRcT3",
-                          "name": "Ícono Pago con QR",
-                          "width": 16,
-                          "height": 16,
+                          "id": "RDNId",
+                          "name": "Ícono Compartir",
+                          "width": 20,
+                          "height": 20,
                           "library": "lucide",
-                          "icon": "qr-code",
+                          "icon": "share-2",
                           "fill": "$tinta"
-                        },
-                        {
-                          "type": "text",
-                          "id": "X9IyVD",
-                          "name": "Texto Pago con QR",
-                          "fill": "$tinta",
-                          "fontFamily": "$font",
-                          "fontSize": 13,
-                          "fontWeight": "500",
-                          "content": "Pago con QR"
                         }
                       ]
                     }
@@ -95969,6 +96210,7 @@
               "strokeWidth": {
                 "bottom": 1
               },
+              "fill": "$blanco",
               "gap": 20,
               "padding": [
                 0,
@@ -98633,7 +98875,7 @@
                       "width": 24,
                       "height": 24,
                       "library": "lucide",
-                      "icon": "receipt",
+                      "icon": "receipt-text",
                       "fill": "$primario-texto"
                     },
                     {
@@ -98724,6 +98966,1946 @@
                     {
                       "type": "text",
                       "id": "A8xD7y",
+                      "name": "Total pedido",
+                      "fill": "$blanco",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "700",
+                      "content": "Bs 205"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "v2djw9",
+          "x": 2030,
+          "y": 0,
+          "name": "Ropa, al bajar en celular",
+          "width": 360,
+          "height": 760,
+          "fill": "$blanco",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "CC017",
+              "name": "Barra",
+              "width": "fill_container",
+              "fill": "$blanco",
+              "gap": 8,
+              "padding": [
+                12,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "epbQo",
+                  "name": "Volver",
+                  "width": 44,
+                  "height": 44,
+                  "fill": "$fondo",
+                  "cornerRadius": 22,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "mzgeC",
+                      "name": "Ícono Volver",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "arrow-left",
+                      "fill": "$tinta"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "t7pnaO",
+                  "name": "Buscador",
+                  "width": "fill_container",
+                  "height": 44,
+                  "fill": "$fondo",
+                  "cornerRadius": 12,
+                  "gap": 10,
+                  "padding": [
+                    0,
+                    14
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "IetVB",
+                      "name": "Ícono buscar",
+                      "width": 18,
+                      "height": 18,
+                      "library": "lucide",
+                      "icon": "search",
+                      "fill": "$piedra"
+                    },
+                    {
+                      "type": "text",
+                      "id": "RYYzr",
+                      "name": "Texto buscar",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "400",
+                      "content": "Buscar en la tienda"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "bCW1f",
+                  "name": "Mis pedidos",
+                  "width": 56,
+                  "height": 44,
+                  "layout": "vertical",
+                  "gap": 2,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "s6hdL4",
+                      "name": "Ícono pedidos",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "receipt-text",
+                      "fill": "$tinta"
+                    },
+                    {
+                      "type": "text",
+                      "id": "iSC4j",
+                      "name": "Texto Pedidos",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "content": "Pedidos"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "FAJpr",
+              "name": "Categorías",
+              "width": "fill_container",
+              "stroke": "$linea",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "fill": "$blanco",
+              "gap": 20,
+              "padding": [
+                0,
+                16
+              ],
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "y9ZP88",
+                  "name": "Categoría Vestidos",
+                  "height": 48,
+                  "stroke": "$primario",
+                  "strokeWidth": {
+                    "bottom": 3
+                  },
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "dygVo",
+                      "name": "Texto Vestidos",
+                      "fill": "$primario-texto",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "content": "Vestidos"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "UUJBd",
+                  "name": "Categoría Blusas",
+                  "height": 48,
+                  "stroke": "$primario",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "OJl1T",
+                      "name": "Texto Blusas",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "500",
+                      "content": "Blusas"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "I5LJLi",
+                  "name": "Categoría Pantalones",
+                  "height": 48,
+                  "stroke": "$primario",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "exbE9",
+                      "name": "Texto Pantalones",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "500",
+                      "content": "Pantalones"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "tTyOH",
+                  "name": "Categoría Shorts y faldas",
+                  "height": 48,
+                  "stroke": "$primario",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "x7hbJ",
+                      "name": "Texto Shorts y faldas",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "500",
+                      "content": "Shorts y faldas"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "hByQj",
+              "name": "Productos",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 28,
+              "padding": [
+                20,
+                16
+              ],
+              "clip": true,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "v8VMI",
+                  "name": "Sección Vestidos",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "pgpWw",
+                      "name": "Título Vestidos",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 20,
+                      "fontWeight": "700",
+                      "content": "Vestidos"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "B5n77",
+                      "name": "Fila Vestidos 1",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Z7LZR",
+                          "name": "Tarjeta Vestido rojo de lentejuelas",
+                          "width": "fill_container",
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "layout": "vertical",
+                          "clip": true,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "ChQ0M",
+                              "name": "Foto Vestido rojo de lentejuelas",
+                              "width": "fill_container",
+                              "height": 208,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "https://images.unsplash.com/photo-1627343107412-ec5366889c69?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTc2OTk1MjN8&ixlib=rb-4.1.0&q=80&w=1080",
+                                "mode": "cover"
+                              }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "S0W2k",
+                              "name": "Detalle Vestido rojo de lentejuelas",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Tvq8I",
+                                  "name": "Caja nombre Vestido rojo de lentejuelas",
+                                  "width": "fill_container",
+                                  "height": 40,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "BsqU1",
+                                      "name": "Nombre Vestido rojo de lentejuelas",
+                                      "width": "fill_container",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "600",
+                                      "lineHeight": 1.35,
+                                      "content": "Vestido rojo de lentejuelas",
+                                      "textGrowth": "fixed-width"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "i5U31",
+                                  "name": "Tallas Vestido rojo de lentejuelas",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "400",
+                                  "content": "Tallas S, M, L"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "LtAnr",
+                                  "name": "Colores Vestido rojo de lentejuelas",
+                                  "height": 18,
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "Q6YlY",
+                                      "name": "Color 1",
+                                      "width": 16,
+                                      "height": 16,
+                                      "stroke": "$piedra",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "fill": "#B3202A"
+                                    },
+                                    {
+                                      "type": "ellipse",
+                                      "id": "dgTv9",
+                                      "name": "Color 2",
+                                      "width": 16,
+                                      "height": 16,
+                                      "stroke": "$piedra",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "fill": "#1E1E1E"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "R5nltw",
+                                  "name": "Precio y agregar Vestido rojo de lentejuelas",
+                                  "width": "fill_container",
+                                  "height": 44,
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "AYHsQ",
+                                      "name": "Precio desde Vestido rojo de lentejuelas",
+                                      "layout": "vertical",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "eBsb8",
+                                          "name": "Desde",
+                                          "fill": "$piedra",
+                                          "fontFamily": "$font",
+                                          "fontSize": 12,
+                                          "fontWeight": "400",
+                                          "content": "desde"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "IaiTq",
+                                          "name": "Precio Vestido rojo de lentejuelas",
+                                          "fill": "$tinta",
+                                          "fontFamily": "$font",
+                                          "fontSize": 16,
+                                          "fontWeight": "700",
+                                          "content": "Bs 220"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "RtNqy",
+                                      "name": "Agregar Vestido rojo de lentejuelas",
+                                      "width": 44,
+                                      "height": 44,
+                                      "fill": "$primario-suave",
+                                      "cornerRadius": 12,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "jRmxU",
+                                          "name": "Más Vestido rojo de lentejuelas",
+                                          "width": 20,
+                                          "height": 20,
+                                          "library": "lucide",
+                                          "icon": "plus",
+                                          "fill": "$primario-texto"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "t3TjU",
+                          "name": "Tarjeta Vestido de tul rosado",
+                          "width": "fill_container",
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "layout": "vertical",
+                          "clip": true,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "ZsAGs",
+                              "name": "Foto Vestido de tul rosado",
+                              "width": "fill_container",
+                              "height": 208,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "https://images.unsplash.com/photo-1646548675832-82d5b2c87436?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTc2OTkzODZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                "mode": "cover"
+                              }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "dPeNH",
+                              "name": "Detalle Vestido de tul rosado",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "x4liI",
+                                  "name": "Caja nombre Vestido de tul rosado",
+                                  "width": "fill_container",
+                                  "height": 40,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "sFzaK",
+                                      "name": "Nombre Vestido de tul rosado",
+                                      "width": "fill_container",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "600",
+                                      "lineHeight": 1.35,
+                                      "content": "Vestido de tul rosado",
+                                      "textGrowth": "fixed-width"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "bvEwY",
+                                  "name": "Tallas Vestido de tul rosado",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "400",
+                                  "content": "Tallas S, M"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "JFj6r",
+                                  "name": "Colores Vestido de tul rosado",
+                                  "height": 18,
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "CurXf",
+                                      "name": "Color 1",
+                                      "width": 16,
+                                      "height": 16,
+                                      "stroke": "$piedra",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "fill": "#F2B5C8"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "rvSrP",
+                                  "name": "Precio y agregar Vestido de tul rosado",
+                                  "width": "fill_container",
+                                  "height": 44,
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "aKJrr",
+                                      "name": "Precio Vestido de tul rosado",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 16,
+                                      "fontWeight": "700",
+                                      "content": "Bs 290"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "k5ZMIs",
+                                      "name": "Agregar Vestido de tul rosado",
+                                      "width": 44,
+                                      "height": 44,
+                                      "fill": "$primario-suave",
+                                      "cornerRadius": 12,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "wRRem",
+                                          "name": "Más Vestido de tul rosado",
+                                          "width": 20,
+                                          "height": 20,
+                                          "library": "lucide",
+                                          "icon": "plus",
+                                          "fill": "$primario-texto"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "mQ7Mg",
+                      "name": "Fila Vestidos 2",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "ktIoz",
+                          "name": "Tarjeta Vestido estampado",
+                          "width": "fill_container",
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "layout": "vertical",
+                          "clip": true,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "e6a1U",
+                              "name": "Foto Vestido estampado",
+                              "width": "fill_container",
+                              "height": 208,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "https://images.unsplash.com/photo-1641604101567-532a4246ea96?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTc2OTk1MjN8&ixlib=rb-4.1.0&q=80&w=1080",
+                                "mode": "cover"
+                              }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "qeg8J",
+                              "name": "Detalle Vestido estampado",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "UQV3X",
+                                  "name": "Caja nombre Vestido estampado",
+                                  "width": "fill_container",
+                                  "height": 40,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "cJl1n",
+                                      "name": "Nombre Vestido estampado",
+                                      "width": "fill_container",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "600",
+                                      "lineHeight": 1.35,
+                                      "content": "Vestido estampado",
+                                      "textGrowth": "fixed-width"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "nGoq6",
+                                  "name": "Tallas Vestido estampado",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "400",
+                                  "content": "Tallas M, L, XL"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "agclX",
+                                  "name": "Colores Vestido estampado",
+                                  "height": 18,
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "jKb4g",
+                                      "name": "Color 1",
+                                      "width": 16,
+                                      "height": 16,
+                                      "stroke": "$piedra",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "fill": "#3FA9C9"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "dMWry",
+                                      "name": "Aviso Vestido estampado",
+                                      "fill": "$primario-texto",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "600",
+                                      "content": "Quedan 2"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "YMVZY",
+                                  "name": "Precio y agregar Vestido estampado",
+                                  "width": "fill_container",
+                                  "height": 44,
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Y17XJ7",
+                                      "name": "Precio Vestido estampado",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 16,
+                                      "fontWeight": "700",
+                                      "content": "Bs 180"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "k2VDb",
+                                      "name": "Agregar Vestido estampado",
+                                      "width": 44,
+                                      "height": 44,
+                                      "fill": "$primario-suave",
+                                      "cornerRadius": 12,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "fIZaJ",
+                                          "name": "Más Vestido estampado",
+                                          "width": 20,
+                                          "height": 20,
+                                          "library": "lucide",
+                                          "icon": "plus",
+                                          "fill": "$primario-texto"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "r51tzP",
+                          "name": "Tarjeta Vestido verde de fiesta",
+                          "width": "fill_container",
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "layout": "vertical",
+                          "clip": true,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "J9EvPs",
+                              "name": "Foto Vestido verde de fiesta",
+                              "width": "fill_container",
+                              "height": 208,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "https://images.unsplash.com/photo-1765229284842-e0160d7e7ff6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTc2OTkzODZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                "mode": "cover"
+                              }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "pB04C",
+                              "name": "Detalle Vestido verde de fiesta",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "ZHfbH",
+                                  "name": "Caja nombre Vestido verde de fiesta",
+                                  "width": "fill_container",
+                                  "height": 40,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "ZxQWv",
+                                      "name": "Nombre Vestido verde de fiesta",
+                                      "width": "fill_container",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "600",
+                                      "lineHeight": 1.35,
+                                      "content": "Vestido verde de fiesta",
+                                      "textGrowth": "fixed-width"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "fGK8O",
+                                  "name": "Tallas Vestido verde de fiesta",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "400",
+                                  "content": "Tallas S, M, L"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "uandt",
+                                  "name": "Colores Vestido verde de fiesta",
+                                  "height": 18,
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "Z31zc",
+                                      "name": "Color 1",
+                                      "width": 16,
+                                      "height": 16,
+                                      "stroke": "$piedra",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "fill": "#0F5B45"
+                                    },
+                                    {
+                                      "type": "ellipse",
+                                      "id": "DAzUT",
+                                      "name": "Color 2",
+                                      "width": 16,
+                                      "height": 16,
+                                      "stroke": "$piedra",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "fill": "#1E1E1E"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "g2qFp",
+                                  "name": "Precio y agregar Vestido verde de fiesta",
+                                  "width": "fill_container",
+                                  "height": 44,
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "i2URP",
+                                      "name": "Precio Vestido verde de fiesta",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 16,
+                                      "fontWeight": "700",
+                                      "content": "Bs 350"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "b61iBM",
+                                      "name": "Agregar Vestido verde de fiesta",
+                                      "width": 44,
+                                      "height": 44,
+                                      "fill": "$primario-suave",
+                                      "cornerRadius": 12,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "Uwrzv",
+                                          "name": "Más Vestido verde de fiesta",
+                                          "width": 20,
+                                          "height": 20,
+                                          "library": "lucide",
+                                          "icon": "plus",
+                                          "fill": "$primario-texto"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "x5esB",
+                  "name": "Sección Blusas",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "FS7ZA",
+                      "name": "Título Blusas",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 20,
+                      "fontWeight": "700",
+                      "content": "Blusas"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jAzrM",
+                      "name": "Fila Blusas 1",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "ivOrS",
+                          "name": "Tarjeta Camisa de lino beige",
+                          "width": "fill_container",
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "layout": "vertical",
+                          "clip": true,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "phKSB",
+                              "name": "Foto Camisa de lino beige",
+                              "width": "fill_container",
+                              "height": 208,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "https://images.unsplash.com/photo-1783697857653-ba945c8546a6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTc2OTkzODd8&ixlib=rb-4.1.0&q=80&w=1080",
+                                "mode": "cover"
+                              }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "boH2I",
+                              "name": "Detalle Camisa de lino beige",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Z4F93G",
+                                  "name": "Caja nombre Camisa de lino beige",
+                                  "width": "fill_container",
+                                  "height": 40,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "y0g5e",
+                                      "name": "Nombre Camisa de lino beige",
+                                      "width": "fill_container",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "600",
+                                      "lineHeight": 1.35,
+                                      "content": "Camisa de lino beige",
+                                      "textGrowth": "fixed-width"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "yWJHJ",
+                                  "name": "Tallas Camisa de lino beige",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "400",
+                                  "content": "Tallas S, M, L, XL"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "T8RV2",
+                                  "name": "Colores Camisa de lino beige",
+                                  "height": 18,
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "DLjad",
+                                      "name": "Color 1",
+                                      "width": 16,
+                                      "height": 16,
+                                      "stroke": "$piedra",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "fill": "#D9C7A8"
+                                    },
+                                    {
+                                      "type": "ellipse",
+                                      "id": "BCqrh",
+                                      "name": "Color 2",
+                                      "width": 16,
+                                      "height": 16,
+                                      "stroke": "$piedra",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "fill": "#FFFFFF"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "i5iOW",
+                                  "name": "Precio y agregar Camisa de lino beige",
+                                  "width": "fill_container",
+                                  "height": 44,
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "TXcM1",
+                                      "name": "Precio Camisa de lino beige",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 16,
+                                      "fontWeight": "700",
+                                      "content": "Bs 95"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "itMbT",
+                                      "name": "Agregar Camisa de lino beige",
+                                      "width": 44,
+                                      "height": 44,
+                                      "fill": "$primario-suave",
+                                      "cornerRadius": 12,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "nF7bF",
+                                          "name": "Más Camisa de lino beige",
+                                          "width": 20,
+                                          "height": 20,
+                                          "library": "lucide",
+                                          "icon": "plus",
+                                          "fill": "$primario-texto"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "H8ERRg",
+                          "name": "Tarjeta Blusa negra satinada",
+                          "width": "fill_container",
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "layout": "vertical",
+                          "clip": true,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "RGU0T",
+                              "name": "Foto Blusa negra satinada",
+                              "width": "fill_container",
+                              "height": 208,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "https://images.unsplash.com/photo-1785392052512-863e202436f7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTc2OTkzODZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                                "mode": "cover"
+                              }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "X8owN",
+                              "name": "Detalle Blusa negra satinada",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "e5fE6t",
+                                  "name": "Caja nombre Blusa negra satinada",
+                                  "width": "fill_container",
+                                  "height": 40,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "HciXJ",
+                                      "name": "Nombre Blusa negra satinada",
+                                      "width": "fill_container",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "600",
+                                      "lineHeight": 1.35,
+                                      "content": "Blusa negra satinada",
+                                      "textGrowth": "fixed-width"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "E1zv9",
+                                  "name": "Tallas Blusa negra satinada",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "400",
+                                  "content": "Tallas S, M, L"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "a0Xb7",
+                                  "name": "Colores Blusa negra satinada",
+                                  "height": 18,
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "JREQf",
+                                      "name": "Color 1",
+                                      "width": 16,
+                                      "height": 16,
+                                      "stroke": "$piedra",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "fill": "#1E1E1E"
+                                    },
+                                    {
+                                      "type": "ellipse",
+                                      "id": "RjpL5",
+                                      "name": "Color 2",
+                                      "width": 16,
+                                      "height": 16,
+                                      "stroke": "$piedra",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "fill": "#8C3B45"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "MxNbj",
+                                  "name": "Precio y agregar Blusa negra satinada",
+                                  "width": "fill_container",
+                                  "height": 44,
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Np83Y",
+                                      "name": "Precio Blusa negra satinada",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 16,
+                                      "fontWeight": "700",
+                                      "content": "Bs 110"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "pYjhv",
+                                      "name": "Agregar Blusa negra satinada",
+                                      "width": 44,
+                                      "height": 44,
+                                      "fill": "$primario-suave",
+                                      "cornerRadius": 12,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "zMtzs",
+                                          "name": "Más Blusa negra satinada",
+                                          "width": 20,
+                                          "height": 20,
+                                          "library": "lucide",
+                                          "icon": "plus",
+                                          "fill": "$primario-texto"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "EKTqP",
+                      "name": "Fila Blusas 2",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "XXtxA",
+                          "name": "Tarjeta Blusa blanca con botones",
+                          "width": "fill_container",
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "layout": "vertical",
+                          "clip": true,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "TF4WI",
+                              "name": "Foto Blusa blanca con botones",
+                              "width": "fill_container",
+                              "height": 208,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "https://images.unsplash.com/photo-1783401615107-cf5b36882dce?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTc2OTkzNTh8&ixlib=rb-4.1.0&q=80&w=1080",
+                                "mode": "cover"
+                              }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "JLcOr",
+                              "name": "Detalle Blusa blanca con botones",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "m5cAw",
+                                  "name": "Caja nombre Blusa blanca con botones",
+                                  "width": "fill_container",
+                                  "height": 40,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "pivtP",
+                                      "name": "Nombre Blusa blanca con botones",
+                                      "width": "fill_container",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "600",
+                                      "lineHeight": 1.35,
+                                      "content": "Blusa blanca con botones",
+                                      "textGrowth": "fixed-width"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "Xaylh",
+                                  "name": "Tallas Blusa blanca con botones",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "400",
+                                  "content": "Tallas M, L"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "J9QAGQ",
+                                  "name": "Colores Blusa blanca con botones",
+                                  "height": 18,
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "WYjxj",
+                                      "name": "Color 1",
+                                      "width": 16,
+                                      "height": 16,
+                                      "stroke": "$piedra",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "fill": "#FFFFFF"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Foe6g",
+                                  "name": "Precio y agregar Blusa blanca con botones",
+                                  "width": "fill_container",
+                                  "height": 44,
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "BMiQC",
+                                      "name": "Precio Blusa blanca con botones",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 16,
+                                      "fontWeight": "700",
+                                      "content": "Bs 85"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "BIXf2",
+                                      "name": "Agregar Blusa blanca con botones",
+                                      "width": 44,
+                                      "height": 44,
+                                      "fill": "$primario-suave",
+                                      "cornerRadius": 12,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "eeYeF",
+                                          "name": "Más Blusa blanca con botones",
+                                          "width": 20,
+                                          "height": 20,
+                                          "library": "lucide",
+                                          "icon": "plus",
+                                          "fill": "$primario-texto"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "DyKev",
+                          "name": "Tarjeta Blusa rosada con lazo",
+                          "width": "fill_container",
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "strokeAlignment": "inner",
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "layout": "vertical",
+                          "clip": true,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "lSqsI",
+                              "name": "Foto Blusa rosada con lazo",
+                              "opacity": 0.55,
+                              "width": "fill_container",
+                              "height": 208,
+                              "fill": {
+                                "type": "image",
+                                "enabled": true,
+                                "url": "https://images.unsplash.com/photo-1601134534946-c4e847a0475d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTc2OTkzNTd8&ixlib=rb-4.1.0&q=80&w=1080",
+                                "mode": "cover"
+                              }
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Hf2fF",
+                              "name": "Detalle Blusa rosada con lazo",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 6,
+                              "padding": 12,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "y1x0IL",
+                                  "name": "Caja nombre Blusa rosada con lazo",
+                                  "width": "fill_container",
+                                  "height": 40,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "tgneu",
+                                      "name": "Nombre Blusa rosada con lazo",
+                                      "width": "fill_container",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "600",
+                                      "lineHeight": 1.35,
+                                      "content": "Blusa rosada con lazo",
+                                      "textGrowth": "fixed-width"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "OKjby",
+                                  "name": "Tallas Blusa rosada con lazo",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "400",
+                                  "content": "Tallas S, M"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "l0STg",
+                                  "name": "Colores Blusa rosada con lazo",
+                                  "height": 18,
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "JOCeF",
+                                      "name": "Color 1",
+                                      "width": 16,
+                                      "height": 16,
+                                      "stroke": "$piedra",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "fill": "#E8B4B8"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "FgHd7",
+                                  "name": "Precio y agregar Blusa rosada con lazo",
+                                  "width": "fill_container",
+                                  "height": 44,
+                                  "justifyContent": "space_between",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "tXYrQ",
+                                      "name": "Precio Blusa rosada con lazo",
+                                      "fill": "$piedra",
+                                      "fontFamily": "$font",
+                                      "fontSize": 16,
+                                      "fontWeight": "700",
+                                      "content": "Bs 120"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "r0uVu",
+                                      "name": "Agotada Blusa rosada con lazo",
+                                      "fill": "$piedra",
+                                      "fontFamily": "$font",
+                                      "fontSize": 12,
+                                      "fontWeight": "600",
+                                      "content": "Agotada"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "ErTz4",
+              "name": "Zona pedido",
+              "width": "fill_container",
+              "stroke": "$linea",
+              "strokeWidth": {
+                "top": 1
+              },
+              "fill": "$blanco",
+              "padding": [
+                12,
+                16,
+                20,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "cmjxV",
+                  "name": "Ver mi pedido",
+                  "width": "fill_container",
+                  "height": 56,
+                  "fill": "$primario",
+                  "cornerRadius": 14,
+                  "padding": [
+                    0,
+                    20
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "aa3cW",
+                      "name": "Texto ver pedido",
+                      "fill": "$blanco",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "content": "Ver mi pedido"
+                    },
+                    {
+                      "type": "text",
+                      "id": "cr6mJ",
+                      "name": "Total pedido",
+                      "fill": "$blanco",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "700",
+                      "content": "Bs 205"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "B4NtTK",
+          "x": 2490,
+          "y": 0,
+          "name": "Comida, al bajar en celular",
+          "width": 360,
+          "height": 760,
+          "fill": "$blanco",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "LpXp9",
+              "name": "Barra fija",
+              "width": "fill_container",
+              "height": 49,
+              "stroke": "$linea",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "fill": "$blanco",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Kn5cm",
+                  "name": "Categorías",
+                  "width": "fill_container",
+                  "gap": 22,
+                  "padding": [
+                    0,
+                    0,
+                    0,
+                    20
+                  ],
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "zVhnL",
+                      "name": "Categoría Pollos",
+                      "height": 48,
+                      "stroke": "$primario",
+                      "strokeWidth": {
+                        "bottom": 3
+                      },
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "rO7ZD",
+                          "name": "Texto Pollos",
+                          "fill": "$primario",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "Pollos"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "dkzE9",
+                      "name": "Categoría Guarniciones",
+                      "height": 48,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "XM7z1",
+                          "name": "Texto Guarniciones",
+                          "fill": "$piedra",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "500",
+                          "content": "Guarniciones"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "qLtmN",
+                      "name": "Categoría Bebidas y jugos",
+                      "height": 48,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "n557H",
+                          "name": "Texto Bebidas y jugos",
+                          "fill": "$piedra",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "500",
+                          "content": "Bebidas y jugos"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Bi50V",
+                  "name": "Mis pedidos",
+                  "width": 72,
+                  "height": 48,
+                  "stroke": "$linea",
+                  "strokeWidth": {
+                    "left": 1
+                  },
+                  "fill": "$blanco",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "HeTAM",
+                      "name": "Ícono pedidos",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "receipt-text",
+                      "fill": "$tinta"
+                    },
+                    {
+                      "type": "text",
+                      "id": "jRfEv",
+                      "name": "Texto Pedidos",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "content": "Pedidos"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "zOHI3",
+              "name": "Productos",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "padding": 20,
+              "clip": true,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "V2IgZ",
+                  "name": "Título",
+                  "fill": "$tinta",
+                  "fontFamily": "$font",
+                  "fontSize": 20,
+                  "fontWeight": "700",
+                  "content": "Pollos"
+                },
+                {
+                  "type": "frame",
+                  "id": "Ttljj",
+                  "name": "Producto Pollo a la Broaster",
+                  "width": "fill_container",
+                  "stroke": "$linea",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "gap": 12,
+                  "padding": [
+                    14,
+                    0
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "BAKMe",
+                      "name": "Foto Pollo a la Broaster",
+                      "width": 84,
+                      "height": 84,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "images/pollo-broaster-v2.webp",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": 12
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Nfkhb",
+                      "name": "Datos Pollo a la Broaster",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "o8eyA",
+                          "name": "Nombre",
+                          "width": "fill_container",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "content": "Pollo a la Broaster",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "GmR7m",
+                          "name": "Detalle",
+                          "width": "fill_container",
+                          "fill": "$piedra",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "400",
+                          "content": "Con arroz, papas y plátano",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "a62t4b",
+                          "name": "Precio",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "700",
+                          "content": "desde Bs 21"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "iK0hV",
+                      "name": "Agregar Pollo a la Broaster",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$primario-suave",
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "T3bSFr",
+                          "name": "Ícono agregar",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "plus",
+                          "fill": "$primario-texto"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "hFige",
+                  "name": "Producto Pollo al Espiedo",
+                  "width": "fill_container",
+                  "stroke": "$linea",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "gap": 12,
+                  "padding": [
+                    14,
+                    0
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "zR5Je",
+                      "name": "Foto Pollo al Espiedo",
+                      "width": 84,
+                      "height": 84,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "images/pollo-espiedo-v2.webp",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": 12
+                    },
+                    {
+                      "type": "frame",
+                      "id": "a918ts",
+                      "name": "Datos Pollo al Espiedo",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "X7HMQH",
+                          "name": "Nombre",
+                          "width": "fill_container",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "content": "Pollo al Espiedo",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "UYOI0",
+                          "name": "Detalle",
+                          "width": "fill_container",
+                          "fill": "$piedra",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "400",
+                          "content": "Con arroz, papas y plátano",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "BWM7c",
+                          "name": "Precio",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "700",
+                          "content": "desde Bs 21"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "KbxQw",
+                      "name": "Agregar Pollo al Espiedo",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$primario-suave",
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "Dnpch",
+                          "name": "Ícono agregar",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "plus",
+                          "fill": "$primario-texto"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "zMHTs",
+              "name": "Zona pedido",
+              "width": "fill_container",
+              "stroke": "$linea",
+              "strokeWidth": {
+                "top": 1
+              },
+              "fill": "$blanco",
+              "padding": [
+                12,
+                16,
+                20,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ekrT4",
+                  "name": "Ver mi pedido",
+                  "width": "fill_container",
+                  "height": 56,
+                  "fill": "$primario",
+                  "cornerRadius": 14,
+                  "padding": [
+                    0,
+                    20
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "mZaa5",
+                      "name": "Texto ver pedido",
+                      "fill": "$blanco",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "content": "Ver mi pedido"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Z0Mtfj",
                       "name": "Total pedido",
                       "fill": "$blanco",
                       "fontFamily": "$font",
