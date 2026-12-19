@@ -8,7 +8,7 @@ import {
 } from 'node:crypto';
 import { decode, sign, verify, type JwtPayload } from 'jsonwebtoken';
 
-import { encryptToken } from '../core/crypto/sealed-token';
+import { decryptToken, encryptToken } from '../core/crypto/sealed-token';
 
 export type OauthProvider = 'GOOGLE' | 'APPLE';
 
@@ -216,7 +216,7 @@ export class OauthProviders implements OnModuleInit {
           redirect_uri: trip.redirectUri,
           client_id: audience,
           client_secret: apple
-            ? this.appleSecret()
+            ? this.appleSecret(audience)
             : env('GOOGLE_LOGIN_CLIENT_SECRET'),
           ...(apple ? {} : { code_verifier: trip.codeVerifier }),
         }),
@@ -275,7 +275,32 @@ export class OauthProviders implements OnModuleInit {
     }
   }
 
-  private appleSecret(): string {
+  /** The client that gets Apple's tokens on the web; empty when Apple is off. */
+  get appleClientId(): string {
+    return this.simulated ? 'simulated' : env('APPLE_CLIENT_ID');
+  }
+
+  /** Takes back the permission the person gave in Apple. True when Apple accepted. Never logs the token. */
+  async revokeApple(sealed: string, clientId: string): Promise<boolean> {
+    if (this.simulated) return true;
+    const response = await fetch('https://appleid.apple.com/auth/revoke', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_id: clientId,
+        client_secret: this.appleSecret(clientId),
+        token: decryptToken(
+          Buffer.from(env('CUSTOMER_OAUTH_TOKEN_KEY'), 'base64'),
+          sealed,
+        ),
+        token_type_hint: 'refresh_token',
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    return response.ok;
+  }
+
+  private appleSecret(clientId: string): string {
     // The .p8 file in base64, so it fits on one line of the environment.
     const key = Buffer.from(env('APPLE_PRIVATE_KEY'), 'base64').toString(
       'utf8',
@@ -284,7 +309,7 @@ export class OauthProviders implements OnModuleInit {
       algorithm: 'ES256',
       keyid: env('APPLE_KEY_ID'),
       issuer: env('APPLE_TEAM_ID'),
-      subject: env('APPLE_CLIENT_ID'),
+      subject: clientId,
       audience: 'https://appleid.apple.com',
       expiresIn: 300,
     });

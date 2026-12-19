@@ -19,28 +19,32 @@ const loadAccount = async () => {
   return { me, sessions };
 };
 
-/** The account and its sessions; without a session it goes to «Ingresar» and comes back. */
-function useAccount() {
-  const [data, setData] = useState<Awaited<ReturnType<typeof loadAccount>> | null>(null);
+/** The session ended: «Ingresar», and back to this page. */
+export function toSignIn() {
+  void refreshAccountStatus();
+  window.location.replace(`/ingresar?next=${encodeURIComponent(window.location.pathname)}`);
+}
+
+/** What an account page shows; without a session it goes to «Ingresar» and comes back. `load` must not change. */
+export function useAccountData<T>(load: () => Promise<T>) {
+  const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState(false);
   const reload = useCallback(async () => {
     try {
-      const answer = await loadAccount();
+      const answer = await load();
       setData(answer);
       setError(false);
     } catch (failure) {
-      if (failure instanceof FlashApiError && failure.status === 401) {
-        void refreshAccountStatus();
-        window.location.replace(`/ingresar?next=${encodeURIComponent(window.location.pathname)}`);
-      } else setError(true);
+      if (failure instanceof FlashApiError && failure.status === 401) toSignIn();
+      else setError(true);
     }
-  }, []);
+  }, [load]);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- the state changes after the request
   useEffect(() => { void reload(); }, [reload]);
   return { data, error, reload };
 }
 
-function Waiting({ error, onRetry }: { error: boolean; onRetry: () => void }) {
+export function Waiting({ error, onRetry }: { error: boolean; onRetry: () => void }) {
   if (!error) return <p role="status" className={s.help}>Cargando…</p>;
   return (
     <>
@@ -50,12 +54,14 @@ function Waiting({ error, onRetry }: { error: boolean; onRetry: () => void }) {
   );
 }
 
-function LinkRow({ href, icon, title, detail }: { href: string; icon: IconName; title: string; detail: string }) {
+/** Without `href` it only informs. */
+export function LinkRow({ href, icon, title, detail }: { href?: string; icon: IconName; title: string; detail: string }) {
+  const text = <><Icon name={icon} /><span className={s.rowText}><strong>{title}</strong><small>{detail}</small></span></>;
+  if (!href) return <li className={s.row}>{text}</li>;
   return (
     <li>
       <a className={s.row} href={href}>
-        <Icon name={icon} />
-        <span className={s.rowText}><strong>{title}</strong><small>{detail}</small></span>
+        {text}
         <Icon name="chevron" />
       </a>
     </li>
@@ -65,9 +71,9 @@ function LinkRow({ href, icon, title, detail }: { href: string; icon: IconName; 
 /** «Celular», «Celular y Google» or «Celular, Apple y Google». */
 const methods = (connected: string[] = []) => ["Celular", ...connected].join(", ").replace(/, ([^,]*)$/, " y $1");
 
-/** «Mi cuenta» (Pencil kuT75). Personal data, promotions and deleting the account come in later stages. */
+/** «Mi cuenta» (Pencil kuT75). Personal data and promotions come in later stages. */
 export function AccountPage() {
-  const { data, error, reload } = useAccount();
+  const { data, error, reload } = useAccountData(loadAccount);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -100,6 +106,9 @@ export function AccountPage() {
                 <Icon name="logout" /><span className={s.rowText}><strong>{busy ? "Cerrando sesión…" : "Cerrar sesión"}</strong></span>
               </button>
               {failed && <p role="alert" className={s.error}><Icon name="alert" size={16} /><span>No pudimos cerrar la sesión. Inténtalo otra vez.</span></p>}
+              <a href="/cuenta/eliminar" className={`${s.row} ${s.danger}`}>
+                <Icon name="trash" /><span className={s.rowText}><strong>Eliminar mi cuenta</strong></span><Icon name="chevron" />
+              </a>
             </div>
           </>
         )}
@@ -113,7 +122,7 @@ const isPhone = (device: string) => /android|iphone|ipad|app/i.test(device);
 
 /** «Ingreso y seguridad» (Pencil mDSMc). Changing the phone, Google and Apple come in later stages. */
 export function SecurityPage() {
-  const { data, error, reload } = useAccount();
+  const { data, error, reload } = useAccountData(loadAccount);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 

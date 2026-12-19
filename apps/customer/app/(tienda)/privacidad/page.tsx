@@ -47,7 +47,7 @@ const sections: LegalSection[] = [
     "Las copias de seguridad diarias se borran a las dos semanas. Un dato que eliminamos puede seguir en ellas hasta entonces.",
   ] },
   { title: "Tus derechos", body: [
-    <>Puedes pedirnos ver, corregir o eliminar tus datos, o eliminar tu cuenta, escribiendo a {privacy}. Para proteger tus datos, primero confirmaremos que eres tú.</>,
+    <>Puedes eliminar tu cuenta en «Mi cuenta». También puedes pedirnos ver, corregir o eliminar tus datos, o eliminar tu cuenta, escribiendo a {privacy}. Para proteger tus datos, primero confirmaremos que eres tú.</>,
     "Es posible que debamos conservar el registro de algunas compras por obligación legal.",
   ] },
   { title: "Menores de edad", body: [

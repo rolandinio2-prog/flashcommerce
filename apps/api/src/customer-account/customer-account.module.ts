@@ -3,6 +3,8 @@ import { Module } from '@nestjs/common';
 import { CustomerRecoveryService } from '../commerce/order/customer-recovery.service';
 import { Mailer } from '../signup/mailer';
 import { AccountBrowserService } from './account-browser.service';
+import { AccountDeletionController } from './account-deletion.controller';
+import { AccountDeletionService } from './account-deletion.service';
 import { CustomerAccountController } from './customer-account.controller';
 import { CustomerOauthController } from './customer-oauth.controller';
 import { CustomerSessionService } from './customer-session.service';
@@ -16,12 +18,14 @@ import { StoreAccountService } from './store-account.service';
 
 @Module({
   controllers: [
+    AccountDeletionController,
     CustomerAccountController,
     CustomerSignInController,
     CustomerOauthController,
   ],
   providers: [
     AccountBrowserService,
+    AccountDeletionService,
     CustomerRecoveryService,
     CustomerSessionService,
     Mailer,

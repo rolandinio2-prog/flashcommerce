@@ -223,6 +223,26 @@ describe('providers', () => {
       sub: 'client',
       aud: 'https://appleid.apple.com',
     });
+
+    // Deleting the account gives that permission back, with the client that got it.
+    const revoke = jest
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(null, { status: 200 }))
+      .mockResolvedValueOnce(new Response(null, { status: 400 }));
+    expect(await providers.revokeApple(identity.refreshToken!, 'the-app')).toBe(
+      true,
+    );
+    const [address, init] = revoke.mock.lastCall!;
+    expect(address).toBe('https://appleid.apple.com/auth/revoke');
+    const sent = init?.body as URLSearchParams;
+    expect(sent.get('token')).toBe('apple-refresh');
+    expect(sent.get('client_id')).toBe('the-app');
+    expect(decode(sent.get('client_secret')!)).toMatchObject({
+      sub: 'the-app',
+    });
+    expect(await providers.revokeApple(identity.refreshToken!, 'the-app')).toBe(
+      false,
+    );
   });
 
   it('reads the keys again only when an unknown one shows up, at most once a minute', async () => {

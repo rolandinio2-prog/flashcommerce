@@ -1,6 +1,6 @@
 import type { DeliveryAddressLocation, FlashOrderType } from './flash-api';
 export const DRAFT_TTL = 7 * 24 * 60 * 60 * 1000;
-const PREFIX = 'flashcommerce.checkoutDraft:v1:';
+export const DRAFT_PREFIX = 'flashcommerce.checkoutDraft:v1:';
 export type DraftForm = {
   orderType: FlashOrderType | null; customerName: string; customerPhone: string;
   deliveryAddress: string; selectedDeliveryAddress: DeliveryAddressLocation | null;
@@ -8,7 +8,7 @@ export type DraftForm = {
 };
 export type CheckoutDraft = { version: 1; tenant: string; branch: string; cartToken: string;
   updatedAt: number; form: DraftForm; items: { name: string; quantity: number }[] };
-export const draftKey = (tenant: string, branch: string) => PREFIX + tenant + ':' + branch;
+export const draftKey = (tenant: string, branch: string) => DRAFT_PREFIX + tenant + ':' + branch;
 const text = (value: unknown, max: number) => typeof value === 'string' && value.length <= max;
 export function parseDraft(raw: string | null, tenant: string, branch: string, now = Date.now()): CheckoutDraft | null {
   if (!raw || raw.length > 60000) return null;

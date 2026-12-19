@@ -25,6 +25,9 @@ export interface SentCode {
 export interface Account { firstName: string; lastName: string; phone: string; email: string | null; marketing: boolean; methods: string[]; identities?: { provider: OauthProvider; email: string | null }[] }
 export interface AccountSession { id: string; device: string; lastSeenAt: string; current: boolean }
 
+/** What has to end before the account can be deleted. */
+export interface DeletionBlocker { kind: "ORDER" | "REFUND" | "AUCTION" | "RESERVATION"; store: string; orderNumber: string | null; trackingToken: string | null }
+
 const post = (body: object = {}): RequestInit => ({ method: "POST", body: JSON.stringify(body) });
 const path = (rest: string) => `/api/v1/account${rest}`;
 
@@ -56,6 +59,10 @@ export const accountApi = {
     await apiRequest(path("/oauth/link"), post());
     void refreshAccountStatus();
   },
+  deletion: () => apiRequest<{ blockers: DeletionBlocker[] }>(path("/deletion"), { cache: "no-store" }),
+  /** Always to the phone of the account. */
+  deletionCode: () => apiRequest<SentCode>(path("/deletion/code"), post()),
+  deleteAccount: (code: string) => apiRequest<{ deleted: true }>(path("/deletion"), post({ code })),
   logout: async () => {
     await apiRequest(path("/logout"), post());
     refreshAccountStatus();

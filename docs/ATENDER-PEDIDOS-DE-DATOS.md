@@ -6,7 +6,7 @@ Para el equipo de FastPay que responde `privacidad@fastpay.com.bo`. La Política
 
 Hasta resolver estos puntos, no se publica la Política:
 
-- [ ] **Programar la eliminación.** Hoy no hay una forma segura de eliminar una cuenta, ni en la app ni a mano. No lo hagas borrando filas en la base: quedan datos en otras tablas y se pueden dañar cuentas ya cerradas.
+- [x] **Programar la eliminación.** La persona la hace en «Mi cuenta», «Eliminar mi cuenta». No la hagas borrando filas en la base: quedan datos en otras tablas y se pueden dañar cuentas ya cerradas.
 - [ ] **Decidir qué se conserva y por cuánto tiempo**, con el contador o el abogado. Ver «Qué pasa con cada dato».
 - [ ] **Aprobar los plazos** de la sección «Plazos». Son una propuesta.
 - [ ] **Nombrar un responsable** y un reemplazo que revisen el correo cada día hábil.
@@ -57,24 +57,33 @@ Los avisos de un pedido no son promociones y siguen llegando. Los avisos de vivo
 
 ## Eliminar la cuenta
 
-**Antes de eliminar**, revisa que no tenga:
+La elimina la propia persona, con un código que llega a su celular: **Mi cuenta**, **Eliminar mi cuenta**. Respóndele con esos pasos (mensaje 6) y cierra el pedido cuando confirme que pudo.
+
+FastPay no la deja eliminar mientras tenga:
 
 - un pedido en curso;
 - una devolución pendiente de transferir;
-- una subasta ganada sin pagar.
+- una subasta que va ganando, o que ganó y no pagó;
+- una reserva de mesa vigente.
 
-Si tiene algo de esto, explícale qué falta terminar y deja el pedido abierto.
+La pantalla le dice qué falta. Ayúdala en estos casos:
+
+- **Ya recibió el pedido y sigue en curso:** pide a la tienda que lo cierre.
+- **No reconoce la reserva:** pide a la tienda que la cancele.
+- **Ya no tiene ese celular:** pásalo al responsable.
 
 ### Qué pasa con cada dato
 
-| Dato | Propuesta |
+Esto es lo que hace hoy el sistema. Lo que dice **Por decidir** se conserva hasta que se apruebe un plazo.
+
+| Dato | Qué pasa |
 |---|---|
 | Nombre, celular y correo de la cuenta | Se eliminan |
 | Ingreso con Google o Apple, y sesiones abiertas | Se eliminan; en Apple también se retira el permiso |
 | Cuentas en cada tienda (nombre y celular) | Se eliminan |
 | Tiendas que sigue y avisos al celular | Se eliminan |
 | Nombre en mensajes de vivos y en pujas | Se quita el nombre |
-| Pedidos: nombre, celular, dirección y notas | Se quitan; quedan productos, montos y fechas |
+| Pedidos: nombre, celular, dirección y notas | Se quitan; quedan productos, montos y fechas. También en los pedidos terminados que hizo sin cuenta con ese celular |
 | Encomiendas: nombre, carnet y celular de quien recoge | **Por decidir** con el contador o abogado |
 | Reservas de mesa: nombre, celular y notas | Se quitan |
 | Devoluciones: titular, documento y cuenta bancaria | **Por decidir** con el contador o abogado |
@@ -109,10 +118,14 @@ Pásalo siempre al responsable. Pueden tener depósitos, comisiones o entregas p
 
 > Listo, corregimos tus datos. Si ves algo más que no esté bien, responde a este mensaje.
 
-**4. Cuenta eliminada** (no usar hasta que se programe la eliminación)
+**4. Cuenta eliminada**
 
 > Eliminamos tu cuenta de FastPay y tus datos personales. Conservamos [qué y por qué], porque la ley nos obliga. Nuestras copias de seguridad se borran solas a las dos semanas.
 
 **5. Falta terminar algo**
 
-> Todavía no podemos eliminar tu cuenta porque tienes [un pedido en curso / una devolución pendiente / una subasta sin pagar]. Cuando termine, seguimos con tu pedido; no hace falta que lo envíes otra vez.
+> Todavía no podemos eliminar tu cuenta porque tienes [un pedido en curso / una devolución pendiente / una subasta sin pagar / una reserva vigente]. Cuando termine, podrás eliminarla en Mi cuenta, Eliminar mi cuenta.
+
+**6. Cómo eliminar la cuenta**
+
+> Para eliminar tu cuenta, ingresa a FastPay, abre Mi cuenta y elige Eliminar mi cuenta. Te enviaremos un código a tu celular para confirmar que eres tú. Es definitivo. Si algo no te deja, responde a este mensaje y te ayudamos.
