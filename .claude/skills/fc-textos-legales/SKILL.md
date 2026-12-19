@@ -15,6 +15,7 @@ No reemplaza a un abogado. Quien aprueba la publicación es el usuario, después
 | Política de privacidad | `apps/customer/app/(tienda)/privacidad/page.tsx` |
 | Versión, estado de borrador y datos de la empresa | `apps/customer/lib/legal.ts` (`LEGAL`, `COMPANY`) |
 | Versión que acepta el comprador | `apps/api/src/customer-account/terms.ts` |
+| Cómo atiende el equipo los pedidos de datos | `docs/ATENDER-PEDIDOS-DE-DATOS.md` |
 | Decisiones y pendientes | `design/auth/PLAN.md`, «Textos legales» |
 
 Los datos de la empresa salen siempre de `COMPANY`. No los repitas en las páginas.
@@ -30,6 +31,7 @@ Los datos de la empresa salen siempre de `COMPANY`. No los repitas en las págin
 - Pedido pagado con QR y cancelado: se devuelve el 100 %.
 - Edad mínima: 18 años.
 - Ubicaciones de los repartidores: se borran a los 90 días (`DriverLocationRetentionService`, en `apps/api/src/delivery`).
+- Copias de seguridad diarias: se borran a los 14 días (`fastpay-db-backup.sh`, en el servidor).
 - Devoluciones: 7 días desde la entrega, o desde el pago si no hubo envío. Las registra la tienda y FastPay transfiere el dinero.
 
 ## 4. Ley de Bolivia
@@ -64,5 +66,6 @@ No nombres un ministerio como autoridad de reclamos sin confirmar que existe: di
 - [ ] El abogado revisó el texto y el usuario lo aprobó.
 - [ ] Cada promesa se cumple en el código que corre en producción.
 - [ ] `soporte@` y `privacidad@` reciben y responden con su propia dirección.
+- [ ] Se resolvieron los pendientes de `docs/ATENDER-PEDIDOS-DE-DATOS.md` y se eliminaron las copias manuales del servidor.
 - [ ] `LEGAL.draft` y `TERMS_DRAFT` cambian juntos. Con los dos en `false`, la API deja encender el ingreso del comprador y la web muestra los enlaces.
 - [ ] Se decidió qué hacer con las tiendas que aceptaron cuando el texto no se podía leer.
