@@ -29,7 +29,7 @@ Los datos de la empresa salen siempre de `COMPANY`. No los repitas en las págin
 
 - Pedido pagado con QR y cancelado: se devuelve el 100 %.
 - Edad mínima: 18 años.
-- Ubicaciones de los repartidores: se borran a los 90 días.
+- Ubicaciones de los repartidores: se borran a los 90 días (`DriverLocationRetentionService`, en `apps/api/src/delivery`).
 - Devoluciones: 7 días desde la entrega, o desde el pago si no hubo envío. Las registra la tienda y FastPay transfiere el dinero.
 
 ## 4. Ley de Bolivia
