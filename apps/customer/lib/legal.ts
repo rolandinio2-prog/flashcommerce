@@ -5,7 +5,17 @@
  * Set it to false once the text, the company name and a contact for data requests are approved.
  */
 export const LEGAL = {
-  version: "2026-12-15",
-  since: "15 de diciembre de 2026",
+  version: "2026-12-18",
+  since: "18 de diciembre de 2026",
   draft: true,
+} as const;
+
+/** Who runs FastPay, as the Terms and the Privacy policy name it. */
+export const COMPANY = {
+  name: "CLEANCODE S.R.L.",
+  taxId: "697172069",
+  address: "calle Baudelaire 1330, Santa Cruz de la Sierra, Bolivia",
+  phone: "+591 72111008",
+  supportEmail: "soporte@fastpay.com.bo",
+  privacyEmail: "privacidad@fastpay.com.bo",
 } as const;

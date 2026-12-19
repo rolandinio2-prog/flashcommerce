@@ -1,30 +1,42 @@
-import { LEGAL } from "../../../lib/legal";
+import { COMPANY, LEGAL } from "../../../lib/legal";
 import LegalPage, { type LegalSection } from "../components/legal-page";
 
 export const metadata = { title: "Política de privacidad | FastPay", robots: { index: !LEGAL.draft, follow: !LEGAL.draft } };
 
+const privacy = <a href={`mailto:${COMPANY.privacyEmail}`}>{COMPANY.privacyEmail}</a>;
+
 const sections: LegalSection[] = [
+  { title: "Quién es responsable de tus datos", body: [
+    `${COMPANY.name}, con NIT ${COMPANY.taxId} y domicilio en ${COMPANY.address}, que opera FastPay.`,
+    <>Para cualquier consulta sobre tus datos, escríbenos a {privacy}.</>,
+  ] },
   { title: "Qué datos guardamos", body: [
-    "Cuando compras: tu nombre, tu celular y el detalle del pedido. Si pides envío, también la dirección y el punto en el mapa.",
+    "Cuando compras: tu nombre, tu celular y el detalle del pedido. Si pides envío, también la dirección y el punto en el mapa. Si es una encomienda, además tu número de carnet, para que puedas recogerla.",
+    "Cuando creas una cuenta: tu nombre, tu celular y, si lo das, tu correo. Si ingresas con Google o Apple, recibimos de ellos tu nombre, tu correo y un identificador de tu cuenta. Nunca vemos tu contraseña de Google ni de Apple.",
     "Cuando pagas con QR: el monto, la fecha y el estado del pago. No guardamos claves de tu banco ni datos de tarjetas.",
-    "Cuando una tienda te devuelve dinero: el banco, el número de cuenta, el titular y su documento.",
+    "Cuando te devolvemos dinero: el banco, el número de cuenta, el titular y su documento.",
     "Cuando creas una tienda: los datos del negocio y de la persona responsable, incluida la identificación y la cuenta bancaria que se usan para depositarte.",
     "Si trabajas en una tienda o como repartidor: tu nombre, documento, contacto y, si recibes depósitos, tu cuenta bancaria.",
     "Cuando usas la app o la página: datos técnicos del dispositivo y de la conexión, y el identificador que permite enviarte avisos si los aceptas.",
   ] },
   { title: "Para qué los usamos", body: [
     "Para preparar, cobrar y entregar tu pedido, avisarte cómo va y atenderte si algo sale mal.",
+    "Para enviarte el código con el que ingresas a tu cuenta.",
     "Para proteger las cuentas y los pagos contra fraudes y accesos indebidos.",
-    "Solo te enviamos promociones si las aceptas, y puedes dejar de recibirlas cuando quieras.",
+    <>Solo te enviamos promociones si las aceptas. Para dejar de recibirlas, escríbenos a {privacy}.</>,
   ] },
   { title: "Quién los ve", body: [
-    "La tienda donde compras y, si hay envío, quien entrega ese pedido. Las demás tiendas no ven tus datos.",
-    "Las empresas que nos prestan servicios, solo para lo necesario: alojamiento y red, mapas, correo, avisos al celular, video y el banco que procesa los pagos con QR. Algunas trabajan fuera de Bolivia.",
+    "La tienda donde compras y quien entrega ese pedido, que puede ser una empresa externa como Yango, PedidosYa o un servicio de encomiendas. Las demás tiendas no ven tus datos.",
+    "Las empresas que nos prestan servicios, solo para lo necesario: alojamiento y red, mapas, correo, mensajes de texto, avisos al celular, video y el banco que procesa los pagos con QR. Algunas trabajan fuera de Bolivia.",
     "Las autoridades, cuando la ley nos obliga. No vendemos tus datos.",
   ] },
   { title: "Ubicación", body: [
     "Tu ubicación se pide solo para marcar dónde entregar, y puedes escribir la dirección sin compartirla.",
-    "Mientras lleva un pedido, la app del repartidor envía su ubicación para que puedas seguir la entrega.",
+    "Mientras lleva un pedido, la app del repartidor envía su ubicación para que puedas seguir la entrega. Borramos ese recorrido a los 90 días.",
+  ] },
+  { title: "Lo que se guarda en tu dispositivo", body: [
+    "Tu navegador o la app guardan tu carrito, tus pedidos recientes y tu sesión, para que no tengas que empezar de nuevo. No usamos herramientas de publicidad ni de seguimiento entre páginas.",
+    "Si ves un video de YouTube dentro de FastPay, Google puede guardar datos según sus propias reglas.",
   ] },
   { title: "Cómo los protegemos", body: [
     "La conexión va cifrada y las contraseñas se guardan de forma irreversible. Cada persona del equipo ve solo lo que su trabajo necesita.",
@@ -34,7 +46,11 @@ const sections: LegalSection[] = [
     "Mientras hagan falta para darte el servicio y para cumplir obligaciones contables y legales. Después los borramos o les quitamos lo que te identifica.",
   ] },
   { title: "Tus derechos", body: [
-    "Puedes pedirnos ver, corregir o eliminar tus datos. Es posible que debamos conservar el registro de algunas compras por obligación legal.",
+    <>Puedes pedirnos ver, corregir o eliminar tus datos, o eliminar tu cuenta, escribiendo a {privacy}. Para proteger tus datos, primero confirmaremos que eres tú.</>,
+    "Es posible que debamos conservar el registro de algunas compras por obligación legal.",
+  ] },
+  { title: "Menores de edad", body: [
+    "FastPay es para personas de 18 años o más. Si crees que un menor nos dio sus datos, escríbenos y los eliminamos.",
   ] },
   { title: "Cambios en esta política", body: [
     "Si cambiamos algo importante, te lo avisaremos antes de que empiece a regir.",
