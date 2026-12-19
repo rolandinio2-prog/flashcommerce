@@ -41,6 +41,8 @@ Radios con jerarquía: 20 bandas y hojas, 14 logos y botones grandes, 12 campos 
 ## Elemento memorable
 La banda roja (primario) del pedido en curso en Inicio: número de pedido, estado en 34 px, tiempo estimado y progreso en cuatro pasos. Es lo único llamativo; el resto queda sobrio.
 
+Cambio del usuario (2026-12-19): la banda ya no va en Inicio (`/` y `/tiendas`), ni en la web ni en la app. La portada es pública y no muestra pedidos: confundía y, en una computadora compartida, otra persona podía verlo. El pedido en curso queda en «Pedidos», en la tienda donde se hizo y en su enlace de seguimiento. EV2df todavía la dibuja.
+
 ## Revisión del plan frente al brief
 - La primera idea fue tarjetas de tienda con sombra y "Delivery · 25–35 min", igual que la app actual. Es el kit genérico de tarjetas y la cadena con puntos medios que la skill prohíbe: se cambió por filas sin sombra y datos con iconos.
 - Se descartó un fondo crema cálido (rasgo genérico) por un gris frío que acompaña al color de la marca.
