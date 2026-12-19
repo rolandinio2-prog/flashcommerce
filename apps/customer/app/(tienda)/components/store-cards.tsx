@@ -8,9 +8,9 @@ import { insideFastPay, noSubscribe } from "./store-header";
 import { BarOrdersButton } from "./store-extras";
 import s from "./store-page.module.css";
 
-/** V7 Tarjetas: back, search, «Mis pedidos» and, on a computer, the current order. It stays pinned. */
-export function StoreCardsBar({ atTable, search, onSearch, orderTotal, onOpenOrder, onOpenOrders }: {
-  atTable: boolean; search: string; onSearch: (value: string) => void; orderTotal: string | null; onOpenOrder: () => void; onOpenOrders: () => void;
+/** V7 Tarjetas: back, search and «Mis pedidos». It stays pinned; the current order has its own bar at the bottom. */
+export function StoreCardsBar({ atTable, search, onSearch, onOpenOrders }: {
+  atTable: boolean; search: string; onSearch: (value: string) => void; onOpenOrders: () => void;
 }) {
   const showBack = useSyncExternalStore(noSubscribe, insideFastPay, () => false) && !atTable;
   return (
@@ -21,10 +21,7 @@ export function StoreCardsBar({ atTable, search, onSearch, orderTotal, onOpenOrd
           <Icon name="search" size={18} />
           <input type="search" value={search} onChange={(event) => onSearch(event.target.value)} placeholder="Buscar en la tienda" aria-label="Buscar en la tienda" autoComplete="off" enterKeyHint="search" />
         </label>
-        <div className={s.cardsOrderSlot}>
-          <BarOrdersButton onOpen={onOpenOrders} />
-          {orderTotal && <button type="button" className={s.cardsOrder} onClick={onOpenOrder}><Icon name="bag" size={20} />Ver mi pedido, {orderTotal}</button>}
-        </div>
+        <BarOrdersButton onOpen={onOpenOrders} />
       </div>
     </div>
   );
