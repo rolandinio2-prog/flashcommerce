@@ -85,7 +85,8 @@ export type OrderOrigin =
 export const ORDER_STATUS_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   PENDING: ['CONFIRMED', 'CANCELLED'],
   CONFIRMED: ['PREPARING', 'CANCELLED'],
-  PREPARING: ['READY'],
+  // Cancelling here has its own rule in OrderLifecycleService (role and payment).
+  PREPARING: ['READY', 'CANCELLED'],
   READY: ['COMPLETED'],
   COMPLETED: [],
   CANCELLED: [],

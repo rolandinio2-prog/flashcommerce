@@ -69,6 +69,7 @@ test('cancelling an order paid by QR returns everything to the customer', async 
       return { id, trackingToken, number: order_number };
     };
     const paid = await order(true);
+    const cooking = await order(true);
     const unpaid = await order(false);
 
     // Only an order paid by QR offers it.
@@ -98,6 +99,28 @@ test('cancelling an order paid by QR returns everything to the customer', async 
     const listed = (await (await page.request.get(api('/ops/orders/refunds'), { headers })).json()) as { orders: { id: string }[] };
     expect(listed.orders.find((o) => o.id === paid.id)).toMatchObject({ cancelled: true, canRefund: true, deadline: null, paidAmount: 50 });
     expect(listed.orders.find((o) => o.id === unpaid.id)).toBeUndefined();
+
+    // In preparation: the manager or the admin may still cancel; the cashier may not, and nobody once it is ready.
+    const status = (s: string, id = cooking.id) => page.request.patch(api(`/ops/orders/${id}/status`), { headers, data: { status: s } });
+    const as = (role: string) => db.query('update public.staff_user_branches set role=$2 where tenant_id=(select id from public.tenants where code=$1)', [c.tenantCode, role]);
+    const set = (s: string, id = cooking.id) => db.query('update public.orders set status=$2 where id=$1', [id, s]);
+    await set('PREPARING');
+    await as('CASHIER');
+    const refused = await status('CANCELLED');
+    expect(refused.status(), await refused.text()).toBe(403);
+    await as('ADMIN');
+    await set('READY');
+    expect((await status('CANCELLED')).status()).toBe(409);
+    await set('PREPARING');
+    await set('PREPARING', unpaid.id);
+    expect((await status('CANCELLED', unpaid.id)).status()).toBe(409);
+    await page.goto('/ops');
+    await page.getByRole('button', { name: `Ver el pedido #${cooking.number}`, exact: true }).click();
+    const cookingPanel = page.getByRole('dialog', { name: `Pedido #${cooking.number}` });
+    await cookingPanel.getByRole('button', { name: 'Cancelar pedido' }).click();
+    await expect(cookingPanel.getByText(/Ya está en preparación: avisa a cocina/)).toBeVisible();
+    await cookingPanel.getByRole('button', { name: 'Sí, cancelar' }).click();
+    await expect(page.getByRole('button', { name: new RegExp(`^#${cooking.number}.*Falta devolver`) })).toBeVisible();
 
     const buyer = await page.context().browser()!.newPage();
     await buyer.goto(`${env.baseUrl}/track/${paid.trackingToken}`);

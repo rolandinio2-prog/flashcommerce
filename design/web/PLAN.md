@@ -604,7 +604,8 @@ Desvíos:
 - Solo se listan los pedidos cuyo dinero entró al libro de liquidaciones, o los de tiendas de prueba.
 - Sin pantalla propia en Pencil: son variantes de S0bhFh, hbQQN, EN8v4, aJ6AY y FeB1t.
 - Validador (2026-12-18): APROBADO CON OBSERVACIONES, sin comparar con Pencil porque los archivos estaban cerrados. Corregido: acciones ocultas mientras se confirma, aviso y foco al cancelar, montos sin partir, fila en dos líneas en el celular y textos para el comprador. No volvió a revisar.
-- Queda fuera: cancelar un pedido ya en preparación, un pedido cobrado en efectivo, o uno con QR sin pagar. Si un cliente paga un QR después de cancelado el pedido, el banco recibe el dinero y la API lo deja para conciliar a mano.
+- Decisión del usuario (2026-12-18): administración y gerencia también cancelan un pedido en preparación; caja no. Solo si está pagado con QR, y nunca cuando ya está listo. Las unidades vuelven al stock solas: si ya se usaron, hay que corregirlo a mano.
+- Queda fuera: cancelar un pedido listo, un pedido cobrado en efectivo, o uno con QR sin pagar. Si un cliente paga un QR después de cancelado el pedido, el banco recibe el dinero y la API lo deja para conciliar a mano.
 
 ## V6. Delivery externo en el plan Tienda, 2026-12-14
 - Pedido del usuario: una tienda con el plan Tienda vende con envío a domicilio usando su propio delivery externo (Yango, PedidosYa, motos propias u otro). Si después quiere los repartidores de FastPay, se pasa a Tienda + Envíos pagando la diferencia.
