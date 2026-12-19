@@ -627,10 +627,6 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     setActiveTrackingToken(trackingToken);
     setOrderPayment(null);
     setPaymentError(null);
-
-    // Al entrar o hacer F5 mostramos inicialmente
-    // el pedido activo. El polling NO vuelve a abrirlo.
-    setOrderModalOpen(true);
   }, [orderStorageKey, setOrderPayment, setPaymentError]);
 
   useEffect(() => {
