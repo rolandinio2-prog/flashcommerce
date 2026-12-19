@@ -730,3 +730,22 @@ Desvíos:
 - Desvío: el panel sigue sin los títulos «Cliente» y «Productos» ni la línea «Total pagado con QR»; el total está arriba, junto al número.
 - Validador (2026-12-16): APROBADO CON OBSERVACIONES. Corregido: foco al reintentar y bajo la barra fija, espacio antes de la barra, horas alineadas y contraste de la acción apagada.
 - 2026-12-17: en pantallas de 400 px de alto o menos (un celular de costado), la barra de botones deja de estar fija y va al final del panel, para no tapar el pedido.
+
+## V7. Tienda de ropa con tarjetas (aprobado por el usuario), 2026-12-19
+Pedido del usuario: fotos más pequeñas, tarjetas y más productos para mostrar el avance.
+- `fastpay-web.pen`, página «V7 Tienda de ropa» (A91W1): `Ropa, inicio` aT6JE (1440) y `Ropa, inicio en celular` KRMHc (390).
+- Portada clara de 280 px, categorías, 4 tarjetas por fila en computadora (foto de 340 px) y 2 en celular (foto de 208 px). 16 prendas de ejemplo en 4 categorías, con fotos de Unsplash.
+- Cambia también el celular, solo con este estilo: se aparta de la regla «El celular no cambia» de W1b. La tienda de comida no cambia.
+- Se activa con un estilo de tienda nuevo, `TARJETAS` (`tenant_branding.store_layout`), que cada negocio elige en Administración. Sin ramificar por rubro ni por negocio.
+- Validador (2026-12-19): APROBADO CON OBSERVACIONES. Corregido después, sin volver a pasar el validador: «Seguir» con texto en celular, Pantalones, Shorts y faldas y «Mis pedidos» en celular, fotos de tres prendas, «Ver video» abajo a la izquierda, «Pago con QR» en celular y «Ver mi pedido» en las dos pantallas.
+- Para el código: `tabular-nums`, foco visible, `aria-label` en cada «+», nombre accesible de cada color y categorías con desplazamiento a 360 px.
+
+### V7, paso a código (2026-12-19), rama feat/store-cards-layout
+- Migración 20261231001500: `store_layout` acepta `TARJETAS`. Los negocios existentes no cambian de estilo.
+- `store-cards.tsx` (barra con buscador y pedido, fotos de la portada), variante `card` de `ProductRow`, bloque V7 en `store-page.module.css` y `order-design.module.css`.
+- En computadora, la barra y las categorías quedan fijas al bajar, para tener siempre a mano «Ver mi pedido».
+- La portada usa la foto del negocio; si no tiene, hasta tres fotos de productos de categorías distintas.
+- Desvío: «desde» sale solo si los precios de la prenda varían, y «Seguir» solo si la tienda tiene En vivo.
+- Desvío: los datos de ejemplo usan «Shorts» y «Faldas» por separado, para no cambiar el nombre de una categoría ya creada por la tienda.
+- Desvío: «Mis pedidos» usa el componente que ya existía, y «Pago QR» conserva su texto.
+- «Ver video» abre los videos de la tienda. La barra negra «Mira los productos en video» no sale con este estilo.

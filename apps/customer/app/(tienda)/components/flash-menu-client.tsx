@@ -53,6 +53,7 @@ import OrderTrackingModal from "./order-tracking-modal";
 import StoreHeader from "./store-header";
 import { CatalogContext, type CatalogValue } from "./catalog-context";
 import StoreCatalog from "./store-catalog";
+import { StoreCardsBar } from "./store-cards";
 import { DesktopOrder, StoreContact, StoreCover, brandStyle, storeLayoutOf } from "./store-desktop";
 import { getCustomerOrderStatusLabel } from "./customer-order-labels";
 import type { Product, SizeGuide } from "./cart-model";
@@ -79,7 +80,7 @@ export interface Catalog {
     code: string;
     name: string;
     logoUrl?: string | null;
-    /** W1: how the store looks on a computer (VITRINA, MOSTRADOR or LIBRETA). */
+    /** W1: how the store looks on a computer (VITRINA, MOSTRADOR, LIBRETA or TARJETAS). */
     storeLayout?: string | null;
     /** P3: published in Administración, Tienda. */
     brandColor?: string | null;
@@ -1472,7 +1473,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   };
 
   const storeLayout = storeLayoutOf(catalog.tenant.storeLayout);
-  const layoutClass = { VITRINA: "vitrina", MOSTRADOR: "mostrador", LIBRETA: "libreta" }[storeLayout];
+  const layoutClass = { VITRINA: "vitrina", MOSTRADOR: "mostrador", LIBRETA: "libreta", TARJETAS: "tarjetas" }[storeLayout];
   const cartCurrency = cartItems[0]?.product.currency ?? "BOB";
   // Back from Google or Apple: the checkout they left opens again once the cart and its form are here.
   useEffect(() => {
@@ -1506,8 +1507,13 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
         }}
       />}
 
+      {storeLayout === "TARJETAS" && <StoreCardsBar store={catalog.tenant.name} atTable={Boolean(tableContext)}
+        search={catalogSearch} onSearch={setCatalogSearch}
+        orderTotal={totalItems > 0 ? formatMoney(totalAmount, cartCurrency) : null} onOpenOrder={() => setCartOpen(true)} />}
+
       <StoreHeader
         catalog={catalog}
+        layout={storeLayout}
         reservationPreorder={reservationPreorder}
         setReservationPreorder={setReservationPreorder}
         resetFulfillmentForm={resetFulfillmentForm}
@@ -1549,7 +1555,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
         <CatalogContext value={catalogValue}>
           <StoreCatalog />
         </CatalogContext>
-        {storeLayout !== "VITRINA" && <DesktopOrder businessCategory={catalog.tenant.businessCategory}
+        {(storeLayout === "MOSTRADOR" || storeLayout === "LIBRETA") && <DesktopOrder businessCategory={catalog.tenant.businessCategory}
           items={cartItems} total={totalAmount} currency={cartCurrency}
           ready={cartReady && !draftRestoring && !cartUncertain} busy={cartBusy} pendingActions={pendingCartActions}
           onAdd={(product) => { const original = findCatalogProduct(product.baseProductId ?? product.id); if (original) void addProduct(original, product.riceChoice); }}

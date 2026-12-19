@@ -142,3 +142,53 @@
 .promo { border-radius: 20px; padding: 16px; background: var(--primario); color: #FFFFFF; display: flex; flex-direction: column; gap: 4px; }
 .promoText { font-size: 18px; font-weight: 700; line-height: 1.3; }
 .promoEnd { font-size: 13px; font-variant-numeric: tabular-nums; }
+
+/* V7 Tarjetas (design/web/fastpay-web.pen aT6JE computer, KRMHc phone): the only style that also changes the phone. */
+.plain { display: contents; }
+.cardsBar { display: flex; align-items: center; gap: 8px; max-width: 1240px; margin: 0 auto; padding: calc(12px + var(--safe-top, 0px)) 16px 12px; }
+.cardsIcon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: var(--fondo); color: var(--tinta); cursor: pointer; text-decoration: none; }
+.cardsIcon:hover { background: var(--linea); }
+.cardsSearch { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 12px; background: var(--fondo); color: var(--piedra); }
+.cardsSearch input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; font: inherit; font-size: 16px; color: var(--tinta); outline: none; }
+.cardsSearch input::placeholder { color: var(--piedra); opacity: 1; }
+.cardsSearch:focus-within, .cardsIcon:focus-visible, .cardsOrder:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
+.cardsShare { display: contents; }
+.cardsOrder { display: none; }
+.tarjetas .headerInner { padding: 8px 16px 16px; }
+.cardsCover { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.cardsCover .facts { grid-column: 1 / -1; gap: 6px 14px; }
+.cardsCover .name { font-size: 20px; letter-spacing: -0.2px; }
+.cardsCover .storeActions .shareButton, .cardsPhotos { display: none; }
+.tarjetas .tabs { border-top: 0; }
+.tarjetas .tabsInner { padding: 0 16px; gap: 20px; }
+
+@media (min-width: 1024px) {
+  .cardsSticky { position: sticky; top: 0; z-index: 31; background: var(--blanco); }
+  .cardsBar { min-height: 80px; padding: 16px 20px; justify-content: space-between; }
+  .cardsSearch { flex: 0 1 560px; height: 48px; margin: 0 auto; }
+  .cardsShare { display: none; }
+  .cardsOrder { flex: none; display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--primario); color: var(--blanco); font: inherit; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
+  .cardsOrder:hover { background: var(--primario-hover); }
+  .tarjetas .headerInner { max-width: 1240px; padding: 0 20px 4px; }
+  .cardsCover { position: relative; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 16px; min-height: 280px; padding: 32px 40px; border-radius: 20px; background: var(--primario-suave); overflow: hidden; }
+  .cardsCover:has(.cardsPhotos) { padding-right: 580px; }
+  .cardsCover .identity { gap: 20px; }
+  .cardsCover .logo, .cardsCover .logoText { width: 88px; height: 88px; }
+  .cardsCover .name { font-size: 34px; letter-spacing: -0.6px; }
+  .cardsCover .facts { order: 1; gap: 8px 22px; }
+  .cardsCover .storeActions { order: 2; }
+  .cardsCover .storeActions button { margin-left: 0; background: var(--blanco); color: var(--tinta); }
+  .cardsCover .storeActions .shareButton { display: inline-flex; }
+  .cardsPhotos { position: absolute; inset: 0 0 0 auto; display: flex; gap: 8px; width: 544px; }
+  .cardsPhotos img { flex: 1; min-width: 0; height: 100%; object-fit: cover; }
+  .tarjetas .tabs { top: 80px; border: 0; }
+  .tarjetas .tabsInner { max-width: 1240px; gap: 12px; padding: 14px 20px; }
+  .tarjetas .tab { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--fondo); color: var(--tinta); }
+  .tarjetas .tab[aria-current='true'] { background: var(--tinta); color: var(--blanco); }
+  main.tarjetas [id^='menu-category-'], main.tarjetas #menu-sauces { scroll-margin-top: 168px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .cardsCover:has(.cardsPhotos) { padding-right: 380px; }
+  .cardsPhotos { width: 348px; }
+  .cardsPhotos img:nth-child(3) { display: none; }
+}

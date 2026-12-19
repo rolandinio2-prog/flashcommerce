@@ -12,12 +12,12 @@ import s from "./store-page.module.css";
 
 /**
  * Web redesign W1/W1b (design/web/fastpay-web.pen): how the store looks on a computer. Each business
- * chooses it in Administración; phones keep the same store whatever the choice.
+ * chooses it in Administración; phones keep the same store, except with Tarjetas (V7).
  */
-export type StoreLayout = "VITRINA" | "MOSTRADOR" | "LIBRETA";
+export type StoreLayout = "VITRINA" | "MOSTRADOR" | "LIBRETA" | "TARJETAS";
 
 export function storeLayoutOf(value: string | null | undefined): StoreLayout {
-  return value === "MOSTRADOR" || value === "LIBRETA" ? value : "VITRINA";
+  return value === "MOSTRADOR" || value === "LIBRETA" || value === "TARJETAS" ? value : "VITRINA";
 }
 
 const SIDE_SLUGS = ["guarniciones", "bebidas", "jugos", "salsas"];
@@ -49,7 +49,7 @@ export function brandStyle(color: string | null | undefined): CSSProperties | un
   } as CSSProperties;
 }
 
-const waLink = (n: string) => `https://wa.me/${n.replace(/D/g, "")}`;
+const waLink = (n: string) => `https://wa.me/${n.replace(/\D/g, "")}`;
 
 /** P3: welcome message, visible hours and contact links the business published. */
 export function StoreContact({ catalog, layout }: { catalog: Catalog; layout: StoreLayout }) {
@@ -99,7 +99,7 @@ export function StoreCover({ layout, catalog }: { layout: StoreLayout; catalog: 
       </div>
     </section>
   );
-  if (layout === "LIBRETA") return null;
+  if (layout === "LIBRETA" || layout === "TARJETAS") return null;
   // P3: with a cover photo, Vitrina opens with the business itself instead of the star product.
   if (cover) return (
     <section className={s.coverVitrina} aria-labelledby="store-cover-title">
