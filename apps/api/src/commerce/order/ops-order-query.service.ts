@@ -36,6 +36,12 @@ export class OpsOrderQueryService {
               and cod.method = 'CASH' and cod.provider = 'DRIVER_COD'
               and cod.status in ('AWAITING_CONFIRMATION', 'PAID')
           ) as cash_on_delivery,
+          -- Paid by QR: cancelling it means returning the money («Cancelar pedido»).
+          exists (
+            select 1 from public.order_payments qr
+            where qr.tenant_id = o.tenant_id and qr.order_id = o.id
+              and qr.method = 'QR' and qr.status = 'PAID'
+          ) as paid_with_qr,
           -- V5: the city of a courier shipment (null when it is not one).
           (
             select s.city_name from public.order_shipments s
@@ -335,6 +341,7 @@ export class OpsOrderQueryService {
         paymentStatus: order.payment_status,
 
         cashOnDelivery: order.cash_on_delivery === true,
+        paidWithQr: order.paid_with_qr === true,
         shipCity: order.ship_city ?? null,
 
         orderOrigin: order.order_origin,

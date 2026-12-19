@@ -596,6 +596,16 @@ Desvíos:
 - Desvío: el seguimiento del cliente aún no tiene el botón de ayuda («¿Problemas con tu pedido?» / «¿Dudas con tu devolución?»), igual que antes de LQ5; queda pendiente con el canal de contacto de la tienda.
 - 2026-12-13: el historial ya dice «Entregado por {repartidor}» (la API de devoluciones envía el nombre del repartidor que completó la entrega; si el pedido no tiene el estado COMPLETED en el historial, se usa la hora de la entrega).
 
+### LQ5, pedidos cancelados (2026-12-18), rama feat/refund-cancelled-orders
+- Decisión del usuario: si un pedido pagado con QR se cancela, se devuelve el 100 %, con el envío. El negocio recupera toda la comisión, así que el pedido le queda en cero.
+- «Cancelar pedido» en el panel de Ops, con confirmación: solo en pedidos pagados con QR y antes de la preparación. La API ya lo permitía para administración, gerencia y caja; faltaba el botón.
+- El pedido cancelado aparece primero en «Devoluciones», con «Falta devolver» y sin plazo, hasta que administración o gerencia registra la cuenta del cliente. No se eligen productos ni motivo.
+- El comprador ve en el seguimiento que se le devuelve lo que pagó y que la tienda le pedirá su cuenta.
+- Solo se listan los pedidos cuyo dinero entró al libro de liquidaciones, o los de tiendas de prueba.
+- Sin pantalla propia en Pencil: son variantes de S0bhFh, hbQQN, EN8v4, aJ6AY y FeB1t.
+- Validador (2026-12-18): APROBADO CON OBSERVACIONES, sin comparar con Pencil porque los archivos estaban cerrados. Corregido: acciones ocultas mientras se confirma, aviso y foco al cancelar, montos sin partir, fila en dos líneas en el celular y textos para el comprador. No volvió a revisar.
+- Queda fuera: cancelar un pedido ya en preparación, un pedido cobrado en efectivo, o uno con QR sin pagar. Si un cliente paga un QR después de cancelado el pedido, el banco recibe el dinero y la API lo deja para conciliar a mano.
+
 ## V6. Delivery externo en el plan Tienda, 2026-12-14
 - Pedido del usuario: una tienda con el plan Tienda vende con envío a domicilio usando su propio delivery externo (Yango, PedidosYa, motos propias u otro). Si después quiere los repartidores de FastPay, se pasa a Tienda + Envíos pagando la diferencia.
 - Decisiones del usuario (2026-12-14):
