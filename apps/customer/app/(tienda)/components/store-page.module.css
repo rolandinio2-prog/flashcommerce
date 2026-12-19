@@ -169,11 +169,9 @@
 .cardsSearch { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 12px; background: var(--fondo); color: var(--piedra); }
 .cardsSearch input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; font: inherit; font-size: 16px; color: var(--tinta); outline: none; }
 .cardsSearch input::placeholder { color: var(--piedra); opacity: 1; font-size: 14px; }
-.cardsSearch:focus-within, .cardsIcon:focus-visible, .cardsOrder:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
+.cardsSearch:focus-within, .cardsIcon:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
 .cardsShare { position: relative; grid-column: 1 / -1; grid-row: 2; justify-self: end; }
 .cardsShare .shareToast { position: absolute; top: calc(100% + 4px); right: 0; z-index: 2; white-space: nowrap; background: var(--blanco); }
-.cardsOrderSlot { flex: none; display: flex; }
-.cardsOrder { display: none; }
 .tarjetas .headerInner { padding: 8px 16px 16px; }
 .cardsCover { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
 .cardsCover .facts { grid-column: 1 / -1; grid-row: 2; gap: 6px 14px; padding-right: 56px; }
@@ -195,12 +193,10 @@ main.tarjetas [id^='menu-category-'], main.tarjetas #menu-sauces { scroll-margin
   .cardsSticky { padding-top: var(--safe-top, 0px); }
   .cardsBar { min-height: 80px; padding: 16px 20px; justify-content: space-between; }
   .cardsSearch { flex: 0 1 560px; height: 48px; margin: 0 auto; }
-  .cardsOrderSlot { justify-content: flex-end; gap: 12px; min-width: 412px; }
   .cardsSticky .barOrders { height: 48px; padding: 0 16px; border-radius: 12px; background: var(--fondo); }
   .cardsSticky .barOrders:hover { background: var(--linea); color: var(--tinta); }
   .cardsShare { display: none; }
-  .cardsOrder { flex: none; display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--primario); color: var(--blanco); font: inherit; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; }
-  .cardsOrder:hover { background: var(--primario-hover); }
+  .tarjetas .cartButton { max-width: 1200px; }
   .tarjetas .headerInner { max-width: 1240px; padding: 0 20px 4px; }
   .cardsCover { position: relative; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 16px; min-height: 280px; padding: 32px 40px; border-radius: 20px; background: var(--primario-suave); overflow: hidden; }
   .cardsCover:has(.cardsPhotos) { padding-right: 580px; }

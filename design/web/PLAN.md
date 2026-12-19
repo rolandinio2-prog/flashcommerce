@@ -761,3 +761,8 @@ Pedido del usuario: entrar a «Mis pedidos» desde la barra que queda fija al ba
 - Validador: APROBADO CON OBSERVACIONES. Corregido después, sin volver a pasarlo: fondo blanco en las barras fijas, el mismo ícono en el pie y borde derecho alineado.
 - Para el código: solo las categorías se desplazan y el botón queda quieto; el buscador se encoge a 1024 px; `aria-label` «Mis pedidos»; `scroll-margin-top` de 132 px (ropa) y 64 px (comida) en celular; en ropa con el celular de costado queda fijo solo el buscador con «Mis pedidos»; tiendas con una sola categoría muestran igual la barra; en Libreta la lista larga se desplaza sin esconder el botón.
 - Código en la rama feat/store-orders-in-bar. Validador del código: APROBADO CON OBSERVACIONES; corregido después, sin volver a pasarlo: salto y categoría marcada con el celular de costado y en iPhone con muesca, y barra de desplazamiento visible en Libreta.
+
+### V7c. «Ver mi pedido» abajo también en computadora, 2026-12-19
+Pedido del usuario: en la tienda de ropa, y en cualquier otra, la misma barra flotante del pedido que ya tiene la tienda de pollos.
+- `Ropa, inicio` aT6JE: el botón rojo de arriba pasa a la barra de abajo (fFgbC), para no repetir el mismo botón. Es el componente que ya usan `VITRINA` y todos los estilos en celular.
+- `MOSTRADOR` y `LIBRETA` en computadora no la llevan: ya muestran el pedido completo y fijo a la derecha, con «Continuar al pago».

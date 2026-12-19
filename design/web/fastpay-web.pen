@@ -92549,42 +92549,6 @@
                           "content": "Mis pedidos"
                         }
                       ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "Z00b8c",
-                      "name": "Tu pedido",
-                      "height": 48,
-                      "fill": "$primario",
-                      "cornerRadius": 14,
-                      "gap": 10,
-                      "padding": [
-                        0,
-                        20
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "KSBni",
-                          "name": "Ícono pedido",
-                          "width": 20,
-                          "height": 20,
-                          "library": "lucide",
-                          "icon": "shopping-bag",
-                          "fill": "$blanco"
-                        },
-                        {
-                          "type": "text",
-                          "id": "a6owx",
-                          "name": "Texto pedido",
-                          "fill": "$blanco",
-                          "fontFamily": "$font",
-                          "fontSize": 15,
-                          "fontWeight": "600",
-                          "content": "Ver mi pedido, Bs 205"
-                        }
-                      ]
                     }
                   ]
                 }
@@ -95822,6 +95786,62 @@
                           "content": "Ver mis pedidos"
                         }
                       ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "fFgbC",
+              "name": "Zona pedido",
+              "width": "fill_container",
+              "stroke": "$linea",
+              "strokeWidth": {
+                "top": 1
+              },
+              "fill": "$blanco",
+              "padding": [
+                12,
+                112,
+                16,
+                112
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "mkWRt",
+                  "name": "Ver mi pedido",
+                  "width": "fill_container",
+                  "height": 56,
+                  "fill": "$primario",
+                  "cornerRadius": 14,
+                  "padding": [
+                    0,
+                    20
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "dOFvf",
+                      "name": "Texto ver pedido",
+                      "fill": "$blanco",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "content": "Ver mi pedido"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ExKle",
+                      "name": "Total pedido",
+                      "fill": "$blanco",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "700",
+                      "content": "Bs 205"
                     }
                   ]
                 }

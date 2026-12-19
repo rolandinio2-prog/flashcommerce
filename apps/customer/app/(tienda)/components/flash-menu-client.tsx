@@ -1510,8 +1510,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
       />}
 
       {storeLayout === "TARJETAS" && <StoreCardsBar atTable={Boolean(tableContext)}
-        search={catalogSearch} onSearch={setCatalogSearch}
-        orderTotal={totalItems > 0 ? formatMoney(totalAmount, cartCurrency) : null} onOpenOrder={() => setCartOpen(true)} onOpenOrders={openOrderVault} />}
+        search={catalogSearch} onSearch={setCatalogSearch} onOpenOrders={openOrderVault} />}
 
       <StoreHeader
         catalog={catalog}
@@ -1569,8 +1568,9 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
           BARRA INFERIOR DEL CARRITO
       ====================================================== */}
 
+      {/* On a computer, Mostrador and Libreta keep the whole order in view beside the products instead. */}
       {totalItems > 0 && (
-        <div className={`${storeStyles.cartBar} ${storeLayout !== "VITRINA" ? storeStyles.cartBarMobileOnly : ""}`}>
+        <div className={`${storeStyles.cartBar} ${storeLayout === "MOSTRADOR" || storeLayout === "LIBRETA" ? storeStyles.cartBarMobileOnly : ""}`}>
           <button type="button" className={storeStyles.cartButton} onClick={() => setCartOpen(true)}>
             <span className={storeStyles.cartCount}>
               <span className={storeStyles.cartBadge} aria-hidden="true">{totalItems}</span>
