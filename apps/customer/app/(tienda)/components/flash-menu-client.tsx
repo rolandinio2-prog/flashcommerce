@@ -600,8 +600,8 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   // 6. RESTAURAR TOKEN DEL PEDIDO AL ENTRAR / F5
   //
   // IMPORTANTE:
-  // Este efecto sólo decide QUÉ pedido seguir y abre el modal
-  // una vez al entrar o al recargar la página.
+  // Este efecto carga QUÉ pedido seguir desde localStorage.
+  // No abre el modal automáticamente (el usuario debe hacerlo manualmente).
   // =========================================================
 
   useEffect(() => {
