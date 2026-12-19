@@ -44,6 +44,7 @@ const sections: LegalSection[] = [
   ] },
   { title: "Cuánto tiempo los guardamos", body: [
     "Mientras hagan falta para darte el servicio y para cumplir obligaciones contables y legales. Después los borramos o les quitamos lo que te identifica.",
+    "Las copias de seguridad diarias se borran a las dos semanas. Un dato que eliminamos puede seguir en ellas hasta entonces.",
   ] },
   { title: "Tus derechos", body: [
     <>Puedes pedirnos ver, corregir o eliminar tus datos, o eliminar tu cuenta, escribiendo a {privacy}. Para proteger tus datos, primero confirmaremos que eres tú.</>,
