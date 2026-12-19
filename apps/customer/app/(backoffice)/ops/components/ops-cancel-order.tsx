@@ -7,7 +7,8 @@ import { formatMoney } from "../../../../lib/money";
 import s from "./ops-cancel-order.module.css";
 
 /**
- * «Cancelar pedido» in the Ops panel, for an order already paid by QR and not in preparation yet.
+ * «Cancelar pedido» in the Ops panel, for an order already paid by QR and not ready yet. In preparation
+ * only administration and management see it.
  * Cancelling does not move money: the order goes to «Devoluciones», where the business registers
  * the customer's account and FastPay returns everything paid. The other actions of the panel (children)
  * step aside while it asks, so two opposite changes cannot be sent at once.
@@ -44,7 +45,7 @@ export default function OpsCancelOrder({ order, canRefund, disabled, onCancelled
     <div className={s.confirm} role="group" aria-labelledby="cancel-order-title" aria-describedby="cancel-order-text">
       <p id="cancel-order-title" className={s.title}>¿Cancelar el pedido #{order.orderNumber}?</p>
       <p id="cancel-order-text" className={s.text}>
-        El cliente ya pagó {formatMoney(order.total, order.currency)} con QR y se le devuelve todo.{" "}
+        {order.status === "PREPARING" && "Ya está en preparación: avisa a cocina para que no siga. "}El cliente ya pagó {formatMoney(order.total, order.currency)} con QR y se le devuelve todo.{" "}
         {canRefund ? "Para que FastPay le transfiera, registra su cuenta bancaria en «Devoluciones»." : "Avisa a administración para que registre la devolución."} No se puede deshacer.
       </p>
       {error && <p role="alert" className={s.error}>{error}</p>}

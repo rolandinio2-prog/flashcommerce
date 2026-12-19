@@ -3,6 +3,7 @@ import { type StaffSessionPrincipal } from '../../core/staff/staff.types';
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -30,7 +31,7 @@ export class OrderLifecycleService {
   async updateOrderStatus(
     orderId: string,
     requestedStatus: string | undefined,
-    principal: Pick<StaffSessionPrincipal, 'tenantId' | 'branchId'>,
+    principal: Pick<StaffSessionPrincipal, 'tenantId' | 'branchId' | 'role'>,
   ) {
     if (!requestedStatus?.trim()) {
       throw new BadRequestException('status is required');
@@ -111,10 +112,36 @@ export class OrderLifecycleService {
 
       const allowedTransitions = ORDER_STATUS_TRANSITIONS[currentStatus];
 
+      if (
+        nextStatus === 'CANCELLED' &&
+        !allowedTransitions.includes('CANCELLED')
+      ) {
+        throw new ConflictException(
+          'Este pedido ya no se puede cancelar: está listo o terminado.',
+        );
+      }
+
       if (!allowedTransitions.includes(nextStatus)) {
         throw new ConflictException(
           `Invalid order status transition: ${currentStatus} -> ${nextStatus}`,
         );
+      }
+
+      // In preparation only administration and management cancel, and only an order paid by QR:
+      // its money has a way back to the customer («Devoluciones»).
+      if (currentStatus === 'PREPARING' && nextStatus === 'CANCELLED') {
+        if (principal.role !== 'ADMIN' && principal.role !== 'MANAGER')
+          throw new ForbiddenException(
+            'El pedido ya está en preparación: solo administración o gerencia puede cancelarlo.',
+          );
+        const paid = await client.query(
+          "select 1 from public.order_payments where order_id = $1::uuid and method = 'QR' and status = 'PAID'",
+          [order.id],
+        );
+        if (!paid.rowCount)
+          throw new ConflictException(
+            'En preparación solo se cancelan los pedidos pagados con QR.',
+          );
       }
 
       // A DELIVERY order can only reach COMPLETED through the

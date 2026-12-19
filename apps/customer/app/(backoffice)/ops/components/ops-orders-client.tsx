@@ -1103,7 +1103,7 @@ export default function OpsOrdersClient({
                             <>
                               <OpsOrderHistory order={order} />
                               <div className={s.panelActions}>
-                                {order.paidWithQr && (order.status === "PENDING" || order.status === "CONFIRMED") && capabilities?.orderStatuses.includes("CANCELLED") ? (
+                                {order.paidWithQr && (order.status === "PENDING" || order.status === "CONFIRMED" || (order.status === "PREPARING" && (operator.role === "ADMIN" || operator.role === "MANAGER"))) && capabilities?.orderStatuses.includes("CANCELLED") ? (
                                   <OpsCancelOrder order={order} disabled={busyOrderId !== null}
                                     canRefund={capabilities.permissions.includes("orders.refund")}
                                     onCancelled={() => orderCancelled(order, capabilities.permissions.includes("orders.refund"))}>
