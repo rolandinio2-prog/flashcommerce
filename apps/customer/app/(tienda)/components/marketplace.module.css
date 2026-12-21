@@ -129,6 +129,8 @@
 .footer { background: var(--tinta); color: var(--blanco); }
 .footerInner { max-width: 1440px; margin: 0 auto; padding: 24px var(--pad); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
 .footerInner p { margin: 0; font-weight: 600; font-size: 14px; }
+.footerText { display: flex; flex-direction: column; gap: 4px; }
+.footerText small { color: #D5D8DE; font-size: 13px; line-height: 1.45; }
 .footerLinks { display: flex; flex-wrap: wrap; column-gap: 24px; }
 .footerInner a { color: #D5D8DE !important; font-size: 14px; min-height: 44px; display: flex; align-items: center; }
 

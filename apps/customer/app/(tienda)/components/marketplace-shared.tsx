@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import type { MarketplaceLive, MarketplaceStore } from '../../../lib/flash-api';
-import { LEGAL } from '../../../lib/legal';
+import { COMPANY, LEGAL } from '../../../lib/legal';
 import { formatMoney } from '../../../lib/money';
 import { RUBROS } from './marketplace-rubros';
 export { RUBROS, rubroFromSlug } from './marketplace-rubros';
@@ -102,12 +102,15 @@ export function MarketBar({ search, back }: { search?: React.ReactNode; back?: s
   );
 }
 
-/** Términos and Privacidad show up once their texts are in force; «Ayuda» has no page yet. */
+/** Who runs FastPay is always shown; Términos and Privacidad once their texts are in force; «Ayuda» has no page yet. */
 export function MarketFooter() {
   return (
     <footer className={s.footer}>
       <div className={s.footerInner}>
-        <p>FastPay, Santa Cruz de la Sierra</p>
+        <div className={s.footerText}>
+          <p>FastPay, Santa Cruz de la Sierra</p>
+          <small>Un servicio de {COMPANY.name}, NIT {COMPANY.taxId}, {COMPANY.address}.</small>
+        </div>
         <nav className={s.footerLinks} aria-label="Enlaces">
           {!LEGAL.draft && <><a href="/terminos">Términos</a><a href="/privacidad">Privacidad</a></>}
           <a href={SELL_URL}>Crear mi tienda</a>
