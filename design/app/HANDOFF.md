@@ -140,3 +140,6 @@ Plataforma (fastpay-platform.pen): `Plataforma, depósitos del día con repartid
 
 - App clientes, filas y=4200 e y=5300: 26 pantallas. Nodos, recorridos y validación en [`design/auth/PLAN.md`](../auth/PLAN.md).
 - Reglas de seguridad: skill `fc-auth-seguridad`.
+
+## Asistente de chat: lote en Pencil (2026-12-21, aprobado por el usuario)
+- 8 pantallas en la fila y=7700 de «App clientes». Nodos y decisiones en `design/app/PLAN.md`, «Asistente de chat».
