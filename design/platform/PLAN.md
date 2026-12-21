@@ -141,6 +141,11 @@ Cada lote sigue el flujo de siempre: diseño, validador, aprobación del usuario
 - Corregido: el mismo nombre «Retiro en la tienda» en todo el flujo; la nota de Administración usa los nombres de la plataforma; la etiqueta «Incluido en Delivery».
 - Regla para el código: la fila completa de cada servicio es el área táctil (la casilla mide 24 px).
 
+### C4 Asistente (2026-12-21): APROBADO CON OBSERVACIONES, corregido
+- Página «C4 Asistente» (IidjL): `Plataforma, asistente` (N1P0L2), uso y costo del asistente de chat por tienda en el mes; `Plataforma, ayuda FastPay` (JBQTq), bandeja del equipo para los compradores que piden una persona en la ayuda del marketplace. Plan del chat en `design/chat/PLAN.md`.
+- Corregido: pestaña «Ayuda» también en N1P0L2; el motivo se arma con `handoff_reason` y el pedido, no con un resumen; sin rubro en la tabla; «Promedio del mes» en vez del nombre del modelo escrito a mano; costo por conversación con 2 decimales.
+- Reglas para el código: «Pasaron a una persona» por tienda se cuenta en `assistant_conversations` (con `handoff_at`); las horas («hace 4 min», «ayer») salen de `last_message_at`; el punto rojo marca `staff_unread`, igual que en Ops. Los avisos de recorte de Pencil en estas pantallas son falsos: las capturas están completas.
+
 ## Paso a código
 
 ### P1 + P2 (2026-12-06, rama feat/platform-console-p1p2)
