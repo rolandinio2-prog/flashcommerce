@@ -163,7 +163,9 @@ function simulatedTurn(request: ModelRequest): ModelTurn {
     const name = call && call.type === 'tool_use' ? call.name : '';
     if (name === 'hand_off')
       return say(
-        'Listo. Le pasé tu conversación a la tienda; una persona te responde aquí.',
+        request.tools.some((t) => t.name === 'search_products')
+          ? 'Listo. Le pasé tu conversación a la tienda; una persona te responde aquí.'
+          : 'Listo. Le pasé tu conversación al equipo de FastPay; una persona te responde aquí.',
       );
     if (name === 'list_my_orders') {
       const orders = JSON.parse(text) as { orderNumber: string }[];

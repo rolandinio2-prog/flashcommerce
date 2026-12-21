@@ -47,7 +47,9 @@ export const ASSISTANT_COPY = {
   failed:
     'No pude responder ahora. Le pasé tu mensaje a la tienda y una persona te responde aquí.',
   fastpayOff:
-    'Para que una persona del equipo de FastPay te ayude, escríbenos a soporte@fastpay.com.bo con tu número de pedido. Te respondemos por correo.',
+    'Le pasé tu mensaje al equipo de FastPay y una persona te responde aquí.',
+  fastpayFailed:
+    'No pude responder ahora. Le pasé tu mensaje al equipo de FastPay y una persona te responde aquí.',
 };
 
 interface ConversationRow {
@@ -273,8 +275,7 @@ export class AssistantService
     body: string,
     handoffInput: boolean,
   ) {
-    // FastPay help has no inbox yet: its chats stay with the assistant and point to soporte@.
-    const handoff = handoffInput && !!c.tenant_id;
+    const handoff = handoffInput;
     await this.db.query(
       `with m as (insert into public.assistant_messages (conversation_id, author, body) values ($1::uuid, 'SYSTEM', $2))
        update public.assistant_conversations
@@ -354,7 +355,7 @@ export class AssistantService
       );
       await this.system(
         c,
-        c.tenant_id ? ASSISTANT_COPY.failed : ASSISTANT_COPY.fastpayOff,
+        c.tenant_id ? ASSISTANT_COPY.failed : ASSISTANT_COPY.fastpayFailed,
         true,
       );
     }
@@ -470,16 +471,17 @@ export class AssistantService
       messages.push({ role: 'user', content: results });
     }
 
-    let body =
-      texts.join('\n\n').slice(0, 2000) || (handoff ? ASSISTANT_COPY.off : '');
-    if (handoff && !c.tenant_id) {
-      body = `${body ? `${body}\n\n` : ''}${ASSISTANT_COPY.fastpayOff}`;
-      handoff = null;
-    }
+    const body =
+      texts.join('\n\n').slice(0, 2000) ||
+      (handoff
+        ? c.tenant_id
+          ? ASSISTANT_COPY.off
+          : ASSISTANT_COPY.fastpayOff
+        : '');
     if (!body && !cards.length) {
       await this.system(
         c,
-        c.tenant_id ? ASSISTANT_COPY.failed : ASSISTANT_COPY.fastpayOff,
+        c.tenant_id ? ASSISTANT_COPY.failed : ASSISTANT_COPY.fastpayFailed,
         true,
       );
       return;

@@ -17,12 +17,13 @@ import { CommissionsCard, PricesPage, ProductsCard, ReasonPanel, ServicesCard, S
 import { NewBusinessWizard } from "./platform-onboarding";
 import { platformError } from "./platform-errors";
 import { VerificationsPage } from "./platform-verifications";
+import { AssistantUsagePage, HelpInboxPage } from "./platform-assistant";
 import {
   BUSINESS_STATE, type BusinessState, CATEGORY_LABEL, Credentials, Field, Icon, Menu, PRODUCT_LABEL, businessState, initials, longDate, money, s,
 } from "./platform-ui";
 
 const message = platformError;
-type View = { page: "list" } | { page: "prices" } | { page: "payouts" } | { page: "verify" } | { page: "new" } | { page: "business"; id: string };
+type View = { page: "list" } | { page: "prices" } | { page: "payouts" } | { page: "verify" } | { page: "new" } | { page: "assistant" } | { page: "help" } | { page: "business"; id: string };
 
 function readView(): View {
   if (typeof window === "undefined") return { page: "list" };
@@ -33,21 +34,25 @@ function readView(): View {
   if (q.get("ver") === "depositos") return { page: "payouts" };
   if (q.get("ver") === "verificar") return { page: "verify" };
   if (q.get("ver") === "nuevo") return { page: "new" };
+  if (q.get("ver") === "asistente") return { page: "assistant" };
+  if (q.get("ver") === "ayuda") return { page: "help" };
   return { page: "list" };
 }
 function writeView(v: View) {
-  const q = v.page === "business" ? `?negocio=${v.id}` : v.page === "prices" ? "?ver=precios" : v.page === "payouts" ? "?ver=depositos" : v.page === "verify" ? "?ver=verificar" : v.page === "new" ? "?ver=nuevo" : "";
+  const q = v.page === "business" ? `?negocio=${v.id}` : v.page === "prices" ? "?ver=precios" : v.page === "payouts" ? "?ver=depositos" : v.page === "verify" ? "?ver=verificar" : v.page === "new" ? "?ver=nuevo" : v.page === "assistant" ? "?ver=asistente" : v.page === "help" ? "?ver=ayuda" : "";
   window.history.pushState(null, "", `${window.location.pathname}${q}`);
 }
 
 /* ------------------------------------------------------------------ shell */
 
-function TopBar({ operator, page, pending, go, onLogout }: { operator: PlatformOperator; page: View["page"]; pending: number; go: (v: View) => void; onLogout: () => void }) {
+function TopBar({ operator, page, pending, helpUnread, go, onLogout }: { operator: PlatformOperator; page: View["page"]; pending: number; helpUnread: number; go: (v: View) => void; onLogout: () => void }) {
   const nav: [View, string, boolean][] = [
-    [{ page: "list" }, "Negocios", page !== "prices" && page !== "payouts" && page !== "verify"],
+    [{ page: "list" }, "Negocios", page === "list" || page === "business" || page === "new"],
     [{ page: "verify" }, "Por verificar", page === "verify"],
     [{ page: "payouts" }, "Depósitos", page === "payouts"],
     [{ page: "prices" }, "Precios", page === "prices"],
+    [{ page: "assistant" }, "Asistente", page === "assistant"],
+    [{ page: "help" }, "Ayuda", page === "help"],
   ];
   return (
     <header className={s.top}>
@@ -62,6 +67,9 @@ function TopBar({ operator, page, pending, go, onLogout }: { operator: PlatformO
             {label}
             {v.page === "verify" && pending > 0 && (
               <span className={s.navCount}><span aria-hidden="true">{pending}</span><span className="sr-only">, {pending} {pending === 1 ? "tienda" : "tiendas"}</span></span>
+            )}
+            {v.page === "help" && helpUnread > 0 && (
+              <span className={s.navCount}><span aria-hidden="true">{helpUnread}</span><span className="sr-only">, {helpUnread} sin leer</span></span>
             )}
           </button>
         ))}
@@ -537,14 +545,25 @@ function Console({ operator, onLogout }: { operator: PlatformOperator; onLogout:
     platformApi.getVerifications().then((r) => alive && setPending(r.items.length), () => undefined);
     return () => { alive = false; };
   }, [view.page]);
+  // FastPay help chats waiting for an answer (chat C4): the inbox page reports it while open.
+  const [helpUnread, setHelpUnread] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    const load = () => platformApi.getHelpUnread().then((r) => alive && setHelpUnread(r.unread), () => undefined);
+    void load();
+    const timer = window.setInterval(load, 30_000);
+    return () => { alive = false; window.clearInterval(timer); };
+  }, []);
 
   return (
     <div className={s.shell}>
-      <TopBar operator={operator} page={view.page} pending={pending} go={go} onLogout={onLogout} />
+      <TopBar operator={operator} page={view.page} pending={pending} helpUnread={helpUnread} go={go} onLogout={onLogout} />
       <main className={s.body}>
         {view.page === "list" && <BusinessesPage go={go} onPay={(id) => { go({ page: "business", id }); setPayFirst(true); }} />}
         {view.page === "prices" && <PricesPage />}
         {view.page === "payouts" && <PayoutsPage operator={operator} />}
+        {view.page === "assistant" && <AssistantUsagePage />}
+        {view.page === "help" && <HelpInboxPage onUnread={setHelpUnread} />}
         {view.page === "verify" && <VerificationsPage onCount={setPending} />}
         {view.page === "new" && <NewBusinessWizard onCancel={() => go({ page: "list" })} onOpen={(id, pay) => { go({ page: "business", id }); setPayFirst(pay); }} />}
         {view.page === "business" && <BusinessPage key={view.id} id={view.id} go={go} payFirst={payFirst} onPaid={() => setPayFirst(false)} />}

@@ -68,6 +68,16 @@ export interface VerificationDetail {
   holderMatches: boolean;
 }
 
+export interface AssistantUsage {
+  month: string; quota: number;
+  totals: { conversations: number; costUsd: number; handoffs: number; stores: number };
+  fastpay: { conversations: number; costUsd: number; handoffs: number };
+  stores: { tenantId: string; name: string; conversations: number; handoffs: number; costUsd: number; quotaOut: boolean }[];
+}
+export interface HelpConversation { id: string; status: "BOT" | "HANDOFF" | "CLOSED"; reason: string | null; unread: boolean; lastMessageAt: string; orderNumber: string | null; storeName: string | null; lastMessage: string | null }
+export interface HelpMessage { id: string; author: "BUYER" | "ASSISTANT" | "STAFF" | "SYSTEM"; staffName: string | null; body: string; createdAt: string }
+export interface HelpThread { id: string; status: HelpConversation["status"]; reason: string | null; orderNumber: string | null; trackingToken: string | null; storeName: string | null; messages: HelpMessage[] }
+
 const BASE = "/api/v1/platform";
 const json = (method: string, body?: unknown, headers?: Record<string, string>): RequestInit => ({
   method,
@@ -76,6 +86,12 @@ const json = (method: string, body?: unknown, headers?: Record<string, string>):
 });
 
 export const platformApi = {
+  getAssistantUsage: (month?: string) => apiRequest<AssistantUsage>(`${BASE}/assistant/usage${month ? `?month=${month}` : ""}`),
+  getHelpList: (closed: boolean) => apiRequest<{ open: number; conversations: HelpConversation[] }>(`${BASE}/assistant/help${closed ? "?state=closed" : ""}`),
+  getHelpUnread: () => apiRequest<{ open: number; unread: number }>(`${BASE}/assistant/help/unread`),
+  getHelp: (id: string) => apiRequest<HelpThread>(`${BASE}/assistant/help/${id}`),
+  replyHelp: (id: string, text: string) => apiRequest<HelpThread>(`${BASE}/assistant/help/${id}/reply`, json("POST", { text })),
+  closeHelp: (id: string) => apiRequest<HelpThread>(`${BASE}/assistant/help/${id}/close`, json("POST")),
   me: () => apiRequest<{ operator: PlatformOperator }>(`${BASE}/auth/me`),
   login: (email: string, password: string) =>
     apiRequest<{ operator: PlatformOperator }>(`${BASE}/auth/login`, json("POST", { email, password })),

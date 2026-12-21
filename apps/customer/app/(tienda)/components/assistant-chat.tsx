@@ -193,7 +193,7 @@ function AssistantDialog({ store, onClose, onProduct }: { store: AssistantStore 
                 {state.assistant
                   ? <><p>¡Hola! Soy el asistente virtual de {store ? store.name : "FastPay"}.</p>
                       <p>{store ? "Te ayudo a elegir, armar tu pedido, ver por dónde viene o resolver un problema. ¿En qué te ayudo?" : "Te ayudo con pagos, pedidos, envíos y devoluciones. ¿En qué te ayudo?"}</p></>
-                  : <p>{store ? `¡Hola! Escríbenos y una persona de ${store.name} te responde aquí.` : "¡Hola! Para hablar con una persona de FastPay, escríbenos a soporte@fastpay.com.bo con tu número de pedido."}</p>}
+                  : <p>¡Hola! Escríbenos y una persona de {store ? store.name : "FastPay"} te responde aquí.</p>}
               </div>
               <div className={s.options}>
                 {(store ? OPTIONS_STORE : OPTIONS_FASTPAY).map(([icon, label]) => (
