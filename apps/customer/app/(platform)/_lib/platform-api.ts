@@ -72,7 +72,7 @@ export interface AssistantUsage {
   month: string; quota: number;
   totals: { conversations: number; costUsd: number; handoffs: number; stores: number };
   fastpay: { conversations: number; costUsd: number; handoffs: number };
-  stores: { tenantId: string; name: string; conversations: number; handoffs: number; costUsd: number; quotaOut: boolean }[];
+  stores: { tenantId: string; name: string; category: string; conversations: number; handoffs: number; costUsd: number; quotaOut: boolean }[];
 }
 export interface HelpConversation { id: string; status: "BOT" | "HANDOFF" | "CLOSED"; reason: string | null; unread: boolean; lastMessageAt: string; orderNumber: string | null; storeName: string | null; lastMessage: string | null }
 export interface HelpMessage { id: string; author: "BUYER" | "ASSISTANT" | "STAFF" | "SYSTEM"; staffName: string | null; body: string; createdAt: string }
