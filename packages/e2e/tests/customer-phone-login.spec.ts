@@ -11,7 +11,7 @@ import { env } from '../support/env';
  */
 const url = (path: string) => `${env.apiUrl}/api/v1${path}`;
 const ORIGIN = { Origin: env.baseUrl };
-const PROFILE = { firstName: 'Ana', lastName: 'Gutiérrez', email: '', marketing: false, acceptTerms: true, termsVersion: '2026-12-19' };
+const PROFILE = { firstName: 'Ana', lastName: 'Gutiérrez', email: '', marketing: false, acceptTerms: true, termsVersion: '2026-12-21' };
 const sha = (value: string) => createHash('sha256').update(value, 'utf8').digest('hex');
 
 let db: pg.Client;

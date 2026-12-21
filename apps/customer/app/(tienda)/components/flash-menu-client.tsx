@@ -3,6 +3,7 @@ import { useResetOnChange } from '../../../lib/use-reset-on-change';
 
 import dynamic from 'next/dynamic';
 import RemoteDraftCard from './remote-draft-card';
+import { AssistantLauncher } from "./assistant-chat";
 import { resumeCheckout } from '../../../lib/account-api';
 import { clearCheckoutDraft } from '../../../lib/checkout-draft';
 import CustomerPageZoomGuard from '../../_shared/customer-page-zoom-guard';
@@ -17,7 +18,7 @@ import orderStyles from "./order-design.module.css";
 import storeStyles from "./store-page.module.css";
 import { formatMoney } from "../../../lib/money";
 
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { pickupDateError } from "../../../lib/pickup-date-validation";
 
 import {
@@ -176,6 +177,13 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   }, [catalogLoaded]);
 
   const [cartOpen, setCartOpen] = useState(false);
+  const openProductFromChat = useCallback((id: string) => {
+    window.setTimeout(() => {
+      const row = document.querySelector<HTMLElement>(`[data-product-id="${CSS.escape(id)}"]`);
+      row?.scrollIntoView({ behavior: "smooth", block: "center" });
+      row?.querySelector<HTMLButtonElement>('button[aria-label^="Elegir "], button[aria-label^="Agregar "]')?.click();
+    }, 50);
+  }, []);
   const [catalogSearch, setCatalogSearch] = useState("");
   const [sauceRevealRequest, setSauceRevealRequest] = useState(0);
 
@@ -1582,6 +1590,10 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
           <p className="sr-only" role="status">Tu pedido suma {formatMoney(totalAmount, cartItems[0]?.product.currency ?? "BOB")}</p>
         </div>
       )}
+      {/* Buyer chat (design/chat/PLAN.md): «Agregar» on a recommended product opens it here, like its «+». */}
+      <AssistantLauncher raised={totalItems > 0}
+        store={{ tenant: catalog.tenant.code, branch: catalog.branch.code, name: catalog.tenant.name, logoUrl: catalog.tenant.logoUrl ?? null, brandColor: catalog.tenant.brandColor ?? null }}
+        onProduct={openProductFromChat} />
       {cartOpen && <OrderCart
         storeLabel={`${catalog.tenant.name}, ${catalog.branch.name}`}
         businessCategory={catalog.tenant.businessCategory}

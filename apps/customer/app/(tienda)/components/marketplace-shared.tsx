@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import { AssistantLauncher } from './assistant-chat';
+
 import type { MarketplaceLive, MarketplaceStore } from '../../../lib/flash-api';
 import { COMPANY, LEGAL } from '../../../lib/legal';
 import { formatMoney } from '../../../lib/money';
@@ -105,6 +107,9 @@ export function MarketBar({ search, back }: { search?: React.ReactNode; back?: s
 /** Who runs FastPay is always shown; Términos and Privacidad once their texts are in force; «Ayuda» has no page yet. */
 export function MarketFooter() {
   return (
+    <>
+    {/* FastPay help chat (design/chat/PLAN.md, Asistente FastPay G8GzO) on every marketplace page. */}
+    <AssistantLauncher store={null} />
     <footer className={s.footer}>
       <div className={s.footerInner}>
         <div className={s.footerText}>
@@ -117,6 +122,7 @@ export function MarketFooter() {
         </nav>
       </div>
     </footer>
+    </>
   );
 }
 

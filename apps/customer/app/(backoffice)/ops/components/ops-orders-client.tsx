@@ -26,6 +26,7 @@ import OpsTablesPanel from "./ops-tables-panel";
 import OpsReservationsPanel from "./ops-reservations-panel";
 import OpsCourierPanel from "../../../(delivery)/_components/ops-courier-panel";
 import OpsLivePanel from "./ops-live-panel";
+import OpsMessagesPanel from "./ops-messages-panel";
 import { OpsShipDialog, OpsShipmentInfo } from "./ops-shipping";
 import OpsOrderHistory from "./ops-order-history";
 import { OpsStoreDeliveryActions, OpsStoreDeliveryButton, OpsStoreDeliveryDialog, OpsStoreDeliveryNotice } from "./ops-store-delivery";
@@ -387,7 +388,7 @@ export default function OpsOrdersClient({
   const [activeTab, setActiveTab] = useState<OpsTab>(() => {
     if (typeof window === "undefined") return "ORDERS";
     const tab = new URLSearchParams(window.location.search).get("tab");
-    const tabs: OpsTab[] = ["ORDERS", "TABLES", "RESERVATIONS", "CASH", "COURIER", "LIVE", "VIDEOS", "LINKS"];
+    const tabs: OpsTab[] = ["ORDERS", "TABLES", "RESERVATIONS", "CASH", "COURIER", "LIVE", "VIDEOS", "MESSAGES", "LINKS"];
     return tab && (tabs as string[]).includes(tab) ? (tab as OpsTab) : "ORDERS";
   });
 
@@ -1194,6 +1195,8 @@ export default function OpsOrdersClient({
           />
         ) : activeTab === "LIVE" && capabilities?.permissions.includes("live.manage") && capabilities.products?.includes("LIVE") ? (
           <OpsLivePanel tenantCode={tenantCode} branchCode={branchCode} />
+        ) : activeTab === "MESSAGES" && capabilities?.permissions.includes("messages.reply") ? (
+          <OpsMessagesPanel key={`${tenantCode}:${branchCode}`} />
         ) : activeTab === "VIDEOS" && capabilities?.permissions.includes("videos.manage") ? (
           <OpsVideosPanel tenantCode={tenantCode} branchCode={branchCode} />
         ) : activeTab === "RESERVATIONS" && capabilities?.permissions.includes("reservations.read") && offers(capabilities, "RESERVATIONS") ? (
