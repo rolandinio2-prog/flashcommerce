@@ -4,7 +4,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import { platformApi, type AssistantUsage, type HelpConversation, type HelpThread } from "../_lib/platform-api";
 import { platformError } from "./platform-errors";
-import { s } from "./platform-ui";
+import { CATEGORY_LABEL, s } from "./platform-ui";
 import a from "./platform-assistant.module.css";
 
 /*
@@ -19,6 +19,7 @@ const monthName = (m: string) => {
   const name = MONTHS[mm - 1];
   return `${name[0].toUpperCase()}${name.slice(1)} de ${y}`;
 };
+const todayInLaPaz = () => Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/La_Paz", day: "numeric" }).format(new Date()));
 function lastMonths(current: string, n: number) {
   const [y, m] = current.split("-").map(Number);
   return Array.from({ length: n }, (_, i) => {
@@ -73,7 +74,7 @@ export function AssistantUsagePage() {
   const share = t.conversations ? Math.round((t.handoffs / t.conversations) * 100) : 0;
   return (
     <>
-      {head(`Prueba gratis: cada tienda tiene ${data.quota} conversaciones al mes. ${monthName(data.month)}.`)}
+      {head(`Prueba gratis: cada tienda tiene ${data.quota} conversaciones al mes. ${monthName(data.month)}${data.month === current ? `, del 1 al ${todayInLaPaz()}` : ""}.`)}
       {error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
       <div className={a.metrics}>
         <div className={a.metric}><p className={a.label}>Conversaciones</p><p className={a.value}>{t.conversations.toLocaleString("es-BO")}</p><p className={a.hint}>{[t.stores ? (t.stores === 1 ? "en 1 tienda" : `en ${t.stores} tiendas`) : "", data.fastpay.conversations ? `${data.fastpay.conversations} en la ayuda de FastPay` : ""].filter(Boolean).join(" y ") || "Ninguna todavía"}</p></div>
@@ -94,7 +95,7 @@ export function AssistantUsagePage() {
                 const used = Math.min(r.conversations, data.quota);
                 return (
                   <tr key={r.tenantId}>
-                    <td><span className={s.rowName}>{r.name}</span></td>
+                    <td><span className={s.rowName}>{r.name}</span>{CATEGORY_LABEL[r.category] && <span className={a.category}>{CATEGORY_LABEL[r.category]}</span>}</td>
                     <td>
                       <span className={a.count}>{r.conversations} de {data.quota}</span>
                       <span className={a.bar} role="img" aria-label={`${r.conversations} de ${data.quota} conversaciones`}><span className={r.quotaOut ? a.fillOut : a.fill} style={{ width: `${Math.max(2, (used / data.quota) * 100)}%` }} /></span>

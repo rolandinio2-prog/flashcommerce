@@ -39,6 +39,7 @@ export class PlatformAssistantService {
     const stores = await this.db.query<{
       tenant_id: string;
       name: string;
+      category: string;
       conversations: number;
       handoffs: number;
       cost: string;
@@ -52,7 +53,7 @@ export class PlatformAssistantService {
             and (handoff_at at time zone 'America/La_Paz') >= $1::date
             and (handoff_at at time zone 'America/La_Paz') < ($1::date + interval '1 month')
           group by tenant_id)
-       select t.id::text as tenant_id, t.name, coalesce(u.conversations, 0)::int as conversations,
+       select t.id::text as tenant_id, t.name, t.business_category as category, coalesce(u.conversations, 0)::int as conversations,
               coalesce(h.n, 0)::int as handoffs, coalesce(u.cost_micro_usd, 0)::text as cost
          from public.tenants t
          left join u on u.tenant_id = t.id
@@ -77,6 +78,7 @@ export class PlatformAssistantService {
     const rows = stores.rows.map((r) => ({
       tenantId: r.tenant_id,
       name: r.name,
+      category: r.category,
       conversations: r.conversations,
       handoffs: r.handoffs,
       costUsd: usd(r.cost),

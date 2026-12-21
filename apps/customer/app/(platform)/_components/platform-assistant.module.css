@@ -52,3 +52,5 @@
 .field { flex: 1; min-height: 48px; padding: 12px 14px; border: 1px solid var(--piedra); border-radius: 12px; font: inherit; font-size: 14px; color: var(--tinta); resize: vertical; }
 .note { max-width: 72ch; }
 .field::placeholder { color: var(--piedra); }
+
+.category { display: block; margin-top: 2px; font-size: 13px; color: var(--piedra); }
