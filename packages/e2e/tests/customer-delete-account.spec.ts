@@ -208,7 +208,9 @@ test('only the signed-in buyer can ask for it, from FastPay', async ({ request: 
 test('the buyer deletes the account from «Mi cuenta»', async ({ page, request }) => {
   const me = await buyer(request);
   const [name, value] = me.session.split('=');
-  await page.context().addCookies([{ name, value, url: env.baseUrl }]);
+  // Staging names it `__Host-…`, which is only accepted as secure; the browser still sends it to http://localhost.
+  const url = name.startsWith('__Host-') ? env.baseUrl.replace(/^http:/, 'https:') : env.baseUrl;
+  await page.context().addCookies([{ name, value, url }]);
   const cooking = await order({ account: me.accountId, phone: me.phone, status: 'PREPARING' });
 
   await page.goto('/cuenta');

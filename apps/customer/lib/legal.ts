@@ -13,7 +13,7 @@ export const LEGAL = {
 /** Who runs FastPay, as the Terms and the Privacy policy name it. */
 export const COMPANY = {
   name: "CLEANCODE S.R.L.",
-  taxId: "697172069",
+  taxId: "697173022",
   address: "calle Baudelaire 1330, Santa Cruz de la Sierra, Bolivia",
   phone: "+591 72111008",
   supportEmail: "soporte@fastpay.com.bo",
