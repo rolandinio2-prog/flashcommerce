@@ -23,6 +23,9 @@ import { PayoutVerificationService } from '../payments/settlements/payout-verifi
 import { Mailer } from '../signup/mailer';
 import { PlatformPayoutsService } from './platform-payouts.service';
 import { PlatformReconciliationService } from './platform-reconciliation.service';
+import { PlatformAssistantController } from './platform-assistant.controller';
+import { PlatformAssistantService } from './platform-assistant.service';
+
 @Module({
   imports: [StaffModule, VideosModule],
   controllers: [
@@ -31,6 +34,7 @@ import { PlatformReconciliationService } from './platform-reconciliation.service
     PlatformPayoutsController,
     PlatformVerificationsController,
     StorefrontHostController,
+    PlatformAssistantController,
   ],
   providers: [
     PlatformAuthService,
@@ -45,6 +49,7 @@ import { PlatformReconciliationService } from './platform-reconciliation.service
     PlatformPlansService,
     CustomDomainsService,
     PlatformSessionGuard,
+    PlatformAssistantService,
   ],
 })
 export class PlatformModule {}

@@ -17,13 +17,13 @@ Diseño aprobado: `design/app/fastpay-app.pen`, fila y=7700 (ver `design/app/PLA
 - Solo habla de la tienda donde se abrió; no compara con otras tiendas.
 - Una persona de la tienda puede tomar la conversación en cualquier momento; desde ahí la IA ya no responde.
 - Conversaciones borradas a los 180 días.
-- La ayuda de FastPay todavía no tiene bandeja: cuando el comprador pide una persona, el asistente lo manda a soporte@fastpay.com.bo. La bandeja de FastPay va en la consola de plataforma (C4).
+- La ayuda de FastPay pasa a una persona del equipo, que responde desde «Ayuda» en la consola de plataforma (C4).
 
 ## Etapas
 1. **C1 API (hecho):** tablas, servicio con Claude y herramientas, cupo mensual, endpoints públicos y de Ops. Proveedor por `ASSISTANT_PROVIDER` (vacío = apagado, `simulated` = respuestas fijas en local y staging, `anthropic` = Claude con `ANTHROPIC_API_KEY`).
 2. **C2 Web del comprador (hecho):** botón flotante y hoja del chat en la tienda y en el marketplace.
 3. **C3 Ops «Mensajes» (hecho; la pantalla de Ops no tiene diseño en Pencil, se armó con el estilo de W2):** lista, conversación y respuesta; contador de pendientes en la pestaña.
-4. **C4 Legal y plataforma:** Anthropic en la Política de privacidad (hecho, versión 2026-12-21); uso y costo por tienda y la bandeja de la ayuda de FastPay en la consola (pendiente).
+4. **C4 Legal y plataforma:** Anthropic en la Política de privacidad (hecho, versión 2026-12-21); uso y costo por tienda («Asistente») y la bandeja de la ayuda de FastPay («Ayuda») en la consola (hecho, 2026-12-21; diseño N1P0L2 y JBQTq).
 5. **C5 Pruebas y despliegue:** e2e con el proveedor simulado; conversaciones reales en staging.
 
 ## Paso a código (2026-12-21)

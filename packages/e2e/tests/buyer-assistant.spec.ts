@@ -75,3 +75,49 @@ test('buyer assistant: «Agregar» on a recommended product puts it in the order
     await expect(page.getByRole('button', { name: /Ver mi pedido/ })).toBeVisible();
   });
 });
+
+test('FastPay help: the hand-off reaches «Ayuda» in the console and the usage counts the store', async ({ request, playwright }) => {
+  await withOperator(async ({ email, password }) => {
+    const op = await platformLogin(request, email, password);
+    const b = await liveBusiness(request, op);
+
+    // A store conversation shows up in «Asistente» with its pilot quota.
+    const store = (await (await request.post(api('/assistant/conversations'), { headers: origin, data: { tenant: b.code, branch: 'CENTRAL' } })).json()) as { id: string; token: string };
+    await request.post(api(`/assistant/conversations/${store.id}/messages`), { headers: { ...origin, 'X-Chat-Token': store.token }, data: { text: 'busco un vestido', orders: [] } });
+    const usage = (await (await request.get(api('/platform/assistant/usage'), { headers: op })).json()) as { quota: number; stores: { tenantId: string; conversations: number; quotaOut: boolean }[] };
+    expect(usage.quota).toBe(100);
+    expect(usage.stores).toContainEqual(expect.objectContaining({ tenantId: b.tenantId, conversations: 1, quotaOut: false }));
+    const anonymous = await playwright.request.newContext();
+    expect([401, 403]).toContain((await anonymous.get(api('/platform/assistant/usage'))).status());
+    await anonymous.dispose();
+
+    // FastPay help: asking for a person hands the chat to the FastPay team.
+    const c = (await (await request.post(api('/assistant/conversations'), { headers: origin, data: {} })).json()) as { id: string; token: string };
+    const buyer = { ...origin, 'X-Chat-Token': c.token };
+    const r = await request.post(api(`/assistant/conversations/${c.id}/messages`), { headers: buyer, data: { text: 'quiero hablar con una persona', orders: [] } });
+    expect(((await r.json()) as State).status).toBe('HANDOFF');
+
+    const help = (p = '') => api(`/platform/assistant/help${p}`);
+    const list = (await (await request.get(help(), { headers: op })).json()) as { conversations: { id: string; unread: boolean }[] };
+    expect(list.conversations).toContainEqual(expect.objectContaining({ id: c.id, unread: true }));
+    expect((await request.get(help(`/${c.id}`), { headers: op })).status()).toBe(200);
+    const reply = await request.post(help(`/${c.id}/reply`), { headers: op, data: { text: 'Hola, te ayudo con tu pedido.' } });
+    expect(reply.status(), await reply.text()).toBe(200);
+    const read = (await (await request.get(api(`/assistant/conversations/${c.id}?after=0`), { headers: buyer })).json()) as State;
+    expect(read.messages.at(-1)).toMatchObject({ author: 'STAFF', staffName: 'Operador, de FastPay', body: 'Hola, te ayudo con tu pedido.' });
+
+    // A store's chat never shows up in the FastPay inbox.
+    expect((await request.get(help(`/${store.id}`), { headers: op })).status()).toBe(404);
+
+    expect((await request.post(help(`/${c.id}/close`), { headers: op, data: {} })).status()).toBe(200);
+    const closed = (await (await request.get(help('?state=closed'), { headers: op })).json()) as { conversations: { id: string }[] };
+    expect(closed.conversations.map((x) => x.id)).toContain(c.id);
+
+    // Clean up: the help conversation has no store, so it is not removed with the test business.
+    const { Client } = await import('pg');
+    const db = new Client({ connectionString: env.databaseUrl });
+    await db.connect();
+    await db.query('delete from public.assistant_conversations where id = $1::uuid', [c.id]);
+    await db.end();
+  });
+});

@@ -22,6 +22,8 @@
 .brandArea { font-size: 14px; color: var(--piedra); }
 .nav { display: flex; align-self: stretch; gap: 4px; }
 .navItem { display: flex; align-items: center; padding: 0 14px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--piedra); font-size: 14px; font-weight: 500; cursor: pointer; }
+@media (max-width: 1279px) { .top { gap: 16px; padding: 0 24px; } .navItem { padding: 0 10px; } .brandArea, .account > span { display: none; } }
+.navItem { white-space: nowrap; }
 .navItem[aria-current="page"] { color: var(--tinta); font-weight: 600; border-bottom-color: var(--primario); }
 .navCount { margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--primario); color: var(--blanco); font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums; }
 .account { margin-left: auto; display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 500; }
