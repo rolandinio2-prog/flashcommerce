@@ -54,6 +54,8 @@ export const OPERATIONS_POLICY = {
     module: 'catalog',
     roles: ['ADMIN', 'MANAGER'] as readonly StaffRole[],
   },
+  // Buyer chat (design/chat/PLAN.md): conversations the assistant handed to a person.
+  'messages.reply': { module: 'messages', roles: CASH },
   'payments.close': { module: 'payments', roles: CASH },
   'payments.read': { module: 'payments', roles: CASH },
   'payments.cash': { module: 'payments', roles: CASH },

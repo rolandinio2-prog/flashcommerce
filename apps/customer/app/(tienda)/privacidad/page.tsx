@@ -27,8 +27,14 @@ const sections: LegalSection[] = [
   ] },
   { title: "Quién los ve", body: [
     "La tienda donde compras y quien entrega ese pedido, que puede ser una empresa externa como Yango, PedidosYa o un servicio de encomiendas. Las demás tiendas no ven tus datos.",
-    "Las empresas que nos prestan servicios, solo para lo necesario: alojamiento y red, mapas, correo, mensajes de texto, avisos al celular, video y el banco que procesa los pagos con QR. Algunas trabajan fuera de Bolivia.",
+    "Las empresas que nos prestan servicios, solo para lo necesario: alojamiento y red, mapas, correo, mensajes de texto, avisos al celular, video, el asistente virtual del chat y el banco que procesa los pagos con QR. Algunas trabajan fuera de Bolivia.",
     "Las autoridades, cuando la ley nos obliga. No vendemos tus datos.",
+  ] },
+  { title: "El chat con la tienda y el asistente virtual", body: [
+    "Cuando escribes en el chat de una tienda o en la ayuda de FastPay, guardamos tus mensajes y las respuestas. Las borramos 180 días después del último mensaje.",
+    "Te responde un asistente virtual con inteligencia artificial de Anthropic, una empresa de Estados Unidos. Para responderte recibe tus mensajes, los productos de la tienda y los pedidos que hiciste desde ese teléfono. Según su contrato con nosotros, no usa tus mensajes para entrenar sus modelos.",
+    "Si el asistente te pasa con una persona, la tienda o el equipo de FastPay ve toda la conversación para no hacerte repetir nada.",
+    "No escribas en el chat claves, códigos de verificación ni datos de tu cuenta bancaria o tarjeta: nunca te los pediremos.",
   ] },
   { title: "Ubicación", body: [
     "Tu ubicación se pide solo para marcar dónde entregar, y puedes escribir la dirección sin compartirla.",

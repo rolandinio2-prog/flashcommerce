@@ -1,13 +1,16 @@
 "use client";
 
 import type { OfferedService, OperationsCapabilities, StaffSessionUser } from "../../../../lib/flash-api";
+import { useEffect, useState } from "react";
+
+import { assistantAvailable, messagesOps } from "../../../../lib/assistant-api";
 import s from "./ops-w2.module.css";
 
 /** P5: the business offers this service (an older API without `services` keeps every area). */
 export const offers = (capabilities: OperationsCapabilities | null | undefined, service: OfferedService) =>
   capabilities?.services?.includes(service) ?? true;
 
-export type OpsTab = "ORDERS" | "TABLES" | "RESERVATIONS" | "CASH" | "COURIER" | "LIVE" | "VIDEOS" | "LINKS";
+export type OpsTab = "ORDERS" | "TABLES" | "RESERVATIONS" | "CASH" | "COURIER" | "LIVE" | "VIDEOS" | "MESSAGES" | "LINKS";
 
 export const ROLE_LABELS: Record<string, string> = {
   ADMIN: "Administración",
@@ -29,6 +32,7 @@ const NAV_ICON_PATHS: Record<string, string[]> = {
   settings: ["M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"],
   qr: ["M3 3h7v7H3z", "M14 3h7v7h-7z", "M3 14h7v7H3z", "M14 14h3v3h-3z", "M20 14v.01", "M14 20h.01", "M20 20h1v1"],
   clock: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M12 6v6l4 2"],
+  chat: ["M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.8A8.5 8.5 0 1 1 21 11.5z"],
   search: ["M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z", "M21 21l-4.3-4.3"],
 };
 
@@ -59,6 +63,18 @@ export default function OpsStrip({ tenantCode, branchCode, operator, capabilitie
   onLogout: () => void;
 }) {
   const hasDrivers = capabilities?.products?.includes("DELIVERY") ?? true;
+  // Buyer chat (design/chat/PLAN.md): «Mensajes» while the assistant is on, with the chats waiting for a person.
+  const canReply = capabilities?.permissions.includes("messages.reply") ?? false;
+  const [chatOn, setChatOn] = useState(false);
+  const [unreadMessages, setUnreadMessages] = useState(0);
+  useEffect(() => {
+    if (!canReply) return;
+    const ctrl = new AbortController();
+    const poll = () => messagesOps.unread(ctrl.signal).then((r) => setUnreadMessages(r.unread), () => undefined);
+    assistantAvailable(ctrl.signal).then((r) => { setChatOn(r.available); if (r.available) void poll(); }, () => undefined);
+    const t = window.setInterval(() => void poll(), 20_000);
+    return () => { ctrl.abort(); window.clearInterval(t); };
+  }, [canReply]);
   return (
     <aside className={s.franja} aria-label="Operaciones">
       <div className={s.brand}>
@@ -77,6 +93,7 @@ export default function OpsStrip({ tenantCode, branchCode, operator, capabilitie
           { tab: "RESERVATIONS" as const, label: "Reservas", icon: "calendar", show: (capabilities?.permissions.includes("reservations.read") ?? false) && offers(capabilities, "RESERVATIONS") },
           { tab: "COURIER" as const, label: "Envíos", icon: "truck", show: (capabilities?.permissions.includes("courier.read") ?? false) && (capabilities?.products?.includes("DELIVERY") ?? true) },
           { tab: "LIVE" as const, label: "En vivo", icon: "live", show: (capabilities?.permissions.includes("live.manage") ?? false) && (capabilities?.products?.includes("LIVE") ?? false) },
+          { tab: "MESSAGES" as const, label: "Mensajes", icon: "chat", show: chatOn && (capabilities?.permissions.includes("messages.reply") ?? false), count: unreadMessages },
           { tab: "VIDEOS" as const, label: "Videos", icon: "video", show: (capabilities?.permissions.includes("videos.manage") ?? false) && (capabilities?.products?.includes("COMMERCE") ?? true) },
         ].filter((item) => item.show).map((item) => {
           const inner = (

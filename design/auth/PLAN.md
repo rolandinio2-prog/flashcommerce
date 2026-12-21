@@ -164,6 +164,7 @@ Al volver, el carrito y el checkout quedan como estaban.
 - Textos completos en `/terminos` y `/privacidad`, versión 2026-12-19. Siguen como borrador. Reglas en la skill `fc-textos-legales`.
 - Empresa y contacto en `COMPANY` (`apps/customer/lib/legal.ts`): `soporte@` para reclamos y `privacidad@` para datos personales.
 - Decisiones del usuario: devolver el 100 % de un pedido pagado con QR que se cancela, edad mínima de 18 años y borrar las ubicaciones de los repartidores a los 90 días.
+- 2026-12-21, versión 2026-12-21: la Política agrega «El chat con la tienda y el asistente virtual» (Anthropic como proveedor de IA, conversaciones borradas a los 180 días por `AssistantService.purge`, la tienda o FastPay ven la conversación cuando les pasa el chat). Ver `design/chat/PLAN.md`.
 
 ### Falta en el código antes de publicarlos
 - ~~Devolver un pedido pagado con QR y cancelado~~ (hecho, ver «LQ5, pedidos cancelados» en `design/web/PLAN.md`).
