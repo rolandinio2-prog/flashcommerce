@@ -47,10 +47,12 @@ function savedConversation(key: string): AssistantConversation | null {
 }
 const errorText = (e: unknown) => (e instanceof Error && !/^Flash API error/.test(e.message) ? e.message : OFFLINE);
 
-export function AssistantLauncher({ store, raised = false, onProduct }: {
+export function AssistantLauncher({ store, raised = false, aboveNav = false, onProduct }: {
   store: AssistantStore | null;
   /** The store's «Ver mi pedido» bar is showing: the button sits above it. */
   raised?: boolean;
+  /** Marketplace: sit above the phone tab bar (shown below 900 px). */
+  aboveNav?: boolean;
   /** «Agregar» on a product card: the store opens that product. */
   onProduct?: (productId: string) => void;
 }) {
@@ -74,7 +76,7 @@ export function AssistantLauncher({ store, raised = false, onProduct }: {
   return (
     <>
       {!open && (
-        <button ref={fab} type="button" className={`${s.fab} ${raised ? s.fabRaised : ""}`} onClick={() => setOpen(true)}
+        <button ref={fab} type="button" className={`${s.fab} ${raised ? s.fabRaised : ""} ${aboveNav ? s.fabAboveNav : ""}`} onClick={() => setOpen(true)}
           aria-label={store ? `Escribir a ${name}` : "Ayuda de FastPay"} aria-haspopup="dialog">
           <Icon name="chat" size={24} />
         </button>
