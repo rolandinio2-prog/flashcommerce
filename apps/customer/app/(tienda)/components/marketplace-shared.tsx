@@ -109,7 +109,7 @@ export function MarketFooter() {
   return (
     <>
     {/* FastPay help chat (design/chat/PLAN.md, Asistente FastPay G8GzO) on every marketplace page. */}
-    <AssistantLauncher store={null} />
+    <AssistantLauncher store={null} aboveNav />
     <footer className={s.footer}>
       <div className={s.footerInner}>
         <div className={s.footerText}>
