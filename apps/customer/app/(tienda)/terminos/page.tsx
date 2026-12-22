@@ -40,7 +40,7 @@ const sections: LegalSection[] = [
     "También puedes acudir a la autoridad de defensa del consumidor. Nada de lo que dicen estos Términos limita ese derecho.",
   ] },
   { title: "Tu cuenta", body: [
-    "Usa datos verdaderos y un celular que sea tuyo. Puedes ingresar con un código que enviamos a tu celular o con tu cuenta de Google o Apple.",
+    "Usa datos verdaderos, y un correo y un celular que sean tuyos. Puedes ingresar con un código que enviamos a tu correo o a tu celular, o con tu cuenta de Google o Apple.",
     "No compartas tus códigos: FastPay nunca te los pide por llamada ni por chat.",
     "Podemos suspender una cuenta que se use para engañar o dañar a otras personas. Si crees que fue un error, escríbenos y lo revisamos.",
   ] },

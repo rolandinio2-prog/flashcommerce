@@ -6,6 +6,7 @@ import { DatabaseService } from '../core/database/database.service';
 import { Mailer } from '../signup/mailer';
 import {
   bolivianMobile,
+  emailAddress,
   CODE_LOCK_SECONDS,
   CODE_MAX_ATTEMPTS,
   CODE_RESEND_SECONDS,
@@ -60,12 +61,16 @@ export class PhoneCodeService {
     return phone;
   }
 
-  /** The answer is the same whether or not the phone has an account. */
+  /**
+   * The answer is the same whether or not the phone has an account. By email, the code goes to the account's
+   * own address when the phone has an account; `typedEmail` is only used for a phone without one.
+   */
   async send(
     phone: string,
     purpose: CodePurpose,
     ipKey: string,
     asked?: CodeChannel,
+    typedEmail?: unknown,
   ) {
     // The channel on offer; one asked for that is not on offer is refused.
     const channel = asked ?? this.sender.channels()[0];
@@ -75,13 +80,27 @@ export class PhoneCodeService {
         'CHANNEL_OFF',
         'El ingreso con celular no está disponible por ahora. Puedes seguir como invitado.',
       );
+    const answer = {
+      channel,
+      resendInSeconds: CODE_RESEND_SECONDS,
+      expiresInSeconds: CODE_TTL_SECONDS,
+    };
+    const email =
+      channel === 'EMAIL'
+        ? await this.emailFor(phone, purpose, typedEmail)
+        : null;
+    // An account without an address cannot get an emailed code; the answer does not tell.
+    if (channel === 'EMAIL' && !email) {
+      this.logger.warn(`no email for the code to ${maskPhone(phone)}`);
+      return answer;
+    }
     const id = randomUUID();
     const code = newCode();
     await this.database.withTransaction((client) =>
-      this.reserve(client, { id, phone, purpose, channel, ipKey, code }),
+      this.reserve(client, { id, phone, purpose, channel, ipKey, code, email }),
     );
     // Outside the transaction: a slow provider must not hold the lock.
-    if (!(await this.sender.send(channel, phone, code))) {
+    if (!(await this.sender.send(channel, phone, code, email))) {
       await this.database.query(
         'update public.fastpay_phone_codes set failed_at=now(), closed_at=now() where id=$1::uuid',
         [id],
@@ -101,12 +120,32 @@ export class PhoneCodeService {
           and created_at<=(select created_at from public.fastpay_phone_codes where id=$1::uuid)`,
       [id, phone, purpose],
     );
-    return {
-      channel,
-      resendInSeconds: CODE_RESEND_SECONDS,
-      expiresInSeconds: CODE_TTL_SECONDS,
-      ...(this.sender.mode === 'simulated' ? { testCode: code } : {}),
-    };
+    return { ...answer, ...(this.sender.simulated ? { testCode: code } : {}) };
+  }
+
+  /**
+   * Where an emailed code goes: a phone with an account gets it at that account's address (the browser never
+   * chooses it); a phone without one, at the address typed with it, which the code then proves.
+   */
+  private async emailFor(
+    phone: string,
+    purpose: CodePurpose,
+    typed: unknown,
+  ): Promise<string | null> {
+    const asks = purpose === 'LOGIN' || purpose === 'VERIFY_PHONE';
+    const given = asks ? emailAddress(typed) : null;
+    // Checked before looking the phone up, so the answer is the same with or without an account.
+    if (asks && !given)
+      throw accountError(
+        HttpStatus.BAD_REQUEST,
+        'EMAIL',
+        'Revisa el correo: debe ser como nombre@correo.com.',
+      );
+    const owner = await this.database.query<{ email: string | null }>(
+      "select email from public.fastpay_customers where phone_normalized=$1 and status='ACTIVE'",
+      [phone],
+    );
+    return owner.rows.length ? owner.rows[0].email : given;
   }
 
   /**
@@ -117,7 +156,8 @@ export class PhoneCodeService {
     phone: string,
     purpose: CodePurpose,
     code: unknown,
-    work: (client: PoolClient) => Promise<T>,
+    /** `email`: where the code went, when it went by email; that address is now proven. */
+    work: (client: PoolClient, sent: { email: string | null }) => Promise<T>,
   ): Promise<T> {
     if (typeof code !== 'string' || !/^\d{6}$/.test(code))
       throw accountError(
@@ -129,8 +169,12 @@ export class PhoneCodeService {
       async (client): Promise<Check<T>> => {
         const lock = await this.lockPhone(client, phone);
         if (lock.seconds) return { kind: 'LOCKED', seconds: lock.seconds };
-        const found = await client.query<{ id: string; code_hash: string }>(
-          `select id::text, code_hash from public.fastpay_phone_codes
+        const found = await client.query<{
+          id: string;
+          code_hash: string;
+          email: string | null;
+        }>(
+          `select id::text, code_hash, email from public.fastpay_phone_codes
             where phone_normalized=$1 and purpose=$2 and sent_at is not null and closed_at is null
               and expires_at>now() order by created_at desc limit 1`,
           [phone, purpose],
@@ -143,6 +187,7 @@ export class PhoneCodeService {
           phone,
           purpose,
           code,
+          email: current.email,
         });
         if (!sameHash(hash, current.code_hash)) {
           const attempts = lock.attempts + 1;
@@ -169,7 +214,10 @@ export class PhoneCodeService {
           'update public.fastpay_phone_locks set failed_attempts=0, locked_until=null, updated_at=now() where phone_normalized=$1',
           [phone],
         );
-        return { kind: 'OK', value: await work(client) };
+        return {
+          kind: 'OK',
+          value: await work(client, { email: current.email }),
+        };
       },
     );
     if (result.kind === 'OK') return result.value;
@@ -197,6 +245,7 @@ export class PhoneCodeService {
       channel: CodeChannel;
       ipKey: string;
       code: string;
+      email: string | null;
     },
   ) {
     // One request at a time, so that parallel ones cannot pass the limits together.
@@ -224,13 +273,13 @@ export class PhoneCodeService {
       live: number | null;
       today: string;
     }>(
-      `select array_agg(age) filter (where phone_normalized=$1 and failed_at is null) as phone,
+      `select array_agg(age) filter (where (phone_normalized=$1 or email=$4) and failed_at is null) as phone,
               array_agg(age) filter (where ip_key=$2) as ip,
               min(age) filter (where phone_normalized=$1 and closed_at is null) as live,
               count(*) filter (where channel=$3 and failed_at is null)::text as today
          from (select *, extract(epoch from now()-created_at)::float8 as age
                  from public.fastpay_phone_codes where created_at>now()-interval '1 day') c`,
-      [input.phone, input.ipKey, input.channel],
+      [input.phone, input.ipKey, input.channel, input.email],
     );
     const { phone, ip, live, today } = history.rows[0];
     const wait = sendWait({ phone: phone ?? [], ip: ip ?? [], live });
@@ -248,8 +297,8 @@ export class PhoneCodeService {
     }
     this.checkBudget(input.channel, Number(today));
     await client.query(
-      `insert into public.fastpay_phone_codes (id, phone_normalized, purpose, channel, code_hash, ip_key, expires_at)
-       values ($1::uuid,$2,$3,$4,$5,$6,now()+$7*interval '1 second')`,
+      `insert into public.fastpay_phone_codes (id, phone_normalized, purpose, channel, code_hash, ip_key, expires_at, email)
+       values ($1::uuid,$2,$3,$4,$5,$6,now()+$7*interval '1 second',$8)`,
       [
         input.id,
         input.phone,
@@ -258,6 +307,7 @@ export class PhoneCodeService {
         codeHash(this.sender.secret, input),
         input.ipKey.slice(0, 64),
         CODE_TTL_SECONDS,
+        input.email,
       ],
     );
   }

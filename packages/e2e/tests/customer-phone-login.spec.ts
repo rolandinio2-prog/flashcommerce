@@ -11,7 +11,7 @@ import { env } from '../support/env';
  */
 const url = (path: string) => `${env.apiUrl}/api/v1${path}`;
 const ORIGIN = { Origin: env.baseUrl };
-const PROFILE = { firstName: 'Ana', lastName: 'Gutiérrez', email: '', marketing: false, acceptTerms: true, termsVersion: '2026-12-21' };
+const PROFILE = { firstName: 'Ana', lastName: 'Gutiérrez', email: '', marketing: false, acceptTerms: true, termsVersion: '2026-12-22' };
 const sha = (value: string) => createHash('sha256').update(value, 'utf8').digest('hex');
 
 let db: pg.Client;
@@ -19,8 +19,9 @@ let phones: string[];
 
 test.beforeAll(async ({ request }) => {
   const status = await request.get(url('/account/status'));
-  const on = status.ok() && ((await status.json()) as { phoneSignIn: boolean }).phoneSignIn;
-  test.skip(!on, 'The API runs without CUSTOMER_CODE_PROVIDER');
+  const answer = status.ok() ? ((await status.json()) as { phoneSignIn: boolean; channel?: string }) : null;
+  test.skip(!answer?.phoneSignIn, 'The API runs without CUSTOMER_CODE_PROVIDER');
+  test.skip(answer?.channel === 'EMAIL', 'The code goes by email: customer-email-login.spec.ts covers it');
 });
 test.beforeEach(async () => {
   db = new pg.Client({ connectionString: env.databaseUrl });

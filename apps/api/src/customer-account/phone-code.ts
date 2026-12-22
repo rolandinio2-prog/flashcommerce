@@ -2,7 +2,7 @@ import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 
 export type CodePurpose =
   'LOGIN' | 'VERIFY_PHONE' | 'CHANGE_PHONE' | 'DELETE_ACCOUNT';
-export type CodeChannel = 'WHATSAPP' | 'SMS';
+export type CodeChannel = 'WHATSAPP' | 'SMS' | 'EMAIL';
 
 export const CODE_TTL_SECONDS = 5 * 60;
 export const CODE_RESEND_SECONDS = 60;
@@ -16,6 +16,16 @@ export function bolivianMobile(value: unknown): string | null {
   return /^[67]\d{7}$/.test(digits) ? digits : null;
 }
 
+/** An email address in lower case, or null. */
+export function emailAddress(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const email = value.normalize('NFC').trim().toLowerCase();
+  return email.length <= 254 &&
+    /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(email)
+    ? email
+    : null;
+}
+
 /** For logs: never the whole number. */
 export function maskPhone(phone: string): string {
   return `•••• ${phone.slice(-4)}`;
@@ -27,14 +37,24 @@ export function newCode(): string {
 
 /**
  * Six digits are guessed in a moment from a plain hash, so the stored value needs the server's key. It is
- * tied to one code, one phone and one purpose.
+ * tied to one code, one phone and one purpose, and an emailed code to its address.
  */
 export function codeHash(
   key: string,
-  input: { id: string; phone: string; purpose: CodePurpose; code: string },
+  input: {
+    id: string;
+    phone: string;
+    purpose: CodePurpose;
+    code: string;
+    email?: string | null;
+  },
 ): string {
+  const to = input.email ? `:${input.email}` : '';
   return createHmac('sha256', key)
-    .update(`${input.purpose}:${input.phone}:${input.id}:${input.code}`, 'utf8')
+    .update(
+      `${input.purpose}:${input.phone}:${input.id}:${input.code}${to}`,
+      'utf8',
+    )
     .digest('hex');
 }
 
@@ -45,7 +65,7 @@ export function sameHash(left: string, right: string): boolean {
 }
 
 export interface SendHistory {
-  /** Ages in seconds of the codes sent to this phone in the last 24 hours. */
+  /** Ages in seconds of the codes sent to this phone (or to this email address) in the last 24 hours. */
   phone: number[];
   /** Age in seconds of the newest code that still works, if any. A used code does not make anyone wait. */
   live: number | null;

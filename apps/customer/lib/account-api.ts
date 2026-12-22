@@ -5,12 +5,15 @@ import { LEGAL } from "./legal";
 
 /* The buyer's FastPay account (design/auth/PLAN.md, stage 3): one sign-in for every store. */
 
-export type CodeChannel = "WHATSAPP" | "SMS";
+export type CodeChannel = "WHATSAPP" | "SMS" | "EMAIL";
 export type OauthProvider = "APPLE" | "GOOGLE";
 export interface AccountStatus { phoneSignIn: boolean; sms: boolean; signedIn: boolean; /** Where the code goes. */ channel?: CodeChannel | null; /** Google and Apple, where they can be used. */ providers?: OauthProvider[] }
 /** The channel of the code; an API without `channel` sent it by WhatsApp unless it offered SMS. */
 export const codeChannel = (status: AccountStatus | null): CodeChannel => status?.channel ?? (status?.sms ? "SMS" : "WHATSAPP");
-export const CHANNEL_NAME: Record<CodeChannel, string> = { SMS: "SMS", WHATSAPP: "WhatsApp" };
+export const CHANNEL_NAME: Record<CodeChannel, string> = { SMS: "SMS", WHATSAPP: "WhatsApp", EMAIL: "correo" };
+/** Where a code went: «a tu correo», or «por SMS al número terminado en 4567». */
+export const sentTo = (channel: CodeChannel, phone: string) =>
+  channel === "EMAIL" ? "a tu correo" : `por ${CHANNEL_NAME[channel]} al número terminado en ${phone.slice(-4)}`;
 /** What Google or Apple told us about someone who has no account yet. */
 export interface OauthDraft { provider: OauthProvider; firstName: string; lastName: string; email: string | null }
 export interface ProfileForm { firstName: string; lastName: string; email: string; marketing: boolean; acceptTerms: boolean }
@@ -36,7 +39,8 @@ export const accountApi = {
   sessions: () => apiRequest<{ sessions: AccountSession[] }>(path("/sessions"), { cache: "no-store" }),
   closeSession: (id: string) => apiRequest<{ closed: number }>(path(`/sessions/${id}/close`), post()),
   closeOthers: () => apiRequest<{ closed: number }>(path("/sessions/close-others"), post()),
-  sendCode: (phone: string, channel: CodeChannel) => apiRequest<SentCode>(path("/code"), post({ phone, channel })),
+  /** By email, `email` is where a phone without an account gets the code; an account gets it at its own address. */
+  sendCode: (phone: string, channel: CodeChannel, email?: string) => apiRequest<SentCode>(path("/code"), post({ phone, channel, email })),
   verifyCode: async (phone: string, code: string) => {
     const result = await apiRequest<{ status: "SIGNED_IN" | "PROFILE_REQUIRED" }>(path("/code/verify"), post({ phone, code }));
     if (result.status === "SIGNED_IN") refreshAccountStatus();

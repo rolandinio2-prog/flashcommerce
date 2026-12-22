@@ -78,16 +78,20 @@ export class CustomerSignInController {
   @UseGuards(RecoveryRequestGuard)
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   send(
-    @Body() body: { phone?: unknown; channel?: unknown } | undefined,
+    @Body()
+    body: { phone?: unknown; channel?: unknown; email?: unknown } | undefined,
     @Req() request: Request,
   ) {
     return this.codes.send(
       this.codes.phone(body?.phone),
       'LOGIN',
       clientIpKey(request.ip),
-      body?.channel === 'SMS' || body?.channel === 'WHATSAPP'
+      body?.channel === 'SMS' ||
+        body?.channel === 'WHATSAPP' ||
+        body?.channel === 'EMAIL'
         ? body.channel
         : undefined,
+      body?.email,
     );
   }
 

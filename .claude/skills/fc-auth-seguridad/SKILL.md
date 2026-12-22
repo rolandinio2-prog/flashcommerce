@@ -29,8 +29,9 @@ Comprueba el código antes de confiar en esta tabla; es del 2026-12-16.
 
 - Primero, solo compradores. Cajeros y repartidores siguen con su código y contraseña. Los dueños de tienda podrán sumar Google después.
 - Métodos: celular, Google y Apple. Facebook y LinkedIn no.
-- El código va por SMS con Twilio (2026-12-16). WhatsApp está programado y apagado. Se ofrece un solo canal a la vez; nunca registres el número ni el texto de error del proveedor.
-- Al entrar con celular, el correo es opcional.
+- El código va por **correo** (2026-12-22, por costo: el SMS a Bolivia cuesta unos US$ 0,22). SMS con Twilio y WhatsApp quedan programados y apagados como respaldo. Se ofrece un solo canal a la vez; nunca registres el número, el correo ni el texto de error del proveedor.
+- La cuenta sigue siendo el celular. Con el código por correo, el celular queda **sin verificar** y solo se verifica el correo. Detalle y riesgo aceptado en `design/auth/PLAN.md`, «Decisiones».
+- Con el código por correo, el correo es obligatorio; con SMS, opcional.
 - Se amplían las sesiones propias de la API. No se migra a Supabase Auth.
 
 No cambies una de estas decisiones sin preguntar.
@@ -101,8 +102,9 @@ No cambies una de estas decisiones sin preguntar.
 
 ## 8. Datos personales
 
-- **Obligatorios:** nombre, apellido, celular verificado y aceptación de términos (con versión y fecha).
-- **Opcional:** correo, si entró con celular.
+- **Obligatorios:** nombre, apellido, celular, aceptación de términos (con versión y fecha) y algo probado con un código: el celular (SMS, WhatsApp) o el correo (código por correo, Google o Apple).
+- **Correo:** obligatorio y verificado con el código por correo; opcional si el código fue por SMS.
+- Un celular sin verificar **nunca** toma las cuentas con PIN de ese número ni sus pedidos.
 - **No se piden** CI ni fecha de nacimiento. La dirección se pide al comprar.
 - Promociones: casilla aparte, sin marcar, con fecha de consentimiento.
 - Ver tiendas y comprar como invitado sigue funcionando.
