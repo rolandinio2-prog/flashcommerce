@@ -60,7 +60,11 @@
 /* Sections */
 .section { padding-top: var(--gap-section); }
 .white { background: var(--blanco); padding-bottom: var(--gap-section); }
-.liveSection { padding-bottom: var(--gap-section); }
+/* M4: «En vivo ahora» and «Subastas», always shown (B5FWv, cOZ86, AT5Pf, z3HfcP). */
+.liveDuo { display: grid; gap: 40px; padding-bottom: var(--gap-section); }
+.liveEmpty { background: var(--blanco); border: 1px solid var(--linea); border-radius: 20px; padding: 24px; color: var(--piedra); font-size: 14px; }
+.liveEmpty p { margin: 0; }
+.liveEmpty .liveEmptyTitle { margin-bottom: 6px; color: var(--tinta); font-size: 16px; font-weight: 600; }
 .sectionHead { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
 .sectionTitle { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
 .sectionText { margin: 4px 0 0; color: var(--piedra); font-size: 14px; }
@@ -237,7 +241,14 @@
   .barSearch { order: 0; flex: 1; flex-basis: auto; }
   .searchField { min-height: 48px; }
   .sellButton { padding: 0 16px; font-size: 15px; }
-  .mobileChips { display: none; }
+  /* M4: the chip row also on the computer, under the bar (B5FWv). */
+  .mobileChips { padding: 0 var(--pad) 16px; }
+  .page:has(.heroSearch) .bar { border-bottom: 0; }
+  .page:has(.heroSearch) .mobileChips { border-bottom: 1px solid var(--linea); }
+  .liveDuo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .liveDuo .reels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .liveDuo .reels li:nth-child(n + 3) { display: none; }
+  .liveEmpty { padding: 28px 24px; }
   /* On the home the hero carries the search; the bar keeps only brand and actions. */
   .page:has(.heroSearch) .barSearch { display: none; }
 

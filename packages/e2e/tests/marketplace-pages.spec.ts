@@ -118,9 +118,15 @@ test('marketplace home: one-row phone bar, landmarks, retry and aligned order ro
   await expect(card('Tienda C').getByText('Cerrado por ahora')).toBeVisible();
   await expect(card('Tienda B').getByText('Abierto')).toBeHidden();
 
-  const rubros = page.getByRole('navigation', { name: 'Rubros' });
+  const rubros = page.getByRole('navigation', { name: 'Accesos' });
   await expect(rubros.getByRole('link', { name: 'Todo' })).toHaveAttribute('aria-current', 'page');
   await expect(rubros.getByRole('link', { name: 'En vivo' })).toHaveAttribute('href', '/tiendas/vivos');
+  await expect(rubros.getByRole('link', { name: 'Subastas' })).toHaveAttribute('href', '/tiendas/vivos#auctions');
+  // M4: «En vivo ahora» and «Subastas» are always on the home, with their links, even with nothing on air.
+  await expect(page.getByRole('heading', { name: 'En vivo ahora' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Subastas', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ver todos los vivos' })).toHaveAttribute('href', '/tiendas/vivos');
+  await expect(page.getByRole('link', { name: 'Ver todas las subastas' })).toHaveAttribute('href', '/tiendas/vivos#auctions');
   const bar = page.getByRole('banner').first();
   // With the FastPay account on, its button takes the place of «Mis pedidos» (the Pedidos tab is below).
   const account = await page.request.get('/api/v1/account/status');
