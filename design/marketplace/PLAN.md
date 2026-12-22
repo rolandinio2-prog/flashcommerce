@@ -201,3 +201,23 @@ Todos los lotes fueron aprobados por el usuario: M1, M2, T1, T2 y T3.
 - **Todos los vivos:** la API devuelve hasta 100 vivos y 100 subastas (antes 12); el inicio sigue mostrando 12 de cada uno.
 - Una tienda sin el producto LIVE ya no sale «En vivo ahora» ni con subastas.
 - Validador (2026-12-15): APROBADO CON OBSERVACIONES. Corregido: la lista se relee 1,5 s después del cierre (antes se adelantaba hasta 1 s), columnas alineadas con pedidos no disponibles y tarjeta de la tienda al terminar.
+
+## Lote M4 Vivos y subastas en el inicio (2026-12-21)
+Decisión del usuario: en el inicio, «En vivo ahora» y «Subastas» van en dos secciones separadas y siempre visibles, también sin vivos, para que siempre haya un camino a `/tiendas/vivos`. En computadora se agrega la fila de accesos (Todo, En vivo, Subastas y rubros) que antes solo tenía el celular. La franja «Tu tienda, tus colores, tu vivo» queda como está: es para vendedores.
+
+| Pantalla | Computadora | Celular |
+|---|---|---|
+| Inicio con vivos y subastas | B5FWv | cOZ86 |
+| Inicio sin vivos ni subastas | AT5Pf | z3HfcP |
+
+Las pantallas aprobadas s8VQM y Xt6TO quedan como referencia anterior.
+
+### Notas de validación M4 (2026-12-21): APROBADO CON OBSERVACIONES
+- Corregido: la subasta del celular dice «Puja actual Bs 2450, termina en 04:12» en peso 600, igual que en computadora.
+- Aceptado: el celular muestra una subasta de ejemplo (la fila es la misma con scroll horizontal) y los enlaces cortos «Ver todos» y «Ver todas»; en código su nombre accesible es el largo.
+- En código: precios de las subastas con `tabular-nums`.
+
+### Paso a código M4 (2026-12-21, rama design/home-lives-auctions)
+- `marketplace-home.tsx`: dos secciones siempre visibles cuando el feed respondió o falló; en computadora cada una muestra 2 tarjetas, en el celular la fila se desliza. Fila de accesos también en computadora, con «Subastas» a `/tiendas/vivos#auctions`.
+- Los rubros de la fila salen de las tiendas que existen, así que con pocas tiendas hay menos botones que en B5FWv.
+- Validador (sección G): APROBADO CON OBSERVACIONES. Revisado: el espacio de 96 px sobre las secciones es el de eh9VO, el enlace va alineado abajo como en el diseño y la puja ya usa `tabular-nums`.

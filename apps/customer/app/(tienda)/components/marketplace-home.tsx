@@ -11,7 +11,8 @@ import s from './marketplace.module.css';
 /** The home shows the first lives and auctions; «Ver todos los vivos» has the rest. */
 const REELS = 12;
 
-/* M1 «Marketplace, inicio» (design/marketplace/fastpay-marketplace.pen: s8VQM computadora, Xt6TO celular). */
+/* M1 «Marketplace, inicio» (design/marketplace/fastpay-marketplace.pen: s8VQM computadora, Xt6TO celular),
+   M4 vivos y subastas siempre visibles (B5FWv, cOZ86; sin vivos ni subastas AT5Pf, z3HfcP). */
 
 export default function MarketplaceHome({ stores, loadError, onRetry }: {
   stores: MarketplaceStore[] | null;
@@ -19,11 +20,12 @@ export default function MarketplaceHome({ stores, loadError, onRetry }: {
   onRetry: () => void;
 }) {
   const [feed, setFeed] = useState<MarketplaceLive | null>(null);
+  const [feedDone, setFeedDone] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
-    const load = () => getMarketplaceLive(controller.signal).then(setFeed).catch(() => { /* the home still works without the feed */ });
+    const load = () => getMarketplaceLive(controller.signal).then(setFeed).catch(() => { /* the home still works without the feed */ }).finally(() => { if (!controller.signal.aborted) setFeedDone(true); });
     load();
     const t = window.setInterval(load, 60_000);
     return () => { controller.abort(); window.clearInterval(t); };
@@ -40,9 +42,10 @@ export default function MarketplaceHome({ stores, loadError, onRetry }: {
     <div className={s.page}>
       <MarketBar search={<SearchForm />} />
 
-      <nav className={s.mobileChips} aria-label="Rubros">
+      <nav className={s.mobileChips} aria-label="Accesos">
         <a className={`${s.chip} ${s.chipCurrent}`} href="/tiendas" aria-current="page">Todo</a>
         <a className={s.chip} href="/tiendas/vivos">En vivo</a>
+        <a className={s.chip} href="/tiendas/vivos#auctions">Subastas</a>
         {categories.map((c) => (
           <a key={c} className={s.chip} href={`/tiendas/buscar?rubro=${RUBROS[c].slug}`}>{RUBROS[c].label}</a>
         ))}
@@ -69,20 +72,37 @@ export default function MarketplaceHome({ stores, loadError, onRetry }: {
       </section>
 
       <div className={s.content}>
-        {(lives.length > 0 || auctions.length > 0) && (
-          <section className={`${s.section} ${s.liveSection}`} aria-labelledby="live-title">
-            <div className={s.sectionHead}>
-              <div>
-                <h2 id="live-title" className={`${s.sectionTitle} ${s.liveHeading}`}>En vivo y subastas</h2>
-                <p className={s.sectionText}>Entra al vivo, pide con «Lo quiero» o puja antes de que termine el tiempo.</p>
+        {(feed || feedDone) && (
+          <div className={`${s.section} ${s.liveDuo}`}>
+            <section aria-labelledby="live-title">
+              <div className={s.sectionHead}>
+                <div>
+                  <h2 id="live-title" className={`${s.sectionTitle} ${s.liveHeading}`}>En vivo ahora</h2>
+                  <p className={s.sectionText}>Entra y pide con «Lo quiero».</p>
+                </div>
+                <a href="/tiendas/vivos" className={s.seeAll} aria-label="Ver todos los vivos">Ver todos<span className={s.seeAllWide}> los vivos</span><MpIcon name="chevron" className={s.seeAllIcon} /></a>
               </div>
-              <a href="/tiendas/vivos" className={s.seeAll}>Ver todos<span className={s.seeAllWide}> los vivos</span><MpIcon name="chevron" className={s.seeAllIcon} /></a>
-            </div>
-            <ul className={s.reels}>
-              {lives.slice(0, REELS).map((l) => <li key={l.id}><LiveReel live={l} /></li>)}
-              {auctions.slice(0, REELS).map((a) => <li key={a.id}><AuctionReel auction={a} onEnd={reload} /></li>)}
-            </ul>
-          </section>
+              {lives.length > 0 ? (
+                <ul className={s.reels}>{lives.slice(0, REELS).map((l) => <li key={l.id}><LiveReel live={l} /></li>)}</ul>
+              ) : (
+                <div className={s.liveEmpty}><p className={s.liveEmptyTitle}>Ahora no hay tiendas en vivo.</p><p>Cuando una tienda empiece su vivo, aparece aquí.</p></div>
+              )}
+            </section>
+            <section aria-labelledby="auctions-title">
+              <div className={s.sectionHead}>
+                <div>
+                  <h2 id="auctions-title" className={`${s.sectionTitle} ${s.liveHeading}`}>Subastas</h2>
+                  <p className={s.sectionText}>Puja antes de que termine el tiempo.</p>
+                </div>
+                <a href="/tiendas/vivos#auctions" className={s.seeAll} aria-label="Ver todas las subastas">Ver todas<span className={s.seeAllWide}> las subastas</span><MpIcon name="chevron" className={s.seeAllIcon} /></a>
+              </div>
+              {auctions.length > 0 ? (
+                <ul className={s.reels}>{auctions.slice(0, REELS).map((x) => <li key={x.id}><AuctionReel auction={x} onEnd={reload} /></li>)}</ul>
+              ) : (
+                <div className={s.liveEmpty}><p className={s.liveEmptyTitle}>Ahora no hay subastas abiertas.</p><p>Cuando una tienda publique una subasta, aparece aquí.</p></div>
+              )}
+            </section>
+          </div>
         )}
       </div>
 
