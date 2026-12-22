@@ -585,7 +585,8 @@
 .riceChoices + .selectedConfiguration { margin-top: 16px; }
 
 /* ===== Design v3, Checkout (Y8JFN) ===== */
-.checkoutPanel { box-shadow: none; padding: 0 20px 20px; }
+/* No bottom padding: the sticky footer must sit on the panel edge, or the form shows below it. */
+.checkoutPanel { box-shadow: none; padding: 0 20px; }
 .checkoutHeader { flex-direction: row; align-items: center; gap: 12px; border-bottom: 0; margin-bottom: 8px; }
 .checkoutHeader h2 { outline: none; text-align: left; font-size: 26px; line-height: 1.2; color: var(--tinta); }
 .checkoutHeader p { margin: 2px 0 0; font-size: 14px; color: var(--piedra); }
@@ -635,7 +636,7 @@
 .checkoutTotals dd { margin: 0; font-weight: 500; color: var(--tinta); }
 .checkoutTotals .checkoutGrandTotal { font-size: 18px; font-weight: 700; }
 .checkoutGrandTotal dt, .checkoutGrandTotal dd { color: var(--tinta); font-weight: 700; }
-@media (max-width: 639px) { .checkoutFooter { margin-inline: -16px; padding-inline: 16px; } }
+@media (max-width: 639px) { .checkoutPanel { padding-inline: 16px; } .checkoutFooter { margin-inline: -16px; padding-inline: 16px; } }
 
 .checkoutContact .contactPair { grid-template-columns: minmax(0, 1fr); gap: 0; }
 .checkoutContact .contactPair .contactField { margin-top: 12px; padding: 0; }
