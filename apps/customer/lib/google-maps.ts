@@ -33,6 +33,31 @@ function configureGoogleMaps(apiKey: string) {
   }
 }
 
+/** Map ID for maps with Advanced Markers. Google's DEMO_MAP_ID works until the real one is configured. */
+export const GOOGLE_MAP_ID =
+  process.env.NEXT_PUBLIC_FLASH_GOOGLE_MAPS_MAP_ID?.trim() || "DEMO_MAP_ID";
+
+/** Maps plus the marker library, for maps where a point is dragged. */
+export async function loadPickerMapLibraries(
+  apiKey: string,
+) {
+  configureGoogleMaps(apiKey);
+
+  const [maps, marker] =
+    await Promise.all([
+      importLibrary("maps"),
+      importLibrary("marker"),
+    ]);
+
+  return {
+    maps:
+      maps as google.maps.MapsLibrary,
+
+    marker:
+      marker as google.maps.MarkerLibrary,
+  };
+}
+
 export async function loadTrackingMapLibraries(
   apiKey: string,
 ) {

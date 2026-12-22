@@ -766,3 +766,14 @@ Pedido del usuario: entrar a «Mis pedidos» desde la barra que queda fija al ba
 Pedido del usuario: en la tienda de ropa, y en cualquier otra, la misma barra flotante del pedido que ya tiene la tienda de pollos.
 - `Ropa, inicio` aT6JE: el botón rojo de arriba pasa a la barra de abajo (fFgbC), para no repetir el mismo botón. Es el componente que ya usan `VITRINA` y todos los estilos en celular.
 - `MOSTRADOR` y `LIBRETA` en computadora no la llevan: ya muestran el pedido completo y fijo a la derecha, con «Continuar al pago».
+
+## Lote MAPA: punto arrastrable en «Ubicación de la sucursal» (2026-12-21)
+
+- `Administración, sucursal` (r53Gm), sección `Ubicación` (He3Zb):
+  - texto de ayuda: «Arrastra el punto hasta la puerta de salida o toca el lugar en el mapa»;
+  - «Mover el punto» pasa a «Usar mi ubicación»;
+  - el punto de la tienda mide 44 px con radio 12;
+  - mapa de maqueta en #E8ECE4.
+- Estados que no se dibujaron: al arrastrar y con el punto fuera de la vista se usan los de la app de clientes (WAE5d, Wa8Ng y W9Vcs, en design/app/PLAN.md). Al arrastrar, «Guardar ubicación» queda desactivado. «Dirección completa» no se rellena sola: la escribe la tienda.
+- Término: en Administración se dice «punto»; en la app de clientes, «marca».
+- Validador: APROBADO CON OBSERVACIONES. Se corrigieron el radio, el color del mapa y el largo de línea de la ayuda.

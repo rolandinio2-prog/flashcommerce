@@ -49399,6 +49399,1112 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "WAE5d",
+          "x": 13030,
+          "y": -330,
+          "name": "Elegir dirección en el mapa",
+          "width": 390,
+          "height": 844,
+          "fill": "$blanco",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "hyESh",
+              "type": "ref",
+              "ref": "c5NW1B",
+              "name": "Status Bar",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "AulEZ",
+              "name": "Map Area",
+              "width": "fill_container",
+              "height": "fill_container",
+              "fill": "#E8ECE4",
+              "layout": "none",
+              "clip": true,
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "dhwxq",
+                  "x": 236,
+                  "y": 96,
+                  "name": "Park Block",
+                  "width": 120,
+                  "height": 150,
+                  "fill": "#D3E5CF"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "st9WX",
+                  "x": 0,
+                  "y": 250,
+                  "name": "Street Avenida",
+                  "width": 390,
+                  "height": 26,
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "e8enWe",
+                  "x": 90,
+                  "y": 0,
+                  "name": "Street Calle 1",
+                  "width": 18,
+                  "height": 700,
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "mRXqk",
+                  "x": 268,
+                  "y": 0,
+                  "name": "Street Calle 2",
+                  "width": 14,
+                  "height": 700,
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "T0L0n",
+                  "x": 0,
+                  "y": 470,
+                  "name": "Street Calle 3",
+                  "width": 390,
+                  "height": 16,
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "MZZpT",
+                  "x": 130,
+                  "y": 300,
+                  "name": "Block 1",
+                  "width": 110,
+                  "height": 140,
+                  "fill": "#DDE2D8"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "fymEe",
+                  "x": 300,
+                  "y": 300,
+                  "name": "Block 2",
+                  "width": 90,
+                  "height": 140,
+                  "fill": "#DDE2D8"
+                },
+                {
+                  "type": "text",
+                  "id": "os6kM",
+                  "x": 16,
+                  "y": 255,
+                  "name": "Street Label",
+                  "fill": "$piedra",
+                  "fontFamily": "$font",
+                  "fontSize": 12,
+                  "fontWeight": "normal",
+                  "content": "Av. San Martín"
+                },
+                {
+                  "type": "frame",
+                  "id": "i3YmI",
+                  "x": 16,
+                  "y": 16,
+                  "name": "Back Button",
+                  "width": 44,
+                  "height": 44,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "fill": "$blanco",
+                  "cornerRadius": 22,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "gQRse",
+                      "name": "Back Icon",
+                      "width": 22,
+                      "height": 22,
+                      "library": "lucide",
+                      "icon": "arrow-left",
+                      "fill": "$tinta"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "fN1Uh",
+                  "x": 72,
+                  "y": 16,
+                  "name": "Hint Card",
+                  "width": 302,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "fill": "$blanco",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 2,
+                  "padding": [
+                    10,
+                    12
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "e8oyNw",
+                      "name": "Hint Title",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "content": "Elige dónde entregamos"
+                    },
+                    {
+                      "type": "text",
+                      "id": "z6O209",
+                      "name": "Hint Text",
+                      "width": "fill_container",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.4,
+                      "content": "Arrastra la marca hasta la puerta o toca el lugar en el mapa.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "GrL5H",
+                  "x": 171,
+                  "y": 322,
+                  "name": "Marker",
+                  "width": 48,
+                  "height": 62,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "kr29X",
+                      "x": 18,
+                      "y": 55,
+                      "name": "Marker Ground",
+                      "width": 12,
+                      "height": 6,
+                      "fill": "#14182059"
+                    },
+                    {
+                      "type": "path",
+                      "id": "twkt1",
+                      "x": 4,
+                      "y": 0,
+                      "name": "Marker Shape",
+                      "width": 40,
+                      "height": 52,
+                      "stroke": "$blanco",
+                      "strokeWidth": 3,
+                      "fill": "$primario",
+                      "geometry": "M20 1.5c-10.2 0-18.5 8.1-18.5 18.1 0 12.6 15.4 28.3 17.2 30.1a1.8 1.8 0 0 0 2.6 0c1.8-1.8 17.2-17.5 17.2-30.1 0-10-8.3-18.1-18.5-18.1z",
+                      "viewBox": [
+                        0,
+                        0,
+                        40,
+                        52
+                      ]
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "qIxsf",
+                      "x": 17,
+                      "y": 12,
+                      "name": "Marker Center",
+                      "width": 14,
+                      "height": 14,
+                      "fill": "$blanco"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "HoiTQ",
+                  "x": 330,
+                  "y": 520,
+                  "name": "Locate Button",
+                  "width": 44,
+                  "height": 44,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "fill": "$blanco",
+                  "cornerRadius": 22,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "oudRS",
+                      "name": "Locate Icon",
+                      "width": 22,
+                      "height": 22,
+                      "library": "lucide",
+                      "icon": "locate-fixed",
+                      "fill": "$tinta"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "h7Jydk",
+              "name": "Footer",
+              "width": "fill_container",
+              "stroke": "$linea",
+              "strokeWidth": {
+                "top": 1
+              },
+              "fill": "$blanco",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                16,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "joe74",
+                  "name": "Address Row",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "WYrpe",
+                      "name": "Address Icon Box",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$fondo",
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "oY46m",
+                          "name": "Pin Icon",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "map-pin",
+                          "fill": "$tinta"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "j3P9Mb",
+                      "name": "Address Text",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "lrtpn",
+                          "name": "Address Label",
+                          "fill": "$piedra",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "Entregamos cerca de"
+                        },
+                        {
+                          "type": "text",
+                          "id": "B7atvQ",
+                          "name": "Address Line",
+                          "width": "fill_container",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "500",
+                          "content": "Calle Las Palmeras 245, Equipetrol",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "aY42s",
+                  "name": "Primary Button",
+                  "width": "fill_container",
+                  "height": 52,
+                  "fill": "$primario",
+                  "cornerRadius": 14,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "MRCpi",
+                      "name": "Primary Label",
+                      "fill": "$blanco",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "content": "Seleccionar dirección"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Wa8Ng",
+          "x": 13480,
+          "y": -330,
+          "name": "Elegir dirección en el mapa, moviendo la marca",
+          "width": 390,
+          "height": 844,
+          "fill": "$blanco",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "dXDKR",
+              "type": "ref",
+              "ref": "c5NW1B",
+              "name": "Status Bar",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "Sody5",
+              "name": "Map Area",
+              "width": "fill_container",
+              "height": "fill_container",
+              "fill": "#E8ECE4",
+              "layout": "none",
+              "clip": true,
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "f6gso",
+                  "x": 236,
+                  "y": 96,
+                  "name": "Park Block",
+                  "width": 120,
+                  "height": 150,
+                  "fill": "#D3E5CF"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "hEGr5",
+                  "x": 0,
+                  "y": 250,
+                  "name": "Street Avenida",
+                  "width": 390,
+                  "height": 26,
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "HfPhv",
+                  "x": 90,
+                  "y": 0,
+                  "name": "Street Calle 1",
+                  "width": 18,
+                  "height": 700,
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "bktdE",
+                  "x": 268,
+                  "y": 0,
+                  "name": "Street Calle 2",
+                  "width": 14,
+                  "height": 700,
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "db3fO",
+                  "x": 0,
+                  "y": 470,
+                  "name": "Street Calle 3",
+                  "width": 390,
+                  "height": 16,
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "srWJr",
+                  "x": 130,
+                  "y": 300,
+                  "name": "Block 1",
+                  "width": 110,
+                  "height": 140,
+                  "fill": "#DDE2D8"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "f1cjO",
+                  "x": 300,
+                  "y": 300,
+                  "name": "Block 2",
+                  "width": 90,
+                  "height": 140,
+                  "fill": "#DDE2D8"
+                },
+                {
+                  "type": "text",
+                  "id": "FTtD6",
+                  "x": 16,
+                  "y": 255,
+                  "name": "Street Label",
+                  "fill": "$piedra",
+                  "fontFamily": "$font",
+                  "fontSize": 12,
+                  "fontWeight": "normal",
+                  "content": "Av. San Martín"
+                },
+                {
+                  "type": "frame",
+                  "id": "dJbFJ",
+                  "x": 16,
+                  "y": 16,
+                  "name": "Back Button",
+                  "width": 44,
+                  "height": 44,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "fill": "$blanco",
+                  "cornerRadius": 22,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "ZmGDB",
+                      "name": "Back Icon",
+                      "width": 22,
+                      "height": 22,
+                      "library": "lucide",
+                      "icon": "arrow-left",
+                      "fill": "$tinta"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "WdXPU",
+                  "x": 72,
+                  "y": 16,
+                  "name": "Hint Card",
+                  "width": 302,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "fill": "$blanco",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 2,
+                  "padding": [
+                    10,
+                    12
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "fh6pO",
+                      "name": "Hint Title",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "content": "Suelta la marca en la puerta"
+                    },
+                    {
+                      "type": "text",
+                      "id": "eW0Dk",
+                      "name": "Hint Text",
+                      "width": "fill_container",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.4,
+                      "content": "Puedes soltarla en cualquier lugar del mapa y volver a moverla.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "iPutI",
+                  "x": 171,
+                  "y": 300,
+                  "name": "Marker",
+                  "width": 48,
+                  "height": 86,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "ellipse",
+                      "id": "mnl6E",
+                      "x": 14,
+                      "y": 77,
+                      "name": "Marker Ground",
+                      "width": 20,
+                      "height": 8,
+                      "fill": "#14182040"
+                    },
+                    {
+                      "type": "path",
+                      "id": "X54V3",
+                      "x": 4,
+                      "y": 0,
+                      "name": "Marker Shape",
+                      "width": 40,
+                      "height": 52,
+                      "stroke": "$blanco",
+                      "strokeWidth": 3,
+                      "fill": "$primario",
+                      "geometry": "M20 1.5c-10.2 0-18.5 8.1-18.5 18.1 0 12.6 15.4 28.3 17.2 30.1a1.8 1.8 0 0 0 2.6 0c1.8-1.8 17.2-17.5 17.2-30.1 0-10-8.3-18.1-18.5-18.1z",
+                      "viewBox": [
+                        0,
+                        0,
+                        40,
+                        52
+                      ]
+                    },
+                    {
+                      "type": "ellipse",
+                      "id": "Zyl4k",
+                      "x": 17,
+                      "y": 12,
+                      "name": "Marker Center",
+                      "width": 14,
+                      "height": 14,
+                      "fill": "$blanco"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "JB5cf",
+                  "x": 330,
+                  "y": 520,
+                  "name": "Locate Button",
+                  "width": 44,
+                  "height": 44,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "fill": "$blanco",
+                  "cornerRadius": 22,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "Z8ijE",
+                      "name": "Locate Icon",
+                      "width": 22,
+                      "height": 22,
+                      "library": "lucide",
+                      "icon": "locate-fixed",
+                      "fill": "$tinta"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "RpMsc",
+              "name": "Footer",
+              "width": "fill_container",
+              "stroke": "$linea",
+              "strokeWidth": {
+                "top": 1
+              },
+              "fill": "$blanco",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                16,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "TeF45",
+                  "name": "Address Row",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "P8nkp6",
+                      "name": "Address Icon Box",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$fondo",
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "G4qUBR",
+                          "name": "Pin Icon",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "map-pin",
+                          "fill": "$tinta"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "aJzCq",
+                      "name": "Address Text",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "lv9Bw",
+                          "name": "Address Label",
+                          "fill": "$piedra",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "Moviendo la marca"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ypatk",
+                          "name": "Address Line",
+                          "width": "fill_container",
+                          "fill": "$piedra",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "normal",
+                          "content": "Suelta la marca para ver la dirección",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "kllZG",
+                  "name": "Primary Button",
+                  "opacity": 0.5,
+                  "width": "fill_container",
+                  "height": 52,
+                  "fill": "$primario",
+                  "cornerRadius": 14,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "BfTw2",
+                      "name": "Primary Label",
+                      "fill": "$blanco",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "content": "Seleccionar dirección"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "W9Vcs",
+          "x": 13930,
+          "y": -330,
+          "name": "Elegir dirección en el mapa, marca fuera de vista",
+          "width": 390,
+          "height": 844,
+          "fill": "$blanco",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "nrfKj",
+              "type": "ref",
+              "ref": "c5NW1B",
+              "name": "Status Bar",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "rkzyb",
+              "name": "Map Area",
+              "width": "fill_container",
+              "height": "fill_container",
+              "fill": "#E8ECE4",
+              "layout": "none",
+              "clip": true,
+              "children": [
+                {
+                  "type": "rectangle",
+                  "id": "Qw5GB",
+                  "x": 166,
+                  "y": 96,
+                  "name": "Park Block",
+                  "width": 120,
+                  "height": 150,
+                  "fill": "#D3E5CF"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "fRmao",
+                  "x": 0,
+                  "y": 250,
+                  "name": "Street Avenida",
+                  "width": 390,
+                  "height": 26,
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "PcvyU",
+                  "x": 20,
+                  "y": 0,
+                  "name": "Street Calle 1",
+                  "width": 18,
+                  "height": 700,
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "LZ7lb",
+                  "x": 198,
+                  "y": 0,
+                  "name": "Street Calle 2",
+                  "width": 14,
+                  "height": 700,
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "yFyHz",
+                  "x": 0,
+                  "y": 470,
+                  "name": "Street Calle 3",
+                  "width": 390,
+                  "height": 16,
+                  "fill": "#FFFFFF"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "kssqP",
+                  "x": 60,
+                  "y": 300,
+                  "name": "Block 1",
+                  "width": 110,
+                  "height": 140,
+                  "fill": "#DDE2D8"
+                },
+                {
+                  "type": "rectangle",
+                  "id": "DMY5x",
+                  "x": 230,
+                  "y": 300,
+                  "name": "Block 2",
+                  "width": 90,
+                  "height": 140,
+                  "fill": "#DDE2D8"
+                },
+                {
+                  "type": "text",
+                  "id": "WGipN",
+                  "x": 16,
+                  "y": 255,
+                  "name": "Street Label",
+                  "fill": "$piedra",
+                  "fontFamily": "$font",
+                  "fontSize": 12,
+                  "fontWeight": "normal",
+                  "content": "Av. San Martín"
+                },
+                {
+                  "type": "frame",
+                  "id": "b148gL",
+                  "x": 16,
+                  "y": 16,
+                  "name": "Back Button",
+                  "width": 44,
+                  "height": 44,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "fill": "$blanco",
+                  "cornerRadius": 22,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "Jm9Xb",
+                      "name": "Back Icon",
+                      "width": 22,
+                      "height": 22,
+                      "library": "lucide",
+                      "icon": "arrow-left",
+                      "fill": "$tinta"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "W9IuW1",
+                  "x": 72,
+                  "y": 16,
+                  "name": "Hint Card",
+                  "width": 302,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "fill": "$blanco",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 2,
+                  "padding": [
+                    10,
+                    12
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "wFJIp",
+                      "name": "Hint Title",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "content": "La marca quedó fuera de la vista"
+                    },
+                    {
+                      "type": "text",
+                      "id": "X61q3r",
+                      "name": "Hint Text",
+                      "width": "fill_container",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.4,
+                      "content": "Tu punto sigue elegido. Toca «Ver la marca» para volver a él.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "x5dYO",
+                  "x": 330,
+                  "y": 520,
+                  "name": "Locate Button",
+                  "width": 44,
+                  "height": 44,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "fill": "$blanco",
+                  "cornerRadius": 22,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "j3f1HX",
+                      "name": "Locate Icon",
+                      "width": 22,
+                      "height": 22,
+                      "library": "lucide",
+                      "icon": "locate-fixed",
+                      "fill": "$tinta"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "lwOAp",
+                  "x": 120,
+                  "y": 104,
+                  "name": "Show Marker Button",
+                  "height": 44,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "fill": "$blanco",
+                  "cornerRadius": 22,
+                  "gap": 8,
+                  "padding": [
+                    0,
+                    16
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "k0dGeV",
+                      "name": "Show Marker Icon",
+                      "width": 18,
+                      "height": 18,
+                      "library": "lucide",
+                      "icon": "map-pin",
+                      "fill": "$primario"
+                    },
+                    {
+                      "type": "text",
+                      "id": "eBuS5",
+                      "name": "Show Marker Label",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "content": "Ver la marca"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "zK4sV",
+              "name": "Footer",
+              "width": "fill_container",
+              "stroke": "$linea",
+              "strokeWidth": {
+                "top": 1
+              },
+              "fill": "$blanco",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                16,
+                20,
+                24,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "naSHc",
+                  "name": "Address Row",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "YzZkm",
+                      "name": "Address Icon Box",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$fondo",
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "ZVpSq",
+                          "name": "Pin Icon",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "map-pin",
+                          "fill": "$tinta"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "eQxRb",
+                      "name": "Address Text",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "g8XiS1",
+                          "name": "Address Label",
+                          "fill": "$piedra",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "Entregamos cerca de"
+                        },
+                        {
+                          "type": "text",
+                          "id": "J0RVrn",
+                          "name": "Address Line",
+                          "width": "fill_container",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "500",
+                          "content": "Calle Las Palmeras 245, Equipetrol",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "NGovk",
+                  "name": "Primary Button",
+                  "width": "fill_container",
+                  "height": 52,
+                  "fill": "$primario",
+                  "cornerRadius": 14,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "IrEfz",
+                      "name": "Primary Label",
+                      "fill": "$blanco",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "content": "Seleccionar dirección"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },

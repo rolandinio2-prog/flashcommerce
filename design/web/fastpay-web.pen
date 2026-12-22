@@ -35543,12 +35543,12 @@
                               "type": "text",
                               "id": "vH1KG",
                               "name": "Ubicación ayuda",
-                              "width": "fill_container",
+                              "width": 520,
                               "fill": "$piedra",
                               "fontFamily": "Poppins",
                               "fontSize": 13,
                               "fontWeight": "normal",
-                              "content": "Desde este punto calculamos el costo y el tiempo de cada envío. Marca la puerta por donde sale el repartidor.",
+                              "content": "Desde este punto calculamos el costo y el tiempo de envío. Arrastra el punto hasta la puerta de salida o toca el lugar en el mapa.",
                               "textGrowth": "fixed-width"
                             }
                           ]
@@ -35561,7 +35561,7 @@
                           "height": 300,
                           "stroke": "$linea",
                           "strokeWidth": 1,
-                          "fill": "#E9ECEF",
+                          "fill": "#E8ECE4",
                           "cornerRadius": 14,
                           "layout": "none",
                           "clip": true,
@@ -35622,12 +35622,12 @@
                               "x": 290,
                               "y": 106,
                               "name": "Punto tienda",
-                              "width": 36,
-                              "height": 36,
+                              "width": 44,
+                              "height": 44,
                               "stroke": "$blanco",
                               "strokeWidth": 3,
                               "fill": "$tinta",
-                              "cornerRadius": 10,
+                              "cornerRadius": 12,
                               "justifyContent": "center",
                               "alignItems": "center",
                               "children": [
@@ -35668,7 +35668,7 @@
                                   "width": 18,
                                   "height": 18,
                                   "library": "lucide",
-                                  "icon": "move",
+                                  "icon": "locate-fixed",
                                   "fill": "$tinta"
                                 },
                                 {
@@ -35679,7 +35679,7 @@
                                   "fontFamily": "Poppins",
                                   "fontSize": 14,
                                   "fontWeight": "600",
-                                  "content": "Mover el punto"
+                                  "content": "Usar mi ubicación"
                                 }
                               ]
                             }

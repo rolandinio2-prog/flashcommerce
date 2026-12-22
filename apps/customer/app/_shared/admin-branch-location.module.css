@@ -23,7 +23,16 @@
 .mapShell{position:relative;border:1px solid #dde2e8;border-radius:12px;overflow:hidden;background:#f1f4f7}
 .mapArea{position:relative}
 .map{height:310px;width:100%;touch-action:none;overscroll-behavior:contain}
-.pin{position:absolute;top:50%;left:50%;transform:translate(-50%,-100%);color:#d5242b;font-size:36px;line-height:1;text-shadow:0 2px 3px #fff;pointer-events:none}
+/* Lote MAPA: the store point is dragged (Advanced Marker content); tools sit on the map. */
+.storePoint{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#141820;color:#fff;border:2px solid #fff;box-sizing:border-box;cursor:grab;touch-action:none}
+.storePoint[data-lifted]{cursor:grabbing;transform:translateY(-8px)}
+.storePoint:focus-visible{outline:3px solid #141820;outline-offset:2px}
+.storePoint[aria-disabled=true]{cursor:default}
+.mapTools{position:absolute;top:16px;left:16px;right:16px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none;z-index:1}
+.mapTool{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #E2E4E9;border-radius:12px;background:#fff;color:#141820;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.mapTool:disabled{opacity:.5;cursor:not-allowed}
+.mapTool:focus-visible{outline:2px solid #d5242b;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.storePoint[data-lifted]{transform:none}}
 .mapPlaceholder{height:260px;padding:30px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;gap:12px}
 .mapBar{padding:10px 12px;background:white;border-top:1px solid #dde2e8;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .mapBlock{position:absolute;inset:0;background:#ffffffb0;z-index:2;display:flex;justify-content:center;align-items:center;font-size:14px;font-weight:700}
