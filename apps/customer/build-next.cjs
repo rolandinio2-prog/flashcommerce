@@ -4,9 +4,10 @@ const fs=require('node:fs');
 const {parseEnv}=require('node:util');
 const {spawnSync}=require('node:child_process');
 const values=parseEnv(fs.readFileSync('/run/secrets/public_env','utf8'));
-const allowed=new Set(['NEXT_PUBLIC_FLASH_GOOGLE_MAPS_API_KEY','NEXT_PUBLIC_SUPABASE_URL','NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY','NEXT_PUBLIC_FLASH_API_URL','NEXT_PUBLIC_FLASH_TENANT_CODE','NEXT_PUBLIC_FLASH_OPEN_STANDARD_MAP_STYLE_URL','NEXT_PUBLIC_FLASH_DEPLOYMENT']);
+const allowed=new Set(['NEXT_PUBLIC_FLASH_GOOGLE_MAPS_API_KEY','NEXT_PUBLIC_FLASH_GOOGLE_MAPS_MAP_ID','NEXT_PUBLIC_SUPABASE_URL','NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY','NEXT_PUBLIC_FLASH_API_URL','NEXT_PUBLIC_FLASH_TENANT_CODE','NEXT_PUBLIC_FLASH_OPEN_STANDARD_MAP_STYLE_URL','NEXT_PUBLIC_FLASH_DEPLOYMENT']);
 for(const key of Object.keys(values))if(!allowed.has(key))throw new Error('NON_PUBLIC_BUILD_VARIABLE');
 if(!values.NEXT_PUBLIC_FLASH_GOOGLE_MAPS_API_KEY)throw new Error('MAPS_BROWSER_KEY_REQUIRED');
+if(values.NEXT_PUBLIC_FLASH_GOOGLE_MAPS_MAP_ID && !/^[A-Za-z0-9_-]{4,64}$/.test(values.NEXT_PUBLIC_FLASH_GOOGLE_MAPS_MAP_ID))throw new Error('MAPS_MAP_ID_INVALID');
 // Production must use the public Realtime endpoint; staging (explicit flag) may only use a localhost tunnel or https://staging.fastpay.com.bo.
 const staging=values.NEXT_PUBLIC_FLASH_DEPLOYMENT==='staging';
 if(values.NEXT_PUBLIC_FLASH_DEPLOYMENT && !staging)throw new Error('UNKNOWN_DEPLOYMENT');

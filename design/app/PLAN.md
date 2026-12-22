@@ -250,3 +250,22 @@ Cambio del usuario (2026-12-19): la banda ya no va en Inicio (`/` y `/tiendas`),
 - Pantallas (fila y=7700): `Asistente, inicio` FH3jl, `Asistente, te recomienda` mD0DH, `Asistente, agregado al pedido` Edfnr, `Asistente, estado del pedido` jZ6yS, `Asistente, reclamo` U1dq4, `Asistente, con una persona` KKmGJ, `Asistente FastPay` G8GzO (marketplace) y `Tienda, con asistente` G7xTXa (botón redondo de 52 px sobre la lista, a la derecha, encima de «Ver mi pedido»).
 - Burbujas: el asistente en blanco, el comprador en `primario` con texto blanco y la persona de la tienda en blanco con un borde izquierdo `ok`. Las sugerencias son chips (radio 8), el campo tiene radio 12 y el botón enviar radio 14.
 - Validación: APROBADO CON OBSERVACIONES, todas corregidas: el botón flotante tapaba «Papas fritas Bs 15» (pasó a ser solo un icono, encima de la foto); radios llevados a la escala; «te avisamos por WhatsApp» cambió a «aquí y con una notificación» (WhatsApp todavía no existe); el reclamo usa el pedido #66, ya entregado; «Enviar a Equipetrol» cambió a «Enviar a Casa» (la dirección guardada de Ana). Para el código: precios con `tabular-nums`, y el «escribiendo…» y la entrada de burbujas respetan reduced motion. El visitor marca recortes falsos en el Composer y en la Status Bar copiada; en las capturas no hay nada recortado.
+
+## Lote MAPA: marca arrastrable al elegir la dirección (2026-12-21)
+
+Decisión del usuario: la marca se arrastra (Google Advanced Marker, con Map ID) y el mapa se mueve libremente sin moverla. Tocar el mapa lleva la marca a ese punto, «Usar mi ubicación» la lleva al GPS y, si queda fuera de la vista, aparece «Ver la marca».
+
+- Pantallas (página «App clientes», fila y=-330):
+  - `Elegir dirección en el mapa` (WAE5d): marca puesta, pie con «Entregamos cerca de …» y «Seleccionar dirección»;
+  - `Elegir dirección en el mapa, moviendo la marca` (Wa8Ng): la marca se levanta, el pie dice «Suelta la marca para ver la dirección» y el botón queda desactivado;
+  - `Elegir dirección en el mapa, marca fuera de vista` (W9Vcs): botón «Ver la marca» bajo la ayuda.
+- Maqueta del mapa: fondo #E8ECE4, manzanas #DDE2D8 y parque #D3E5CF. La sombra en el suelo de la marca es #14182059 (12 × 6); con la marca levantada, #14182040 (20 × 8).
+- En la app se dice «marca»; en Administración, «punto» (ver design/web/PLAN.md).
+- Validador: APROBADO CON OBSERVACIONES. Los avisos «clipped» de Pencil en WAE5d son un falso positivo: los límites salen corridos 50 px, pero la captura está bien.
+- Paso a código (2026-12-22, rama `feat/map-draggable-marker`):
+  - `delivery-address-map.tsx` (comprador) y `_shared/admin-branch-map.tsx` (sucursal) usan el módulo nuevo `lib/draggable-map-marker.ts`, con un Advanced Marker arrastrable.
+  - La marca también se mueve con las flechas del teclado (24 px por tecla).
+  - El Map ID sale de `NEXT_PUBLIC_FLASH_GOOGLE_MAPS_MAP_ID`; si falta, se usa `DEMO_MAP_ID`, solo para pruebas.
+  - La dirección del pie se busca 400 ms después de soltar la marca. Un GPS tardío o pedido con «Usar mi ubicación» nunca pisa un punto movido a mano.
+  - Desvío: en Administración, la ayuda de estado va en la barra bajo el mapa, que ya existía, y no en una tarjeta sobre el mapa.
+  - Validador (código): APROBADO CON OBSERVACIONES. Se corrigieron el GPS que pisaba la marca, el aviso cuando la marca se mueve mientras se confirma, el doble nombre de la marca y la búsqueda por cada tecla. Quedan por revisar en staging las capturas con la clave de Maps (no hay clave en la copia local).
