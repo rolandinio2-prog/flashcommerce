@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { isRestaurant } from "../../../lib/store-wording";
 import CheckoutContact from "./checkout-contact";
 import CheckoutModeSelector from "./checkout-mode-selector";
@@ -89,6 +89,31 @@ export default function CheckoutPanel() {
   // The keyboard starts in the checkout, not in the menu behind it.
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => { title.current?.focus(); }, []);
+  const panel = useRef<HTMLDivElement>(null);
+  const backToCart = () => { setCheckoutOpen(false); setCheckoutError(null); setCartOpen(true); };
+  // A modal keeps the keyboard inside: Tab wraps around and Escape goes back to the order.
+  // Keys typed inside a nested <dialog> (map, sign-in) belong to that dialog.
+  const onPanelKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const root = panel.current;
+    if (!root || (event.target as HTMLElement).closest('dialog')) return;
+    if (event.key === 'Escape') {
+      if (!orderBusy) { event.preventDefault(); backToCart(); }
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const items = [...root.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+      .filter((el) => el.getClientRects().length > 0)
+      // A radio group is one Tab stop: the checked radio, or the first one when none is checked.
+      .filter((el) => {
+        if (!(el instanceof HTMLInputElement) || el.type !== 'radio' || el.checked) return true;
+        const group = [...root.querySelectorAll<HTMLInputElement>('input[type=radio]')].filter((r) => r.name === el.name);
+        return !group.some((r) => r.checked) && group[0] === el;
+      });
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1], active = document.activeElement;
+    if (event.shiftKey && (active === first || active === title.current)) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && active === last) { event.preventDefault(); first.focus(); }
+  };
   const [showAllCities, setShowAllCities] = useState(false);
   const currency = cartItems[0]?.product.currency ?? 'BOB';
   const shipping = orderType === 'TAKEAWAY' && ship.active;
@@ -97,11 +122,12 @@ export default function CheckoutPanel() {
 
   return (
     <div className={orderStyles.checkoutOverlay}>
-      <div className={orderStyles.checkoutPanel} role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+      <div className={orderStyles.checkoutPanel} role="dialog" aria-modal="true" aria-labelledby="checkout-title"
+        ref={panel} onKeyDown={onPanelKeyDown}>
         {/* Design v3 Checkout (Y8JFN): back to the order, title and the store. */}
         <header className={orderStyles.checkoutHeader}>
           <button type="button" className={orderStyles.iconButton} aria-label="Volver a tu pedido" disabled={orderBusy}
-            onClick={() => { setCheckoutOpen(false); setCheckoutError(null); setCartOpen(true); }}><Icon name="back" /></button>
+            onClick={backToCart}><Icon name="back" /></button>
           <div>
             <h2 id="checkout-title" ref={title} tabIndex={-1}>Confirma tu pedido</h2>
             <p>{catalog.tenant.name}, {catalog.branch.name}</p>
@@ -544,6 +570,7 @@ export default function CheckoutPanel() {
               <div className={orderStyles.checkoutGrandTotal}><dt>Total</dt><dd>{formatMoney(quote ? quote.total : totalAmount + (shipCity?.price ?? 0), currency)}</dd></div>
             </dl>;
           })()}
+          {!orderType && <p className={orderStyles.checkoutHint}>Elige cómo recibes tu pedido.</p>}
           {orderType && orderType !== 'DINE_IN' && !registrationSaved && <p className={orderStyles.checkoutHint}>{guestCheckout ? 'Completa tu nombre y celular para continuar.' : 'Completa y verifica tus datos para continuar.'}</p>}
           {sauceSummary.missing > 0 && <button type="button" className={orderStyles.secondary} onClick={showSauces}>Elegir mis {sauceSummary.missing} salsas incluidas pendientes</button>}
           <button
