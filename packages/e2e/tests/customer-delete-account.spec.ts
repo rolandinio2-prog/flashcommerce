@@ -11,7 +11,7 @@ import { env } from '../support/env';
  */
 const url = (path: string) => `${env.apiUrl}/api/v1${path}`;
 const ORIGIN = { Origin: env.baseUrl };
-const PROFILE = { firstName: 'Ana', lastName: 'Rojas', email: '', marketing: true, acceptTerms: true, termsVersion: '2026-12-21' };
+const PROFILE = { firstName: 'Ana', lastName: 'Rojas', email: '', marketing: true, acceptTerms: true, termsVersion: '2026-12-22' };
 
 let db: pg.Client;
 let phones: string[];
@@ -21,7 +21,9 @@ let store: { tenant: string; branch: string };
 
 test.beforeAll(async ({ request }) => {
   const status = await request.get(url('/account/status'));
-  const on = status.ok() && ((await status.json()) as { phoneSignIn: boolean }).phoneSignIn;
+  const answer = status.ok() ? ((await status.json()) as { phoneSignIn: boolean; channel?: string }) : null;
+  // It signs up with a phone code; by email, customer-email-login.spec.ts covers deleting.
+  const on = Boolean(answer?.phoneSignIn) && answer?.channel !== 'EMAIL';
   test.skip(!on, 'The API runs without CUSTOMER_CODE_PROVIDER');
 });
 test.beforeEach(async () => {

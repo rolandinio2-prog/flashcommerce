@@ -237,7 +237,14 @@ export class OauthSignInService {
       ],
     );
     if (!saved.rows.length) throw expired();
-    return this.codes.send(phone, 'VERIFY_PHONE', ipKey);
+    // By email, a phone without an account gets the code at this address (the provider's, when it gave one).
+    return this.codes.send(
+      phone,
+      'VERIFY_PHONE',
+      ipKey,
+      undefined,
+      profile.email,
+    );
   }
 
   /** A right code creates the account or, when the phone already has one, asks to join them. */
@@ -248,46 +255,55 @@ export class OauthSignInService {
   ): Promise<{ session: string } | { link: { name: string; phone: string } }> {
     const { phone } = await this.ticket(this.database, token);
     if (!phone) throw expired();
-    return this.codes.verify(phone, 'VERIFY_PHONE', code, async (client) => {
-      const ticket = await this.ticket(client, token, true);
-      // The phone in the form changed while this code was on its way.
-      if (ticket.phone !== phone) throw expired();
-      const created = await client.query<{ id: string }>(
-        `insert into public.fastpay_customers (first_name, last_name, phone_normalized, phone_verified_at, email,
-                                               terms_version, terms_accepted_at, marketing_accepted_at)
-         values ($1,$2,$3,now(),$4,$5,now(),case when $6 then now() end)
+    return this.codes.verify(
+      phone,
+      'VERIFY_PHONE',
+      code,
+      async (client, sent) => {
+        const ticket = await this.ticket(client, token, true);
+        // The phone in the form changed while this code was on its way.
+        if (ticket.phone !== phone) throw expired();
+        const created = await client.query<{ id: string }>(
+          // An emailed code proved the address, not the phone. A provider's address is verified by the provider.
+          `insert into public.fastpay_customers (first_name, last_name, phone_normalized, phone_verified_at, email,
+                                               email_verified_at, terms_version, terms_accepted_at, marketing_accepted_at)
+         values ($1,$2,$3,case when $7::text is null then now() end,coalesce($7,$4),
+                 case when $7::text is not null or $8 then now() end,$5,now(),case when $6 then now() end)
          on conflict (phone_normalized) where phone_normalized is not null do nothing returning id::text`,
-        [
-          ticket.form_first_name,
-          ticket.form_last_name,
-          phone,
-          ticket.form_email,
-          ticket.terms_version,
-          ticket.marketing,
-        ],
-      );
-      if (created.rows[0])
-        return {
-          session: await this.join(
-            client,
-            token,
-            ticket,
-            created.rows[0].id,
-            userAgent,
-          ),
-        };
-      await client.query(
-        'update public.fastpay_oauth_tickets set phone_verified_at=now() where token_hash=$1',
-        [hash(token ?? '')],
-      );
-      const owner = await client.query<{ name: string }>(
-        `select first_name || ' ' || left(last_name, 1) || '.' as name
+          [
+            ticket.form_first_name,
+            ticket.form_last_name,
+            phone,
+            ticket.form_email,
+            ticket.terms_version,
+            ticket.marketing,
+            sent.email,
+            Boolean(ticket.email),
+          ],
+        );
+        if (created.rows[0])
+          return {
+            session: await this.join(
+              client,
+              token,
+              ticket,
+              created.rows[0].id,
+              userAgent,
+            ),
+          };
+        await client.query(
+          'update public.fastpay_oauth_tickets set phone_verified_at=now() where token_hash=$1',
+          [hash(token ?? '')],
+        );
+        const owner = await client.query<{ name: string }>(
+          `select first_name || ' ' || left(last_name, 1) || '.' as name
            from public.fastpay_customers where phone_normalized=$1 and status='ACTIVE'`,
-        [phone],
-      );
-      if (!owner.rows[0]) throw expired();
-      return { link: { name: owner.rows[0].name, phone: phone.slice(-4) } };
-    });
+          [phone],
+        );
+        if (!owner.rows[0]) throw expired();
+        return { link: { name: owner.rows[0].name, phone: phone.slice(-4) } };
+      },
+    );
   }
 
   /** «Unir mis cuentas»: this ticket proved both the provider's account and the phone. */

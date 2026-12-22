@@ -7,7 +7,13 @@ Plan aprobado por el usuario el 2026-12-15. Reglas de seguridad: skill `fc-auth-
 - Solo compradores por ahora. Cajeros y repartidores siguen con su código y contraseña.
 - Métodos: celular +591, Google y Apple.
 - El código llega por SMS con Twilio (decisión del usuario, 2026-12-16, que reemplaza la de solo WhatsApp del mismo día). WhatsApp queda programado y apagado para más adelante, igual que las promociones por WhatsApp.
-- Correo opcional al entrar con celular. No se piden CI ni fecha de nacimiento.
+- **Código por correo (decisión del usuario, 2026-12-22).** El SMS a Bolivia cuesta unos US$ 0,22, así que el código va al correo (`CUSTOMER_CODE_PROVIDER=email`, con Resend). El SMS y WhatsApp quedan programados como respaldo. La cuenta sigue siendo el celular («celular + correo»), pero con el código por correo solo se prueba el correo:
+  - un celular sin cuenta recibe el código en el correo que se escribe junto a él, y ese correo queda verificado (`email_verified_at`); el del formulario se ignora;
+  - un celular con cuenta lo recibe en el correo de esa cuenta, nunca en uno que elija el navegador;
+  - ese celular queda **sin verificar**: no toma las cuentas con PIN de ese número en ninguna tienda (`StoreAccountService.claim`), que siguen con su PIN. En una tienda donde el número ya tiene una cuenta con PIN, la cuenta FastPay no abre sesión en esa tienda;
+  - para pujar en subastas basta la cuenta con correo verificado (decisión del usuario, 2026-12-22).
+  - Riesgo aceptado: alguien puede registrar un celular ajeno con su correo. Cuando haya SMS o WhatsApp, verificar el celular con un código debe pasar el número a quien lo verificó.
+- El correo es obligatorio con el código por correo; con SMS sigue opcional. No se piden CI ni fecha de nacimiento.
 - Comprar como invitado sigue disponible.
 - Se amplían las sesiones propias de la API, sin Supabase Auth.
 

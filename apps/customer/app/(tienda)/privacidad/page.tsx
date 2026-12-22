@@ -12,7 +12,7 @@ const sections: LegalSection[] = [
   ] },
   { title: "Qué datos guardamos", body: [
     "Cuando compras: tu nombre, tu celular y el detalle del pedido. Si pides envío, también la dirección y el punto en el mapa. Si es una encomienda, además tu número de carnet, para que puedas recogerla.",
-    "Cuando creas una cuenta: tu nombre, tu celular y, si lo das, tu correo. Si ingresas con Google o Apple, recibimos de ellos tu nombre, tu correo y un identificador de tu cuenta. Nunca vemos tu contraseña de Google ni de Apple.",
+    "Cuando creas una cuenta: tu nombre, tu celular y tu correo, al que te enviamos el código para ingresar. Si ingresas con Google o Apple, recibimos de ellos tu nombre, tu correo y un identificador de tu cuenta. Nunca vemos tu contraseña de Google ni de Apple.",
     "Cuando pagas con QR: el monto, la fecha y el estado del pago. No guardamos claves de tu banco ni datos de tarjetas.",
     "Cuando te devolvemos dinero: el banco, el número de cuenta, el titular y su documento.",
     "Cuando creas una tienda: los datos del negocio y de la persona responsable, incluida la identificación y la cuenta bancaria que se usan para depositarte.",
@@ -21,7 +21,7 @@ const sections: LegalSection[] = [
   ] },
   { title: "Para qué los usamos", body: [
     "Para preparar, cobrar y entregar tu pedido, avisarte cómo va y atenderte si algo sale mal.",
-    "Para enviarte el código con el que ingresas a tu cuenta.",
+    "Para enviarte el código con el que ingresas a tu cuenta, a tu correo o a tu celular.",
     "Para proteger las cuentas y los pagos contra fraudes y accesos indebidos.",
     <>Solo te enviamos promociones si las aceptas. Para dejar de recibirlas, escríbenos a {privacy}.</>,
   ] },

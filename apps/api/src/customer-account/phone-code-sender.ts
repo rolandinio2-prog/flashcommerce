@@ -1,10 +1,12 @@
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 
+import { Mailer } from '../signup/mailer';
 import type { CodeChannel } from './phone-code';
 import { TERMS_DRAFT } from './terms';
 
-type Mode = 'off' | 'simulated' | 'sms' | 'whatsapp';
-const MODES = ['', 'simulated', 'sms', 'whatsapp'];
+type Mode =
+  'off' | 'simulated' | 'simulated-email' | 'sms' | 'whatsapp' | 'email';
+const MODES = ['', 'simulated', 'simulated-email', 'sms', 'whatsapp', 'email'];
 
 const env = (name: string) => (process.env[name] ?? '').trim();
 const dailyCap = (name: string, fallback: number) => {
@@ -15,32 +17,41 @@ const dailyCap = (name: string, fallback: number) => {
 /**
  * Sends the sign-in code (design/auth/PLAN.md, stage 3). CUSTOMER_CODE_PROVIDER decides:
  * - unset: signing in with a phone is off and the store keeps its PIN;
- * - `simulated`: nothing is sent and the screen shows the code, offered as an SMS. Local and staging only;
- * - `sms`: Twilio's Messaging API (user decision, 2026-12-16: the code goes by SMS);
- * - `whatsapp`: Meta's Cloud API, with the approved authentication template. Kept, off, for later.
+ * - `simulated` / `simulated-email`: nothing is sent and the screen shows the code, offered as an SMS or as an
+ *   email. Local and staging only;
+ * - `sms`: Twilio's Messaging API (user decision, 2026-12-16). Kept as the fallback: it costs about US$0.22;
+ * - `whatsapp`: Meta's Cloud API, with the approved authentication template. Kept, off, for later;
+ * - `email`: the Mailer sends it (user decision, 2026-12-22). It proves the email, not the phone.
  * Only one channel is offered at a time.
  */
 @Injectable()
 export class PhoneCodeSender implements OnModuleInit {
   private readonly logger = new Logger(PhoneCodeSender.name);
 
+  constructor(private readonly mailer: Mailer) {}
+
   onModuleInit() {
     const mode = env('CUSTOMER_CODE_PROVIDER').toLowerCase();
     if (!MODES.includes(mode))
       throw new Error(
-        'CUSTOMER_CODE_PROVIDER must be empty, simulated, sms or whatsapp',
+        'CUSTOMER_CODE_PROVIDER must be empty, simulated, simulated-email, sms, whatsapp or email',
       );
     if (!mode) return;
     const production =
       process.env.NODE_ENV === 'production' &&
       process.env.FLASH_DEPLOYMENT !== 'staging';
-    if (production && TERMS_DRAFT && mode !== 'simulated')
+    const simulated = mode.startsWith('simulated');
+    if (production && TERMS_DRAFT && !simulated)
       throw new Error(
         'CUSTOMER_CODE_PROVIDER cannot be on in production while the terms are a draft',
       );
-    if (production && mode === 'simulated')
+    if (production && simulated)
       throw new Error(
-        'CUSTOMER_CODE_PROVIDER=simulated is not allowed in production',
+        'A simulated CUSTOMER_CODE_PROVIDER is not allowed in production',
+      );
+    if (mode === 'email' && !this.mailer.configured)
+      throw new Error(
+        'CUSTOMER_CODE_PROVIDER=email needs MAIL_RESEND_API_KEY and MAIL_FROM',
       );
     if (env('CUSTOMER_CODE_SECRET').length < 32)
       throw new Error('CUSTOMER_CODE_SECRET needs at least 32 characters');
@@ -76,11 +87,17 @@ export class PhoneCodeSender implements OnModuleInit {
   channels(): CodeChannel[] {
     const mode = this.mode;
     if (mode === 'off') return [];
+    if (mode === 'email' || mode === 'simulated-email') return ['EMAIL'];
     return [mode === 'whatsapp' ? 'WHATSAPP' : 'SMS'];
+  }
+
+  get simulated(): boolean {
+    return this.mode.startsWith('simulated');
   }
 
   /** Codes per day. SMS costs more, so its cap is lower and it stops first. */
   cap(channel: CodeChannel): number {
+    if (channel === 'EMAIL') return dailyCap('CUSTOMER_CODE_DAILY_EMAIL', 2000);
     return channel === 'SMS'
       ? dailyCap('CUSTOMER_CODE_DAILY_SMS', 300)
       : dailyCap('CUSTOMER_CODE_DAILY_WHATSAPP', 1000);
@@ -90,8 +107,12 @@ export class PhoneCodeSender implements OnModuleInit {
     channel: CodeChannel,
     phone: string,
     code: string,
+    /** Where an emailed code goes. */
+    email?: string | null,
   ): Promise<boolean> {
-    if (this.mode === 'simulated') return true;
+    if (this.simulated) return true;
+    if (this.mode === 'email' && channel === 'EMAIL')
+      return email ? this.sendEmail(email, code) : false;
     if (this.mode === 'sms' && channel === 'SMS')
       return this.sendSms(phone, code);
     if (this.mode !== 'whatsapp' || channel !== 'WHATSAPP') return false;
@@ -128,6 +149,36 @@ export class PhoneCodeSender implements OnModuleInit {
     } catch (error) {
       this.logger.error(
         `WhatsApp code not sent: ${error instanceof Error ? error.name : 'unknown error'}`,
+      );
+    }
+    return false;
+  }
+
+  /** The code in the subject too, so it shows in the notification without opening the email. */
+  private async sendEmail(email: string, code: string): Promise<boolean> {
+    const lines = [
+      `Tu código de FastPay es ${code}.`,
+      'Vence en 5 minutos.',
+      'No lo compartas con nadie: FastPay nunca te lo pide por llamada ni por chat.',
+      'Si no pediste este código, ignora este correo.',
+    ];
+    try {
+      if (
+        await this.mailer.send({
+          to: email,
+          subject: `${code} es tu código de FastPay`,
+          text: lines.join('\n\n'),
+          html: `<p>Tu código de FastPay es</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">${code}</p>${lines
+            .slice(1)
+            .map((line) => `<p>${line}</p>`)
+            .join('')}`,
+        })
+      )
+        return true;
+    } catch (error) {
+      // Only the kind of error: its text could repeat the address.
+      this.logger.error(
+        `Email code not sent: ${error instanceof Error ? error.name : 'unknown error'}`,
       );
     }
     return false;

@@ -6,12 +6,14 @@ import { join } from 'node:path';
 import {
   bolivianMobile,
   codeHash,
+  emailAddress,
   maskPhone,
   newCode,
   sameHash,
   sendWait,
 } from './phone-code';
 import { PhoneCodeSender } from './phone-code-sender';
+import { Mailer } from '../signup/mailer';
 import { signupProfile } from './signup-profile';
 import { TERMS_DRAFT, TERMS_VERSION } from './terms';
 
@@ -61,9 +63,32 @@ describe('phone code', () => {
       codeHash(KEY, { ...input, phone: '71234568' }),
       codeHash(KEY, { ...input, purpose: 'DELETE_ACCOUNT' }),
       codeHash(KEY, { ...input, id: randomUUID() }),
+      codeHash(KEY, { ...input, email: 'ana@correo.com' }),
       '',
     ])
       expect(sameHash(hash, other)).toBe(false);
+    // An emailed code only works for the address it went to.
+    const emailed = codeHash(KEY, { ...input, email: 'ana@correo.com' });
+    expect(
+      sameHash(emailed, codeHash(KEY, { ...input, email: 'otra@correo.com' })),
+    ).toBe(false);
+  });
+
+  it('reads an email address in lower case, or nothing', () => {
+    expect(emailAddress('  Ana.Perez@Correo.COM ')).toBe(
+      'ana.perez@correo.com',
+    );
+    for (const bad of [
+      '',
+      'ana',
+      'ana@correo',
+      'a b@correo.com',
+      '<a>@x.com',
+      7,
+      null,
+    ])
+      expect(emailAddress(bad)).toBeNull();
+    expect(emailAddress(`${'a'.repeat(250)}@x.com`)).toBeNull();
   });
 
   it('waits 60 seconds between codes and stops at the hourly and daily limits', () => {
@@ -117,7 +142,7 @@ describe('code provider', () => {
       CUSTOMER_CODE_SECRET: KEY,
       ...vars,
     };
-    new PhoneCodeSender().onModuleInit();
+    new PhoneCodeSender(new Mailer()).onModuleInit();
   };
 
   it('never starts production with the simulator', () => {
@@ -152,7 +177,7 @@ describe('code provider', () => {
     expect(() =>
       start({ CUSTOMER_CODE_PROVIDER: '', CUSTOMER_CODE_SECRET: '' }),
     ).not.toThrow();
-    expect(new PhoneCodeSender().channels()).toEqual([]);
+    expect(new PhoneCodeSender(new Mailer()).channels()).toEqual([]);
     expect(() =>
       start({
         CUSTOMER_CODE_PROVIDER: 'simulated',
@@ -176,7 +201,7 @@ describe('code provider', () => {
       .spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(new Response('{}'))
       .mockResolvedValueOnce(new Response('71234567', { status: 400 }));
-    const sender = new PhoneCodeSender();
+    const sender = new PhoneCodeSender(new Mailer());
     expect(await sender.send('WHATSAPP', '71234567', '004211')).toBe(true);
     const body = JSON.parse(fetchMock.mock.calls[0][1]?.body as string) as {
       to: string;
@@ -197,16 +222,16 @@ describe('code provider', () => {
 
   it('offers one channel: SMS with Twilio or the simulator, WhatsApp only when chosen', () => {
     start({ CUSTOMER_CODE_PROVIDER: 'simulated' });
-    expect(new PhoneCodeSender().channels()).toEqual(['SMS']);
+    expect(new PhoneCodeSender(new Mailer()).channels()).toEqual(['SMS']);
     start(twilio);
-    expect(new PhoneCodeSender().channels()).toEqual(['SMS']);
+    expect(new PhoneCodeSender(new Mailer()).channels()).toEqual(['SMS']);
     start({
       CUSTOMER_CODE_PROVIDER: 'whatsapp',
       WHATSAPP_PHONE_NUMBER_ID: '1',
       WHATSAPP_ACCESS_TOKEN: 't',
       WHATSAPP_CODE_TEMPLATE: 'codigo',
     });
-    expect(new PhoneCodeSender().channels()).toEqual(['WHATSAPP']);
+    expect(new PhoneCodeSender(new Mailer()).channels()).toEqual(['WHATSAPP']);
   });
 
   it('needs the Twilio account, token and a sender', () => {
@@ -241,7 +266,7 @@ describe('code provider', () => {
     const logged = jest
       .spyOn(Logger.prototype, 'error')
       .mockImplementation(() => undefined);
-    const sender = new PhoneCodeSender();
+    const sender = new PhoneCodeSender(new Mailer());
     expect(await sender.send('SMS', '71234567', '004211')).toBe(true);
     const [url, init] = fetchMock.mock.calls[0];
     expect(String(url)).toContain(
@@ -261,6 +286,61 @@ describe('code provider', () => {
     expect(JSON.stringify(logged.mock.calls)).toContain('21211');
     expect(JSON.stringify(logged.mock.calls)).not.toContain('71234567');
     expect(await sender.send('WHATSAPP', '71234567', '004211')).toBe(false);
+    fetchMock.mockRestore();
+    logged.mockRestore();
+  });
+
+  const mail = {
+    CUSTOMER_CODE_PROVIDER: 'email',
+    MAIL_RESEND_API_KEY: 're_test',
+    MAIL_FROM: 'FastPay <hola@fastpay.com.bo>',
+  };
+
+  it('offers the email channel and needs the mail settings for it', () => {
+    start(mail);
+    expect(new PhoneCodeSender(new Mailer()).channels()).toEqual(['EMAIL']);
+    start({ CUSTOMER_CODE_PROVIDER: 'simulated-email' });
+    expect(new PhoneCodeSender(new Mailer()).channels()).toEqual(['EMAIL']);
+    expect(() => start({ ...mail, MAIL_RESEND_API_KEY: '' })).toThrow(
+      /MAIL_RESEND_API_KEY/,
+    );
+    expect(() =>
+      start({
+        CUSTOMER_CODE_PROVIDER: 'simulated-email',
+        NODE_ENV: 'production',
+      }),
+    ).toThrow(/production/);
+  });
+
+  it('emails the code to the address given and logs no address', async () => {
+    start(mail);
+    const fetchMock = jest
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response('{}'))
+      .mockRejectedValueOnce(new TypeError('ana@correo.com unreachable'));
+    const logged = jest
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined);
+    const sender = new PhoneCodeSender(new Mailer());
+    expect(
+      await sender.send('EMAIL', '71234567', '004211', 'ana@correo.com'),
+    ).toBe(true);
+    const sent = JSON.parse(fetchMock.mock.calls[0][1]?.body as string) as {
+      to: string;
+      subject: string;
+      text: string;
+    };
+    expect(sent.to).toBe('ana@correo.com');
+    expect(sent.subject).toContain('004211');
+    expect(sent.text).toContain('nunca te lo pide');
+    expect(
+      await sender.send('EMAIL', '71234567', '004211', 'ana@correo.com'),
+    ).toBe(false);
+    expect(JSON.stringify(logged.mock.calls)).not.toContain('ana@correo.com');
+    // Without an address, or by a channel that is not on, nothing goes out.
+    expect(await sender.send('EMAIL', '71234567', '004211', null)).toBe(false);
+    expect(await sender.send('SMS', '71234567', '004211')).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
     fetchMock.mockRestore();
     logged.mockRestore();
   });

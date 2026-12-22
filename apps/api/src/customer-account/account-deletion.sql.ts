@@ -110,5 +110,5 @@ export const CLEAN_REST = [
   'delete from public.fastpay_customer_identities where customer_id=$1::uuid',
   'delete from public.fastpay_customer_sessions where customer_id=$1::uuid',
   `update public.fastpay_customers set status='DELETED', deleted_at=now(), first_name=null, last_name=null,
-          phone_normalized=null, email=null, marketing_accepted_at=null where id=$1::uuid`,
+          phone_normalized=null, email=null, email_verified_at=null, marketing_accepted_at=null where id=$1::uuid`,
 ];

@@ -19,12 +19,20 @@ export class StoreAccountService {
    * with a PIN may not have owned the number, so the PIN and all its sessions end here.
    */
   async claim(client: PoolClient, customerId: string, tenantId?: string) {
-    const customer = await client.query<{ phone: string; name: string }>(
-      `select phone_normalized as phone, first_name || ' ' || last_name as name
+    const customer = await client.query<{
+      phone: string;
+      name: string;
+      verified: boolean;
+    }>(
+      `select phone_normalized as phone, first_name || ' ' || last_name as name,
+              phone_verified_at is not null as verified
          from public.fastpay_customers where id=$1::uuid and status='ACTIVE'`,
       [customerId],
     );
-    const { phone, name } = customer.rows[0];
+    const { phone, name, verified } = customer.rows[0];
+    // Signed up with an emailed code, nobody proved the phone: it must not take over that number's PIN
+    // accounts and their orders. Those keep their PIN.
+    if (!verified) return;
     const found = await client.query<{ id: string; tenant_id: string }>(
       `select id::text, tenant_id::text from public.customer_accounts
         where phone_normalized=any($1::text[]) and status='ACTIVE'
