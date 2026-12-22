@@ -62,9 +62,35 @@
 .white { background: var(--blanco); padding-bottom: var(--gap-section); }
 /* M4: «En vivo ahora» and «Subastas», always shown (B5FWv, cOZ86, AT5Pf, z3HfcP). */
 .liveDuo { display: grid; gap: 40px; padding-bottom: var(--gap-section); }
-.liveEmpty { background: var(--blanco); border: 1px solid var(--linea); border-radius: 20px; padding: 24px; color: var(--piedra); font-size: 14px; }
-.liveEmpty p { margin: 0; }
-.liveEmpty .liveEmptyTitle { margin-bottom: 6px; color: var(--tinta); font-size: 16px; font-weight: 600; }
+.sectionHead .howIntro { display: block !important; }
+/* M5 «Así funciona» (UhTm5, NCS3s) and the presentation pages (Dxg7F, bsfna, IEZUA, NyVhy). */
+.howBox { background: var(--blanco); border: 1px solid var(--linea); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.howSteps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.howStep { display: flex; align-items: center; gap: 12px; }
+.howTitle { display: block; font-size: 15px; font-weight: 600; }
+.howText { display: block; margin-top: 2px; font-size: 13px; color: var(--piedra); }
+.howLink { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: var(--primario-texto) !important; text-decoration: none; }
+.howLinkIcon { width: 18px; height: 18px; }
+.sellItemLink { display: block; color: inherit !important; text-decoration: none; border-radius: 8px; }
+.sellItemLink:hover strong { text-decoration: underline; }
+.sellItemLink:focus-visible, .howLink:focus-visible, .landingPrimary:focus-visible, .landingSecondary:focus-visible, .landingBandButton:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.landingHero { padding: 28px 0; }
+.landingEyebrow { margin: 0 0 14px; font-size: 14px; font-weight: 600; color: var(--primario-texto); }
+.landingTitle { margin: 0 0 14px; font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -0.3px; }
+.landingIntro { margin: 0 0 20px; max-width: 620px; font-size: 15px; color: var(--piedra); }
+.landingActions { display: flex; flex-wrap: wrap; gap: 12px; }
+.landingPrimary, .landingSecondary, .landingBandButton { min-height: 48px; padding: 0 20px; border-radius: 14px; display: inline-flex; align-items: center; font-size: 15px; font-weight: 600; text-decoration: none; }
+.landingPrimary { background: var(--primario); color: var(--blanco) !important; }
+.landingSecondary { background: var(--blanco); border: 1px solid var(--linea); color: var(--tinta) !important; }
+.landingSection { padding: 28px 0; }
+.infoCards { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 16px; }
+.infoCard { background: var(--blanco); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.infoTitle { margin: 0; font-size: 16px; font-weight: 600; }
+.infoText { margin: 0; font-size: 14px; color: var(--piedra); }
+.landingClosing { padding: 12px 0 40px; }
+.landingBand { background: var(--primario); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+.landingBandTitle { margin: 0; font-size: 22px; font-weight: 700; color: var(--blanco); }
+.landingBandButton { align-self: flex-start; background: var(--blanco); color: var(--primario-texto) !important; }
 .sectionHead { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; }
 .sectionTitle { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
 .sectionText { margin: 4px 0 0; color: var(--piedra); font-size: 14px; }
@@ -248,7 +274,15 @@
   .liveDuo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .liveDuo .reels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .liveDuo .reels li:nth-child(n + 3) { display: none; }
-  .liveEmpty { padding: 28px 24px; }
+  .howBox { padding: 24px; gap: 20px; }
+  .landingHero { padding: 64px 0; }
+  .landingTitle { font-size: 44px; line-height: 1.15; max-width: 760px; }
+  .landingIntro { font-size: 17px; }
+  .landingSection { padding: 56px 0; }
+  .landingSection .infoCards { margin-top: 24px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .landingClosing { padding: 24px 0 96px; }
+  .landingBand { flex-direction: row; align-items: center; justify-content: space-between; padding: 40px; }
+  .landingBandTitle { font-size: 28px; }
   /* On the home the hero carries the search; the bar keeps only brand and actions. */
   .page:has(.heroSearch) .barSearch { display: none; }
 

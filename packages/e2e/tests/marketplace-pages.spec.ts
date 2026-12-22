@@ -125,8 +125,16 @@ test('marketplace home: one-row phone bar, landmarks, retry and aligned order ro
   // M4: «En vivo ahora» and «Subastas» are always on the home, with their links, even with nothing on air.
   await expect(page.getByRole('heading', { name: 'En vivo ahora' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Subastas', exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Ver todos los vivos' })).toHaveAttribute('href', '/tiendas/vivos');
-  await expect(page.getByRole('link', { name: 'Ver todas las subastas' })).toHaveAttribute('href', '/tiendas/vivos#auctions');
+  // M5: stores come first; with something on air a section links to its list, otherwise it explains how it works.
+  const headings = await page.getByRole('main').getByRole('heading', { level: 2 }).allTextContents();
+  expect(headings.indexOf('Tiendas en FastPay')).toBeLessThan(headings.indexOf('En vivo ahora'));
+  for (const [list, steps] of [['Ver todos los vivos', 'Así se compra en un vivo'], ['Ver todas las subastas', 'Así funciona una subasta']]) {
+    const link = page.getByRole('link', { name: list });
+    if (await link.count()) await expect(link).toHaveAttribute('href', /^\/tiendas\/vivos/);
+    else await expect(page.getByRole('list', { name: steps })).toBeVisible();
+  }
+  const how = page.getByRole('link', { name: 'Mira cómo funciona' });
+  if (await how.count()) await expect(how.first()).toHaveAttribute('href', '/tiendas/como-comprar');
   const bar = page.getByRole('banner').first();
   // With the FastPay account on, its button takes the place of «Mis pedidos» (the Pedidos tab is below).
   const account = await page.request.get('/api/v1/account/status');
@@ -159,4 +167,19 @@ test('marketplace home: one-row phone bar, landmarks, retry and aligned order ro
   await expect(page.getByRole('link', { name: 'Ver seguimiento' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Pedidos', exact: true }).click();
   await expect(page.getByRole('region', { name: 'Pedido en curso' }).getByRole('link', { name: 'Ver seguimiento' })).toBeVisible();
+});
+
+test('M5: the buyer and store presentation pages explain lives and auctions', async ({ page }) => {
+  await page.goto('/tiendas/como-comprar');
+  await expect(page.getByRole('heading', { level: 1, name: 'Cómo comprar en vivo y en subastas' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Comprar en un vivo' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Comprar en una subasta' })).toBeVisible();
+  await expect(page.getByText('Solo paga quien gana.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Ver vivos' })).toHaveAttribute('href', '/tiendas/vivos');
+
+  await page.goto('/vender/en-vivo');
+  await expect(page.getByRole('heading', { level: 1, name: 'Vende en vivo y con subastas' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Cómo empezar' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('link', { name: 'Crear mi tienda' }).first()).toHaveAttribute('href', /\/vender/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
