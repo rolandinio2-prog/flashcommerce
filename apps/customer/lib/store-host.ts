@@ -26,3 +26,8 @@ export function customStoreHost(host: string | null | undefined): string | null 
   if (!h || h === BASE || h.endsWith(`.${BASE}`) || h === 'localhost' || /^[0-9.]+$/.test(h) || h.includes('[')) return null;
   return /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(h) ? h : null;
 }
+
+/** The public web home (www.<base>). There the marketplace lives at "/"; "/tiendas" is the app's start page. */
+export function isWebHomeHost(host: string | null | undefined): boolean {
+  return (host ?? '').split(':')[0].trim().toLowerCase() === `www.${BASE}`;
+}
