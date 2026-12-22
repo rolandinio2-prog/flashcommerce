@@ -183,3 +183,12 @@ test('M5: the buyer and store presentation pages explain lives and auctions', as
   await expect(page.getByRole('main').getByRole('link', { name: 'Crear mi tienda' }).first()).toHaveAttribute('href', /\/vender/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test('home on a wide screen: the chip row starts where the bar and the content start', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 900 });
+  await page.goto('/');
+  const left = (locator: ReturnType<typeof page.locator>) => locator.evaluate((e) => Math.round(e.getBoundingClientRect().left));
+  const brand = await left(page.getByRole('banner').getByRole('link', { name: 'FastPay', exact: true }));
+  expect(await left(page.getByRole('navigation', { name: 'Accesos' }).getByRole('link', { name: 'Todo' }))).toBe(brand);
+  expect(await left(page.getByRole('heading', { name: 'Tiendas en FastPay' }))).toBe(brand);
+});

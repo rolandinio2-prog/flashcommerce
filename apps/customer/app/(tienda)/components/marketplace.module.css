@@ -268,7 +268,8 @@
   .searchField { min-height: 48px; }
   .sellButton { padding: 0 16px; font-size: 15px; }
   /* M4: the chip row also on the computer, under the bar (B5FWv). */
-  .mobileChips { padding: 0 var(--pad) 16px; }
+  /* Same left edge as the bar and the content, which stop at 1440 px and are centred. */
+  .mobileChips { padding: 0 max(var(--pad), calc((100% - 1440px) / 2 + var(--pad))) 16px; }
   .page:has(.heroSearch) .bar { border-bottom: 0; }
   .page:has(.heroSearch) .mobileChips { border-bottom: 1px solid var(--linea); }
   .liveDuo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
