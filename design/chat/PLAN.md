@@ -33,3 +33,7 @@ Validador: APROBADO CON OBSERVACIONES. Corregido: nombres de los botones de envi
 - Desvío: sin el separador «Hoy» al inicio; las conversaciones duran poco y no hay mensajes de días anteriores que separar.
 - La pantalla «Mensajes» de Ops no tiene diseño en Pencil; sigue el estilo de W2.
 - La revisión AccessLint queda pendiente: el servidor de AccessLint no conectó en esta sesión.
+
+## Decisiones de estilo
+
+- 2026-12-21: la raya verde a la izquierda de las respuestas de una persona (`Staff Bubble`, u1kaQp) es intencional. El detector de Impeccable la marca como «side-tab»; se mantiene porque está en el diseño aprobado y acompaña al nombre de quien responde.

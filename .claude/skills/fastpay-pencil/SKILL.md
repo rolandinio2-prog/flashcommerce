@@ -62,4 +62,5 @@ Branches, commits and PRs follow the project's usual flow: the user commits, pus
 
 - Do not use the `pen` CLI or another agent to generate FastPay screens: it bypasses this process and the validator.
 - Do not install or follow other Pencil skills: their tool names (`batch_design`, `get_editor_state`…) belong to an older MCP and conflict with `execute`.
+- The `impeccable` skill is installed for its checklists (`audit`, `harden`, `critique`) and its detector (`scripts/impeccable-detect.sh`). Its style commands (`bolder`, `colorize`, `delight`, `overdrive`, `typeset`, `shape`, `init`, `live`…) change the look: run them only if the user asks for that command by name. Never install its hooks (`impeccable hooks …`, `.claude/settings.json`). The FastPay brief and tokens win over its advice.
 - Do not use `get_style` archetypes for FastPay: the brand and tokens are already defined. They are fine for unrelated one-off pieces only if the user asks.

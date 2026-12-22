@@ -14,8 +14,10 @@ Marca cada punto con OK, FALLA o N/A y su evidencia (archivo:línea, comando o c
 - [ ] El validador compara código con el .pen, no la app en marcha. Si no hubo capturas reales, el informe lo dice.
 - [ ] Revisa la página real en los anchos de la app:
   - celular a 360 y 390;
-  - consola, Ops y Admin a 1440, 1280 y 1024.
+  - consola, Ops y Admin a 1440, 1280 y 1024;
+  - marketplace, consola, Ops y Admin también a 1920: el contenido y las barras quedan alineados.
 - [ ] `node .claude/skills/fastpay-pencil/scripts/check-css-tokens.mjs` sale con código 0.
+- [ ] `sh .claude/skills/fastpay-pencil/scripts/impeccable-detect.sh` corrió (el validador lo hace en su sección H). Cada aviso se corrige o se justifica con la decisión del diseño que lo incluye.
 - [ ] Los textos son los del diseño, sin reescribirlos.
 - [ ] Ningún texto de seguridad, legal o de dinero se quitó por faltar en el diseño. Se mantiene y se anota como pendiente del .pen.
 - [ ] Cada desvío obligado por la API está anotado en el `PLAN.md` del lote.
@@ -37,6 +39,7 @@ Marca cada punto con OK, FALLA o N/A y su evidencia (archivo:línea, comando o c
 - [ ] Carga: un texto o esqueleto sobrio («Cargando…»).
 - [ ] Error: `role="alert"` con un texto en español que dice qué pasó y qué hacer. Si hay datos viejos, se mantienen.
 - [ ] Vacío: la pantalla «…, sin X» del diseño, si existe.
+- [ ] Datos extremos (de Impeccable `harden`): nombres largos de tienda y producto, precios largos («Bs 12 345.50»), 0 y 1 elementos. Nada se corta, se superpone ni se sale de la pantalla.
 - [ ] Acciones: `disabled` y `aria-busy` mientras corren, y el error de la API mostrado tal cual (ya viene en español).
 - [ ] Las peticiones se cancelan al desmontar (`AbortController` o la marca `cancelled`).
 
