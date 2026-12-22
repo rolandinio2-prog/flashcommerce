@@ -221,3 +221,35 @@ Las pantallas aprobadas s8VQM y Xt6TO quedan como referencia anterior.
 - `marketplace-home.tsx`: dos secciones siempre visibles cuando el feed respondió o falló; en computadora cada una muestra 2 tarjetas, en el celular la fila se desliza. Fila de accesos también en computadora, con «Subastas» a `/tiendas/vivos#auctions`.
 - Los rubros de la fila salen de las tiendas que existen, así que con pocas tiendas hay menos botones que en B5FWv.
 - Validador (sección G): APROBADO CON OBSERVACIONES. Revisado: el espacio de 96 px sobre las secciones es el de eh9VO, el enlace va alineado abajo como en el diseño y la puja ya usa `tabular-nums`.
+
+## Lote M5 Tiendas primero, «Así funciona» y páginas de presentación (2026-12-21)
+Decisiones del usuario:
+- En el inicio, «Tiendas en FastPay» va arriba y «En vivo ahora» y «Subastas» debajo, siempre.
+- Sin vivos ni subastas, cada sección muestra «Así funciona»: video de ejemplo, 3 pasos y «Mira cómo funciona», que lleva a la página para compradores.
+- Dos páginas de presentación: una para compradores y otra para tiendas (esta termina en «Crear mi tienda»).
+- Todavía no hay videos: el marco del video es un lugar reservado. En código, sin video se muestran solo los pasos.
+- Los ejemplos nunca parecen un vivo o una subasta real: sin tarjetas falsas, sin precio ni cuenta regresiva y sin negocios reales (Ley 453).
+
+| Pantalla | Computadora | Celular |
+|---|---|---|
+| Inicio, tiendas primero | IV4OL | dYrWD |
+| Inicio, tiendas primero, sin vivos ni subastas | UhTm5 | NCS3s |
+| Cómo comprar en vivo y en subastas | Dxg7F | bsfna |
+| Vende en vivo y con subastas | IEZUA | NyVhy |
+
+Los textos se comprobaron en el código: solo paga quien gana la subasta; una puja al final alarga el tiempo; el ganador recoge en la tienda; el enlace del vivo se pega en Operación; al crear la tienda se ven los planes con su precio.
+
+### Notas de validación M5 (2026-12-21): APROBADO CON OBSERVACIONES
+- Corregido: la marca del video dice «Video de ejemplo» en 14 px y el título empieza con «Ejemplo:».
+- Corregido: sin vivos ni subastas se ocultan «Ver todos» y «Ver todas»; queda «Mira cómo funciona».
+- Corregido: en la página para compradores el botón principal es «Ver tiendas» y «Ver vivos» pasa a secundario.
+- Corregido: el paso «Empieza tu vivo» usa el mismo ícono de vivo que las demás pantallas.
+
+### Paso a código M5 (2026-12-21, rama design/home-stores-first-how-it-works)
+- Inicio: «Tiendas en FastPay» antes de «En vivo ahora» y «Subastas». Sin vivos o sin subastas, la sección muestra «Así funciona» (`how-it-works.tsx`) y oculta su «Ver todos».
+- Páginas nuevas: `/tiendas/como-comprar` (Dxg7F, bsfna) y `/vender/en-vivo` (IEZUA, NyVhy), en `marketplace-landing.tsx`.
+- Desvío: todavía no hay videos, así que no se muestra el marco del video; la portada de cada página queda solo con el texto.
+- Desvío: los íconos salen del juego de íconos del código («Pide» con bolsa, «Puja antes del final» con reloj, «Si ganas» con visto, «Personaliza» con destellos, «Elige un plan» con cuadrícula).
+- Desvío: en el celular, la barra de las páginas nuevas es solo «Volver», igual que las demás páginas con «Volver».
+- Agregado: en la franja «Tu tienda, tus colores, tu vivo», «Vende en vivo» y «Subastas» llevan a `/vender/en-vivo`.
+- Validador (sección G): APROBADO CON OBSERVACIONES. Corregido: foco visible en los enlaces nuevos. Los «Ver todos» mantienen su aria-label porque en el celular el texto largo se oculta.

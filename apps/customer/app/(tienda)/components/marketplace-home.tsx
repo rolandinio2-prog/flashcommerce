@@ -6,13 +6,14 @@ import { getMarketplaceLive, type BusinessCategory, type MarketplaceLive, type M
 import {
   AuctionReel, LiveReel, MarketBar, MarketFooter, MpIcon, RUBROS, SELL_URL, SearchForm, StoreCard, storeHref,
 } from './marketplace-shared';
+import { AUCTION_STEPS, HowItWorks, LIVE_STEPS, SELL_LIVE_URL } from './how-it-works';
 import s from './marketplace.module.css';
 
 /** The home shows the first lives and auctions; «Ver todos los vivos» has the rest. */
 const REELS = 12;
 
 /* M1 «Marketplace, inicio» (design/marketplace/fastpay-marketplace.pen: s8VQM computadora, Xt6TO celular),
-   M4 vivos y subastas siempre visibles (B5FWv, cOZ86; sin vivos ni subastas AT5Pf, z3HfcP). */
+   M4 vivos y subastas siempre visibles (B5FWv, cOZ86), M5 tiendas primero y «Así funciona» (IV4OL, dYrWD; sin vivos ni subastas UhTm5, NCS3s). */
 
 export default function MarketplaceHome({ stores, loadError, onRetry }: {
   stores: MarketplaceStore[] | null;
@@ -71,41 +72,6 @@ export default function MarketplaceHome({ stores, loadError, onRetry }: {
         )}
       </section>
 
-      <div className={s.content}>
-        {(feed || feedDone) && (
-          <div className={`${s.section} ${s.liveDuo}`}>
-            <section aria-labelledby="live-title">
-              <div className={s.sectionHead}>
-                <div>
-                  <h2 id="live-title" className={`${s.sectionTitle} ${s.liveHeading}`}>En vivo ahora</h2>
-                  <p className={s.sectionText}>Entra y pide con «Lo quiero».</p>
-                </div>
-                <a href="/tiendas/vivos" className={s.seeAll} aria-label="Ver todos los vivos">Ver todos<span className={s.seeAllWide}> los vivos</span><MpIcon name="chevron" className={s.seeAllIcon} /></a>
-              </div>
-              {lives.length > 0 ? (
-                <ul className={s.reels}>{lives.slice(0, REELS).map((l) => <li key={l.id}><LiveReel live={l} /></li>)}</ul>
-              ) : (
-                <div className={s.liveEmpty}><p className={s.liveEmptyTitle}>Ahora no hay tiendas en vivo.</p><p>Cuando una tienda empiece su vivo, aparece aquí.</p></div>
-              )}
-            </section>
-            <section aria-labelledby="auctions-title">
-              <div className={s.sectionHead}>
-                <div>
-                  <h2 id="auctions-title" className={`${s.sectionTitle} ${s.liveHeading}`}>Subastas</h2>
-                  <p className={s.sectionText}>Puja antes de que termine el tiempo.</p>
-                </div>
-                <a href="/tiendas/vivos#auctions" className={s.seeAll} aria-label="Ver todas las subastas">Ver todas<span className={s.seeAllWide}> las subastas</span><MpIcon name="chevron" className={s.seeAllIcon} /></a>
-              </div>
-              {auctions.length > 0 ? (
-                <ul className={s.reels}>{auctions.slice(0, REELS).map((x) => <li key={x.id}><AuctionReel auction={x} onEnd={reload} /></li>)}</ul>
-              ) : (
-                <div className={s.liveEmpty}><p className={s.liveEmptyTitle}>Ahora no hay subastas abiertas.</p><p>Cuando una tienda publique una subasta, aparece aquí.</p></div>
-              )}
-            </section>
-          </div>
-        )}
-      </div>
-
       <section className={`${s.section} ${s.white}`} aria-labelledby="stores-title">
         <div className={s.content}>
           <div className={s.sectionHead}>
@@ -128,6 +94,41 @@ export default function MarketplaceHome({ stores, loadError, onRetry }: {
           </ul>
         </div>
       </section>
+
+      <div className={s.content}>
+        {(feed || feedDone) && (
+          <div className={`${s.section} ${s.liveDuo}`}>
+            <section aria-labelledby="live-title">
+              <div className={s.sectionHead}>
+                <div>
+                  <h2 id="live-title" className={`${s.sectionTitle} ${s.liveHeading}`}>En vivo ahora</h2>
+                  <p className={`${s.sectionText} ${lives.length > 0 ? '' : s.howIntro}`}>{lives.length > 0 ? 'Entra y pide con «Lo quiero».' : 'Ahora no hay tiendas en vivo. Así funciona:'}</p>
+                </div>
+                {lives.length > 0 && <a href="/tiendas/vivos" className={s.seeAll} aria-label="Ver todos los vivos">Ver todos<span className={s.seeAllWide}> los vivos</span><MpIcon name="chevron" className={s.seeAllIcon} /></a>}
+              </div>
+              {lives.length > 0 ? (
+                <ul className={s.reels}>{lives.slice(0, REELS).map((l) => <li key={l.id}><LiveReel live={l} /></li>)}</ul>
+              ) : (
+                <HowItWorks steps={LIVE_STEPS} label="Así se compra en un vivo" />
+              )}
+            </section>
+            <section aria-labelledby="auctions-title">
+              <div className={s.sectionHead}>
+                <div>
+                  <h2 id="auctions-title" className={`${s.sectionTitle} ${s.liveHeading}`}>Subastas</h2>
+                  <p className={`${s.sectionText} ${auctions.length > 0 ? '' : s.howIntro}`}>{auctions.length > 0 ? 'Puja antes de que termine el tiempo.' : 'Ahora no hay subastas abiertas. Así funciona:'}</p>
+                </div>
+                {auctions.length > 0 && <a href="/tiendas/vivos#auctions" className={s.seeAll} aria-label="Ver todas las subastas">Ver todas<span className={s.seeAllWide}> las subastas</span><MpIcon name="chevron" className={s.seeAllIcon} /></a>}
+              </div>
+              {auctions.length > 0 ? (
+                <ul className={s.reels}>{auctions.slice(0, REELS).map((x) => <li key={x.id}><AuctionReel auction={x} onEnd={reload} /></li>)}</ul>
+              ) : (
+                <HowItWorks steps={AUCTION_STEPS} label="Así funciona una subasta" />
+              )}
+            </section>
+          </div>
+        )}
+      </div>
 
       {categories.length > 0 && (
         <section className={s.section} aria-labelledby="rubros-title">
@@ -160,8 +161,8 @@ export default function MarketplaceHome({ stores, loadError, onRetry }: {
             </div>
             <ul className={`${s.sellList} ${s.onComputer}`}>
               <li><strong>Personaliza</strong>Colores, banner y promociones de tu marca.</li>
-              <li><strong>Vende en vivo</strong>Transmite en YouTube o Facebook y recibe pedidos.</li>
-              <li><strong>Subastas</strong>Publica una subasta con tiempo y puja mínima.</li>
+              <li><a href={SELL_LIVE_URL} className={s.sellItemLink}><strong>Vende en vivo</strong>Transmite en YouTube o Facebook y recibe pedidos.</a></li>
+              <li><a href={SELL_LIVE_URL} className={s.sellItemLink}><strong>Subastas</strong>Publica una subasta con tiempo y puja mínima.</a></li>
               <li><strong>Cobra con QR</strong>El dinero llega a tu cuenta cada día.</li>
             </ul>
           </div>
