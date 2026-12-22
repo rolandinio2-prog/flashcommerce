@@ -133,13 +133,13 @@ export class PhoneCodeSender implements OnModuleInit {
     return false;
   }
 
-  /** Twilio. The text names FastPay first: in Bolivia some carriers replace the sender name with a number. */
+  /** Twilio. The text names FastPay first: in Bolivia some carriers replace the sender name with a number. Plain GSM-7 (no accents) keeps it in one segment: one accent switches to UCS-2 and doubles the cost. */
   private async sendSms(phone: string, code: string): Promise<boolean> {
     const account = env('TWILIO_ACCOUNT_SID');
     const service = env('TWILIO_MESSAGING_SERVICE_SID');
     const form = new URLSearchParams({
       To: `+591${phone}`,
-      Body: `Tu código de FastPay es ${code}. Vence en 5 minutos. No lo compartas con nadie.`,
+      Body: `Tu codigo de FastPay es ${code}. Vence en 5 minutos. No lo compartas con nadie.`,
       ...(service
         ? { MessagingServiceSid: service }
         : { From: env('TWILIO_FROM') }),
