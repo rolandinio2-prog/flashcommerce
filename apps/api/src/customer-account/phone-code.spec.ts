@@ -252,7 +252,11 @@ describe('code provider', () => {
     expect(form.get('MessagingServiceSid')).toBe(
       twilio.TWILIO_MESSAGING_SERVICE_SID,
     );
-    expect(form.get('Body')).toMatch(/^Tu código de FastPay es 004211\./);
+    const body = form.get('Body') ?? '';
+    expect(body).toMatch(/^Tu codigo de FastPay es 004211\./);
+    // One SMS segment: GSM-7 basic characters only, at most 160.
+    expect(body).toMatch(/^[A-Za-z0-9 .,:!?()-]+$/);
+    expect(body.length).toBeLessThanOrEqual(160);
     expect(await sender.send('SMS', '71234567', '004211')).toBe(false);
     expect(JSON.stringify(logged.mock.calls)).toContain('21211');
     expect(JSON.stringify(logged.mock.calls)).not.toContain('71234567');
