@@ -86,6 +86,23 @@ test('without a valid address no code is sent, with or without an account', asyn
   expect((await db.query('select count(*)::int as n from public.fastpay_phone_codes where phone_normalized=$1', [phone])).rows[0].n).toBe(0);
 });
 
+test("a sign-up started with another address does not open the account the phone's owner made meanwhile", async ({ request }) => {
+  const phone = newPhone();
+  // Someone types this phone with their own address and keeps the sign-up open.
+  const first = await sendCode(request, phone, 'otra.persona@correo.com');
+  const intruder = await verify(request, phone, first.testCode);
+  expect(await intruder.json()).toEqual({ status: 'PROFILE_REQUIRED' });
+  // The owner of the number signs up with theirs.
+  const own = await sendCode(request, phone, 'duena@correo.com');
+  const owner = await verify(request, phone, own.testCode);
+  expect((await post(request, '/account/signup', PROFILE, cookie(owner, 'signup'))).status()).toBe(200);
+  // The first sign-up cannot finish into that account.
+  const late = await post(request, '/account/signup', PROFILE, cookie(intruder, 'signup'));
+  expect(late.status()).toBeGreaterThanOrEqual(400);
+  expect(cookie(late, 'fastpay_session')).toBe('');
+  expect((await db.query('select count(*)::int as n from public.fastpay_customer_sessions s join public.fastpay_customers c on c.id=s.customer_id where c.phone_normalized=$1', [phone])).rows[0].n).toBe(1);
+});
+
 test('an unproven phone does not take over the PIN account of that number in a store', async ({ request }) => {
   const phone = newPhone();
   const tenant = await db.query<{ id: string; code: string }>("select id::text, code from public.tenants where status='ACTIVE' order by created_at limit 1");

@@ -291,16 +291,19 @@ export class OauthSignInService {
               userAgent,
             ),
           };
+        // An emailed code proves its address: it joins only the account with that address (the phone may have
+        // got its account after the code went to another one).
+        const owner = await client.query<{ name: string }>(
+          `select first_name || ' ' || left(last_name, 1) || '.' as name
+           from public.fastpay_customers
+          where phone_normalized=$1 and status='ACTIVE' and ($2::text is null or lower(email)=lower($2))`,
+          [phone, sent.email],
+        );
+        if (!owner.rows[0]) throw expired();
         await client.query(
           'update public.fastpay_oauth_tickets set phone_verified_at=now() where token_hash=$1',
           [hash(token ?? '')],
         );
-        const owner = await client.query<{ name: string }>(
-          `select first_name || ' ' || left(last_name, 1) || '.' as name
-           from public.fastpay_customers where phone_normalized=$1 and status='ACTIVE'`,
-          [phone],
-        );
-        if (!owner.rows[0]) throw expired();
         return { link: { name: owner.rows[0].name, phone: phone.slice(-4) } };
       },
     );

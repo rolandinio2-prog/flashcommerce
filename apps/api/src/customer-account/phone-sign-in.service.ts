@@ -31,7 +31,16 @@ export class PhoneSignInService {
   ): Promise<{ session: string } | { ticket: string }> {
     const phone = this.codes.phone(phoneInput);
     return this.codes.verify(phone, 'LOGIN', code, async (client, sent) => {
-      const customerId = await this.findByPhone(client, phone);
+      // An emailed code opens only the account with that address: the phone may have got an account with
+      // another address after the code went out.
+      const email = sent.email ?? undefined;
+      const customerId = await this.findByPhone(client, phone, email);
+      if (!customerId && email && (await this.findByPhone(client, phone)))
+        throw accountError(
+          HttpStatus.BAD_REQUEST,
+          'CODE_EXPIRED',
+          'Este código ya venció. Pide uno nuevo.',
+        );
       if (customerId)
         return { session: await this.enter(client, customerId, userAgent) };
       const ticket = randomBytes(32).toString('base64url');
@@ -83,9 +92,11 @@ export class PhoneSignInService {
           proven,
         ],
       );
-      // The same person finished signing up in another tab: the ticket proves the phone, so they enter.
+      // The same person finished signing up in another tab: they enter. A ticket from an emailed code proves
+      // the address, not the phone, so it only opens an account with that same address.
       const customerId =
-        created.rows[0]?.id ?? (await this.findByPhone(client, phone));
+        created.rows[0]?.id ??
+        (await this.findByPhone(client, phone, proven ?? undefined));
       if (!customerId) throw expired();
       return this.enter(client, customerId, userAgent);
     });
@@ -100,10 +111,13 @@ export class PhoneSignInService {
     return this.sessions.open(client, customerId, userAgent);
   }
 
-  private async findByPhone(client: PoolClient, phone: string) {
+  /** With `email`, only the account whose address is that one. */
+  private async findByPhone(client: PoolClient, phone: string, email?: string) {
     const found = await client.query<{ id: string }>(
-      "select id::text from public.fastpay_customers where phone_normalized=$1 and status='ACTIVE' for share",
-      [phone],
+      `select id::text from public.fastpay_customers
+        where phone_normalized=$1 and status='ACTIVE' and ($2::text is null or lower(email)=lower($2))
+        for share`,
+      [phone, email ?? null],
     );
     return found.rows[0]?.id ?? null;
   }
