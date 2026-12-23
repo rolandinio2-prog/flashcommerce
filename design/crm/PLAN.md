@@ -85,3 +85,19 @@ design-validator: APROBADO, con observaciones leves.
 - Corregido: la casilla del checkout ahora tiene radio 8, y la ficha del contacto tiene un botón «Cerrar» de 44 × 44.
 - Comprobado: el chip «Sin permiso» usa $piedra sobre $fondo, con un contraste de unos 5,6:1.
 - Para la etapa 1, antes del código: el estado vacío de `Promociones` y lo que pasa al tocar «Quitar», con la inicial y el color de cada tienda y la fila FastPay en una sección aparte; y la ficha de un contacto sin permiso.
+
+## Paso a código
+
+### Etapa 1, Contactos (2026-12-22)
+
+La sección «Contactos» de Administración la usan el administrador y el encargado: `admin-contacts.tsx`, API `staff/contacts`, migración `20261231001900_store_contacts_v1.sql`.
+- Los pedidos se leen en el momento, por celular, y no cuentan los cancelados. La tabla `fastpay_store_contacts` guarda solo lo que agrega la tienda: contactos a mano, etiquetas y la nota.
+- Al eliminar una cuenta FastPay se borran las fichas con su celular en todas las tiendas.
+
+Decisión del usuario (2026-12-22): el permiso de promociones, que incluye la casilla del checkout y «Mi cuenta → Promociones», sale con la etapa 2, cuando funcione la baja por BAJA. Así no se publica una promesa que el código todavía no cumple.
+
+Desvíos respecto del diseño, hasta la etapa 2:
+- No se muestran la columna «Promociones», el filtro «Con permiso» ni la sección «Promociones» de la ficha.
+- El historial muestra solo pedidos; los mensajes llegan con los envíos.
+- La nota se guarda con el botón «Guardar nota», y cada etiqueta se quita con su botón «Quitar etiqueta».
+- El formulario no lleva el texto sobre el permiso.

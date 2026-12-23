@@ -2478,3 +2478,36 @@ export function changeSellerPlan(plan:string){return apiRequest<SellerPlan>(PLAN
 export function createPlanPayment(phone?:string,upgradeTo?:string){return apiRequest<PlanPayment>(PLAN+'/payments',{method:'POST',body:JSON.stringify({...(phone?{phone}:{}),...(upgradeTo?{upgrade:true,plan:upgradeTo}:{})})});}
 export function getPlanPayment(id:string,signal?:AbortSignal){return apiRequest<PlanPayment>(`${PLAN}/payments/${encodeURIComponent(id)}`,{cache:'no-store',signal});}
 export function simulatePlanPaymentPaid(id:string){return apiRequest<PlanPayment>(`${PLAN}/payments/${encodeURIComponent(id)}/simulate-paid`,{method:'POST',body:'{}'});}
+
+// CRM stage 1 (design/crm/PLAN.md): Administración → Contactos.
+export type StoreContactFilter = "ALL" | "INACTIVE_60";
+export interface StoreContactSummary { phone: string; name: string; orders: number; lastOrderAt: string | null; tags: string[] }
+export interface StoreContactDetail {
+  phone: string;
+  name: string;
+  email: string | null;
+  note: string | null;
+  tags: string[];
+  addedByStore: boolean;
+  orders: number;
+  lastOrderAt: string | null;
+  history: { orderNumber: string; total: number; orderType: string; status: string; createdAt: string }[];
+}
+
+export function getStoreContacts(filter: StoreContactFilter, q: string, signal?: AbortSignal): Promise<{ counts: { all: number; inactive60: number }; total: number; contacts: StoreContactSummary[] }> {
+  const params = new URLSearchParams({ filter });
+  if (q.trim()) params.set("q", q.trim());
+  return apiRequest(`/api/v1/staff/contacts?${params}`, { signal });
+}
+
+export function getStoreContact(phone: string, signal?: AbortSignal): Promise<StoreContactDetail> {
+  return apiRequest(`/api/v1/staff/contacts/${encodeURIComponent(phone)}`, { signal });
+}
+
+export function createStoreContact(input: { firstName: string; lastName: string; phone: string; email?: string; tags?: string[]; note?: string }): Promise<StoreContactDetail> {
+  return apiRequest("/api/v1/staff/contacts", { method: "POST", body: JSON.stringify(input) });
+}
+
+export function updateStoreContact(phone: string, input: { tags?: string[]; note?: string }): Promise<StoreContactDetail> {
+  return apiRequest(`/api/v1/staff/contacts/${encodeURIComponent(phone)}`, { method: "PATCH", body: JSON.stringify(input) });
+}

@@ -4,6 +4,8 @@ import { StaffDeliveryZonesController } from './staff-delivery-zones.controller'
 import { StaffDeliveryZonesService } from './staff-delivery-zones.service';
 import { StaffCommercialLinksController } from './staff-commercial-links.controller';
 import { StaffCommercialLinksService } from './staff-commercial-links.service';
+import { StaffContactsController } from './staff-contacts.controller';
+import { StaffContactsService } from './staff-contacts.service';
 import { Module } from '@nestjs/common';
 
 import { StaffController } from './staff.controller';
@@ -22,6 +24,7 @@ import { StaffDriverService } from './staff-driver.service';
     StaffBranchLocationController,
     StaffDeliveryZonesController,
     StaffCommercialLinksController,
+    StaffContactsController,
     StaffController,
     StaffDriverController,
     StaffTrackingController,
@@ -31,6 +34,7 @@ import { StaffDriverService } from './staff-driver.service';
     StaffBranchLocationService,
     StaffDeliveryZonesService,
     StaffCommercialLinksService,
+    StaffContactsService,
     StaffService,
     StaffDriverService,
     StaffSessionGuard,
