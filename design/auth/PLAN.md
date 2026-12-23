@@ -59,6 +59,16 @@ Segunda fila, y=5300:
 | Inicio, con acceso a la cuenta (propuesta) | l6SNQB |
 | Checkout, con acceso a la cuenta (propuesta) | Ydk0b |
 
+Tercera fila, y=8800, código por correo (2026-12-22):
+
+| Pantalla | Nodo |
+|---|---|
+| Ingresar, por correo | H1422 |
+| Código de ingreso, por correo | Rv8JK |
+| Completa tus datos, por correo | PBFMW |
+
+Ingresar y Completa tus datos, por correo, miden más de 844 px porque la pantalla se desplaza.
+
 `Inicio` (EV2df) y `Checkout` (Y8JFN), ya aprobadas, no se tocaron: las dos propuestas son copias.
 
 Componentes: `Botón Google` (tA1m7) y `Botón Apple` (BxxmG).
@@ -200,6 +210,8 @@ Al volver, el carrito y el checkout quedan como estaban.
 - Ingreso en computadora.
 
 ## Notas de validación
+
+- Código por correo (2026-12-22, H1422, Rv8JK, PBFMW): APROBADO, sin FAIL. Avisos: los enlaces de Términos y Privacidad miden 20 px en el dibujo, pero en código ya tienen 44 px (`.legal a` en `account.module.css`); con el teclado abierto, «Crear mi cuenta» no debe quedar tapado; «Confirmar código» desactivado tiene poco contraste, como en la pantalla por SMS. El diseño se dibujó después del código, que ya coincidía con estos textos.
 - Primera vuelta (2026-12-15): RECHAZADO por flujo y textos. Faltaban estados del código, el final de eliminar la cuenta y el acceso desde otras pantallas.
 - Segunda vuelta (2026-12-15): APROBADO CON OBSERVACIONES. Después se corrigió el subrayado de los enlaces legales y se aplicaron las demás observaciones. El validador no volvió a revisar esos últimos cambios.
 - No se revisó a 360 px ni el foco de teclado: se hará en el código.
