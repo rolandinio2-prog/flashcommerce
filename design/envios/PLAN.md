@@ -87,6 +87,20 @@ El área tiene su propio documento en `design/web/fastpay-web.pen` y en `design/
 - **Sumar a una flota:** la flota escribe el celular y el repartidor recibe una invitación en su app («El Correcaminos te invitó»). La acepta o la rechaza. Nadie queda en una flota sin aceptar.
 - **Cuenta para depósitos:** es una sola por persona. FastPay la verifica una vez, y todas sus flotas le depositan ahí en el corte diario.
 
+## E2, turnos (decisiones del 2026-12-23)
+
+- **Sin nadie en turno:** el despacho automático ofrece el envío solo a quien está en turno y disponible. Si no hay nadie, el pedido queda sin repartidor, la tienda ve «Nadie en turno» y puede asignarlo a mano a cualquier repartidor activo de su flota.
+- **Fin del turno:** lo termina el repartidor con «Terminar turno». Si la app no manda ubicación durante 15 minutos y no hay un envío en curso, el turno se cierra solo.
+- **Ubicación en turno sin envío:** se guarda solo la última posición, sin recorrido. El recorrido se guarda solo durante un envío y se borra a los 90 días, como hoy.
+- **Privacidad:** la política dice hoy que la ubicación se envía «mientras lleva un pedido». El PR de código de E2 cambia ese texto (skill `fc-textos-legales`), y el abogado lo revisa antes de publicarlo.
+
+### E2 en Pencil (2026-12-23, pendiente de aprobación)
+
+- App repartidor (`design/app/fastpay-app.pen`, fila y=4200): `Entregas, fuera de turno` MB894, `Entregas, en turno` nO0Nc, `Entregas, en pausa` B3M3fi, `Entregas, turno cerrado sin señal` S0PiTO, `Entregas, sin permiso de ubicación` j2fzi, `Entregas con envío, en turno` MHrOO. El chip de la cabecera («GPS activo») pasa a mostrar el estado del turno.
+- Web (`design/web/fastpay-web.pen`): `Ops, envíos, nadie en turno` P9w0Sw y `Ops, envíos, repartidores en turno` i1nAy (copias de S189u con el aviso y la sección «Repartidores»).
+- Estados, iguales en la app y en Ops: «Disponible» (verde), «En entrega» y «En pausa» (gris), «Fuera de turno» (gris, sin ícono).
+- Validación: design-validator, «aprobado con observaciones», sin FAIL. Se corrigieron sus 4 avisos: «En entrega» gris en las dos apps, el chip «Fuera de turno» ya no usa el ícono de pausa, la sucursal entra en una línea y el consejo de la pausa ya no repite el texto. Los avisos de recorte de `ctx.problems` eran medidas viejas; las capturas muestran todo en su lugar.
+
 ## Pendiente de decidir
 
 - Cómo se cobra el plan de flota: un monto fijo o un porcentaje. El usuario lo decide antes de E6.

@@ -27978,6 +27978,2336 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "P9w0Sw",
+          "x": 1540,
+          "y": 2020,
+          "name": "Ops, envíos, nadie en turno",
+          "width": 1440,
+          "height": 1180,
+          "fill": "$fondo",
+          "clip": true,
+          "children": [
+            {
+              "id": "JcJEJ",
+              "type": "ref",
+              "ref": "ZPR7f",
+              "name": "Franja",
+              "height": "fill_container",
+              "descendants": {
+                "tyQ0q": {
+                  "fill": "$primario-suave"
+                },
+                "dI8CN": {
+                  "fill": "$primario-texto"
+                },
+                "EIvFW": {
+                  "fill": "$primario-texto",
+                  "fontWeight": "600"
+                },
+                "sFXzk": {
+                  "content": "1"
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "A3mATa",
+              "name": "Contenido",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 20,
+              "padding": [
+                24,
+                28
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "dwfWM",
+                  "name": "Encabezado",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "hDYXi",
+                      "name": "Título",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "w11kO",
+                          "name": "Envíos",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 26,
+                          "fontWeight": "700",
+                          "content": "Envíos"
+                        },
+                        {
+                          "type": "text",
+                          "id": "epazH",
+                          "name": "Pedidos de la tienda y e",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "Pedidos de la tienda y encargos de clientes que lleva un repartidor."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "uCWxH",
+                      "name": "Botón Nuevo envío",
+                      "height": 44,
+                      "fill": "$primario",
+                      "cornerRadius": 12,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        18
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "z6d29x",
+                          "name": "Ícono plus",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "plus",
+                          "fill": "$blanco"
+                        },
+                        {
+                          "type": "text",
+                          "id": "S0pFlx",
+                          "name": "Nuevo envío",
+                          "fill": "$blanco",
+                          "fontFamily": "Poppins",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "Nuevo envío"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "IvKkY",
+                  "name": "Secciones",
+                  "width": "fill_container",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "A0ky7j",
+                      "name": "Sec Envíos",
+                      "height": 44,
+                      "fill": "$tinta",
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "jr793",
+                          "name": "Envíos",
+                          "fill": "$blanco",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Envíos"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "gP9oW",
+                      "name": "Sec Efectivo de repartidores",
+                      "height": 44,
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "LhmBw",
+                          "name": "Efectivo de repartidores",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Efectivo de repartidores"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ZF4t7",
+                      "name": "Sec Clientes",
+                      "height": 44,
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "khio6",
+                          "name": "Clientes",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Clientes"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "S4dNC3",
+                      "name": "Sec Tarifas",
+                      "height": 44,
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "F8Tb0P",
+                          "name": "Tarifas",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Tarifas"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "N6QlxO",
+                      "name": "Sec Cobros a clientes",
+                      "height": 44,
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "wuZD4",
+                          "name": "Cobros a clientes",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Cobros a clientes"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "dniQu",
+                      "name": "Sec Pagos a repartidores",
+                      "height": 44,
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "b4fwS",
+                          "name": "Pagos a repartidores",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Pagos a repartidores"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "d5wov",
+                  "name": "Aviso nadie en turno",
+                  "width": "fill_container",
+                  "fill": "$primario-suave",
+                  "cornerRadius": 14,
+                  "gap": 16,
+                  "padding": [
+                    16,
+                    20
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "i2fNHO",
+                      "name": "Ícono aviso",
+                      "width": 24,
+                      "height": 24,
+                      "library": "lucide",
+                      "icon": "user-x",
+                      "fill": "$primario-texto"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "FHPTj",
+                      "name": "Texto aviso",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "M7bHg",
+                          "name": "Título aviso",
+                          "fill": "$primario-texto",
+                          "fontFamily": "Poppins",
+                          "fontSize": 15,
+                          "fontWeight": "700",
+                          "content": "Nadie de tu flota está en turno"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Z8sML",
+                          "name": "Detalle aviso",
+                          "width": "fill_container",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "El pedido #74 espera repartidor. Asígnalo a mano a un repartidor activo o pide a alguien que empiece su turno.",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "s9srvV",
+                      "name": "Botón Asignar repartidor",
+                      "height": 44,
+                      "fill": "$primario",
+                      "cornerRadius": 12,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        18
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "GtTI3",
+                          "name": "Ícono asignar",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "user-plus",
+                          "fill": "$blanco"
+                        },
+                        {
+                          "type": "text",
+                          "id": "W5kOjN",
+                          "name": "Asignar repartidor",
+                          "fill": "$blanco",
+                          "fontFamily": "Poppins",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "Asignar repartidor"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "CIPFU",
+                  "name": "Resumen",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "K7bmkI",
+                      "name": "Dato Esperan repartidor",
+                      "width": "fill_container",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "padding": [
+                        16,
+                        20
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "W5bJo",
+                          "name": "Esperan repartidor",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Esperan repartidor"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ksVMB",
+                          "name": "1",
+                          "fill": "$primario-texto",
+                          "fontFamily": "Poppins",
+                          "fontSize": 26,
+                          "fontWeight": "700",
+                          "content": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "vkxEx",
+                      "name": "Dato En camino",
+                      "width": "fill_container",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "padding": [
+                        16,
+                        20
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "p59Ns",
+                          "name": "En camino",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Con repartidor"
+                        },
+                        {
+                          "type": "text",
+                          "id": "oWG3M",
+                          "name": "2",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 26,
+                          "fontWeight": "700",
+                          "content": "0"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "t9ikc4",
+                      "name": "Dato Entregados hoy",
+                      "width": "fill_container",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "padding": [
+                        16,
+                        20
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "kdLyg",
+                          "name": "Entregados hoy",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Entregados hoy"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Vqay7",
+                          "name": "12",
+                          "fill": "$ok",
+                          "fontFamily": "Poppins",
+                          "fontSize": 26,
+                          "fontWeight": "700",
+                          "content": "12"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "J5Gr7",
+                      "name": "Dato Efectivo por rendir",
+                      "width": "fill_container",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "padding": [
+                        16,
+                        20
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Z6LqP",
+                          "name": "Efectivo por rendir",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Efectivo por rendir"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Tax9w",
+                          "name": "Bs 296",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 26,
+                          "fontWeight": "700",
+                          "content": "Bs 296"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Dov3j",
+                  "name": "Tabla envíos",
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 14,
+                  "layout": "vertical",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Q5w9UK",
+                      "name": "Cabecera tabla",
+                      "width": "fill_container",
+                      "height": 44,
+                      "fill": "$fondo",
+                      "gap": 16,
+                      "padding": [
+                        0,
+                        20
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "FYyO2",
+                          "name": "Pedido",
+                          "width": 90,
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 12,
+                          "fontWeight": "600",
+                          "content": "Pedido",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "tocry",
+                          "name": "Destino",
+                          "width": "fill_container",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 12,
+                          "fontWeight": "600",
+                          "content": "Destino",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ybuRs",
+                          "name": "Cliente",
+                          "width": 280,
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 12,
+                          "fontWeight": "600",
+                          "content": "Cliente",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "wj6IA",
+                          "name": "Repartidor",
+                          "width": 170,
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 12,
+                          "fontWeight": "600",
+                          "content": "Repartidor",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "M1Ut2",
+                          "name": "Estado",
+                          "width": 170,
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 12,
+                          "fontWeight": "600",
+                          "content": "Estado",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "xSNpv",
+                          "name": "Cobro",
+                          "width": 110,
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 12,
+                          "fontWeight": "600",
+                          "content": "Cobro",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "GQwL2",
+                      "name": "Envío #74",
+                      "width": "fill_container",
+                      "height": 64,
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "gap": 16,
+                      "padding": [
+                        0,
+                        20
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "I9CbTQ",
+                          "name": "#74",
+                          "width": 90,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "700",
+                          "content": "#74",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "GzszH",
+                          "name": "Calle Libertad 310, Equi",
+                          "width": "fill_container",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Calle Libertad 310, Equipetrol",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "NEBV4",
+                          "name": "Carla Pérez",
+                          "width": 280,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Carla Pérez",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "t9mvJD",
+                          "name": "Sin asignar",
+                          "width": 170,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Nadie en turno",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "w06YO4",
+                          "name": "Estado #74",
+                          "width": 170,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "LgR62",
+                              "name": "Chip #74",
+                              "fill": "$primario-suave",
+                              "cornerRadius": 8,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "kuhEt",
+                                  "name": "Esperando repartidor",
+                                  "fill": "$primario-texto",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 12,
+                                  "fontWeight": "600",
+                                  "content": "Esperando repartidor"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "Y4he0",
+                          "name": "Cobro 74",
+                          "width": 110,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "QR en revisión",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "kD9V5",
+                      "name": "Envío #66",
+                      "width": "fill_container",
+                      "height": 64,
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "gap": 16,
+                      "padding": [
+                        0,
+                        20
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "k7JNSL",
+                          "name": "#66",
+                          "width": 90,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "700",
+                          "content": "#66",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "nX0cF",
+                          "name": "Barrio Sirari, calle 7",
+                          "width": "fill_container",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Barrio Sirari, calle 7",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Z3UZXa",
+                          "name": "Jorge Vaca",
+                          "width": 280,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Jorge Vaca",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ur3wW",
+                          "name": "Carlos Marin",
+                          "width": 170,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Carlos Marin",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "wDdEC",
+                          "name": "Estado #66",
+                          "width": 170,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "PCIJc",
+                              "name": "Chip #66",
+                              "fill": "#E6F2EC",
+                              "cornerRadius": 8,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "mrdio",
+                                  "name": "Llegó al destino",
+                                  "fill": "$ok",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 12,
+                                  "fontWeight": "600",
+                                  "content": "Entregado"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "r4AgU1",
+                          "name": "Bs 90",
+                          "width": 110,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Bs 90",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Vn68G",
+                  "name": "Repartidores ahora",
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 14,
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ZAE3h",
+                      "name": "Cabecera repartidores",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "padding": [
+                        18,
+                        20
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "rKgOm",
+                          "name": "Título repartidores",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "content": "Repartidores"
+                        },
+                        {
+                          "type": "text",
+                          "id": "K1RHpa",
+                          "name": "Ayuda repartidores",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Solo quien está en turno y disponible recibe envíos nuevos. Fuera de turno, la flota no ve su ubicación."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ONMst",
+                      "name": "Fila Carlos Marin",
+                      "width": "fill_container",
+                      "height": 64,
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "gap": 16,
+                      "padding": [
+                        0,
+                        20
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "TfrQQ",
+                          "name": "Nombre Carlos Marin",
+                          "width": 280,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "Carlos Marin",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "CbjRN",
+                          "name": "Estado Carlos Marin",
+                          "width": 170,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "pA7AN",
+                              "name": "Chip Carlos Marin",
+                              "fill": "$fondo",
+                              "cornerRadius": 8,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "LhPq7",
+                                  "name": "Chip texto Carlos Marin",
+                                  "fill": "$piedra",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 12,
+                                  "fontWeight": "600",
+                                  "content": "Fuera de turno"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "P6Jsn",
+                          "name": "Detalle Carlos Marin",
+                          "width": "fill_container",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Terminó su turno a las 13:40",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "USKbR",
+                      "name": "Fila Rolando Soliz",
+                      "width": "fill_container",
+                      "height": 64,
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "gap": 16,
+                      "padding": [
+                        0,
+                        20
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "umHB3",
+                          "name": "Nombre Rolando Soliz",
+                          "width": 280,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "Rolando Soliz",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "O3db86",
+                          "name": "Estado Rolando Soliz",
+                          "width": 170,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "W3GBA",
+                              "name": "Chip Rolando Soliz",
+                              "fill": "$fondo",
+                              "cornerRadius": 8,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "FIqPG",
+                                  "name": "Chip texto Rolando Soliz",
+                                  "fill": "$piedra",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 12,
+                                  "fontWeight": "600",
+                                  "content": "Fuera de turno"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "U3aZWo",
+                          "name": "Detalle Rolando Soliz",
+                          "width": "fill_container",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Turno cerrado: sin ubicación durante 15 minutos",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "LLQeF",
+                      "name": "Fila Luis Gutiérrez",
+                      "width": "fill_container",
+                      "height": 64,
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "gap": 16,
+                      "padding": [
+                        0,
+                        20
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "jelHU",
+                          "name": "Nombre Luis Gutiérrez",
+                          "width": 280,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "Luis Gutiérrez",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "MogZc",
+                          "name": "Estado Luis Gutiérrez",
+                          "width": 170,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "eT6JB",
+                              "name": "Chip Luis Gutiérrez",
+                              "fill": "$fondo",
+                              "cornerRadius": 8,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "i2IGPy",
+                                  "name": "Chip texto Luis Gutiérrez",
+                                  "fill": "$piedra",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 12,
+                                  "fontWeight": "600",
+                                  "content": "Fuera de turno"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "OVaGu",
+                          "name": "Detalle Luis Gutiérrez",
+                          "width": "fill_container",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "No empezó turno hoy",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "i1nAy",
+          "x": 3100,
+          "y": 2020,
+          "name": "Ops, envíos, repartidores en turno",
+          "width": 1440,
+          "height": 1180,
+          "fill": "$fondo",
+          "clip": true,
+          "children": [
+            {
+              "id": "aQlD1",
+              "type": "ref",
+              "ref": "ZPR7f",
+              "name": "Franja",
+              "height": "fill_container",
+              "descendants": {
+                "tyQ0q": {
+                  "fill": "$primario-suave"
+                },
+                "dI8CN": {
+                  "fill": "$primario-texto"
+                },
+                "EIvFW": {
+                  "fill": "$primario-texto",
+                  "fontWeight": "600"
+                },
+                "sFXzk": {
+                  "content": "2"
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "O9hF7l",
+              "name": "Contenido",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 20,
+              "padding": [
+                24,
+                28
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "nIqcZ",
+                  "name": "Encabezado",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "k3MUF2",
+                      "name": "Título",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "wToLM",
+                          "name": "Envíos",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 26,
+                          "fontWeight": "700",
+                          "content": "Envíos"
+                        },
+                        {
+                          "type": "text",
+                          "id": "jDAV6",
+                          "name": "Pedidos de la tienda y e",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "Pedidos de la tienda y encargos de clientes que lleva un repartidor."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "odxu5",
+                      "name": "Botón Nuevo envío",
+                      "height": 44,
+                      "fill": "$primario",
+                      "cornerRadius": 12,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        18
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "Z6nYX0",
+                          "name": "Ícono plus",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "plus",
+                          "fill": "$blanco"
+                        },
+                        {
+                          "type": "text",
+                          "id": "D8hzWI",
+                          "name": "Nuevo envío",
+                          "fill": "$blanco",
+                          "fontFamily": "Poppins",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "Nuevo envío"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "f575w",
+                  "name": "Secciones",
+                  "width": "fill_container",
+                  "gap": 6,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "sCCGE",
+                      "name": "Sec Envíos",
+                      "height": 44,
+                      "fill": "$tinta",
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "bMsPT",
+                          "name": "Envíos",
+                          "fill": "$blanco",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Envíos"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "FcIiC",
+                      "name": "Sec Efectivo de repartidores",
+                      "height": 44,
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "qisT7",
+                          "name": "Efectivo de repartidores",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Efectivo de repartidores"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "I3ofX",
+                      "name": "Sec Clientes",
+                      "height": 44,
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Tw7pD",
+                          "name": "Clientes",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Clientes"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "d596aC",
+                      "name": "Sec Tarifas",
+                      "height": 44,
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "T2gU9",
+                          "name": "Tarifas",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Tarifas"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "B2s8t",
+                      "name": "Sec Cobros a clientes",
+                      "height": 44,
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "OpVpg",
+                          "name": "Cobros a clientes",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Cobros a clientes"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "S8lDw",
+                      "name": "Sec Pagos a repartidores",
+                      "height": 44,
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "WyLNQ",
+                          "name": "Pagos a repartidores",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Pagos a repartidores"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "t50nkC",
+                  "name": "Resumen",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "v2nNQZ",
+                      "name": "Dato Esperan repartidor",
+                      "width": "fill_container",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "padding": [
+                        16,
+                        20
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "kFgY7",
+                          "name": "Esperan repartidor",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Esperan repartidor"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Inqzm",
+                          "name": "1",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 26,
+                          "fontWeight": "700",
+                          "content": "0"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "QVbnp",
+                      "name": "Dato En camino",
+                      "width": "fill_container",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "padding": [
+                        16,
+                        20
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Lf4Ca",
+                          "name": "En camino",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Con repartidor"
+                        },
+                        {
+                          "type": "text",
+                          "id": "yxt7L",
+                          "name": "2",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 26,
+                          "fontWeight": "700",
+                          "content": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PKNKT",
+                      "name": "Dato Entregados hoy",
+                      "width": "fill_container",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "padding": [
+                        16,
+                        20
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "H64OL",
+                          "name": "Entregados hoy",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Entregados hoy"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ZfMao",
+                          "name": "12",
+                          "fill": "$ok",
+                          "fontFamily": "Poppins",
+                          "fontSize": 26,
+                          "fontWeight": "700",
+                          "content": "12"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OB3FD",
+                      "name": "Dato Efectivo por rendir",
+                      "width": "fill_container",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "layout": "vertical",
+                      "gap": 4,
+                      "padding": [
+                        16,
+                        20
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "l1jRfS",
+                          "name": "Efectivo por rendir",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "500",
+                          "content": "Efectivo por rendir"
+                        },
+                        {
+                          "type": "text",
+                          "id": "iTKBr",
+                          "name": "Bs 296",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 26,
+                          "fontWeight": "700",
+                          "content": "Bs 296"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "nQk3I",
+                  "name": "Tabla envíos",
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 14,
+                  "layout": "vertical",
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "vWSIo",
+                      "name": "Cabecera tabla",
+                      "width": "fill_container",
+                      "height": 44,
+                      "fill": "$fondo",
+                      "gap": 16,
+                      "padding": [
+                        0,
+                        20
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "wqjLJ",
+                          "name": "Pedido",
+                          "width": 90,
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 12,
+                          "fontWeight": "600",
+                          "content": "Pedido",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "a8oPk",
+                          "name": "Destino",
+                          "width": "fill_container",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 12,
+                          "fontWeight": "600",
+                          "content": "Destino",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "DRIkq",
+                          "name": "Cliente",
+                          "width": 280,
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 12,
+                          "fontWeight": "600",
+                          "content": "Cliente",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "x9jUX",
+                          "name": "Repartidor",
+                          "width": 170,
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 12,
+                          "fontWeight": "600",
+                          "content": "Repartidor",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "byQh7",
+                          "name": "Estado",
+                          "width": 170,
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 12,
+                          "fontWeight": "600",
+                          "content": "Estado",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "DwNv0",
+                          "name": "Cobro",
+                          "width": 110,
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 12,
+                          "fontWeight": "600",
+                          "content": "Cobro",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "l22CI",
+                      "name": "Envío #70",
+                      "width": "fill_container",
+                      "height": 64,
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "gap": 16,
+                      "padding": [
+                        0,
+                        20
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Nh7nY",
+                          "name": "#70",
+                          "width": 90,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "700",
+                          "content": "#70",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "SKu0E",
+                          "name": "Av. San Martín 1450",
+                          "width": "fill_container",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Av. San Martín 1450",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "T6zuLH",
+                          "name": "Ana Rojas",
+                          "width": 280,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Ana Rojas",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "y85D5O",
+                          "name": "Carlos Marin",
+                          "width": 170,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Carlos Marin",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "c1PGWb",
+                          "name": "Estado #70",
+                          "width": 170,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "PM8bM",
+                              "name": "Chip #70",
+                              "fill": "$fondo",
+                              "cornerRadius": 8,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "VABLm",
+                                  "name": "Va a recoger",
+                                  "fill": "$tinta",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 12,
+                                  "fontWeight": "600",
+                                  "content": "Va a recoger"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "bvyiP",
+                          "name": "Pagado",
+                          "width": 110,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Pagado",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "NNzYw",
+                      "name": "Envío #68",
+                      "width": "fill_container",
+                      "height": 64,
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "gap": 16,
+                      "padding": [
+                        0,
+                        20
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "wywAY",
+                          "name": "#68",
+                          "width": 90,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "700",
+                          "content": "#68",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "V2pwwE",
+                          "name": "Calle Las Palmeras 245",
+                          "width": "fill_container",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Calle Las Palmeras 245",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "BCody",
+                          "name": "Farmacia Central",
+                          "width": 280,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Farmacia Central",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "B1M0wt",
+                          "name": "Rolando Soliz",
+                          "width": 170,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Rolando Soliz",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "g210oK",
+                          "name": "Estado #68",
+                          "width": 170,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "oSVLl",
+                              "name": "Chip #68",
+                              "fill": "$fondo",
+                              "cornerRadius": 8,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "idnFj",
+                                  "name": "En camino",
+                                  "fill": "$tinta",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 12,
+                                  "fontWeight": "600",
+                                  "content": "En camino"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "WRZSd",
+                          "name": "Bs 66",
+                          "width": 110,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Bs 66",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "AeBdA",
+                      "name": "Envío #66",
+                      "width": "fill_container",
+                      "height": 64,
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "gap": 16,
+                      "padding": [
+                        0,
+                        20
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "thYJr",
+                          "name": "#66",
+                          "width": 90,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "700",
+                          "content": "#66",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "bc6nQ",
+                          "name": "Barrio Sirari, calle 7",
+                          "width": "fill_container",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Barrio Sirari, calle 7",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "jMFTS",
+                          "name": "Jorge Vaca",
+                          "width": 280,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Jorge Vaca",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "q4srT",
+                          "name": "Carlos Marin",
+                          "width": 170,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Carlos Marin",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "tOuyp",
+                          "name": "Estado #66",
+                          "width": 170,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "e2mZA",
+                              "name": "Chip #66",
+                              "fill": "#E6F2EC",
+                              "cornerRadius": 8,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "tLEmC",
+                                  "name": "Llegó al destino",
+                                  "fill": "$ok",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 12,
+                                  "fontWeight": "600",
+                                  "content": "Entregado"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "wOkMJ",
+                          "name": "Bs 90",
+                          "width": 110,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Bs 90",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "s8DtaA",
+                  "name": "Repartidores ahora",
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 14,
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "j56VPn",
+                      "name": "Cabecera repartidores",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "padding": [
+                        18,
+                        20
+                      ],
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "kk9ai",
+                          "name": "Título repartidores",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "content": "Repartidores"
+                        },
+                        {
+                          "type": "text",
+                          "id": "O7Md8",
+                          "name": "Ayuda repartidores",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Solo quien está en turno y disponible recibe envíos nuevos. Fuera de turno, la flota no ve su ubicación."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "dJgVc",
+                      "name": "Fila Carlos Marin",
+                      "width": "fill_container",
+                      "height": 64,
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "gap": 16,
+                      "padding": [
+                        0,
+                        20
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "za9k4",
+                          "name": "Nombre Carlos Marin",
+                          "width": 280,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "Carlos Marin",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "in9WZ",
+                          "name": "Estado Carlos Marin",
+                          "width": 170,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "FiY5D",
+                              "name": "Chip Carlos Marin",
+                              "fill": "$fondo",
+                              "cornerRadius": 8,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "tLW8f",
+                                  "name": "Chip texto Carlos Marin",
+                                  "fill": "$tinta",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 12,
+                                  "fontWeight": "600",
+                                  "content": "En entrega"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "AGbJU",
+                          "name": "Detalle Carlos Marin",
+                          "width": "fill_container",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Lleva el pedido #70",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "nIdmt",
+                      "name": "Fila Rolando Soliz",
+                      "width": "fill_container",
+                      "height": 64,
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "gap": 16,
+                      "padding": [
+                        0,
+                        20
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "x1G0lM",
+                          "name": "Nombre Rolando Soliz",
+                          "width": 280,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "Rolando Soliz",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "hJqqD",
+                          "name": "Estado Rolando Soliz",
+                          "width": 170,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "m09F3c",
+                              "name": "Chip Rolando Soliz",
+                              "fill": "$fondo",
+                              "cornerRadius": 8,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "N5XmWD",
+                                  "name": "Chip texto Rolando Soliz",
+                                  "fill": "$tinta",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 12,
+                                  "fontWeight": "600",
+                                  "content": "En entrega"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "Y97GE",
+                          "name": "Detalle Rolando Soliz",
+                          "width": "fill_container",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Lleva el pedido #68",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "j2L3v",
+                      "name": "Fila Luis Gutiérrez",
+                      "width": "fill_container",
+                      "height": 64,
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "gap": 16,
+                      "padding": [
+                        0,
+                        20
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "qVYkS",
+                          "name": "Nombre Luis Gutiérrez",
+                          "width": 280,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "Luis Gutiérrez",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "z1UAF",
+                          "name": "Estado Luis Gutiérrez",
+                          "width": 170,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "EYzJ6",
+                              "name": "Chip Luis Gutiérrez",
+                              "fill": "$fondo",
+                              "cornerRadius": 8,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "hBxUY",
+                                  "name": "Chip texto Luis Gutiérrez",
+                                  "fill": "$tinta",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 12,
+                                  "fontWeight": "600",
+                                  "content": "En pausa"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "j07DNy",
+                          "name": "Detalle Luis Gutiérrez",
+                          "width": "fill_container",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "En pausa desde las 15:20",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "s5dyaW",
+                      "name": "Fila Miguel Arce",
+                      "width": "fill_container",
+                      "height": 64,
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "top": 1
+                      },
+                      "gap": 16,
+                      "padding": [
+                        0,
+                        20
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Cxk1S",
+                          "name": "Nombre Miguel Arce",
+                          "width": 280,
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "Miguel Arce",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Yn3V2",
+                          "name": "Estado Miguel Arce",
+                          "width": 170,
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "dS80B",
+                              "name": "Chip Miguel Arce",
+                              "fill": "$ok-suave",
+                              "cornerRadius": 8,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "vwZtm",
+                                  "name": "Chip texto Miguel Arce",
+                                  "fill": "$ok",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 12,
+                                  "fontWeight": "600",
+                                  "content": "Disponible"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "GPblO",
+                          "name": "Detalle Miguel Arce",
+                          "width": "fill_container",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "En turno desde las 14:05",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },
