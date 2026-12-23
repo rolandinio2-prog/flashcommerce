@@ -7,7 +7,11 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { sign } from 'jsonwebtoken';
 
+import { DatabaseService } from '../core/database/database.service';
 import { DeliveryMonitorService } from './delivery-monitor.service';
+
+/** The page renews the pass before it expires; the grace covers a slow renewal. */
+const LISTENER_GRACE_SECONDS = 60;
 
 const REALTIME_SESSION_TTL_SECONDS = 300;
 
@@ -17,6 +21,8 @@ export class DeliveryMonitorRealtimeSessionService {
     private readonly configService: ConfigService,
 
     private readonly deliveryMonitorService: DeliveryMonitorService,
+
+    private readonly database: DatabaseService,
   ) {}
 
   async createSession(principal: StaffSessionPrincipal): Promise<{
@@ -67,6 +73,22 @@ export class DeliveryMonitorRealtimeSessionService {
         'Delivery monitor Realtime signing is not configured',
       );
     }
+
+    // E0 (design/envios/PLAN.md): only sessions with the monitor open receive the broadcasts.
+    await this.database.query(
+      `with purge as (
+         delete from public.delivery_monitor_listeners where expires_at < now() - interval '1 hour'
+       )
+       insert into public.delivery_monitor_listeners (session_id, tenant_id, branch_id, expires_at)
+       values ($1::uuid, $2::uuid, $3::uuid, now() + make_interval(secs => $4::int))
+       on conflict (session_id) do update set expires_at = excluded.expires_at`,
+      [
+        principal.sessionId,
+        scope.tenantId,
+        scope.branchId,
+        ttl + LISTENER_GRACE_SECONDS,
+      ],
+    );
 
     const topic = `delivery-monitor:${scope.tenantId}:${scope.branchId}:session:${principal.sessionId}`;
 
