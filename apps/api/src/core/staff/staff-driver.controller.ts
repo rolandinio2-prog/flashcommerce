@@ -48,6 +48,37 @@ export class StaffDriverController {
     return this.staffDriverService.createBranchDriver(request.staff, body);
   }
 
+  @Post('invitations')
+  inviteDriver(
+    @Req() request: StaffAuthenticatedRequest,
+    @Body()
+    body: {
+      phone?: unknown;
+      firstName?: unknown;
+      lastName?: unknown;
+      payMode?: unknown;
+      payValue?: unknown;
+    },
+  ) {
+    return this.staffDriverService.inviteDriver(request.staff, body);
+  }
+
+  @Post('invitations/:id/resend')
+  resendInvitation(
+    @Req() request: StaffAuthenticatedRequest,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    return this.staffDriverService.resendInvitation(request.staff, id);
+  }
+
+  @Post('invitations/:id/cancel')
+  cancelInvitation(
+    @Req() request: StaffAuthenticatedRequest,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    return this.staffDriverService.cancelInvitation(request.staff, id);
+  }
+
   @Patch(':driverId/profile')
   updateDriverProfile(
     @Req() request: StaffAuthenticatedRequest,

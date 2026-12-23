@@ -156,7 +156,7 @@ export async function driverOpenRows(
        from public.driver_ledger_entries e
        join public.delivery_drivers dr on dr.id=e.driver_id
        join public.tenants t on t.id=e.tenant_id
-       left join public.driver_bank_accounts a on a.driver_id=dr.id
+       left join public.driver_bank_accounts a on a.person_id=dr.person_id
       where e.payout_item_id is null and e.entry_date <= $1::date
       group by dr.id, dr.display_name, t.id, t.name, a.bank, a.account_number, a.status
       order by t.name, dr.display_name`,
@@ -229,8 +229,9 @@ export async function addDriversToBatch(
   for (const r of rows) {
     const it = await c.query<{ id: string }>(
       `insert into public.payout_items (batch_id, tenant_id, driver_id, sales, commission, amount, bank, account_type, account_number, holder_name, holder_document)
-       select $1::uuid, $2::uuid, a.driver_id, $4::numeric, $5::numeric, $6::numeric, a.bank, a.account_type, a.account_number, a.holder_name, a.holder_document
-         from public.driver_bank_accounts a where a.driver_id=$3::uuid and a.status='CONFIRMED'
+       select $1::uuid, $2::uuid, $3::uuid, $4::numeric, $5::numeric, $6::numeric, a.bank, a.account_type, a.account_number, a.holder_name, a.holder_document
+         from public.driver_bank_accounts a
+        where a.person_id=(select person_id from public.delivery_drivers where id=$3::uuid) and a.status='CONFIRMED'
        returning id::text`,
       [batchId, r.tenantId, r.driverId, r.earnings, r.cash, r.amount],
     );
@@ -273,7 +274,7 @@ export async function driverEarnings(
     [driverId],
   );
   const account = await c.query<Record<string, string>>(
-    'select bank, account_type, account_number, status from public.driver_bank_accounts where driver_id=$1::uuid',
+    'select bank, account_type, account_number, status from public.driver_bank_accounts where person_id=(select person_id from public.delivery_drivers where id=$1::uuid)',
     [driverId],
   );
   const history = await c.query<Record<string, string>>(

@@ -60,6 +60,7 @@ function playNoticeAlert() {
 
 import DriverWorkspace from './driver-workspace';
 import {FlashApiError} from '../../lib/flash-api';
+import type { DriverFleetLink } from "./driver-fleets-card";
 import DriverTrackingMap from "./driver-tracking-map";
 import { formatMoney } from "@/lib/money";
 import { resolveDriverLocation, readTrackingIntent } from "@/lib/driver-tracking-state";
@@ -143,9 +144,16 @@ function getDriverLabel(
 
 export function DriverSessionClient({
   tenantCode,
+  fleet,
 }: {
   tenantCode: string;
+  fleet?: DriverFleetLink;
 }) {
+  // Nothing to restore counts as restored; only read in effects, so the server render is not affected.
+  const [restored, setRestored] = useState(
+    () => typeof window !== "undefined" && !readSessionStorage(SESSION_STORAGE_KEY),
+  );
+  const signingOutRef = useRef(false);
   const routeRequestInFlightRef = useRef(false);
   const [resumeDeliveryId, setResumeDeliveryId] = useState<string | null>(null);
 
@@ -291,6 +299,7 @@ export function DriverSessionClient({
       } finally {
         if (!cancelled) {
           setLoading(false);
+          setRestored(true);
         }
       }
     }
@@ -1302,12 +1311,22 @@ export function DriverSessionClient({
     setSelectedDeliveryId(null);
     setDeliveriesMessage("");
     setMessage("Sesión cerrada.");
+    if (fleet) {
+      signingOutRef.current = true;
+      fleet.onSignedOut();
+    }
     } catch { setMessage("No se pudo cerrar la sesión. Intenta de nuevo."); }
     finally { setLoading(false); }
   }
 
   const authenticated =
     session !== null;
+
+  // With a fleet session (E1), there is no code and password form: an ended session goes back to «Elegir flota».
+  const fleetExpired = Boolean(fleet) && restored && !authenticated && !loading;
+  useEffect(() => {
+    if (fleetExpired && !signingOutRef.current) fleet?.onExpired();
+  }, [fleetExpired, fleet]);
 
   const selectedDelivery =
     selectedDeliveryId
@@ -1333,9 +1352,9 @@ export function DriverSessionClient({
 
   return <main className="driver-shell"><section className="driver-card">
     {authenticated&&!session.driver.passwordChangeRequired&&appHeader}
-    {!authenticated ? <div className="fp-auth"><div className="fp-auth-brand"><strong>FastPay</strong><span>Repartidor</span></div><h1>Hola, ingresa para ver tus entregas</h1><form onSubmit={validateAccess}><div><label htmlFor="driver-code">Código de repartidor</label><input id="driver-code" value={driverCode} onChange={e=>setDriverCode(e.target.value.toUpperCase())} autoComplete="username" autoCapitalize="characters" autoCorrect="off" spellCheck={false} disabled={loading}/></div><div><label htmlFor="driver-password">Contraseña</label><div className="fp-password"><input id="driver-password" type={passwordVisible?'text':'password'} autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} disabled={loading}/><button type="button" disabled={loading} aria-label={passwordVisible?'Ocultar contraseña':'Ver contraseña'} onClick={()=>setPasswordVisible(v=>!v)}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>{passwordVisible?'Ocultar':'Ver'}</button></div></div>{message&&<p className="fp-info" role="alert">{message}</p>}<div className="fp-auth-footer"><button className="fp-primary" disabled={loading} aria-busy={loading}>{loading?'Ingresando…':'Iniciar sesión'}</button><p className="fp-auth-help">¿No tienes código? Pídelo a la tienda donde trabajas.</p></div></form></div>
+    {!authenticated ? fleet ? null : <div className="fp-auth"><div className="fp-auth-brand"><strong>FastPay</strong><span>Repartidor</span></div><h1>Hola, ingresa para ver tus entregas</h1><form onSubmit={validateAccess}><div><label htmlFor="driver-code">Código de repartidor</label><input id="driver-code" value={driverCode} onChange={e=>setDriverCode(e.target.value.toUpperCase())} autoComplete="username" autoCapitalize="characters" autoCorrect="off" spellCheck={false} disabled={loading}/></div><div><label htmlFor="driver-password">Contraseña</label><div className="fp-password"><input id="driver-password" type={passwordVisible?'text':'password'} autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} disabled={loading}/><button type="button" disabled={loading} aria-label={passwordVisible?'Ocultar contraseña':'Ver contraseña'} onClick={()=>setPasswordVisible(v=>!v)}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>{passwordVisible?'Ocultar':'Ver'}</button></div></div>{message&&<p className="fp-info" role="alert">{message}</p>}<div className="fp-auth-footer"><button className="fp-primary" disabled={loading} aria-busy={loading}>{loading?'Ingresando…':'Iniciar sesión'}</button><p className="fp-auth-help">¿No tienes código? Pídelo a la tienda donde trabajas.</p></div></form></div>
     : session.driver.passwordChangeRequired ? <div className="fp-auth"><div className="fp-auth-brand"><strong>FastPay</strong><span>Repartidor</span></div><h1>Crea tu contraseña</h1><p className="fp-auth-note">La contraseña que te dio la tienda es temporal. Crea una que solo tú conozcas.</p><form onSubmit={savePersonalPassword}><div><label htmlFor="driver-new-password">Nueva contraseña</label><div className="fp-password"><input id="driver-new-password" type={newPasswordVisible?'text':'password'} autoComplete="new-password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} disabled={loading} aria-describedby="driver-password-rules"/><button type="button" disabled={loading} aria-label={newPasswordVisible?'Ocultar contraseñas':'Ver contraseñas'} onClick={()=>setNewPasswordVisible(v=>!v)}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>{newPasswordVisible?'Ocultar':'Ver'}</button></div></div><div><label htmlFor="driver-confirm-password">Repite la contraseña</label><input id="driver-confirm-password" type={newPasswordVisible?'text':'password'} autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} disabled={loading}/></div><ul className="fp-rules" id="driver-password-rules" aria-label="Tu contraseña necesita">{([['Al menos 10 caracteres',newPassword.length>=10],['Una letra',/[A-Za-z]/.test(newPassword)],['Un número',/\d/.test(newPassword)]] as const).map(([t,ok])=><li key={t} className={ok?'ok':undefined}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/>{ok&&<path d="m8 12 3 3 5-6"/>}</svg>{t}<span className="sr-only">{ok?': cumple':': falta'}</span></li>)}</ul>{message&&<p className="fp-info" role="alert">{message}</p>}<div className="fp-auth-footer"><button className="fp-primary" disabled={loading} aria-busy={loading}>{loading?'Guardando…':'Guardar mi contraseña'}</button><button type="button" className="fp-secondary" disabled={loading} onClick={()=>void closeSession()}>Cerrar sesión</button></div></form></div>
-    : <DriverWorkspace session={session} items={activeDeliveries} loading={deliveriesLoading||loading} busyId={deliveryActionBusyId} needsRefresh={actionNeedsRefresh} message={deliveriesMessage} notice={message} selectedId={selectedDeliveryId} tracking={trackingActive} trackingMessage={trackingMessage} lastLocationAt={visibleDriverLocation?.capturedAt} onRefresh={()=>loadActiveDeliveries(token)} onAction={runDeliveryLifecycleAction} onCash={collectDeliveryCash} onDeliver={completeDeliveryWithPod} onSelect={selectDeliveryForTracking} onStartGPS={startTracking} onStopGPS={()=>stopTracking()} onLogout={closeSession} openRequest={openRequest} loadNotices={()=>getDriverNotices(token)} apiToken={token} incoming={incoming} header={appHeader} onIncoming={(open)=>{const id=incoming?.deliveryId;setIncoming(null);if(open&&id)setOpenRequest((r)=>({id,seq:(r?.seq??0)+1}));}} map={<>
+    : <DriverWorkspace session={session} items={activeDeliveries} loading={deliveriesLoading||loading} busyId={deliveryActionBusyId} needsRefresh={actionNeedsRefresh} message={deliveriesMessage} notice={message} selectedId={selectedDeliveryId} tracking={trackingActive} trackingMessage={trackingMessage} lastLocationAt={visibleDriverLocation?.capturedAt} onRefresh={()=>loadActiveDeliveries(token)} onAction={runDeliveryLifecycleAction} onCash={collectDeliveryCash} onDeliver={completeDeliveryWithPod} onSelect={selectDeliveryForTracking} onStartGPS={startTracking} onStopGPS={()=>stopTracking()} onLogout={closeSession} fleets={fleet} openRequest={openRequest} loadNotices={()=>getDriverNotices(token)} apiToken={token} incoming={incoming} header={appHeader} onIncoming={(open)=>{const id=incoming?.deliveryId;setIncoming(null);if(open&&id)setOpenRequest((r)=>({id,seq:(r?.seq??0)+1}));}} map={<>
        {selectedDelivery&&(visibleDriverLocation||selectedDelivery.branchOrigin)?<DriverTrackingMap tenantCode={session.tenant.code} pickupName={pickupName(selectedDelivery,session.tenant.name)} deliveryId={selectedDelivery.delivery.id} currentLocation={visibleDriverLocation} branchOrigin={selectedDelivery.branchOrigin??null} destination={selectedDelivery.destination.location} baseRoute={visibleMapRoute?.baseRoute??null} journey={visibleMapRoute?.journey??null} navigation={visibleMapRoute?.navigation??null}/>:<p className="fp-info">Inicia el GPS para mostrar tu posición y la ruta.</p>}
        {visibleMapRoute?.navigation.distanceMeters!=null&&visibleMapRoute.navigation.durationSeconds!=null&&<div className="routeMetrics"><div><span>Distancia restante</span><strong>{(visibleMapRoute.navigation.distanceMeters/1000).toFixed(1)} km</strong></div><div><span>Tiempo restante estimado</span><strong>{Math.ceil(visibleMapRoute.navigation.durationSeconds/60)} min</strong></div></div>}{driverMapMessage&&<p className="fp-muted" role="status">{driverMapMessage}</p>}
      </>}/> }

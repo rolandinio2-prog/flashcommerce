@@ -36,6 +36,7 @@ import { StoreAccountService } from './store-account.service';
     PhoneSignInService,
     StoreAccountService,
   ],
-  exports: [CustomerSessionService],
+  // PhoneCodeService and its sender also sign drivers in (FastPay Envíos E1).
+  exports: [CustomerSessionService, PhoneCodeSender, PhoneCodeService],
 })
 export class CustomerAccountModule {}

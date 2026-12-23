@@ -183,3 +183,43 @@
 .fp-notice-body{margin:0;font-size:15px;line-height:1.4;color:var(--tinta)}.fp-notices .fp-notice .fp-muted{margin:0;font-size:13px;color:var(--piedra)}
 .fp-notices .fp-notice .fp-primary{min-height:48px;border-radius:14px;font-size:16px;font-weight:600;margin:0;width:100%}
 .fp-notices .fp-notices-refresh{margin:0;min-height:48px;border-radius:14px;border-color:var(--linea);color:var(--tinta);font-size:16px}.fp-notices-refresh svg{width:18px;height:18px}
+/* FastPay Envíos E1 (fastpay-app.pen ZYBvx, YozmY, K1vzY, QOZzk, ySaCl, nJd7k): phone sign-in and fleets. */
+.fp-plain{display:inline-flex;justify-content:center;align-items:center;width:100%;min-height:52px;padding:12px 16px;border:1px solid var(--linea);border-radius:14px;background:var(--blanco);color:var(--tinta);font:600 16px DriverPoppins,Arial,sans-serif}
+.fp-plain:disabled,.fp-dark:disabled{opacity:.55}
+.fp-dark{display:inline-flex;justify-content:center;align-items:center;width:100%;min-height:44px;padding:10px 16px;border:0;border-radius:14px;background:var(--tinta);color:var(--blanco);font:600 16px DriverPoppins,Arial,sans-serif}
+.fp-link{min-height:44px;padding:0 4px;border:0;background:none;color:var(--primario-texto);font:600 15px DriverPoppins,Arial,sans-serif}
+.fp-auth .fp-auth-footer .fp-link{justify-self:center}
+.fp-auth-back{align-self:flex-start;border:1px solid var(--linea);border-radius:999px;width:44px}
+.fp-phone-field{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;border:1.5px solid var(--borde-campo);border-radius:12px;background:var(--blanco)}
+.fp-phone-field span{font:500 17px DriverPoppins,Arial,sans-serif;color:var(--tinta)}
+.fp-auth .fp-phone-field input{height:52px;padding:0;border:0;border-radius:0}
+.fp-phone-field:focus-within{outline:2px solid var(--tinta);outline-offset:2px}
+.fp-field-help{margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--piedra)}
+.fp-code-boxes{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.fp-code-boxes span{display:grid;place-items:center;height:56px;border:1.5px solid var(--borde-campo);border-radius:12px;background:var(--blanco);font:600 22px DriverPoppins,Arial,sans-serif;color:var(--tinta);font-variant-numeric:tabular-nums}
+.fp-code-boxes span.on{border-color:var(--primario)}
+.fp-auth .fp-code-boxes input{position:absolute;inset:0;height:100%;opacity:0;font-size:16px}
+.fp-code-boxes:focus-within span.on{outline:2px solid var(--tinta);outline-offset:2px}
+.fp-code-warning{margin:0;padding:12px 14px;border-radius:12px;background:var(--fondo);font-size:14px;line-height:1.4;color:var(--tinta)}
+.fp-invite{display:grid;gap:8px;padding:16px;border-radius:20px;background:var(--primario-suave)}
+.fp-invite h2{margin:0;font-size:16px;font-weight:700;color:var(--tinta)}
+.fp-invite p{margin:0;font-size:14px;line-height:1.4;color:var(--piedra)}
+.fp-invite>div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.fp-invite .fp-plain{min-height:44px}
+.fp-fleets{display:grid;gap:10px;margin:0;padding:0;border:0}
+.fp-fleets label{display:flex;align-items:center;gap:12px;min-height:64px;margin:0;padding:12px 14px;border:1px solid var(--linea);border-radius:14px;background:var(--blanco);cursor:pointer}
+.fp-fleets label.on{border:1.5px solid var(--tinta)}
+.fp-fleets label>span:nth-child(2){display:grid;flex:1;gap:2px}
+.fp-fleets strong{font-size:16px;color:var(--tinta)}
+.fp-fleets small{font-size:13px;color:var(--piedra)}
+.fp-auth .fp-fleets input{width:22px;height:22px;accent-color:var(--tinta);flex-shrink:0}
+.fp-avatar{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;background:var(--fondo);font-size:14px;font-weight:600;color:var(--tinta);flex-shrink:0}
+.fp-my-fleets{padding:12px 16px}
+.fp-my-fleets h2{margin:4px 0;font-size:14px;font-weight:500;color:var(--piedra)}
+.fp-my-fleets ul{margin:0;padding:0;list-style:none}
+.fp-my-fleets li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;border-top:1px solid var(--linea);font-size:16px;font-weight:600;color:var(--tinta)}
+.fp-my-fleets li:first-child{border-top:0}
+.fp-chip-now{padding:4px 10px;border-radius:8px;background:var(--fondo);color:var(--ok);font-size:13px;font-weight:600}
+.fp-switch-fleet{border-radius:20px}
+.fp-auth .fp-auth-footer .fp-primary{white-space:normal;overflow-wrap:anywhere}
+.fp-switch-note{margin:0;font-size:14px;line-height:1.4;text-align:center}

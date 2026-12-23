@@ -473,6 +473,16 @@ export class DeliveryOpsService {
           );
         }
 
+        // FastPay Envíos E1: the person carries a delivery of another fleet (trigger on delivery_assignments).
+        if (
+          error instanceof Error &&
+          error.message.includes('DRIVER_BUSY_OTHER_FLEET')
+        ) {
+          throw new ConflictException(
+            'Este repartidor está entregando un pedido de otra flota. Elige otro o espera a que termine.',
+          );
+        }
+
         throw error;
       }
 

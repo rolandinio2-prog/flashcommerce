@@ -114,3 +114,38 @@ El área tiene su propio documento en `design/web/fastpay-web.pen` y en `design/
   - el número tenía un espacio de más.
 
   Las marcas de recorte que pone Pencil en K1vzY y QOZzk no se ven en las capturas.
+
+### E1 en código (2026-12-23, rama `feat/envios-e1`)
+
+- Migración `20261231002200_driver_people_fleets_v1.sql`:
+  - `delivery_driver_people`: la persona, con su celular y la flota con la que trabaja ahora.
+  - `delivery_drivers.person_id`: cada flota mantiene su propia fila, con su pago, sus sucursales y su historial.
+  - `delivery_driver_person_sessions`: las sesiones de ingreso con celular.
+  - `delivery_driver_invitations`: las invitaciones.
+  - `driver_bank_accounts.person_id`: una sola cuenta bancaria por persona.
+  - Cada repartidor existente recibe su propia persona, sin celular. No se unen filas solo porque coincida el celular escrito por la tienda: la revisión de seguridad lo marcó y lo prohíbe fc-auth-seguridad §3. Un repartidor antiguo pasa al ingreso con celular cuando una flota lo invita y él acepta.
+- Un envío a la vez entre flotas:
+  - `delivery_driver_free_v1` deja fuera del despacho automático a quien lleva un envío de otra flota o eligió otra flota.
+  - El trigger de `delivery_assignments` rechaza `DRIVER_BUSY_OTHER_FLEET` en cualquier camino. En Ops, ese rechazo se muestra como un 409 con un mensaje claro.
+- API:
+  - Ingreso: `driver/auth/phone/status|code|verify`, con el propósito de código `DRIVER_LOGIN`. El código de un comprador no abre la app del repartidor.
+  - Flotas: `driver/fleets` (ver, aceptar o rechazar invitaciones, `start`, `leave` y `logout`).
+  - Tienda: `staff/drivers/invitations` (invitar, `resend` y `cancel`).
+- App repartidor: `DriverPhoneGate` (ZYBvx, YozmY, K1vzY, nJd7k) y «Mis flotas» en Mi cuenta (QOZzk, ySaCl).
+- Tienda: en Equipo › Repartidores, el formulario «Invitar repartidor», las filas de invitados y «Retirar» (zdUnk).
+- Desvíos:
+  - Mientras el ingreso con celular esté apagado (producción sin `CUSTOMER_CODE_PROVIDER`), la app y la tienda siguen con código y contraseña. Se cambia solo cuando el envío de SMS está activo.
+  - «Reenviar» no manda un SMS. Pone la invitación otra vez arriba en la app; un aviso por SMS costaría y no está decidido.
+  - «Editar datos» de un repartidor invitado sigue pidiendo carnet y placa, como antes.
+- Validación del código: APROBADO CON OBSERVACIONES. Se corrigieron tres cosas:
+  - el foco visible con el código completo;
+  - la confirmación al cancelar una invitación;
+  - los nombres de flota largos en el botón.
+
+  Se dejan a propósito, como desvíos de zdUnk:
+  - la columna «Cuenta para depósitos», que ya existía y sirve a la tienda;
+  - los estados «Disponible» y «En entrega» en lugar de «Activo».
+- Revisión de seguridad:
+  - Hallazgo: la migración unía filas por un celular sin verificar.
+  - Corrección: ahora cada fila antigua recibe su propia persona.
+  - Consecuencia: si la tienda invita a un repartidor antiguo, se crea una fila nueva en su flota. La tienda retira la anterior.

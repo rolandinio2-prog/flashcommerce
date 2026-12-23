@@ -39,7 +39,7 @@ test('admin team: create an operator, show credentials, deactivate', async ({ pa
 
     await page.goto('/admin/drivers');
     await expect(page).toHaveURL(/section=team&team=drivers/);
-    await expect(page.getByRole('form', { name: 'Nuevo repartidor' })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('form', { name: /^(Invitar repartidor|Nuevo repartidor)$/ })).toBeVisible({ timeout: 20_000 });
     expect(errors).toEqual([]);
   } finally {
     await fixture.dispose();

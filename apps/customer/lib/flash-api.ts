@@ -1237,12 +1237,55 @@ export function setDeliveryDriverPayRule(driverId: string, payMode: "NONE" | "FI
   });
 }
 
+/** FastPay Envíos E1: a driver invited by phone who has not answered yet. */
+export type DeliveryDriverInvitation = {
+  id: string;
+  phone: string;
+  displayName: string;
+  payMode: string;
+  payValue: number;
+  sentAt: string;
+};
+
 export function getDeliveryAdminDrivers(): Promise<{
   tenantCode: string;
   branchCode: string;
   drivers: DeliveryAdminDriverSummary[];
+  /** Sent by the API since FastPay Envíos E1. */
+  invitations?: DeliveryDriverInvitation[];
 }> {
   return apiRequest("/api/v1/staff/drivers");
+}
+
+/** Whether drivers can sign in with their phone; without it the store still creates codes and passwords. */
+export async function getDriverPhoneSignIn(): Promise<boolean> {
+  try {
+    const r = await apiRequest<{ phoneSignIn?: boolean }>("/api/v1/driver/auth/phone/status");
+    return r.phoneSignIn === true;
+  } catch {
+    return false;
+  }
+}
+
+export function inviteDeliveryDriver(input: {
+  phone: string;
+  firstName: string;
+  lastName: string;
+  payMode: "NONE" | "FIXED_PER_DELIVERY" | "PERCENT_OF_FEE";
+  payValue: number;
+}) {
+  return apiRequest<{ drivers: DeliveryAdminDriverSummary[]; invitations?: DeliveryDriverInvitation[] }>(
+    "/api/v1/staff/drivers/invitations",
+    { method: "POST", body: JSON.stringify(input) },
+  );
+}
+
+export function resendDriverInvitation(id: string) {
+  return apiRequest(`/api/v1/staff/drivers/invitations/${encodeURIComponent(id)}/resend`, { method: "POST" });
+}
+
+export function cancelDriverInvitation(id: string) {
+  return apiRequest(`/api/v1/staff/drivers/invitations/${encodeURIComponent(id)}/cancel`, { method: "POST" });
 }
 
 export function createDeliveryAdminDriver(input: {

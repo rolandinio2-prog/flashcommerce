@@ -965,3 +965,109 @@ export type DriverEarnings = {
 
 export const getDriverEarnings = (token: string) =>
   payoutRequest<DriverEarnings>(token, "/earnings", { method: "GET" }, "No se pudieron cargar tus ganancias.");
+
+/* FastPay Envíos E1: sign-in with the phone and an SMS code, and the driver's fleets. */
+
+export type DriverFleetKind = "STORE" | "COURIER";
+
+export type DriverFleets = {
+  person: { phone: string | null; displayName: string };
+  activeDriverId: string | null;
+  deliveryInProgress: { orderNumber: string; fleetName: string } | null;
+  fleets: Array<{
+    driverId: string;
+    name: string;
+    kind: DriverFleetKind;
+    branchName: string | null;
+    drivers: number;
+    payMode: string;
+    payValue: number;
+  }>;
+  invitations: Array<{
+    id: string;
+    fleetName: string;
+    kind: DriverFleetKind;
+    branchName: string | null;
+    payMode: string;
+    payValue: number;
+  }>;
+};
+
+export type DriverCodeSent = {
+  channel: string;
+  resendInSeconds: number;
+  expiresInSeconds: number;
+  testCode?: string;
+};
+
+async function driverJson<T>(
+  path: string,
+  init: { method?: "GET" | "POST"; token?: string; body?: unknown } = {},
+): Promise<T> {
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (init.body !== undefined) headers["Content-Type"] = "application/json";
+  if (init.token) headers.Authorization = `Bearer ${init.token}`;
+  let response: Response;
+  try {
+    response = await fetch(`${flashApiBase}${path}`, {
+      method: init.method ?? "GET",
+      headers,
+      body: init.body === undefined ? undefined : JSON.stringify(init.body),
+      cache: "no-store",
+    });
+  } catch {
+    throw new FlashApiError(0, "No hay conexión. Revisa tu internet e inténtalo otra vez.");
+  }
+  if (!response.ok) {
+    let message = "No pudimos completar la acción. Inténtalo otra vez.";
+    try {
+      const payload = (await response.json()) as { message?: unknown };
+      if (typeof payload.message === "string" && payload.message.trim()) message = payload.message.trim();
+    } catch {
+      // Keep the safe message.
+    }
+    throw new FlashApiError(response.status, message);
+  }
+  return (await response.json()) as T;
+}
+
+/** Whether the phone sign-in is on; with an older API or no network, the code and password one is used. */
+export async function getDriverPhoneSignIn(): Promise<boolean> {
+  try {
+    const r = await driverJson<{ phoneSignIn?: boolean }>("/driver/auth/phone/status");
+    return r.phoneSignIn === true;
+  } catch {
+    return false;
+  }
+}
+
+export const sendDriverCode = (phone: string) =>
+  driverJson<DriverCodeSent>("/driver/auth/phone/code", { method: "POST", body: { phone } });
+
+export const verifyDriverCode = (phone: string, code: string) =>
+  driverJson<{ accessToken: string; expiresAt: string }>("/driver/auth/phone/verify", {
+    method: "POST",
+    body: { phone, code },
+  });
+
+export const getDriverFleets = (token: string) => driverJson<DriverFleets>("/driver/fleets", { token });
+
+export const acceptDriverInvitation = (token: string, id: string) =>
+  driverJson<DriverFleets>(`/driver/fleets/invitations/${encodeURIComponent(id)}/accept`, { method: "POST", token });
+
+export const rejectDriverInvitation = (token: string, id: string) =>
+  driverJson<DriverFleets>(`/driver/fleets/invitations/${encodeURIComponent(id)}/reject`, { method: "POST", token });
+
+export const startDriverFleet = (token: string, driverId: string) =>
+  driverJson<DriverLoginResult>(`/driver/fleets/${encodeURIComponent(driverId)}/start`, { method: "POST", token });
+
+export const leaveDriverFleet = (token: string, driverId: string) =>
+  driverJson<DriverFleets>(`/driver/fleets/${encodeURIComponent(driverId)}/leave`, { method: "POST", token });
+
+export async function logoutDriverPerson(token: string): Promise<void> {
+  try {
+    await driverJson("/driver/fleets/logout", { method: "POST", token });
+  } catch {
+    // Signing out on the phone goes on even without network.
+  }
+}
