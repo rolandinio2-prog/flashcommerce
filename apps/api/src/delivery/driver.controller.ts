@@ -17,6 +17,7 @@ import { Throttle } from '@nestjs/throttler';
 import { PushService } from '../core/push/push.service';
 import { DriverDeliveryService } from './driver-delivery.service';
 import { DriverAccessGuard } from './driver-access.guard';
+import { DriverShiftService } from './driver-shift.service';
 import type { DriverAuthenticatedRequest } from './driver-access.guard';
 
 @Controller('driver')
@@ -25,7 +26,61 @@ export class DriverController {
   constructor(
     private readonly driverDeliveries: DriverDeliveryService,
     private readonly push: PushService,
+    private readonly shifts: DriverShiftService,
   ) {}
+
+  // E2 (design/envios/PLAN.md «E2, turnos»): the shift with the fleet of this credential.
+  @Get('shift')
+  getShift(@Req() request: DriverAuthenticatedRequest) {
+    const identity = this.requireOperationalIdentity(request);
+    return this.shifts.state(identity.tenantId, identity.driverId);
+  }
+
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Post('shift/start')
+  startShift(
+    @Body() body: { location?: unknown } | undefined,
+    @Req() request: DriverAuthenticatedRequest,
+  ) {
+    const identity = this.requireOperationalIdentity(request);
+    return this.shifts.start(
+      identity.tenantId,
+      identity.driverId,
+      body?.location,
+    );
+  }
+
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Post('shift/pause')
+  pauseShift(@Req() request: DriverAuthenticatedRequest) {
+    const identity = this.requireOperationalIdentity(request);
+    return this.shifts.pause(identity.tenantId, identity.driverId);
+  }
+
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Post('shift/resume')
+  resumeShift(@Req() request: DriverAuthenticatedRequest) {
+    const identity = this.requireOperationalIdentity(request);
+    return this.shifts.resume(identity.tenantId, identity.driverId);
+  }
+
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Post('shift/end')
+  endShift(@Req() request: DriverAuthenticatedRequest) {
+    const identity = this.requireOperationalIdentity(request);
+    return this.shifts.end(identity.tenantId, identity.driverId);
+  }
+
+  /** In shift without a delivery the app sends its position about once a minute; only the last is kept. */
+  @Throttle({ default: { limit: 12, ttl: 60_000 } })
+  @Post('shift/location')
+  shiftLocation(
+    @Body() body: unknown,
+    @Req() request: DriverAuthenticatedRequest,
+  ) {
+    const identity = this.requireOperationalIdentity(request);
+    return this.shifts.ping(identity.tenantId, identity.driverId, body);
+  }
 
   // M2: the driver app registers its push token after sign-in and removes it on sign-out.
   @Throttle({ default: { limit: 20, ttl: 60_000 } })

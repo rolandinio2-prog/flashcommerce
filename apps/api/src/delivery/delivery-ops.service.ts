@@ -1004,9 +1004,31 @@ export class DeliveryOpsService {
       driver_status: string;
       branch_status: string;
       active_assignments: number;
+      shift_status: 'ACTIVE' | 'PAUSED' | null;
+      shift_started_at: string | null;
+      shift_paused_at: string | null;
+      order_number: string | null;
+      busy_elsewhere: boolean;
+      last_end_reason: string | null;
+      last_ended_at: string | null;
     }>(
       `
           select
+            open_shift.status as shift_status,
+            open_shift.started_at::text as shift_started_at,
+            open_shift.paused_at::text as shift_paused_at,
+            (select o.order_number::text
+               from public.delivery_assignments a
+               join public.deliveries dl on dl.id = a.delivery_id
+               join public.orders o on o.id = dl.order_id
+              where a.driver_id = drv.id and a.status in ('ASSIGNED', 'ACCEPTED')
+              order by a.assigned_at desc limit 1) as order_number,
+            exists (select 1 from public.delivery_assignments a
+                      join public.delivery_drivers other on other.id = a.driver_id
+                     where other.person_id = drv.person_id and other.id <> drv.id
+                       and a.status in ('ASSIGNED', 'ACCEPTED')) as busy_elsewhere,
+            last_shift.end_reason as last_end_reason,
+            last_shift.ended_at::text as last_ended_at,
             drv.id::text,
             drv.code,
             drv.display_name,
@@ -1047,6 +1069,22 @@ export class DeliveryOpsService {
           ) active_work
             on true
 
+          left join lateral (
+            select s.status, s.started_at, s.paused_at
+              from public.delivery_driver_shifts s
+             where s.driver_id = drv.id and s.status <> 'ENDED'
+             limit 1
+          ) open_shift on true
+
+          left join lateral (
+            select s.end_reason, s.ended_at
+              from public.delivery_driver_shifts s
+             where s.driver_id = drv.id and s.status = 'ENDED'
+               and s.ended_at > now() - interval '24 hours'
+             order by s.ended_at desc
+             limit 1
+          ) last_shift on true
+
           where db.tenant_id = $1::uuid
             and db.branch_id = $2::uuid
 
@@ -1084,6 +1122,32 @@ export class DeliveryOpsService {
         branchStatus: row.branch_status,
 
         activeAssignments: row.active_assignments,
+
+        // E2: shift state for «Repartidores» in Ops › Envíos (Pencil P9w0Sw, i1nAy). A delivery with another
+        // fleet shows as «En entrega» without its order number.
+        shift: {
+          state:
+            row.order_number || row.busy_elsewhere
+              ? 'ON_DELIVERY'
+              : row.shift_status === 'ACTIVE'
+                ? 'AVAILABLE'
+                : row.shift_status === 'PAUSED'
+                  ? 'PAUSED'
+                  : 'OFF',
+          inShift: row.shift_status !== null,
+          startedAt: row.shift_started_at
+            ? new Date(row.shift_started_at).toISOString()
+            : null,
+          pausedAt: row.shift_paused_at
+            ? new Date(row.shift_paused_at).toISOString()
+            : null,
+          orderNumber: row.order_number,
+          lastEndReason: row.shift_status ? null : row.last_end_reason,
+          lastEndedAt:
+            row.shift_status || !row.last_ended_at
+              ? null
+              : new Date(row.last_ended_at).toISOString(),
+        },
       })),
     };
   }

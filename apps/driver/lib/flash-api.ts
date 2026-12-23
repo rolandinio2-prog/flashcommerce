@@ -1071,3 +1071,44 @@ export async function logoutDriverPerson(token: string): Promise<void> {
     // Signing out on the phone goes on even without network.
   }
 }
+
+// ---- FastPay Envíos E2: shifts (design/envios/PLAN.md «E2, turnos») -------------------------------------------
+
+export type DriverShift = {
+  status: "OFF" | "ACTIVE" | "PAUSED";
+  startedAt: string | null;
+  pausedAt: string | null;
+  /** The last shift with this fleet was closed because no location arrived for 15 minutes. */
+  closedForNoSignalAt: string | null;
+};
+
+export type DriverShiftPoint = { latitude: number; longitude: number; accuracyMeters?: number | null };
+
+export function getDriverShift(token: string) {
+  return driverJson<DriverShift>("/driver/shift", { token });
+}
+
+export function startDriverShift(token: string, location: DriverShiftPoint) {
+  return driverJson<DriverShift>("/driver/shift/start", { method: "POST", token, body: { location } });
+}
+
+export function pauseDriverShift(token: string) {
+  return driverJson<DriverShift>("/driver/shift/pause", { method: "POST", token, body: {} });
+}
+
+export function resumeDriverShift(token: string) {
+  return driverJson<DriverShift>("/driver/shift/resume", { method: "POST", token, body: {} });
+}
+
+export function endDriverShift(token: string) {
+  return driverJson<DriverShift>("/driver/shift/end", { method: "POST", token, body: {} });
+}
+
+/** In shift without a delivery: only the last position is kept. */
+export function sendDriverShiftLocation(token: string, location: DriverShiftPoint) {
+  return driverJson<{ recorded: boolean; shift: DriverShift }>("/driver/shift/location", {
+    method: "POST",
+    token,
+    body: location,
+  });
+}

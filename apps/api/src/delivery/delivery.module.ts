@@ -16,6 +16,8 @@ import { CourierCashService } from './courier/courier-cash.service';
 import { CourierCashController } from './courier/courier-cash.controller';
 import { DriverDeliveryService } from './driver-delivery.service';
 import { DriverLocationRetentionService } from './driver-location-retention.service';
+import { DriverShiftService } from './driver-shift.service';
+import { DriverShiftWatchService } from './driver-shift-watch.service';
 import { DeliveryOpsService } from './delivery-ops.service';
 import { DeliveryPublicTrackingService } from './delivery-public-tracking.service';
 import { DeliveryDispatchQueueService } from './delivery-dispatch-queue.service';
@@ -78,6 +80,8 @@ import { DeliveryMonitorRealtimeSessionService } from './delivery-monitor-realti
     DeliveryCheckoutService,
     DriverDeliveryService,
     DriverLocationRetentionService,
+    DriverShiftService,
+    DriverShiftWatchService,
     DriverPayoutAccountService,
     DeliveryOpsService,
     DeliveryPublicTrackingService,

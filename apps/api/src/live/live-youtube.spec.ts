@@ -49,7 +49,8 @@ describe('V4 YouTube helpers', () => {
     expect(
       verifyState(
         key,
-        s.replace(/.$/, (c) => (c === 'A' ? 'B' : 'A')),
+        // The first signature character always carries signature bits; the last one may not.
+        s.replace(/\.(.)/, (_m, c: string) => '.' + (c === 'A' ? 'B' : 'A')),
         now,
       ),
     ).toBeNull();

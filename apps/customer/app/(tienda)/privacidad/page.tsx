@@ -40,6 +40,7 @@ const sections: LegalSection[] = [
   { title: "Ubicación", body: [
     "Tu ubicación se pide solo para marcar dónde entregar, y puedes escribir la dirección sin compartirla.",
     "Mientras lleva un pedido, la app del repartidor envía su ubicación para que puedas seguir la entrega. Borramos ese recorrido a los 90 días.",
+    "Mientras el repartidor está en turno sin un pedido, guardamos solo su última posición para que su flota sepa dónde está, sin guardar su recorrido. Al terminar el turno la borramos.",
   ] },
   { title: "Lo que se guarda en tu dispositivo", body: [
     "Tu navegador o la app guardan tu carrito, tus pedidos recientes y tu sesión, para que no tengas que empezar de nuevo. No usamos herramientas de publicidad ni de seguimiento entre páginas.",

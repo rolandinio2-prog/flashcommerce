@@ -16,6 +16,7 @@ import {
 } from '../customer-account/phone-code.service';
 import type { Query } from '../payments/settlements/settlement-ledger';
 import type { DriverPerson } from './driver-person.guard';
+import { endOpenShift } from './driver-shift.service';
 
 /** The person's session: they choose or change their fleet with it. */
 const PERSON_SESSION_DAYS = 30;
@@ -327,6 +328,14 @@ export class DriverFleetService {
           'Ya no trabajas con esta flota. Elige otra.',
         );
       await this.assertNoDeliveryElsewhere(client, person.personId, driverId);
+      // E2: a shift with another fleet ends when the driver changes fleet.
+      await client.query(
+        `update public.delivery_driver_shifts
+            set status = 'ENDED', ended_at = now(), end_reason = 'SWITCHED_FLEET', paused_at = null,
+                last_latitude = null, last_longitude = null, last_accuracy_meters = null
+          where person_id = $1::uuid and driver_id <> $2::uuid and status <> 'ENDED'`,
+        [person.personId, driverId],
+      );
       await client.query(
         `update public.delivery_driver_credentials c set status = 'REVOKED', revoked_at = coalesce(revoked_at, now()),
                 updated_at = now()
@@ -382,6 +391,7 @@ export class DriverFleetService {
         throw new ConflictException(
           'Entrega el pedido en curso antes de salir de la flota.',
         );
+      await endOpenShift(client, person.personId, 'LEFT_FLEET', driverId);
       await client.query(
         `update public.delivery_drivers set status = 'INACTIVE', updated_at = now() where id = $1::uuid`,
         [driverId],
@@ -412,6 +422,7 @@ export class DriverFleetService {
         'update public.delivery_driver_person_sessions set revoked_at = now() where id = $1::uuid and revoked_at is null',
         [person.sessionId],
       );
+      await endOpenShift(client, person.personId, 'SIGNED_OUT');
       await client.query(
         `update public.delivery_driver_credentials c set status = 'REVOKED', revoked_at = coalesce(revoked_at, now()),
                 updated_at = now()
