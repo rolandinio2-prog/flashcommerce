@@ -85,3 +85,13 @@ design-validator: APROBADO, con observaciones leves.
 - Corregido: la casilla del checkout ahora tiene radio 8, y la ficha del contacto tiene un botón «Cerrar» de 44 × 44.
 - Comprobado: el chip «Sin permiso» usa $piedra sobre $fondo, con un contraste de unos 5,6:1.
 - Para la etapa 1, antes del código: el estado vacío de `Promociones` y lo que pasa al tocar «Quitar», con la inicial y el color de cada tienda y la fila FastPay en una sección aparte; y la ficha de un contacto sin permiso.
+
+### 2026-12-22, estados que faltaban
+
+Pantallas:
+- `fastpay-app.pen`: `Promociones` (Z3uY4) actualizada, con la inicial de cada tienda en su color y FastPay en una sección aparte. Nuevas: `Promociones, sin tiendas` (ZFpKH) y `Promociones, después de quitar` (ofdx4).
+- `fastpay-web.pen`: `Administración, contacto sin permiso` (O4CZmO), nueva.
+
+design-validator: APROBADO. Ya no queda ninguna observación de la revisión anterior.
+- Corregido: el chip «Sin permiso» de la fila seleccionada ahora tiene fondo $blanco.
+- Pencil avisa de recortes en algunos textos que pasan a una segunda línea, pero en las capturas se ven completos. Al programar, esos bloques no deben tener un alto fijo.
