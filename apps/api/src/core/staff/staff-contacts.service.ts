@@ -257,8 +257,8 @@ export class StaffContactsService {
     const { rows } = await this.database.query<{ id: string }>(
       `with ${ORDERS}
        insert into public.fastpay_store_contacts (tenant_id, phone, first_name, last_name, email, note, tags, source)
-       select $1::uuid, $2, $3, $4, $5, $6, $7::text[], 'MANUAL'
-        where not exists (select 1 from bought where phone = $2)
+       select $1::uuid, $2::text, $3::text, $4::text, $5::text, $6::text, $7::text[], 'MANUAL'
+        where not exists (select 1 from bought where phone = $2::text)
        on conflict (tenant_id, phone) do nothing
        returning id::text`,
       [tenant, phone, firstName, lastName, mail, note, tags],
@@ -286,9 +286,9 @@ export class StaffContactsService {
     const { rows } = await this.database.query<{ id: string }>(
       `with ${ORDERS}
        insert into public.fastpay_store_contacts (tenant_id, phone, tags, note, source)
-       select $1::uuid, $2, $3::text[], $4, 'ORDER'
-        where exists (select 1 from bought where phone = $2)
-          and not exists (select 1 from public.fastpay_store_contacts where tenant_id = $1::uuid and phone = $2)
+       select $1::uuid, $2::text, $3::text[], $4::text, 'ORDER'
+        where exists (select 1 from bought where phone = $2::text)
+          and not exists (select 1 from public.fastpay_store_contacts where tenant_id = $1::uuid and phone = $2::text)
        on conflict (tenant_id, phone) do nothing
        returning id::text`,
       [tenant, phone, tags, note],
@@ -296,10 +296,10 @@ export class StaffContactsService {
     if (!rows[0]) {
       const updated = await this.database.query(
         `update public.fastpay_store_contacts
-            set tags = case when $3 then $4::text[] else tags end,
-                note = case when $5 then $6 else note end,
+            set tags = case when $3::boolean then $4::text[] else tags end,
+                note = case when $5::boolean then $6::text else note end,
                 updated_at = now()
-          where tenant_id = $1::uuid and phone = $2`,
+          where tenant_id = $1::uuid and phone = $2::text`,
         [tenant, phone, hasTags, tags, hasNote, note],
       );
       if (!updated.rowCount) throw new NotFoundException('Contact not found');
