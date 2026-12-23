@@ -1,0 +1,87 @@
+# FastPay: contactos y promociones de cada tienda (CRM)
+
+Decidido con el usuario el 2026-12-22. Esta es la etapa 0: reglas y diseño. No hay código todavía.
+
+## Objetivo
+
+Que una tienda guarde a las personas que tuvieron contacto con ella, les dé seguimiento y les envíe promociones por WhatsApp, con un registro de cada envío. No es un CRM general: es lo que una tienda chica necesita para volver a venderle a quien ya le compró.
+
+## Decisiones
+
+- **Número de FastPay para promociones (opción A, 2026-12-22).** Las promociones salen de un número de WhatsApp de FastPay, distinto del que envía los códigos de ingreso. Así, si una tienda recibe muchas quejas, no se frenan los códigos. El texto nombra a la tienda. Cada tienda con su propio número (opción B) queda para la etapa 5.
+- **Cuenta de Meta a nombre de CleanCode**, con «FastPay» como nombre visible. La crea el administrador de la empresa.
+- **Orden de etapas:** 0 → 1 → 2. Las etapas 3 a 5 se deciden después de ver el uso.
+
+Pendientes del usuario, antes de la etapa 2:
+- quién paga los mensajes: una cantidad incluida en el plan y el resto aparte, o todo aparte;
+- qué planes incluyen contactos y promociones.
+
+## Reglas
+
+### Permiso por tienda
+- La casilla actual («promociones de FastPay») **no** sirve para las tiendas: es de FastPay. Compartir los datos con otra tienda sin permiso choca con la Ley 453 (art. 22) y con las reglas de WhatsApp.
+- Cada tienda pide su propio permiso, con una casilla **sin marcar**:
+  - en el checkout: «Quiero recibir promociones de {tienda} por WhatsApp.»;
+  - en «Mi cuenta → Promociones», donde el comprador ve cada tienda a la que dio permiso y puede quitarlo.
+- Se guarda quién, qué tienda, cuándo, desde dónde (checkout, cuenta o a mano por la tienda) y el texto que aceptó.
+- Para darse de baja basta responder «BAJA» al mensaje, o usar «Mi cuenta». La baja se aplica en ese momento y no se puede deshacer desde la tienda.
+- Un contacto agregado a mano por la tienda queda **sin permiso** hasta que la persona lo dé. La tienda puede guardarlo para su seguimiento, pero no enviarle promociones.
+- No se importan listas externas en la etapa 1.
+
+### Qué ve cada uno
+- La tienda ve solo a sus contactos: quienes le compraron, le dieron permiso o agregó ella. Nunca ve la cuenta FastPay completa ni otras tiendas de la persona.
+- El comprador ve en «Mi cuenta» qué tiendas pueden enviarle promociones.
+- Las cuentas que se eliminan borran también sus contactos y sus permisos en todas las tiendas.
+
+### WhatsApp
+- Solo se envían **plantillas aprobadas por Meta** de categoría marketing. El texto lleva el nombre de la tienda y termina con «Responde BAJA para no recibir más.».
+- Meta cobra cada mensaje de marketing. Antes de enviar, la tienda ve cuántos mensajes salen y cuánto cuestan.
+- Hay un límite diario por tienda y uno total del número. Si Meta baja la calidad del número, los envíos se frenan y se avisa al operador.
+- Los mensajes de cada envío se registran con su estado (enviado, entregado, leído o falló), que llega por el webhook de Meta.
+- Nunca se registran en los logs el número ni el texto de error del proveedor (igual que con los códigos).
+
+### Fuentes de contactos (etapa 1)
+| Fuente | Datos | Permiso |
+|---|---|---|
+| Pedido | nombre, celular | el de la casilla del checkout |
+| Cuenta FastPay que compró | nombre, celular, correo | el de la casilla o el de «Mi cuenta» |
+| A mano | lo que escriba la tienda | sin permiso |
+
+Los seguidores de la tienda y los recordatorios de vivos no son contactos: solo guardan el dispositivo, sin celular.
+
+## Textos legales (borrador; los revisa el abogado)
+- Privacidad, nuevo punto: «Si aceptas recibir promociones de una tienda, esa tienda puede enviarte mensajes por WhatsApp desde el número de FastPay. Puedes darte de baja cuando quieras respondiendo BAJA o en Mi cuenta.»
+- Términos para tiendas: la tienda solo envía promociones a quien dio permiso, no compra ni importa listas, y responde por el contenido de sus mensajes.
+- No se publican hasta que el código haga lo que dicen (skill `fc-textos-legales`).
+
+## Plantillas de WhatsApp para pedir a Meta (borrador)
+1. **Promoción con texto libre de la tienda:** «{tienda} tiene una promoción para ti: {texto}. Míralo aquí: {enlace}. Responde BAJA para no recibir más.»
+2. **Volvé a comprar:** «Hola {nombre}, en {tienda} tenemos novedades desde tu última compra. Míralas aquí: {enlace}. Responde BAJA para no recibir más.»
+
+Meta aprueba el texto con sus variables. La tienda solo completa las variables; el texto fijo no lo cambia.
+
+## Etapas
+| Etapa | Contenido | Tamaño |
+|---|---|---|
+| 0 | Este plan, el permiso por tienda, los textos y el diseño en Pencil | Chico |
+| 1 | Contactos: lista, ficha con historial, etiquetas, notas, agregar a mano | Mediano |
+| 2 | Envíos: destinatarios por etiqueta o última compra, plantilla, costo, programar, registro, baja | Grande |
+| 3 | Seguimiento: oportunidades con etapas y recordatorios para volver a contactar | Mediano |
+| 4 | Resultados: pedidos que salieron de cada envío | Chico o mediano |
+| 5 | Número propio de cada tienda (registro guiado de Meta) | Grande |
+
+## Pantallas
+`design/app/fastpay-app.pen` (comprador, 390 px) y `design/web/fastpay-web.pen` (tienda, 1440 px). Los nodos se anotan al dibujarlas.
+
+## Notas de validación
+
+### 2026-12-22, etapa 0
+
+Pantallas:
+- `fastpay-app.pen`: `Checkout, con promociones de la tienda` (g8nzin) y `Promociones` (Z3uY4).
+- `fastpay-web.pen`: `Administración, contactos` (q1PmT) y `Administración, contacto` (Er6U9).
+
+design-validator: APROBADO, con observaciones leves.
+- Corregido: la casilla del checkout ahora tiene radio 8, y la ficha del contacto tiene un botón «Cerrar» de 44 × 44.
+- Comprobado: el chip «Sin permiso» usa $piedra sobre $fondo, con un contraste de unos 5,6:1.
+- Para la etapa 1, antes del código: el estado vacío de `Promociones` y lo que pasa al tocar «Quitar», con la inicial y el color de cada tienda y la fila FastPay en una sección aparte; y la ficha de un contacto sin permiso.
