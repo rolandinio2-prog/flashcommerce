@@ -2639,6 +2639,15 @@ export class DriverDeliveryService {
 
       const location = locationResult.rows[0];
 
+      // E2: a delivery position also keeps the shift alive and is its last position.
+      await client.query(
+        `update public.delivery_driver_shifts
+            set last_seen_at = now(), last_latitude = $3::float8, last_longitude = $4::float8,
+                last_accuracy_meters = $5::numeric, last_location_at = now()
+          where tenant_id = $1::uuid and driver_id = $2::uuid and status <> 'ENDED'`,
+        [delivery.tenant_id, driverId, latitude, longitude, accuracyMeters],
+      );
+
       return {
         recorded: true,
 

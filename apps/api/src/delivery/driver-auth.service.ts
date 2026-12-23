@@ -203,6 +203,15 @@ export class DriverAuthService {
       [principal.tenantId, principal.credentialId],
     );
 
+    // E2: signing out ends the shift with this fleet; the fleet stops seeing the position.
+    await this.databaseService.query(
+      `update public.delivery_driver_shifts
+          set status = 'ENDED', ended_at = now(), end_reason = 'SIGNED_OUT', paused_at = null,
+              last_latitude = null, last_longitude = null, last_accuracy_meters = null
+        where tenant_id = $1::uuid and driver_id = $2::uuid and status <> 'ENDED'`,
+      [principal.tenantId, principal.driverId],
+    );
+
     return { loggedOut: true };
   }
 

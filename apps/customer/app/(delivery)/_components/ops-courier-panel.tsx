@@ -14,6 +14,7 @@ import {
   type CourierRequestSummary,
 } from "../_lib/courier-api";
 import { CashRemittances } from "./ops-courier-cash";
+import OpsCourierShifts from "./ops-courier-shifts";
 import { ClientStatements, DriverPayouts } from "./ops-courier-settlements";
 
 type Section = "NEW" | "LIST" | "CASH" | "CLIENTS" | "RATES" | "STATEMENTS" | "PAYOUTS";
@@ -34,7 +35,15 @@ function Field({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-export default function OpsCourierPanel({ canManage }: { canManage: boolean }) {
+export default function OpsCourierPanel({
+  canManage,
+  canSeeShifts = false,
+  canAssign = false,
+}: {
+  canManage: boolean;
+  canSeeShifts?: boolean;
+  canAssign?: boolean;
+}) {
   const [section, setSection] = useState<Section>("NEW");
   const [clients, setClients] = useState<CourierClient[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -91,6 +100,7 @@ export default function OpsCourierPanel({ canManage }: { canManage: boolean }) {
       </nav>
       {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">{error}</p>}
       {section === "NEW" && <NewRequest origin={origin} clients={clients.filter((c) => c.status === "ACTIVE")} />}
+      {section === "LIST" && canSeeShifts && <OpsCourierShifts canAssign={canAssign} />}
       {section === "LIST" && <RequestList />}
       {section === "CASH" && <CashRemittances />}
       {section === "CLIENTS" && <Clients origin={origin} clients={clients} onChanged={loadClients} />}

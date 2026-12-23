@@ -223,3 +223,13 @@
 .fp-switch-fleet{border-radius:20px}
 .fp-auth .fp-auth-footer .fp-primary{white-space:normal;overflow-wrap:anywhere}
 .fp-switch-note{margin:0;font-size:14px;line-height:1.4;text-align:center}
+/* FastPay Envíos E2: shift (Pencil MB894, nO0Nc, B3M3fi, S0PiTO, j2fzi, MHrOO). */
+.fp-shift-pill.active{color:var(--ok)}.fp-shift-pill.paused,.fp-shift-pill.off{color:var(--piedra)}.fp-shift-pill.delivery{color:var(--tinta)}
+.fp-shift-alert{display:flex;align-items:center;gap:10px;background:var(--primario-suave);color:var(--primario-texto);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:600;line-height:1.4}
+.fp-empty-state .fp-shift-alert{color:var(--primario-texto);font-size:14px}
+.fp-shift-alert svg{flex-shrink:0;width:20px;height:20px}
+.fp-shift-bar{display:grid;gap:10px}.fp-shift-bar .fp-warning{margin:0}
+.fp-shift-note{font-size:14px;color:var(--piedra);margin:0}
+.fp-shift-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fp-secondary.fp-shift-secondary{margin:0;min-height:52px;border-radius:14px;border-color:var(--linea);color:var(--tinta);font-size:16px}
+.fp-shift-secondary svg{width:20px;height:20px;flex-shrink:0}

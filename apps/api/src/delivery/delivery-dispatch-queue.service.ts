@@ -26,11 +26,8 @@ export const WAITING_DELIVERY_CANDIDATES_SQL = `
       join public.delivery_drivers drv on drv.tenant_id=db.tenant_id and drv.id=db.driver_id
       where db.tenant_id=d.tenant_id and db.branch_id=d.branch_id
         and db.status='ENABLED' and drv.status='ACTIVE'
-        and not exists (
-          select 1 from public.delivery_assignments busy
-          where busy.tenant_id=db.tenant_id and busy.branch_id=db.branch_id
-            and busy.driver_id=drv.id and busy.status in ('ASSIGNED','ACCEPTED')
-        )
+        -- E2: only a driver in shift, not paused and free in every fleet.
+        and public.delivery_driver_available_v1(drv.id)
     )
   order by d.created_at, d.id
   limit 20

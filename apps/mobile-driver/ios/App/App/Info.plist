@@ -67,7 +67,7 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>FastPay Repartidor usa tu ubicación para mostrar tu posición en el mapa y compartirla con el negocio mientras tienes un envío.</string>
+	<string>FastPay Repartidor usa tu ubicación para mostrar tu posición en el mapa y compartirla con tu flota mientras estás en turno o tienes un envío.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>FastPay Repartidor necesita tu ubicación también con la app en segundo plano para que el negocio y el cliente sigan tu envío en tiempo real.</string>
 	<key>NSLocationAlwaysUsageDescription</key>

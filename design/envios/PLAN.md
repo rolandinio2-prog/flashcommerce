@@ -163,3 +163,24 @@ El área tiene su propio documento en `design/web/fastpay-web.pen` y en `design/
   - Hallazgo: la migración unía filas por un celular sin verificar.
   - Corrección: ahora cada fila antigua recibe su propia persona.
   - Consecuencia: si la tienda invita a un repartidor antiguo, se crea una fila nueva en su flota. La tienda retira la anterior.
+
+### E2 en código (2026-12-23, rama `feat/envios-e2`)
+
+- Migración `20261231002300_driver_shifts_v1`:
+  - tabla `delivery_driver_shifts`, con un turno abierto por persona;
+  - `delivery_driver_available_v1`: en turno ACTIVE, sin envío propio y libre en todas sus flotas;
+  - el despacho automático y la cola de espera piden ahora un repartidor disponible.
+- API:
+  - repartidor: `GET driver/shift` y `POST driver/shift/start|pause|resume|end|location`;
+  - Ops: `GET ops/delivery-drivers` suma `shift` (Disponible, En entrega, En pausa o Fuera de turno);
+  - `DriverShiftWatchService` revisa cada minuto: cierra con `NO_SIGNAL` el turno sin ubicación por 15 minutos y sin envío en curso, y con `DRIVER_INACTIVE` el de un repartidor retirado;
+  - al terminar un turno se borra la última posición;
+  - el turno termina también al cambiar de flota, salir de una flota o cerrar sesión, incluido el ingreso con código y contraseña;
+  - la ubicación de un envío mantiene vivo el turno.
+- App del repartidor: `useDriverShift`, el chip de la cabecera y «Entregas» según el turno (MB894, nO0Nc, B3M3fi, S0PiTO, j2fzi, MHrOO). En turno sin envío manda su posición cada minuto.
+- Tienda, Ops › Envíos › «Envíos»: el aviso «Nadie de tu flota está en turno», «Asignar repartidor» y la lista «Repartidores» (P9w0Sw, i1nAy).
+- Privacidad: se suma que en turno sin pedido se guarda solo la última posición y que se borra al terminar el turno. El texto de iOS sobre la ubicación dice «mientras estás en turno o tienes un envío»; llega con la próxima versión de la app.
+- Desvíos:
+  - La tabla de Ops › Envíos sigue mostrando solo los encargos de mensajería; los pedidos que esperan repartidor se eligen en el formulario «Asignar repartidor». La tabla del diseño ya estaba pendiente desde W2.
+  - En el celular, con la app en segundo plano y sin envío, el sistema puede dejar de mandar la posición; a los 15 minutos el turno se cierra solo, como se decidió.
+- Al desplegar: desde ese momento el despacho automático solo ofrece envíos a quien está en turno. Un repartidor con una versión antigua de la app nativa (sin turnos) solo recibe envíos asignados a mano.
