@@ -1,6 +1,7 @@
 import { OperationsModule } from '../core/operations/operations.module';
 import { Module } from '@nestjs/common';
 
+import { CustomerAccountModule } from '../customer-account/customer-account.module';
 import { PaymentsModule } from '../payments/payments.module';
 import { PushModule } from '../core/push/push.module';
 import { DeliveryAddressService } from './delivery-address.service';
@@ -21,6 +22,9 @@ import { DeliveryDispatchQueueService } from './delivery-dispatch-queue.service'
 import { DriverAccessGuard } from './driver-access.guard';
 import { DriverAuthController } from './driver-auth.controller';
 import { DriverAuthService } from './driver-auth.service';
+import { DriverFleetController } from './driver-fleet.controller';
+import { DriverFleetService } from './driver-fleet.service';
+import { DriverPersonGuard } from './driver-person.guard';
 import { GEOCODING_PROVIDER } from './geocoding-provider';
 import { GEO_PROVIDER } from './geo-provider';
 import { GoogleGeocodingProvider } from './google-geocoding.provider';
@@ -43,7 +47,12 @@ import { DeliveryMonitorService } from './delivery-monitor.service';
 import { DeliveryMonitorRealtimeSessionService } from './delivery-monitor-realtime-session.service';
 
 @Module({
-  imports: [OperationsModule, PaymentsModule, PushModule],
+  imports: [
+    CustomerAccountModule,
+    OperationsModule,
+    PaymentsModule,
+    PushModule,
+  ],
 
   controllers: [
     DeliveryMonitorController,
@@ -52,6 +61,7 @@ import { DeliveryMonitorRealtimeSessionService } from './delivery-monitor-realti
     DriverController,
     DriverPayoutAccountController,
     DriverAuthController,
+    DriverFleetController,
     CourierController,
     CourierSettlementController,
     CourierCashController,
@@ -99,6 +109,8 @@ import { DeliveryMonitorRealtimeSessionService } from './delivery-monitor-realti
     OpsAccessGuard,
     DriverAccessGuard,
     DriverAuthService,
+    DriverFleetService,
+    DriverPersonGuard,
   ],
 
   exports: [

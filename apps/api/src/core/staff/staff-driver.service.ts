@@ -7,6 +7,11 @@ import {
 } from '@nestjs/common';
 import { randomBytes, scryptSync } from 'node:crypto';
 
+import { bolivianMobile } from '../../customer-account/phone-code';
+import {
+  DRIVER_PAY_MODES,
+  type DriverPayMode,
+} from '../../delivery/courier/courier-settlement';
 import { DatabaseService } from '../database/database.service';
 import type { StaffSessionPrincipal } from './staff.types';
 
@@ -30,6 +35,14 @@ interface DriverListRow {
   pay_mode?: string;
   pay_value?: string;
   deposit_account?: string | null;
+}
+
+interface DriverInvitationInput {
+  phone?: unknown;
+  firstName?: unknown;
+  lastName?: unknown;
+  payMode?: unknown;
+  payValue?: unknown;
 }
 
 interface DriverProfileInput {
@@ -78,7 +91,7 @@ export class StaffDriverService {
           ) as session_active,
           drv.pay_mode,
           drv.pay_value::text,
-          (select ba.status from public.driver_bank_accounts ba where ba.driver_id = drv.id) as deposit_account
+          (select ba.status from public.driver_bank_accounts ba where ba.person_id = drv.person_id) as deposit_account
         from public.delivery_driver_branches db
         inner join public.delivery_drivers drv
           on drv.tenant_id = db.tenant_id
@@ -107,6 +120,136 @@ export class StaffDriverService {
       tenantCode: principal.tenantCode,
       branchCode: principal.branchCode,
       drivers: result.rows.map((row) => this.mapDriver(row)),
+      invitations: await this.pendingInvitations(principal),
+    };
+  }
+
+  /* FastPay Envíos E1: the fleet invites a driver by phone; the driver accepts in the app (Pencil zdUnk). */
+
+  private async pendingInvitations(principal: StaffSessionPrincipal) {
+    const r = await this.databaseService.query<{
+      id: string;
+      phone: string;
+      first_name: string;
+      last_name: string;
+      pay_mode: string;
+      pay_value: string;
+      sent_at: string | Date;
+    }>(
+      `select id::text, phone_normalized as phone, first_name, last_name, pay_mode, pay_value::text, sent_at
+         from public.delivery_driver_invitations
+        where tenant_id = $1::uuid and branch_id = $2::uuid and status = 'PENDING'
+        order by sent_at desc`,
+      [principal.tenantId, principal.branchId],
+    );
+    return r.rows.map((x) => ({
+      id: x.id,
+      phone: x.phone,
+      displayName: `${x.first_name} ${x.last_name}`,
+      payMode: x.pay_mode,
+      payValue: Number(x.pay_value),
+      sentAt: new Date(x.sent_at).toISOString(),
+    }));
+  }
+
+  async inviteDriver(
+    principal: StaffSessionPrincipal,
+    input: DriverInvitationInput,
+  ) {
+    const phone = bolivianMobile(input?.phone);
+    if (!phone)
+      throw new BadRequestException(
+        'Escribe un celular de Bolivia: 8 dígitos que empiezan en 6 o 7.',
+      );
+    const firstName = this.requireText(input?.firstName, 'firstName', 80);
+    const lastName = this.requireText(input?.lastName, 'lastName', 80);
+    const { payMode, payValue } = this.payRule(input);
+    await this.assertFastpayDrivers(principal);
+    const member = await this.databaseService.query(
+      `select 1 from public.delivery_drivers d
+         join public.delivery_driver_people p on p.id = d.person_id
+        where d.tenant_id = $1::uuid and p.phone_normalized = $2::text and d.status = 'ACTIVE'`,
+      [principal.tenantId, phone],
+    );
+    if (member.rowCount)
+      throw new ConflictException('Esta persona ya trabaja con tu flota.');
+    try {
+      await this.databaseService.query(
+        `insert into public.delivery_driver_invitations
+           (tenant_id, branch_id, phone_normalized, first_name, last_name, pay_mode, pay_value, invited_by_staff_user_id)
+         values ($1::uuid, $2::uuid, $3::text, $4::text, $5::text, $6::text, $7::numeric, $8::uuid)`,
+        [
+          principal.tenantId,
+          principal.branchId,
+          phone,
+          firstName,
+          lastName,
+          payMode,
+          payValue,
+          principal.userId,
+        ],
+      );
+    } catch (error) {
+      if (this.getUniqueConstraint(error) !== null)
+        throw new ConflictException(
+          'Ya invitaste a este celular. Puedes reenviar la invitación.',
+        );
+      throw error;
+    }
+    return this.listBranchDrivers(principal);
+  }
+
+  /** «Reenviar»: the invitation goes back to the top of the driver's list in the app. */
+  async resendInvitation(principal: StaffSessionPrincipal, id: string) {
+    await this.changeInvitation(principal, id, 'sent_at = now()');
+    return this.listBranchDrivers(principal);
+  }
+
+  async cancelInvitation(principal: StaffSessionPrincipal, id: string) {
+    await this.changeInvitation(
+      principal,
+      id,
+      "status = 'CANCELLED', responded_at = now()",
+    );
+    return this.listBranchDrivers(principal);
+  }
+
+  private async changeInvitation(
+    principal: StaffSessionPrincipal,
+    id: string,
+    set: string,
+  ) {
+    const r = await this.databaseService.query(
+      `update public.delivery_driver_invitations set ${set}
+        where id = $1::uuid and tenant_id = $2::uuid and branch_id = $3::uuid and status = 'PENDING'`,
+      [id, principal.tenantId, principal.branchId],
+    );
+    if (!r.rowCount)
+      throw new NotFoundException(
+        'La invitación ya fue respondida o cancelada.',
+      );
+  }
+
+  private payRule(input: DriverInvitationInput) {
+    const payMode = (input?.payMode ?? 'NONE') as DriverPayMode;
+    if (!DRIVER_PAY_MODES.includes(payMode))
+      throw new BadRequestException('payMode no es válido.');
+    const raw =
+      typeof input?.payValue === 'string'
+        ? Number(input.payValue)
+        : (input?.payValue ?? 0);
+    if (
+      typeof raw !== 'number' ||
+      !Number.isFinite(raw) ||
+      raw < 0 ||
+      raw > 1_000_000
+    )
+      throw new BadRequestException('payValue no es válido.');
+    if (payMode === 'PERCENT_OF_FEE' && raw > 100)
+      throw new BadRequestException('El porcentaje no puede superar 100.');
+    return {
+      payMode,
+      payValue: payMode === 'NONE' ? 0 : Math.round(raw * 100) / 100,
     };
   }
 

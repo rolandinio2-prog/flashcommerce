@@ -192,7 +192,7 @@ test('plan Tienda: own delivery, no FastPay drivers until the upgrade is paid', 
     // Now the drivers are there.
     await page.goto('/admin?section=team');
     await page.getByRole('button', { name: 'Repartidores', exact: true }).click();
-    await expect(page.getByRole('form', { name: 'Nuevo repartidor' })).toBeVisible();
+    await expect(page.getByRole('form', { name: /^(Invitar repartidor|Nuevo repartidor)$/ })).toBeVisible();
     await page.goto('/admin?section=branch');
     await expect(page.getByText('Efectivo al recibir')).toBeVisible();
   } finally {

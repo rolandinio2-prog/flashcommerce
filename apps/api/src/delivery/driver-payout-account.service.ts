@@ -55,6 +55,10 @@ const view = (r: Row) => ({
     : null,
 });
 
+/** The fleet rows of the same person: one bank account for all of them (E1, 2026-12-23). */
+const SAME_PERSON = `(select o.id from public.delivery_drivers o where o.person_id = (select person_id from public.delivery_drivers where id = $1::uuid))`;
+const PERSON = `(select person_id from public.delivery_drivers where id = $1::uuid)`;
+
 const SELECT = `select a.status, a.bank, a.account_type, a.account_number, a.holder_name, a.holder_document,
   a.document_issued_in, a.front_document_id::text, a.back_document_id::text, a.submitted_at::text,
   a.correction_field, a.correction_reason`;
@@ -75,8 +79,8 @@ export class DriverPayoutAccountService {
 
   async get(d: DriverRef) {
     const r = await this.q().query<Row>(
-      `${SELECT} from public.driver_bank_accounts a where a.driver_id=$1::uuid and a.tenant_id=$2::uuid`,
-      [d.driverId, d.tenantId],
+      `${SELECT} from public.driver_bank_accounts a where a.person_id=${PERSON}`,
+      [d.driverId],
     );
     return {
       account: r.rows[0] ? view(r.rows[0]) : null,
@@ -135,7 +139,7 @@ export class DriverPayoutAccountService {
     await this.db.withTransaction(async (client) => {
       const c = this.q(client);
       const cur = await c.query<Row>(
-        'select status from public.driver_bank_accounts where driver_id=$1::uuid for update',
+        `select driver_id::text, status from public.driver_bank_accounts where person_id=${PERSON} for update`,
         [d.driverId],
       );
       const status = cur.rows[0]?.status;
@@ -144,25 +148,33 @@ export class DriverPayoutAccountService {
           'Ya enviaste tu cuenta. FastPay la está revisando.',
         );
       const docs = await c.query<{ n: number }>(
-        'select count(*)::int as n from public.driver_payout_documents where driver_id=$1::uuid and id = any($2::uuid[])',
+        `select count(*)::int as n from public.driver_payout_documents where driver_id in ${SAME_PERSON} and id = any($2::uuid[])`,
         [d.driverId, [front, back]],
       );
       if (Number(docs.rows[0].n) !== 2)
         throw new BadRequestException('Vuelve a tomar las fotos del carnet.');
+      // The person's account stays on the fleet row where it was first sent; a leftover row of this fleet
+      // from before E1 (a second account of the same person) gives way to it.
+      const owner = cur.rows[0]?.driver_id ?? d.driverId;
+      if (owner !== d.driverId)
+        await c.query(
+          'delete from public.driver_bank_accounts where driver_id=$1::uuid and person_id is null',
+          [d.driverId],
+        );
       await c.query(
         `insert into public.driver_bank_accounts
            (driver_id, tenant_id, bank, account_type, account_number, holder_name, holder_document,
-            document_issued_in, front_document_id, back_document_id)
-         values ($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9::uuid,$10::uuid)
+            document_issued_in, front_document_id, back_document_id, person_id)
+         values ($1::uuid,(select tenant_id from public.delivery_drivers where id=$1::uuid),$2,$3,$4,$5,$6,$7,$8::uuid,$9::uuid,
+                 (select person_id from public.delivery_drivers where id=$10::uuid))
          on conflict (driver_id) do update set bank=excluded.bank, account_type=excluded.account_type,
            account_number=excluded.account_number, holder_name=excluded.holder_name,
            holder_document=excluded.holder_document, document_issued_in=excluded.document_issued_in,
            front_document_id=excluded.front_document_id, back_document_id=excluded.back_document_id,
-           status='PENDING', correction_field=null, correction_reason=null,
+           person_id=excluded.person_id, status='PENDING', correction_field=null, correction_reason=null,
            reviewed_by_platform_user_id=null, reviewed_at=null, submitted_at=now(), updated_at=now()`,
         [
-          d.driverId,
-          d.tenantId,
+          owner,
           a.bank,
           a.accountType,
           a.accountNumber,
@@ -171,6 +183,7 @@ export class DriverPayoutAccountService {
           issued,
           front,
           back,
+          d.driverId,
         ],
       );
     });
@@ -200,8 +213,9 @@ export class DriverPayoutAccountService {
     if (!UUID.test(id) || !UUID.test(driverId))
       throw new NotFoundException('Foto no encontrada.');
     const r = await this.q().query<{ content_type: string; bytes: Buffer }>(
-      'select content_type, bytes from public.driver_payout_documents where id=$1::uuid and driver_id=$2::uuid',
-      [id, driverId],
+      `select content_type, bytes from public.driver_payout_documents
+        where id=$2::uuid and driver_id in ${SAME_PERSON}`,
+      [driverId, id],
     );
     if (!r.rows[0]) throw new NotFoundException('Foto no encontrada.');
     return r.rows[0];
