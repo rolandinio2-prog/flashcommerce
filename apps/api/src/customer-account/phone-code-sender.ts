@@ -4,9 +4,8 @@ import { Mailer } from '../signup/mailer';
 import type { CodeChannel } from './phone-code';
 import { TERMS_DRAFT } from './terms';
 
-type Mode =
-  'off' | 'simulated' | 'simulated-email' | 'sms' | 'whatsapp' | 'email';
-const MODES = ['', 'simulated', 'simulated-email', 'sms', 'whatsapp', 'email'];
+type Mode = 'off' | 'simulated' | 'sms' | 'whatsapp';
+const MODES = ['', 'simulated', 'sms', 'whatsapp'];
 
 const env = (name: string) => (process.env[name] ?? '').trim();
 const dailyCap = (name: string, fallback: number) => {
@@ -15,14 +14,13 @@ const dailyCap = (name: string, fallback: number) => {
 };
 
 /**
- * Sends the sign-in code (design/auth/PLAN.md, stage 3). CUSTOMER_CODE_PROVIDER decides:
+ * Sends the sign-in code (design/auth/PLAN.md, stage 3). CUSTOMER_CODE_PROVIDER is the phone's channel:
  * - unset: signing in with a phone is off and the store keeps its PIN;
- * - `simulated` / `simulated-email`: nothing is sent and the screen shows the code, offered as an SMS or as an
- *   email. Local and staging only;
- * - `sms`: Twilio's Messaging API (user decision, 2026-12-16). Kept as the fallback: it costs about US$0.22;
- * - `whatsapp`: Meta's Cloud API, with the approved authentication template. Kept, off, for later;
- * - `email`: the Mailer sends it (user decision, 2026-12-22). It proves the email, not the phone.
- * Only one channel is offered at a time.
+ * - `simulated`: nothing is sent and the screen shows the code. Local and staging only;
+ * - `sms`: Twilio's Messaging API (user decision, 2026-12-16). About US$0.22 per code;
+ * - `whatsapp`: Meta's Cloud API, with the approved authentication template. Kept, off, for later.
+ * The phone's channel proves the phone the first time; after that, and to confirm the sign-up's address, the code
+ * goes by email through the Mailer (user decision, 2026-12-22), whenever the Mailer is configured.
  */
 @Injectable()
 export class PhoneCodeSender implements OnModuleInit {
@@ -34,13 +32,13 @@ export class PhoneCodeSender implements OnModuleInit {
     const mode = env('CUSTOMER_CODE_PROVIDER').toLowerCase();
     if (!MODES.includes(mode))
       throw new Error(
-        'CUSTOMER_CODE_PROVIDER must be empty, simulated, simulated-email, sms, whatsapp or email',
+        'CUSTOMER_CODE_PROVIDER must be empty, simulated, sms or whatsapp',
       );
     if (!mode) return;
     const production =
       process.env.NODE_ENV === 'production' &&
       process.env.FLASH_DEPLOYMENT !== 'staging';
-    const simulated = mode.startsWith('simulated');
+    const simulated = mode === 'simulated';
     if (production && TERMS_DRAFT && !simulated)
       throw new Error(
         'CUSTOMER_CODE_PROVIDER cannot be on in production while the terms are a draft',
@@ -48,10 +46,6 @@ export class PhoneCodeSender implements OnModuleInit {
     if (production && simulated)
       throw new Error(
         'A simulated CUSTOMER_CODE_PROVIDER is not allowed in production',
-      );
-    if (mode === 'email' && !this.mailer.configured)
-      throw new Error(
-        'CUSTOMER_CODE_PROVIDER=email needs MAIL_RESEND_API_KEY and MAIL_FROM',
       );
     if (env('CUSTOMER_CODE_SECRET').length < 32)
       throw new Error('CUSTOMER_CODE_SECRET needs at least 32 characters');
@@ -83,16 +77,20 @@ export class PhoneCodeSender implements OnModuleInit {
     return env('CUSTOMER_CODE_SECRET');
   }
 
-  /** The one channel on offer, or none when signing in with a phone is off. */
+  /** The phone's channel, or none when signing in with a phone is off. */
   channels(): CodeChannel[] {
     const mode = this.mode;
     if (mode === 'off') return [];
-    if (mode === 'email' || mode === 'simulated-email') return ['EMAIL'];
     return [mode === 'whatsapp' ? 'WHATSAPP' : 'SMS'];
   }
 
+  /** Codes by email: with the phone's channel on, and the Mailer configured (or simulated). */
+  get emailCodes(): boolean {
+    return this.mode !== 'off' && (this.simulated || this.mailer.configured);
+  }
+
   get simulated(): boolean {
-    return this.mode.startsWith('simulated');
+    return this.mode === 'simulated';
   }
 
   /** Codes per day. SMS costs more, so its cap is lower and it stops first. */
@@ -111,8 +109,8 @@ export class PhoneCodeSender implements OnModuleInit {
     email?: string | null,
   ): Promise<boolean> {
     if (this.simulated) return true;
-    if (this.mode === 'email' && channel === 'EMAIL')
-      return email ? this.sendEmail(email, code) : false;
+    if (channel === 'EMAIL')
+      return email && this.emailCodes ? this.sendEmail(email, code) : false;
     if (this.mode === 'sms' && channel === 'SMS')
       return this.sendSms(phone, code);
     if (this.mode !== 'whatsapp' || channel !== 'WHATSAPP') return false;

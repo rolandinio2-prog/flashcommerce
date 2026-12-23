@@ -11,7 +11,7 @@ import { Icon, type IconName } from "./fp-icons";
 import { Alert, FieldError, Head, isPhone, LegalLinks, PhoneField, PROVIDER_NAME, ProviderButtons, ProviderLogo, TextField } from "./sign-in-parts";
 import s from "./account.module.css";
 
-type Step = "draft" | "phone" | "code" | "locked" | "profile" | "link";
+type Step = "draft" | "phone" | "code" | "locked" | "profile" | "email" | "link";
 type ProfileField = "firstName" | "lastName" | "email" | "phone" | "terms";
 type ProfileErrors = Partial<Record<ProfileField, string>>;
 
@@ -42,8 +42,6 @@ export default function SignIn({ onDone, onLeave, next, resume = false, fromProv
   const [step, setStep] = useState<Step>(fromProvider ? "draft" : "phone");
   const [draft, setDraft] = useState<OauthDraft | null>(null);
   const [phone, setPhone] = useState("");
-  // By email the code goes to this address when the phone has no account yet.
-  const [email, setEmail] = useState("");
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState<ProfileErrors>({});
   const [owner, setOwner] = useState({ name: "", phone: "" });
@@ -76,12 +74,13 @@ export default function SignIn({ onDone, onLeave, next, resume = false, fromProv
     setStep("locked");
   }
 
-  async function send(via: CodeChannel) {
+  /** `asked`: the phone's channel, from «¿No te llega al correo? Enviar por SMS»; `AUTO` lets the API choose. */
+  async function send(asked: CodeChannel = "AUTO") {
     setBusy(true);
     setError(null);
     try {
-      const sent = await (draft ? accountApi.oauthCode({ ...form, phone }) : accountApi.sendCode(phone, via, via === "EMAIL" ? email.trim() : undefined));
-      setChannel(sent.channel ?? via);
+      const sent = await (draft ? accountApi.oauthCode({ ...form, phone }) : accountApi.sendCode(phone, asked === "AUTO" ? undefined : asked));
+      setChannel(sent.channel ?? asked);
       setTestCode(sent.testCode);
       setResendAt(inSeconds(sent.resendInSeconds));
       setStep("code");
@@ -91,7 +90,6 @@ export default function SignIn({ onDone, onLeave, next, resume = false, fromProv
       const seconds = known?.retryAfterSeconds ?? 0;
       const field = draft && known?.code ? FIELD_OF_CODE[known.code] : undefined;
       if (known && field) { setErrors({ [field]: known.message }); setStep("profile"); }
-      else if (!draft && known?.code === "EMAIL") setError(known.message);
       else if (known?.code === "SIGNUP_EXPIRED") restart(known.message);
       else if (known?.code === "PHONE_LOCKED") lock(seconds);
       else if (known?.code === "SEND_COOLDOWN") {
@@ -107,6 +105,42 @@ export default function SignIn({ onDone, onLeave, next, resume = false, fromProv
     } finally {
       setBusy(false);
     }
+  }
+
+  /** «Continuar» in «Completa tus datos»: the code to confirm the address. */
+  async function sendEmailCode() {
+    setBusy(true);
+    setError(null);
+    try {
+      const sent = await accountApi.signupEmailCode(form.email.trim());
+      setTestCode(sent.testCode);
+      setResendAt(inSeconds(sent.resendInSeconds));
+      setStep("email");
+      return true;
+    } catch (failure) {
+      const known = apiError(failure);
+      const seconds = known?.retryAfterSeconds ?? 0;
+      if (known?.code === "EMAIL") { setErrors({ email: known.message }); setStep("profile"); }
+      else if (known?.code === "SIGNUP_EXPIRED") restart(known.message);
+      else if (known?.code === "PHONE_LOCKED") lock(seconds);
+      else if (known?.code === "SEND_COOLDOWN") { setResendAt(inSeconds(seconds)); setStep("email"); }
+      else setError(known?.message ?? OFFLINE);
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function createAccount(code: string) {
+    try {
+      await accountApi.signUp(form, code);
+    } catch (failure) {
+      const known = apiError(failure);
+      // The address changed after the code went out: back to the form to send another one.
+      if (known?.code === "EMAIL_CHANGED" || known?.code === "EMAIL") { setErrors({ email: known.message }); goTo("profile"); return; }
+      throw failure;
+    }
+    onDone();
   }
 
   async function verify(code: string) {
@@ -151,10 +185,11 @@ export default function SignIn({ onDone, onLeave, next, resume = false, fromProv
 
   const providers = providersHere(status);
   const offered = codeChannel(status);
+  const byEmail = Boolean(status.emailCodes);
   const leaveForProvider = () => { if (resume) resumeCheckout.remember(); };
 
   if (step === "phone") return (
-    <PhoneStep phone={phone} email={email} onEmail={(value) => { setEmail(value); setError(null); }} busy={busy} alert={error} waitUntil={wait.until} via={offered} onSend={() => void send(offered)} onLeave={onLeave}
+    <PhoneStep phone={phone} busy={busy} alert={error} waitUntil={wait.until} via={byEmail ? "AUTO" : offered} onSend={() => void send(byEmail ? "AUTO" : offered)} onLeave={onLeave}
       providers={providers} next={next} onLeaveForProvider={leaveForProvider}
       onPhone={(value) => { setPhone(value); setError(null); setWait({ until: 0, minutes: 15 }); }} />
   );
@@ -181,8 +216,13 @@ export default function SignIn({ onDone, onLeave, next, resume = false, fromProv
   );
 
   if (step === "code") return (
-    <CodeStep phone={phone} channel={channel} testCode={testCode} resendAt={resendAt} sending={busy} sendError={error}
+    <CodeStep phone={phone} channel={channel} fallback={channel === "AUTO" ? offered : undefined} testCode={testCode} resendAt={resendAt} sending={busy} sendError={error}
       onVerify={verify} onResend={send} onBack={toPhone} onLocked={lock} onExpired={restart} />
+  );
+
+  if (step === "email") return (
+    <CodeStep phone={phone} channel="EMAIL" copy={{ ...EMAIL_COPY, text: (_where, expired) => EMAIL_COPY.text(form.email.trim(), expired) }} testCode={testCode} resendAt={resendAt}
+      sending={busy} sendError={error} onVerify={createAccount} onResend={sendEmailCode} onBack={() => goTo("profile")} onLocked={lock} onExpired={restart} />
   );
 
   if (step === "link" && draft) return (
@@ -215,17 +255,17 @@ export default function SignIn({ onDone, onLeave, next, resume = false, fromProv
   );
 
   return (
-    <ProfileStep draft={draft} phone={phone} proven={offered === "EMAIL" ? email.trim().toLowerCase() : null} form={form} errors={errors} busy={busy} alert={error}
+    <ProfileStep draft={draft} phone={phone} confirmEmail={byEmail && !draft} form={form} errors={errors} busy={busy} alert={error}
       via={offered} onPhone={setPhone} onForm={setForm} onErrors={setErrors} onBack={() => (draft ? restart("") : goTo("phone"))}
-      onSubmit={() => void (draft ? send(offered) : finish(() => accountApi.signUp(form)))} />
+      onSubmit={() => void (draft ? send(offered) : byEmail ? sendEmailCode() : finish(() => accountApi.signUp(form)))} />
   );
 }
 
 /** Apple lets people hide their address behind a relay of its own. */
 export const shownEmail = (email: string | null) => (email?.endsWith("@privaterelay.appleid.com") ? "Correo oculto por Apple" : email);
 
-function PhoneStep({ phone, email, onEmail, via, onPhone, busy, alert, waitUntil, onSend, onLeave, providers, next, onLeaveForProvider }: {
-  phone: string; email: string; onEmail: (value: string) => void; via: CodeChannel; onPhone: (value: string) => void; busy: boolean; alert: string | null; waitUntil: number; onSend: () => void; onLeave: () => void;
+function PhoneStep({ phone, via, onPhone, busy, alert, waitUntil, onSend, onLeave, providers, next, onLeaveForProvider }: {
+  phone: string; via: CodeChannel; onPhone: (value: string) => void; busy: boolean; alert: string | null; waitUntil: number; onSend: () => void; onLeave: () => void;
   providers: OauthProvider[]; next?: string; onLeaveForProvider: () => void;
 }) {
   const [invalid, setInvalid] = useState(false);
@@ -237,16 +277,12 @@ function PhoneStep({ phone, email, onEmail, via, onPhone, busy, alert, waitUntil
     return () => window.clearTimeout(timer);
   }, [waitUntil]);
   const waiting = waitUntil > ended;
-  const byEmail = via === "EMAIL";
-  const [emailError, setEmailError] = useState<string>();
-  const ready = isPhone(phone) && (!byEmail || email.trim().length > 0);
+  const ready = isPhone(phone);
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    const problem = byEmail ? emailProblem(email.trim()) ?? (email.trim() ? undefined : "Escribe tu correo.") : undefined;
-    setEmailError(problem);
     if (!isPhone(phone)) setInvalid(true);
-    else if (!problem && !busy && !waiting) onSend();
+    else if (!busy && !waiting) onSend();
   }
 
   return (
@@ -258,11 +294,8 @@ function PhoneStep({ phone, email, onEmail, via, onPhone, busy, alert, waitUntil
         <div className={s.form}>
           <PhoneField value={phone} invalid={invalid} disabled={busy} help="Lo usamos para tu ingreso. También lo ven la tienda y el repartidor de tus pedidos."
             onBlur={() => setInvalid(phone.length > 0 && !isPhone(phone))} onChange={(value) => { setInvalid(false); onPhone(value); }} />
-          {byEmail && <TextField label="Correo" value={email} onChange={(value) => { setEmailError(undefined); onEmail(value); }} error={emailError} disabled={busy}
-            type="email" autoComplete="email" maxLength={254} placeholder="nombre@correo.com" required
-            help="Te enviamos el código aquí. Si ya tienes cuenta, llega al correo con el que la creaste." />}
           <button type="submit" className={s.primary} disabled={!ready || busy || waiting}>
-            {busy ? <><span className={s.spinner} aria-hidden="true" />Enviando código…</> : `Enviar código por ${CHANNEL_NAME[via]}`}
+            {busy ? <><span className={s.spinner} aria-hidden="true" />Enviando código…</> : via === "AUTO" ? "Enviar código" : `Enviar código por ${CHANNEL_NAME[via]}`}
           </button>
         </div>
         {providers.length > 0 && <>
@@ -281,12 +314,23 @@ function PhoneStep({ phone, email, onEmail, via, onPhone, busy, alert, waitUntil
 /** What the code is for; «Eliminar mi cuenta» brings its own. */
 const SIGN_IN_COPY = {
   title: "Ingresa tu código", back: "Volver al celular", submit: "Confirmar código", busy: "Confirmando…", other: "Usar otro número",
-  /** `where`: «a tu correo» or «por SMS al número terminado en 4567». */
-  text: (where: string, expired: boolean) => `Enviamos un código de 6 dígitos ${where}.${expired ? "" : " Vence en 5 minutos."}`,
+  /** `where`: «a tu correo», «por SMS al número terminado en 4567», or nothing when it is not said. */
+  text: (where: string, expired: boolean) => `Enviamos un código de 6 dígitos${where ? ` ${where}` : ""}.${expired ? "" : " Vence en 5 minutos."}`,
+  /** Under the timer, about where the code arrives. */
+  note: (channel: CodeChannel, phone: string): string | null =>
+    channel === "AUTO" ? `Si ya tienes cuenta, llega a tu correo. Si es tu primera vez, llega por ${CHANNEL_NAME.SMS} al número terminado en ${phone.slice(-4)}.`
+    : channel === "EMAIL" ? "Si no lo ves, revisa la carpeta de spam." : null,
 };
 
-export function CodeStep({ phone, channel, testCode, resendAt, sending, sendError, copy = SIGN_IN_COPY, onVerify, onResend, onBack, onOther = onBack, onLocked, onExpired }: {
-  copy?: typeof SIGN_IN_COPY; /** The second button, when it is not going back. */ onOther?: () => void;
+/** «Confirma tu correo», the last step of signing up with the phone. */
+const EMAIL_COPY = {
+  ...SIGN_IN_COPY, title: "Confirma tu correo", back: "Volver a tus datos", submit: "Crear mi cuenta", busy: "Creando tu cuenta…", other: "Cambiar correo",
+  text: (email: string, expired: boolean) => `Enviamos un código de 6 dígitos a ${email}.${expired ? "" : " Vence en 5 minutos."}`,
+};
+
+export function CodeStep({ phone, channel, fallback, testCode, resendAt, sending, sendError, copy = SIGN_IN_COPY, onVerify, onResend, onBack, onOther = onBack, onLocked, onExpired }: {
+  copy?: Omit<typeof SIGN_IN_COPY, "note"> & { note?: typeof SIGN_IN_COPY.note }; /** The second button, when it is not going back. */ onOther?: () => void;
+  /** The phone's channel, offered when the code may have gone to the email: «¿No te llega al correo? Enviar por SMS». */ fallback?: CodeChannel;
   phone: string; channel: CodeChannel; testCode?: string; resendAt: number; sending: boolean; sendError: string | null;
   onResend: (channel: CodeChannel) => Promise<boolean>; onBack: () => void; onLocked: (seconds: number) => void; onExpired?: (message: string) => void;
   /** Checks the code and goes on to the next step. */ onVerify: (code: string) => Promise<void>;
@@ -332,7 +376,10 @@ export function CodeStep({ phone, channel, testCode, resendAt, sending, sendErro
   }
 
   const problem = error ?? sendError;
-  const resend: { via: CodeChannel; label: string; icon: IconName }[] = [{ via: channel, label: `Enviar otro por ${CHANNEL_NAME[channel]}`, icon: channel === "SMS" ? "sms" : channel === "EMAIL" ? "mail" : "chat" }];
+  const resend: { via: CodeChannel; label: string; icon: IconName } = channel === "AUTO"
+    ? { via: "AUTO", label: "Pedir otro código", icon: "refresh" }
+    : { via: channel, label: `Enviar otro por ${CHANNEL_NAME[channel]}`, icon: channel === "SMS" ? "sms" : channel === "EMAIL" ? "mail" : "chat" };
+  const note = (copy.note ?? SIGN_IN_COPY.note)(channel, phone);
 
   return (
     <form className={s.flow} noValidate onSubmit={(event) => void confirm(event)}>
@@ -341,6 +388,7 @@ export function CodeStep({ phone, channel, testCode, resendAt, sending, sendErro
         <Head title={copy.title} textId={`${id}-sent`}>
           {copy.text(sentTo(channel, phone), expired)}
         </Head>
+        {note && <p className={s.plainNote}><Icon name="mail" size={18} /><span>{note}</span></p>}
         <div className={s.codeBlock}>
           <div className={s.boxes} data-invalid={Boolean(error)}>
             <input ref={input} aria-label="Código de 6 dígitos" aria-invalid={Boolean(error)} aria-describedby={problem ? `${id}-error` : `${id}-sent`}
@@ -356,12 +404,10 @@ export function CodeStep({ phone, channel, testCode, resendAt, sending, sendErro
           <div className={s.resend}>
             {left > 0
               ? <p><Icon name="timer" size={16} />Puedes pedir otro código en {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</p>
-              : resend.map(({ via, label, icon }) => (
-                <button key={via} type="button" disabled={sending} value={via} onClick={again}><Icon name={icon} size={18} />{label}</button>
-              ))}
+              : <button type="button" disabled={sending} value={resend.via} onClick={again}><Icon name={resend.icon} size={18} />{resend.label}</button>}
+            {fallback && <button type="button" disabled={sending || left > 0} value={fallback} onClick={again}>¿No te llega al correo? Enviar por {CHANNEL_NAME[fallback]}</button>}
           </div>
         )}
-        {channel === "EMAIL" && <p className={s.note}><Icon name="mail" size={18} /><span>Si ya tienes cuenta, llega al correo con el que la creaste. Si no lo ves, revisa la carpeta de spam.</span></p>}
         {testCode && <p className={s.note} role="status"><Icon name="alert" size={18} /><span>Modo de prueba: no se envía ningún mensaje. Tu código es <b>{testCode}</b>.</span></p>}
         <p className={s.note}><Icon name="shield" size={18} /><span>No compartas este código. FastPay nunca te lo pide por llamada ni por chat.</span></p>
       </div>
@@ -381,8 +427,8 @@ function emailProblem(email: string) {
 }
 
 /** «Completa tus datos»: after the phone code, or with what Google or Apple told us and the phone still to confirm. */
-function ProfileStep({ draft, via, phone, proven, form, errors, busy, alert, onPhone, onForm, onErrors, onBack, onSubmit }: {
-  draft: OauthDraft | null; via: CodeChannel; phone: string; /** The address an emailed code just proved. */ proven: string | null; form: ProfileForm; errors: ProfileErrors; busy: boolean; alert: string | null;
+function ProfileStep({ draft, via, phone, confirmEmail, form, errors, busy, alert, onPhone, onForm, onErrors, onBack, onSubmit }: {
+  draft: OauthDraft | null; via: CodeChannel; phone: string; /** The address is required and gets a code next (signing up with the phone). */ confirmEmail: boolean; form: ProfileForm; errors: ProfileErrors; busy: boolean; alert: string | null;
   onPhone: (value: string) => void; onForm: (form: ProfileForm) => void; onErrors: (errors: ProfileErrors) => void; onBack: () => void; onSubmit: () => void;
 }) {
   const id = useId();
@@ -405,7 +451,7 @@ function ProfileStep({ draft, via, phone, proven, form, errors, busy, alert, onP
     const found: ProfileErrors = {
       firstName: form.firstName.trim() ? undefined : "Escribe tu nombre.",
       lastName: form.lastName.trim() ? undefined : "Escribe tu apellido.",
-      email: emailGiven || proven ? undefined : emailProblem(form.email.trim()),
+      email: emailGiven ? undefined : confirmEmail && !form.email.trim() ? "Escribe tu correo." : emailProblem(form.email.trim()),
       phone: draft && !isPhone(phone) ? "phone" : undefined,
       terms: form.acceptTerms ? undefined : "Acepta los términos para crear tu cuenta.",
     };
@@ -419,15 +465,9 @@ function ProfileStep({ draft, via, phone, proven, form, errors, busy, alert, onP
     : hidden ? "Trajimos tu nombre de Apple y mantenemos tu correo oculto. Solo falta tu celular."
     : emailGiven ? `Trajimos tu nombre y tu correo de ${provider}. Solo falta tu celular.`
     : `Trajimos tu nombre de ${provider}. Solo falta tu celular.`;
-  const email = proven && !draft
-    ? <div className={s.field}>
-        <label htmlFor={`${id}-email`}>Correo</label>
-        <div className={`${s.input} ${s.locked}`}>
-          <input id={`${id}-email`} value={proven} readOnly aria-describedby={`${id}-email-ok`} />
-          <Icon name="lock" size={16} />
-        </div>
-        <p id={`${id}-email-ok`} className={s.ok}><Icon name="check" size={16} />Verificado</p>
-      </div>
+  const email = confirmEmail
+    ? <TextField label="Correo" value={form.email} onChange={(value) => edit("email", { email: value })} error={errors.email} disabled={busy} required
+      type="email" autoComplete="email" maxLength={254} placeholder="nombre@correo.com" help="Te enviaremos un código para confirmarlo. Después, tus códigos de ingreso llegan aquí." />
     : emailGiven
     ? <TextField label="Correo" value={shownEmail(emailGiven) ?? ""} locked help={hidden ? "Apple nos reenvía los avisos a tu correo." : `Viene de tu cuenta de ${provider}.`} />
     : <TextField label={<>Correo <span>(opcional)</span></>} value={form.email} onChange={(value) => edit("email", { email: value })} error={errors.email} disabled={busy}
@@ -445,7 +485,7 @@ function ProfileStep({ draft, via, phone, proven, form, errors, busy, alert, onP
           {draft ? <>
             {email}
             <PhoneField value={phone} invalid={Boolean(errors.phone)} disabled={busy}
-              help={via === "EMAIL" ? "Te enviaremos un código a tu correo para confirmar tu cuenta." : "Confirmaremos que es tuyo con un código."}
+              help="Confirmaremos que es tuyo con un código."
               onChange={(value) => { if (errors.phone) onErrors({ ...errors, phone: undefined }); onPhone(value); }} />
           </> : <>
             <div className={s.field}>
@@ -455,9 +495,7 @@ function ProfileStep({ draft, via, phone, proven, form, errors, busy, alert, onP
                 <input id={`${id}-phone`} value={showPhone(phone)} readOnly aria-describedby={`${id}-phone-ok`} />
                 <Icon name="lock" size={16} />
               </div>
-              {proven
-                ? <p id={`${id}-phone-ok`} className={s.help}>Lo ven la tienda y el repartidor de tus pedidos.</p>
-                : <p id={`${id}-phone-ok`} className={s.ok}><Icon name="check" size={16} />Verificado</p>}
+              <p id={`${id}-phone-ok`} className={s.ok}><Icon name="check" size={16} />Verificado</p>
             </div>
             {email}
           </>}
@@ -478,7 +516,7 @@ function ProfileStep({ draft, via, phone, proven, form, errors, busy, alert, onP
       </div>
       <div className={s.actions}>
         <button type="submit" className={s.primary} disabled={busy}>
-          {busy ? <><span className={s.spinner} aria-hidden="true" />{draft ? "Enviando código…" : "Creando tu cuenta…"}</> : draft ? `Enviar código por ${CHANNEL_NAME[via]}` : "Crear mi cuenta"}
+          {busy ? <><span className={s.spinner} aria-hidden="true" />{draft || confirmEmail ? "Enviando código…" : "Creando tu cuenta…"}</> : draft ? `Enviar código por ${CHANNEL_NAME[via]}` : confirmEmail ? "Continuar" : "Crear mi cuenta"}
         </button>
       </div>
     </form>

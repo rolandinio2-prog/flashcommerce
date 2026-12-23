@@ -1,7 +1,7 @@
 import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 
 export type CodePurpose =
-  'LOGIN' | 'VERIFY_PHONE' | 'CHANGE_PHONE' | 'DELETE_ACCOUNT';
+  'LOGIN' | 'VERIFY_PHONE' | 'VERIFY_EMAIL' | 'CHANGE_PHONE' | 'DELETE_ACCOUNT';
 export type CodeChannel = 'WHATSAPP' | 'SMS' | 'EMAIL';
 
 export const CODE_TTL_SECONDS = 5 * 60;

@@ -5,15 +5,16 @@ import { LEGAL } from "./legal";
 
 /* The buyer's FastPay account (design/auth/PLAN.md, stage 3): one sign-in for every store. */
 
-export type CodeChannel = "WHATSAPP" | "SMS" | "EMAIL";
+/** `AUTO`: «Ingresar» does not say where the code went, so it does not tell whether the phone has an account. */
+export type CodeChannel = "WHATSAPP" | "SMS" | "EMAIL" | "AUTO";
 export type OauthProvider = "APPLE" | "GOOGLE";
-export interface AccountStatus { phoneSignIn: boolean; sms: boolean; signedIn: boolean; /** Where the code goes. */ channel?: CodeChannel | null; /** Google and Apple, where they can be used. */ providers?: OauthProvider[] }
+export interface AccountStatus { phoneSignIn: boolean; sms: boolean; signedIn: boolean; /** The phone's channel: the first code proves the phone. */ channel?: CodeChannel | null; /** Later codes, and the sign-up's address, go by email. */ emailCodes?: boolean; /** Google and Apple, where they can be used. */ providers?: OauthProvider[] }
 /** The channel of the code; an API without `channel` sent it by WhatsApp unless it offered SMS. */
 export const codeChannel = (status: AccountStatus | null): CodeChannel => status?.channel ?? (status?.sms ? "SMS" : "WHATSAPP");
-export const CHANNEL_NAME: Record<CodeChannel, string> = { SMS: "SMS", WHATSAPP: "WhatsApp", EMAIL: "correo" };
+export const CHANNEL_NAME: Record<CodeChannel, string> = { SMS: "SMS", WHATSAPP: "WhatsApp", EMAIL: "correo", AUTO: "" };
 /** Where a code went: «a tu correo», or «por SMS al número terminado en 4567». */
 export const sentTo = (channel: CodeChannel, phone: string) =>
-  channel === "EMAIL" ? "a tu correo" : `por ${CHANNEL_NAME[channel]} al número terminado en ${phone.slice(-4)}`;
+  channel === "AUTO" ? "" : channel === "EMAIL" ? "a tu correo" : `por ${CHANNEL_NAME[channel]} al número terminado en ${phone.slice(-4)}`;
 /** What Google or Apple told us about someone who has no account yet. */
 export interface OauthDraft { provider: OauthProvider; firstName: string; lastName: string; email: string | null }
 export interface ProfileForm { firstName: string; lastName: string; email: string; marketing: boolean; acceptTerms: boolean }
@@ -39,15 +40,17 @@ export const accountApi = {
   sessions: () => apiRequest<{ sessions: AccountSession[] }>(path("/sessions"), { cache: "no-store" }),
   closeSession: (id: string) => apiRequest<{ closed: number }>(path(`/sessions/${id}/close`), post()),
   closeOthers: () => apiRequest<{ closed: number }>(path("/sessions/close-others"), post()),
-  /** By email, `email` is where a phone without an account gets the code; an account gets it at its own address. */
-  sendCode: (phone: string, channel: CodeChannel, email?: string) => apiRequest<SentCode>(path("/code"), post({ phone, channel, email })),
+  /** Without `channel`, the API chooses: the account's email, or the phone's channel the first time. With it: «Enviar por SMS». */
+  sendCode: (phone: string, channel?: CodeChannel) => apiRequest<SentCode>(path("/code"), post({ phone, channel })),
+  /** «Confirma tu correo»: the address typed in «Completa tus datos» gets a code. */
+  signupEmailCode: (email: string) => apiRequest<SentCode>(path("/signup/email-code"), post({ email })),
   verifyCode: async (phone: string, code: string) => {
     const result = await apiRequest<{ status: "SIGNED_IN" | "PROFILE_REQUIRED" }>(path("/code/verify"), post({ phone, code }));
     if (result.status === "SIGNED_IN") refreshAccountStatus();
     return result;
   },
-  signUp: async (input: ProfileForm) => {
-    await apiRequest(path("/signup"), post({ ...input, termsVersion: LEGAL.version }));
+  signUp: async (input: ProfileForm, emailCode?: string) => {
+    await apiRequest(path("/signup"), post({ ...input, emailCode, termsVersion: LEGAL.version }));
     refreshAccountStatus();
   },
   /** The provider's page; it comes back to `next`, or to «Completa tus datos» the first time. */
@@ -64,7 +67,7 @@ export const accountApi = {
     void refreshAccountStatus();
   },
   deletion: () => apiRequest<{ blockers: DeletionBlocker[] }>(path("/deletion"), { cache: "no-store" }),
-  /** Always to the phone of the account. */
+  /** To the account's verified email, or else to its phone. */
   deletionCode: () => apiRequest<SentCode>(path("/deletion/code"), post()),
   deleteAccount: (code: string) => apiRequest<{ deleted: true }>(path("/deletion"), post({ code })),
   logout: async () => {

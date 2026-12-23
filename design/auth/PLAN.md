@@ -7,13 +7,15 @@ Plan aprobado por el usuario el 2026-12-15. Reglas de seguridad: skill `fc-auth-
 - Solo compradores por ahora. Cajeros y repartidores siguen con su código y contraseña.
 - Métodos: celular +591, Google y Apple.
 - El código llega por SMS con Twilio (decisión del usuario, 2026-12-16, que reemplaza la de solo WhatsApp del mismo día). WhatsApp queda programado y apagado para más adelante, igual que las promociones por WhatsApp.
-- **Código por correo (decisión del usuario, 2026-12-22).** El SMS a Bolivia cuesta unos US$ 0,22, así que el código va al correo (`CUSTOMER_CODE_PROVIDER=email`, con Resend). El SMS y WhatsApp quedan programados como respaldo. La cuenta sigue siendo el celular («celular + correo»), pero con el código por correo solo se prueba el correo:
-  - un celular sin cuenta recibe el código en el correo que se escribe junto a él, y ese correo queda verificado (`email_verified_at`); el del formulario se ignora;
-  - un celular con cuenta lo recibe en el correo de esa cuenta, nunca en uno que elija el navegador;
-  - ese celular queda **sin verificar**: no toma las cuentas con PIN de ese número en ninguna tienda (`StoreAccountService.claim`), que siguen con su PIN. En una tienda donde el número ya tiene una cuenta con PIN, la cuenta FastPay no abre sesión en esa tienda;
-  - para pujar en subastas basta la cuenta con correo verificado (decisión del usuario, 2026-12-22).
-  - Riesgo aceptado: alguien puede registrar un celular ajeno con su correo. Cuando haya SMS o WhatsApp, verificar el celular con un código debe pasar el número a quien lo verificó.
-- El correo es obligatorio con el código por correo; con SMS sigue opcional. No se piden CI ni fecha de nacimiento.
+- **SMS la primera vez, después correo (decisión del usuario, 2026-12-22; reemplaza la de «solo correo» del mismo día).** El SMS a Bolivia cuesta unos US$ 0,22, así que se paga uno por cuenta:
+  - la primera vez, el código prueba el celular por SMS (o WhatsApp cuando esté). El celular queda verificado y toma las cuentas con PIN de ese número, como antes;
+  - en «Completa tus datos» el correo es obligatorio y se confirma con su propio código («Confirma tu correo», propósito `VERIFY_EMAIL`). La cuenta guarda solo un correo probado;
+  - después, «Ingresar» y «Eliminar mi cuenta» envían el código al correo verificado de la cuenta. Una cuenta sin correo verificado lo recibe por SMS;
+  - «¿No te llega al correo? Enviar por SMS» es el respaldo: dos SMS por hora por número, contados desde que se creó la cuenta;
+  - «Ingresar» responde `channel: "AUTO"` y la pantalla no dice por dónde salió el código, así la respuesta es igual con cuenta y sin cuenta;
+  - el correo se usa si el Mailer está configurado (`MAIL_RESEND_API_KEY` y `MAIL_FROM`) o en modo simulado; si no, el correo vuelve a ser opcional y todo va por SMS;
+  - Google y Apple no cambian: confirman el celular con un código por SMS y el correo viene del proveedor.
+- No se piden CI ni fecha de nacimiento.
 - Comprar como invitado sigue disponible.
 - Se amplían las sesiones propias de la API, sin Supabase Auth.
 
@@ -67,7 +69,17 @@ Tercera fila, y=8800, código por correo (2026-12-22):
 | Código de ingreso, por correo | Rv8JK |
 | Completa tus datos, por correo | PBFMW |
 
-Ingresar y Completa tus datos, por correo, miden más de 844 px porque la pantalla se desplaza.
+Ingresar y Completa tus datos, por correo, miden más de 844 px porque la pantalla se desplaza. Esta fila es del flujo «solo correo», que se reemplazó: queda como referencia.
+
+Cuarta fila, y=9900, SMS la primera vez y después correo (2026-12-22, aprobada por el usuario):
+
+| Pantalla | Nodo |
+|---|---|
+| Ingresar, SMS la primera vez | u2kMS |
+| Código de ingreso, sin decir el canal | qMRMl |
+| Código de ingreso, puedes pedir otro | jJs2x |
+| Completa tus datos, correo obligatorio | iuH3y |
+| Confirma tu correo | BUNsu |
 
 `Inicio` (EV2df) y `Checkout` (Y8JFN), ya aprobadas, no se tocaron: las dos propuestas son copias.
 
@@ -211,7 +223,9 @@ Al volver, el carrito y el checkout quedan como estaban.
 
 ## Notas de validación
 
-- Código por correo (2026-12-22, H1422, Rv8JK, PBFMW): APROBADO, sin FAIL. Avisos: los enlaces de Términos y Privacidad miden 20 px en el dibujo, pero en código ya tienen 44 px (`.legal a` en `account.module.css`); con el teclado abierto, «Crear mi cuenta» no debe quedar tapado; «Confirmar código» desactivado tiene poco contraste, como en la pantalla por SMS. El diseño se dibujó después del código, que ya coincidía con estos textos.
+- SMS la primera vez, después correo (2026-12-22, u2kMS, qMRMl, jJs2x, iuH3y, BUNsu): APROBADO, sin FAIL; el usuario aprobó las cinco pantallas. Se corrigieron los avisos: la nota de dónde llega el código va antes del respaldo por SMS y es texto simple; se agregó el estado con «Pedir otro código» activo; se renombraron tres botones. Código incorrecto y vencido usan las pantallas ya aprobadas.
+
+- Código por correo (2026-12-22, H1422, Rv8JK, PBFMW): APROBADO, sin FAIL; el usuario aprobó las tres pantallas el 2026-12-22. Avisos: los enlaces de Términos y Privacidad miden 20 px en el dibujo, pero en código ya tienen 44 px (`.legal a` en `account.module.css`); con el teclado abierto, «Crear mi cuenta» no debe quedar tapado; «Confirmar código» desactivado tiene poco contraste, como en la pantalla por SMS. El diseño se dibujó después del código, que ya coincidía con estos textos.
 - Primera vuelta (2026-12-15): RECHAZADO por flujo y textos. Faltaban estados del código, el final de eliminar la cuenta y el acceso desde otras pantallas.
 - Segunda vuelta (2026-12-15): APROBADO CON OBSERVACIONES. Después se corrigió el subrayado de los enlaces legales y se aplicaron las demás observaciones. El validador no volvió a revisar esos últimos cambios.
 - No se revisó a 360 px ni el foco de teclado: se hará en el código.
