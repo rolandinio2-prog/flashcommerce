@@ -1,0 +1,99 @@
+# FastPay Envíos (flota independiente)
+
+FastPay Envíos es el producto `DELIVERY` vendido por separado. Sirve a una empresa de envíos o mensajería, por ejemplo un courier con 20 motos, y también a una tienda con sus propias motos. Incluye la app del repartidor, el monitor, el despacho, la administración, las cobranzas y los pagos.
+
+## Decisiones del usuario (2026-12-23)
+
+1. **Cobro a través de FastPay.** La empresa de envíos cobra por medio de FastPay, porque FastPay le da el servicio completo:
+   - la app del repartidor;
+   - el monitor;
+   - la gestión;
+   - las cobranzas.
+
+   Se usa el mismo esquema de liquidaciones que con las tiendas (opción B, LQ1 a LQ5): FastPay recibe el dinero y lo deposita en el corte diario.
+2. **Una tienda con motos propias usa la misma herramienta.** Si una tienda de ropa tiene 2 motos y contrata un plan con envíos, administra esas 2 motos con las mismas pantallas que usa una empresa de envíos.
+3. **Ganancia de FastPay: solo la suscripción** (confirmado el 2026-12-23). FastPay no cobra nada por envío.
+4. **Un repartidor trabaja para varias empresas.** Puede estar en la flota de una empresa de envíos y en la de una o más tiendas.
+5. **La marca de la empresa.** Cualquier empresa con la suscripción usa FastPay como servicio de entrega. Ejemplo: el courier «El Correcaminos» entrega con FastPay. La app del repartidor es la de FastPay y muestra la empresa para la que trabaja en ese momento. El comprador y la tienda ven «Envío por El Correcaminos».
+6. **Un envío a la vez** (2026-12-23). El repartidor no puede tomar un pedido de una tienda y otro de otra para aprovechar la ruta. Primero se adjudica un envío, lo entrega y queda libre; recién entonces puede tomar el siguiente, sea de la misma flota o de otra.
+
+## Situación actual (revisión del 2026-12-23)
+
+**Ya existe:**
+- El motor de envíos: despacho, app del repartidor, comprobante con código, seguimiento y efectivo.
+- Las liquidaciones LQ4 a repartidores.
+- La etapa D1a: clientes de mensajería cargados a mano, tarifas, solicitudes, estados de cuenta y pagos a repartidores.
+
+**Lo que hay que cambiar:**
+- El repartidor pertenece a una sola tienda (`delivery_drivers.tenant_id`), y el monitor y el tiempo real se limitan a una sucursal.
+- No hay turnos ni disponibilidad, y la ubicación se guarda solo mientras hay un envío activo.
+- Una tienda no puede contratar a una empresa de envíos de FastPay.
+- La empresa de envíos es «una tienda» más: no tiene un tipo de negocio ni un plan propios.
+
+**Riesgos del tiempo real:**
+- Las funciones que publican no capturan errores, así que un fallo de Realtime rompe la escritura del GPS o del estado.
+- Cada ubicación se envía a todas las sesiones del personal de la sucursal.
+- El GPS toma un bloqueo compartido sobre las sesiones.
+
+## Modelo
+
+- **Flota.** Es un negocio con el producto `DELIVERY`. Una empresa de envíos es una flota. Una tienda que tiene sus propias motos también es una flota de sí misma, con el mismo modelo, las mismas pantallas y los mismos permisos.
+- **Repartidor.**
+  - Es una sola persona en FastPay, con su celular verificado, su documento y su cuenta bancaria.
+  - Tiene una membresía por cada flota, con su estado y su regla de pago.
+  - Los repartidores de hoy pasan a ser membresías de su tienda.
+- **Turno.**
+  - El repartidor entra en turno con una flota a la vez.
+  - Mientras está en turno, comparte su ubicación aunque no tenga pedido, y la flota lo ve como «disponible», «en camino» o «en pausa».
+  - Fuera de turno, no se guarda su ubicación.
+- **Contrato entre tienda y flota.**
+  - La tienda elige una empresa de FastPay Envíos y ambas aceptan una tarifa.
+  - Los envíos de la tienda entran en el despacho de esa flota.
+  - La tienda sigue viendo el estado y el seguimiento.
+- **Dinero.**
+  1. El comprador paga a FastPay.
+  2. FastPay acredita a la tienda la venta, menos la comisión de la tienda.
+  3. La tarifa del envío se acredita a la flota.
+  4. La flota paga a sus repartidores con la regla de LQ4.
+  5. Cada uno recibe su depósito en el corte diario.
+
+  El efectivo contra entrega sigue las reglas de LQ4. Los clientes cargados a mano (D1a) siguen con sus estados de cuenta.
+
+## Etapas
+
+| Etapa | Qué incluye | Depende de |
+|---|---|---|
+| E0 | **Corrección del tiempo real:** capturar los errores al publicar, enviar solo a quien tiene el monitor abierto y quitar el bloqueo del GPS. | Nada |
+| E1 | **Repartidor único con membresías por flota:** migración de los repartidores actuales, ingreso del repartidor que elige la flota y retiro de una flota. | E0 |
+| E2 | **Turnos y disponibilidad:** ubicación mientras está en turno y despacho que solo ofrece envíos a quien está disponible. | E1 |
+| E3 | **Consola de flota (web y celular):** mapa de toda la flota y todas sus bases, despacho, repartidores, turnos y el tiempo real por flota. | E2 |
+| E4 | **Contrato entre tienda y flota:** directorio de empresas, tarifa, asignación de los envíos de la tienda a la flota y «Envío por …» en el seguimiento. | E3 |
+| E5 | **Cobros a través de FastPay:** la tarifa del envío entra en el saldo de la flota, la flota paga a sus repartidores en el corte diario y se aplica el efectivo. | E4, LQ4 |
+| E6 | **Planes y alta de una empresa de envíos:** «Crear mi empresa de envíos» y planes según el tamaño de la flota. | E3 |
+
+Cada etapa con pantallas sigue el ciclo de siempre:
+1. diseño en Pencil;
+2. design-validator;
+3. aprobación del usuario;
+4. código;
+5. staging;
+6. producción.
+
+El área tiene su propio documento en `design/web/fastpay-web.pen` y en `design/app/fastpay-app.pen` (App repartidor).
+
+## Pendiente de decidir
+
+- Cómo se cobra el plan de flota: un monto fijo o un porcentaje. El usuario lo decide antes de E6.
+
+## E0 en código (2026-12-23)
+
+- Migración `20261231002100_delivery_monitor_listeners_v1.sql`:
+  - tabla `delivery_monitor_listeners`, donde la API registra la sesión al firmar el pase de Realtime (vence a los 5 minutos y la página lo renueva antes);
+  - las dos funciones que publican envían solo a esas sesiones;
+  - un error de Realtime ya no hace fallar el guardado del GPS ni el cambio de estado;
+  - el GPS bloquea solo las filas de `delivery_monitor_listeners`.
+- Cerrar sesión, desactivar al usuario o retirarle la sucursal borra sus filas en `delivery_monitor_listeners`, por disparadores en las tres tablas del personal. Se mantiene la garantía de la migración `20261005000100`: después de la revocación no sale ningún mensaje nuevo a esa sesión.
+- Probado en la base de staging dentro de una transacción deshecha:
+  - sin el monitor abierto no se envía nada;
+  - con el monitor abierto llega LOCATION_UPDATED;
+  - al cerrar sesión o al retirar la membresía se borra el registro.
