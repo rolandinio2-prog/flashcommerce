@@ -10,7 +10,11 @@ import { DatabaseService } from '../database/database.service';
 import type { StaffSessionPrincipal } from './staff.types';
 
 /** CRM stage 1 (design/crm/PLAN.md): the people who ordered from the store plus the ones it added. */
-export const CONTACT_FILTERS = ['ALL', 'INACTIVE_60'] as const;
+export const CONTACT_FILTERS = [
+  'ALL',
+  'WITH_PERMISSION',
+  'INACTIVE_60',
+] as const;
 export type ContactFilter = (typeof CONTACT_FILTERS)[number];
 
 const LIST_LIMIT = 200;
@@ -23,6 +27,8 @@ export interface ContactSummary {
   orders: number;
   lastOrderAt: string | null;
   tags: string[];
+  /** An active promotion consent for this store (stage 2). */
+  permission: boolean;
 }
 
 export interface ContactInput {
@@ -124,7 +130,7 @@ export class StaffContactsService {
   ) {
     const tenant = this.tenant(principal);
     const which: ContactFilter =
-      filter === 'INACTIVE_60' ? 'INACTIVE_60' : 'ALL';
+      filter === 'INACTIVE_60' || filter === 'WITH_PERMISSION' ? filter : 'ALL';
     const search =
       typeof query === 'string'
         ? query.replace(/\s+/g, ' ').trim().slice(0, 60)
@@ -137,6 +143,7 @@ export class StaffContactsService {
       last_at: Date | null;
       tags: string[] | null;
       inactive: boolean;
+      permission: boolean;
       matches: boolean;
     }>(
       `with ${ORDERS},
@@ -149,6 +156,7 @@ export class StaffContactsService {
        )
        select e.*,
               (e.last_at is null or e.last_at < now() - interval '60 days') as inactive,
+              exists (select 1 from public.fastpay_promo_consents k where k.tenant_id = $1::uuid and k.phone = e.phone and k.revoked_at is null) as permission,
               ($2::text = '' or e.name ilike '%' || $2::text || '%' or ($3::text <> '' and e.phone like '%' || $3::text || '%')
                 or exists (select 1 from unnest(coalesce(e.tags, '{}')) t where t ilike '%' || $2::text || '%')) as matches
          from everyone e`,
@@ -156,15 +164,21 @@ export class StaffContactsService {
     );
     const all = rows.length;
     const inactive = rows.filter((r) => r.inactive).length;
+    const withPermission = rows.filter((r) => r.permission).length;
     const shown = rows
-      .filter((r) => r.matches && (which === 'ALL' || r.inactive))
+      .filter(
+        (r) =>
+          r.matches &&
+          (which === 'ALL' ||
+            (which === 'INACTIVE_60' ? r.inactive : r.permission)),
+      )
       .sort(
         (a, b) =>
           (b.last_at?.getTime() ?? 0) - (a.last_at?.getTime() ?? 0) ||
           a.name.localeCompare(b.name, 'es'),
       );
     return {
-      counts: { all, inactive60: inactive },
+      counts: { all, withPermission, inactive60: inactive },
       total: shown.length,
       contacts: shown.slice(0, LIST_LIMIT).map((r): ContactSummary => ({
         phone: r.phone,
@@ -172,6 +186,7 @@ export class StaffContactsService {
         orders: r.orders,
         lastOrderAt: r.last_at ? r.last_at.toISOString() : null,
         tags: r.tags ?? [],
+        permission: r.permission,
       })),
     };
   }
@@ -180,7 +195,7 @@ export class StaffContactsService {
     const tenant = this.tenant(principal);
     const phone = contactPhone(phoneParam);
     if (!phone) throw new NotFoundException('Contact not found');
-    const [contact, bought, history] = await Promise.all([
+    const [contact, bought, history, consent, promos] = await Promise.all([
       this.database.query<{
         first_name: string | null;
         last_name: string | null;
@@ -216,6 +231,23 @@ export class StaffContactsService {
           order by o.created_at desc limit ${HISTORY_LIMIT}`,
         [tenant, phone],
       ),
+      this.database.query<{ granted_at: Date; source: string }>(
+        `select granted_at, source from public.fastpay_promo_consents
+          where tenant_id = $1::uuid and phone = $2::text and revoked_at is null`,
+        [tenant, phone],
+      ),
+      this.database.query<{
+        body: string | null;
+        template: string;
+        status: string;
+        sent_at: Date;
+      }>(
+        `select c.body, c.template, m.status, m.sent_at
+           from public.fastpay_promo_messages m join public.fastpay_promo_campaigns c on c.id = m.campaign_id
+          where m.tenant_id = $1::uuid and m.phone = $2::text and m.sent_at is not null
+          order by m.sent_at desc limit ${HISTORY_LIMIT}`,
+        [tenant, phone],
+      ),
     ]);
     const row = contact.rows[0];
     const sum = bought.rows[0];
@@ -230,6 +262,18 @@ export class StaffContactsService {
       note: row?.note ?? null,
       tags: row?.tags ?? [],
       addedByStore: row?.source === 'MANUAL',
+      promotions: consent.rows[0]
+        ? {
+            since: consent.rows[0].granted_at.toISOString(),
+            source: consent.rows[0].source,
+          }
+        : null,
+      messages: promos.rows.map((m) => ({
+        title:
+          m.template === 'TEXT_PROMO' ? (m.body ?? '') : 'Volver a comprar',
+        status: m.status,
+        sentAt: m.sent_at.toISOString(),
+      })),
       orders: sum?.orders ?? 0,
       lastOrderAt: sum?.last_at ? sum.last_at.toISOString() : null,
       history: history.rows.map((h) => ({

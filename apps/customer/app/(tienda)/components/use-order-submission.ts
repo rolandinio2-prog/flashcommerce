@@ -5,6 +5,7 @@ import { clearCheckoutDraft } from "../../../lib/checkout-draft";
 import { deliveryCheckoutError } from "../../../lib/delivery-checkout";
 import { followOrderOnThisPhone } from "../../../lib/customer-push";
 import { getShipChoice, setShipChoice, validShipDocument } from "../../../lib/ship-choice";
+import { getStorePromotions, setStorePromotionsAccepted } from "../../../lib/store-promotions";
 import {
   FlashApiError,
   createOrder,
@@ -540,7 +541,10 @@ export function useOrderSubmission({
     try {
       const liveSessionId = liveOrigin();
       if (liveSessionId) fulfillment.liveSessionId = liveSessionId;
+      const promotions = getStorePromotions();
+      if (orderType !== 'DINE_IN' && promotions.enabled && promotions.accepted) fulfillment.storePromotions = true;
       const order = await createOrder(cartToken, orderType, fulfillment);
+      setStorePromotionsAccepted(false);
 
       setOrderPayment(null);
       setPaymentError(null);

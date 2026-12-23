@@ -28,9 +28,11 @@ import AdminPayouts from "./admin-payouts";
 import AdminPlan from "./admin-plan";
 import AdminTeam, { type TeamTab } from "./admin-team";
 import AdminContacts from "./admin-contacts";
+import AdminPromotions from "./admin-promotions";
+import { useStorePromotions } from "@/lib/store-promotions";
 import s from "./admin.module.css";
 
-type Section = "catalog" | "products" | "store" | "branch" | "delivery" | "team" | "contacts" | "payouts" | "plan" | "settlements" | "tests";
+type Section = "catalog" | "products" | "store" | "branch" | "delivery" | "team" | "contacts" | "promotions" | "payouts" | "plan" | "settlements" | "tests";
 
 const SECTIONS: { id: Section; label: string; adminOnly: boolean }[] = [
   { id: "catalog", label: "Catálogo", adminOnly: true },
@@ -40,6 +42,7 @@ const SECTIONS: { id: Section; label: string; adminOnly: boolean }[] = [
   { id: "delivery", label: "Envíos", adminOnly: true },
   { id: "team", label: "Equipo", adminOnly: false },
   { id: "contacts", label: "Contactos", adminOnly: false },
+  { id: "promotions", label: "Promociones", adminOnly: false },
   { id: "payouts", label: "Cobros", adminOnly: true },
   { id: "plan", label: "Mi plan", adminOnly: true },
   { id: "settlements", label: "Liquidaciones", adminOnly: true },
@@ -62,6 +65,7 @@ export default function AdminHomeClient() {
   const [planDrivers, setPlanDrivers] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const promotionsOn = useStorePromotions().enabled;
   const [section, setSection] = useState<Section | null>(readSection);
   const [team, setTeam] = useState<TeamTab | null>(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("team") === "drivers" ? "drivers" : null));
 
@@ -149,7 +153,7 @@ export default function AdminHomeClient() {
     );
   }
 
-  const sections = SECTIONS.filter((x) => (!x.adminOnly || isAdmin) && (x.id !== "tests" || testsEnabled));
+  const sections = SECTIONS.filter((x) => (!x.adminOnly || isAdmin) && (x.id !== "tests" || testsEnabled) && (x.id !== "promotions" || promotionsOn));
   const current: Section = section && sections.some((x) => x.id === section) ? section : sections[0].id;
   const teamTab: TeamTab = !isAdmin ? "drivers" : hasDrivers ? team ?? "operators" : "operators";
   const storeHref = `/tienda/${encodeURIComponent(user.tenantCode)}/${encodeURIComponent(user.branchCode)}`;
@@ -206,6 +210,7 @@ export default function AdminHomeClient() {
           </div>
         )}
         {current === "contacts" && <AdminContacts key={"contacts:" + user.tenantCode} />}
+        {current === "promotions" && <AdminPromotions key={"promotions:" + user.tenantCode} onPlan={isAdmin ? () => go("plan") : undefined} />}
         {current === "plan" && <AdminPlan key={"plan:" + user.tenantCode} openDrivers={planDrivers} />}
         {current === "payouts" && <AdminPayouts key={"payouts:" + user.tenantCode} />}
         {current === "settlements" && <AdminSettlements key={"settlements:" + user.tenantCode} />}

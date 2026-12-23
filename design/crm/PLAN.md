@@ -127,3 +127,22 @@ design-validator: APROBADO en la tercera revisión.
 - Corregido en la segunda: el cupo no descontaba lo reservado por el envío programado. Ahora dice «Quedan 127» y aclara que hay 22 reservados.
 - La última revisión marcó el radio 10 de algunos nodos, pero son los círculos de 20 px de las opciones, que la regla permite.
 - No se agregó la opción de recortar los destinatarios cuando no alcanza el cupo: la tienda elige a quién escribir.
+
+### Etapa 2 en código (2026-12-23)
+
+Se programó todo con un WhatsApp simulado (decisión del usuario). `PROMO_WHATSAPP_PROVIDER` vacío apaga todo: la casilla del checkout, «Mi cuenta → Promociones», el permiso en Contactos y la pestaña «Promociones». `simulated` solo arranca en staging: en producción la API se niega. `meta` exige el número, el token, el secreto de la app, el token de verificación y las dos plantillas aprobadas.
+- API: módulo `apps/api/src/promotions` y migración `20261231002000_store_promotions_v1.sql` (`platform_plans.promo_quota` 100/250/500, permisos, envíos y mensajes).
+- El envío lo hace un despachador cada 30 segundos, y al momento con «Enviar ahora». Antes de cada mensaje vuelve a comprobar el permiso.
+- En modo simulado, un número que termina en 0000 falla y los demás quedan «Entregado» al instante. «BAJA» se prueba con `POST /api/v1/promotions/simulated/inbound`.
+- e2e: `store-promotions.spec.ts`. La tienda de prueba no tiene plan: la prueba le paga uno mientras corre y lo quita al final.
+
+Contactos: se suman la columna y el filtro «Con permiso», la sección «Promociones» de la ficha y los mensajes en el historial. Los desvíos de la etapa 1 sobre el permiso quedan resueltos.
+
+Desvíos respecto del diseño:
+- La promoción no tiene un nombre aparte. El registro y el detalle usan el texto de la oferta como título, y «Volver a comprar» se titula «Novedades desde tu última compra».
+- La vista previa de «Volver a comprar» saluda a «Ana» como ejemplo, porque cada destinatario recibe su propio nombre.
+- «Ver mi plan» solo lo ve el administrador; el encargado lee «Quien administra la tienda puede pagar el plan en Mi plan.».
+- Los estados «En cola», «Enviado» y «No se envió» (el permiso se retiró antes del envío) no están dibujados; usan el chip gris.
+- La tienda sin plan ve la misma pantalla que la tienda en prueba (hQDSd).
+
+design-validator sobre el código (sección G): APROBADO en la segunda revisión. En la primera se corrigió: la casilla del checkout pasó a usar los tokens, se agregó el título «Envíos» sobre el registro, el historial del contacto mezcla promociones y pedidos por fecha, «Falló» tiene su propio chip y la columna «Pedidos» usa cifras tabulares.

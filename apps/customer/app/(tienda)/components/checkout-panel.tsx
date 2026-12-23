@@ -8,6 +8,7 @@ import { Icon } from "./fp-icons";
 import orderStyles from "./order-design.module.css";
 import { formatMoney } from "../../../lib/money";
 import { useCheckout } from "./checkout-context";
+import { setStorePromotionsAccepted, useStorePromotions } from "../../../lib/store-promotions";
 import { setShipChoice, useShipChoice, validShipDocument } from "../../../lib/ship-choice";
 
 /** The checkout dialog: mode, fulfillment form, contact, delivery quote, payment and confirm. Moved unchanged out of FlashMenuClient (composition phase 6). */
@@ -525,6 +526,7 @@ export default function CheckoutPanel() {
           pending={!editingContact && registrationReady && !registrationSaved && !registrationLoading && !registrationBusy && !registrationError}
           message={registrationMessage} retryDisabled={!registrationReady || registrationLoading || !registrationEnabled}
           onRetry={() => void saveCheckoutRegistration()}/>}
+        {orderType && orderType !== 'DINE_IN' && <StorePromotionsOptIn store={catalog.tenant.name} disabled={orderBusy} />}
 
         {/* ===============================================
             ERROR DEL CHECKOUT
@@ -601,6 +603,22 @@ export default function CheckoutPanel() {
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** CRM stage 2 (Pencil fastpay-app.pen g8nzin): unticked, per store, only while promotions are on. */
+function StorePromotionsOptIn({ store, disabled }: { store: string; disabled: boolean }) {
+  const promotions = useStorePromotions();
+  if (!promotions.enabled) return null;
+  return (
+    <div className={orderStyles.promoOptIn}>
+      <label>
+        <input type="checkbox" checked={promotions.accepted} disabled={disabled}
+          onChange={(e) => setStorePromotionsAccepted(e.target.checked)} aria-describedby="store-promotions-help" />
+        <span>Quiero recibir promociones de {store} por WhatsApp.</span>
+      </label>
+      <p id="store-promotions-help">Opcional. Puedes darte de baja cuando quieras respondiendo BAJA.</p>
     </div>
   );
 }

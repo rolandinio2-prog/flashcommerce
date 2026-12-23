@@ -35,7 +35,12 @@ export interface DeletionBlocker { kind: "ORDER" | "REFUND" | "AUCTION" | "RESER
 const post = (body: object = {}): RequestInit => ({ method: "POST", body: JSON.stringify(body) });
 const path = (rest: string) => `/api/v1/account${rest}`;
 
+export interface StorePromotion { id: string; store: string; color: string | null; source: "CHECKOUT" | "ACCOUNT"; since: string }
+
 export const accountApi = {
+  /** CRM stage 2: the stores this phone allowed to send promotions, and FastPay's own. */
+  promotions: () => apiRequest<{ stores: StorePromotion[]; fastpay: boolean }>("/api/v1/promotions/account", { cache: "no-store" }),
+  removePromotion: (id: string) => apiRequest<{ removed: boolean }>(`/api/v1/promotions/account/${encodeURIComponent(id)}`, { method: "DELETE" }),
   me: () => apiRequest<Account>(path(""), { cache: "no-store" }),
   sessions: () => apiRequest<{ sessions: AccountSession[] }>(path("/sessions"), { cache: "no-store" }),
   closeSession: (id: string) => apiRequest<{ closed: number }>(path(`/sessions/${id}/close`), post()),
