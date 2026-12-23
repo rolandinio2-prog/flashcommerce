@@ -64,10 +64,8 @@ export class OrderController {
 
     const result = await this.checkout.createOrder(body, recoverySessionToken);
     // CRM stage 2: the unticked-by-default box «Quiero recibir promociones de {tienda} por WhatsApp.».
-    const orderId =
-      'order' in result
-        ? (result.order as { id?: unknown } | undefined)?.id
-        : undefined;
+    // CheckoutService.createOrder returns the order itself ({ id, orderNumber, trackingToken, … }).
+    const orderId = (result as { id?: unknown }).id;
     if (body?.storePromotions === true && typeof orderId === 'string')
       await this.promotions.consentFromOrder(orderId);
     return result;
