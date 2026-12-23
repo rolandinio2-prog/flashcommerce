@@ -81,6 +81,12 @@ Cada etapa con pantallas sigue el ciclo de siempre:
 
 El área tiene su propio documento en `design/web/fastpay-web.pen` y en `design/app/fastpay-app.pen` (App repartidor).
 
+## E1, repartidor único (decisiones del 2026-12-23)
+
+- **Ingreso:** el repartidor escribe su celular y recibe un código de 6 dígitos por SMS, igual que el comprador. Siguen las reglas de la skill `fc-auth-seguridad` §4 y §5: vence en 5 minutos, 5 intentos, límites de envío y nunca se registra el código. Ya no hay código de flota, código de repartidor ni contraseña.
+- **Sumar a una flota:** la flota escribe el celular y el repartidor recibe una invitación en su app («El Correcaminos te invitó»). La acepta o la rechaza. Nadie queda en una flota sin aceptar.
+- **Cuenta para depósitos:** es una sola por persona. FastPay la verifica una vez, y todas sus flotas le depositan ahí en el corte diario.
+
 ## Pendiente de decidir
 
 - Cómo se cobra el plan de flota: un monto fijo o un porcentaje. El usuario lo decide antes de E6.
@@ -97,3 +103,14 @@ El área tiene su propio documento en `design/web/fastpay-web.pen` y en `design/
   - sin el monitor abierto no se envía nada;
   - con el monitor abierto llega LOCATION_UPDATED;
   - al cerrar sesión o al retirar la membresía se borra el registro.
+
+### E1 en Pencil (2026-12-23)
+
+- App repartidor (`design/app/fastpay-app.pen`, fila y=3000): `Ingreso con celular` ZYBvx, `Ingreso, código` YozmY, `Elegir flota` K1vzY, `Mi cuenta con flotas` QOZzk, `Mi cuenta, cambiar de flota con envío en curso` ySaCl, `Elegir flota, sin flotas` nJd7k.
+- Web (`design/web/fastpay-web.pen`): `Administración, equipo, repartidores, invitar` zdUnk (copia de za7Dk).
+- Validación: la primera pasada salió RECHAZADO por tres puntos, ya corregidos:
+  - el ejemplo del celular ocupaba dos líneas: ahora es «Ej.: 70012345»;
+  - «Confirmar código» ahora dice «Ingresar», y «Entra con su celular» ahora dice «Ingresa con su celular» (fc-auth-seguridad §9);
+  - el número tenía un espacio de más.
+
+  Las marcas de recorte que pone Pencil en K1vzY y QOZzk no se ven en las capturas.
