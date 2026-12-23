@@ -94,7 +94,8 @@ test('«Enviar por SMS» works when the email does not arrive, twice an hour', a
     const sms = await sendCode(request, phone, 'SMS');
     expect(sms.channel).toBe('SMS');
     expect(await lastCode(phone)).toMatchObject({ channel: 'SMS', email: null });
-    await db.query("update public.fastpay_phone_codes set created_at=created_at-interval '61 seconds' where phone_normalized=$1", [phone]);
+    // Closed instead of moved back in time: a code older than the account would not count for the limit.
+    await db.query('update public.fastpay_phone_codes set closed_at=now() where phone_normalized=$1 and closed_at is null', [phone]);
   }
   const third = await post(request, '/account/code', { phone, channel: 'SMS' });
   expect(third.status()).toBe(429);
