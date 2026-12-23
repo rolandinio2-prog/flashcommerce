@@ -167,7 +167,7 @@ function NewPromotion({ data, onDone, onCancel }: { data: PromoOverview; onDone:
 }
 
 const STATUS: Record<string, { label: string; tone: string }> = {
-  READ: { label: "Leído", tone: "chipOk" }, DELIVERED: { label: "Entregado", tone: "chipOk" }, SENT: { label: "Enviado", tone: "chipMuted" },
+  READ: { label: "Leído", tone: "chipOk" }, DELIVERED: { label: "Entregado", tone: "chipMuted" }, SENT: { label: "Enviado", tone: "chipMuted" },
   QUEUED: { label: "En cola", tone: "chipMuted" }, FAILED: { label: "Falló", tone: "chipBad" }, SKIPPED: { label: "No se envió", tone: "chipMuted" },
 };
 
