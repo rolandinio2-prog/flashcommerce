@@ -27,7 +27,8 @@ Comprueba el código antes de confiar en esta tabla; es del 2026-12-16.
 
 ## 2. Decisiones del usuario (2026-12-15)
 
-- Primero, solo compradores. Cajeros y repartidores siguen con su código y contraseña. Los dueños de tienda podrán sumar Google después.
+- Primero, solo compradores. Los cajeros siguen con su código y contraseña. Los dueños de tienda podrán sumar Google después.
+- Repartidores (2026-12-23, FastPay Envíos E1): entran con su celular y un código por SMS, con las mismas reglas del §4 y del §5. Ver `design/envios/PLAN.md`.
 - Métodos: celular, Google y Apple. Facebook y LinkedIn no.
 - **SMS la primera vez, después correo** (2026-12-22, por costo: el SMS a Bolivia cuesta unos US$ 0,22). El primer código prueba el celular por SMS (WhatsApp, más adelante). El correo del registro es obligatorio y se confirma con su propio código. Los códigos siguientes van al correo verificado de la cuenta, con «Enviar por SMS» de respaldo. Detalle en `design/auth/PLAN.md`, «Decisiones».
 - «Ingresar» no dice por dónde salió el código (`AUTO`): la respuesta es igual con cuenta y sin cuenta. Nunca registres el número, el correo ni el texto de error del proveedor.

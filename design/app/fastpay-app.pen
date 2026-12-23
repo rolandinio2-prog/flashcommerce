@@ -65138,6 +65138,2663 @@
               }
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "ZYBvx",
+          "x": 0,
+          "y": 3000,
+          "name": "Ingreso con celular",
+          "width": 390,
+          "height": 844,
+          "fill": "$blanco",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "CB7BA",
+              "type": "ref",
+              "ref": "c5NW1B",
+              "name": "Status Bar",
+              "width": "fill_container",
+              "fill": "$blanco"
+            },
+            {
+              "type": "frame",
+              "id": "k8JTWU",
+              "name": "Content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 28,
+              "padding": [
+                28,
+                24,
+                24,
+                24
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "cECzU",
+                  "name": "Brand",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "k76p0l",
+                      "name": "Brand Name",
+                      "fill": "$primario",
+                      "fontFamily": "$font",
+                      "fontSize": 22,
+                      "fontWeight": "700",
+                      "content": "FastPay"
+                    },
+                    {
+                      "type": "text",
+                      "id": "yGpvy",
+                      "name": "Brand App",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "500",
+                      "content": "Repartidor"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "hQJ0o",
+                  "name": "Title",
+                  "width": "fill_container",
+                  "fill": "$tinta",
+                  "fontFamily": "$font",
+                  "fontSize": 28,
+                  "fontWeight": "700",
+                  "lineHeight": 1.2,
+                  "content": "Hola, ingresa con tu celular",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "frame",
+                  "id": "CmMdK",
+                  "name": "Form",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 18,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "FIRYc",
+                      "name": "Field Celular",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "rNoQW",
+                          "name": "Label",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "Celular"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ltICn",
+                          "name": "Input",
+                          "width": "fill_container",
+                          "height": 56,
+                          "stroke": "#8A909C",
+                          "strokeWidth": 1.5,
+                          "fill": "$blanco",
+                          "cornerRadius": 12,
+                          "gap": 8,
+                          "padding": [
+                            0,
+                            16
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "XMQid",
+                              "name": "Value",
+                              "width": "fill_container",
+                              "fill": "$tinta",
+                              "fontFamily": "$font",
+                              "fontSize": 17,
+                              "fontWeight": "500",
+                              "content": "+591 7 123 4567",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "e7swGH",
+                      "name": "Field Help",
+                      "width": "fill_container",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.4,
+                      "content": "Te enviamos un código de 6 dígitos por SMS. No necesitas contraseña.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "gdtGp",
+                  "name": "Spacer",
+                  "width": "fill_container",
+                  "height": "fill_container"
+                },
+                {
+                  "type": "frame",
+                  "id": "b3wUsR",
+                  "name": "Footer",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "yBIlO",
+                      "name": "Primary Button",
+                      "width": "fill_container",
+                      "height": 56,
+                      "fill": "$primario",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "w00o8D",
+                          "name": "Label",
+                          "fill": "$blanco",
+                          "fontFamily": "$font",
+                          "fontSize": 18,
+                          "fontWeight": "700",
+                          "content": "Enviarme el código"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "qhvM4",
+                      "name": "Help",
+                      "width": "fill_container",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "textAlign": "center",
+                      "content": "¿Primera vez? Pide a la flota donde trabajas que te invite con este celular.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "YozmY",
+          "x": 430,
+          "y": 3000,
+          "name": "Ingreso, código",
+          "width": 390,
+          "height": 844,
+          "fill": "$blanco",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "lPKus",
+              "type": "ref",
+              "ref": "c5NW1B",
+              "name": "Status Bar",
+              "width": "fill_container"
+            },
+            {
+              "type": "frame",
+              "id": "i8FrsG",
+              "name": "Content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 24,
+              "padding": [
+                8,
+                20,
+                0,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "TX5E3",
+                  "name": "Back Button",
+                  "width": 44,
+                  "height": 44,
+                  "fill": "$fondo",
+                  "cornerRadius": 22,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "B5zzp",
+                      "name": "Button Icon",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "arrow-left",
+                      "fill": "$tinta"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "G36AQB",
+                  "name": "Title Block",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "vJ2ns",
+                      "name": "Screen Title",
+                      "width": "fill_container",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 26,
+                      "fontWeight": "700",
+                      "letterSpacing": -0.5,
+                      "lineHeight": 1.25,
+                      "content": "Ingresa tu código",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "GD9by",
+                      "name": "Screen Sub",
+                      "width": "fill_container",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.45,
+                      "content": "Enviamos un código de 6 dígitos por SMS al número terminado en 4567. Vence en 5 minutos.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "uUsjt",
+                  "name": "Code Block",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "kFGzv",
+                      "name": "Code Boxes",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "XOINO",
+                          "name": "Code Box",
+                          "width": "fill_container",
+                          "height": 60,
+                          "stroke": "#8A909C",
+                          "strokeWidth": 1,
+                          "fill": "$blanco",
+                          "cornerRadius": 12,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "Q9zx7",
+                              "name": "Code Digit",
+                              "fill": "$tinta",
+                              "fontFamily": "$font",
+                              "fontSize": 26,
+                              "fontWeight": "600",
+                              "content": "4"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "OvVf0",
+                          "name": "Code Box",
+                          "width": "fill_container",
+                          "height": 60,
+                          "stroke": "#8A909C",
+                          "strokeWidth": 1,
+                          "fill": "$blanco",
+                          "cornerRadius": 12,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "kxb6m",
+                              "name": "Code Digit",
+                              "fill": "$tinta",
+                              "fontFamily": "$font",
+                              "fontSize": 26,
+                              "fontWeight": "600",
+                              "content": "8"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "WtIKU",
+                          "name": "Code Box",
+                          "width": "fill_container",
+                          "height": 60,
+                          "stroke": "#8A909C",
+                          "strokeWidth": 1,
+                          "fill": "$blanco",
+                          "cornerRadius": 12,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "DEhiT",
+                              "name": "Code Digit",
+                              "fill": "$tinta",
+                              "fontFamily": "$font",
+                              "fontSize": 26,
+                              "fontWeight": "600",
+                              "content": "2"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "V4h71",
+                          "name": "Code Box",
+                          "width": "fill_container",
+                          "height": 60,
+                          "stroke": "$primario",
+                          "strokeWidth": 2,
+                          "fill": "$blanco",
+                          "cornerRadius": 12,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "rectangle",
+                              "id": "McqTT",
+                              "name": "Caret",
+                              "width": 2,
+                              "height": 28,
+                              "fill": "$primario"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "GRd7n",
+                          "name": "Code Box",
+                          "width": "fill_container",
+                          "height": 60,
+                          "stroke": "#8A909C",
+                          "strokeWidth": 1,
+                          "fill": "$blanco",
+                          "cornerRadius": 12,
+                          "justifyContent": "center",
+                          "alignItems": "center"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "wrFj6",
+                          "name": "Code Box",
+                          "width": "fill_container",
+                          "height": 60,
+                          "stroke": "#8A909C",
+                          "strokeWidth": 1,
+                          "fill": "$blanco",
+                          "cornerRadius": 12,
+                          "justifyContent": "center",
+                          "alignItems": "center"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "FZNKe",
+                  "name": "Resend Block",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "IaqRJ",
+                      "name": "Resend Row",
+                      "width": "fill_container",
+                      "height": 44,
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "AyxgW",
+                          "name": "Resend Icon",
+                          "width": 16,
+                          "height": 16,
+                          "library": "lucide",
+                          "icon": "timer",
+                          "fill": "$piedra"
+                        },
+                        {
+                          "type": "text",
+                          "id": "aa3HU",
+                          "name": "Resend Label",
+                          "fill": "$piedra",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Puedes pedir otro código en 0:38"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "a7ZYUi",
+                  "name": "Safety Note",
+                  "width": "fill_container",
+                  "fill": "$fondo",
+                  "cornerRadius": 12,
+                  "gap": 10,
+                  "padding": [
+                    12,
+                    14
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "aD9XR",
+                      "name": "Safety Icon Box",
+                      "height": 20,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "rSRAJ",
+                          "name": "Safety Icon",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "shield-check",
+                          "fill": "$tinta"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "YZN50",
+                      "name": "Safety Text",
+                      "width": "fill_container",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.45,
+                      "content": "No compartas este código. FastPay nunca te lo pide por llamada ni por chat.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "FbOXp",
+              "name": "Actions",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 8,
+              "padding": [
+                16,
+                20,
+                28,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "G3ksWw",
+                  "name": "Confirmar código",
+                  "width": "fill_container",
+                  "height": 56,
+                  "fill": "$linea",
+                  "cornerRadius": 14,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "RPIx2",
+                      "name": "Button Label",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "content": "Ingresar"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "E4viKp",
+                  "name": "Usar otro número",
+                  "width": "fill_container",
+                  "height": 48,
+                  "fill": "#FFFFFF00",
+                  "cornerRadius": 14,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "BYdCt",
+                      "name": "Button Label",
+                      "fill": "$primario",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "600",
+                      "content": "Usar otro número"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "K1vzY",
+          "x": 860,
+          "y": 3000,
+          "name": "Elegir flota",
+          "width": 390,
+          "height": 844,
+          "fill": "$blanco",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "CNzrm",
+              "type": "ref",
+              "ref": "c5NW1B",
+              "name": "Status Bar",
+              "width": "fill_container",
+              "fill": "$blanco"
+            },
+            {
+              "type": "frame",
+              "id": "AGR9h",
+              "name": "Content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 28,
+              "padding": [
+                28,
+                24,
+                24,
+                24
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "mFWTR",
+                  "name": "Brand",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "xiM7k",
+                      "name": "Brand Name",
+                      "fill": "$primario",
+                      "fontFamily": "$font",
+                      "fontSize": 22,
+                      "fontWeight": "700",
+                      "content": "FastPay"
+                    },
+                    {
+                      "type": "text",
+                      "id": "af0z2",
+                      "name": "Brand App",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "500",
+                      "content": "Repartidor"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "iSrDv",
+                  "name": "Title",
+                  "width": "fill_container",
+                  "fill": "$tinta",
+                  "fontFamily": "$font",
+                  "fontSize": 28,
+                  "fontWeight": "700",
+                  "lineHeight": 1.2,
+                  "content": "¿Con quién trabajas ahora?",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "frame",
+                  "id": "KJCYn",
+                  "name": "Fleets",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "O6mbYu",
+                      "name": "Intro",
+                      "width": "fill_container",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.4,
+                      "content": "Trabajas con una flota a la vez. Elige con cuál empiezas.",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "J91Tsv",
+                      "name": "Invitation",
+                      "width": "fill_container",
+                      "fill": "$primario-suave",
+                      "cornerRadius": 20,
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": 16,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "uUvfv",
+                          "name": "Invitation Title",
+                          "width": "fill_container",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "700",
+                          "content": "Envíos Rápidos SC te invitó a su flota",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "lPJRS",
+                          "name": "Invitation Detail",
+                          "width": "fill_container",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "lineHeight": 1.4,
+                          "content": "Empresa de envíos, Santa Cruz. Si aceptas, también podrás trabajar con ellos.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "cRfni",
+                          "name": "Invitation Actions",
+                          "width": "fill_container",
+                          "gap": 8,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "evz6j",
+                              "name": "Reject Button",
+                              "width": "fill_container",
+                              "height": 44,
+                              "stroke": "$linea",
+                              "strokeWidth": 1,
+                              "fill": "$blanco",
+                              "cornerRadius": 14,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "mDWTx",
+                                  "name": "Label",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "600",
+                                  "content": "Rechazar"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "chdz4",
+                              "name": "Accept Button",
+                              "width": "fill_container",
+                              "height": 44,
+                              "fill": "$tinta",
+                              "cornerRadius": 14,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "mK8uI",
+                                  "name": "Label",
+                                  "fill": "$blanco",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "600",
+                                  "content": "Aceptar"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "QuxbF",
+                      "name": "Fleet List",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 8,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "QZn11",
+                          "name": "Fleet Mr. Pollo",
+                          "width": "fill_container",
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "gap": 12,
+                          "padding": [
+                            14,
+                            16
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "rlc3l",
+                              "name": "Initials",
+                              "width": 40,
+                              "height": 40,
+                              "fill": "$fondo",
+                              "cornerRadius": 20,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Z3Jh6N",
+                                  "name": "Initials Text",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "700",
+                                  "content": "MP"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "mlGdT",
+                              "name": "Fleet Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "bBwXQ",
+                                  "name": "Fleet Name",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 16,
+                                  "fontWeight": "600",
+                                  "content": "Mr. Pollo"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "H3B2Xc",
+                                  "name": "Fleet Kind",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "Tienda, Sucursal Equipetrol"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "bYXzq",
+                              "name": "Radio",
+                              "width": 22,
+                              "height": 22,
+                              "stroke": "$linea",
+                              "strokeWidth": 2,
+                              "fill": "$blanco",
+                              "cornerRadius": 11
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "eIVZC",
+                          "name": "Fleet El Correcaminos",
+                          "width": "fill_container",
+                          "stroke": "$tinta",
+                          "strokeWidth": 2,
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "gap": 12,
+                          "padding": [
+                            14,
+                            16
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "yfXgn",
+                              "name": "Initials",
+                              "width": 40,
+                              "height": 40,
+                              "fill": "$fondo",
+                              "cornerRadius": 20,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "qZ7CF",
+                                  "name": "Initials Text",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "700",
+                                  "content": "EC"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "T6h793",
+                              "name": "Fleet Text",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "KXkRo",
+                                  "name": "Fleet Name",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 16,
+                                  "fontWeight": "600",
+                                  "content": "El Correcaminos"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "Gcl38",
+                                  "name": "Fleet Kind",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "Empresa de envíos, 18 repartidores"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "fWvRx",
+                              "name": "Radio",
+                              "width": 22,
+                              "height": 22,
+                              "stroke": "$tinta",
+                              "strokeWidth": 7,
+                              "fill": "$blanco",
+                              "cornerRadius": 11
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "nALwd",
+                  "name": "Spacer",
+                  "width": "fill_container",
+                  "height": "fill_container"
+                },
+                {
+                  "type": "frame",
+                  "id": "R4hdE8",
+                  "name": "Footer",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "cUpyo",
+                      "name": "Primary Button",
+                      "width": "fill_container",
+                      "height": 56,
+                      "fill": "$primario",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "x9w6UQ",
+                          "name": "Label",
+                          "fill": "$blanco",
+                          "fontFamily": "$font",
+                          "fontSize": 18,
+                          "fontWeight": "700",
+                          "content": "Trabajar con El Correcaminos"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "S3q5n",
+                      "name": "Help",
+                      "width": "fill_container",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "textAlign": "center",
+                      "content": "Podrás cambiar de flota cuando no tengas un envío en curso.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "QOZzk",
+          "x": 1290,
+          "y": 3000,
+          "name": "Mi cuenta con flotas",
+          "width": 390,
+          "height": 1040,
+          "fill": "$fondo",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "z08ujo",
+              "type": "ref",
+              "ref": "c5NW1B",
+              "name": "Status Bar",
+              "width": "fill_container",
+              "fill": "$fondo"
+            },
+            {
+              "type": "frame",
+              "id": "jf3aH",
+              "name": "Header",
+              "width": "fill_container",
+              "gap": 12,
+              "padding": [
+                8,
+                20,
+                12,
+                20
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "WW1JB",
+                  "name": "Header Text",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "nMf3H",
+                      "name": "Driver",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 18,
+                      "fontWeight": "700",
+                      "content": "Rolando Soliz"
+                    },
+                    {
+                      "type": "text",
+                      "id": "dxi9M",
+                      "name": "Store",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "content": "El Correcaminos"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "uz0bC",
+                  "name": "GPS State",
+                  "height": 36,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "fill": "$blanco",
+                  "cornerRadius": 8,
+                  "gap": 6,
+                  "padding": [
+                    0,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "S78y6Z",
+                      "name": "GPS Icon",
+                      "width": 16,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "navigation",
+                      "fill": "$ok"
+                    },
+                    {
+                      "type": "text",
+                      "id": "dBxCn",
+                      "name": "GPS Text",
+                      "fill": "$ok",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "600",
+                      "content": "GPS activo"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "ScD4x",
+              "name": "Body",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 10,
+              "padding": [
+                8,
+                20,
+                20,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "s3UNGl",
+                  "name": "Title",
+                  "fill": "$tinta",
+                  "fontFamily": "$font",
+                  "fontSize": 26,
+                  "fontWeight": "700",
+                  "content": "Mi cuenta"
+                },
+                {
+                  "type": "frame",
+                  "id": "h4mpy8",
+                  "name": "Profile",
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "padding": [
+                    4,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "W8eag",
+                      "name": "Row Nombre",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "iQMMF",
+                          "name": "Row Label",
+                          "fill": "$piedra",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "normal",
+                          "content": "Nombre"
+                        },
+                        {
+                          "type": "text",
+                          "id": "X4jamI",
+                          "name": "Row Value",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "content": "Rolando Soliz"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "T6hgTJ",
+                      "name": "Row Flota",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "yu8oE",
+                          "name": "Row Label",
+                          "fill": "$piedra",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "normal",
+                          "content": "Trabajando con"
+                        },
+                        {
+                          "type": "text",
+                          "id": "KLo06",
+                          "name": "Row Value",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "content": "El Correcaminos"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "x6JIIi",
+                      "name": "Row Placa",
+                      "width": "fill_container",
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "YTJ1S",
+                          "name": "Row Label",
+                          "fill": "$piedra",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "normal",
+                          "content": "Placa"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Z9wXVn",
+                          "name": "Row Value",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "content": "STG-160A"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "uoqLw",
+                  "name": "Fleets Card",
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "padding": [
+                    14,
+                    16,
+                    4,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "b25BhV",
+                      "name": "Fleets Title",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "600",
+                      "content": "Mis flotas"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "FaxCc",
+                      "name": "Fleet El Correcaminos",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "gap": 12,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "l9akXK",
+                          "name": "Fleet Name",
+                          "width": "fill_container",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "normal",
+                          "content": "El Correcaminos",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "iAtG4",
+                          "name": "Now Chip",
+                          "height": 26,
+                          "fill": "$ok-suave",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            10
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "L9aWb",
+                              "name": "Chip",
+                              "fill": "$ok",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "600",
+                              "content": "Ahora"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "l30B9",
+                      "name": "Fleet Mr. Pollo",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "dA99s",
+                          "name": "Fleet Name",
+                          "width": "fill_container",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "normal",
+                          "content": "Mr. Pollo",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "giKBj",
+                          "name": "Leave",
+                          "height": 44,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "uwEQt",
+                              "name": "Leave Label",
+                              "fill": "$primario-texto",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600",
+                              "content": "Salir de la flota"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "F7g6QH",
+                  "name": "Switch Fleet",
+                  "width": "fill_container",
+                  "height": 52,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "fill": "$blanco",
+                  "cornerRadius": 14,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "hWM7s",
+                      "name": "Switch Label",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "content": "Cambiar de flota"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "EO2RY",
+                  "name": "Earnings Card",
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "padding": [
+                    4,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "G2UFB",
+                      "name": "Row Mis ganancias",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "gap": 12,
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "ZwdES",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "WJ8RU",
+                              "fill": "$tinta",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "normal",
+                              "content": "Mis ganancias"
+                            },
+                            {
+                              "type": "text",
+                              "id": "iVOa0",
+                              "fill": "$piedra",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "Mañana te depositamos Bs 58"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "icon",
+                          "id": "rwKmR",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "chevron-right",
+                          "fill": "$piedra"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Bx9d3",
+                      "name": "Row Cuenta para depósitos",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "y4sGl3",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "GKFAg",
+                              "fill": "$tinta",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "normal",
+                              "content": "Cuenta para depósitos"
+                            },
+                            {
+                              "type": "text",
+                              "id": "z1qUHv",
+                              "width": "fill_container",
+                              "fill": "$piedra",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "BNB, terminada en 4821",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "icon",
+                          "id": "CnT2X",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "chevron-right",
+                          "fill": "$piedra"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "XUuFd",
+                  "name": "Settings",
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "padding": [
+                    4,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "unHoL",
+                      "name": "Setting Notificaciones",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "gap": 12,
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "xqr1z",
+                          "name": "Setting Icon",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "bell",
+                          "fill": "$tinta"
+                        },
+                        {
+                          "type": "text",
+                          "id": "NmCEx",
+                          "name": "Setting Label",
+                          "width": "fill_container",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "normal",
+                          "content": "Notificaciones",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ZIS6S",
+                          "name": "Setting Value",
+                          "fill": "$ok",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "Permitidas"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OxoMJ",
+                      "name": "Setting Ubicación",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "QGDAG",
+                          "name": "Setting Icon",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "navigation",
+                          "fill": "$tinta"
+                        },
+                        {
+                          "type": "text",
+                          "id": "pRw9M",
+                          "name": "Setting Label",
+                          "width": "fill_container",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "normal",
+                          "content": "Ubicación",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "sy2Nq",
+                          "name": "Setting Value",
+                          "fill": "$ok",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "Activa"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "heMqk",
+                  "name": "Logout",
+                  "width": "fill_container",
+                  "height": 52,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "fill": "$blanco",
+                  "cornerRadius": 14,
+                  "gap": 8,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "i4oxEC",
+                      "name": "Logout Icon",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "log-out",
+                      "fill": "$primario-texto"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Y4xQoJ",
+                      "name": "Logout Label",
+                      "fill": "$primario-texto",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "content": "Cerrar sesión"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "rbDI8",
+                  "name": "Version",
+                  "width": "fill_container",
+                  "fill": "$piedra",
+                  "fontFamily": "$font",
+                  "fontSize": 13,
+                  "fontWeight": "normal",
+                  "textAlign": "center",
+                  "content": "Versión 1.0.1 (3)",
+                  "textGrowth": "fixed-width"
+                }
+              ]
+            },
+            {
+              "id": "wI8qQ",
+              "type": "ref",
+              "ref": "czjne",
+              "name": "Tab Bar Repartidor",
+              "width": "fill_container",
+              "descendants": {
+                "UmFeq": {
+                  "fill": "$blanco"
+                },
+                "SyDxq": {
+                  "fill": "$piedra"
+                },
+                "EIwvf": {
+                  "fill": "$piedra",
+                  "fontWeight": "500"
+                },
+                "SPYvo": {
+                  "fill": "$blanco"
+                },
+                "COYbM": {
+                  "fill": "$piedra"
+                },
+                "v2TP9d": {
+                  "fill": "$piedra",
+                  "fontWeight": "500"
+                },
+                "RocYm": {
+                  "fill": "$primario-suave"
+                },
+                "vzUjy": {
+                  "fill": "$primario-texto"
+                },
+                "fzdVu": {
+                  "fill": "$primario-texto",
+                  "fontWeight": "600"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "ySaCl",
+          "x": 1720,
+          "y": 3000,
+          "name": "Mi cuenta, cambiar de flota con envío en curso",
+          "width": 390,
+          "height": 1080,
+          "fill": "$fondo",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "O93tS",
+              "type": "ref",
+              "ref": "c5NW1B",
+              "name": "Status Bar",
+              "width": "fill_container",
+              "fill": "$fondo"
+            },
+            {
+              "type": "frame",
+              "id": "WsR8L",
+              "name": "Header",
+              "width": "fill_container",
+              "gap": 12,
+              "padding": [
+                8,
+                20,
+                12,
+                20
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "F1qKmC",
+                  "name": "Header Text",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "JjE3v",
+                      "name": "Driver",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 18,
+                      "fontWeight": "700",
+                      "content": "Rolando Soliz"
+                    },
+                    {
+                      "type": "text",
+                      "id": "p0fOJ",
+                      "name": "Store",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "content": "El Correcaminos"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "fmCpW",
+                  "name": "GPS State",
+                  "height": 36,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "fill": "$blanco",
+                  "cornerRadius": 8,
+                  "gap": 6,
+                  "padding": [
+                    0,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "r8W7IQ",
+                      "name": "GPS Icon",
+                      "width": 16,
+                      "height": 16,
+                      "library": "lucide",
+                      "icon": "navigation",
+                      "fill": "$ok"
+                    },
+                    {
+                      "type": "text",
+                      "id": "b1HnGO",
+                      "name": "GPS Text",
+                      "fill": "$ok",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "600",
+                      "content": "GPS activo"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "cS0So",
+              "name": "Body",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 10,
+              "padding": [
+                8,
+                20,
+                20,
+                20
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "R9rNhp",
+                  "name": "Title",
+                  "fill": "$tinta",
+                  "fontFamily": "$font",
+                  "fontSize": 26,
+                  "fontWeight": "700",
+                  "content": "Mi cuenta"
+                },
+                {
+                  "type": "frame",
+                  "id": "XPNfM",
+                  "name": "Profile",
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "padding": [
+                    4,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Djquf",
+                      "name": "Row Nombre",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "qYnoE",
+                          "name": "Row Label",
+                          "fill": "$piedra",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "normal",
+                          "content": "Nombre"
+                        },
+                        {
+                          "type": "text",
+                          "id": "o0t7B",
+                          "name": "Row Value",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "content": "Rolando Soliz"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OJ77x",
+                      "name": "Row Flota",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "FxMuV",
+                          "name": "Row Label",
+                          "fill": "$piedra",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "normal",
+                          "content": "Trabajando con"
+                        },
+                        {
+                          "type": "text",
+                          "id": "TGWWt",
+                          "name": "Row Value",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "content": "El Correcaminos"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "M6xnZY",
+                      "name": "Row Placa",
+                      "width": "fill_container",
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "j1JUXd",
+                          "name": "Row Label",
+                          "fill": "$piedra",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "normal",
+                          "content": "Placa"
+                        },
+                        {
+                          "type": "text",
+                          "id": "fkgVn",
+                          "name": "Row Value",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "content": "STG-160A"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "asWEj",
+                  "name": "Fleets Card",
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "padding": [
+                    14,
+                    16,
+                    4,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "d1ve5",
+                      "name": "Fleets Title",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "600",
+                      "content": "Mis flotas"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "E3PkZf",
+                      "name": "Fleet El Correcaminos",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "gap": 12,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Iux2F",
+                          "name": "Fleet Name",
+                          "width": "fill_container",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "normal",
+                          "content": "El Correcaminos",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "wAwU5",
+                          "name": "Now Chip",
+                          "height": 26,
+                          "fill": "$ok-suave",
+                          "cornerRadius": 8,
+                          "padding": [
+                            0,
+                            10
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "R6OTg",
+                              "name": "Chip",
+                              "fill": "$ok",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "600",
+                              "content": "Ahora"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "BYUNa",
+                      "name": "Fleet Mr. Pollo",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        12,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Pctu8",
+                          "name": "Fleet Name",
+                          "width": "fill_container",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "normal",
+                          "content": "Mr. Pollo",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "I0rvq",
+                          "name": "Leave",
+                          "height": 44,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "UdWQl",
+                              "name": "Leave Label",
+                              "fill": "$primario-texto",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600",
+                              "content": "Salir de la flota"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Tbj8a",
+                  "name": "Switch Fleet",
+                  "width": "fill_container",
+                  "height": 52,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "fill": "$fondo",
+                  "cornerRadius": 14,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Xlb08",
+                      "name": "Switch Label",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "content": "Cambiar de flota"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "o1Qw6",
+                  "name": "Switch Help",
+                  "width": "fill_container",
+                  "fill": "$piedra",
+                  "fontFamily": "$font",
+                  "fontSize": 13,
+                  "fontWeight": "normal",
+                  "lineHeight": 1.4,
+                  "content": "Entrega el pedido #71 para cambiar de flota. Trabajas con un envío a la vez.",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "frame",
+                  "id": "JUcIe",
+                  "name": "Earnings Card",
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "padding": [
+                    4,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "KZi3I",
+                      "name": "Row Mis ganancias",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "gap": 12,
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "NblC2",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "jOEap",
+                              "fill": "$tinta",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "normal",
+                              "content": "Mis ganancias"
+                            },
+                            {
+                              "type": "text",
+                              "id": "BEwuc",
+                              "fill": "$piedra",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "Mañana te depositamos Bs 58"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "icon",
+                          "id": "QBfRs",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "chevron-right",
+                          "fill": "$piedra"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "AwJrm",
+                      "name": "Row Cuenta para depósitos",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "y7Tp0",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "S4mrb",
+                              "fill": "$tinta",
+                              "fontFamily": "Poppins",
+                              "fontSize": 16,
+                              "fontWeight": "normal",
+                              "content": "Cuenta para depósitos"
+                            },
+                            {
+                              "type": "text",
+                              "id": "CKoov",
+                              "width": "fill_container",
+                              "fill": "$piedra",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "normal",
+                              "content": "BNB, terminada en 4821",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "icon",
+                          "id": "hx80O",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "chevron-right",
+                          "fill": "$piedra"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "SlS6S",
+                  "name": "Settings",
+                  "width": "fill_container",
+                  "fill": "$blanco",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "padding": [
+                    4,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "WowPs",
+                      "name": "Setting Notificaciones",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": {
+                        "bottom": 1
+                      },
+                      "gap": 12,
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "pFIqj",
+                          "name": "Setting Icon",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "bell",
+                          "fill": "$tinta"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Ba6Az",
+                          "name": "Setting Label",
+                          "width": "fill_container",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "normal",
+                          "content": "Notificaciones",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "xBXDZ",
+                          "name": "Setting Value",
+                          "fill": "$ok",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "Permitidas"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ghTQI",
+                      "name": "Setting Ubicación",
+                      "width": "fill_container",
+                      "gap": 12,
+                      "padding": [
+                        14,
+                        0
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "Qp5ad",
+                          "name": "Setting Icon",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "navigation",
+                          "fill": "$tinta"
+                        },
+                        {
+                          "type": "text",
+                          "id": "tRrSC",
+                          "name": "Setting Label",
+                          "width": "fill_container",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "normal",
+                          "content": "Ubicación",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "WQKNr",
+                          "name": "Setting Value",
+                          "fill": "$ok",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "Activa"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "B9zT28",
+                  "name": "Logout",
+                  "width": "fill_container",
+                  "height": 52,
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "fill": "$blanco",
+                  "cornerRadius": 14,
+                  "gap": 8,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "AcEbd",
+                      "name": "Logout Icon",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "log-out",
+                      "fill": "$primario-texto"
+                    },
+                    {
+                      "type": "text",
+                      "id": "GNMlR",
+                      "name": "Logout Label",
+                      "fill": "$primario-texto",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "600",
+                      "content": "Cerrar sesión"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "zcg9j",
+                  "name": "Version",
+                  "width": "fill_container",
+                  "fill": "$piedra",
+                  "fontFamily": "$font",
+                  "fontSize": 13,
+                  "fontWeight": "normal",
+                  "textAlign": "center",
+                  "content": "Versión 1.0.1 (3)",
+                  "textGrowth": "fixed-width"
+                }
+              ]
+            },
+            {
+              "id": "BwdtQ",
+              "type": "ref",
+              "ref": "czjne",
+              "name": "Tab Bar Repartidor",
+              "width": "fill_container",
+              "descendants": {
+                "UmFeq": {
+                  "fill": "$blanco"
+                },
+                "SyDxq": {
+                  "fill": "$piedra"
+                },
+                "EIwvf": {
+                  "fill": "$piedra",
+                  "fontWeight": "500"
+                },
+                "SPYvo": {
+                  "fill": "$blanco"
+                },
+                "COYbM": {
+                  "fill": "$piedra"
+                },
+                "v2TP9d": {
+                  "fill": "$piedra",
+                  "fontWeight": "500"
+                },
+                "RocYm": {
+                  "fill": "$primario-suave"
+                },
+                "vzUjy": {
+                  "fill": "$primario-texto"
+                },
+                "fzdVu": {
+                  "fill": "$primario-texto",
+                  "fontWeight": "600"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "nJd7k",
+          "x": 2150,
+          "y": 3000,
+          "name": "Elegir flota, sin flotas",
+          "width": 390,
+          "height": 844,
+          "fill": "$blanco",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "id": "heyRC",
+              "type": "ref",
+              "ref": "c5NW1B",
+              "name": "Status Bar",
+              "width": "fill_container",
+              "fill": "$blanco"
+            },
+            {
+              "type": "frame",
+              "id": "laP05",
+              "name": "Content",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 28,
+              "padding": [
+                28,
+                24,
+                24,
+                24
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "kNk0g",
+                  "name": "Brand",
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "i95UXj",
+                      "name": "Brand Name",
+                      "fill": "$primario",
+                      "fontFamily": "$font",
+                      "fontSize": 22,
+                      "fontWeight": "700",
+                      "content": "FastPay"
+                    },
+                    {
+                      "type": "text",
+                      "id": "p6AWoh",
+                      "name": "Brand App",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 16,
+                      "fontWeight": "500",
+                      "content": "Repartidor"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "lv2U7",
+                  "name": "Title",
+                  "width": "fill_container",
+                  "fill": "$tinta",
+                  "fontFamily": "$font",
+                  "fontSize": 28,
+                  "fontWeight": "700",
+                  "lineHeight": 1.2,
+                  "content": "Todavía no trabajas con ninguna flota",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "frame",
+                  "id": "qwtl4",
+                  "name": "Fleets",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "MWCml",
+                      "name": "Intro",
+                      "width": "fill_container",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "normal",
+                      "lineHeight": 1.4,
+                      "content": "Pide a la tienda o empresa de envíos donde trabajas que te invite con tu celular. Su invitación aparecerá aquí.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "x1lFs",
+                  "name": "Spacer",
+                  "width": "fill_container",
+                  "height": "fill_container"
+                },
+                {
+                  "type": "frame",
+                  "id": "tin0e",
+                  "name": "Footer",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "UW5Zw",
+                      "name": "Secondary Button",
+                      "width": "fill_container",
+                      "height": 56,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ltgV4",
+                          "name": "Label",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 18,
+                          "fontWeight": "700",
+                          "content": "Buscar invitaciones"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "rjAsi",
+                      "name": "Help",
+                      "width": "fill_container",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "textAlign": "center",
+                      "content": "Revisamos de nuevo cada vez que abres la app.",
+                      "textGrowth": "fixed-width"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     }
