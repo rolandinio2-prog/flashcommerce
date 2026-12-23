@@ -27,9 +27,10 @@ import AdminFirstSteps from "./admin-first-steps";
 import AdminPayouts from "./admin-payouts";
 import AdminPlan from "./admin-plan";
 import AdminTeam, { type TeamTab } from "./admin-team";
+import AdminContacts from "./admin-contacts";
 import s from "./admin.module.css";
 
-type Section = "catalog" | "products" | "store" | "branch" | "delivery" | "team" | "payouts" | "plan" | "settlements" | "tests";
+type Section = "catalog" | "products" | "store" | "branch" | "delivery" | "team" | "contacts" | "payouts" | "plan" | "settlements" | "tests";
 
 const SECTIONS: { id: Section; label: string; adminOnly: boolean }[] = [
   { id: "catalog", label: "Catálogo", adminOnly: true },
@@ -38,6 +39,7 @@ const SECTIONS: { id: Section; label: string; adminOnly: boolean }[] = [
   { id: "branch", label: "Sucursal", adminOnly: true },
   { id: "delivery", label: "Envíos", adminOnly: true },
   { id: "team", label: "Equipo", adminOnly: false },
+  { id: "contacts", label: "Contactos", adminOnly: false },
   { id: "payouts", label: "Cobros", adminOnly: true },
   { id: "plan", label: "Mi plan", adminOnly: true },
   { id: "settlements", label: "Liquidaciones", adminOnly: true },
@@ -167,7 +169,7 @@ export default function AdminHomeClient() {
         <header className={w2.head} style={{ marginBottom: 16 }}>
           <div>
             <h1 className={w2.title}>Administración</h1>
-            <p className={w2.subtitle}>{isAdmin ? "Lo que ven tus compradores y cómo trabaja tu sucursal. Los cambios se guardan por sección." : "Como encargado puedes gestionar a los repartidores. Lo demás lo cambia quien administra la tienda."}</p>
+            <p className={w2.subtitle}>{isAdmin ? "Lo que ven tus compradores y cómo trabaja tu sucursal. Los cambios se guardan por sección." : "Como encargado puedes gestionar a los repartidores y los contactos. Lo demás lo cambia quien administra la tienda."}</p>
           </div>
         </header>
 
@@ -203,6 +205,7 @@ export default function AdminHomeClient() {
             <AdminTeam key={teamTab} tab={teamTab} isAdmin={isAdmin} currentUserId={user.userId} />
           </div>
         )}
+        {current === "contacts" && <AdminContacts key={"contacts:" + user.tenantCode} />}
         {current === "plan" && <AdminPlan key={"plan:" + user.tenantCode} openDrivers={planDrivers} />}
         {current === "payouts" && <AdminPayouts key={"payouts:" + user.tenantCode} />}
         {current === "settlements" && <AdminSettlements key={"settlements:" + user.tenantCode} />}

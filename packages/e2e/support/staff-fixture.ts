@@ -54,7 +54,7 @@ export class StaffFixture {
   }
 
   /** A MANAGER session that can open the Delivery Monitor. */
-  async createManagerSession(label: string, role: 'MANAGER' | 'ADMIN' = 'MANAGER'): Promise<StaffSessionHandle> {
+  async createManagerSession(label: string, role: 'MANAGER' | 'ADMIN' | 'CASHIER' = 'MANAGER'): Promise<StaffSessionHandle> {
     // user_code must match ^[A-Z]{3}-[A-Z0-9]{6}$
     // QAE = automated QA/E2E user; prefix must be letters only.
     const userCode = `QAE-${this.runTag}${String(this.created.length).padStart(2, '0')}`;

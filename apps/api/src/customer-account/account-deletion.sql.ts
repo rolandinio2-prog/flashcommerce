@@ -109,6 +109,9 @@ export const CLEAN_REST = [
   // A row left behind would keep that Google or Apple account from ever signing up again.
   'delete from public.fastpay_customer_identities where customer_id=$1::uuid',
   'delete from public.fastpay_customer_sessions where customer_id=$1::uuid',
+  // Every store's contact card for this phone, with its tags and note (design/crm/PLAN.md).
+  `delete from public.fastpay_store_contacts s using public.fastpay_customers c
+     where c.id=$1::uuid and s.phone=c.phone_normalized`,
   `update public.fastpay_customers set status='DELETED', deleted_at=now(), first_name=null, last_name=null,
           phone_normalized=null, email=null, email_verified_at=null, marketing_accepted_at=null where id=$1::uuid`,
 ];
