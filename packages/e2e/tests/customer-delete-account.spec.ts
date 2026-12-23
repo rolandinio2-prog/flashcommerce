@@ -22,9 +22,7 @@ let store: { tenant: string; branch: string };
 test.beforeAll(async ({ request }) => {
   const status = await request.get(url('/account/status'));
   const answer = status.ok() ? ((await status.json()) as { phoneSignIn: boolean; channel?: string }) : null;
-  // It signs up with a phone code; by email, customer-email-login.spec.ts covers deleting.
-  const on = Boolean(answer?.phoneSignIn) && answer?.channel !== 'EMAIL';
-  test.skip(!on, 'The API runs without CUSTOMER_CODE_PROVIDER');
+  test.skip(!answer?.phoneSignIn, 'The API runs without CUSTOMER_CODE_PROVIDER');
 });
 test.beforeEach(async () => {
   db = new pg.Client({ connectionString: env.databaseUrl });
@@ -70,7 +68,11 @@ async function buyer(request: APIRequestContext) {
   const phone = newPhone();
   const { testCode } = (await (await post(request, '/account/code', { phone })).json()) as { testCode: string };
   const ticket = cookie(await post(request, '/account/code/verify', { phone, code: testCode }), 'signup');
-  const session = cookie(await post(request, '/account/signup', PROFILE, ticket), 'fastpay_session');
+  // The sign-up's address is confirmed with its own code when codes go by email.
+  const email = `ana.${phone}@correo.com`;
+  const sent = await post(request, '/account/signup/email-code', { email }, ticket);
+  const emailCode = sent.ok() ? ((await sent.json()) as { testCode: string }).testCode : undefined;
+  const session = cookie(await post(request, '/account/signup', { ...PROFILE, email, emailCode }, ticket), 'fastpay_session');
   const opened = await post(request, '/account/store-session', { tenantCode: env.tenantCode }, session);
   expect(await opened.json()).toEqual({ opened: true });
   const account = await db.query<{ id: string; customer: string }>(
@@ -237,7 +239,8 @@ test('the buyer deletes the account from «Mi cuenta»', async ({ page, request 
   await db.query("update public.fastpay_phone_codes set created_at=created_at-interval '2 minutes' where phone_normalized=$1", [me.phone]);
   await page.getByRole('button', { name: 'Enviar código para eliminar' }).click();
   await expect(page.getByRole('heading', { name: 'Confirma que eres tú' })).toBeVisible();
-  await expect(page.getByText(`terminado en ${me.phone.slice(-4)}. Al confirmarlo, se elimina tu cuenta.`)).toBeVisible();
+  // The account's address is verified, so the code goes there.
+  await expect(page.getByText('Escribe el código que enviamos a tu correo. Al confirmarlo, se elimina tu cuenta.')).toBeVisible();
   // An order arrives meanwhile: the reason replaces the screen and takes the focus.
   await page.getByRole('button', { name: 'Volver a Eliminar mi cuenta' }).click();
   await db.query("update public.orders set status='PREPARING' where id=$1", [cooking.id]);

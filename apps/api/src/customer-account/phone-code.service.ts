@@ -34,6 +34,9 @@ export function accountError(
   );
 }
 
+/** SMS asked for by someone whose code goes to a verified email, per phone and hour. */
+export const SMS_FALLBACK_PER_HOUR = 2;
+
 type Check<T> =
   | { kind: 'OK'; value: T }
   | { kind: 'EXPIRED' }
@@ -62,42 +65,77 @@ export class PhoneCodeService {
   }
 
   /**
-   * The answer is the same whether or not the phone has an account. By email, the code goes to the account's
-   * own address when the phone has an account; `typedEmail` is only used for a phone without one.
+   * The first time, the code proves the phone by its channel (SMS). An account with a verified email gets its
+   * sign-in and deletion codes there (user decision, 2026-12-22), unless the person asks for the SMS. The answer
+   * to «Ingresar» does not say which one went (`AUTO`), so it is the same with or without an account.
    */
   async send(
     phone: string,
     purpose: CodePurpose,
     ipKey: string,
     asked?: CodeChannel,
-    typedEmail?: unknown,
   ) {
-    // The channel on offer; one asked for that is not on offer is refused.
-    const channel = asked ?? this.sender.channels()[0];
-    if (!channel || !this.sender.channels().includes(channel))
+    const own = this.sender.channels()[0];
+    // The phone's channel on offer; one asked for that is not on offer is refused.
+    if (!own || (asked && asked !== own)) throw this.off();
+    const byEmail =
+      (purpose === 'LOGIN' || purpose === 'DELETE_ACCOUNT') &&
+      this.sender.emailCodes;
+    const owner = byEmail ? await this.verifiedEmail(phone) : null;
+    const email = owner && !asked ? owner.email : null;
+    return this.deliver({
+      phone,
+      purpose,
+      ipKey,
+      channel: email ? 'EMAIL' : own,
+      email,
+      // The SMS asked for by someone whose code goes by email: a lower limit, it costs. Counted from the
+      // account's creation, so the sign-up's SMS does not count.
+      fallback: owner && asked ? owner.since : null,
+      shown:
+        purpose === 'LOGIN' && byEmail && !asked
+          ? 'AUTO'
+          : email
+            ? 'EMAIL'
+            : own,
+    });
+  }
+
+  /** «Confirma tu correo»: the sign-up's address gets a code, so the account keeps only a proven one. */
+  async sendToEmail(phone: string, typed: unknown, ipKey: string) {
+    const email = emailAddress(typed);
+    if (!email)
       throw accountError(
-        HttpStatus.SERVICE_UNAVAILABLE,
-        'CHANNEL_OFF',
-        'El ingreso con celular no está disponible por ahora. Puedes seguir como invitado.',
+        HttpStatus.BAD_REQUEST,
+        'EMAIL',
+        'Revisa el correo: debe ser como nombre@correo.com.',
       );
-    const answer = {
-      channel,
-      resendInSeconds: CODE_RESEND_SECONDS,
-      expiresInSeconds: CODE_TTL_SECONDS,
-    };
-    const email =
-      channel === 'EMAIL'
-        ? await this.emailFor(phone, purpose, typedEmail)
-        : null;
-    // An account without an address cannot get an emailed code; the answer does not tell.
-    if (channel === 'EMAIL' && !email) {
-      this.logger.warn(`no email for the code to ${maskPhone(phone)}`);
-      return answer;
-    }
+    if (!this.sender.emailCodes) throw this.off();
+    return this.deliver({
+      phone,
+      purpose: 'VERIFY_EMAIL',
+      ipKey,
+      channel: 'EMAIL',
+      email,
+      fallback: null,
+      shown: 'EMAIL',
+    });
+  }
+
+  private async deliver(input: {
+    phone: string;
+    purpose: CodePurpose;
+    ipKey: string;
+    channel: CodeChannel;
+    email: string | null;
+    fallback: string | null;
+    shown: CodeChannel | 'AUTO';
+  }) {
+    const { phone, purpose, channel, email } = input;
     const id = randomUUID();
     const code = newCode();
     await this.database.withTransaction((client) =>
-      this.reserve(client, { id, phone, purpose, channel, ipKey, code, email }),
+      this.reserve(client, { ...input, id, code }),
     );
     // Outside the transaction: a slow provider must not hold the lock.
     if (!(await this.sender.send(channel, phone, code, email))) {
@@ -120,32 +158,32 @@ export class PhoneCodeService {
           and created_at<=(select created_at from public.fastpay_phone_codes where id=$1::uuid)`,
       [id, phone, purpose],
     );
-    return { ...answer, ...(this.sender.simulated ? { testCode: code } : {}) };
+    return {
+      channel: input.shown,
+      resendInSeconds: CODE_RESEND_SECONDS,
+      expiresInSeconds: CODE_TTL_SECONDS,
+      ...(this.sender.simulated ? { testCode: code } : {}),
+    };
   }
 
-  /**
-   * Where an emailed code goes: a phone with an account gets it at that account's address (the browser never
-   * chooses it); a phone without one, at the address typed with it, which the code then proves.
-   */
-  private async emailFor(
+  /** The verified address of the phone's account, if it has one, and when the account was created. */
+  private async verifiedEmail(
     phone: string,
-    purpose: CodePurpose,
-    typed: unknown,
-  ): Promise<string | null> {
-    const asks = purpose === 'LOGIN' || purpose === 'VERIFY_PHONE';
-    const given = asks ? emailAddress(typed) : null;
-    // Checked before looking the phone up, so the answer is the same with or without an account.
-    if (asks && !given)
-      throw accountError(
-        HttpStatus.BAD_REQUEST,
-        'EMAIL',
-        'Revisa el correo: debe ser como nombre@correo.com.',
-      );
-    const owner = await this.database.query<{ email: string | null }>(
-      "select email from public.fastpay_customers where phone_normalized=$1 and status='ACTIVE'",
+  ): Promise<{ email: string; since: string } | null> {
+    const owner = await this.database.query<{ email: string; since: string }>(
+      `select email, created_at::text as since from public.fastpay_customers
+        where phone_normalized=$1 and status='ACTIVE' and email is not null and email_verified_at is not null`,
       [phone],
     );
-    return owner.rows.length ? owner.rows[0].email : given;
+    return owner.rows[0] ?? null;
+  }
+
+  private off() {
+    return accountError(
+      HttpStatus.SERVICE_UNAVAILABLE,
+      'CHANNEL_OFF',
+      'El ingreso con celular no está disponible por ahora. Puedes seguir como invitado.',
+    );
   }
 
   /**
@@ -246,6 +284,8 @@ export class PhoneCodeService {
       ipKey: string;
       code: string;
       email: string | null;
+      /** For an SMS asked for instead of the email: since when they count. */
+      fallback: string | null;
     },
   ) {
     // One request at a time, so that parallel ones cannot pass the limits together.
@@ -272,17 +312,27 @@ export class PhoneCodeService {
       ip: number[] | null;
       live: number | null;
       today: string;
+      sms: number;
     }>(
       `select array_agg(age) filter (where (phone_normalized=$1 or email=$4) and failed_at is null) as phone,
               array_agg(age) filter (where ip_key=$2) as ip,
               min(age) filter (where phone_normalized=$1 and closed_at is null) as live,
-              count(*) filter (where channel=$3 and failed_at is null)::text as today
+              count(*) filter (where channel=$3 and failed_at is null)::text as today,
+              count(*) filter (where phone_normalized=$1 and channel='SMS' and age<3600 and failed_at is null
+                              and created_at>coalesce($5::timestamptz, now()))::int as sms
          from (select *, extract(epoch from now()-created_at)::float8 as age
                  from public.fastpay_phone_codes where created_at>now()-interval '1 day') c`,
-      [input.phone, input.ipKey, input.channel, input.email],
+      [input.phone, input.ipKey, input.channel, input.email, input.fallback],
     );
-    const { phone, ip, live, today } = history.rows[0];
+    const { phone, ip, live, today, sms } = history.rows[0];
     const wait = sendWait({ phone: phone ?? [], ip: ip ?? [], live });
+    if (!wait.reason && input.fallback && sms >= SMS_FALLBACK_PER_HOUR)
+      throw accountError(
+        HttpStatus.TOO_MANY_REQUESTS,
+        'SEND_LIMIT',
+        'Ya te enviamos códigos por SMS. Busca el código en tu correo o espera antes de pedir otro.',
+        { retryAfterSeconds: 3600 },
+      );
     if (wait.reason) {
       if (wait.reason === 'LIMIT')
         this.logger.warn(`code limit reached for ${maskPhone(input.phone)}`);

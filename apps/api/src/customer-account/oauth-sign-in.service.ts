@@ -237,14 +237,7 @@ export class OauthSignInService {
       ],
     );
     if (!saved.rows.length) throw expired();
-    // By email, a phone without an account gets the code at this address (the provider's, when it gave one).
-    return this.codes.send(
-      phone,
-      'VERIFY_PHONE',
-      ipKey,
-      undefined,
-      profile.email,
-    );
+    return this.codes.send(phone, 'VERIFY_PHONE', ipKey);
   }
 
   /** A right code creates the account or, when the phone already has one, asks to join them. */

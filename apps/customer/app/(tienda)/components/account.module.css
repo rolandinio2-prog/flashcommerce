@@ -42,6 +42,9 @@
 .alert { margin: 0; display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--error-suave); color: var(--error); font-size: 14px; font-weight: 500; outline: none; }
 .note { margin: 0; display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--fondo); font-size: 14px; }
 .note svg, .alert svg { margin-top: 1px; }
+/* Where the code arrives: plain text, so the safety note stays the only box (design qMRMl). */
+.plainNote { margin: 0; display: flex; gap: 10px; font-size: 14px; line-height: 1.45; color: var(--piedra); }
+.plainNote svg { flex-shrink: 0; margin-top: 1px; }
 
 .effects { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
 .effects li { display: flex; gap: 12px; }

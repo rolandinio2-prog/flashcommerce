@@ -283,6 +283,7 @@ describe('code provider', () => {
     expect(body).toMatch(/^[A-Za-z0-9 .,:!?()-]+$/);
     expect(body.length).toBeLessThanOrEqual(160);
     expect(await sender.send('SMS', '71234567', '004211')).toBe(false);
+    expect(await sender.send('WHATSAPP', '71234567', '004211')).toBe(false);
     expect(JSON.stringify(logged.mock.calls)).toContain('21211');
     expect(JSON.stringify(logged.mock.calls)).not.toContain('71234567');
     expect(await sender.send('WHATSAPP', '71234567', '004211')).toBe(false);
@@ -291,25 +292,29 @@ describe('code provider', () => {
   });
 
   const mail = {
-    CUSTOMER_CODE_PROVIDER: 'email',
+    CUSTOMER_CODE_PROVIDER: 'sms',
+    TWILIO_ACCOUNT_SID: `AC${'0'.repeat(32)}`,
+    TWILIO_AUTH_TOKEN: 'token',
+    TWILIO_FROM: '+15550001111',
     MAIL_RESEND_API_KEY: 're_test',
     MAIL_FROM: 'FastPay <hola@fastpay.com.bo>',
   };
 
-  it('offers the email channel and needs the mail settings for it', () => {
+  it('the phone gets the first code by SMS, and later codes go by email when the mail is set up', () => {
     start(mail);
-    expect(new PhoneCodeSender(new Mailer()).channels()).toEqual(['EMAIL']);
-    start({ CUSTOMER_CODE_PROVIDER: 'simulated-email' });
-    expect(new PhoneCodeSender(new Mailer()).channels()).toEqual(['EMAIL']);
-    expect(() => start({ ...mail, MAIL_RESEND_API_KEY: '' })).toThrow(
-      /MAIL_RESEND_API_KEY/,
+    const sender = new PhoneCodeSender(new Mailer());
+    expect(sender.channels()).toEqual(['SMS']);
+    expect(sender.emailCodes).toBe(true);
+    start({ ...mail, MAIL_RESEND_API_KEY: '' });
+    expect(new PhoneCodeSender(new Mailer()).emailCodes).toBe(false);
+    start({ CUSTOMER_CODE_PROVIDER: 'simulated' });
+    expect(new PhoneCodeSender(new Mailer()).emailCodes).toBe(true);
+    start({ CUSTOMER_CODE_PROVIDER: '' });
+    expect(new PhoneCodeSender(new Mailer()).emailCodes).toBe(false);
+    // The modes of the email-only flow are gone.
+    expect(() => start({ CUSTOMER_CODE_PROVIDER: 'email' })).toThrow(
+      /CUSTOMER_CODE_PROVIDER/,
     );
-    expect(() =>
-      start({
-        CUSTOMER_CODE_PROVIDER: 'simulated-email',
-        NODE_ENV: 'production',
-      }),
-    ).toThrow(/production/);
   });
 
   it('emails the code to the address given and logs no address', async () => {
@@ -339,7 +344,7 @@ describe('code provider', () => {
     expect(JSON.stringify(logged.mock.calls)).not.toContain('ana@correo.com');
     // Without an address, or by a channel that is not on, nothing goes out.
     expect(await sender.send('EMAIL', '71234567', '004211', null)).toBe(false);
-    expect(await sender.send('SMS', '71234567', '004211')).toBe(false);
+    expect(await sender.send('WHATSAPP', '71234567', '004211')).toBe(false);
     expect(fetchMock).toHaveBeenCalledTimes(2);
     fetchMock.mockRestore();
     logged.mockRestore();

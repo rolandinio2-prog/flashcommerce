@@ -62,8 +62,10 @@ export class CustomerSignInController {
     return {
       phoneSignIn: channels.length > 0,
       sms: channels.includes('SMS'),
-      /** Where the code goes; the pages name it. */
+      /** The phone's channel: the first code proves the phone. */
       channel: channels[0] ?? null,
+      /** Later codes, and the sign-up's address, go by email. */
+      emailCodes: this.sender.emailCodes,
       // They need the phone code, and a return address registered with the provider.
       providers:
         channels.length && signInOrigin(request)
@@ -79,19 +81,34 @@ export class CustomerSignInController {
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   send(
     @Body()
-    body: { phone?: unknown; channel?: unknown; email?: unknown } | undefined,
+    body: { phone?: unknown; channel?: unknown } | undefined,
     @Req() request: Request,
   ) {
     return this.codes.send(
       this.codes.phone(body?.phone),
       'LOGIN',
       clientIpKey(request.ip),
-      body?.channel === 'SMS' ||
-        body?.channel === 'WHATSAPP' ||
-        body?.channel === 'EMAIL'
+      // Asking for the phone's channel: «¿No te llega al correo? Enviar por SMS».
+      body?.channel === 'SMS' || body?.channel === 'WHATSAPP'
         ? body.channel
         : undefined,
+    );
+  }
+
+  /** «Confirma tu correo»: the code goes to the address typed in «Completa tus datos». */
+  @Post('signup/email-code')
+  @HttpCode(200)
+  @UseGuards(RecoveryRequestGuard)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  sendEmailCode(
+    @Body() body: { email?: unknown } | undefined,
+    @Headers('cookie') cookie: string | undefined,
+    @Req() request: Request,
+  ) {
+    return this.signIn.sendEmailCode(
+      this.sessions.token(cookie, ticketCookieName()),
       body?.email,
+      clientIpKey(request.ip),
     );
   }
 
@@ -122,7 +139,7 @@ export class CustomerSignInController {
   @UseGuards(RecoveryRequestGuard)
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   async signup(
-    @Body() body: SignupInput | undefined,
+    @Body() body: (SignupInput & { emailCode?: unknown }) | undefined,
     @Headers('cookie') cookie: string | undefined,
     @Headers('user-agent') userAgent: string | undefined,
     @Res({ passthrough: true }) response: Response,

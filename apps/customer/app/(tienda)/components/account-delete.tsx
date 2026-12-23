@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { accountApi, codeChannel, refreshAccountStatus, sentTo, useAccountStatus, type CodeChannel, type DeletionBlocker } from "../../../lib/account-api";
+import { accountApi, refreshAccountStatus, useAccountStatus, type CodeChannel, type DeletionBlocker } from "../../../lib/account-api";
 import { forgetBuyer } from "../../../lib/buyer-device";
 import { FlashApiError } from "../../../lib/flash-api";
 import { COMPANY } from "../../../lib/legal";
@@ -179,7 +179,7 @@ function DeleteAccount() {
           <li><Icon name="logout" /><span>Se cierra tu sesión en todos tus dispositivos.</span></li>
           <li><Icon name="orders" /><span>Las tiendas conservan el registro de tus compras, sin tus datos personales, salvo los de la cuenta donde recibiste una devolución y los de quien recogió una encomienda.</span></li>
         </ul>
-        <p className={s.note}><Icon name="shield" size={18} /><span>Para confirmar que eres tú, te enviaremos un código {sentTo(codeChannel(status), data.me.phone)}.</span></p>
+        <p className={s.note}><Icon name="shield" size={18} /><span>Para confirmar que eres tú, te enviaremos un código.</span></p>
       </div>
       <div className={s.actions}>
         <button type="button" className={s.primary} disabled={busy} onClick={() => void send()}>

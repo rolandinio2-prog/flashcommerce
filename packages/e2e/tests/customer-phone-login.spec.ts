@@ -21,7 +21,6 @@ test.beforeAll(async ({ request }) => {
   const status = await request.get(url('/account/status'));
   const answer = status.ok() ? ((await status.json()) as { phoneSignIn: boolean; channel?: string }) : null;
   test.skip(!answer?.phoneSignIn, 'The API runs without CUSTOMER_CODE_PROVIDER');
-  test.skip(answer?.channel === 'EMAIL', 'The code goes by email: customer-email-login.spec.ts covers it');
 });
 test.beforeEach(async () => {
   db = new pg.Client({ connectionString: env.databaseUrl });
@@ -60,12 +59,22 @@ const wrong = (code: string) => String((Number(code) + 1) % 1_000_000).padStart(
 async function errorCode(response: APIResponse) {
   return ((await response.json()) as { code?: string }).code;
 }
+/** Each phone signs up with its own address, so the per-address limits of one test do not reach another. */
+const emailOf = (phone: string) => `ana.${phone.replace(/\D/g, '').slice(-8)}@correo.com`;
+/** «Completa tus datos» and «Confirma tu correo»: the address gets a code, and the account is created with it. */
+async function profileWithCode(request: APIRequestContext, phone: string, ticket: string) {
+  const email = emailOf(phone);
+  const sent = await post(request, '/account/signup/email-code', { email }, ticket);
+  expect(sent.status(), await sent.text()).toBe(200);
+  return { ...PROFILE, email, emailCode: ((await sent.json()) as { testCode: string }).testCode };
+}
 /** Signs up and returns the session cookie. */
 async function signUp(request: APIRequestContext, phone: string) {
   const { testCode } = await sendCode(request, phone);
   const verified = await verify(request, phone, testCode);
   expect(await verified.json()).toEqual({ status: 'PROFILE_REQUIRED' });
-  const created = await post(request, '/account/signup', PROFILE, cookie(verified, 'signup'));
+  const ticket = cookie(verified, 'signup');
+  const created = await post(request, '/account/signup', await profileWithCode(request, phone, ticket), ticket);
   expect(created.status(), await created.text()).toBe(200);
   return cookie(created, 'fastpay_session');
 }
@@ -74,7 +83,9 @@ const me = (request: APIRequestContext, Cookie: string) => request.get(url('/acc
 test('a new buyer proves the phone, fills in their data and comes back with another code', async ({ request }) => {
   const phone = newPhone();
   const session = await signUp(request, `+591 ${phone}`);
-  expect(await (await me(request, session)).json()).toMatchObject({ firstName: 'Ana', lastName: 'Gutiérrez', phone, email: null, marketing: false, methods: ['PHONE'] });
+  expect(await (await me(request, session)).json()).toMatchObject({ firstName: 'Ana', lastName: 'Gutiérrez', phone, email: emailOf(phone), marketing: false, methods: ['PHONE'] });
+  const row = await db.query('select phone_verified_at is not null as phone, email_verified_at is not null as email from public.fastpay_customers where phone_normalized=$1', [phone]);
+  expect(row.rows[0]).toEqual({ phone: true, email: true });
 
   // The first code was used, so another one can be asked for at once.
   const again = await verify(request, phone, (await sendCode(request, phone)).testCode, session);
@@ -177,7 +188,7 @@ test('signing up needs the proof of the phone, the required data and the terms',
   const phone = newPhone();
   const verified = await verify(request, phone, (await sendCode(request, phone)).testCode);
   const ticket = cookie(verified, 'signup');
-  const data = PROFILE;
+  const data = await profileWithCode(request, phone, ticket);
   const stranger = await playwright.request.newContext();
   expect(await errorCode(await post(stranger, '/account/signup', data))).toBe('SIGNUP_EXPIRED');
   await stranger.dispose();
@@ -185,9 +196,11 @@ test('signing up needs the proof of the phone, the required data and the terms',
   expect(await errorCode(await post(request, '/account/signup', { ...data, email: 'ana@gmail' }, ticket))).toBe('EMAIL');
   expect(await errorCode(await post(request, '/account/signup', { ...data, acceptTerms: false }, ticket))).toBe('TERMS');
   expect(await errorCode(await post(request, '/account/signup', { ...data, termsVersion: '2020-01-01' }, ticket))).toBe('TERMS_CHANGED');
-  // Twice at once: one account, one entry.
+  // Another address than the one the code went to.
+  expect(await errorCode(await post(request, '/account/signup', { ...data, email: 'otra@correo.com' }, ticket))).toBe('EMAIL_CHANGED');
+  // Twice at once: one account, one entry (the address's code is used once).
   const both = await Promise.all([post(request, '/account/signup', data, ticket), post(request, '/account/signup', data, ticket)]);
-  expect(both.map((r) => r.status()).sort()).toEqual([200, 401]);
+  expect(both.map((r) => r.status()).sort()).toEqual([200, 400]);
   const { rows } = await db.query('select 1 from public.fastpay_customers where phone_normalized=$1', [phone]);
   expect(rows).toHaveLength(1);
 });
@@ -265,10 +278,11 @@ test.describe('on a phone', () => {
     await field.blur();
     await expect(page.getByText('Escribe un celular de Bolivia')).toBeVisible();
     await field.fill(phone);
-    await page.getByRole('button', { name: 'Enviar código por SMS' }).click();
+    await page.getByRole('button', { name: 'Enviar código', exact: true }).click();
 
     await expect(page.getByRole('heading', { name: 'Ingresa tu código' })).toBeVisible();
-    await expect(page.getByText(`terminado en ${phone.slice(-4)}`)).toBeVisible();
+    // It does not say where the code went, so it does not tell whether the phone has an account.
+    await expect(page.getByText(`Si es tu primera vez, llega por SMS al número terminado en ${phone.slice(-4)}.`)).toBeVisible();
     const code = (await page.getByText('Modo de prueba').locator('b').textContent())!;
     const boxes = page.getByLabel('Código de 6 dígitos');
     await boxes.fill(wrong(code));
@@ -279,12 +293,20 @@ test.describe('on a phone', () => {
     await page.getByRole('button', { name: 'Confirmar código' }).click();
 
     await expect(page.getByRole('heading', { name: 'Completa tus datos' })).toBeVisible();
-    await page.getByRole('button', { name: 'Crear mi cuenta' }).click();
+    await page.getByRole('button', { name: 'Continuar' }).click();
     await expect(page.getByText('Escribe tu nombre.')).toBeVisible();
     await expect(page.getByLabel('Nombre')).toBeFocused();
     await page.getByLabel('Nombre').fill('Ana');
     await page.getByLabel('Apellido').fill('Gutiérrez');
     await page.getByLabel(/Acepto los Términos/).check();
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(page.getByText('Escribe tu correo.')).toBeVisible();
+    await page.getByLabel('Correo').fill(emailOf(phone));
+    await page.getByRole('button', { name: 'Continuar' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Confirma tu correo' })).toBeVisible();
+    await expect(page.getByText(`a ${emailOf(phone)}`)).toBeVisible();
+    await page.getByLabel('Código de 6 dígitos').fill((await page.getByText('Modo de prueba').locator('b').textContent())!);
     await page.getByRole('button', { name: 'Crear mi cuenta' }).click();
 
     await expect(page).toHaveURL(/\/cuenta$/);
@@ -305,7 +327,7 @@ test.describe('on a phone', () => {
     const signIn = async (on: typeof page) => {
       const dialog = on.getByRole('dialog', { name: 'Ingresar' });
       await dialog.getByLabel('Celular').fill(phone);
-      await dialog.getByRole('button', { name: 'Enviar código por SMS' }).click();
+      await dialog.getByRole('button', { name: 'Enviar código', exact: true }).click();
       await dialog.getByLabel('Código de 6 dígitos').fill((await dialog.getByText('Modo de prueba').locator('b').textContent())!);
       await dialog.getByRole('button', { name: 'Confirmar código' }).click();
       await expect(dialog).toBeHidden();

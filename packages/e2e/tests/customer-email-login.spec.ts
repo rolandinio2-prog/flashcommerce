@@ -6,10 +6,9 @@ import pg from 'pg';
 import { env } from '../support/env';
 
 /**
- * Buyer account with the code by email (user decision, 2026-12-22). The account is still the phone, but the
- * code proves the email: a new phone gets it at the address typed with it, a phone with an account at that
- * account's own address. Such a phone is not proven, so it never takes over that number's PIN accounts.
- * The API under test needs CUSTOMER_CODE_PROVIDER=simulated-email.
+ * Buyer account, SMS first and then email (user decision, 2026-12-22). The first code proves the phone by SMS;
+ * the sign-up's address is confirmed with its own code; later codes go to that address, with the SMS as a
+ * fallback. «Ingresar» never says which one went. Needs codes by email (simulated, or the Mailer configured).
  */
 const url = (path: string) => `${env.apiUrl}/api/v1${path}`;
 const ORIGIN = { Origin: env.baseUrl };
@@ -20,8 +19,8 @@ let phones: string[];
 
 test.beforeAll(async ({ request }) => {
   const status = await request.get(url('/account/status'));
-  const answer = status.ok() ? ((await status.json()) as { phoneSignIn: boolean; channel?: string }) : null;
-  test.skip(answer?.channel !== 'EMAIL', 'The API does not send the code by email');
+  const answer = status.ok() ? ((await status.json()) as { phoneSignIn: boolean; emailCodes?: boolean }) : null;
+  test.skip(!answer?.emailCodes, 'The API does not send codes by email');
 });
 test.beforeEach(async () => {
   db = new pg.Client({ connectionString: env.databaseUrl });
@@ -45,8 +44,8 @@ const cookiesOf = (response: APIResponse) =>
 const cookie = (response: APIResponse, part: string) => cookiesOf(response).find((pair) => pair.split('=')[0].includes(part)) ?? '';
 const post = (request: APIRequestContext, path: string, data: object = {}, Cookie = '') =>
   request.post(url(path), { headers: { ...ORIGIN, ...(Cookie ? { Cookie } : {}) }, data });
-async function sendCode(request: APIRequestContext, phone: string, email: string) {
-  const sent = await post(request, '/account/code', { phone, email });
+async function sendCode(request: APIRequestContext, phone: string, channel?: string) {
+  const sent = await post(request, '/account/code', { phone, channel });
   expect(sent.status(), await sent.text()).toBe(200);
   return (await sent.json()) as { channel: string; testCode: string };
 }
@@ -55,73 +54,91 @@ async function errorCode(response: APIResponse) {
   return ((await response.json()) as { code?: string }).code;
 }
 
-test('a new buyer gets the code by email, and the account keeps that address as verified', async ({ request }) => {
-  const phone = newPhone();
-  const { channel, testCode } = await sendCode(request, phone, ' Ana.Gutierrez@Correo.com ');
-  expect(channel).toBe('EMAIL');
-  const verified = await verify(request, phone, testCode);
-  expect(await verified.json()).toEqual({ status: 'PROFILE_REQUIRED' });
-  // The address in the form is not the one proven: the account keeps the one the code went to.
-  const created = await post(request, '/account/signup', PROFILE, cookie(verified, 'signup'));
+/** An account made by the sign-up: phone by SMS, address by its own code. */
+async function account(request: APIRequestContext, phone: string, email: string) {
+  const first = await sendCode(request, phone);
+  expect(first.channel).toBe('AUTO');
+  const ticket = cookie(await verify(request, phone, first.testCode), 'signup');
+  const sent = await post(request, '/account/signup/email-code', { email }, ticket);
+  expect(sent.status(), await sent.text()).toBe(200);
+  const { testCode } = (await sent.json()) as { testCode: string };
+  const created = await post(request, '/account/signup', { ...PROFILE, email, emailCode: testCode }, ticket);
   expect(created.status(), await created.text()).toBe(200);
-  const row = await db.query<{ email: string; email_ok: boolean; phone_ok: boolean }>(
-    'select email, email_verified_at is not null as email_ok, phone_verified_at is not null as phone_ok from public.fastpay_customers where phone_normalized=$1',
-    [phone],
-  );
-  expect(row.rows[0]).toEqual({ email: 'ana.gutierrez@correo.com', email_ok: true, phone_ok: false });
+  // The next code can be asked for at once.
+  await db.query("update public.fastpay_phone_codes set created_at=created_at-interval '2 minutes' where phone_normalized=$1", [phone]);
+}
+const lastCode = async (phone: string) =>
+  (await db.query<{ channel: string; email: string | null; purpose: string }>(
+    'select channel, email, purpose from public.fastpay_phone_codes where phone_normalized=$1 order by created_at desc limit 1', [phone])).rows[0];
 
-  // Coming back, the code works again; the address typed does not change the account.
-  const again = await sendCode(request, phone, 'alguien@correo.com');
+test('the first code goes by SMS, the address is confirmed, and later codes go to it', async ({ request }) => {
+  const phone = newPhone();
+  await account(request, phone, ' Ana.Gutierrez@Correo.com ');
+  const row = await db.query('select email, email_verified_at is not null as email_ok, phone_verified_at is not null as phone_ok from public.fastpay_customers where phone_normalized=$1', [phone]);
+  expect(row.rows[0]).toEqual({ email: 'ana.gutierrez@correo.com', email_ok: true, phone_ok: true });
+  const codes = await db.query<{ channel: string; purpose: string }>('select channel, purpose from public.fastpay_phone_codes where phone_normalized=$1 order by created_at', [phone]);
+  expect(codes.rows).toEqual([{ channel: 'SMS', purpose: 'LOGIN' }, { channel: 'EMAIL', purpose: 'VERIFY_EMAIL' }]);
+
+  // Coming back: the code goes to the address, and the answer is the one a new phone gets.
+  const again = await sendCode(request, phone);
+  const stranger = await sendCode(request, newPhone());
+  expect({ ...again, testCode: '' }).toEqual({ ...stranger, testCode: '' });
+  expect(await lastCode(phone)).toEqual({ channel: 'EMAIL', email: 'ana.gutierrez@correo.com', purpose: 'LOGIN' });
   expect(await (await verify(request, phone, again.testCode)).json()).toEqual({ status: 'SIGNED_IN' });
-  expect((await db.query('select email from public.fastpay_customers where phone_normalized=$1', [phone])).rows[0].email).toBe('ana.gutierrez@correo.com');
 });
 
-test('without a valid address no code is sent, with or without an account', async ({ request }) => {
+test('«Enviar por SMS» works when the email does not arrive, twice an hour', async ({ request }) => {
   const phone = newPhone();
+  await account(request, phone, `ana.${phone}@correo.com`);
+  for (let i = 0; i < 2; i++) {
+    const sms = await sendCode(request, phone, 'SMS');
+    expect(sms.channel).toBe('SMS');
+    expect(await lastCode(phone)).toMatchObject({ channel: 'SMS', email: null });
+    await db.query("update public.fastpay_phone_codes set created_at=created_at-interval '61 seconds' where phone_normalized=$1", [phone]);
+  }
+  const third = await post(request, '/account/code', { phone, channel: 'SMS' });
+  expect(third.status()).toBe(429);
+  expect(await errorCode(third)).toBe('SEND_LIMIT');
+  // The email still works.
+  expect((await sendCode(request, phone)).channel).toBe('AUTO');
+  expect(await lastCode(phone)).toMatchObject({ channel: 'EMAIL' });
+});
+
+test('an account without a confirmed address gets its code by SMS', async ({ request }) => {
+  const phone = newPhone();
+  await db.query(
+    `insert into public.fastpay_customers (first_name, last_name, phone_normalized, phone_verified_at, email, terms_version, terms_accepted_at)
+     values ('Ana', 'Gutiérrez', $1, now(), 'sin.confirmar@correo.com', '2026-12-22', now())`, [phone]);
+  const sent = await sendCode(request, phone);
+  expect(sent.channel).toBe('AUTO');
+  expect(await lastCode(phone)).toMatchObject({ channel: 'SMS', email: null });
+});
+
+test('a code that went to the email opens only the account that still has that address', async ({ request }) => {
+  const phone = newPhone();
+  await account(request, phone, `ana.${phone}@correo.com`);
+  const sent = await sendCode(request, phone);
+  await db.query("update public.fastpay_customers set email='otra.persona@correo.com' where phone_normalized=$1", [phone]);
+  const late = await verify(request, phone, sent.testCode);
+  expect(late.status()).toBe(400);
+  expect(await errorCode(late)).toBe('CODE_EXPIRED');
+  expect(cookie(late, 'fastpay_session')).toBe('');
+});
+
+test('the address code needs the proof of the phone and a valid address', async ({ request, playwright }) => {
+  const phone = newPhone();
+  const first = await sendCode(request, phone);
+  const ticket = cookie(await verify(request, phone, first.testCode), 'signup');
   for (const email of [undefined, '', 'ana@correo', 'ana correo.com']) {
-    const sent = await post(request, '/account/code', { phone, email });
+    const sent = await post(request, '/account/signup/email-code', { email }, ticket);
     expect(sent.status()).toBe(400);
     expect(await errorCode(sent)).toBe('EMAIL');
   }
-  expect((await db.query('select count(*)::int as n from public.fastpay_phone_codes where phone_normalized=$1', [phone])).rows[0].n).toBe(0);
-});
-
-test("a sign-up started with another address does not open the account the phone's owner made meanwhile", async ({ request }) => {
-  const phone = newPhone();
-  // Someone types this phone with their own address and keeps the sign-up open.
-  const first = await sendCode(request, phone, 'otra.persona@correo.com');
-  const intruder = await verify(request, phone, first.testCode);
-  expect(await intruder.json()).toEqual({ status: 'PROFILE_REQUIRED' });
-  // The owner of the number signs up with theirs.
-  const own = await sendCode(request, phone, 'duena@correo.com');
-  const owner = await verify(request, phone, own.testCode);
-  expect((await post(request, '/account/signup', PROFILE, cookie(owner, 'signup'))).status()).toBe(200);
-  // The first sign-up cannot finish into that account.
-  const late = await post(request, '/account/signup', PROFILE, cookie(intruder, 'signup'));
-  expect(late.status()).toBeGreaterThanOrEqual(400);
-  expect(cookie(late, 'fastpay_session')).toBe('');
-  expect((await db.query('select count(*)::int as n from public.fastpay_customer_sessions s join public.fastpay_customers c on c.id=s.customer_id where c.phone_normalized=$1', [phone])).rows[0].n).toBe(1);
-});
-
-test('an unproven phone does not take over the PIN account of that number in a store', async ({ request }) => {
-  const phone = newPhone();
-  const tenant = await db.query<{ id: string; code: string }>("select id::text, code from public.tenants where status='ACTIVE' order by created_at limit 1");
-  test.skip(!tenant.rows[0], 'No store to test with');
-  // Someone else's old store account with a PIN, under this number.
-  const pin = await db.query<{ id: string }>(
-    `insert into public.customer_accounts (tenant_id, phone_normalized, full_name, pin_hash)
-     values ($1::uuid, $2, 'Dueña del número', 'scrypt$x$y') returning id::text`,
-    [tenant.rows[0].id, phone],
-  );
-  const { testCode } = await sendCode(request, phone, 'nueva@correo.com');
-  const verified = await verify(request, phone, testCode);
-  const created = await post(request, '/account/signup', PROFILE, cookie(verified, 'signup'));
-  expect(created.status(), await created.text()).toBe(200);
-  const store = await post(request, '/account/store-session', { tenantCode: tenant.rows[0].code }, cookie(created, 'fastpay_session'));
-  expect(store.status()).toBeLessThan(500);
-  const account = await db.query<{ pin: boolean; linked: boolean }>(
-    'select pin_hash is not null as pin, fastpay_customer_id is not null as linked from public.customer_accounts where id=$1::uuid',
-    [pin.rows[0].id],
-  );
-  expect(account.rows[0]).toEqual({ pin: true, linked: false });
+  const stranger = await playwright.request.newContext();
+  expect(await errorCode(await post(stranger, '/account/signup/email-code', { email: 'ana@correo.com' }))).toBe('SIGNUP_EXPIRED');
+  await stranger.dispose();
+  // Without the address's code there is no account.
+  expect(await errorCode(await post(request, '/account/signup', { ...PROFILE, email: 'ana@correo.com' }, ticket))).toBe('CODE_INVALID');
+  expect((await db.query("select count(*)::int as n from public.fastpay_phone_codes where phone_normalized=$1 and purpose='VERIFY_EMAIL'", [phone])).rows[0].n).toBe(0);
+  expect((await db.query('select count(*)::int as n from public.fastpay_customers where phone_normalized=$1', [phone])).rows[0].n).toBe(0);
 });
