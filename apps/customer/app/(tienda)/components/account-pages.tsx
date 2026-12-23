@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import { accountApi, refreshAccountStatus, safeNext, showPhone, type OauthProvider } from "../../../lib/account-api";
+import { accountApi, refreshAccountStatus, safeNext, showPhone, type OauthProvider, type StorePromotion } from "../../../lib/account-api";
+import { useStorePromotions } from "../../../lib/store-promotions";
 import { FlashApiError } from "../../../lib/flash-api";
 import { Icon, type IconName } from "./fp-icons";
 import SignIn, { shownEmail } from "./sign-in";
@@ -73,6 +74,7 @@ const methods = (connected: string[] = []) => ["Celular", ...connected].join(", 
 
 /** «Mi cuenta» (Pencil kuT75). Personal data and promotions come in later stages. */
 export function AccountPage() {
+  const promotions = useStorePromotions();
   const { data, error, reload } = useAccountData(loadAccount);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -99,6 +101,7 @@ export function AccountPage() {
             <ul className={s.rows}>
               <LinkRow href="/cuenta/seguridad" icon="shield" title="Ingreso y seguridad" detail={`${methods(data.me.identities?.map((item) => PROVIDER_NAME[item.provider]))}, ${data.sessions.length === 1 ? "1 dispositivo" : `${data.sessions.length} dispositivos`}`} />
               <LinkRow href="/tiendas/pedidos" icon="orders" title="Mis pedidos" detail="Los guardados en este celular" />
+              {promotions.enabled && <LinkRow href="/cuenta/promociones" icon="chat" title="Promociones" detail="Las tiendas que pueden escribirte por WhatsApp" />}
               <LinkRow href="/privacidad" icon="file" title="Términos y privacidad" detail="Qué datos guardamos y para qué" />
             </ul>
             <div>
@@ -178,6 +181,75 @@ export function SecurityPage() {
             </section>
             <p role="status" className={s.help}>{notice}</p>
             {data.sessions.length > 1 && <button type="button" className={s.quiet} disabled={busy} onClick={() => void close(accountApi.closeOthers)}>Cerrar las demás sesiones</button>}
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
+
+const sinceLabel = (p: StorePromotion) =>
+  `${p.source === "CHECKOUT" ? "Desde tu pedido del" : "Desde tu cuenta, el"} ${new Date(p.since).toLocaleDateString("es-BO", { day: "numeric", month: "long", timeZone: "America/La_Paz" })}`;
+const storeInitials = (name: string) => name.replace(/[^\p{L}\p{N} ]/gu, "").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+
+/** Mi cuenta → Promociones (Pencil fastpay-app.pen Z3uY4, ZFpKH, ofdx4). */
+export function PromotionsPage() {
+  const { data, error, reload } = useAccountData(accountApi.promotions);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+
+  async function remove(id: string, name: string) {
+    setBusy(id); setNotice(null); setFailed(null);
+    try {
+      await accountApi.removePromotion(id);
+      setNotice(id === "fastpay" ? "FastPay ya no te enviará promociones." : `${name} ya no te enviará promociones. Puedes volver a darle permiso en tu próximo pedido.`);
+      await reload();
+    } catch {
+      setFailed("No pudimos quitar el permiso. Inténtalo otra vez.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <main className={`${s.screen} ${s.page}`}>
+      <div className={`${s.content} ${s.account}`}>
+        <a href="/cuenta" className={s.round} aria-label="Volver a Mi cuenta"><Icon name="back" /></a>
+        <div className={s.head}><h1>Promociones</h1><p>Las tiendas que pueden enviarte promociones por WhatsApp. Quita el permiso cuando quieras.</p></div>
+        {notice && <p role="status" className={s.note} style={{ background: "var(--ok-suave)" }}><Icon name="check" size={18} /><span>{notice}</span></p>}
+        {failed && <p role="alert" className={s.error}><Icon name="alert" size={16} /><span>{failed}</span></p>}
+        {!data ? <Waiting error={error} onRetry={() => void reload()} /> : (
+          <>
+            {data.stores.length === 0 ? (
+              <div className={s.note} style={{ flexDirection: "column", gap: 4 }}>
+                <strong>Ninguna tienda puede enviarte promociones</strong>
+                <span style={{ color: "var(--piedra)", fontSize: 13 }}>Si quieres recibirlas, marca la casilla de promociones al hacer tu próximo pedido en esa tienda.</span>
+              </div>
+            ) : (
+              <section className={s.rows} aria-labelledby="promo-stores">
+                <h2 id="promo-stores">Tiendas</h2>
+                {data.stores.map((p) => (
+                  <div key={p.id} className={s.row}>
+                    <span aria-hidden="true" style={{ width: 40, height: 40, borderRadius: 20, flexShrink: 0, display: "grid", placeItems: "center", background: p.color ?? "var(--tinta)", color: "var(--blanco)", fontSize: 15, fontWeight: 600 }}>{storeInitials(p.store)}</span>
+                    <span className={s.rowText}><strong>{p.store}</strong><small>{sinceLabel(p)}</small></span>
+                    <button type="button" className={s.rowAction} disabled={busy !== null} aria-label={`Quitar el permiso de ${p.store}`} onClick={() => void remove(p.id, p.store)}>{busy === p.id ? "Quitando…" : "Quitar"}</button>
+                  </div>
+                ))}
+              </section>
+            )}
+            {data.fastpay && (
+              <section className={s.rows} aria-labelledby="promo-fastpay">
+                <h2 id="promo-fastpay">FastPay</h2>
+                <div className={s.row}>
+                  <Icon name="chat" />
+                  <span className={s.rowText}><strong>FastPay</strong><small>Novedades de FastPay</small></span>
+                  <button type="button" className={s.rowAction} disabled={busy !== null} aria-label="Quitar el permiso de FastPay" onClick={() => void remove("fastpay", "FastPay")}>{busy === "fastpay" ? "Quitando…" : "Quitar"}</button>
+                </div>
+                <p className={s.help}>Novedades y ofertas de la app, aparte del permiso que das a cada tienda.</p>
+              </section>
+            )}
+            <p className={s.help}>También puedes responder BAJA a cualquier mensaje de promoción. Quitar el permiso no borra tus pedidos.</p>
           </>
         )}
       </div>

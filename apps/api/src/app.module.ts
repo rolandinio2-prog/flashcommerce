@@ -24,6 +24,7 @@ import { SignupModule } from './signup/signup.module';
 
 import { ClientIpThrottlerGuard } from './core/http/client-ip-throttler.guard';
 import { CustomerAccountModule } from './customer-account/customer-account.module';
+import { PromotionsModule } from './promotions/promotions.module';
 import { AssistantModule } from './assistant/assistant.module';
 
 @Module({
@@ -64,6 +65,7 @@ import { AssistantModule } from './assistant/assistant.module';
     VideosModule,
     SignupModule,
     CustomerAccountModule,
+    PromotionsModule,
     AssistantModule,
   ],
 

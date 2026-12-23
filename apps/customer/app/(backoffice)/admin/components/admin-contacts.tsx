@@ -12,6 +12,7 @@ import {
   type StoreContactSummary,
 } from "../../../../lib/flash-api";
 import { formatMoney } from "@/lib/money";
+import { useStorePromotions } from "@/lib/store-promotions";
 import { Icon } from "./admin-catalog-setup";
 import s from "./admin.module.css";
 
@@ -22,12 +23,14 @@ const short = new Intl.DateTimeFormat("es-BO", { day: "numeric", month: "short",
 const long = new Intl.DateTimeFormat("es-BO", { day: "numeric", month: "long", timeZone: "America/La_Paz" });
 const shortDate = (iso: string) => short.format(new Date(iso)).replace(".", "");
 const TYPE: Record<string, string> = { DELIVERY: "delivery", TAKEAWAY: "retiro en tienda", PICKUP: "retiro en tienda", DINE_IN: "en el local", SHIPPING: "envío nacional" };
+const SOURCE: Record<string, string> = { CHECKOUT: "en el checkout", ACCOUNT: "en Mi cuenta" };
+const MSG: Record<string, string> = { QUEUED: "en cola", SENT: "enviado", DELIVERED: "entregado", READ: "leído", FAILED: "falló, no se descontó del cupo", SKIPPED: "no se envió" };
 const ordersLabel = (n: number) => (n === 1 ? "1 pedido" : `${n} pedidos`);
 
 type Form = { firstName: string; lastName: string; phone: string; email: string; tags: string; note: string };
 const EMPTY: Form = { firstName: "", lastName: "", phone: "", email: "", tags: "", note: "" };
 
-function ContactCard({ phone, onClose, onChanged }: { phone: string; onClose: () => void; onChanged: () => void }) {
+function ContactCard({ phone, promos, onClose, onChanged }: { phone: string; promos: boolean; onClose: () => void; onChanged: () => void }) {
   const [contact, setContact] = useState<StoreContactDetail | null>(null);
   const [note, setNote] = useState("");
   const [tag, setTag] = useState("");
@@ -108,11 +111,28 @@ function ContactCard({ phone, onClose, onChanged }: { phone: string; onClose: ()
               <button type="submit" className={s.btn} disabled={busy || note === (contact.note ?? "")}>Guardar nota</button>
             </div>
           </form>
+          {promos && (
+            <div className={s.cardHead} style={{ gap: 8 }}>
+              <h3 className={s.help} style={{ fontWeight: 600 }}>Promociones</h3>
+              <p className={s.help} style={{ color: "var(--tinta)" }}>
+                {contact.promotions
+                  ? `Con permiso desde el ${long.format(new Date(contact.promotions.since))}, ${SOURCE[contact.promotions.source] ?? "en el checkout"}.`
+                  : "Sin permiso para promociones. Te lo puede dar en su próximo pedido."}
+              </p>
+            </div>
+          )}
           <div className={s.cardHead} style={{ gap: 0 }}>
             <h3 className={s.help} style={{ fontWeight: 600, marginBottom: 8 }}>Historial</h3>
-            {contact.history.length === 0 ? (
-              <p className={s.help}>{contact.addedByStore ? "Todavía no compró. Verás sus pedidos aquí si compra con este celular." : "Sin pedidos."}</p>
-            ) : contact.history.map((h) => (
+            {[...(promos ? contact.messages.map((m) => ({ at: m.sentAt, m, h: null })) : []), ...contact.history.map((h) => ({ at: h.createdAt, m: null, h }))]
+              .sort((a, b) => b.at.localeCompare(a.at)).map(({ m, h }) => m ? (
+              <div key={"m" + m.title + m.sentAt} className={s.row} style={{ flexWrap: "nowrap", padding: "8px 0", borderTop: "1px solid var(--linea)", alignItems: "flex-start" }}>
+                <span className={s.avatar} aria-hidden="true" style={{ width: 32, height: 32, borderRadius: 8 }}><Icon name="chat" /></span>
+                <div className={s.grow}>
+                  <p className={s.itemName} style={{ fontWeight: 500 }}>Promoción «{m.title}»</p>
+                  <p className={s.help}>{long.format(new Date(m.sentAt))}, {MSG[m.status] ?? "enviado"}</p>
+                </div>
+              </div>
+            ) : h && (
               <div key={h.orderNumber} className={s.row} style={{ flexWrap: "nowrap", padding: "8px 0", borderTop: "1px solid var(--linea)", alignItems: "flex-start" }}>
                 <span className={s.avatar} aria-hidden="true" style={{ width: 32, height: 32, borderRadius: 8 }}><Icon name="bag" /></span>
                 <div className={s.grow}>
@@ -121,6 +141,9 @@ function ContactCard({ phone, onClose, onChanged }: { phone: string; onClose: ()
                 </div>
               </div>
             ))}
+            {contact.history.length === 0 && (
+              <p className={s.help}>{contact.addedByStore ? "Todavía no compró. Verás sus pedidos aquí si compra con este celular." : "Sin pedidos."}</p>
+            )}
           </div>
         </>
       )}
@@ -128,11 +151,12 @@ function ContactCard({ phone, onClose, onChanged }: { phone: string; onClose: ()
   );
 }
 
-/** CRM stage 1 «Contactos» (design fastpay-web.pen: q1PmT, Er6U9, O4CZmO). Promotion consent arrives with stage 2. */
+/** CRM «Contactos» (design fastpay-web.pen: q1PmT, Er6U9, O4CZmO). The promotion permission shows once promotions are on (stage 2). */
 export default function AdminContacts() {
+  const promos = useStorePromotions().enabled;
   const [filter, setFilter] = useState<StoreContactFilter>("ALL");
   const [query, setQuery] = useState("");
-  const [data, setData] = useState<{ counts: { all: number; inactive60: number }; total: number; contacts: StoreContactSummary[] } | null>(null);
+  const [data, setData] = useState<{ counts: { all: number; withPermission: number; inactive60: number }; total: number; contacts: StoreContactSummary[] } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [form, setForm] = useState<Form>(EMPTY);
   const [busy, setBusy] = useState(false);
@@ -182,6 +206,7 @@ export default function AdminContacts() {
         <div className={s.row} style={{ justifyContent: "space-between" }}>
           <div className={s.filters} role="group" aria-label="Filtrar contactos">
             <button type="button" className={s.filter} aria-pressed={filter === "ALL"} onClick={() => setFilter("ALL")}>Todos{data ? `, ${data.counts.all}` : ""}</button>
+            {promos && <button type="button" className={s.filter} aria-pressed={filter === "WITH_PERMISSION"} onClick={() => setFilter("WITH_PERMISSION")}>Con permiso{data ? `, ${data.counts.withPermission}` : ""}</button>}
             <button type="button" className={s.filter} aria-pressed={filter === "INACTIVE_60"} onClick={() => setFilter("INACTIVE_60")}>Sin compras en 60 días{data ? `, ${data.counts.inactive60}` : ""}</button>
           </div>
           <label className={s.searchBox}>
@@ -193,14 +218,14 @@ export default function AdminContacts() {
         {!data ? (!error && <p role="status" className={s.help}>Cargando contactos…</p>) : contacts.length === 0 ? (
           <div className={s.card}>
             <p className={s.help}>
-              {query ? "Ningún contacto coincide con la búsqueda." : filter === "INACTIVE_60" ? "Todos tus contactos compraron en los últimos 60 días." : "Todavía no tienes contactos. Aparecen solos cuando alguien te compra, o agrégalos con el formulario."}
+              {query ? "Ningún contacto coincide con la búsqueda." : filter === "INACTIVE_60" ? "Todos tus contactos compraron en los últimos 60 días." : filter === "WITH_PERMISSION" ? "Ningún contacto te dio permiso para promociones todavía. Lo dan con la casilla del checkout." : "Todavía no tienes contactos. Aparecen solos cuando alguien te compra, o agrégalos con el formulario."}
             </p>
           </div>
         ) : (
           <div className={s.tableWrap}>
             <table className={s.table}>
               <thead>
-                <tr><th>Contacto</th><th>Última compra</th><th>Pedidos</th><th>Etiquetas</th></tr>
+                <tr><th>Contacto</th><th>Última compra</th><th>Pedidos</th>{promos && <th>Promociones</th>}<th>Etiquetas</th></tr>
               </thead>
               <tbody>
                 {contacts.map((c) => (
@@ -215,7 +240,8 @@ export default function AdminContacts() {
                       </button>
                     </td>
                     <td>{c.lastOrderAt ? shortDate(c.lastOrderAt) : <span className={s.help}>Sin compras</span>}</td>
-                    <td>{c.orders}</td>
+                    <td className={s.tabular}>{c.orders}</td>
+                    {promos && <td>{c.permission ? <span className={`${s.chip} ${s.chipOk}`}>Con permiso</span> : <span className={`${s.chip} ${s.chipMuted}`}>Sin permiso</span>}</td>}
                     <td>{c.tags.length ? <span className={s.row} style={{ gap: 6 }}>{c.tags.map((t) => <span key={t} className={`${s.chip} ${s.chipMuted}`} style={{ fontWeight: 500, color: "var(--tinta)", background: selected === c.phone ? "var(--blanco)" : undefined }}>{t}</span>)}</span> : <span className={s.help}>Sin etiquetas</span>}</td>
                   </tr>
                 ))}
@@ -227,7 +253,7 @@ export default function AdminContacts() {
       </div>
 
       {selected ? (
-        <ContactCard key={selected} phone={selected} onClose={() => { const was = selected; setSelected(null); window.requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(`button[data-contact="${was}"]`)?.focus()); }} onChanged={reload} />
+        <ContactCard key={selected} phone={selected} promos={promos} onClose={() => { const was = selected; setSelected(null); window.requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(`button[data-contact="${was}"]`)?.focus()); }} onChanged={reload} />
       ) : (
         <form className={s.card} aria-labelledby="contact-form-title" onSubmit={(e) => void submit(e)} style={{ gap: 12 }}>
           <div className={s.cardHead}>

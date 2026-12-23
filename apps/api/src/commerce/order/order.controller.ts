@@ -20,6 +20,7 @@ import { CheckoutService } from './checkout.service';
 import { CustomerRecoveryService } from './customer-recovery.service';
 import { OrderTrackingService } from './order-tracking.service';
 import { PushService } from '../../core/push/push.service';
+import { PromotionsService } from '../../promotions/promotions.service';
 import type {
   CreateOrderInput,
   CustomerRecoveryEnrollInput,
@@ -33,6 +34,7 @@ export class OrderController {
     private readonly customerRecovery: CustomerRecoveryService,
     private readonly orderTracking: OrderTrackingService,
     private readonly push: PushService,
+    private readonly promotions: PromotionsService,
   ) {}
 
   // =======================================================
@@ -53,14 +55,22 @@ export class OrderController {
   }
 
   @Post()
-  createOrder(
+  async createOrder(
     @Body() body: CreateOrderInput,
     @Headers('cookie') cookieHeader?: string,
   ) {
     const recoverySessionToken =
       this.customerRecovery.extractCustomerRecoverySessionToken(cookieHeader);
 
-    return this.checkout.createOrder(body, recoverySessionToken);
+    const result = await this.checkout.createOrder(body, recoverySessionToken);
+    // CRM stage 2: the unticked-by-default box «Quiero recibir promociones de {tienda} por WhatsApp.».
+    const orderId =
+      'order' in result
+        ? (result.order as { id?: unknown } | undefined)?.id
+        : undefined;
+    if (body?.storePromotions === true && typeof orderId === 'string')
+      await this.promotions.consentFromOrder(orderId);
+    return result;
   }
 
   // =======================================================

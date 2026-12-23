@@ -759,3 +759,9 @@
   .cardPrice { font-size: 18px; }
   .cardFrom { display: inline; color: inherit; font-size: inherit; font-weight: inherit; }
 }
+
+/* CRM stage 2 checkout box (fastpay-app.pen AblnX). */
+.promoOptIn { margin-top: 16px; }
+.promoOptIn label { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 10px 0; cursor: pointer; font-size: 14px; color: var(--tinta); }
+.promoOptIn input { width: 20px; height: 20px; flex-shrink: 0; margin: 0; accent-color: var(--tinta); }
+.promoOptIn p { margin: 0; font-size: 13px; line-height: 20px; color: var(--piedra); }

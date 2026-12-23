@@ -40,6 +40,9 @@ export interface CreateOrderInput {
   /** V5: TAKEAWAY sent by courier to another city (city code) and the recipient's ID card. */
   shipToCity?: string;
   customerDocument?: string;
+
+  /** CRM stage 2: the buyer ticked «Quiero recibir promociones de {tienda} por WhatsApp.». */
+  storePromotions?: boolean;
 }
 
 export interface CustomerRecoveryEnrollInput {

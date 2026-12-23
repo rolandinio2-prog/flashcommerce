@@ -20,6 +20,7 @@ import { OpsOrderQueryService } from './ops-order-query.service';
 import { OrderHistoryService } from './order-history.service';
 import { OrderRefundService } from './order-refund.service';
 import { StockReservationExpiryService } from './stock-reservation-expiry.service';
+import { PromotionsModule } from '../../promotions/promotions.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { StockReservationExpiryService } from './stock-reservation-expiry.servic
     PushModule,
     ShippingModule,
     StoreDeliveryModule,
+    PromotionsModule,
   ],
 
   controllers: [OrderController, OpsOrderController, OpsPosController],

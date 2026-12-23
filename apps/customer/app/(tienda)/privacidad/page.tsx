@@ -24,10 +24,11 @@ const sections: LegalSection[] = [
     "Para enviarte el código con el que ingresas a tu cuenta, a tu correo o a tu celular.",
     "Para proteger las cuentas y los pagos contra fraudes y accesos indebidos.",
     <>Solo te enviamos promociones si las aceptas. Para dejar de recibirlas, escríbenos a {privacy}.</>,
+    "Si aceptas recibir promociones de una tienda, esa tienda puede enviarte mensajes por WhatsApp desde el número de FastPay. Puedes darte de baja cuando quieras respondiendo BAJA o en Mi cuenta.",
   ] },
   { title: "Quién los ve", body: [
     "La tienda donde compras y quien entrega ese pedido, que puede ser una empresa externa como Yango, PedidosYa o un servicio de encomiendas. Las demás tiendas no ven tus datos.",
-    "Las empresas que nos prestan servicios, solo para lo necesario: alojamiento y red, mapas, correo, mensajes de texto, avisos al celular, video, el asistente virtual del chat y el banco que procesa los pagos con QR. Algunas trabajan fuera de Bolivia.",
+    "Las empresas que nos prestan servicios, solo para lo necesario: alojamiento y red, mapas, correo, mensajes de texto y de WhatsApp, avisos al celular, video, el asistente virtual del chat y el banco que procesa los pagos con QR. Algunas trabajan fuera de Bolivia.",
     "Las autoridades, cuando la ley nos obliga. No vendemos tus datos.",
   ] },
   { title: "El chat con la tienda y el asistente virtual", body: [

@@ -255,6 +255,8 @@ export interface FlashOrderFulfillment {
 }
 
 export interface FlashOrderFulfillmentInput {
+  /** CRM stage 2: the buyer ticked «Quiero recibir promociones de {tienda} por WhatsApp.». */
+  storePromotions?: boolean;
   requireRecoveryProfile?: boolean;
   deliveryQuoteToken?: string;
   scheduledFor?: string;
@@ -2480,8 +2482,8 @@ export function getPlanPayment(id:string,signal?:AbortSignal){return apiRequest<
 export function simulatePlanPaymentPaid(id:string){return apiRequest<PlanPayment>(`${PLAN}/payments/${encodeURIComponent(id)}/simulate-paid`,{method:'POST',body:'{}'});}
 
 // CRM stage 1 (design/crm/PLAN.md): Administración → Contactos.
-export type StoreContactFilter = "ALL" | "INACTIVE_60";
-export interface StoreContactSummary { phone: string; name: string; orders: number; lastOrderAt: string | null; tags: string[] }
+export type StoreContactFilter = "ALL" | "WITH_PERMISSION" | "INACTIVE_60";
+export interface StoreContactSummary { phone: string; name: string; orders: number; lastOrderAt: string | null; tags: string[]; permission: boolean }
 export interface StoreContactDetail {
   phone: string;
   name: string;
@@ -2492,9 +2494,11 @@ export interface StoreContactDetail {
   orders: number;
   lastOrderAt: string | null;
   history: { orderNumber: string; total: number; orderType: string; status: string; createdAt: string }[];
+  promotions: { since: string; source: "CHECKOUT" | "ACCOUNT" } | null;
+  messages: { title: string; status: string; sentAt: string }[];
 }
 
-export function getStoreContacts(filter: StoreContactFilter, q: string, signal?: AbortSignal): Promise<{ counts: { all: number; inactive60: number }; total: number; contacts: StoreContactSummary[] }> {
+export function getStoreContacts(filter: StoreContactFilter, q: string, signal?: AbortSignal): Promise<{ counts: { all: number; withPermission: number; inactive60: number }; total: number; contacts: StoreContactSummary[] }> {
   const params = new URLSearchParams({ filter });
   if (q.trim()) params.set("q", q.trim());
   return apiRequest(`/api/v1/staff/contacts?${params}`, { signal });
@@ -2511,3 +2515,16 @@ export function createStoreContact(input: { firstName: string; lastName: string;
 export function updateStoreContact(phone: string, input: { tags?: string[]; note?: string }): Promise<StoreContactDetail> {
   return apiRequest(`/api/v1/staff/contacts/${encodeURIComponent(phone)}`, { method: "PATCH", body: JSON.stringify(input) });
 }
+
+// CRM stage 2 (design/crm/PLAN.md): Administración → Promociones.
+export type PromoTemplate = "TEXT_PROMO" | "COME_BACK";
+export type PromoAudience = "ALL" | "INACTIVE_60" | "TAG";
+export interface PromoCampaignSummary { id: string; template: PromoTemplate; body: string | null; audience: PromoAudience; tag: string | null; status: "SCHEDULED" | "SENDING" | "SENT"; scheduledFor: string | null; at: string; recipients: number; delivered: number; read: number; failed: number }
+export interface PromoOverview { store: string; link: string; state: "ACTIVE" | "TRIAL" | "NO_PLAN"; plan: string | null; quota: number; month: string; renewsOn: string; used: number; reserved: number; left: number; campaigns: PromoCampaignSummary[] }
+export interface PromoDetail extends Omit<PromoCampaignSummary, "delivered" | "read" | "failed"> { preview: string; charged: number; messages: { phone: string; name: string; status: string; error: string | null; at: string; unsubscribedAt: string | null }[] }
+
+export const getPromotions = (signal?: AbortSignal) => apiRequest<PromoOverview>("/api/v1/staff/promotions", { signal });
+export const getPromoAudiences = (signal?: AbortSignal) => apiRequest<{ all: number; inactive60: number; tags: { tag: string; count: number }[] }>("/api/v1/staff/promotions/audiences", { signal });
+export const getPromotion = (id: string, signal?: AbortSignal) => apiRequest<PromoDetail>(`/api/v1/staff/promotions/${encodeURIComponent(id)}`, { signal });
+export const createPromotion = (input: { template: PromoTemplate; body?: string; audience: PromoAudience; tag?: string; scheduledFor?: string }) =>
+  apiRequest<{ id: string; recipients: number; scheduled: boolean }>("/api/v1/staff/promotions", { method: "POST", body: JSON.stringify(input) });
