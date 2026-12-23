@@ -62,7 +62,7 @@ Los seguidores de la tienda y los recordatorios de vivos no son contactos: solo 
 
 ## Plantillas de WhatsApp para pedir a Meta (borrador)
 1. **Promoción con texto libre de la tienda:** «{tienda} tiene una promoción para ti: {texto}. Míralo aquí: {enlace}. Responde BAJA para no recibir más.»
-2. **Volvé a comprar:** «Hola {nombre}, en {tienda} tenemos novedades desde tu última compra. Míralas aquí: {enlace}. Responde BAJA para no recibir más.»
+2. **Volver a comprar:** «Hola {nombre}, en {tienda} tenemos novedades desde tu última compra. Míralas aquí: {enlace}. Responde BAJA para no recibir más.»
 
 Meta aprueba el texto con sus variables. La tienda solo completa las variables; el texto fijo no lo cambia.
 
@@ -107,3 +107,23 @@ Desvíos respecto del diseño, hasta la etapa 2:
 - El historial muestra solo pedidos; los mensajes llegan con los envíos.
 - La nota se guarda con el botón «Guardar nota», y cada etiqueta se quita con su botón «Quitar etiqueta».
 - El formulario no lleva el texto sobre el permiso.
+
+### 2026-12-23, etapa 2 (envíos)
+
+Pantallas en `fastpay-web.pen`, pestaña «Promociones» de Administración:
+- `Administración, promociones` (Ctrtz): el cupo del mes y el registro de envíos.
+- `Administración, nueva promoción` (YB0MX): destinatarios, plantilla, texto, cuándo, vista previa, cupo y costo.
+- `Administración, nueva promoción, sin cupo` (R0xLg): el mismo formulario en otro mes, cuando el cupo ya no alcanza.
+- `Administración, promociones, en prueba` (hQDSd).
+- `Administración, promoción enviada` (okn1F): el estado de cada destinatario.
+
+Reglas que fijan estas pantallas:
+- El texto libre de la tienda admite hasta 120 caracteres. El enlace a la tienda lo agrega FastPay, así que la tienda no escribe enlaces.
+- Un mensaje que falla no se descuenta del cupo.
+- Una promoción programada separa su cupo al programarla.
+
+design-validator: APROBADO en la tercera revisión.
+- Corregido en la primera: las cifras no coincidían entre pantallas (cupo, envío programado y contactos con permiso). Además, «Enviar ahora» y «Programar» medían 40 px de alto y pasaron a 48.
+- Corregido en la segunda: el cupo no descontaba lo reservado por el envío programado. Ahora dice «Quedan 127» y aclara que hay 22 reservados.
+- La última revisión marcó el radio 10 de algunos nodos, pero son los círculos de 20 px de las opciones, que la regla permite.
+- No se agregó la opción de recortar los destinatarios cuando no alcanza el cupo: la tienda elige a quién escribir.
