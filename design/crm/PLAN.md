@@ -16,6 +16,12 @@ Pendientes del usuario, antes de la etapa 2:
 - quién paga los mensajes: una cantidad incluida en el plan y el resto aparte, o todo aparte;
 - qué planes incluyen contactos y promociones.
 
+Decisiones del usuario (2026-12-23):
+- **Quién paga los mensajes:** cada plan pago incluye una cantidad de mensajes al mes y lo que pase de ese cupo se cobra aparte. La tienda ve el costo antes de enviar.
+- **Planes:** «Contactos» está en todas las tiendas, también durante los días gratis de prueba. Los envíos de promociones son solo para las tiendas que ya pagan su plan (Tienda, Tienda + Envíos o Completo), y no durante la prueba.
+- **Cupo de mensajes al mes:** 100 en Tienda, 250 en Tienda + Envíos y 500 en Completo. No se acumula de un mes a otro.
+- **Precio del mensaje extra:** se fija cuando la cuenta de Meta de CleanCode muestre la tarifa de marketing para Bolivia. Nunca puede quedar por debajo de lo que cobra Meta. Mientras no esté fijado, la tienda no puede enviar más allá de su cupo.
+
 ## Reglas
 
 ### Permiso por tienda
