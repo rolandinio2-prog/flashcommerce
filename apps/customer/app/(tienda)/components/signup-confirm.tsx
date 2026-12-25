@@ -33,14 +33,14 @@ export default function SignupConfirm({ token }: { token: string }) {
           <>
             <span className={`${s.mailIcon} ${s.okIcon}`} aria-hidden="true"><Icon name="check" size={34} /></span>
             <h1 className={s.title}>{done.businessName} ya está creada</h1>
-            <p className={s.lead}>Tu correo está confirmado. Para entrar a administrar tu tienda usa estos datos; también te los enviamos a {done.email}.</p>
+            <p className={s.lead}>Tu correo está confirmado. Para entrar a administrar tu {done.kind === "FLEET" ? "empresa" : "tienda"} usa estos datos; también te los enviamos a {done.email}.</p>
             <dl className={s.credentials}>
               <div><dt>Negocio</dt><dd>{done.tenantCode}</dd></div>
               <div><dt>Sucursal</dt><dd>{done.branchCode}</dd></div>
               <div><dt>Usuario</dt><dd>{done.userCode}</dd></div>
               <div><dt>Contraseña</dt><dd>La que elegiste</dd></div>
             </dl>
-            <a href={enter} className={s.primary}>Entrar a mi tienda</a>
+            <a href={enter} className={s.primary}>{done.kind === "FLEET" ? "Entrar a mi empresa" : "Entrar a mi tienda"}</a>
           </>
         )}
       </section>

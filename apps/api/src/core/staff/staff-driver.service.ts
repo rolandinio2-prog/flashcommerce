@@ -121,7 +121,38 @@ export class StaffDriverService {
       branchCode: principal.branchCode,
       drivers: result.rows.map((row) => this.mapDriver(row)),
       invitations: await this.pendingInvitations(principal),
+      limit: await this.driverRoom(principal.tenantId),
     };
+  }
+
+  /** E6: drivers counted against the plan (active plus invited) and its cap; max null = no cap. */
+  private async driverRoom(tenantId: string) {
+    const r = await this.databaseService.query<{
+      max_drivers: number | null;
+      used: number;
+      plan_name: string | null;
+    }>(
+      'select max_drivers, used, plan_name from public.tenant_driver_room_v1($1::uuid)',
+      [tenantId],
+    );
+    const x = r.rows[0];
+    return {
+      max: x?.max_drivers ?? null,
+      used: x?.used ?? 0,
+      planName: x?.plan_name ?? null,
+    };
+  }
+
+  /** E6: at the plan's cap, no one else joins; drivers already working keep working. */
+  private async assertDriverRoom(tenantId: string) {
+    const room = await this.driverRoom(tenantId);
+    if (room.max !== null && room.used >= room.max)
+      throw new ConflictException(
+        `Llegaste al límite de tu plan ${room.planName ?? ''}: hasta ${room.max} repartidores, contando las invitaciones. Para sumar otro, cambia a un plan más grande en Mi plan.`.replace(
+          'plan :',
+          'plan:',
+        ),
+      );
   }
 
   /* FastPay Envíos E1: the fleet invites a driver by phone; the driver accepts in the app (Pencil zdUnk). */
@@ -165,6 +196,7 @@ export class StaffDriverService {
     const lastName = this.requireText(input?.lastName, 'lastName', 80);
     const { payMode, payValue } = this.payRule(input);
     await this.assertFastpayDrivers(principal);
+    await this.assertDriverRoom(principal.tenantId);
     const member = await this.databaseService.query(
       `select 1 from public.delivery_drivers d
          join public.delivery_driver_people p on p.id = d.person_id
@@ -271,6 +303,7 @@ export class StaffDriverService {
   ) {
     const profile = this.normalizeProfile(input);
     await this.assertFastpayDrivers(principal);
+    await this.assertDriverRoom(principal.tenantId);
 
     for (let attempt = 0; attempt < 8; attempt += 1) {
       const driverCode = this.generateDriverCode();
@@ -548,7 +581,15 @@ export class StaffDriverService {
     if (status !== 'ACTIVE' && status !== 'INACTIVE') {
       throw new BadRequestException('status must be ACTIVE or INACTIVE');
     }
-    if (status === 'ACTIVE') await this.assertFastpayDrivers(principal);
+    if (status === 'ACTIVE') {
+      await this.assertFastpayDrivers(principal);
+      // Turning an inactive driver back on takes a place in the plan.
+      const inactive = await this.databaseService.query(
+        "select 1 from public.delivery_drivers where id = $1::uuid and tenant_id = $2::uuid and status <> 'ACTIVE'",
+        [driverId, principal.tenantId],
+      );
+      if (inactive.rowCount) await this.assertDriverRoom(principal.tenantId);
+    }
 
     await this.databaseService.withTransaction(async (client) => {
       const currentResult = await client.query<{

@@ -13,6 +13,7 @@ import {
   createStaffUser,
   getDeliveryAdminDrivers,
   getStaffUsers,
+  getSellerPlan,
   resetDeliveryAdminDriverCredentials,
   resetStaffCredentials,
   updateDeliveryAdminDriverProfile,
@@ -84,10 +85,13 @@ function payRule(d: { payMode?: string; payValue?: number }) {
 }
 
 /** W4 «Equipo»: operators and drivers as a table, with the create/edit form beside it. */
-export default function AdminTeam({ tab, isAdmin, currentUserId }: { tab: TeamTab; isAdmin: boolean; currentUserId: string }) {
+export default function AdminTeam({ tab, isAdmin, currentUserId, onPlan }: { tab: TeamTab; isAdmin: boolean; currentUserId: string; onPlan?: () => void }) {
   const [users, setUsers] = useState<StaffUserSummary[] | null>(null);
   const [drivers, setDrivers] = useState<DeliveryAdminDriverSummary[] | null>(null);
   const [invites, setInvites] = useState<DeliveryDriverInvitation[]>([]);
+  // E6 (design ySgsV): the plan's driver cap; at the cap the invite form gives way to a card.
+  const [limit, setLimit] = useState<{ max: number | null; used: number; planName: string | null } | null>(null);
+  const [bigger, setBigger] = useState<{ name: string; monthlyPrice: number } | null>(null);
   // FastPay Envíos E1 (design zdUnk): with the phone sign-in on, drivers are invited by phone, not given a password.
   const [phoneSignIn, setPhoneSignIn] = useState(false);
   const [form, setForm] = useState<Form>(EMPTY);
@@ -100,11 +104,23 @@ export default function AdminTeam({ tab, isAdmin, currentUserId }: { tab: TeamTa
 
   const load = useCallback(() => (operators
     ? getStaffUsers().then((r) => setUsers(r.users))
-    : getDeliveryAdminDrivers().then((r) => { setDrivers(r.drivers); setInvites(r.invitations ?? []); })
+    : getDeliveryAdminDrivers().then((r) => { setDrivers(r.drivers); setInvites(r.invitations ?? []); setLimit(r.limit ?? null); })
   ).catch((e: unknown) => setError(fail(e, "No pudimos cargar el equipo. Verifica tu sesión y recarga la página."))), [operators]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { void getDriverPhoneSignIn().then(setPhoneSignIn); }, []);
   const inviting = !operators && !editing && phoneSignIn;
+  const full = !operators && !editing && limit !== null && limit.max !== null && limit.used >= limit.max;
+  useEffect(() => {
+    if (!full || !isAdmin) return;
+    // The next plan of the same kind that fits one more driver.
+    void getSellerPlan().then((p) => {
+      const mine = p.plans.find((x) => x.code === p.planCode);
+      const next = p.plans
+        .filter((x) => x.kind === mine?.kind && x.maxDrivers != null && limit !== null && x.maxDrivers > limit.used)
+        .sort((a, b) => a.monthlyPrice - b.monthlyPrice)[0];
+      setBigger(next ? { name: next.name, monthlyPrice: next.monthlyPrice } : null);
+    }).catch(() => undefined);
+  }, [full, isAdmin, limit]);
 
   const set = (key: keyof Form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const reset = () => { setForm(EMPTY); setEditing(null); };
@@ -300,6 +316,17 @@ export default function AdminTeam({ tab, isAdmin, currentUserId }: { tab: TeamTa
         )}
       </div>
 
+      {full && limit ? (
+        <section className={`${s.card} ${s.limitCard}`} aria-labelledby="team-limit-title">
+          <h2 id="team-limit-title" className={s.cardTitle}>Llegaste al límite de tu plan</h2>
+          <p className={s.help}>Tu plan {limit.planName} permite hasta {limit.max} repartidores y ya tienes {limit.used}, contando las invitaciones. Los que trabajan hoy siguen trabajando. {isAdmin && !bigger ? "Ya tienes el plan más grande: escríbenos para sumar más repartidores." : "Para invitar a otro, cambia a un plan más grande."}</p>
+          {isAdmin && onPlan ? (bigger && (
+            <button type="button" className={`${s.btnPrimary} ${s.limitButton}`} onClick={onPlan}>
+              {`Cambiar a ${bigger.name}, ${formatMoney(bigger.monthlyPrice)} al mes`}
+            </button>
+          )) : <p className={s.help}>Pide a un administrador que cambie el plan.</p>}
+        </section>
+      ) : (
       <form className={s.card} aria-labelledby="team-form-title" onSubmit={(e) => void submit(e)} style={{ gap: 12 }}>
         <div className={s.cardHead}>
           <h2 id="team-form-title" className={s.cardTitle}>{operators ? "Nuevo operador" : editing ? `Editar ${editing.displayName}` : inviting ? "Invitar repartidor" : "Nuevo repartidor"}</h2>
@@ -347,6 +374,7 @@ export default function AdminTeam({ tab, isAdmin, currentUserId }: { tab: TeamTa
           </button>
         </div>
       </form>
+      )}
     </div>
   );
 }

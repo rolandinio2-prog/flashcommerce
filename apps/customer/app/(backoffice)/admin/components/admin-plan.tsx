@@ -112,13 +112,15 @@ export default function AdminPlan({ onPaid, onPaymentPaid, openDrivers = false }
   const suspended = plan.state === "SUSPENDED" || plan.state === "OVERDUE";
   const chip = suspended ? "Suspendida" : plan.trial ? "Prueba gratis" : plan.state === "GRACE" ? "Pago vencido" : "Al día";
   const nextPay = fmt(plan.nextPeriod.from);
+  // E6 (design Q513m): a delivery company's plan caps its drivers, counting the invitations.
+  const fleet = current.kind === "FLEET";
 
   let detail: string;
-  if (suspended) detail = `Tu pago venció el ${fmt(plan.paidUntil)}. Tus clientes no pueden comprar hasta que pagues ${bs(next.monthlyPrice)}.`;
+  if (suspended) detail = `Tu pago venció el ${fmt(plan.paidUntil)}. ${fleet ? "Las tiendas no pueden pedirte envíos" : "Tus clientes no pueden comprar"} hasta que pagues ${bs(next.monthlyPrice)}.`;
   else if (plan.trial) detail = `Gratis hasta el ${fmt(plan.paidUntil)}. Desde ese día, ${bs(next.monthlyPrice)} al mes.`;
-  else if (plan.state === "GRACE") detail = `Tu pago venció el ${fmt(plan.paidUntil)}. Paga ${bs(next.monthlyPrice)} para que tu tienda siga abierta.`;
+  else if (plan.state === "GRACE") detail = `Tu pago venció el ${fmt(plan.paidUntil)}. Paga ${bs(next.monthlyPrice)} para que tu ${fleet ? "empresa siga recibiendo envíos" : "tienda siga abierta"}.`;
   else detail = `Pagado hasta el ${fmt(plan.paidUntil)}. Desde el ${nextPay}, ${bs(next.monthlyPrice)} al mes.`;
-  const payNote = suspended ? "Al pagar, tu tienda vuelve a abrir en el momento." : `Si pagas ahora, tu ${plan.trial ? "primer" : "próximo"} mes empieza el ${nextPay}.`;
+  const payNote = suspended ? fleet ? "Al pagar, vuelves a recibir envíos en el momento." : "Al pagar, tu tienda vuelve a abrir en el momento." : `Si pagas ahora, tu ${plan.trial ? "primer" : "próximo"} mes empieza el ${nextPay}.`;
   const hasUpgrades = Boolean(plan.upgrades && Object.keys(plan.upgrades).length);
 
   return (
@@ -133,7 +135,7 @@ export default function AdminPlan({ onPaid, onPaymentPaid, openDrivers = false }
               <span className={`${s.chip} ${suspended ? s.chipBad : ""}`}>{chip}</span>
             </div>
             <p className={s.planName}>{current.name}</p>
-            <p className={s.currentDetail}>{detail}</p>
+            <p className={s.currentDetail}>{fleet && current.maxDrivers != null && plan.drivers !== undefined && <><span className={s.num}>{plan.drivers} de {current.maxDrivers}</span> repartidores. </>}{detail}</p>
             {plan.nextPlanCode && plan.nextPlanCode !== plan.planCode && <p className={s.currentDetail}>Desde tu próximo pago pasas al plan {next.name}.</p>}
             {needPhone && !upgradeTo && (
               <div className={`${s.field} ${s.fieldDark}`}>
@@ -173,6 +175,7 @@ export default function AdminPlan({ onPaid, onPaymentPaid, openDrivers = false }
                   <div className={s.planText}>
                     <p className={s.planHead}><strong>{p.name}</strong> <span className={s.price}>{bs(p.monthlyPrice)} al mes</span></p>
                     <p className={s.muted}>{p.description}</p>
+                    {p.maxDrivers != null && <p className={s.muted}>Hasta {p.maxDrivers} repartidores.</p>}
                   </div>
                   {mine ? <span className={s.mine}>Tu plan</span> : upgrade ? (
                     <button type="button" className={s.activate} disabled={busy} aria-expanded={upgradeTo?.code === p.code} aria-controls="upgrade-card"
@@ -186,7 +189,7 @@ export default function AdminPlan({ onPaid, onPaymentPaid, openDrivers = false }
           </ul>
           <p className={s.small}>{hasUpgrades
             ? "Subir de plan se activa al pagar la diferencia. Bajar de plan corre desde tu próximo pago."
-            : "Al cambiar de plan, el nuevo precio corre desde tu próximo pago."}</p>
+            : "Al cambiar de plan, el nuevo precio corre desde tu próximo pago."}{fleet && " Para bajar de plan, tu flota debe caber en el nuevo límite."}</p>
 
           {/* Design V6 `Mi plan, activar repartidores FastPay` (yCD7H). */}
           {upgradeTo && plan.upgrades?.[upgradeTo.code] && (() => {

@@ -71,6 +71,10 @@ type Plan = {
   monthlyPrice: number;
   /** Products the plan brings (COMMERCE, DELIVERY, LIVE): Mi plan offers the drivers by product, never by code. */
   products: string[];
+  /** E6: STORE or FLEET. A business only sees and moves between plans of its kind. */
+  kind: string;
+  /** E6: the most drivers (active plus invited) the plan allows; null = no cap. */
+  maxDrivers: number | null;
 };
 
 export interface PlanPaymentView {
@@ -137,10 +141,14 @@ export class SellerPlanService {
       description: string;
       monthly_price: string;
       products: string[] | null;
+      kind: string;
+      max_drivers: number | null;
     }>(
-      'select code, name, description, monthly_price::text, products from public.platform_plans order by sort',
+      'select code, name, description, monthly_price::text, products, kind, max_drivers from public.platform_plans order by sort',
     );
     return r.rows.map((p) => ({
+      kind: p.kind,
+      maxDrivers: p.max_drivers,
       code: p.code,
       name: p.name,
       description: p.description,
@@ -149,8 +157,33 @@ export class SellerPlanService {
     }));
   }
 
+  /** E6: the drivers a business has against its plan (active plus invited). */
+  private async driverRoom(tenantId: string) {
+    const r = await this.db.query<{ used: number }>(
+      'select used from public.tenant_driver_room_v1($1::uuid)',
+      [tenantId],
+    );
+    return r.rows[0]?.used ?? 0;
+  }
+
+  /** E6: a plan of another kind, or one too small for the drivers the fleet has, cannot be chosen. */
+  private async assertPlanFits(
+    tenantId: string,
+    current: Plan | undefined,
+    plan: Plan,
+  ) {
+    if (current && current.kind !== plan.kind)
+      throw new BadRequestException('Elige un plan de la lista.');
+    if (plan.maxDrivers === null) return;
+    const used = await this.driverRoom(tenantId);
+    if (used > plan.maxDrivers)
+      throw new ConflictException(
+        `Tu flota tiene ${used} repartidores, contando las invitaciones. ${plan.name} permite hasta ${plan.maxDrivers}. Retira repartidores o cancela invitaciones antes de cambiar.`,
+      );
+  }
+
   async get(staff: StaffSessionPrincipal) {
-    const [plans, sub, payments, tenant] = await Promise.all([
+    const [allPlans, sub, payments, tenant, drivers] = await Promise.all([
       this.plans(),
       this.db.query<{
         paid_until: string;
@@ -173,12 +206,15 @@ export class SellerPlanService {
         'select status from public.tenants where id = $1::uuid',
         [staff.tenantId],
       ),
+      this.driverRoom(staff.tenantId),
     ]);
     const s = sub.rows[0];
     if (!s?.plan_code)
       throw new NotFoundException(
         'Tu tienda no tiene un plan. Escríbenos para revisarlo.',
       );
+    const kind = allPlans.find((p) => p.code === s.plan_code)?.kind ?? 'STORE';
+    const plans = allPlans.filter((p) => p.kind === kind);
     const today = todayIn();
     const state = subscriptionState(s.paid_until, today).state;
     const current = plans.find((p) => p.code === s.plan_code);
@@ -199,6 +235,8 @@ export class SellerPlanService {
       upgrades,
       planCode: s.plan_code,
       nextPlanCode: s.next_plan_code,
+      /** E6: drivers counted against the plan (active plus invited). */
+      drivers,
       paidUntil: s.paid_until,
       trial: !s.paid,
       state: tenant.rows[0]?.status === 'SUSPENDED' ? 'SUSPENDED' : state,
@@ -225,6 +263,15 @@ export class SellerPlanService {
     const plans = await this.plans();
     const plan = plans.find((p) => p.code === code);
     if (!plan) throw new BadRequestException('Elige un plan de la lista.');
+    const currentCode = await this.db.query<{ plan_code: string }>(
+      'select plan_code from public.tenant_subscriptions where tenant_id = $1::uuid',
+      [staff.tenantId],
+    );
+    await this.assertPlanFits(
+      staff.tenantId,
+      plans.find((p) => p.code === currentCode.rows[0]?.plan_code),
+      plan,
+    );
     await this.db.withTransaction(async (client) => {
       const s = await client.query<{ plan_code: string; paid: boolean }>(
         `select ts.plan_code, exists (select 1 from public.tenant_subscription_payments p
@@ -319,6 +366,11 @@ export class SellerPlanService {
     const planCode = paymentPlanCode(body, s.plan_code, s.next_plan_code);
     const plan = allPlans.find((p) => p.code === planCode);
     if (!plan) throw new BadRequestException('Elige un plan de la lista.');
+    await this.assertPlanFits(
+      staff.tenantId,
+      allPlans.find((p) => p.code === s.plan_code),
+      plan,
+    );
 
     // The open QR is reused only for the same plan and kind of payment; another one is closed,
     // unless the provider says it was already paid.

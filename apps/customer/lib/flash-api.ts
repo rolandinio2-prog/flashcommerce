@@ -1255,6 +1255,8 @@ export function getDeliveryAdminDrivers(): Promise<{
   drivers: DeliveryAdminDriverSummary[];
   /** Sent by the API since FastPay Envíos E1. */
   invitations?: DeliveryDriverInvitation[];
+  /** E6: the plan's driver cap (active plus invited); max null = no cap. */
+  limit?: { max: number | null; used: number; planName: string | null };
 }> {
   return apiRequest("/api/v1/staff/drivers");
 }
@@ -2477,15 +2479,17 @@ export function saveBankAccount(value: { bank: string; accountType: 'SAVINGS' | 
 }
 
 /* A1 «Crear mi tienda» (design/signup/PLAN.md). */
-export type SignupPlanCode = "TIENDA" | "TIENDA_ENVIOS" | "COMPLETO";
-export interface SignupPlan { code: SignupPlanCode; name: string; description: string; products: string[]; monthlyPrice: number }
+export type SignupPlanCode = "TIENDA" | "TIENDA_ENVIOS" | "COMPLETO" | "FLOTA_CHICA" | "FLOTA_MEDIANA" | "FLOTA_GRANDE";
+/** E6: STORE plans for stores, FLEET plans (with a driver cap) for delivery companies. */
+export type SignupKind = "STORE" | "FLEET";
+export interface SignupPlan { code: SignupPlanCode; name: string; description: string; products: string[]; monthlyPrice: number; kind?: SignupKind; maxDrivers?: number | null }
 export interface SignupPlans { currency: string; trialDays: number; plans: SignupPlan[] }
 export interface SubdomainCheck { subdomain: string; available: boolean; problem?: string; suggestion?: string }
 export interface SignupInput {
-  plan: SignupPlanCode; businessName: string; category: BusinessCategory; city: string; subdomain: string;
+  plan: SignupPlanCode; kind?: SignupKind; businessName: string; category?: BusinessCategory; city: string; subdomain?: string; baseAddress?: string;
   firstName: string; lastName: string; email: string; password: string; acceptTerms: boolean;
 }
-export interface SignupConfirmed { businessName: string; tenantCode: string; branchCode: string; userCode: string; email: string }
+export interface SignupConfirmed { businessName: string; tenantCode: string; branchCode: string; userCode: string; email: string; kind?: SignupKind }
 
 export function getSignupPlans(signal?: AbortSignal): Promise<SignupPlans> {
   return apiRequest("/api/v1/signup/plans", { signal });
@@ -2502,7 +2506,8 @@ export function confirmSignup(token: string): Promise<SignupConfirmed> {
 
 /** A2 «Primeros pasos» of a self-signup store (Administración). */
 export type PaymentsStatus='NONE'|'PENDING'|'CORRECTION'|'VERIFIED';
-export interface FirstSteps{selfSignup:boolean;steps:{personalized:boolean;products:boolean;productCount:number;payments:PaymentsStatus;marketplace:boolean};done:number;total:number;trial:{planName:string;planPrice:string|null;paidUntil:string|null;daysLeft:number}|null}
+export interface FleetFirstSteps{base:boolean;baseAddress:string|null;zones:number;minFee:number|null;drivers:number;maxDrivers:number|null;payments:PaymentsStatus}
+export interface FirstSteps{selfSignup:boolean;kind?:'STORE'|'FLEET';fleet?:FleetFirstSteps;steps:{personalized:boolean;products:boolean;productCount:number;payments:PaymentsStatus;marketplace:boolean};done:number;total:number;trial:{planName:string;planPrice:string|null;paidUntil:string|null;daysLeft:number}|null}
 export function getFirstSteps(signal?:AbortSignal){return apiRequest<FirstSteps|null>('/api/v1/ops/first-steps',{cache:'no-store',signal});}
 
 /** A3 «Activa tus cobros»: who collects, the ID photos (private) and the deposit account. */
@@ -2518,9 +2523,9 @@ export function payoutDocumentUrl(id:string){return `${getApiUrl()}${PV}/documen
 export function submitPayoutVerification(input:PayoutVerificationInput){return apiRequest<PayoutVerification>(PV,{method:'PUT',body:JSON.stringify(input)});}
 
 /** A4 «Mi plan»: plan, plan change and one month paid with a FastPay QR. */
-export interface SellerPlanOption{code:string;name:string;description:string;monthlyPrice:number;/** COMMERCE, DELIVERY, LIVE; missing on an older API. */products?:string[]}
+export interface SellerPlanOption{code:string;name:string;description:string;monthlyPrice:number;kind?:'STORE'|'FLEET';maxDrivers?:number|null;/** COMMERCE, DELIVERY, LIVE; missing on an older API. */products?:string[]}
 export interface PlanUpgradeQuote{amount:number;daysLeft:number;monthDays:number;difference:number;from:string;to:string}
-export interface SellerPlan{plans:SellerPlanOption[];upgrades?:Record<string,PlanUpgradeQuote>;planCode:string;nextPlanCode:string|null;paidUntil:string;trial:boolean;state:'ACTIVE'|'DUE_SOON'|'GRACE'|'OVERDUE'|'SUSPENDED';nextPeriod:{from:string;to:string};canSimulatePayment?:boolean;payments:{amount:number;paidAt:string;planName:string}[]}
+export interface SellerPlan{plans:SellerPlanOption[];upgrades?:Record<string,PlanUpgradeQuote>;planCode:string;nextPlanCode:string|null;paidUntil:string;trial:boolean;state:'ACTIVE'|'DUE_SOON'|'GRACE'|'OVERDUE'|'SUSPENDED';nextPeriod:{from:string;to:string};canSimulatePayment?:boolean;/** E6: drivers counted against the plan (active plus invited). */drivers?:number;payments:{amount:number;paidAt:string;planName:string}[]}
 export interface PlanPayment{id:string;status:'CREATED'|'PAID'|'EXPIRED'|'CANCELLED';planName:string;amount:number;periodFrom:string;periodTo:string;qrPayload:string|null;qrContentType:'TEXT'|'IMAGE_BASE64'|null;qrMimeType:string|null;expiresAt:string;paidAt:string|null;email:string|null;kind?:'MONTH'|'UPGRADE'}
 const PLAN='/api/v1/ops/plan';
 export function getSellerPlan(signal?:AbortSignal){return apiRequest<SellerPlan>(PLAN,{cache:'no-store',signal});}

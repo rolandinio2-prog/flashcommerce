@@ -23,6 +23,11 @@
 .title { font-size: 22px; font-weight: 700; line-height: 1.25; }
 .lead { font-size: 14px; color: var(--piedra); }
 .trial { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 12px; background: var(--ok-suave); color: var(--ok); font-size: 13px; }
+/* E6 (Pencil GsUx5): a store or a delivery company. */
+.kinds { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--blanco); border: 1px solid var(--linea); }
+.kind { flex: 1; min-height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--piedra); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.kind[aria-checked="true"] { background: var(--tinta); color: var(--blanco); font-weight: 600; }
+.kind:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
 .plans { display: flex; flex-direction: column; gap: 12px; }
 .plan { text-align: left; display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; background: var(--blanco); border: 2px solid transparent; color: var(--tinta); cursor: pointer; font: inherit; }
 .plan[aria-checked="true"] { background: var(--primario-suave); border-color: var(--primario); }
