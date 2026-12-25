@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 
-import { getFirstSteps, type FirstSteps } from "@/lib/flash-api";
+import { getFirstSteps, type FirstSteps, type FleetFirstSteps } from "@/lib/flash-api";
+import { formatMoney } from "@/lib/money";
 import s from "./admin-first-steps.module.css";
 
-type Go = (section: "store" | "products" | "payouts" | "plan") => void;
+type Go = (section: "store" | "products" | "payouts" | "plan" | "branch" | "delivery" | "team") => void;
 
 const dateFmt = new Intl.DateTimeFormat("es-BO", { day: "numeric", month: "long", timeZone: "UTC" });
 
@@ -27,6 +28,7 @@ export default function AdminFirstSteps({ go, firstName, storeHref }: { go: Go; 
 
   if (!data?.selfSignup || data.done >= data.total) return null;
   const { steps, trial } = data;
+  const fleet = data.kind === "FLEET" ? data.fleet : undefined;
   const payments = steps.payments;
   const reviewing = payments === "PENDING";
   const greeting = firstName.trim() ? `Hola, ${firstName.trim()}` : "Primeros pasos";
@@ -37,18 +39,18 @@ export default function AdminFirstSteps({ go, firstName, storeHref }: { go: Go; 
         <div className={s.headText}>
           <h2 id="first-steps-title" className={s.title}>{greeting}</h2>
           <p className={s.progress}>
-            {reviewing ? `${data.done} de ${data.total} pasos listos. Estamos revisando tus cobros.` : `${data.done} de ${data.total} pasos listos para abrir tu tienda.`}
+            {fleet && fleet.payments === "PENDING" ? `${data.done} de ${data.total} pasos listos. Estamos revisando tus cobros.` : fleet ? `${data.done} de ${data.total} pasos listos para recibir envíos.` : reviewing ? `${data.done} de ${data.total} pasos listos. Estamos revisando tus cobros.` : `${data.done} de ${data.total} pasos listos para abrir tu tienda.`}
           </p>
           <div className={s.bar} aria-hidden="true">
             {Array.from({ length: data.total }, (_, i) => (
-              <span key={i} className={i < data.done ? s.on : reviewing && i === 2 ? s.wait : undefined} />
+              <span key={i} className={i < data.done ? s.on : !fleet && reviewing && i === 2 ? s.wait : undefined} />
             ))}
           </div>
         </div>
-        <a className={s.storeLink} href={storeHref} target="_blank" rel="noopener noreferrer">
+        {!fleet && <a className={s.storeLink} href={storeHref} target="_blank" rel="noopener noreferrer">
           <svg {...svg} width="16" height="16" strokeWidth="2"><path d="M15 3h6v6M10 14L21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></svg>
           Ver mi tienda<span className={s.vh}> (se abre en otra pestaña)</span>
-        </a>
+        </a>}
       </div>
 
       {trial && (
@@ -58,13 +60,14 @@ export default function AdminFirstSteps({ go, firstName, storeHref }: { go: Go; 
             <strong>{trial.daysLeft === 1 ? "Te queda 1 día" : `Te quedan ${trial.daysLeft} días`} de prueba gratis</strong>
             <span>
               Plan {trial.planName}.
-              {trial.paidUntil && trial.planPrice && ` Desde el ${dateFmt.format(new Date(trial.paidUntil + "T00:00:00Z"))}, Bs ${Number(trial.planPrice)} al mes.`}
+              {trial.paidUntil && trial.planPrice && ` Desde el ${dateFmt.format(new Date(trial.paidUntil + "T00:00:00Z"))}, ${formatMoney(Number(trial.planPrice))} al mes.`}
             </span>
           </div>
           <button type="button" className={s.trialButton} onClick={() => go("plan")}>Ver mi plan</button>
         </div>
       )}
 
+      {fleet ? <FleetSteps fleet={fleet} go={go} /> : <>
       {/* WWYV8 lays the steps out as two independent columns (1-2 | 3-4); two lists keep each card's own height. */}
       <div className={s.steps}>
       <ol className={s.col}>
@@ -84,7 +87,35 @@ export default function AdminFirstSteps({ go, firstName, storeHref }: { go: Go; 
           detail="Cuando tus cobros estén activos, tu tienda aparece en FastPay y puedes cobrar con QR." />
       </ol>
       </div>
+      </>}
     </section>
+  );
+}
+
+/** E6 «Primeros pasos» of a delivery company (design marketplace N6aqz). */
+function FleetSteps({ fleet, go }: { fleet: FleetFirstSteps; go: Go }) {
+  const p = fleet.payments;
+  const reviewing = p === "PENDING";
+  return (
+    <div className={s.steps}>
+      <ol className={s.col}>
+        <Step n={1} state={fleet.base ? "done" : "todo"} title="Marca tu base"
+          detail={fleet.base ? `Listo: ${fleet.baseAddress ?? "tu base está en el mapa"}.` : "Ubica en el mapa el lugar desde donde salen tus repartidores."}
+          action={{ label: fleet.base ? "Editar" : "Marcar mi base", primary: !fleet.base, onClick: () => go("branch") }} />
+        <Step n={2} state={fleet.zones > 0 ? "done" : "todo"} title="Crea tus zonas y tu tarifa"
+          detail={fleet.zones > 0 ? `Listo: ${fleet.zones} ${fleet.zones === 1 ? "zona" : "zonas"}${fleet.minFee !== null ? `, desde ${formatMoney(fleet.minFee)}` : ""}.` : "Dibuja dónde entregas y cuánto cobras por envío."}
+          action={{ label: fleet.zones > 0 ? "Editar" : "Crear zonas", primary: fleet.zones === 0, onClick: () => go("delivery") }} />
+      </ol>
+      <ol className={s.col} start={3}>
+        <Step n={3} state={fleet.drivers > 0 ? "done" : "todo"} title="Invita a tus repartidores"
+          detail={`Por su celular.${fleet.maxDrivers !== null ? ` Puedes tener hasta ${fleet.maxDrivers} en tu plan.` : ""}`}
+          action={{ label: fleet.drivers > 0 ? "Ver equipo" : "Invitar repartidores", primary: fleet.drivers === 0, onClick: () => go("team") }} />
+        <Step n={4} state={p === "VERIFIED" ? "done" : reviewing ? "pending" : "todo"}
+          title={reviewing ? "Activa tus cobros: en revisión" : "Activa tus cobros"}
+          detail={reviewing ? "Estamos revisando tus datos. Te avisaremos por correo, normalmente en menos de un día." : p === "CORRECTION" ? "Revisa lo que te pedimos corregir y vuelve a enviarlo." : p === "VERIFIED" ? "Listo: ya puedes cobrar tus envíos." : "Sube tu CI o NIT y tu cuenta bancaria. Así las tiendas de tu ciudad pueden contratarte."}
+          action={p === "PENDING" || p === "VERIFIED" ? undefined : { label: "Activar cobros", primary: true, onClick: () => go("payouts") }} />
+      </ol>
+    </div>
   );
 }
 

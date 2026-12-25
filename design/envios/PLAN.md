@@ -182,9 +182,39 @@ El área tiene su propio documento en `design/web/fastpay-web.pen` y en `design/
 - Validación sección G: «aprobado con observaciones». Corregí los textos: «Tarifas de hoy» (o el rango de días), «Ventas de hoy» sin la fecha cuando sigue el detalle de envíos, y la ayuda de la cuenta y de los pagos a repartidores para la empresa.
 - e2e: `fleet-contract.spec.ts` comprueba además que Liquidaciones reconoce a la empresa. El cálculo con envíos reales se probó en staging dentro de una transacción revertida.
 
+## E6, planes y alta de una empresa de envíos (decisiones del 2026-12-25)
+
+- **Cobro:** monto fijo mensual según el tamaño de la flota, contando los repartidores activos. FastPay sigue sin cobrar por envío.
+- **Tramos:** Flota chica, hasta 5 repartidores, Bs 200; Flota mediana, hasta 20, Bs 450; Flota grande, hasta 60, Bs 900.
+- **Alta:** desde «Crear mi negocio», la misma alta de tiendas, con la opción «Soy una empresa de envíos». Se salta el catálogo y la tienda, y pide la base y las zonas. Tiene los mismos 30 días de prueba.
+- **Límite:** al llegar al máximo de repartidores del plan, «Invitar repartidor» pide cambiar de plan. Los repartidores que ya trabajan siguen trabajando.
+
+### E6 en Pencil (2026-12-25, aprobado)
+
+- `design/marketplace/fastpay-marketplace.pen`: `Crear mi negocio, empresa de envíos, plan (celular)` GsUx5 (elige «Una tienda» o «Una empresa de envíos» y los tres planes de flota), `Crear mi negocio, empresa de envíos, negocio (celular)` XjfHa (nombre, ciudad y dirección de la base), `Primeros pasos, empresa de envíos (celular)` N6aqz y `Mi plan, empresa de envíos (celular)` Q513m («12 de 20 repartidores»).
+- `design/web/fastpay-web.pen`: `Administración, equipo, límite de repartidores del plan` ySgsV (con 5 de 5, el formulario de invitar se cambia por «Cambiar a Flota mediana»).
+- Los tres planes incluyen lo mismo; solo cambia el límite de repartidores, para no prometer funciones que no existen.
+- Regla (aprobada por el usuario el 2026-12-25): las invitaciones pendientes cuentan para el límite, para que no se pueda pasar con invitaciones.
+- Las zonas se crean en Primeros pasos, no en el alta: el alta solo pide la base, como la tienda que crea sus productos después.
+- Validación: design-validator, «aprobado con observaciones», sin FAIL. Sus avisos quedan resueltos con las dos notas de arriba; «Ver mi tienda» está oculto en N6aqz.
+
+### E6 en código (2026-12-25, rama `feat/envios-e6`)
+
+- Migración `20261231002600_fleet_plans_v1`: `platform_plans.kind` (STORE o FLEET) y `max_drivers`; planes FLOTA_CHICA (5, Bs 200), FLOTA_MEDIANA (20, Bs 450) y FLOTA_GRANDE (60, Bs 900), con el producto DELIVERY; `seller_signups.kind` y `base_address`; función `tenant_driver_room_v1` (repartidores activos más invitaciones pendientes).
+- Alta: «Una tienda / Una empresa de envíos». La empresa no tiene tienda en línea ni subdominio; su sucursal se llama «Base» y lleva la dirección que escribió; se crea su perfil de flota sin listar.
+- Límite: invitar, crear o reactivar un repartidor responde 409 al llegar al tope. Cambiar a un plan donde la flota no cabe, o de otro tipo, se rechaza.
+- Administración de una empresa: sin Catálogo, Productos, Tienda, Contactos ni Promociones; Primeros pasos de 4 pasos (N6aqz); Mi plan con «N de M repartidores» (Q513m); Equipo con la tarjeta del límite (ySgsV).
+- Desvío: Primeros pasos marca «Invita a tus repartidores» como listo con la primera invitación, no al aceptarla, porque el límite también las cuenta.
+- Desvío: en la tarjeta del límite, el botón nombra el plan más barato donde cabe uno más; un encargado (sin acceso a Mi plan) ve «Pide a un administrador que cambie el plan».
+- Desvío: con Flota grande no hay plan más grande; la tarjeta del límite dice «Ya tienes el plan más grande: escríbenos para sumar más repartidores.» y no muestra botón.
+- Desvío: en Mi plan, si se puede subir pagando la diferencia, la nota usa el texto que ya existía («Subir de plan se activa al pagar la diferencia…») y suma «Para bajar de plan, tu flota debe caber en el nuevo límite.».
+- Validador (sección G, 2026-12-25): aprobado con observaciones; se corrigieron los textos de N6aqz y Q513m, el formato de dinero y los estilos en línea. Pendiente en Pencil: XjfHa todavía muestra Rubro y subdominio, y N6aqz «Ver mi tienda»; el código sigue la decisión «sin tienda».
+- Textos legales: los Términos no nombran a las empresas de envíos (hablan de «lo que publicas y vendes»). No se cambiaron; queda para la revisión del abogado.
+- e2e: `fleet-signup.spec.ts` (alta, Primeros pasos, plan, límite con la sexta invitación, no pasar a un plan de tienda).
+
 ## Pendiente de decidir
 
-- Cómo se cobra el plan de flota: un monto fijo o un porcentaje. El usuario lo decide antes de E6.
+- Nada por ahora.
 
 ## E0 en código (2026-12-23)
 

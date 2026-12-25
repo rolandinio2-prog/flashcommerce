@@ -21,11 +21,14 @@ import { Mailer } from './mailer';
 const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,120}\.[^\s@]{2,}$/;
 const LINK_HOURS = 24;
 const BRANCH_CODE = 'CENTRAL';
-const PLAN_CODES = ['TIENDA', 'TIENDA_ENVIOS', 'COMPLETO'] as const;
 const ALL_PRODUCTS = ['COMMERCE', 'DELIVERY', 'LIVE'];
 
 export interface SignupInput {
   plan?: unknown;
+  /** E6: STORE (default) or FLEET, a delivery company. */
+  kind?: unknown;
+  /** E6: a fleet's base address. */
+  baseAddress?: unknown;
   businessName?: unknown;
   category?: unknown;
   city?: unknown;
@@ -78,8 +81,10 @@ export class SignupService {
         description: string;
         products: string[];
         monthly_price: string;
+        kind: string;
+        max_drivers: number | null;
       }>(
-        'select code, name, description, products, monthly_price::text from public.platform_plans order by sort',
+        'select code, name, description, products, monthly_price::text, kind, max_drivers from public.platform_plans order by sort',
       ),
       this.db.query<{ trial_days: number }>(
         'select trial_days from public.platform_signup_settings',
@@ -94,6 +99,8 @@ export class SignupService {
         description: p.description,
         products: p.products,
         monthlyPrice: Number(p.monthly_price),
+        kind: p.kind,
+        maxDrivers: p.max_drivers,
       })),
     };
   }
@@ -130,6 +137,24 @@ export class SignupService {
     return !!r.rowCount;
   }
 
+  /** E6: a free code for a fleet, from its name. */
+  private async freeCodeFor(name: string) {
+    const base =
+      name
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '')
+        .slice(0, 30) || 'flota';
+    for (const suffix of ['', 'envios', 'scz', '2', '3', '4', '5', '6']) {
+      const s = `${base}${suffix}`.slice(0, 40);
+      if (!subdomainProblem(s) && !(await this.subdomainTaken(s))) return s;
+    }
+    throw new ConflictException(
+      'Ya hay una empresa con un nombre parecido. Usa otro nombre.',
+    );
+  }
+
   private async emailTaken(email: string) {
     const r = await this.db.query(
       `select 1 from public.staff_users where lower(email)=$1
@@ -141,22 +166,37 @@ export class SignupService {
 
   /** Saves the signup and emails the confirmation link. Nothing is created until it is confirmed. */
   async start(input: SignupInput) {
+    const kind = input?.kind === 'FLEET' ? 'FLEET' : 'STORE';
+    const fleet = kind === 'FLEET';
     const plan = input?.plan;
-    if (
-      typeof plan !== 'string' ||
-      !(PLAN_CODES as readonly string[]).includes(plan)
-    )
+    const planRow =
+      typeof plan === 'string'
+        ? await this.db.query(
+            'select 1 from public.platform_plans where code = $1 and kind = $2',
+            [plan, kind],
+          )
+        : null;
+    if (typeof plan !== 'string' || !planRow?.rowCount)
       throw new BadRequestException('Elige un plan.');
-    const businessName = text(input.businessName, 150, 'El nombre del negocio');
-    const category = input.category;
+    const businessName = text(
+      input.businessName,
+      150,
+      fleet ? 'El nombre de la empresa' : 'El nombre del negocio',
+    );
+    const category = fleet ? 'OTROS' : input.category;
     if (
       typeof category !== 'string' ||
       !(BUSINESS_CATEGORIES as readonly string[]).includes(category)
     )
       throw new BadRequestException('Elige el rubro de tu negocio.');
     const city = text(input.city, 60, 'La ciudad');
-    const subdomain =
-      typeof input.subdomain === 'string'
+    const baseAddress = fleet
+      ? text(input.baseAddress, 200, 'La dirección de tu base')
+      : null;
+    // A fleet has no store address: its code comes from its name.
+    const subdomain = fleet
+      ? await this.freeCodeFor(businessName)
+      : typeof input.subdomain === 'string'
         ? input.subdomain.trim().toLowerCase()
         : '';
     const problem = subdomainProblem(subdomain);
@@ -170,7 +210,9 @@ export class SignupService {
     const passwordHash = this.staff.hashSellerPassword(input.password);
     if (input.acceptTerms !== true)
       throw new BadRequestException(
-        'Para crear tu tienda, acepta los Términos.',
+        fleet
+          ? 'Para crear tu empresa, acepta los Términos.'
+          : 'Para crear tu tienda, acepta los Términos.',
       );
     if (!this.mailer.configured && !exposeLink())
       throw new ServiceUnavailableException(
@@ -186,8 +228,8 @@ export class SignupService {
     const token = randomBytes(32).toString('base64url');
     await this.db.query(
       `insert into public.seller_signups (email, token_hash, expires_at, plan_code, business_name,
-         business_category, city, subdomain, first_name, last_name, password_hash)
-       values ($1,$2, now() + make_interval(hours => $3), $4,$5,$6,$7,$8,$9,$10,$11)`,
+         business_category, city, subdomain, first_name, last_name, password_hash, kind, base_address)
+       values ($1,$2, now() + make_interval(hours => $3), $4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
       [
         email,
         sha256(token),
@@ -200,14 +242,16 @@ export class SignupService {
         firstName,
         lastName,
         passwordHash,
+        kind,
+        baseAddress,
       ],
     );
     const link = `${(process.env.FLASH_CUSTOMER_URL || 'http://localhost:3000').replace(/\/$/, '')}/vender/confirmar?token=${token}`;
     const sent = await this.mailer.send({
       to: email,
       subject: `Confirma tu correo para abrir ${businessName}`,
-      text: `Hola, ${firstName}.\n\nPara crear tu tienda ${businessName} en FastPay, abre este enlace:\n${link}\n\nEl enlace vale por ${LINK_HOURS} horas. Si no fuiste tú, ignora este correo.`,
-      html: `<p>Hola, ${escapeHtml(firstName)}.</p><p>Para crear tu tienda <strong>${escapeHtml(businessName)}</strong> en FastPay, confirma tu correo:</p><p><a href="${link}">Confirmar mi correo</a></p><p>El enlace vale por ${LINK_HOURS} horas. Si no fuiste tú, ignora este correo.</p>`,
+      text: `Hola, ${firstName}.\n\nPara crear ${fleet ? 'tu empresa de envíos' : 'tu tienda'} ${businessName} en FastPay, abre este enlace:\n${link}\n\nEl enlace vale por ${LINK_HOURS} horas. Si no fuiste tú, ignora este correo.`,
+      html: `<p>Hola, ${escapeHtml(firstName)}.</p><p>Para crear ${fleet ? 'tu empresa de envíos' : 'tu tienda'} <strong>${escapeHtml(businessName)}</strong> en FastPay, confirma tu correo:</p><p><a href="${link}">Confirmar mi correo</a></p><p>El enlace vale por ${LINK_HOURS} horas. Si no fuiste tú, ignora este correo.</p>`,
     });
     if (!sent && !exposeLink())
       throw new ServiceUnavailableException(
@@ -242,9 +286,11 @@ export class SignupService {
         last_name: string;
         email: string;
         password_hash: string;
+        kind: string;
+        base_address: string | null;
       }>(
         `select id::text, status, expires_at < now() as expired, tenant_id::text, plan_code, business_name,
-                business_category, subdomain, first_name, last_name, email, password_hash
+                business_category, subdomain, first_name, last_name, email, password_hash, kind, base_address
            from public.seller_signups where token_hash=$1 for update`,
         [tokenHash],
       );
@@ -282,15 +328,28 @@ export class SignupService {
           s.business_name,
           code.toLowerCase(),
           s.business_category,
-          s.subdomain,
+          s.kind === 'FLEET' ? null : s.subdomain,
         ],
       );
       const tenantId = t.rows[0].id;
-      await client.query(
-        `insert into public.branches (tenant_id, code, name, slug, timezone)
-         values ($1::uuid,$2,'Sucursal Central',$3,'America/La_Paz')`,
-        [tenantId, BRANCH_CODE, BRANCH_CODE.toLowerCase()],
+      const branch = await client.query<{ id: string }>(
+        `insert into public.branches (tenant_id, code, name, slug, timezone, delivery_origin_address)
+         values ($1::uuid,$2,$3,$4,'America/La_Paz',$5) returning id::text`,
+        [
+          tenantId,
+          BRANCH_CODE,
+          s.kind === 'FLEET' ? 'Base' : 'Sucursal Central',
+          BRANCH_CODE.toLowerCase(),
+          s.base_address,
+        ],
       );
+      // E6: a fleet starts with its profile (out of the directory until it turns it on).
+      if (s.kind === 'FLEET')
+        await client.query(
+          `insert into public.delivery_fleet_profiles (tenant_id, base_branch_id, listed)
+           values ($1::uuid,$2::uuid,false)`,
+          [tenantId, branch.rows[0].id],
+        );
       for (const p of ALL_PRODUCTS)
         await client.query(
           'insert into public.tenant_products (tenant_id, product, status) values ($1::uuid,$2,$3)',
@@ -353,8 +412,8 @@ export class SignupService {
         .send({
           to: s.email,
           subject: `${s.business_name} ya está creada`,
-          text: `Tu tienda ${s.business_name} está lista para personalizar.\n\nPara entrar a administrarla usa:\nNegocio: ${tenantCode}\nSucursal: ${BRANCH_CODE}\nUsuario: ${userCode}\nY la contraseña que elegiste.`,
-          html: `<p>Tu tienda <strong>${escapeHtml(s.business_name)}</strong> está lista para personalizar.</p><p>Para entrar a administrarla usa:<br>Negocio: <strong>${tenantCode}</strong><br>Sucursal: <strong>${BRANCH_CODE}</strong><br>Usuario: <strong>${userCode}</strong><br>Y la contraseña que elegiste.</p>`,
+          text: `${s.kind === 'FLEET' ? 'Tu empresa de envíos' : 'Tu tienda'} ${s.business_name} está lista${s.kind === 'FLEET' ? '' : ' para personalizar'}.\n\nPara entrar a administrarla usa:\nNegocio: ${tenantCode}\nSucursal: ${BRANCH_CODE}\nUsuario: ${userCode}\nY la contraseña que elegiste.`,
+          html: `<p>${s.kind === 'FLEET' ? 'Tu empresa de envíos' : 'Tu tienda'} <strong>${escapeHtml(s.business_name)}</strong> está lista${s.kind === 'FLEET' ? '' : ' para personalizar'}.</p><p>Para entrar a administrarla usa:<br>Negocio: <strong>${tenantCode}</strong><br>Sucursal: <strong>${BRANCH_CODE}</strong><br>Usuario: <strong>${userCode}</strong><br>Y la contraseña que elegiste.</p>`,
         })
         .catch((e: unknown) => this.logger.error(`welcome mail: ${String(e)}`));
     }
@@ -364,6 +423,7 @@ export class SignupService {
       branchCode: BRANCH_CODE,
       userCode,
       email: s.email,
+      kind: s.kind === 'FLEET' ? 'FLEET' : 'STORE',
     };
   }
 }

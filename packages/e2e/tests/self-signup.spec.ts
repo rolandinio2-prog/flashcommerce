@@ -13,8 +13,8 @@ test('self signup: plan, business, account, email confirmation and first login',
   const subdomain = `e2etienda${stamp}`;
   const email = `e2e.${stamp}@example.com`;
 
-  const plans = (await (await request.get(api('/signup/plans'))).json()) as { plans: { code: string; monthlyPrice: number }[] };
-  expect(plans.plans.map((p) => p.code)).toEqual(['TIENDA', 'TIENDA_ENVIOS', 'COMPLETO']);
+  const plans = (await (await request.get(api('/signup/plans'))).json()) as { plans: { code: string; kind?: string }[] };
+  expect(plans.plans.filter((p) => p.kind !== 'FLEET').map((p) => p.code)).toEqual(['TIENDA', 'TIENDA_ENVIOS', 'COMPLETO']);
   expect((await (await request.get(api('/signup/subdomain?value=www'))).json()) as { available: boolean }).toMatchObject({ available: false });
 
   await page.goto('/tiendas');

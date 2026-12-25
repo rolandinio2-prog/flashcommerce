@@ -76370,6 +76370,1738 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "ySgsV",
+          "x": 13680,
+          "y": 2140,
+          "name": "Administración, equipo, límite de repartidores del plan",
+          "width": 1440,
+          "height": 960,
+          "fill": "$fondo",
+          "clip": true,
+          "children": [
+            {
+              "id": "uK9of",
+              "type": "ref",
+              "ref": "ZPR7f",
+              "name": "Franja",
+              "height": "fill_container",
+              "descendants": {
+                "lWHQy": {
+                  "content": "EC"
+                },
+                "UpeCk": {
+                  "content": "El Correcaminos"
+                },
+                "q2KAyG": {
+                  "content": "Base Equipetrol"
+                },
+                "Q0bJvm": {
+                  "enabled": false
+                },
+                "r0JhZ": {
+                  "enabled": false
+                },
+                "idpUf": {
+                  "enabled": false
+                },
+                "FnRMF": {
+                  "enabled": false
+                },
+                "UaRAl": {
+                  "enabled": false
+                },
+                "O05Jm": {
+                  "enabled": false
+                },
+                "hLEQc": {
+                  "fill": "$blanco",
+                  "enabled": true
+                },
+                "u8yoc": {
+                  "fill": "$piedra",
+                  "icon": "map-pin"
+                },
+                "blKXm": {
+                  "fill": "$tinta",
+                  "fontWeight": "500",
+                  "content": "Flota"
+                },
+                "YKOwX": {
+                  "fill": "$primario-suave"
+                },
+                "sWw8R": {
+                  "fill": "$primario-texto"
+                },
+                "WvhIV": {
+                  "fill": "$primario-texto",
+                  "fontWeight": "600"
+                },
+                "A3GQY": {
+                  "enabled": false
+                },
+                "Q3yRx": {
+                  "content": "Marco Vaca"
+                },
+                "yQlL6": {
+                  "content": "Administrador"
+                }
+              }
+            },
+            {
+              "type": "frame",
+              "id": "j6sLy",
+              "name": "Contenido",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 20,
+              "padding": [
+                24,
+                28
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "zuJ4U",
+                  "name": "Encabezado",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "p87MMK",
+                      "name": "Títulos",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "aEBVk",
+                          "name": "Título",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 26,
+                          "fontWeight": "700",
+                          "content": "Administración"
+                        },
+                        {
+                          "type": "text",
+                          "id": "WZImQ",
+                          "name": "Subtítulo",
+                          "width": "fill_container",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "Cómo trabaja tu empresa de envíos: zonas, equipo y clientes. Los cambios se guardan por sección.",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "qZQYf",
+                  "name": "Pestañas",
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "fill": "$blanco",
+                  "cornerRadius": 12,
+                  "gap": 4,
+                  "padding": 4,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "m383FR",
+                      "name": "Sección Catálogo",
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 8,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "rQGWN",
+                          "name": "Txt Catálogo",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Clientes"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "h6VI46",
+                      "name": "Sección Productos y precios",
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 8,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "gOGiI",
+                          "name": "Txt Productos y precios",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Envíos"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "vQ6KR",
+                      "name": "Sección Sucursal",
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 8,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "l713X",
+                          "name": "Txt Sucursal",
+                          "fill": "$tinta",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Sucursal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "rD3Yr",
+                      "name": "Sección Equipo",
+                      "height": 44,
+                      "fill": "$tinta",
+                      "cornerRadius": 8,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Ww9EX",
+                          "name": "Txt Equipo",
+                          "fill": "$blanco",
+                          "fontFamily": "Poppins",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Equipo"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "bYTuz",
+                  "name": "Cuerpo",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "gap": 20,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "y7pzS",
+                      "name": "Lista equipo",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "V7W54",
+                          "name": "Herramientas equipo",
+                          "width": "fill_container",
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "pZgVn",
+                              "name": "Tipo de equipo",
+                              "stroke": "$linea",
+                              "strokeWidth": 1,
+                              "fill": "$blanco",
+                              "cornerRadius": 12,
+                              "gap": 4,
+                              "padding": 4,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "HLoao",
+                                  "name": "Tipo Operadores, 5",
+                                  "height": 44,
+                                  "fill": "$blanco",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    0,
+                                    14
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "P5zJx",
+                                      "name": "Txt tipo Operadores, 5",
+                                      "fill": "$tinta",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 14,
+                                      "fontWeight": "600",
+                                      "content": "Operadores, 2"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Ukgmv",
+                                  "name": "Tipo Repartidores, 2",
+                                  "height": 44,
+                                  "fill": "$fondo",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    0,
+                                    14
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "V7gSG1",
+                                      "name": "Txt tipo Repartidores, 2",
+                                      "fill": "$tinta",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 14,
+                                      "fontWeight": "500",
+                                      "content": "Repartidores, 5"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "a5SdvY",
+                          "name": "Tabla equipo",
+                          "width": "fill_container",
+                          "stroke": "$linea",
+                          "strokeWidth": 1,
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "layout": "vertical",
+                          "clip": true,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "LfYlx",
+                              "name": "Cabecera equipo",
+                              "width": "fill_container",
+                              "height": 44,
+                              "fill": "$fondo",
+                              "gap": 12,
+                              "padding": [
+                                0,
+                                20
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "bwd5D",
+                                  "name": "Col eq Persona",
+                                  "width": "fill_container",
+                                  "height": 20,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "MPkwh",
+                                      "name": "Txt col eq Persona",
+                                      "fill": "$piedra",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "500",
+                                      "content": "Persona"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "bGeMO",
+                                  "name": "Col eq Rol",
+                                  "width": 140,
+                                  "height": 20,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "nTs58",
+                                      "name": "Txt col eq Rol",
+                                      "fill": "$piedra",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "500",
+                                      "content": "Pago por envío"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "CnKd3",
+                                  "name": "Col eq Estado",
+                                  "width": 110,
+                                  "height": 20,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "LviLU",
+                                      "name": "Txt col eq Estado",
+                                      "fill": "$piedra",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 12,
+                                      "fontWeight": "500",
+                                      "content": "Estado"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "yiFmc",
+                                  "name": "Col eq acciones",
+                                  "width": 180,
+                                  "height": 20,
+                                  "alignItems": "center"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "LMMDZ",
+                              "name": "Fila Lisbeth Terrazas",
+                              "width": "fill_container",
+                              "height": 68,
+                              "stroke": "$linea",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "gap": 12,
+                              "padding": [
+                                0,
+                                20
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "bgGg5",
+                                  "name": "Persona Lisbeth Terrazas",
+                                  "width": "fill_container",
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "OGpEN",
+                                      "name": "Inicial Lisbeth Terrazas",
+                                      "width": 36,
+                                      "height": 36,
+                                      "fill": "$fondo",
+                                      "cornerRadius": 18,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "bmxJa",
+                                          "name": "Txt inicial Lisbeth Terrazas",
+                                          "fill": "$tinta",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 13,
+                                          "fontWeight": "600",
+                                          "content": "RS"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "mavxF",
+                                      "name": "Datos Lisbeth Terrazas",
+                                      "layout": "vertical",
+                                      "gap": 2,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "JOsAd",
+                                          "name": "Nombre Lisbeth Terrazas",
+                                          "fill": "$tinta",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 14,
+                                          "fontWeight": "600",
+                                          "content": "Rolando Soliz"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "c1zsyD",
+                                          "name": "Tel Lisbeth Terrazas",
+                                          "fill": "$piedra",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal",
+                                          "content": "+591 7 123 4567"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "iCq4W",
+                                  "name": "Rol Lisbeth Terrazas",
+                                  "width": 140,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "s0NCmA",
+                                      "name": "Txt rol Lisbeth Terrazas",
+                                      "fill": "$tinta",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal",
+                                      "content": "Bs 12 por envío"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "ZmHEQ",
+                                  "name": "Estado Lisbeth Terrazas",
+                                  "width": 110,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "mcU2R",
+                                      "name": "Chip Lisbeth Terrazas",
+                                      "height": 26,
+                                      "fill": "$ok-suave",
+                                      "cornerRadius": 8,
+                                      "padding": [
+                                        0,
+                                        10
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "NiCjm",
+                                          "name": "Txt chip Lisbeth Terrazas",
+                                          "fill": "$ok",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 12,
+                                          "fontWeight": "600",
+                                          "content": "Activo"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "xUEVe",
+                                  "name": "Acciones Rolando Soliz",
+                                  "width": 180,
+                                  "height": 44,
+                                  "gap": 8,
+                                  "justifyContent": "end",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "xdDLD",
+                                      "name": "Botón Nueva clave",
+                                      "height": 44,
+                                      "stroke": "$linea",
+                                      "strokeWidth": 1,
+                                      "fill": "$blanco",
+                                      "cornerRadius": 12,
+                                      "padding": [
+                                        0,
+                                        14
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "Mfu1Y",
+                                          "name": "Txt Nueva clave",
+                                          "fill": "$tinta",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 14,
+                                          "fontWeight": "600",
+                                          "content": "Retirar"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "wULw8",
+                                      "name": "Más Carlos Gutiérrez",
+                                      "width": 44,
+                                      "height": 44,
+                                      "stroke": "$linea",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": 12,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "lUvE8",
+                                          "name": "Ícono más",
+                                          "width": 18,
+                                          "height": 18,
+                                          "library": "lucide",
+                                          "icon": "ellipsis",
+                                          "fill": "$tinta"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "eLaqN",
+                              "name": "Fila Carlos Gutiérrez",
+                              "width": "fill_container",
+                              "height": 68,
+                              "stroke": "$linea",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "gap": 12,
+                              "padding": [
+                                0,
+                                20
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Os8Dh",
+                                  "name": "Persona Carlos Gutiérrez",
+                                  "width": "fill_container",
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "Wtuv3",
+                                      "name": "Inicial Carlos Gutiérrez",
+                                      "width": 36,
+                                      "height": 36,
+                                      "fill": "$fondo",
+                                      "cornerRadius": 18,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "QsK35",
+                                          "name": "Txt inicial Carlos Gutiérrez",
+                                          "fill": "$tinta",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 13,
+                                          "fontWeight": "600",
+                                          "content": "CM"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "kjfrz",
+                                      "name": "Datos Carlos Gutiérrez",
+                                      "layout": "vertical",
+                                      "gap": 2,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "yz1zy",
+                                          "name": "Nombre Carlos Gutiérrez",
+                                          "fill": "$tinta",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 14,
+                                          "fontWeight": "600",
+                                          "content": "Carla Méndez"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "Y6V1dq",
+                                          "name": "Tel Carlos Gutiérrez",
+                                          "fill": "$piedra",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal",
+                                          "content": "+591 7 654 3210"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "x4HVZ",
+                                  "name": "Rol Carlos Gutiérrez",
+                                  "width": 140,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "ViygN",
+                                      "name": "Txt rol Carlos Gutiérrez",
+                                      "fill": "$tinta",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal",
+                                      "content": "Bs 12 por envío"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "NyMPW",
+                                  "name": "Estado Carlos Gutiérrez",
+                                  "width": 110,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "bb4xg",
+                                      "name": "Chip Carlos Gutiérrez",
+                                      "height": 26,
+                                      "fill": "$ok-suave",
+                                      "cornerRadius": 8,
+                                      "padding": [
+                                        0,
+                                        10
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "XINmO",
+                                          "name": "Txt chip Carlos Gutiérrez",
+                                          "fill": "$ok",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 12,
+                                          "fontWeight": "600",
+                                          "content": "Activo"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "sIpMt",
+                                  "name": "Acciones Carlos Gutiérrez",
+                                  "width": 180,
+                                  "height": 44,
+                                  "gap": 8,
+                                  "justifyContent": "end",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "b0Afe",
+                                      "name": "Botón Nueva clave",
+                                      "height": 44,
+                                      "stroke": "$linea",
+                                      "strokeWidth": 1,
+                                      "fill": "$blanco",
+                                      "cornerRadius": 12,
+                                      "padding": [
+                                        0,
+                                        14
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "hZQvG",
+                                          "name": "Txt Nueva clave",
+                                          "fill": "$tinta",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 14,
+                                          "fontWeight": "600",
+                                          "content": "Retirar"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "b9TGp",
+                                      "name": "Más Carlos Gutiérrez",
+                                      "width": 44,
+                                      "height": 44,
+                                      "stroke": "$linea",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": 12,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "ct1Pt",
+                                          "name": "Ícono más",
+                                          "width": 18,
+                                          "height": 18,
+                                          "library": "lucide",
+                                          "icon": "ellipsis",
+                                          "fill": "$tinta"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "RzryI",
+                              "name": "Fila Ana Flores",
+                              "width": "fill_container",
+                              "height": 68,
+                              "stroke": "$linea",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "gap": 12,
+                              "padding": [
+                                0,
+                                20
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "N7L2mA",
+                                  "name": "Persona Carlos Gutiérrez",
+                                  "width": "fill_container",
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "V5uiZd",
+                                      "name": "Inicial Carlos Gutiérrez",
+                                      "width": 36,
+                                      "height": 36,
+                                      "fill": "$fondo",
+                                      "cornerRadius": 18,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "O94gg",
+                                          "name": "Txt inicial Carlos Gutiérrez",
+                                          "fill": "$tinta",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 13,
+                                          "fontWeight": "600",
+                                          "content": "AF"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "O8PKo",
+                                      "name": "Datos Carlos Gutiérrez",
+                                      "layout": "vertical",
+                                      "gap": 2,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "ETQ1B",
+                                          "name": "Nombre Carlos Gutiérrez",
+                                          "fill": "$tinta",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 14,
+                                          "fontWeight": "600",
+                                          "content": "Ana Flores"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "K12r3",
+                                          "name": "Tel Carlos Gutiérrez",
+                                          "fill": "$piedra",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal",
+                                          "content": "+591 6 455 8812"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "zKnMO",
+                                  "name": "Rol Carlos Gutiérrez",
+                                  "width": 140,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "N0G4cE",
+                                      "name": "Txt rol Carlos Gutiérrez",
+                                      "fill": "$tinta",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal",
+                                      "content": "Bs 12 por envío"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "SpnuR",
+                                  "name": "Estado Carlos Gutiérrez",
+                                  "width": 110,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "h8y9l",
+                                      "name": "Chip Carlos Gutiérrez",
+                                      "height": 26,
+                                      "fill": "$ok-suave",
+                                      "cornerRadius": 8,
+                                      "padding": [
+                                        0,
+                                        10
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "gpWB0",
+                                          "name": "Txt chip Carlos Gutiérrez",
+                                          "fill": "$ok",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 12,
+                                          "fontWeight": "600",
+                                          "content": "Activo"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "cNJCv",
+                                  "name": "Acciones Carlos Gutiérrez",
+                                  "width": 180,
+                                  "height": 44,
+                                  "gap": 8,
+                                  "justifyContent": "end",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "k6sqbb",
+                                      "name": "Botón Nueva clave",
+                                      "height": 44,
+                                      "stroke": "$linea",
+                                      "strokeWidth": 1,
+                                      "fill": "$blanco",
+                                      "cornerRadius": 12,
+                                      "padding": [
+                                        0,
+                                        14
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "rGb5X",
+                                          "name": "Txt Nueva clave",
+                                          "fill": "$tinta",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 14,
+                                          "fontWeight": "600",
+                                          "content": "Retirar"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "EXHtc",
+                                      "name": "Más Carlos Gutiérrez",
+                                      "width": 44,
+                                      "height": 44,
+                                      "stroke": "$linea",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": 12,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "GSESg",
+                                          "name": "Ícono más",
+                                          "width": 18,
+                                          "height": 18,
+                                          "library": "lucide",
+                                          "icon": "ellipsis",
+                                          "fill": "$tinta"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "TYLlq",
+                              "name": "Fila Diego Rojas",
+                              "width": "fill_container",
+                              "height": 68,
+                              "stroke": "$linea",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "gap": 12,
+                              "padding": [
+                                0,
+                                20
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "tOwYq",
+                                  "name": "Persona Carlos Gutiérrez",
+                                  "width": "fill_container",
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "r7RYw8",
+                                      "name": "Inicial Carlos Gutiérrez",
+                                      "width": 36,
+                                      "height": 36,
+                                      "fill": "$fondo",
+                                      "cornerRadius": 18,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "S6CWs",
+                                          "name": "Txt inicial Carlos Gutiérrez",
+                                          "fill": "$tinta",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 13,
+                                          "fontWeight": "600",
+                                          "content": "DR"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Fv2le",
+                                      "name": "Datos Carlos Gutiérrez",
+                                      "layout": "vertical",
+                                      "gap": 2,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "Wo2IT",
+                                          "name": "Nombre Carlos Gutiérrez",
+                                          "fill": "$tinta",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 14,
+                                          "fontWeight": "600",
+                                          "content": "Diego Rojas"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "o6FyJ1",
+                                          "name": "Tel Carlos Gutiérrez",
+                                          "fill": "$piedra",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal",
+                                          "content": "+591 7 712 0045"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "C4sAt",
+                                  "name": "Rol Carlos Gutiérrez",
+                                  "width": 140,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "c8kHv",
+                                      "name": "Txt rol Carlos Gutiérrez",
+                                      "fill": "$tinta",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal",
+                                      "content": "Bs 12 por envío"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "X67PFM",
+                                  "name": "Estado Carlos Gutiérrez",
+                                  "width": 110,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "LlT8A",
+                                      "name": "Chip Carlos Gutiérrez",
+                                      "height": 26,
+                                      "fill": "$ok-suave",
+                                      "cornerRadius": 8,
+                                      "padding": [
+                                        0,
+                                        10
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "IA9Vn",
+                                          "name": "Txt chip Carlos Gutiérrez",
+                                          "fill": "$ok",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 12,
+                                          "fontWeight": "600",
+                                          "content": "Activo"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "J1vqr",
+                                  "name": "Acciones Carlos Gutiérrez",
+                                  "width": 180,
+                                  "height": 44,
+                                  "gap": 8,
+                                  "justifyContent": "end",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "bY0Va",
+                                      "name": "Botón Nueva clave",
+                                      "height": 44,
+                                      "stroke": "$linea",
+                                      "strokeWidth": 1,
+                                      "fill": "$blanco",
+                                      "cornerRadius": 12,
+                                      "padding": [
+                                        0,
+                                        14
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "bsxMR",
+                                          "name": "Txt Nueva clave",
+                                          "fill": "$tinta",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 14,
+                                          "fontWeight": "600",
+                                          "content": "Retirar"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "p0HhV",
+                                      "name": "Más Carlos Gutiérrez",
+                                      "width": 44,
+                                      "height": 44,
+                                      "stroke": "$linea",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": 12,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "nItHK",
+                                          "name": "Ícono más",
+                                          "width": 18,
+                                          "height": 18,
+                                          "library": "lucide",
+                                          "icon": "ellipsis",
+                                          "fill": "$tinta"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "dFl5p",
+                              "name": "Fila Luis Pérez",
+                              "width": "fill_container",
+                              "height": 68,
+                              "stroke": "$linea",
+                              "strokeWidth": {
+                                "top": 1
+                              },
+                              "gap": 12,
+                              "padding": [
+                                0,
+                                20
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "PUd6m",
+                                  "name": "Persona Carlos Gutiérrez",
+                                  "width": "fill_container",
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "x7aQJX",
+                                      "name": "Inicial Carlos Gutiérrez",
+                                      "width": 36,
+                                      "height": 36,
+                                      "fill": "$fondo",
+                                      "cornerRadius": 18,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "O2Uccd",
+                                          "name": "Txt inicial Carlos Gutiérrez",
+                                          "fill": "$tinta",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 13,
+                                          "fontWeight": "600",
+                                          "content": "LP"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Xf50l",
+                                      "name": "Datos Carlos Gutiérrez",
+                                      "layout": "vertical",
+                                      "gap": 2,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "lgMZZ",
+                                          "name": "Nombre Carlos Gutiérrez",
+                                          "fill": "$tinta",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 14,
+                                          "fontWeight": "600",
+                                          "content": "Luis Pérez"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "tLQn1",
+                                          "name": "Tel Carlos Gutiérrez",
+                                          "fill": "$piedra",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal",
+                                          "content": "+591 6 987 6543"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "k1P7JE",
+                                  "name": "Rol Carlos Gutiérrez",
+                                  "width": 140,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "YnEw5",
+                                      "name": "Txt rol Carlos Gutiérrez",
+                                      "fill": "$tinta",
+                                      "fontFamily": "Poppins",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal",
+                                      "content": "Bs 12 por envío"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Pdlaj",
+                                  "name": "Estado Carlos Gutiérrez",
+                                  "width": 110,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "LRAQj",
+                                      "name": "Chip Carlos Gutiérrez",
+                                      "height": 26,
+                                      "fill": "$fondo",
+                                      "cornerRadius": 8,
+                                      "padding": [
+                                        0,
+                                        10
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "fdbHp",
+                                          "name": "Txt chip Carlos Gutiérrez",
+                                          "fill": "$piedra",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 12,
+                                          "fontWeight": "600",
+                                          "content": "Invitado"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "ug3tL",
+                                  "name": "Acciones Carlos Gutiérrez",
+                                  "width": 180,
+                                  "height": 44,
+                                  "gap": 8,
+                                  "justifyContent": "end",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "n8PqHy",
+                                      "name": "Botón Nueva clave",
+                                      "height": 44,
+                                      "stroke": "$linea",
+                                      "strokeWidth": 1,
+                                      "fill": "$blanco",
+                                      "cornerRadius": 12,
+                                      "padding": [
+                                        0,
+                                        14
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "S3Okti",
+                                          "name": "Txt Nueva clave",
+                                          "fill": "$tinta",
+                                          "fontFamily": "Poppins",
+                                          "fontSize": 14,
+                                          "fontWeight": "600",
+                                          "content": "Reenviar"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "iknG0",
+                                      "name": "Más Carlos Gutiérrez",
+                                      "width": 44,
+                                      "height": 44,
+                                      "stroke": "$linea",
+                                      "strokeWidth": 1,
+                                      "cornerRadius": 12,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "KyzdH",
+                                          "name": "Ícono más",
+                                          "width": 18,
+                                          "height": 18,
+                                          "library": "lucide",
+                                          "icon": "ellipsis",
+                                          "fill": "$tinta"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "N8Use6",
+                      "name": "Nuevo operador",
+                      "width": 360,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "fill": "$blanco",
+                      "cornerRadius": 20,
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": 24,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "vdxi4",
+                          "name": "Encabezado nuevo",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "u1KT5",
+                              "name": "Título nuevo",
+                              "fill": "$tinta",
+                              "fontFamily": "Poppins",
+                              "fontSize": 18,
+                              "fontWeight": "600",
+                              "content": "Llegaste al límite de tu plan"
+                            },
+                            {
+                              "type": "text",
+                              "id": "yMsYc",
+                              "name": "Ayuda nuevo",
+                              "width": "fill_container",
+                              "fill": "$piedra",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "normal",
+                              "content": "Tu plan Flota chica permite hasta 5 repartidores y ya tienes 5, contando las invitaciones. Los que trabajan hoy siguen trabajando. Para invitar a otro, cambia a un plan más grande.",
+                              "textGrowth": "fixed-width"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "VZKPr",
+                          "x": 24,
+                          "y": 137,
+                          "name": "Campo Teléfono",
+                          "enabled": false,
+                          "width": "fill_container(312)",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "bhEZt",
+                              "name": "Etiqueta Teléfono",
+                              "fill": "$tinta",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "Celular"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "bGta1",
+                              "name": "Caja Teléfono",
+                              "width": "fill_container",
+                              "height": 44,
+                              "stroke": "#8A909C",
+                              "strokeWidth": 1,
+                              "fill": "$blanco",
+                              "cornerRadius": 12,
+                              "gap": 8,
+                              "padding": [
+                                0,
+                                14
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "EMKiW",
+                                  "name": "Valor Teléfono",
+                                  "width": "fill_container",
+                                  "fill": "$piedra",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal",
+                                  "content": "Ej.: 70012345",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "tozU0",
+                          "x": 24,
+                          "y": 217,
+                          "name": "Campo Nombre",
+                          "enabled": false,
+                          "width": "fill_container(312)",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ODW9T",
+                              "name": "Etiqueta Nombre",
+                              "fill": "$tinta",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "Nombre"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "rzFJl",
+                              "name": "Caja Nombre",
+                              "width": "fill_container",
+                              "height": 44,
+                              "stroke": "#8A909C",
+                              "strokeWidth": 1,
+                              "fill": "$blanco",
+                              "cornerRadius": 12,
+                              "gap": 8,
+                              "padding": [
+                                0,
+                                14
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Bp9bY",
+                                  "name": "Valor Nombre",
+                                  "width": "fill_container",
+                                  "fill": "$piedra",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal",
+                                  "content": "Nombre",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Ew6MF",
+                          "x": 24,
+                          "y": 297,
+                          "name": "Campo Apellido",
+                          "enabled": false,
+                          "width": "fill_container(312)",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "snt2u",
+                              "name": "Etiqueta Apellido",
+                              "fill": "$tinta",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "Apellido"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "gt4Df",
+                              "name": "Caja Apellido",
+                              "width": "fill_container",
+                              "height": 44,
+                              "stroke": "#8A909C",
+                              "strokeWidth": 1,
+                              "fill": "$blanco",
+                              "cornerRadius": 12,
+                              "gap": 8,
+                              "padding": [
+                                0,
+                                14
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "s6czzF",
+                                  "name": "Valor Apellido",
+                                  "width": "fill_container",
+                                  "fill": "$piedra",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal",
+                                  "content": "Apellido",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "p0gxjG",
+                          "x": 24,
+                          "y": 377,
+                          "name": "Campo Rol",
+                          "enabled": false,
+                          "width": "fill_container(312)",
+                          "layout": "vertical",
+                          "gap": 6,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "YtGXQ",
+                              "name": "Etiqueta Rol",
+                              "fill": "$tinta",
+                              "fontFamily": "Poppins",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "Pago por envío"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "bKEQF",
+                              "name": "Caja Rol",
+                              "width": "fill_container",
+                              "height": 44,
+                              "stroke": "#8A909C",
+                              "strokeWidth": 1,
+                              "fill": "$blanco",
+                              "cornerRadius": 12,
+                              "gap": 8,
+                              "padding": [
+                                0,
+                                14
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Ule0t",
+                                  "name": "Valor Rol",
+                                  "width": "fill_container",
+                                  "fill": "$tinta",
+                                  "fontFamily": "Poppins",
+                                  "fontSize": 14,
+                                  "fontWeight": "normal",
+                                  "content": "Monto fijo por envío, Bs 12",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "icon",
+                                  "id": "L6h7QI",
+                                  "name": "Flecha rol",
+                                  "width": 18,
+                                  "height": 18,
+                                  "library": "lucide",
+                                  "icon": "chevron-down",
+                                  "fill": "$tinta"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "P7iAT5",
+                          "x": 24,
+                          "y": 457,
+                          "name": "Ayuda rol",
+                          "enabled": false,
+                          "width": "fill_container(312)",
+                          "fill": "$piedra",
+                          "fontFamily": "Poppins",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "FastPay le deposita esto cada día por los envíos entregados de pedidos con QR. Sale de tu saldo.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "CeoP6",
+                          "name": "Botón Crear repartidor",
+                          "width": "fill_container",
+                          "height": 44,
+                          "fill": "$tinta",
+                          "cornerRadius": 12,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "HxTK3",
+                              "name": "Txt Crear operador",
+                              "fill": "$blanco",
+                              "fontFamily": "Poppins",
+                              "fontSize": 14,
+                              "fontWeight": "600",
+                              "content": "Cambiar a Flota mediana, Bs 450 al mes"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },

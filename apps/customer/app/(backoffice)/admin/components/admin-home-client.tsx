@@ -125,13 +125,14 @@ export default function AdminHomeClient() {
   }
 
   if (user.billingOnly) {
+    const fleetOnly = capabilities?.products ? !capabilities.products.includes("COMMERCE") : false;
     return (
       <main className={w2.shell} style={{ display: "block" }}>
         <div className={w2.content} style={{ maxWidth: 720, margin: "0 auto" }}>
           <header className={w2.head} style={{ marginBottom: 16 }}>
             <div>
-              <h1 className={w2.title}>{reopened ? "Tu tienda volvió a abrir" : "Tu tienda está suspendida"}</h1>
-              <p className={w2.subtitle}>{reopened ? "Tus clientes ya pueden comprar." : "Tus clientes no pueden comprar hasta que pagues tu plan. Al pagar, todo vuelve a abrir."}</p>
+              <h1 className={w2.title}>{fleetOnly ? (reopened ? "Tu empresa volvió a recibir envíos" : "Tu empresa de envíos está suspendida") : reopened ? "Tu tienda volvió a abrir" : "Tu tienda está suspendida"}</h1>
+              <p className={w2.subtitle}>{fleetOnly ? (reopened ? "Las tiendas ya pueden pedirte envíos." : "Las tiendas no pueden pedirte envíos hasta que pagues tu plan. Al pagar, todo vuelve a abrir.") : reopened ? "Tus clientes ya pueden comprar." : "Tus clientes no pueden comprar hasta que pagues tu plan. Al pagar, todo vuelve a abrir."}</p>
             </div>
             <button type="button" className={s.btn} onClick={() => void handleLogout()}>Cerrar sesión</button>
           </header>
@@ -155,7 +156,10 @@ export default function AdminHomeClient() {
     );
   }
 
-  const sections = SECTIONS.filter((x) => (!x.adminOnly || isAdmin) && (x.id !== "tests" || testsEnabled) && (x.id !== "promotions" || promotionsOn) && (x.id !== "fleet" || hasDrivers));
+  // E6: a delivery company has DELIVERY without COMMERCE: no catalog, store, contacts or promotions.
+  const sells = capabilities?.products?.includes("COMMERCE") ?? true;
+  const STORE_ONLY: Section[] = ["catalog", "products", "store", "contacts", "promotions", "tests"];
+  const sections = SECTIONS.filter((x) => (sells || !STORE_ONLY.includes(x.id)) && (!x.adminOnly || isAdmin) && (x.id !== "tests" || testsEnabled) && (x.id !== "promotions" || promotionsOn) && (x.id !== "fleet" || hasDrivers));
   const current: Section = section && sections.some((x) => x.id === section) ? section : sections[0].id;
   const teamTab: TeamTab = !isAdmin ? "drivers" : hasDrivers ? team ?? "operators" : "operators";
   const storeHref = `/tienda/${encodeURIComponent(user.tenantCode)}/${encodeURIComponent(user.branchCode)}`;
@@ -209,7 +213,7 @@ export default function AdminHomeClient() {
                 <button type="button" className={s.filter} aria-pressed={teamTab === "drivers"} onClick={() => setTeam("drivers")}>Repartidores</button>
               </div>
             )}
-            <AdminTeam key={teamTab} tab={teamTab} isAdmin={isAdmin} currentUserId={user.userId} />
+            <AdminTeam key={teamTab} tab={teamTab} isAdmin={isAdmin} currentUserId={user.userId} onPlan={isAdmin ? () => go("plan") : undefined} />
           </div>
         )}
         {current === "contacts" && <AdminContacts key={"contacts:" + user.tenantCode} />}
