@@ -27,6 +27,9 @@ export interface SettlementDay {
   sales: number;
   commission: number;
   net: number;
+  /** E5: tariffs a fleet earned that day and its deliveries. */
+  fleetFees: number;
+  fleetDeliveries: number;
   status: 'PENDING' | 'PAID';
   paidAt: string | null;
 }
@@ -83,6 +86,8 @@ export async function settlementOverview(
             count(distinct e.order_id) filter (where e.kind='SALE')::int as orders,
             coalesce(sum(e.amount) filter (where e.kind in ('SALE','REFUND')),0)::text as sales,
             coalesce(-sum(e.amount) filter (where e.kind in ('COMMISSION','REFUND_FEE')),0)::text as commission,
+            coalesce(sum(e.amount) filter (where e.kind='FLEET_FEE' and e.amount > 0),0)::text as fleet_fees,
+            count(distinct e.fleet_delivery_id) filter (where e.kind='FLEET_FEE' and e.amount > 0)::int as fleet_deliveries,
             sum(e.amount)::text as net,
             bool_and(b.status is not distinct from 'PAID') as paid,
             max(b.paid_at)::text as paid_at
@@ -136,6 +141,8 @@ export async function settlementOverview(
       sales: n(d.sales),
       commission: n(d.commission),
       net: n(d.net),
+      fleetFees: n(d.fleet_fees),
+      fleetDeliveries: n(d.fleet_deliveries),
       status: (d.paid as unknown) === true ? 'PAID' : 'PENDING',
       paidAt: d.paid_at ?? null,
     })),

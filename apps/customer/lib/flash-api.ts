@@ -2445,7 +2445,7 @@ export interface BankAccount {
   rejectReason: string | null;
   updatedAt: string;
 }
-export interface SettlementDay { date: string; orders: number; sales: number; commission: number; net: number; status: 'PENDING' | 'PAID'; paidAt: string | null }
+export interface SettlementDay { date: string; orders: number; sales: number; commission: number; net: number; fleetFees?: number; fleetDeliveries?: number; status: 'PENDING' | 'PAID'; paidAt: string | null }
 export interface SettlementOrder { date: string; orderNumber: string; summary: string; live: boolean; refund?: boolean; sales: number; commission: number; net: number }
 export interface Settlements {
   today: string;
@@ -2464,7 +2464,11 @@ export interface Settlements {
     total: number;
     drivers: { driverId: string; name: string; rule: { mode: string; value: number }; deliveries: number; earnings: number; cash: number; amount: number }[];
   };
+  fleet?: FleetSettlementActivity;
 }
+/** E5: deliveries a fleet carried today. As a store: per fleet. As a fleet: per store. */
+export interface FleetSettlementSide { id: string; name: string; deliveries: number; fee: number; cash: number; cashOrders: number[]; zones: { name: string; count: number; fee: number }[] }
+export interface FleetSettlementActivity { date: string; isFleet: boolean; fleets: FleetSettlementSide[]; stores: FleetSettlementSide[]; fees: number; deliveries: number }
 export function getSettlements(signal?: AbortSignal) {
   return apiRequest<Settlements>('/api/v1/ops/settlements', { cache: 'no-store', signal });
 }

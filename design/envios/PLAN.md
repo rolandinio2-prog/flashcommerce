@@ -156,6 +156,32 @@ El área tiene su propio documento en `design/web/fastpay-web.pen` y en `design/
 - **Desvío:** terminar el contrato y cancelar la solicitud se confirman con la ventana del navegador. Queda para cambiar por un diálogo propio.
 - e2e: `fleet-contract.spec.ts` (directorio, solicitud, aceptar, roles y tarifa nueva).
 
+## E5, cobros a través de FastPay (decisiones del 2026-12-25)
+
+- **Tarifa:** sale del saldo de la tienda. Por cada envío entregado por la empresa, FastPay descuenta la tarifa de la zona del saldo de la tienda y la suma al saldo de la empresa en el corte diario, como el pago al repartidor de LQ4. La tienda cobra a su cliente el envío que ella elija.
+- **Efectivo:** las empresas también llevan pedidos con cobro contra entrega. Su repartidor cobra y rinde a la empresa. El efectivo cobrado se descuenta del saldo de la empresa y se suma al de la tienda. Lo que el repartidor no rinda a la empresa se descuenta de su depósito, con la regla de deuda de LQ4.
+- **Repartidores de la empresa:** cada envío entregado descuenta del saldo de la empresa lo que gana el repartidor según la regla de pago de esa empresa (LQ4). FastPay se lo deposita en el corte diario.
+- **Devolución (LQ5):** la empresa conserva su tarifa, porque el viaje se hizo. La devolución sale solo del saldo de la tienda.
+- Si el saldo de la empresa queda negativo (por ejemplo, efectivo que se le descuenta), la deuda pasa a los días siguientes, como en LQ4.
+
+### E5 en Pencil (2026-12-25, aprobado)
+
+- Web (`design/web/fastpay-web.pen`, junto a LQ4): `Administración, liquidaciones con empresa de envíos` A1AQc2 (tienda: tarifa que sale de su saldo y efectivo que la empresa cobró por ella) y `Administración, flota, liquidaciones` t2Ad7 (empresa: tarifas, salidas y neto por día, pagos a repartidores y efectivo de tiendas). Son copias de Ek8tX.
+- Validación: design-validator, «aprobado con observaciones», sin errores de cálculo. Corregí su FAIL (la ayuda decía que el efectivo no pasa por aquí) y sus avisos: subtítulo con los envíos, de dónde viene el efectivo, columna «Salidas», signos «−» en lo que sale del saldo, y una nota para la devolución y el neto negativo.
+- Para el código: si el neto con la empresa sale negativo, el pie dice «Resta de tu saldo». Con 0 envíos en el día, la tarjeta de la empresa no se muestra.
+
+### E5 en código (2026-12-25, rama `feat/envios-e5`)
+
+- Migración `20261231002500_fleet_settlements_v1`: movimientos `FLEET_FEE` (la tarifa: − en la tienda, + en la empresa) y `FLEET_CASH` (el efectivo: + en la tienda, − en la empresa) en `tenant_ledger_entries`, uno por envío (`fleet_delivery_id`). La vista `fleet_settlement_pending` lista los envíos entregados por una empresa que faltan registrar. `driver_earnings_pending` cuenta también las copias de la empresa, aunque su pedido no tenga pago con QR.
+- Se registran en el corte del día (`closeFleetDay`, dentro de `closeDriverDay`), igual que los pagos a repartidores de LQ4. Antes del corte, la pantalla muestra lo del día como proyección.
+- Efectivo: el paso a la empresa ahora acepta pedidos con cobro contra entrega. La copia lleva su cobro `DRIVER_COD`; el repartidor de la empresa lo cobra y lo rinde a la empresa (LQ4 de la empresa). Cuando la copia se entrega con el cobro hecho, el pago del pedido de la tienda queda pagado.
+- `GET /ops/settlements` devuelve `fleet` (empresas que llevaron envíos de la tienda hoy, o tiendas para las que llevó la empresa) y, por día, `fleetFees` y `fleetDeliveries`.
+- Web, Administración › Liquidaciones: tarjeta «Envíos por {empresa}» para la tienda; para una empresa sin ventas propias, «Envíos por día» con Tarifas, Salidas y Neto, «Sin comisión» y «Efectivo de tiendas».
+- **Desvío:** el subtítulo de Administración no cambia, porque es el mismo para todas las secciones.
+- **Desvío:** una empresa que también vende (tiene pedidos con QR) ve la tabla de ventas; sus tarifas entran igual en el neto y en el saldo.
+- Validación sección G: «aprobado con observaciones». Corregí los textos: «Tarifas de hoy» (o el rango de días), «Ventas de hoy» sin la fecha cuando sigue el detalle de envíos, y la ayuda de la cuenta y de los pagos a repartidores para la empresa.
+- e2e: `fleet-contract.spec.ts` comprueba además que Liquidaciones reconoce a la empresa. El cálculo con envíos reales se probó en staging dentro de una transacción revertida.
+
 ## Pendiente de decidir
 
 - Cómo se cobra el plan de flota: un monto fijo o un porcentaje. El usuario lo decide antes de E6.
