@@ -19,6 +19,7 @@ import { DriverLocationRetentionService } from './driver-location-retention.serv
 import { DriverShiftService } from './driver-shift.service';
 import { DriverShiftWatchService } from './driver-shift-watch.service';
 import { DeliveryOpsService } from './delivery-ops.service';
+import { DeliveryFleetService } from './delivery-fleet.service';
 import { DeliveryPublicTrackingService } from './delivery-public-tracking.service';
 import { DeliveryDispatchQueueService } from './delivery-dispatch-queue.service';
 import { DriverAccessGuard } from './driver-access.guard';
@@ -84,6 +85,7 @@ import { DeliveryMonitorRealtimeSessionService } from './delivery-monitor-realti
     DriverShiftWatchService,
     DriverPayoutAccountService,
     DeliveryOpsService,
+    DeliveryFleetService,
     DeliveryPublicTrackingService,
     DeliveryDispatchQueueService,
     DeliveryAddressService,

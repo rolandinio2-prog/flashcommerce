@@ -10,7 +10,7 @@ import s from "./ops-w2.module.css";
 export const offers = (capabilities: OperationsCapabilities | null | undefined, service: OfferedService) =>
   capabilities?.services?.includes(service) ?? true;
 
-export type OpsTab = "ORDERS" | "TABLES" | "RESERVATIONS" | "CASH" | "COURIER" | "LIVE" | "VIDEOS" | "MESSAGES" | "LINKS";
+export type OpsTab = "ORDERS" | "TABLES" | "RESERVATIONS" | "CASH" | "COURIER" | "FLEET" | "LIVE" | "VIDEOS" | "MESSAGES" | "LINKS";
 
 export const ROLE_LABELS: Record<string, string> = {
   ADMIN: "Administración",
@@ -28,6 +28,7 @@ const NAV_ICON_PATHS: Record<string, string[]> = {
   truck: ["M14 18V6H2v12h2", "M14 9h4l4 4v5h-2", "M9 18h6", "M6.5 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", "M17.5 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"],
   live: ["M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", "M16.2 7.8a6 6 0 0 1 0 8.4", "M7.8 16.2a6 6 0 0 1 0-8.4"],
   video: ["M2 6h14v12H2z", "M16 10l6-4v12l-6-4"],
+  radar: ["M19.07 4.93A10 10 0 0 0 6.99 3.34", "M4 6h.01", "M2.29 9.62A10 10 0 1 0 21.31 8.35", "M16.24 7.76A6 6 0 1 0 8.23 16.67", "M12 18h.01", "M17.99 11.66A6 6 0 0 1 15.77 16.67", "M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", "m13.41 10.59 5.66-5.66"],
   map: ["M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z", "M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"],
   settings: ["M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"],
   qr: ["M3 3h7v7H3z", "M14 3h7v7h-7z", "M3 14h7v7H3z", "M14 14h3v3h-3z", "M20 14v.01", "M14 20h.01", "M20 20h1v1"],
@@ -92,6 +93,7 @@ export default function OpsStrip({ tenantCode, branchCode, operator, capabilitie
           { tab: "TABLES" as const, label: "Mesas", icon: "tables", show: (capabilities?.permissions.includes("tables.read") ?? false) && offers(capabilities, "DINE_IN") },
           { tab: "RESERVATIONS" as const, label: "Reservas", icon: "calendar", show: (capabilities?.permissions.includes("reservations.read") ?? false) && offers(capabilities, "RESERVATIONS") },
           { tab: "COURIER" as const, label: "Envíos", icon: "truck", show: (capabilities?.permissions.includes("courier.read") ?? false) && (capabilities?.products?.includes("DELIVERY") ?? true) },
+          { tab: "FLEET" as const, label: "Flota", icon: "radar", show: (operator.role === "ADMIN" || operator.role === "MANAGER") && (capabilities?.permissions.includes("delivery.read") ?? false) && (capabilities?.products?.includes("DELIVERY") ?? false) },
           { tab: "LIVE" as const, label: "En vivo", icon: "live", show: (capabilities?.permissions.includes("live.manage") ?? false) && (capabilities?.products?.includes("LIVE") ?? false) },
           { tab: "MESSAGES" as const, label: "Mensajes", icon: "chat", show: chatOn && (capabilities?.permissions.includes("messages.reply") ?? false), count: unreadMessages },
           { tab: "VIDEOS" as const, label: "Videos", icon: "video", show: (capabilities?.permissions.includes("videos.manage") ?? false) && (capabilities?.products?.includes("COMMERCE") ?? true) },

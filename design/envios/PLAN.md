@@ -115,6 +115,17 @@ El área tiene su propio documento en `design/web/fastpay-web.pen` y en `design/
 - La ventana de asignar ordena a los disponibles por distancia de su última posición a la base del pedido. Los que están fuera de turno van aparte («lo verá al abrir su app»). Toda la fila se puede tocar.
 - Validación: design-validator, «aprobado con observaciones». Corregí sus 2 FAIL (un repartidor de otra base en la vista del encargado y los números que no cuadraban con la lista) y sus avisos: radio de los pines de base a 12, etiqueta y leyenda en el mapa del celular, ícono distinto para Flota y Seguimiento, y nombres de las capas.
 
+### E3 en código (2026-12-25, rama `feat/envios-e3`)
+
+- API: `GET /ops/fleet` y `PATCH /ops/fleet/deliveries/:id/assignment` (`delivery-fleet.service.ts`). El administrador recibe todas las sucursales activas (`scope: ALL`); el encargado, solo la suya (`BRANCH`); cualquier otro rol recibe 403. La asignación resuelve la sucursal del envío y usa las mismas reglas que Ops › Envíos.
+- Posición: la última del turno abierto (`delivery_driver_shifts.last_*`). Fuera de turno no se manda. Sin migración nueva.
+- Web: pestaña «Flota» en Ops (`ops-fleet-panel.tsx`, `ops-fleet-map.tsx`), visible para administrador y encargado con `delivery.read` y el producto `DELIVERY`. Mapa con Leaflet (funciona sin WebGL). Se actualiza cada 15 segundos.
+- La base de cada sucursal es su punto de salida (`branches.delivery_origin_*`). Una sucursal sin ese punto aparece en el filtro, pero no en el mapa.
+- **Desvío:** en la ventana de asignar, el segundo grupo dice «Fuera de turno o en pausa: lo verá al abrir su app», porque también lista a quien está en pausa.
+- **Desvío:** en el celular la tarjeta «Fuera de turno» se oculta, como en JDIYN, que muestra 3 números.
+- **Desvío:** la ventana de asignar lista solo a los repartidores habilitados en la sucursal del envío, porque la API (como en Ops › Envíos) solo asigna a quien está en esa sucursal. Por eso las opciones no llevan el chip de la base. Si se quiere despachar entre bases, es un cambio de regla para E4.
+- e2e: `fleet-console.spec.ts` (alcance por rol y posición solo en turno).
+
 ## Pendiente de decidir
 
 - Cómo se cobra el plan de flota: un monto fijo o un porcentaje. El usuario lo decide antes de E6.
