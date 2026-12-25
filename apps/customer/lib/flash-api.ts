@@ -484,6 +484,8 @@ export interface PublicDeliveryLocation {
   routeIdentity?: string | null;
   routeStatus?: 'READY' | 'UNAVAILABLE' | 'MISSING_ORIGIN' | 'HIDDEN';
   driver?: { firstName: string; plate: string | null } | null;
+  /** E4: a contracted fleet carries it («Envío por …»). */
+  fleet?: { name: string } | null;
   branchOrigin?: {name: string; latitude: number; longitude: number} | null;
   order: {
     number: string;

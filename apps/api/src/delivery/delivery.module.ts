@@ -20,6 +20,10 @@ import { DriverShiftService } from './driver-shift.service';
 import { DriverShiftWatchService } from './driver-shift-watch.service';
 import { DeliveryOpsService } from './delivery-ops.service';
 import { DeliveryFleetService } from './delivery-fleet.service';
+import { DeliveryFleetContractService } from './delivery-fleet-contract.service';
+import { DeliveryFleetContractController } from './delivery-fleet-contract.controller';
+import { DeliveryFleetHandoffService } from './delivery-fleet-handoff.service';
+import { StaffModule } from '../core/staff/staff.module';
 import { DeliveryPublicTrackingService } from './delivery-public-tracking.service';
 import { DeliveryDispatchQueueService } from './delivery-dispatch-queue.service';
 import { DriverAccessGuard } from './driver-access.guard';
@@ -53,11 +57,13 @@ import { DeliveryMonitorRealtimeSessionService } from './delivery-monitor-realti
   imports: [
     CustomerAccountModule,
     OperationsModule,
+    StaffModule,
     PaymentsModule,
     PushModule,
   ],
 
   controllers: [
+    DeliveryFleetContractController,
     DeliveryMonitorController,
     DeliveryController,
     OpsDeliveryController,
@@ -86,6 +92,8 @@ import { DeliveryMonitorRealtimeSessionService } from './delivery-monitor-realti
     DriverPayoutAccountService,
     DeliveryOpsService,
     DeliveryFleetService,
+    DeliveryFleetContractService,
+    DeliveryFleetHandoffService,
     DeliveryPublicTrackingService,
     DeliveryDispatchQueueService,
     DeliveryAddressService,

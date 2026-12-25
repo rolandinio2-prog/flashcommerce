@@ -244,7 +244,7 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
       {!terminal&&<p className={styles.liveNote}>Se actualiza solo{lastEvent?.changedAt?`. Último cambio a las ${new Date(lastEvent.changedAt).toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',hour12:false})}`:''}</p>}
       {!refund&&isDelivery&&fcG4114DeliveryLocation?.driver&&<section aria-labelledby="rider-title" className={styles.block}>
         <h2 id="rider-title">Tu repartidor</h2>
-        <div className={styles.rider}><span aria-hidden="true">{fcG4114DeliveryLocation.driver.firstName.slice(0,1).toUpperCase()}</span><div><strong>{fcG4114DeliveryLocation.driver.firstName}</strong>{fcG4114DeliveryLocation.driver.plate&&<small>Placa {fcG4114DeliveryLocation.driver.plate}</small>}</div></div>
+        <div className={styles.rider}><span aria-hidden="true">{fcG4114DeliveryLocation.driver.firstName.slice(0,1).toUpperCase()}</span><div><strong>{fcG4114DeliveryLocation.driver.firstName}</strong>{fcG4114DeliveryLocation.fleet&&<small>Envío por {fcG4114DeliveryLocation.fleet.name}</small>}{fcG4114DeliveryLocation.driver.plate&&<small>Placa {fcG4114DeliveryLocation.driver.plate}</small>}</div></div>
         {staleMinutes!==null&&<p className={styles.staleNote}>El teléfono del repartidor no envía su ubicación desde hace {staleLabel}. Puede estar sin señal; tu pedido sigue en camino.</p>}
       </section>}
       {/* Design V6 `Seguimiento, en camino con el delivery de la tienda` (f2hmP). */}

@@ -15,6 +15,7 @@ export const WAITING_DELIVERY_CANDIDATES_SQL = `
   join public.tenants t on t.id=d.tenant_id and t.status='ACTIVE'
   join public.branches b on b.tenant_id=d.tenant_id and b.id=d.branch_id and b.status='ACTIVE'
   where d.status='WAITING_ASSIGNMENT' and o.order_type='DELIVERY' and o.status='READY'
+    and d.carrier='FASTPAY' -- E4: not one a contracted fleet is carrying
     and public.flashdelivery_bundle_dispatchable_v1(d.tenant_id,d.branch_id,d.id)
     and not exists (
       select 1 from public.delivery_assignments a

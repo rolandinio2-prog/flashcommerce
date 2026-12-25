@@ -134,12 +134,27 @@ El área tiene su propio documento en `design/web/fastpay-web.pen` y en `design/
 - **Por sucursal:** cada sucursal tiene su propio contrato, porque una empresa cubre ciertas zonas.
 - Queda para después: asignar un envío a repartidores de otra base de la misma flota (desvío de E3).
 
-### E4 en Pencil (2026-12-25, pendiente de aprobación)
+### E4 en Pencil (2026-12-25, aprobado)
 
 - Web (`design/web/fastpay-web.pen`, página V6 Delivery externo, fila y=1200): `Administración, delivery, elegir empresa de envíos` NPuR9, `Administración, delivery, solicitud enviada` PNv3f, `Administración, delivery, empresa contratada` E4Zot (con tarifa nueva para aceptar) y `Administración, flota, tiendas que te contratan` l3t55 (solicitudes, clientes, directorio y tarifa).
 - App clientes (`design/app/fastpay-app.pen`): `Seguimiento, envío por empresa` H4YFlk, copia de JoCwX con «Envío por El Correcaminos».
 - La empresa es una tercera opción en «¿Quién lleva tus pedidos?». La tarifa de la flota son sus zonas de envío, medidas desde su base. Mientras la tienda no acepta una tarifa nueva, sus envíos no pasan a la flota.
 - Validación: design-validator, «aprobado con observaciones». Corregí su FAIL (el chip tapaba el texto de la solicitud) y sus avisos: chip repetido, pestañas de tienda en la Administración de la flota y el título de la tarifa mientras se espera la respuesta.
+
+### E4 en código (2026-12-25, rama `feat/envios-e4`)
+
+- Migración `20261231002400_fleet_contracts_v1`: `delivery_fleet_profiles` (directorio y base de la flota), `delivery_fleet_contracts` (un contrato vivo por sucursal) y en `deliveries` el enlace con la copia en la flota (`fleet_delivery_id`, `source_delivery_id`). Un cambio en las zonas de la base sube la versión de la tarifa.
+- API `/staff/fleet-contracts` (solo administrador): directorio, solicitud, cancelar, terminar, aceptar tarifa nueva; del lado de la flota, perfil, aceptar y rechazar. Al aceptar, la sucursal queda como cliente de mensajería de la flota.
+- Paso a la flota (`delivery-fleet-handoff.service.ts`, cada 15 s): si el pedido está listo, pagado y sin repartidor propio en 3 minutos (o sin nadie propio en turno), se crea un pedido de mensajería en la flota con la tarifa de su zona. Los estados de la copia vuelven al envío de la tienda; si la flota cancela, el envío vuelve a la tienda.
+- El seguimiento del comprador sigue la posición de la copia y muestra «Envío por» y el nombre de la empresa. Se sumó esto a la Política de privacidad (borrador, falta el abogado).
+- **Desvío:** la tabla de tarifa muestra zona, precio y tiempo; no hay columna «Hasta km», porque las zonas son áreas, no distancias.
+- **Desvío:** el directorio lista las flotas a 40 km de la sucursal, porque las sucursales no tienen un campo de ciudad.
+- **Desvío:** solo pasan a la flota los pedidos pagados con QR, sin cobro en efectivo. El efectivo espera a E5 (dinero por FastPay).
+- **Desvío:** la opción «Una empresa de envíos» de la lista es informativa; el estado del contrato se ve en su tarjeta debajo. La tarjeta dice «esta sucursal» en lugar del nombre.
+- **Desvío:** con tarifa nueva, el aviso no dice desde qué fecha ni cuánto cobraba antes (la API no guarda la fecha de vigencia); la tabla muestra el precio anterior y el nuevo por zona.
+- **Desvío:** mientras la solicitud espera no se muestra «Envíos este mes», porque todavía no hay envíos.
+- **Desvío:** terminar el contrato y cancelar la solicitud se confirman con la ventana del navegador. Queda para cambiar por un diálogo propio.
+- e2e: `fleet-contract.spec.ts` (directorio, solicitud, aceptar, roles y tarifa nueva).
 
 ## Pendiente de decidir
 

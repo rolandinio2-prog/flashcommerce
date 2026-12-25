@@ -1,5 +1,6 @@
 "use client";
 
+import AdminFleetContract from "./admin-fleet-contract";
 import { useEffect, useRef, useState } from "react";
 import {
   FlashApiError,
@@ -188,7 +189,7 @@ export default function AdminDeliveryZones({ onOpenLocation, onOpenPlan }: { onO
         {/* Design V6 `Administración, delivery con tu propio delivery` (rvLBw): who carries the orders. */}
         <div className={s.carrierModes} role="group" aria-labelledby="carrier-title">
           <h3 id="carrier-title" className={s.itemName}>¿Quién lleva tus pedidos?</h3>
-          {(data.platformDelivery === false
+          {[...(data.platformDelivery === false
             ? [
                 { key: "store", on: true, name: "Tu delivery", text: "Yango, PedidosYa o tus motos. Tú lo contratas y te quedas con el envío.", tag: "Incluido en tu plan" },
                 { key: "fastpay", on: false, name: "Repartidores FastPay", text: `Te asignamos un repartidor y tu cliente lo sigue en el mapa. ${driversPrice === null ? "" : `${bs(driversPrice)} más al mes. `}Puedes seguir usando tu delivery.`, tag: null },
@@ -197,7 +198,7 @@ export default function AdminDeliveryZones({ onOpenLocation, onOpenPlan }: { onO
                 { key: "fastpay", on: true, name: "Repartidores FastPay", text: "Te asignamos un repartidor y tu cliente lo sigue en el mapa.", tag: "Incluido en tu plan" },
                 { key: "store", on: false, name: "Tu delivery", text: "Cuando no hay repartidores, envía un pedido con Yango, PedidosYa o tus motos desde Pedidos.", tag: "Por pedido" },
               ]
-          ).map((m) => (
+          ), { key: "fleet", on: false, name: "Una empresa de envíos", text: "Una empresa de tu ciudad lleva tus pedidos con su tarifa por zona. Tu cliente lo sigue en el mapa.", tag: "Sin costo extra" }].map((m) => (
             <div key={m.key} className={`${s.carrierMode} ${m.on ? s.carrierModeOn : ""}`}>
               <span className={`${s.carrierRadio} ${m.on ? s.carrierRadioOn : ""}`} aria-hidden="true" />
               <span className={s.grow}>
@@ -208,6 +209,8 @@ export default function AdminDeliveryZones({ onOpenLocation, onOpenPlan }: { onO
                 : onOpenPlan && <button type="button" className={s.btn} onClick={onOpenPlan}>Activar</button>}
             </div>
           ))}
+          {/* E4: contract with a delivery company (Pencil NPuR9, PNv3f, E4Zot). */}
+          <AdminFleetContract branchName="esta sucursal" />
         </div>
 
         <button

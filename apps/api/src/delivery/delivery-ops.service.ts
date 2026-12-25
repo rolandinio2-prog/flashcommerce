@@ -123,6 +123,13 @@ export class DeliveryOpsService {
         );
       }
 
+      // E4: a contracted fleet is carrying it.
+      if (delivery.carrier === 'FLEET') {
+        throw new ConflictException(
+          'Este envío ya lo lleva la empresa de envíos contratada.',
+        );
+      }
+
       if (delivery.order_status !== 'READY') {
         throw new ConflictException(
           `Order ${delivery.order_number} is not dispatchable until READY`,
