@@ -126,6 +126,21 @@ El área tiene su propio documento en `design/web/fastpay-web.pen` y en `design/
 - **Desvío:** la ventana de asignar lista solo a los repartidores habilitados en la sucursal del envío, porque la API (como en Ops › Envíos) solo asigna a quien está en esa sucursal. Por eso las opciones no llevan el chip de la base. Si se quiere despachar entre bases, es un cambio de regla para E4.
 - e2e: `fleet-console.spec.ts` (alcance por rol y posición solo en turno).
 
+## E4, contrato entre tienda y flota (decisiones del 2026-12-25)
+
+- **Directorio por ciudad:** la empresa de envíos que lo activa aparece en la lista de su ciudad, con sus zonas y su tarifa. La tienda le manda una solicitud y la empresa la acepta o la rechaza.
+- **Tarifa de la flota por zona:** la empresa publica su tarifa por zona, como las zonas de envío de hoy. La tienda la acepta al contratar. Si la tarifa cambia, la tienda tiene que aceptarla de nuevo.
+- **Propias primero:** si la tienda tiene repartidores propios en turno, el envío se les ofrece primero. Si nadie lo acepta en unos minutos, o no hay nadie en turno, pasa a la flota contratada.
+- **Por sucursal:** cada sucursal tiene su propio contrato, porque una empresa cubre ciertas zonas.
+- Queda para después: asignar un envío a repartidores de otra base de la misma flota (desvío de E3).
+
+### E4 en Pencil (2026-12-25, pendiente de aprobación)
+
+- Web (`design/web/fastpay-web.pen`, página V6 Delivery externo, fila y=1200): `Administración, delivery, elegir empresa de envíos` NPuR9, `Administración, delivery, solicitud enviada` PNv3f, `Administración, delivery, empresa contratada` E4Zot (con tarifa nueva para aceptar) y `Administración, flota, tiendas que te contratan` l3t55 (solicitudes, clientes, directorio y tarifa).
+- App clientes (`design/app/fastpay-app.pen`): `Seguimiento, envío por empresa` H4YFlk, copia de JoCwX con «Envío por El Correcaminos».
+- La empresa es una tercera opción en «¿Quién lleva tus pedidos?». La tarifa de la flota son sus zonas de envío, medidas desde su base. Mientras la tienda no acepta una tarifa nueva, sus envíos no pasan a la flota.
+- Validación: design-validator, «aprobado con observaciones». Corregí su FAIL (el chip tapaba el texto de la solicitud) y sus avisos: chip repetido, pestañas de tienda en la Administración de la flota y el título de la tarifa mientras se espera la respuesta.
+
 ## Pendiente de decidir
 
 - Cómo se cobra el plan de flota: un monto fijo o un porcentaje. El usuario lo decide antes de E6.
