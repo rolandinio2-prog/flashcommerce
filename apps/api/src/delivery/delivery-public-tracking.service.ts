@@ -47,9 +47,11 @@ export class DeliveryPublicTrackingService {
       delivery_id: string;
       driver_first_name: string | null;
       driver_plate: string | null;
+      fleet_name: string | null;
     }>(
       `
           select d.id::text as delivery_id,
+            fleet.name as fleet_name,
             drv.first_name as driver_first_name,
             drv.vehicle_plate as driver_plate,
             d.tenant_id::text
@@ -91,10 +93,13 @@ export class DeliveryPublicTrackingService {
 
           from public.orders o
 
-          inner join public.deliveries d
-            on d.tenant_id = o.tenant_id
-           and d.branch_id = o.branch_id
-           and d.order_id = o.id
+          inner join public.deliveries sd
+            on sd.tenant_id = o.tenant_id
+           and sd.branch_id = o.branch_id
+           and sd.order_id = o.id
+            -- E4: a delivery passed to a contracted fleet is tracked through the fleet's copy.
+            inner join public.deliveries d on d.id = coalesce(sd.fleet_delivery_id, sd.id)
+            left join public.tenants fleet on sd.fleet_delivery_id is not null and fleet.id = d.tenant_id
 
           left join public.branches b
             on b.tenant_id = d.tenant_id
@@ -228,6 +233,8 @@ export class DeliveryPublicTrackingService {
         status: row.delivery_status,
       },
 
+      fleet: row.fleet_name ? { name: row.fleet_name } : null,
+
       driver: row.driver_first_name
         ? { firstName: row.driver_first_name, plate: row.driver_plate }
         : null,
@@ -273,10 +280,13 @@ export class DeliveryPublicTrackingService {
 
           from public.orders o
 
-          inner join public.deliveries d
-            on d.tenant_id = o.tenant_id
-           and d.branch_id = o.branch_id
-           and d.order_id = o.id
+          inner join public.deliveries sd
+            on sd.tenant_id = o.tenant_id
+           and sd.branch_id = o.branch_id
+           and sd.order_id = o.id
+            -- E4: a delivery passed to a contracted fleet is tracked through the fleet's copy.
+            inner join public.deliveries d on d.id = coalesce(sd.fleet_delivery_id, sd.id)
+            left join public.tenants fleet on sd.fleet_delivery_id is not null and fleet.id = d.tenant_id
 
           left join public.delivery_pod_challenges p
             on p.tenant_id = d.tenant_id

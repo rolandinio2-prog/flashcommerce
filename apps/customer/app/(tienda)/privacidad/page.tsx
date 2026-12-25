@@ -28,6 +28,7 @@ const sections: LegalSection[] = [
   ] },
   { title: "Quién los ve", body: [
     "La tienda donde compras y quien entrega ese pedido, que puede ser una empresa externa como Yango, PedidosYa o un servicio de encomiendas. Las demás tiendas no ven tus datos.",
+    "Si la tienda contrató a una empresa de envíos de FastPay, esa empresa y su repartidor reciben tu nombre, tu celular y la dirección de entrega, solo para llevar el pedido. En el seguimiento ves «Envío por» y el nombre de la empresa.",
     "Las empresas que nos prestan servicios, solo para lo necesario: alojamiento y red, mapas, correo, mensajes de texto y de WhatsApp, avisos al celular, video, el asistente virtual del chat y el banco que procesa los pagos con QR. Algunas trabajan fuera de Bolivia.",
     "Las autoridades, cuando la ley nos obliga. No vendemos tus datos.",
   ] },

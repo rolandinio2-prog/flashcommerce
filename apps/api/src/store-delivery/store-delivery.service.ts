@@ -206,6 +206,11 @@ export class StoreDeliveryService {
         throw new ConflictException(
           'Ya tiene un repartidor FastPay asignado. Espera a que lo recoja o pide que lo libere.',
         );
+      // E4: a contracted fleet is already carrying it.
+      if (o.carrier === 'FLEET')
+        throw new ConflictException(
+          'Este pedido ya lo lleva la empresa de envíos contratada.',
+        );
       if (!['CREATED', 'WAITING_ASSIGNMENT'].includes(o.delivery_status!))
         throw new ConflictException('Este envío ya salió.');
       // Carrier first: the READY trigger below must not dispatch it to a FastPay driver.

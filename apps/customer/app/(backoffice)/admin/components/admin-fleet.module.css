@@ -1,0 +1,68 @@
+/* E4 «Contrato entre tienda y flota» (Pencil fastpay-web V6: NPuR9, PNv3f, E4Zot, l3t55). Tokens come from ops-w2 .shell. */
+.grid { display: grid; gap: 20px; align-items: start; }
+@media (min-width: 1180px) { .grid { grid-template-columns: minmax(0, 1fr) 460px; } }
+.col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card, .panel { background: var(--blanco, #FFFFFF); border: 1px solid var(--linea, #E2E4E9); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.panelTitle { margin: 0; font-size: 18px; font-weight: 600; color: var(--tinta, #141820); }
+.subTitle { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--tinta, #141820); }
+.name { display: block; margin: 0; font-size: 15px; font-weight: 600; color: var(--tinta, #141820); }
+.help { display: block; margin: 0; font-size: 13px; line-height: 1.5; color: var(--piedra, #5B6170); }
+.small { margin: 0; font-size: 12px; line-height: 1.5; color: var(--piedra, #5B6170); }
+.muted { margin: 0; font-size: 14px; color: var(--piedra, #5B6170); }
+.grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bad { margin: 0; padding: 12px 16px; border-radius: 12px; background: var(--primario-suave, #FBEAEA); color: var(--primario-texto, #B71F1F); font-size: 14px; }
+.ok { margin: 0; padding: 12px 16px; border-radius: 12px; background: var(--ok-suave, #E6F2EC); color: var(--ok, #0A7A45); font-size: 14px; }
+
+.list { display: flex; flex-direction: column; gap: 12px; }
+.company { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--linea, #E2E4E9); background: var(--blanco, #FFFFFF); cursor: pointer; }
+.companyOn { border: 2px solid var(--primario, #D62828); }
+.company:has(input:focus-visible) { outline: 2px solid var(--tinta, #141820); outline-offset: 2px; }
+.logo { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 12px; background: var(--fondo, #F2F3F5); color: var(--tinta, #141820); font-size: 14px; font-weight: 700; }
+.price { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.price small { font-size: 12px; color: var(--piedra, #5B6170); }
+.price strong { font-size: 15px; font-weight: 700; color: var(--tinta, #141820); font-variant-numeric: tabular-nums; }
+
+.table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--linea, #E2E4E9); border-radius: 14px; overflow: hidden; font-size: 14px; color: var(--tinta, #141820); }
+.table th, .table td { text-align: left; padding: 0 16px; height: 52px; border-bottom: 1px solid var(--linea, #E2E4E9); font-variant-numeric: tabular-nums; }
+.table thead th { height: 40px; background: var(--fondo, #F2F3F5); font-size: 12px; font-weight: 600; color: var(--piedra, #5B6170); }
+.table tbody tr:last-child th, .table tbody tr:last-child td { border-bottom: 0; }
+.table tbody th { font-weight: 600; }
+.table td:nth-child(2) { font-weight: 600; }
+.changed { color: var(--primario, #D62828); }
+
+.how { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 14px; background: var(--fondo, #F2F3F5); }
+.how strong { font-size: 14px; font-weight: 600; color: var(--tinta, #141820); }
+.how span { font-size: 13px; line-height: 1.5; color: var(--piedra, #5B6170); }
+
+.btn, .btnPrimary { min-height: 44px; padding: 0 16px; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.btn { border: 1px solid var(--linea, #E2E4E9); background: var(--blanco, #FFFFFF); color: var(--tinta, #141820); }
+.btnPrimary { border: 0; background: var(--primario, #D62828); color: var(--blanco, #FFFFFF); }
+.panel > .btnPrimary { min-height: 48px; border-radius: 14px; font-size: 15px; }
+.btn:disabled, .btnPrimary:disabled { opacity: 0.6; cursor: default; }
+.btn:focus-visible, .btnPrimary:focus-visible, .switchRow:focus-visible { outline: 2px solid var(--tinta, #141820); outline-offset: 2px; }
+
+.contract { display: flex; flex-direction: column; gap: 14px; padding: 16px; border: 1px solid var(--linea, #E2E4E9); border-radius: 14px; background: var(--blanco, #FFFFFF); }
+.contractHead { display: flex; align-items: center; gap: 12px; }
+.chip { flex: none; padding: 4px 10px; border-radius: 8px; background: var(--fondo, #F2F3F5); color: var(--tinta, #141820); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.chipOk { background: var(--ok-suave, #E6F2EC); color: var(--ok, #0A7A45); }
+.chipAlert { background: var(--primario-suave, #FBEAEA); color: var(--primario-texto, #B71F1F); }
+.facts { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.facts div { display: grid; grid-template-columns: 180px 1fr; gap: 12px; }
+.facts dt { font-size: 13px; color: var(--piedra, #5B6170); }
+.facts dd { margin: 0; font-size: 14px; font-weight: 600; color: var(--tinta, #141820); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.rows { list-style: none; margin: 0; padding: 0; }
+.requestRow, .clientRow { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 16px 0; border-top: 1px solid var(--linea, #E2E4E9); }
+.clientRow { min-height: 60px; padding: 8px 0; }
+.switchRow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.switchRow:disabled { cursor: default; opacity: 0.7; }
+.switch { width: 44px; height: 26px; flex: none; display: flex; padding: 3px; border-radius: 13px; background: var(--linea, #E2E4E9); box-sizing: border-box; }
+.switch::after { content: ""; width: 20px; height: 20px; border-radius: 50%; background: var(--blanco, #FFFFFF); }
+.switchOn { background: var(--ok, #0A7A45); justify-content: flex-end; }
+.tariffList { list-style: none; margin: 0; padding: 16px; display: flex; flex-direction: column; gap: 6px; border-radius: 14px; background: var(--fondo, #F2F3F5); font-size: 14px; color: var(--tinta, #141820); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 720px) {
+  .facts div { grid-template-columns: 1fr; gap: 2px; }
+  .requestRow, .clientRow { flex-wrap: wrap; }
+}
