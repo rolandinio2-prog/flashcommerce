@@ -14,11 +14,32 @@ import {
 } from '@nestjs/common';
 
 import { DeliveryOpsService } from './delivery-ops.service';
+import { DeliveryFleetService } from './delivery-fleet.service';
 
 @Controller('ops')
 @OperationsAccess()
 export class OpsDeliveryController {
-  constructor(private readonly deliveryOps: DeliveryOpsService) {}
+  constructor(
+    private readonly deliveryOps: DeliveryOpsService,
+    private readonly fleet: DeliveryFleetService,
+  ) {}
+
+  // E3 «Consola de flota»: admin sees every base, a manager only their branch.
+  @Get('fleet')
+  @OperationPermission('delivery.read')
+  getFleet(@Req() request: StaffAuthenticatedRequest) {
+    return this.fleet.getFleet(request.staff);
+  }
+
+  @Patch('fleet/deliveries/:deliveryId/assignment')
+  @OperationPermission('delivery.assign')
+  assignFromFleet(
+    @Req() request: StaffAuthenticatedRequest,
+    @Param('deliveryId') deliveryId: string,
+    @Body() body?: { driverId?: unknown },
+  ) {
+    return this.fleet.assign(request.staff, deliveryId, body?.driverId);
+  }
 
   @Get('deliveries')
   @OperationPermission('delivery.read')

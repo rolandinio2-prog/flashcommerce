@@ -25,6 +25,7 @@ import { canReceiveCashPayment, cashOrderFingerprint } from './ops-cash-eligibil
 import OpsTablesPanel from "./ops-tables-panel";
 import OpsReservationsPanel from "./ops-reservations-panel";
 import OpsCourierPanel from "../../../(delivery)/_components/ops-courier-panel";
+import OpsFleetPanel from "../../../(delivery)/_components/ops-fleet-panel";
 import OpsLivePanel from "./ops-live-panel";
 import OpsMessagesPanel from "./ops-messages-panel";
 import { OpsShipDialog, OpsShipmentInfo } from "./ops-shipping";
@@ -388,7 +389,7 @@ export default function OpsOrdersClient({
   const [activeTab, setActiveTab] = useState<OpsTab>(() => {
     if (typeof window === "undefined") return "ORDERS";
     const tab = new URLSearchParams(window.location.search).get("tab");
-    const tabs: OpsTab[] = ["ORDERS", "TABLES", "RESERVATIONS", "CASH", "COURIER", "LIVE", "VIDEOS", "MESSAGES", "LINKS"];
+    const tabs: OpsTab[] = ["ORDERS", "TABLES", "RESERVATIONS", "CASH", "COURIER", "FLEET", "LIVE", "VIDEOS", "MESSAGES", "LINKS"];
     return tab && (tabs as string[]).includes(tab) ? (tab as OpsTab) : "ORDERS";
   });
 
@@ -1195,6 +1196,8 @@ export default function OpsOrdersClient({
             canSeeShifts={capabilities.permissions.includes("delivery.read")}
             canAssign={capabilities.permissions.includes("delivery.assign")}
           />
+        ) : activeTab === "FLEET" && (operator.role === "ADMIN" || operator.role === "MANAGER") && capabilities?.permissions.includes("delivery.read") && capabilities.products?.includes("DELIVERY") ? (
+          <OpsFleetPanel key={`${tenantCode}:${branchCode}`} canAssign={capabilities.permissions.includes("delivery.assign")} />
         ) : activeTab === "LIVE" && capabilities?.permissions.includes("live.manage") && capabilities.products?.includes("LIVE") ? (
           <OpsLivePanel tenantCode={tenantCode} branchCode={branchCode} />
         ) : activeTab === "MESSAGES" && capabilities?.permissions.includes("messages.reply") ? (
