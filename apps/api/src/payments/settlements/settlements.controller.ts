@@ -1,4 +1,4 @@
-import { tenantDriverPayments } from './driver-settlement';
+import { tenantDriverPayments, tenantFleetActivity } from './driver-settlement';
 import {
   Body,
   Controller,
@@ -54,6 +54,12 @@ export class SettlementsController {
       )),
       // LQ4b: what FastPay deposits today to this business's drivers (from its balance).
       driverPayments: await tenantDriverPayments(
+        this.db as unknown as Query,
+        r.staff.tenantId,
+        today,
+      ),
+      // E5: deliveries carried by a fleet today (as a store, or as the fleet).
+      fleet: await tenantFleetActivity(
         this.db as unknown as Query,
         r.staff.tenantId,
         today,

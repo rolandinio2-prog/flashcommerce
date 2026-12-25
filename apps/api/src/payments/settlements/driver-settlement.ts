@@ -62,6 +62,39 @@ async function insertEntry(
 }
 
 /**
+ * E5: each delivery a fleet carried for a store, up to the cut. The zone tariff leaves the store's
+ * balance and enters the fleet's (FLEET_FEE); cash the fleet's driver collected for the store enters
+ * the store's balance and leaves the fleet's (FLEET_CASH). Idempotent per store delivery.
+ */
+export async function closeFleetDay(c: Query, cutDate: string) {
+  const rows = await c.query<Record<string, string>>(
+    `select store_delivery_id::text, store_tenant_id::text, fleet_tenant_id::text, entry_date::text,
+            fee::text, cash::text
+       from public.fleet_settlement_pending where entry_date <= $1::date
+      order by completed_at`,
+    [cutDate],
+  );
+  for (const r of rows.rows) {
+    const fee = n(r.fee);
+    const cash = n(r.cash);
+    const add = (tenant: string, kind: string, amount: number) =>
+      c.query(
+        `insert into public.tenant_ledger_entries (tenant_id, kind, amount, sale_date, fleet_delivery_id)
+         values ($1::uuid,$2,$3::numeric,$4::date,$5::uuid)
+         on conflict (tenant_id, fleet_delivery_id, kind) where fleet_delivery_id is not null do nothing`,
+        [tenant, kind, amount, r.entry_date, r.store_delivery_id],
+      );
+    // The fee entry also marks the delivery as recorded, even at Bs 0.
+    await add(r.store_tenant_id, 'FLEET_FEE', -fee);
+    await add(r.fleet_tenant_id, 'FLEET_FEE', fee);
+    if (cash > 0) {
+      await add(r.store_tenant_id, 'FLEET_CASH', cash);
+      await add(r.fleet_tenant_id, 'FLEET_CASH', -cash);
+    }
+  }
+}
+
+/**
  * LQ4b: closes the drivers' side of a day. Run inside the cut's transaction (and when the platform
  * opens a closed day); it is idempotent. 1) Each delivery of a QR-paid order up to the cut becomes the
  * driver's earning (and the business's DRIVER_PAY). 2) Unremitted COD cash collected up to the cut is
@@ -69,6 +102,7 @@ async function insertEntry(
  * is recorded as remitted («Descontado del depósito de FastPay») and credited to the business.
  */
 export async function closeDriverDay(c: Query, cutDate: string) {
+  await closeFleetDay(c, cutDate);
   const earnings = await c.query<Record<string, string>>(
     `select tenant_id::text, driver_id::text, delivery_id::text, entry_date::text, amount::text
        from public.driver_earnings_pending where entry_date <= $1::date and amount > 0
@@ -362,5 +396,108 @@ export async function tenantDriverPayments(
     date: day,
     drivers,
     total: cents(drivers.reduce((s, d) => s + d.amount, 0)),
+  };
+}
+
+/**
+ * E5 (Pencil A1AQc2, t2Ad7): a day of deliveries carried by a fleet, recorded or still pending. For a
+ * store: per fleet, the tariff by zone and the cash collected for it. For a fleet: the tariffs earned and
+ * the cash collected for each store, which leaves its balance.
+ */
+export async function tenantFleetActivity(
+  c: Query,
+  tenantId: string,
+  day: string,
+) {
+  const r = await c.query<Record<string, string>>(
+    `with x as (
+       select p.store_delivery_id, p.store_tenant_id, p.fleet_tenant_id, p.order_number, p.zone_name, p.fee, p.cash
+         from public.fleet_settlement_pending p
+        where p.entry_date = $2::date and $1::uuid in (p.store_tenant_id, p.fleet_tenant_id)
+       union all
+       select e.fleet_delivery_id, sd.tenant_id, cd.tenant_id, so.order_number, coalesce(z.name, ''),
+              -e.amount,
+              coalesce((select k.amount from public.tenant_ledger_entries k
+                         where k.tenant_id = e.tenant_id and k.fleet_delivery_id = e.fleet_delivery_id
+                           and k.kind = 'FLEET_CASH'), 0)
+         from public.tenant_ledger_entries e
+         join public.deliveries sd on sd.id = e.fleet_delivery_id
+         join public.deliveries cd on cd.id = sd.fleet_delivery_id
+         join public.orders so on so.id = sd.order_id
+         left join public.delivery_zones z on z.id = cd.zone_id
+        where e.kind = 'FLEET_FEE' and e.sale_date = $2::date and e.amount <= 0
+          and $1::uuid in (sd.tenant_id, cd.tenant_id))
+     select x.store_tenant_id::text, x.fleet_tenant_id::text, st.name as store_name, ft.name as fleet_name,
+            x.order_number::text, x.zone_name, x.fee::text, x.cash::text
+       from x join public.tenants st on st.id = x.store_tenant_id join public.tenants ft on ft.id = x.fleet_tenant_id
+      order by x.order_number`,
+    [tenantId, day],
+  );
+  type Side = {
+    id: string;
+    name: string;
+    deliveries: number;
+    fee: number;
+    cash: number;
+    cashOrders: number[];
+    zones: Map<string, { count: number; fee: number }>;
+  };
+  const group = (key: 'store' | 'fleet') => {
+    const m = new Map<string, Side>();
+    for (const x of r.rows) {
+      const mine =
+        key === 'fleet'
+          ? x.store_tenant_id === tenantId
+          : x.fleet_tenant_id === tenantId;
+      if (!mine) continue;
+      const id = key === 'fleet' ? x.fleet_tenant_id : x.store_tenant_id;
+      const g = m.get(id) ?? {
+        id,
+        name: key === 'fleet' ? x.fleet_name : x.store_name,
+        deliveries: 0,
+        fee: 0,
+        cash: 0,
+        cashOrders: [] as number[],
+        zones: new Map<string, { count: number; fee: number }>(),
+      };
+      g.deliveries += 1;
+      g.fee = cents(g.fee + n(x.fee));
+      if (n(x.cash) > 0) {
+        g.cash = cents(g.cash + n(x.cash));
+        g.cashOrders.push(Number(x.order_number));
+      }
+      const z = g.zones.get(x.zone_name) ?? { count: 0, fee: n(x.fee) };
+      z.count += 1;
+      g.zones.set(x.zone_name, z);
+      m.set(id, g);
+    }
+    return [...m.values()].map((g) => ({
+      id: g.id,
+      name: g.name,
+      deliveries: g.deliveries,
+      fee: g.fee,
+      cash: g.cash,
+      cashOrders: g.cashOrders,
+      zones: [...g.zones.entries()].map(([name, z]) => ({
+        name,
+        count: z.count,
+        fee: z.fee,
+      })),
+    }));
+  };
+  const profile = await c.query(
+    'select 1 from public.delivery_fleet_profiles where tenant_id = $1::uuid',
+    [tenantId],
+  );
+  const stores = group('store');
+  return {
+    date: day,
+    isFleet: (profile.rowCount ?? 0) > 0,
+    /** As a store: the fleets that carried its deliveries. */
+    fleets: group('fleet'),
+    /** As a fleet: the stores it carried for. */
+    stores,
+    fees: cents(stores.reduce((t, x) => t + x.fee, 0)),
+    deliveries: stores.reduce((t, x) => t + x.deliveries, 0),
   };
 }

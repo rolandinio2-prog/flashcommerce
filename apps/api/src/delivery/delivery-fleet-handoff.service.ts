@@ -22,6 +22,7 @@ export const FLEET_HANDOFF_CANDIDATES_SQL = `
          c.id::text as contract_id, c.fleet_tenant_id::text, c.tariff, c.courier_client_id::text,
          p.base_branch_id::text, st.name as store_name, sb.name as branch_name,
          sb.delivery_origin_address as pickup_address,
+         d.collect_amount::text as collect_amount,
          sb.delivery_origin_latitude::float8 as pickup_latitude,
          sb.delivery_origin_longitude::float8 as pickup_longitude
     from public.deliveries d
@@ -33,8 +34,12 @@ export const FLEET_HANDOFF_CANDIDATES_SQL = `
     join public.tenants ft on ft.id = c.fleet_tenant_id and ft.status = 'ACTIVE'
    where d.status in ('CREATED', 'WAITING_ASSIGNMENT') and d.carrier in ('FASTPAY', 'STORE') and d.store_sent_at is null
      and d.fleet_delivery_id is null and d.source_delivery_id is null and d.fleet_handoff_error is null
-     and d.collect_amount = 0
-     and o.order_type = 'DELIVERY' and o.status = 'READY' and o.payment_status = 'PAID'
+     and o.order_type = 'DELIVERY' and o.status = 'READY'
+     -- Paid with QR, or cash on delivery that the fleet's driver collects (E5).
+     and ((d.collect_amount = 0 and o.payment_status = 'PAID')
+          or (d.collect_amount > 0 and o.payment_status = 'AWAITING_CONFIRMATION'
+              and exists (select 1 from public.order_payments op where op.order_id = o.id and op.method = 'CASH'
+                            and op.provider = 'DRIVER_COD' and op.status = 'AWAITING_CONFIRMATION')))
      and exists (select 1 from public.tenant_products tp where tp.tenant_id = c.fleet_tenant_id
                    and tp.product = 'DELIVERY' and tp.status = 'ACTIVE')
      and not exists (select 1 from public.delivery_assignments a
@@ -51,6 +56,7 @@ export const FLEET_HANDOFF_CANDIDATES_SQL = `
 `;
 
 type Candidate = {
+  collect_amount: string;
   id: string;
   tenant_id: string;
   branch_id: string;
@@ -186,12 +192,13 @@ export class DeliveryFleetHandoffService
       return;
     }
 
-    const order = await client.query<{ id: string }>(
+    const collect = Number(d.collect_amount ?? 0);
+    const order = await client.query<{ id: string; order_number: string }>(
       `insert into public.orders (tenant_id, branch_id, order_type, status, payment_status, order_origin, currency,
                                   subtotal, discount_total, delivery_fee, total, customer_name, customer_phone, delivery_address, customer_notes)
-       values ($1::uuid, $2::uuid, 'DELIVERY', 'CONFIRMED', 'NOT_REQUIRED', 'COURIER_REQUEST', 'BOB',
-               0, 0, 0, 0, $3, $4, $5, $6)
-       returning id::text`,
+       values ($1::uuid, $2::uuid, 'DELIVERY', 'CONFIRMED', $7, 'COURIER_REQUEST', 'BOB',
+               $8::numeric, 0, 0, $8::numeric, $3, $4, $5, $6)
+       returning id::text, order_number::text`,
       [
         d.fleet_tenant_id,
         d.base_branch_id,
@@ -199,8 +206,26 @@ export class DeliveryFleetHandoffService
         d.recipient_phone,
         d.address_text,
         `Pedido #${d.order_number} de ${d.store_name}`,
+        collect > 0 ? 'AWAITING_CONFIRMATION' : 'NOT_REQUIRED',
+        collect,
       ],
     );
+    if (collect > 0) {
+      // Cash on delivery: the fleet's driver collects it, as in a courier request (E5).
+      await client.query(
+        `insert into public.order_payments (tenant_id, branch_id, order_id, attempt_number, method, provider, status,
+                amount, currency, external_reference, idempotency_key)
+         values ($1::uuid, $2::uuid, $3::uuid, 1, 'CASH', 'DRIVER_COD', 'AWAITING_CONFIRMATION', $4::numeric, 'BOB', $5, $6)`,
+        [
+          d.fleet_tenant_id,
+          d.base_branch_id,
+          order.rows[0].id,
+          collect,
+          `COD-${order.rows[0].order_number}-1`,
+          `fleet-cod:${d.id}`,
+        ],
+      );
+    }
     const copy = await this.deliveryCheckout.createDeliveryForOrder(client, {
       tenantId: d.fleet_tenant_id,
       branchId: d.base_branch_id,
@@ -223,7 +248,7 @@ export class DeliveryFleetHandoffService
     await client.query(
       `update public.deliveries
           set source_delivery_id = $2::uuid, courier_client_id = $3::uuid, pickup_name = $4, pickup_address = $5,
-              pickup_latitude = $6, pickup_longitude = $7, package_description = $8
+              pickup_latitude = $6, pickup_longitude = $7, package_description = $8, collect_amount = $9::numeric
         where id = $1::uuid`,
       [
         copy.id,
@@ -234,6 +259,7 @@ export class DeliveryFleetHandoffService
         d.pickup_latitude,
         d.pickup_longitude,
         `Pedido #${d.order_number} de ${d.store_name}`.slice(0, 500),
+        collect,
       ],
     );
     await client.query(

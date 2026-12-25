@@ -62,6 +62,14 @@ test('fleet contract: listed, request, accept, tariff change and roles', async (
     expect(listed.status(), await listed.text()).toBe(200);
     expect(((await listed.json()) as FleetAdmin).profile.listed).toBe(true);
 
+    // E5: Liquidaciones knows the tenant is a fleet and reports today's carried deliveries.
+    const settlements = await request.get(`${env.apiUrl}/api/v1/ops/settlements`, { headers: admin });
+    expect(settlements.status(), await settlements.text()).toBe(200);
+    const fleetDay = ((await settlements.json()) as { fleet: { isFleet: boolean; stores: unknown[]; fees: number } }).fleet;
+    expect(fleetDay.isFleet).toBe(true);
+    expect(Array.isArray(fleetDay.stores)).toBe(true);
+    expect(typeof fleetDay.fees).toBe("number");
+
     // A store asks (inserted directly: the store side needs a second tenant session).
     const version = await db.query<{ v: number }>('select tariff_version v from public.delivery_fleet_profiles where tenant_id = $1', [tenantId]);
     const created = await db.query<{ id: string }>(
