@@ -101,6 +101,20 @@ El área tiene su propio documento en `design/web/fastpay-web.pen` y en `design/
 - Estados, iguales en la app y en Ops: «Disponible» (verde), «En entrega» y «En pausa» (gris), «Fuera de turno» (gris, sin ícono).
 - Validación: design-validator, «aprobado con observaciones», sin FAIL. Se corrigieron sus 4 avisos: «En entrega» gris en las dos apps, el chip «Fuera de turno» ya no usa el ícono de pausa, la sucursal entra en una línea y el consejo de la pausa ya no repite el texto. Los avisos de recorte de `ctx.problems` eran medidas viejas; las capturas muestran todo en su lugar.
 
+## E3, consola de flota (decisiones del 2026-12-25)
+
+- **Dónde:** una pestaña nueva «Flota» en Ops, con la misma sesión del personal. Se usa en computadora y se adapta al celular (390 px). No hay app aparte.
+- **Quién la ve:** el administrador ve y despacha en todas las bases (sucursales) de la flota. El encargado ve solo su sucursal. El cajero no la ve.
+- **Contenido:** mapa con las bases y los repartidores en turno (última posición), lista de repartidores con su estado de turno, envíos que esperan repartidor y asignación a mano desde la consola.
+- **Tiempo real:** la consola consulta cada 15 segundos. No se abre un canal de Realtime por flota; el monitor de envíos de cada sucursal sigue como está.
+
+### E3 en Pencil (2026-12-25, pendiente de aprobación)
+
+- Web (`design/web/fastpay-web.pen`, página W2 Ops, fila y=3400): `Ops, flota` IrZHZ, `Ops, flota, asignar envío` fJUTc, `Ops, flota, nadie en turno` Hu7av y `Ops, flota, celular` JDIYN (390, encargado de una base).
+- En las maquetas, «Flota» (ícono radar) ocupa el lugar de «Videos» en la franja; el componente de la franja no cambió. En código, la pestaña se muestra con `delivery.read` y el producto `DELIVERY`.
+- La ventana de asignar ordena a los disponibles por distancia de su última posición a la base del pedido. Los que están fuera de turno van aparte («lo verá al abrir su app»). Toda la fila se puede tocar.
+- Validación: design-validator, «aprobado con observaciones». Corregí sus 2 FAIL (un repartidor de otra base en la vista del encargado y los números que no cuadraban con la lista) y sus avisos: radio de los pines de base a 12, etiqueta y leyenda en el mapa del celular, ícono distinto para Flota y Seguimiento, y nombres de las capas.
+
 ## Pendiente de decidir
 
 - Cómo se cobra el plan de flota: un monto fijo o un porcentaje. El usuario lo decide antes de E6.
