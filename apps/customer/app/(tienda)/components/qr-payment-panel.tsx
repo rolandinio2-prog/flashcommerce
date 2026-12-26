@@ -91,6 +91,6 @@ export default function QrPaymentPanel({ payment, amount, currency, busy, active
     </>}
 
     {needsReview && <p className={styles.notice}>La sucursal está revisando el pago antes de que el pedido avance.</p>}
-    {error && <p className={styles.error} role="alert">No se pudo actualizar el pago: {error}</p>}
+    {error && <p className={styles.error} role="alert">{error}</p>}
   </div>;
 }
