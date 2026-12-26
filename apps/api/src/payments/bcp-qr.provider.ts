@@ -455,7 +455,7 @@ export class BcpQrProvider implements PaymentProvider {
             if (statusCode < 200 || statusCode >= 300) {
               fail(
                 new BadGatewayException(
-                  `BCP QR service rejected the request (HTTP ${statusCode})`,
+                  `BCP QR service rejected the request (HTTP ${statusCode})${bcpErrorDetail(Buffer.concat(chunks).toString('utf8'))}`,
                 ),
               );
 
@@ -795,4 +795,55 @@ export class BcpQrProvider implements PaymentProvider {
 
     return timeout;
   }
+}
+
+const BCP_ERROR_FIELDS = [
+  'message',
+  'Message',
+  'mensaje',
+  'error',
+  'errorMessage',
+  'description',
+  'detail',
+  'title',
+  'state',
+  'code',
+];
+
+/**
+ * The bank's own reason for a rejected request, kept for diagnosis in payment_events.
+ * Only known message fields are read, long digit runs (phones, accounts) are masked and the
+ * text is cut to 200 characters. Returns '' when the body has no readable reason.
+ */
+export function bcpErrorDetail(body: string): string {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(body);
+  } catch {
+    return '';
+  }
+  const parts: string[] = [];
+  const visit = (value: unknown, depth: number) => {
+    if (!value || typeof value !== 'object' || depth > 2) return;
+    for (const [key, item] of Object.entries(
+      value as Record<string, unknown>,
+    )) {
+      if (
+        BCP_ERROR_FIELDS.includes(key) &&
+        (typeof item === 'string' || typeof item === 'number')
+      ) {
+        parts.push(`${key}=${String(item)}`);
+      } else if (key === 'errors' || typeof item === 'object') {
+        visit(item, depth + 1);
+      }
+    }
+  };
+  visit(parsed, 0);
+  const text = parts
+    .join('; ')
+    .replace(/\d{7,}/g, '•••')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 200);
+  return text ? `: ${text}` : '';
 }
