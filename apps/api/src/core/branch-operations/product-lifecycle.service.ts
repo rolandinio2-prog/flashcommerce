@@ -40,6 +40,7 @@ export function creationInput(input: unknown) {
     'available',
     'presentations',
     'reason',
+    'stock',
   ]);
   if (
     typeof v.requestId !== 'string' ||
@@ -59,6 +60,21 @@ export function creationInput(input: unknown) {
     const p = objectInput(item, ['label', 'price']);
     return { label: text(p.label, 60), price: priceInput(p.price) };
   });
+  const stock = v.stock ?? null;
+  if (
+    stock !== null &&
+    (typeof stock !== 'number' ||
+      !Number.isInteger(stock) ||
+      stock < 0 ||
+      stock > 99_999)
+  )
+    throw new BadRequestException(
+      'Las unidades son un número entero de 0 a 99999.',
+    );
+  if (stock !== null && presentations.length)
+    throw new BadRequestException(
+      'Un producto con presentaciones lleva el stock en cada presentación.',
+    );
   if (
     new Set(
       presentations.map((p) =>
@@ -76,6 +92,7 @@ export function creationInput(input: unknown) {
     available: v.available,
     presentations,
     reason,
+    stock: stock,
   };
 }
 type FamilyRow = {
@@ -199,10 +216,16 @@ export class ProductLifecycleService {
             ordinal,
           ],
         );
+        const stock = parent === null ? v.stock : null;
         await c.query(
-          "insert into public.branch_products(tenant_id,branch_id,product_id,price,currency,is_available) values($1::uuid,$2::uuid,$3::uuid,$4::numeric,'BOB',$5)",
-          [p.tenantId, p.branchId, productId, price, v.available],
+          "insert into public.branch_products(tenant_id,branch_id,product_id,price,currency,is_available,available_quantity) values($1::uuid,$2::uuid,$3::uuid,$4::numeric,'BOB',$5,$6)",
+          [p.tenantId, p.branchId, productId, price, v.available, stock],
         );
+        if (stock !== null)
+          await c.query(
+            "insert into public.stock_movements(tenant_id,branch_id,product_id,kind,delta,balance,actor_id) values($1::uuid,$2::uuid,$3::uuid,'INITIAL',$4,$4,$5::uuid)",
+            [p.tenantId, p.branchId, productId, stock, p.userId],
+          );
       };
       const basePrice = v.presentations.length
         ? Math.min(...v.presentations.map((x) => Number(x.price))).toFixed(2)

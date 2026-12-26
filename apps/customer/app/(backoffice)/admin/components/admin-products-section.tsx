@@ -13,6 +13,7 @@ import { CATALOG_CHANGED, FileButton, Icon, RowMenu } from "./admin-catalog-setu
 import AdminGarmentPhotos from "./admin-garment-photos";
 import AdminGarmentVariants from "./admin-garment-variants";
 import AdminProductLifecycle from "./admin-product-lifecycle";
+import { AdminStockAdjust, AdminStockMovements, LOW_STOCK, units } from "./admin-product-stock";
 import s from "./admin.module.css";
 
 type Row = { product: BranchCatalogProduct; sizes: BranchCatalogProduct[] };
@@ -31,6 +32,20 @@ function priceText(row: Row) {
   const list = row.sizes.length ? row.sizes : [row.product];
   return list.map((p) => `${row.sizes.length ? sizeLabel(row.product, p) + " " : ""}${formatMoney(Number(p.price), p.currency)}`).join(", ");
 }
+/** Stock of a row: own units, or the sum of its sizes; null when nothing tracks stock. */
+function rowStock(row: Row) {
+  const list = row.sizes.length ? row.sizes : [row.product];
+  const tracked = list.filter((p) => p.stock !== null && p.stock !== undefined);
+  if (!tracked.length) return null;
+  return { units: tracked.reduce((n, p) => n + (p.stock ?? 0), 0), soldOut: row.sizes.length ? tracked.filter((p) => p.stock === 0).length : 0 };
+}
+type StockState = "OUT" | "LOW" | null;
+function stockState(row: Row): StockState {
+  const st = rowStock(row);
+  if (!st) return null;
+  if (st.units === 0) return "OUT";
+  return st.units <= LOW_STOCK ? "LOW" : null;
+}
 const isAvailable = (row: Row) => (row.sizes.length ? row.sizes.some((p) => p.available) : row.product.available);
 
 /** W4 «Productos y precios»: table with photo, sizes and prices, availability, edit, photo and delete. */
@@ -38,6 +53,9 @@ export default function AdminProductsSection() {
   const [products, setProducts] = useState<BranchCatalogProduct[] | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
+  const [stockFilter, setStockFilter] = useState<StockState>(null);
+  const [adjusting, setAdjusting] = useState<{ id: string; name: string; stock: number | null } | null>(null);
+  const [movementsFor, setMovementsFor] = useState<Row | null>(null);
   const [editing, setEditing] = useState<{ row: Row; drafts: Draft[] } | null>(null);
   const [reason, setReason] = useState("");
   const [lifecycle, setLifecycle] = useState<{ product: BranchCatalogProduct | null } | null>(null);
@@ -60,7 +78,8 @@ export default function AdminProductsSection() {
     return all.filter((p) => !p.parentId).map((p) => ({ product: p, sizes: all.filter((c) => c.parentId === p.id) }));
   }, [products]);
   const categories = useMemo(() => [...new Set(rows.map((r) => r.product.category))], [rows]);
-  const visible = rows.filter((r) => (!category || r.product.category === category)
+  const tracked = rows.some((r) => rowStock(r) !== null);
+  const visible = rows.filter((r) => (!category || r.product.category === category) && (!stockFilter || stockState(r) === stockFilter)
     && (r.product.name + " " + r.product.category).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
 
   function openEdit(row: Row, available?: boolean) {
@@ -86,6 +105,12 @@ export default function AdminProductsSection() {
     } finally { setBusy(false); }
   }
 
+  function openAdjust(row: Row) {
+    if (isGarment(row)) { setGarment(row.product.id); return; }
+    setEditing(null); setNotice(null); setError(null);
+    setAdjusting({ id: row.product.id, name: row.product.name, stock: row.product.stock ?? null });
+  }
+
   async function setPhoto(product: BranchCatalogProduct, imageId: string | null) {
     setError(null); setNotice(null);
     await setCatalogProductImage(product.id, imageId);
@@ -107,6 +132,13 @@ export default function AdminProductsSection() {
             ))}
           </div>
         )}
+        {tracked && (
+          <div className={s.filters} role="group" aria-label="Stock">
+            {([["LOW", "Quedan pocas"], ["OUT", "Agotadas"]] as const).map(([k, label]) => (
+              <button key={k} type="button" className={s.filter} aria-pressed={stockFilter === k} onClick={() => setStockFilter(stockFilter === k ? null : k)}>{label}, {rows.filter((r) => stockState(r) === k).length}</button>
+            ))}
+          </div>
+        )}
         <span className={s.spacer} />
         <button type="button" className={s.btnPrimary} disabled={busy || !!lifecycle} onClick={() => { setEditing(null); setLifecycle({ product: null }); }}>
           <Icon name="plus" />Nuevo producto
@@ -118,6 +150,15 @@ export default function AdminProductsSection() {
 
       {lifecycle && (
         <AdminProductLifecycle product={lifecycle.product} onClose={() => setLifecycle(null)} onSaved={(m) => { setLifecycle(null); setNotice(m); void load(); window.dispatchEvent(new Event(CATALOG_CHANGED)); }} />
+      )}
+
+      {adjusting && (
+        <AdminStockAdjust key={adjusting.id} productId={adjusting.id} name={adjusting.name} stock={adjusting.stock} onClose={() => setAdjusting(null)}
+          onSaved={(m) => { setAdjusting(null); setMovementsFor(null); setNotice(m); void load(); window.dispatchEvent(new Event(CATALOG_CHANGED)); }} />
+      )}
+      {movementsFor && !adjusting && (
+        <AdminStockMovements key={movementsFor.product.id} productId={movementsFor.product.id} onClose={() => setMovementsFor(null)}
+          onAdjust={movementsFor.sizes.length ? null : () => openAdjust(movementsFor)} />
       )}
 
       {photosFor && (
@@ -168,7 +209,7 @@ export default function AdminProductsSection() {
         <div className={s.tableWrap}>
           <table className={s.table}>
             <thead>
-              <tr><th>Foto</th><th>Producto</th><th>Categoría</th><th>Presentaciones y precios</th><th>Disponible</th><th><span className="sr-only">Acciones</span></th></tr>
+              <tr><th>Foto</th><th>Producto</th><th>Categoría</th><th>Presentaciones y precios</th><th>Stock</th><th>Disponible</th><th><span className="sr-only">Acciones</span></th></tr>
             </thead>
             <tbody>
               {visible.map((row) => {
@@ -184,6 +225,7 @@ export default function AdminProductsSection() {
                     </td>
                     <td>{p.category}</td>
                     <td>{priceText(row)}</td>
+                    <td><StockCell row={row} /></td>
                     <td>
                       <button type="button" className={s.switchCell} title="Para cambiarlo te pedimos un motivo" aria-label={`${p.name}: ${on ? "disponible, toca para marcar agotado" : "agotado, toca para marcar disponible"}`} onClick={() => (isGarment(row) ? setGarment(p.id) : openEdit(row, !on))}>
                         <span className={`${s.switch} ${on ? s.switchOn : ""}`} aria-hidden="true" />
@@ -199,6 +241,8 @@ export default function AdminProductsSection() {
                           { label: "Galería de fotos", icon: "image" as const, onSelect: () => { setEditing(null); setGarment(null); setPhotosFor({ id: p.id, name: p.name }); } },
                           ...(row.sizes.length === 0 || isGarment(row) ? [{ label: "Tallas y colores", icon: "pencil" as const, onSelect: () => { setEditing(null); setGarment(p.id); } }] : []),
                           ...(isGarment(row) ? [{ label: "Precio de la prenda", icon: "pencil" as const, onSelect: () => { setGarment(null); setEditing({ row: { product: p, sizes: [] }, drafts: [{ id: p.id, label: "Precio", price: p.price, available: p.available, revision: p.revision, priceLocked: false }] }); setReason(""); } }] : []),
+                          ...(row.sizes.length === 0 || isGarment(row) ? [{ label: "Ajustar stock", icon: "box" as const, onSelect: () => openAdjust(row) }] : []),
+                          { label: "Movimientos de stock", icon: "history" as const, onSelect: () => { setEditing(null); setAdjusting(null); setMovementsFor(row); } },
                           ...(p.imageUrl ? [{ label: "Quitar foto", icon: "x" as const, onSelect: () => void setPhoto(p, null).catch(() => setError("No se pudo quitar la foto.")) }] : []),
                           { label: "Eliminar", icon: "trash", danger: true, onSelect: () => { setEditing(null); setLifecycle({ product: p }); } },
                         ]} />
@@ -212,7 +256,21 @@ export default function AdminProductsSection() {
           {visible.length === 0 && <p className={s.help} style={{ padding: 20 }}>No hay productos para esta búsqueda.</p>}
         </div>
       )}
-      <p className={s.help} style={{ marginTop: 16 }}>Un producto agotado sigue en la tienda pero no se puede pedir.</p>
+      <p className={s.help} style={{ marginTop: 16 }}>Un producto agotado sigue en la tienda pero no se puede pedir. Cada pedido aparta sus unidades, en la tienda y en Caja. Si se cancela o no se paga a tiempo, vuelven al stock.</p>
+    </div>
+  );
+}
+
+function StockCell({ row }: { row: Row }) {
+  const st = rowStock(row);
+  if (!st) return <div className={s.stockCell}><p className={s.stockOff}>Sin control de stock</p><span className={s.help}>Se vende sin límite</span></div>;
+  const state = stockState(row);
+  return (
+    <div className={s.stockCell}>
+      <p className={s.stockUnits}>{units(st.units)}</p>
+      {st.soldOut > 0 && state !== "OUT" && <span className={s.help}>{st.soldOut === 1 ? "1 combinación agotada" : `${st.soldOut} combinaciones agotadas`}</span>}
+      {state === "LOW" && <span className={s.stockChip}>Quedan pocas</span>}
+      {state === "OUT" && <span className={`${s.stockChip} ${s.stockChipBad}`}>Agotado</span>}
     </div>
   );
 }

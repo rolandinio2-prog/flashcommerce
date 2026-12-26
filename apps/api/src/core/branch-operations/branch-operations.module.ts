@@ -32,6 +32,7 @@ import { StoreDesignService } from './store-design.service';
 import { FirstStepsService } from './first-steps.service';
 import { CatalogSetupService } from './catalog-setup.service';
 import { ClothingCatalogService } from './clothing-catalog.service';
+import { ProductStockService } from './product-stock.service';
 @Controller('ops/branch-configuration')
 @OperationsAccess()
 export class BranchConfigurationController {
@@ -39,6 +40,7 @@ export class BranchConfigurationController {
     private readonly service: BranchOperationsService,
     private readonly lifecycle: ProductLifecycleService,
     private readonly variants: ProductVariantsService,
+    private readonly stock: ProductStockService,
   ) {}
   @Get('services')
   @OperationPermission('configuration.read')
@@ -109,6 +111,24 @@ export class BranchConfigurationController {
   ) {
     return this.variants.save(r.staff, id, body);
   }
+  @Get('products/:id/stock-movements')
+  @OperationPermission('configuration.read')
+  stockMovements(
+    @Req() r: StaffAuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.stock.movements(r.staff, id);
+  }
+  @Post('products/:id/stock')
+  @OperationPermission('configuration.write')
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  adjustStock(
+    @Req() r: StaffAuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: unknown,
+  ) {
+    return this.stock.adjust(r.staff, id, body);
+  }
   @Patch('products/:id')
   @OperationPermission('configuration.write')
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
@@ -143,6 +163,7 @@ export class PublicBranchServicesController {
     BranchOperationsService,
     ProductLifecycleService,
     ProductVariantsService,
+    ProductStockService,
     CatalogSetupService,
     ClothingCatalogService,
     StoreDesignService,

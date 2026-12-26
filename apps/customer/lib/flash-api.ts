@@ -2306,7 +2306,13 @@ export interface BranchServices {
 export type OfferedService = 'TAKEAWAY'|'DELIVERY'|'SHIPPING'|'DINE_IN'|'RESERVATIONS';
 /** Which offered service a branch service belongs to (ORDERING is the store itself). */
 export const OFFER_OF: Record<BranchServiceKey, OfferedService|null> = {ORDERING:null,DELIVERY:'DELIVERY',TAKEAWAY:'TAKEAWAY',PICKUP:'TAKEAWAY',DINE_IN:'DINE_IN',RESERVATIONS:'RESERVATIONS'};
-export interface BranchCatalogProduct {id:string;name:string;category:string;price:string;currency:string;available:boolean;priceLocked:boolean;revision:string;imageUrl?:string|null;parentId?:string|null;variant?:boolean;}
+export interface BranchCatalogProduct {id:string;name:string;category:string;price:string;currency:string;available:boolean;priceLocked:boolean;revision:string;imageUrl?:string|null;parentId?:string|null;variant?:boolean;stock?:number|null;}
+// I1 Inventario: stock adjustments and movement history.
+export type StockAdjustKind='RECEIVED'|'COUNT'|'LOSS'|'UNTRACK';
+export type StockMovementKind='ORDER'|'ORDER_RETURNED'|'HOLD_EXPIRED'|'ORDER_RETAKEN'|'INITIAL'|'RECEIVED'|'COUNT'|'LOSS'|'UNTRACKED'|'VARIANTS';
+export interface StockMovement {id:string;at:string;kind:StockMovementKind;delta:number;balance:number|null;note:string|null;orderNumber:number|null;channel:'POS'|'ONLINE'|null;person:string|null;variant:string|null;}
+export function getStockMovements(id:string,signal?:AbortSignal){return apiRequest<{name:string;stock:number|null;variants:boolean;movements:StockMovement[]}>('/api/v1/ops/branch-configuration/products/'+encodeURIComponent(id)+'/stock-movements',{cache:'no-store',signal});}
+export function adjustProductStock(id:string,value:{kind:StockAdjustKind;quantity?:number;note?:string|null}){return apiRequest<{stock:number|null;changed:boolean}>('/api/v1/ops/branch-configuration/products/'+encodeURIComponent(id)+'/stock',{method:'POST',body:JSON.stringify(value)});}
 
 // R4c: catalog setup by the business ADMIN (categories, product photos, logo).
 export interface CatalogCategory {id:string;name:string;slug:string;sortOrder:number;active:boolean;productCount:number;}
@@ -2343,7 +2349,7 @@ export function saveBranchCatalogProduct(id:string,value:{revision:string;price:
 export function getPublicBranchServices(tenant:string,branch:string,signal?:AbortSignal){return apiRequest<{available:Record<BranchServiceKey,boolean>;cashOnDelivery?:boolean;storeDelivery?:boolean;delivery?:{etaMin:number;etaMax:number;feeFrom:number|null;minimumOrder:number|null}|null;pickupMinutes?:number|null}>('/api/v1/catalog/services?tenant='+encodeURIComponent(tenant)+'&branch='+encodeURIComponent(branch),{cache:'no-store',signal});}
 
 export interface ProductCategoryOption {id:string;name:string;slug:string;}
-export interface ProductCreation {requestId:string;name:string;description:string;categoryId:string;price:string;available:boolean;presentations:{label:string;price:string}[];reason:string;}
+export interface ProductCreation {requestId:string;name:string;description:string;categoryId:string;price:string;available:boolean;presentations:{label:string;price:string}[];reason:string;stock?:number|null;}
 export interface ProductDeletion {canDelete:boolean;reasons:string[];revision:string;products:{id:string;name:string}[];count:number;}
 export function getProductCreationOptions(signal?:AbortSignal){return apiRequest<{categories:ProductCategoryOption[]}>('/api/v1/ops/branch-configuration/product-creation-options',{cache:'no-store',signal});}
 export function createBranchProduct(value:ProductCreation){return apiRequest('/api/v1/ops/branch-configuration/products',{method:'POST',body:JSON.stringify(value)});}
