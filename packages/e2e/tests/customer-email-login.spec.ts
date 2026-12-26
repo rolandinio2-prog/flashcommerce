@@ -12,7 +12,7 @@ import { env } from '../support/env';
  */
 const url = (path: string) => `${env.apiUrl}/api/v1${path}`;
 const ORIGIN = { Origin: env.baseUrl };
-const PROFILE = { firstName: 'Ana', lastName: 'Gutiérrez', email: 'otra@correo.com', marketing: false, acceptTerms: true, termsVersion: '2026-12-23' };
+const PROFILE = { firstName: 'Ana', lastName: 'Gutiérrez', email: 'otra@correo.com', marketing: false, acceptTerms: true, termsVersion: '2026-12-26' };
 
 let db: pg.Client;
 let phones: string[];
