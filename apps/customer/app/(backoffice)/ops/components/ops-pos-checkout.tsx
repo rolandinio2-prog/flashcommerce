@@ -11,10 +11,13 @@ export function restorePosProductFocus(trigger:HTMLButtonElement|null,fallback:H
   if(trigger?.isConnected&&!trigger.disabled)trigger.focus();
   else if(fallback?.isConnected&&!fallback.disabled)fallback.focus();
 }
-export default function OpsPosCheckout({onComplete}:{onComplete:()=>Promise<void>}) {
+/** The sale modes the business offers: only shops that serve on the premises get «Consumo en local». */
+export function posModes(dineIn:boolean):('DINE_IN'|'TAKEAWAY')[]{return dineIn?['DINE_IN','TAKEAWAY']:['TAKEAWAY'];}
+export default function OpsPosCheckout({onComplete,dineIn=false}:{onComplete:()=>Promise<void>;dineIn?:boolean}) {
   const [catalog,setCatalog]=useState<PosCatalog|null>(null),[cart,setCart]=useState<FlashCart|null>(null),[order,setOrder]=useState<CreatedOrder|null>(null);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[search,setSearch]=useState(''),[category,setCategory]=useState('');
-  const [mode,setMode]=useState<'DINE_IN'|'TAKEAWAY'>('DINE_IN'),[name,setName]=useState(''),[phone,setPhone]=useState(''),[notes,setNotes]=useState('');
+  const modes=posModes(dineIn);
+  const [mode,setMode]=useState<'DINE_IN'|'TAKEAWAY'>(modes[0]),[name,setName]=useState(''),[phone,setPhone]=useState(''),[notes,setNotes]=useState('');
   const [selection,setSelection]=useState<PosProduct|null>(null),[variant,setVariant]=useState(''),[rice,setRice]=useState<''|'WHITE'|'CHAUFA'>('');
   const [review,setReview]=useState(false),[method,setMethod]=useState<'CASH'|'QR'>('CASH'),[received,setReceived]=useState(''),[cashReview,setCashReview]=useState(false);
   const [payment,setPayment]=useState<OrderPaymentResponse|null>(null),[change,setChange]=useState<number|null>(null);
@@ -72,7 +75,7 @@ export default function OpsPosCheckout({onComplete}:{onComplete:()=>Promise<void
           <button type="button" aria-label={'Reducir '+line.product.name} className={button} disabled={busy||review} onClick={()=>void run(async()=>setCart(await posItem(cart.token,line.quantity===1?'remove':'set',{productId:line.product.id,quantity:line.quantity-1,riceChoice:line.riceChoice})))}>−</button><span>{line.quantity}</span>
           <button type="button" aria-label={'Aumentar '+line.product.name} className={button} disabled={busy||review} onClick={()=>void run(async()=>setCart(await posItem(cart.token,'set',{productId:line.product.id,quantity:line.quantity+1,riceChoice:line.riceChoice})))}>+</button></div></div></div>)}
         {Boolean(cart.summary.sauces?.missing)&&<p className="mt-3 text-amber-800">Faltan {cart.summary.sauces?.missing} salsas incluidas. Selecciónalas en el catálogo.</p>}
-        <label className="mt-4 block">Modalidad<select className="mt-1 w-full rounded-[12px] border p-3 text-base" value={mode} disabled={review||busy} onChange={e=>setMode(e.target.value as typeof mode)}><option value="DINE_IN">Consumo en local</option><option value="TAKEAWAY">Para llevar</option></select></label>
+        {modes.length>1&&<label className="mt-4 block">Modalidad<select className="mt-1 w-full rounded-[12px] border p-3 text-base" value={mode} disabled={review||busy} onChange={e=>setMode(e.target.value as typeof mode)}><option value="DINE_IN">Consumo en local</option><option value="TAKEAWAY">Para llevar</option></select></label>}
         <label className="mt-3 block">Nombre (opcional)<input className="w-full rounded-[12px] border p-3 text-base" maxLength={120} value={name} disabled={review||busy} onChange={e=>setName(e.target.value)}/></label>
         <label className="mt-3 block">Indicaciones (opcional)<input className="w-full rounded-[12px] border p-3 text-base" maxLength={500} value={notes} disabled={review||busy} onChange={e=>setNotes(e.target.value)}/></label>
         <div className="my-4 flex items-baseline justify-between"><span className="text-sm text-[var(--piedra)]">Total</span><span className="text-3xl font-bold tabular-nums">{money(cart.summary.total)}</span></div>

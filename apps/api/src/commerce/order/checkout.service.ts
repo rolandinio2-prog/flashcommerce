@@ -730,10 +730,16 @@ export class CheckoutService {
           cart.branch_id !== pos.staff.branchId)
       )
         throw new NotFoundException('Cart not found');
-      await lockBranchAdmission(client, cart.tenant_id, cart.branch_id, [
-        'ORDERING',
-        orderType,
-      ]);
+      // A counter sale paid at the till does not use the online pickup service, so a store that
+      // only sells in person (or turned off online pickup) can still charge in Caja.
+      await lockBranchAdmission(
+        client,
+        cart.tenant_id,
+        cart.branch_id,
+        pos && orderType === 'TAKEAWAY'
+          ? ['ORDERING']
+          : ['ORDERING', orderType],
+      );
 
       if (cart.status !== 'OPEN') {
         throw new ConflictException(`Cart is not open: ${cart.status}`);
@@ -1281,7 +1287,12 @@ export class CheckoutService {
       let shipping: { city: string; document: string } | null = null;
       let shippingQuote: ShippingQuote | null = null;
       if (input.shipToCity !== undefined && input.shipToCity !== null) {
-        if (orderType !== 'TAKEAWAY' || pos || tableContext || reservationContext)
+        if (
+          orderType !== 'TAKEAWAY' ||
+          pos ||
+          tableContext ||
+          reservationContext
+        )
           throw new BadRequestException(
             'El envío a otra ciudad solo se pide desde la tienda.',
           );
@@ -1781,9 +1792,17 @@ export class CheckoutService {
         throw new Error('Shipping checkout invariant failed');
       await this.shippingService.attach(
         client,
-        { tenantId: cart.tenant_id, branchId: cart.branch_id, orderId: order.id },
+        {
+          tenantId: cart.tenant_id,
+          branchId: cart.branch_id,
+          orderId: order.id,
+        },
         shippingQuote,
-        { name: customerName, document: shipping.document, phone: customerPhone },
+        {
+          name: customerName,
+          document: shipping.document,
+          phone: customerPhone,
+        },
       );
     }
 
@@ -2005,7 +2024,10 @@ export class CheckoutService {
 
         shipping: shippingQuote
           ? {
-              city: { code: shippingQuote.cityCode, name: shippingQuote.cityName },
+              city: {
+                code: shippingQuote.cityCode,
+                name: shippingQuote.cityName,
+              },
               price: shippingQuote.price,
               eta: shippingQuote.eta,
             }

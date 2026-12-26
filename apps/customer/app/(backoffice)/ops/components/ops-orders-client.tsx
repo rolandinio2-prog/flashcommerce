@@ -1181,7 +1181,7 @@ export default function OpsOrdersClient({
             </div>
             <div id="caja-panel" role="tabpanel" aria-labelledby={cajaTab === "SALE" ? "caja-tab-venta" : "caja-tab-cobrar"}>
               {cajaTab === "SALE" && capabilities.permissions.includes('orders.create')
-                ? <OpsPosCheckout onComplete={async()=>{setCashSummaryRevision(value=>value+1);await loadOrders();}} />
+                ? <OpsPosCheckout dineIn={offers(capabilities, "DINE_IN")} onComplete={async()=>{setCashSummaryRevision(value=>value+1);await loadOrders();}} />
                 : <OpsCashWorkbench key={cashFocus ?? "none"} focusId={cashFocus} orders={orders} canCollect={canOperateCash} busy={cashBusy || busyOrderId !== null} onCollect={openCashPayment} />}
             </div>
           </>
