@@ -194,7 +194,7 @@ Al volver, el carrito y el checkout quedan como estaban.
 - Decisiones del usuario: devolver el 100 % de un pedido pagado con QR que se cancela, edad mínima de 18 años y borrar las ubicaciones de los repartidores a los 90 días.
 - 2026-12-21, versión 2026-12-21: la Política agrega «El chat con la tienda y el asistente virtual» (Anthropic como proveedor de IA, conversaciones borradas a los 180 días por `AssistantService.purge`, la tienda o FastPay ven la conversación cuando les pasa el chat). Ver `design/chat/PLAN.md`.
 - 2026-12-23, versión 2026-12-23: la Política agrega las promociones de cada tienda por WhatsApp (permiso en el checkout, baja con BAJA o en Mi cuenta → Promociones) y WhatsApp entre los proveedores. Ver `design/crm/PLAN.md`. Solo se encienden con `PROMO_WHATSAPP_PROVIDER`; en producción siguen apagadas hasta que Meta apruebe el número.
-- 2026-12-26, versión 2026-12-26: «Devoluciones y cambios» aclara que se devuelve lo pagado por los productos devueltos y que el costo de envío no se devuelve, como hace `computeRefund` (`refund-rules.ts`). Un pedido cancelado sigue devolviendo el 100 %, envío incluido.
+- 2026-12-26, versión 2026-12-26: «Devoluciones y cambios» aclara que se devuelve lo pagado por los productos devueltos y que el costo de envío no se devuelve, como hace `computeRefund` (`refund-rules.ts`). Un pedido cancelado sigue devolviendo el 100 %, envío incluido. Sin envío, el plazo de 7 días corre desde que el cliente retira el pedido, como cuenta `refundDeadline` (antes decía «desde el pago»). Misma versión: aún no estaba desplegada.
 
 ### Falta en el código antes de publicarlos
 - ~~Devolver un pedido pagado con QR y cancelado~~ (hecho, ver «LQ5, pedidos cancelados» en `design/web/PLAN.md`).
