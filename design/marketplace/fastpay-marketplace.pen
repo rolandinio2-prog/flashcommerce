@@ -54665,7 +54665,7 @@
                 {
                   "type": "frame",
                   "id": "DFCAY",
-                  "name": "Campo Nombre del negocio",
+                  "name": "Campo Nombre de la empresa",
                   "width": "fill_container",
                   "layout": "vertical",
                   "gap": 6,
@@ -54704,263 +54704,6 @@
                           "fontSize": 15,
                           "fontWeight": "normal",
                           "content": "El Correcaminos"
-                        }
-                      ]
-                    }
-                  ]
-                },
-                {
-                  "type": "frame",
-                  "id": "rpdQy",
-                  "x": 16,
-                  "y": 159,
-                  "name": "Campo Rubro",
-                  "enabled": false,
-                  "width": "fill_container(358)",
-                  "layout": "vertical",
-                  "gap": 8,
-                  "children": [
-                    {
-                      "type": "text",
-                      "id": "B5IrcD",
-                      "name": "Etiqueta",
-                      "fill": "$tinta",
-                      "fontFamily": "$font",
-                      "fontSize": 13,
-                      "fontWeight": "600",
-                      "content": "Rubro"
-                    },
-                    {
-                      "type": "frame",
-                      "id": "KRj58",
-                      "name": "Opciones",
-                      "width": "fill_container",
-                      "layout": "vertical",
-                      "gap": 8,
-                      "children": [
-                        {
-                          "type": "frame",
-                          "id": "oRHUa",
-                          "name": "Fila 1",
-                          "gap": 8,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "YwDk6",
-                              "name": "Rubro Comida",
-                              "height": 44,
-                              "fill": "$blanco",
-                              "cornerRadius": 12,
-                              "padding": [
-                                0,
-                                14
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "mHqUk",
-                                  "name": "Texto",
-                                  "fill": "$tinta",
-                                  "fontFamily": "$font",
-                                  "fontSize": 14,
-                                  "fontWeight": "600",
-                                  "content": "Comida"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "v36H6y",
-                              "name": "Rubro Ropa y moda",
-                              "height": 44,
-                              "fill": "$tinta",
-                              "cornerRadius": 12,
-                              "padding": [
-                                0,
-                                14
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "prKXk",
-                                  "name": "Texto",
-                                  "fill": "#FFFFFF",
-                                  "fontFamily": "$font",
-                                  "fontSize": 14,
-                                  "fontWeight": "600",
-                                  "content": "Ropa y moda"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "Y3JNu",
-                              "name": "Rubro Tecnología",
-                              "height": 44,
-                              "fill": "$blanco",
-                              "cornerRadius": 12,
-                              "padding": [
-                                0,
-                                14
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "PDNNz",
-                                  "name": "Texto",
-                                  "fill": "$tinta",
-                                  "fontFamily": "$font",
-                                  "fontSize": 14,
-                                  "fontWeight": "600",
-                                  "content": "Tecnología"
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "ZU2Pi",
-                          "name": "Fila 2",
-                          "gap": 8,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "Ai6Af",
-                              "name": "Rubro Belleza",
-                              "height": 44,
-                              "fill": "$blanco",
-                              "cornerRadius": 12,
-                              "padding": [
-                                0,
-                                14
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "d5RrX",
-                                  "name": "Texto",
-                                  "fill": "$tinta",
-                                  "fontFamily": "$font",
-                                  "fontSize": 14,
-                                  "fontWeight": "600",
-                                  "content": "Belleza"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "hzrpC",
-                              "name": "Rubro Hogar",
-                              "height": 44,
-                              "fill": "$blanco",
-                              "cornerRadius": 12,
-                              "padding": [
-                                0,
-                                14
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "G5cEZ4",
-                                  "name": "Texto",
-                                  "fill": "$tinta",
-                                  "fontFamily": "$font",
-                                  "fontSize": 14,
-                                  "fontWeight": "600",
-                                  "content": "Hogar"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "b0bKpr",
-                              "name": "Rubro Farmacia",
-                              "height": 44,
-                              "fill": "$blanco",
-                              "cornerRadius": 12,
-                              "padding": [
-                                0,
-                                14
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "IxCOA",
-                                  "name": "Texto",
-                                  "fill": "$tinta",
-                                  "fontFamily": "$font",
-                                  "fontSize": 14,
-                                  "fontWeight": "600",
-                                  "content": "Farmacia"
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
-                          "id": "atOEr",
-                          "name": "Fila 3",
-                          "gap": 8,
-                          "children": [
-                            {
-                              "type": "frame",
-                              "id": "sQd9q",
-                              "name": "Rubro Mercado",
-                              "height": 44,
-                              "fill": "$blanco",
-                              "cornerRadius": 12,
-                              "padding": [
-                                0,
-                                14
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "L46oQm",
-                                  "name": "Texto",
-                                  "fill": "$tinta",
-                                  "fontFamily": "$font",
-                                  "fontSize": 14,
-                                  "fontWeight": "600",
-                                  "content": "Mercado"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "frame",
-                              "id": "aG9lf",
-                              "name": "Rubro Servicios",
-                              "height": 44,
-                              "fill": "$blanco",
-                              "cornerRadius": 12,
-                              "padding": [
-                                0,
-                                14
-                              ],
-                              "alignItems": "center",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "LLGO1",
-                                  "name": "Texto",
-                                  "fill": "$tinta",
-                                  "fontFamily": "$font",
-                                  "fontSize": 14,
-                                  "fontWeight": "600",
-                                  "content": "Servicios"
-                                }
-                              ]
-                            }
-                          ]
                         }
                       ]
                     }
@@ -55064,51 +54807,6 @@
                           "fontSize": 15,
                           "fontWeight": "normal",
                           "content": "Av. San Martín 1450, Equipetrol"
-                        },
-                        {
-                          "type": "text",
-                          "id": "BciQU",
-                          "x": 132,
-                          "y": 13.5,
-                          "name": "Dominio",
-                          "enabled": false,
-                          "fill": "$piedra",
-                          "fontFamily": "$font",
-                          "fontSize": 15,
-                          "fontWeight": "normal",
-                          "content": ".fastpay.com.bo"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
-                      "id": "NpxkC",
-                      "x": 0,
-                      "y": 78,
-                      "name": "Estado",
-                      "enabled": false,
-                      "gap": 6,
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "icon",
-                          "id": "K5eDa",
-                          "name": "Icono",
-                          "width": 16,
-                          "height": 16,
-                          "library": "lucide",
-                          "icon": "circle-check",
-                          "fill": "$ok"
-                        },
-                        {
-                          "type": "text",
-                          "id": "Plada",
-                          "name": "Texto",
-                          "fill": "$ok",
-                          "fontFamily": "$font",
-                          "fontSize": 12,
-                          "fontWeight": "600",
-                          "content": "Disponible"
                         }
                       ]
                     }
@@ -55173,7 +54871,6 @@
           "y": 964,
           "name": "Primeros pasos, empresa de envíos (celular)",
           "width": 390,
-          "height": 844,
           "fill": "$fondo",
           "layout": "vertical",
           "clip": true,
@@ -55225,45 +54922,6 @@
                   "fontWeight": "700",
                   "content": "El Correcaminos",
                   "textGrowth": "fixed-width"
-                },
-                {
-                  "type": "frame",
-                  "id": "GPeTA",
-                  "x": 232,
-                  "y": 10,
-                  "name": "Botón Ver mi tienda",
-                  "enabled": false,
-                  "height": 44,
-                  "fill": "$fondo",
-                  "cornerRadius": 12,
-                  "gap": 6,
-                  "padding": [
-                    0,
-                    12
-                  ],
-                  "alignItems": "center",
-                  "children": [
-                    {
-                      "type": "icon",
-                      "id": "mshUj",
-                      "name": "Icono",
-                      "width": 16,
-                      "height": 16,
-                      "library": "lucide",
-                      "icon": "external-link",
-                      "fill": "$tinta"
-                    },
-                    {
-                      "type": "text",
-                      "id": "CHInK",
-                      "name": "Texto",
-                      "fill": "$tinta",
-                      "fontFamily": "$font",
-                      "fontSize": 14,
-                      "fontWeight": "600",
-                      "content": "Ver mi tienda"
-                    }
-                  ]
                 }
               ]
             },
@@ -55436,6 +55094,7 @@
                         {
                           "type": "text",
                           "id": "IjAi2",
+                          "name": "Texto",
                           "fill": "$tinta",
                           "fontFamily": "$font",
                           "fontSize": 14,
@@ -55449,7 +55108,7 @@
                 {
                   "type": "frame",
                   "id": "NEfst",
-                  "name": "Paso Personaliza tu tienda",
+                  "name": "Paso Marca tu base",
                   "width": "fill_container",
                   "fill": "$blanco",
                   "cornerRadius": 14,
@@ -55523,7 +55182,7 @@
                             {
                               "type": "frame",
                               "id": "Y1C5Ea",
-                              "name": "Botón Editar",
+                              "name": "Botón Editar base",
                               "height": 44,
                               "fill": "$fondo",
                               "cornerRadius": 12,
@@ -55537,6 +55196,7 @@
                                 {
                                   "type": "text",
                                   "id": "KUtHw",
+                                  "name": "Texto",
                                   "fill": "$tinta",
                                   "fontFamily": "$font",
                                   "fontSize": 14,
@@ -55554,7 +55214,7 @@
                 {
                   "type": "frame",
                   "id": "U5ozp",
-                  "name": "Paso Agrega tus productos",
+                  "name": "Paso Crea tus zonas",
                   "width": "fill_container",
                   "fill": "$blanco",
                   "cornerRadius": 14,
@@ -55613,6 +55273,44 @@
                           "fontWeight": "normal",
                           "content": "Listo: 3 zonas, desde Bs 15.",
                           "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "S7T7lx",
+                          "name": "Acción",
+                          "padding": [
+                            6,
+                            0,
+                            0,
+                            0
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "r34HE",
+                              "name": "Botón Editar",
+                              "height": 44,
+                              "fill": "$fondo",
+                              "cornerRadius": 12,
+                              "padding": [
+                                0,
+                                16
+                              ],
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Km9gv",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "600",
+                                  "content": "Editar"
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }
@@ -55621,7 +55319,7 @@
                 {
                   "type": "frame",
                   "id": "L874xN",
-                  "name": "Paso Activa tus cobros",
+                  "name": "Paso Invita a tus repartidores",
                   "width": "fill_container",
                   "fill": "$blanco",
                   "cornerRadius": 14,
@@ -55695,7 +55393,7 @@
                             {
                               "type": "frame",
                               "id": "yXBMr",
-                              "name": "Botón Activar cobros",
+                              "name": "Botón Invitar repartidores",
                               "height": 44,
                               "fill": "$primario",
                               "cornerRadius": 12,
@@ -55727,7 +55425,7 @@
                 {
                   "type": "frame",
                   "id": "HsMEr",
-                  "name": "Paso Aparece en el marketplace",
+                  "name": "Paso Activa tus cobros",
                   "width": "fill_container",
                   "fill": "$blanco",
                   "cornerRadius": 14,
@@ -55795,13 +55493,6 @@
             },
             {
               "type": "frame",
-              "id": "H6LE0U",
-              "name": "Relleno",
-              "width": "fill_container",
-              "height": "fill_container"
-            },
-            {
-              "type": "frame",
               "id": "v3JAJ",
               "name": "Barra de pestañas",
               "width": "fill_container",
@@ -55847,7 +55538,7 @@
                 {
                   "type": "frame",
                   "id": "cS5zE",
-                  "name": "Pestaña Pedidos",
+                  "name": "Pestaña Envíos",
                   "width": "fill_container",
                   "height": 52,
                   "layout": "vertical",
@@ -55880,7 +55571,7 @@
                 {
                   "type": "frame",
                   "id": "oJsmr",
-                  "name": "Pestaña Productos",
+                  "name": "Pestaña Flota",
                   "width": "fill_container",
                   "height": 52,
                   "layout": "vertical",
@@ -55913,7 +55604,7 @@
                 {
                   "type": "frame",
                   "id": "aWgCu",
-                  "name": "Pestaña Tienda",
+                  "name": "Pestaña Clientes",
                   "width": "fill_container",
                   "height": 52,
                   "layout": "vertical",
