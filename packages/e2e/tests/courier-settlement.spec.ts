@@ -115,7 +115,16 @@ test('courier COD: collection, driver remittance and netted client statement', a
     expect(created.status(), await created.text()).toBe(201);
     const { orderNumber } = (await created.json()) as { orderNumber: number };
     const driverId = await fixture.createPayoutDriver();
+    // Caja takes it as cash of the driver, a category that does not block «Cerrar caja».
+    const driverCash = async () => {
+      const res = await request.get(`${env.apiUrl}/api/v1/ops/payments/closing?date=${boDate(0)}`, { headers });
+      expect(res.status(), await res.text()).toBe(200);
+      const { totals } = (await res.json()) as { totals: { category: string; amount: string }[] };
+      return Number(totals.find((t) => t.category === 'DRIVER_CASH')?.amount ?? 0);
+    };
+    const before = await driverCash();
     await fixture.completeDelivery(orderNumber, driverId, 200); // Bs 50 change
+    expect(await driverCash()).toBeGreaterThanOrEqual(before + 150);
 
     const listed = (await (await request.get(api('/requests'), { headers })).json()) as { requests: { orderNumber: number; paymentStatus: string; collectAmount: number }[] };
     expect(listed.requests.find((r) => r.orderNumber === orderNumber)).toMatchObject({ paymentStatus: 'PAID', collectAmount: 150 });

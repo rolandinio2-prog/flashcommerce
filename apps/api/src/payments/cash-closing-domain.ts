@@ -14,6 +14,22 @@ export function decimalAmount(value: bigint): string {
   const absolute = value < 0n ? -value : value;
   return `${sign}${absolute / 100n}.${(absolute % 100n).toString().padStart(2, '0')}`;
 }
+/** Categories that belong to a normal day. DRIVER_CASH never enters the expected cash of the register. */
+const CLOSABLE = ['LOCAL_CASH', 'QR', 'DRIVER_CASH'];
+export function closingTotals(
+  totals: { currency: string; category: string; amount: string }[],
+) {
+  return {
+    blocked: totals.some(
+      (r) => r.currency !== 'BOB' || !CLOSABLE.includes(r.category),
+    ),
+    expected: decimalAmount(
+      totals
+        .filter((r) => r.currency === 'BOB' && r.category === 'LOCAL_CASH')
+        .reduce((sum, r) => sum + minorUnits(r.amount), 0n),
+    ),
+  };
+}
 export function closingAmounts(
   expected: unknown,
   counted: unknown,

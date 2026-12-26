@@ -14,6 +14,7 @@ import {
 } from './cash-summary.service';
 import {
   closingAmounts,
+  closingTotals,
   decimalAmount,
   minorUnits,
 } from './cash-closing-domain';
@@ -67,22 +68,7 @@ export class CashClosingService {
     const hash = createHash('sha256')
       .update(JSON.stringify(snapshot))
       .digest('hex');
-    const blocked = report.totals.some(
-      (r) =>
-        r.currency !== 'BOB' ||
-        [
-          'REVIEW_REQUIRED',
-          'EXCLUDED_LEGACY',
-          'REFUND_PENDING',
-          'REFUNDED',
-        ].includes(r.category),
-    );
-    const expected = decimalAmount(
-      report.totals
-        .filter((r) => r.currency === 'BOB' && r.category === 'LOCAL_CASH')
-        .reduce((sum, r) => sum + minorUnits(r.amount), 0n),
-    );
-    return { snapshot, hash, expected, blocked };
+    return { snapshot, hash, ...closingTotals(report.totals) };
   }
   private async existing(
     client: PoolClient,

@@ -65,6 +65,8 @@ export class CashSummaryService {
                 or paid_at is null or verified_at is null then 'REVIEW_REQUIRED'
               when method='QR' and provider=$4 then 'QR'
               when method='CASH' and provider='CASHIER' and order_type in ('DINE_IN','TAKEAWAY','PICKUP') then 'LOCAL_CASH'
+              -- Collected at the door: a sale of the day, but the money is with the driver, not in the register.
+              when method='CASH' and provider='DRIVER_COD' and order_type='DELIVERY' then 'DRIVER_CASH'
               else 'EXCLUDED_LEGACY'
             end as category
           from scoped
