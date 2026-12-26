@@ -807,3 +807,26 @@ Página «W2b Caja» (CVr5G). Guía: Square POS (grilla y carrito en vivo), Shop
 - Desvío: sin «Cobrar con QR» en «Por cobrar». El QR de caja solo sirve para las ventas de mostrador; un pedido en línea se paga con QR desde el enlace del cliente.
 - Desvío: el resumen es solo del día; ya no se consulta otra fecha desde Caja.
 - Desvío: «Nueva venta» conserva su flujo (revisar pedido, modalidad, nombre) dentro del nuevo diseño; el carrito no cobra directo desde la grilla.
+
+## I1. Inventario (2026-12-26)
+
+Pedido del ciclo de pruebas de Boutique Lisbeth: el stock no bajaba porque ningún producto tenía cantidad, y solo se podía poner en «Tallas y colores». Página «I1 Inventario» (AoEON).
+
+- `Inventario, productos con stock` L8sTZW: columna Stock (unidades, «Quedan pocas», «Agotado», «Sin control de stock»), filtros «Quedan pocas» y «Agotadas», y en «⋯» las opciones «Ajustar stock» y «Movimientos de stock».
+- `Inventario, ajustar stock` P1YRCi: «Entró mercadería» suma, «Corregir conteo» reemplaza, «Merma o daño» resta; muestra «Quedará en» y una nota opcional.
+- `Inventario, nuevo producto con stock` jbyFN: «Controlar stock» y «Unidades que tienes hoy». Las prendas con tallas siguen en «Tallas y colores».
+- `Inventario, movimientos de stock` GScWf: fecha, qué pasó, cambio y lo que queda.
+- «Quedan pocas» es 3 unidades o menos, igual para todos los productos.
+
+### Notas de validación
+- 2026-12-26: RECHAZADO por un fallo y corregido: el texto de «Controlar stock» chocaba con el interruptor (jbyFN). Además: un solo texto para la reserva («Cada pedido aparta sus unidades») y «Pedido #91, cobró Carla R.» en el historial.
+
+### I1, paso a código (2026-12-26)
+- Aprobado por el usuario el 2026-12-26 (las 4 pantallas).
+- API: tabla `stock_movements` (migración 20261231002700). Los movimientos de pedidos los escribe un trigger sobre `stock_reservations`; los ajustes, el alta con stock y «Tallas y colores» los escribe la API. Rutas `POST products/:id/stock` y `GET products/:id/stock-movements`.
+- Código: `admin-product-stock.tsx` (ajustar y movimientos), columna y filtros en `admin-products-section.tsx`, stock inicial en `admin-product-lifecycle.tsx`.
+- Estados que no se dibujaron y se programaron: la etiqueta del campo cambia según el tipo («Unidades que contaste», «Unidades perdidas»); aviso «No puedes restar más de las N unidades que tienes»; «Dejar de controlar stock»; historial vacío; «Pedido sin pagar» cuando una reserva vence; en una prenda con tallas, «Ajustar stock» abre «Tallas y colores».
+- Desvío: el ajuste y el historial se abren como paneles sobre la lista, igual que «Editar» y «Nuevo producto» hoy, y no como ventana con velo ni panel lateral.
+- Desvío: en el historial, «Venta en Caja» dice «vendió Carla R.»: es quien hizo la venta de mostrador; no se guarda quién cobró.
+- Desvío: «Controlar stock» es una casilla, como «Disponible para nuevos pedidos» en el mismo formulario, y no un interruptor.
+- Validación del código 2026-12-26: APROBADO CON OBSERVACIONES. Corregido: «vendió» en vez de «cobró», sin coma suelta en el detalle, `aria-invalid` y ayuda en «Unidades que tienes hoy», regla `.num` repetida.

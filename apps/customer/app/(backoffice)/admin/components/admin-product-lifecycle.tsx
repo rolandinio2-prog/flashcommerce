@@ -9,6 +9,7 @@ export default function AdminProductLifecycle({product,onClose,onSaved}:Props){
  const [categories,setCategories]=useState<ProductCategoryOption[]>([]),[check,setCheck]=useState<ProductDeletion|null>(null);
  const [name,setName]=useState(''),[description,setDescription]=useState(''),[categoryId,setCategoryId]=useState(''),[price,setPrice]=useState(''),[available,setAvailable]=useState(false);
  const [presentations,setPresentations]=useState<{label:string;price:string}[]>([]),[reason,setReason]=useState(''),[confirmed,setConfirmed]=useState(false);
+ const [trackStock,setTrackStock]=useState(false),[stock,setStock]=useState('');
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [retryCommand,setRetryCommand]=useState<{kind:'create';body:ProductCreation}|{kind:'delete';body:{requestId:string;revision:string;reason:string}}|null>(null);
  const flight=useRef(false),heading=useRef<HTMLHeadingElement>(null);
@@ -24,7 +25,7 @@ export default function AdminProductLifecycle({product,onClose,onSaved}:Props){
  const category=categories.find(c=>c.id===categoryId);
  async function submit(){
   if(flight.current||loading)return;
-  const command=retryCommand??(product?{kind:'delete' as const,body:{requestId:crypto.randomUUID(),revision:check!.revision,reason}}:{kind:'create' as const,body:{requestId:crypto.randomUUID(),name,description,categoryId,price:presentations.length?presentations[0].price:price,available,presentations,reason}});
+  const command=retryCommand??(product?{kind:'delete' as const,body:{requestId:crypto.randomUUID(),revision:check!.revision,reason}}:{kind:'create' as const,body:{requestId:crypto.randomUUID(),name,description,categoryId,price:presentations.length?presentations[0].price:price,available,presentations,reason,stock:trackStock&&!presentations.length?Number(stock):null}});
   flight.current=true;setBusy(true);setError('');setRetryCommand(command);
   try{
    if(command.kind==='create')await createBranchProduct(command.body);else await deleteBranchProduct(product!.id,command.body);
@@ -49,12 +50,17 @@ export default function AdminProductLifecycle({product,onClose,onSaved}:Props){
       {categoryId&&category?.slug!=='salsas'&&<button className={button+' mt-2'} type="button" disabled={presentations.length>=12} onClick={()=>setPresentations(list=>[...list,{label:'',price:''}])}>Agregar presentación</button>}
       {category?.slug==='salsas'&&<p className="mt-2 text-sm">Salsas: dos incluidas y Bs 7 por cada adicional.</p>}
      </div>
+     {!presentations.length&&<div className={s.stockKinds+' sm:col-span-2'}>
+      <label className={s.check}><input type="checkbox" checked={trackStock} onChange={e=>setTrackStock(e.target.checked)}/><span><strong>Controlar stock</strong><br/><span className={s.help}>Cada pedido aparta unidades. Con 0 se muestra agotado.</span></span></label>
+      {trackStock&&<label className={s.label}>Unidades que tienes hoy<input required inputMode="numeric" maxLength={5} pattern="[0-9]{1,5}" aria-invalid={!/^\d{1,5}$/.test(stock)} aria-describedby="initial-stock-help" className={s.input+' '+s.stockInput} value={stock} onChange={e=>setStock(e.target.value.replace(/\D/g,''))}/><span id="initial-stock-help" className={s.help}>Escribe las unidades que tienes hoy, de 0 a 99999.</span></label>}
+      <p className={s.help}>Si la prenda tiene tallas o colores, el stock se pone en «Tallas y colores» para cada combinación.</p>
+     </div>}
      <label className={s.check+' sm:col-span-2'}><input type="checkbox" checked={available} onChange={e=>setAvailable(e.target.checked)}/>Disponible para nuevos pedidos</label>
      <p className="text-sm text-zinc-600 sm:col-span-2">El código interno se genera automáticamente. La foto se agrega después desde la lista de productos.</p>
     </div>}
     {(!product||check?.canDelete)&&<label className="mt-4 block">Motivo<input required minLength={5} maxLength={200} className={field} value={reason} onChange={e=>setReason(e.target.value)}/><small>No incluyas datos personales.</small></label>}
    </fieldset>
-   {(!product||check?.canDelete)&&<button className={(product?s.btnDanger:s.btnPrimary)+' mt-4'} type="submit" disabled={busy||(!retryCommand&&(reason.trim().length<5||(product?!confirmed:!categoryId||!name.trim())))}>{busy?'Procesando…':retryCommand?'Repetir la misma solicitud':product?'Eliminar definitivamente':'Crear producto'}</button>}
+   {(!product||check?.canDelete)&&<button className={(product?s.btnDanger:s.btnPrimary)+' mt-4'} type="submit" disabled={busy||(!retryCommand&&(reason.trim().length<5||(product?!confirmed:!categoryId||!name.trim()||(trackStock&&!presentations.length&&!/^\d{1,5}$/.test(stock)))))}>{busy?'Procesando…':retryCommand?'Repetir la misma solicitud':product?'Eliminar definitivamente':'Crear producto'}</button>}
   </form>}
  </section>;
 }

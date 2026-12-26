@@ -215,3 +215,24 @@ textarea.input { padding: 10px 14px; }
 /* E6 (ySgsV): plan driver limit card. */
 .limitCard { gap: 12px; }
 .limitButton { width: 100%; }
+
+/* I1 Inventario (L8sTZW, P1YRCi, jbyFN, GScWf): stock column, adjust and movements. */
+.table th.num, .table td.num { text-align: right; white-space: nowrap; }
+.stockCell { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.stockUnits { font-weight: 600; margin: 0; font-variant-numeric: tabular-nums; }
+.stockOff { color: var(--piedra); font-weight: 500; margin: 0; }
+.stockChip { display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border-radius: 8px; font-size: 12px; font-weight: 600; border: 1px solid var(--linea); background: var(--fondo); color: var(--tinta); }
+.stockChipBad { border-color: var(--primario); background: var(--primario-suave); color: var(--primario-texto); }
+.stockKinds { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.stockKind { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--linea); cursor: pointer; }
+.stockKind:has(input:checked) { border: 2px solid var(--tinta); }
+.stockKind input { width: 20px; height: 20px; accent-color: var(--tinta); flex: none; }
+.stockKind > span { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.stockInput { max-width: 200px; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stockResult { margin: 0; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 12px; background: var(--fondo); color: var(--piedra); font-size: 14px; }
+.stockResult strong { color: var(--tinta); font-size: 16px; font-variant-numeric: tabular-nums; }
+.stockHead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.stockSummary { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.stockToday { margin: 0; flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 12px; background: var(--fondo); font-size: 12px; color: var(--piedra); }
+.stockToday strong { font-size: 18px; color: var(--tinta); font-variant-numeric: tabular-nums; }
+.stockUp { color: var(--ok); font-weight: 600; }

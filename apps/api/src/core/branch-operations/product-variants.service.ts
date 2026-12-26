@@ -329,6 +329,20 @@ export class ProductVariantsService {
              set price=excluded.price,is_available=true,available_quantity=excluded.available_quantity,updated_at=clock_timestamp()`,
           [p.tenantId, p.branchId, childId, price, g.currency, cell.stock],
         );
+        const before = existing?.stock ?? null;
+        if (before !== cell.stock)
+          await c.query(
+            `insert into public.stock_movements(tenant_id,branch_id,product_id,kind,delta,balance,actor_id)
+             values($1::uuid,$2::uuid,$3::uuid,'VARIANTS',$4,$5,$6::uuid)`,
+            [
+              p.tenantId,
+              p.branchId,
+              childId,
+              cell.stock - (before ?? 0),
+              cell.stock,
+              p.userId,
+            ],
+          );
         kept.add(childId);
       }
       // Combinations left out disappear from the store; the product row stays for order history.

@@ -210,3 +210,44 @@ test('store design: Admin «Tienda» uploads a logo, fixes the color and publish
     expect(errors).toEqual([]);
   });
 });
+
+/** I1 Inventario: a product created with stock, adjusted three ways, and its movement history. */
+test('inventory: initial stock, adjustments and movements', async ({ request }) => {
+  await withOperator(async ({ email, password }) => {
+    const platform = await platformLogin(request, email, password);
+    const { admin } = await newBusiness(request, platform);
+    const cfg = (path: string) => api(`/ops/branch-configuration${path}`);
+    const cat = (await (await request.post(cfg('/categories'), { headers: admin, data: { name: 'Poleras' } })).json()) as { id: string };
+    const base = { description: '', categoryId: cat.id, price: '45.00', available: true, presentations: [], reason: 'Alta del catálogo' };
+
+    expect((await request.post(cfg('/products'), { headers: admin, data: { ...base, requestId: randomUUID(), name: 'Polera mala', stock: -1 } })).status()).toBe(400);
+    const created = await request.post(cfg('/products'), { headers: admin, data: { ...base, requestId: randomUUID(), name: 'Polera básica', stock: 5 } });
+    expect(created.status(), await created.text()).toBe(201);
+    const { id } = (await created.json()) as { id: string };
+    const free = (await (await request.post(cfg('/products'), { headers: admin, data: { ...base, requestId: randomUUID(), name: 'Polera libre' } })).json()) as { id: string };
+
+    const list = async () => ((await (await request.get(cfg('/products'), { headers: admin })).json()) as { products: { id: string; stock: number | null }[] }).products;
+    expect((await list()).find((p) => p.id === id)?.stock).toBe(5);
+    expect((await list()).find((p) => p.id === free.id)?.stock).toBeNull();
+
+    const adjust = (data: unknown) => request.post(cfg(`/products/${id}/stock`), { headers: admin, data });
+    expect(await (await adjust({ kind: 'RECEIVED', quantity: 3, note: 'Llegó el proveedor' })).json()).toEqual({ stock: 8, changed: true });
+    const tooMuch = await adjust({ kind: 'LOSS', quantity: 9 });
+    expect(tooMuch.status()).toBe(409);
+    expect(await tooMuch.text()).toContain('No puedes restar más de las 8 unidades que tienes.');
+    expect(await (await adjust({ kind: 'LOSS', quantity: 1, note: 'Mancha en la tela' })).json()).toEqual({ stock: 7, changed: true });
+    expect(await (await adjust({ kind: 'COUNT', quantity: 6 })).json()).toEqual({ stock: 6, changed: true });
+    expect((await adjust({ kind: 'RECEIVED', quantity: 0 })).status()).toBe(400);
+    expect((await request.post(cfg(`/products/${free.id}/stock`), { headers: admin, data: { kind: 'LOSS', quantity: 1 } })).status()).toBe(409);
+
+    const history = (await (await request.get(cfg(`/products/${id}/stock-movements`), { headers: admin })).json()) as {
+      stock: number; movements: { kind: string; delta: number; balance: number; note: string | null; person: string | null }[];
+    };
+    expect(history.stock).toBe(6);
+    expect(history.movements.map((m) => [m.kind, m.delta, m.balance])).toEqual([['COUNT', -1, 6], ['LOSS', -1, 7], ['RECEIVED', 3, 8], ['INITIAL', 5, 5]]);
+    expect(history.movements[2]).toMatchObject({ note: 'Llegó el proveedor', person: 'Lia C.' });
+
+    expect(await (await adjust({ kind: 'UNTRACK' })).json()).toEqual({ stock: null, changed: true });
+    expect((await list()).find((p) => p.id === id)?.stock).toBeNull();
+  });
+});
