@@ -27,7 +27,7 @@ test('fleet signup: plan, base, first steps and the driver limit', async ({ page
   await page.goto('/vender');
   await page.getByRole('radio', { name: 'Una empresa de envíos' }).click();
   await expect(page.getByRole('heading', { name: 'Elige el plan de tu flota' })).toBeVisible();
-  await page.getByRole('radio', { name: /Flota chica/ }).click();
+  await page.getByRole('radio', { name: /^Flota chica/ }).click();
   await page.getByRole('button', { name: 'Continuar' }).click();
 
   await page.getByLabel('Nombre de la empresa').fill(name);
