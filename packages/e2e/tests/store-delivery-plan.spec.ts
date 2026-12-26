@@ -21,7 +21,7 @@ test('plan Tienda: own delivery, no FastPay drivers until the upgrade is paid', 
   await db.connect();
   try {
     const started = await request.post(api('/signup'), {
-      data: { plan: 'TIENDA', businessName: `Comida E2E ${stamp}`, category: 'COMIDA', city: 'Santa Cruz', subdomain: `e2ecomida${stamp}`, firstName: 'Lisbeth', lastName: 'Rojas', email: `e2e.comida.${stamp}@example.com`, password: 'clave1234', acceptTerms: true },
+      data: { plan: 'TIENDA', legalName: 'Lisbeth Rojas', taxId: '1023456789', businessName: `Comida E2E ${stamp}`, category: 'COMIDA', city: 'Santa Cruz', subdomain: `e2ecomida${stamp}`, firstName: 'Lisbeth', lastName: 'Rojas', email: `e2e.comida.${stamp}@example.com`, password: 'clave1234', acceptTerms: true },
     });
     expect(started.status(), await started.text()).toBe(201);
     const token = new URL(((await started.json()) as { devConfirmUrl: string }).devConfirmUrl).searchParams.get('token');

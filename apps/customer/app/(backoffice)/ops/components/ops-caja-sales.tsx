@@ -4,12 +4,13 @@ import { getSalesReport, type SaleRecord, type SalesReport } from '../../../../l
 import { formatMoney } from '../../../../lib/money';
 import { downloadXlsx } from '../../../../lib/xlsx';
 import { cajaToday } from './ops-caja-summary';
+import { OpsReceiptPanel } from './sale-receipt';
+import { FULFILLMENT, ORIGIN } from './sale-receipt-text';
 import w2 from './ops-w2.module.css';
 import s from './ops-caja-sales.module.css';
 
+// The report tells where the cash went; the receipt has its own shorter words.
 const PAYMENT: Record<string, string> = { QR: 'QR', CASH: 'Efectivo en Caja', DRIVER_CASH: 'Efectivo al repartidor' };
-const FULFILLMENT: Record<string, string> = { LOCAL: 'En el local', DELIVERY: 'Delivery', SHIPPING: 'Encomienda', PICKUP: 'Retiro en tienda' };
-const ORIGIN: Record<string, string> = { CAJA: 'Caja', ONLINE: 'Tienda en línea', LIVE: 'En vivo', TABLE: 'Mesa', COURIER: 'Solicitud de envío' };
 const RANGES = [['TODAY', 'Hoy'], ['YESTERDAY', 'Ayer'], ['WEEK', '7 días'], ['MONTH', 'Este mes'], ['CUSTOM', 'Elegir fechas']] as const;
 type Range = (typeof RANGES)[number][0];
 const NO_FILTERS = { payment: '', fulfillment: '', origin: '' };
@@ -31,7 +32,7 @@ function period(range: Range, today: string, from: string, to: string): [string,
 }
 
 /** R1 «Ventas» in Caja (design/web/fastpay-web.pen: Y0YvNg, rEy5x, dXeq7, ZAoOO). */
-export default function OpsCajaSales({ revision, live, tables, courier }: { revision: number; live: boolean; tables: boolean; courier: boolean }) {
+export default function OpsCajaSales({ revision, live, tables, courier, canSetUp }: { canSetUp: boolean; revision: number; live: boolean; tables: boolean; courier: boolean }) {
   const [today] = useState(cajaToday);
   const [range, setRange] = useState<Range>('TODAY');
   const [custom, setCustom] = useState({ from: today, to: today });
@@ -41,6 +42,8 @@ export default function OpsCajaSales({ revision, live, tables, courier }: { revi
   const [notice, setNotice] = useState<{ at: 'MORE' | 'FILE'; text: string } | null>(null);
   const [retry, setRetry] = useState(0);
   const [busy, setBusy] = useState<'' | 'MORE' | 'FILE'>('');
+  const [receipt, setReceipt] = useState<SaleRecord | null>(null);
+  const receiptButton = useRef<HTMLButtonElement | null>(null);
   const current = useRef('');
   // The pressed button may disappear: these keep the keyboard where the person was.
   const section = useRef<HTMLElement>(null);
@@ -160,7 +163,7 @@ export default function OpsCajaSales({ revision, live, tables, courier }: { revi
     {data && data.sales.length > 0 && <>
       <div ref={list} className={s.tableWrap} role="region" aria-label="Listado de ventas" tabIndex={0} data-loading={loading ? 'true' : undefined}>
         <table className={s.table} role="table">
-          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">{oneDay ? 'Hora' : 'Fecha'}</th><th role="columnheader" scope="col">Pedido</th><th role="columnheader" scope="col">Origen</th><th role="columnheader" scope="col">Entrega</th><th role="columnheader" scope="col">Pago</th><th role="columnheader" scope="col">Total</th></tr></thead>
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">{oneDay ? 'Hora' : 'Fecha'}</th><th role="columnheader" scope="col">Pedido</th><th role="columnheader" scope="col">Origen</th><th role="columnheader" scope="col">Entrega</th><th role="columnheader" scope="col">Pago</th><th role="columnheader" scope="col" className={s.amount}>Total</th><th role="columnheader" scope="col">Comprobante</th></tr></thead>
           <tbody role="rowgroup">{data.sales.map(sale => <tr key={sale.id} role="row">
             <td role="cell" className={s.when}>{!oneDay && <span>{shortDay(sale.day)}</span>}<span>{sale.time}</span></td>
             <th role="rowheader" scope="row" className={s.order}><strong>#{sale.orderNumber}</strong><small>{products(sale)}</small></th>
@@ -170,6 +173,7 @@ export default function OpsCajaSales({ revision, live, tables, courier }: { revi
             <td role="cell" className={s.amount}><strong>{formatMoney(sale.amount)}</strong>
               {sale.deliveryFee > 0 && <small>Envío {formatMoney(sale.deliveryFee)}</small>}
               {sale.refunded > 0 ? <small className={s.refund}>Devuelto {formatMoney(sale.refunded)}</small> : sale.cancelled && <small className={s.refund}>Cancelado, falta devolver</small>}</td>
+            <td role="cell" className={s.receipt}>{sale.origin !== 'COURIER' && <button type="button" className={w2.secondaryButton} aria-label={`Ver el comprobante del pedido #${sale.orderNumber}`} onClick={event => { receiptButton.current = event.currentTarget; setReceipt(sale); }}>Ver<span className={s.phone}> comprobante</span></button>}</td>
           </tr>)}</tbody>
         </table>
       </div>
@@ -177,5 +181,6 @@ export default function OpsCajaSales({ revision, live, tables, courier }: { revi
       {data.hasMore && <button type="button" className={w2.secondaryButton} disabled={busy !== '' || loading} aria-busy={busy === 'MORE'} onClick={() => void more()}>{busy === 'MORE' ? 'Cargando…' : 'Ver más ventas'}</button>}
       <p className={s.note}>El total incluye el envío cuando el cliente lo pagó.<br />El efectivo que cobra el repartidor no entra en el efectivo esperado de la caja.</p>
     </>}
+    {receipt && <OpsReceiptPanel orderId={receipt.id} orderNumber={receipt.orderNumber} canSetUp={canSetUp} onClose={() => { setReceipt(null); receiptButton.current?.focus(); }} />}
   </section>;
 }

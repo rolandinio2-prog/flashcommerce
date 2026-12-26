@@ -3,6 +3,8 @@ import { CashClosingService } from './cash-closing.service';
 import { CashSummaryController } from './cash-summary.controller';
 import { CashSummaryService } from './cash-summary.service';
 import { SalesReportService } from './sales-report.service';
+import { SaleReceiptController } from './sale-receipt.controller';
+import { SaleReceiptService } from './sale-receipt.service';
 import { OperationsModule } from '../core/operations/operations.module';
 import { Module } from '@nestjs/common';
 
@@ -35,6 +37,7 @@ import { Mailer } from '../signup/mailer';
   controllers: [
     CashClosingController,
     CashSummaryController,
+    SaleReceiptController,
     PaymentsController,
     OpsPaymentsController,
     BcpPaymentCallbackController,
@@ -47,6 +50,7 @@ import { Mailer } from '../signup/mailer';
     CashClosingService,
     CashSummaryService,
     SalesReportService,
+    SaleReceiptService,
     PaymentsService,
     PayoutVerificationService,
     SellerPlanService,

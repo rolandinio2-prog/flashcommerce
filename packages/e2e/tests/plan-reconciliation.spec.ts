@@ -14,7 +14,7 @@ test('plan payment with QR is reconciled against the statement of its day', asyn
   const api = (path: string) => `${env.apiUrl}/api/v1${path}`;
   const stamp = Date.now().toString(36);
   const started = await request.post(api('/signup'), {
-    data: { plan: 'TIENDA', businessName: `Concilia E2E ${stamp}`, category: 'ROPA', city: 'Santa Cruz', subdomain: `e2econ${stamp}`, firstName: 'Rosa', lastName: 'Vaca', email: `e2e.con.${stamp}@example.com`, password: 'clave1234', acceptTerms: true },
+    data: { plan: 'TIENDA', legalName: 'Lisbeth Rojas', taxId: '1023456789', businessName: `Concilia E2E ${stamp}`, category: 'ROPA', city: 'Santa Cruz', subdomain: `e2econ${stamp}`, firstName: 'Rosa', lastName: 'Vaca', email: `e2e.con.${stamp}@example.com`, password: 'clave1234', acceptTerms: true },
   });
   expect(started.status(), await started.text()).toBe(201);
   const token = new URL(((await started.json()) as { devConfirmUrl: string }).devConfirmUrl).searchParams.get('token');

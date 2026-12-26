@@ -44,6 +44,8 @@
 .features svg { color: var(--ok); }
 .form { display: flex; flex-direction: column; gap: 18px; }
 .row { display: flex; gap: 12px; }
+.legalData { display: grid; gap: 20px 16px; }
+@media (min-width: 768px) { .legalData { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .row > * { flex: 1; min-width: 0; }
 .field { display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; margin: 0; min-width: 0; }
 .field > span:first-child, .field legend { font-size: 13px; font-weight: 600; }

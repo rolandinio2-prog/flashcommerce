@@ -3,6 +3,7 @@ import { useEffect,useRef,useState } from 'react';
 import QRCode from 'react-qr-code';
 import { formatMoney } from '../../../../lib/money';
 import { confirmOperationalCashPayment,type FlashCart,type CreatedOrder,type OrderPaymentResponse } from '../../../../lib/flash-api';
+import { OpsSaleDone } from './sale-receipt';
 import { posCatalog,posCurrent,posNew,posItem,posCheckout,posQr,posPayment,type PosCatalog,type PosProduct } from '../../../../lib/ops-pos-api';
 
 const money=(v:number)=>formatMoney(v,'BOB');
@@ -13,7 +14,7 @@ export function restorePosProductFocus(trigger:HTMLButtonElement|null,fallback:H
 }
 /** The sale modes the business offers: only shops that serve on the premises get «Consumo en local». */
 export function posModes(dineIn:boolean):('DINE_IN'|'TAKEAWAY')[]{return dineIn?['DINE_IN','TAKEAWAY']:['TAKEAWAY'];}
-export default function OpsPosCheckout({onComplete,dineIn=false}:{onComplete:()=>Promise<void>;dineIn?:boolean}) {
+export default function OpsPosCheckout({onComplete,dineIn=false,canSetUp=false}:{onComplete:()=>Promise<void>;dineIn?:boolean;canSetUp?:boolean}) {
   const [catalog,setCatalog]=useState<PosCatalog|null>(null),[cart,setCart]=useState<FlashCart|null>(null),[order,setOrder]=useState<CreatedOrder|null>(null);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[search,setSearch]=useState(''),[category,setCategory]=useState('');
   const modes=posModes(dineIn);
@@ -22,6 +23,7 @@ export default function OpsPosCheckout({onComplete,dineIn=false}:{onComplete:()=
   const [review,setReview]=useState(false),[method,setMethod]=useState<'CASH'|'QR'>('CASH'),[received,setReceived]=useState(''),[cashReview,setCashReview]=useState(false);
   const [payment,setPayment]=useState<OrderPaymentResponse|null>(null),[change,setChange]=useState<number|null>(null);
   const lock=useRef(false),creationKey=useRef<string|null>(null),cashKey=useRef<string|null>(null),polling=useRef(false);
+  const unpaid=useRef<string|null>(null),paidTitle=useRef<HTMLHeadingElement>(null);
   const mounted=useRef(true),productDialog=useRef<HTMLDialogElement>(null),productTrigger=useRef<HTMLButtonElement|null>(null),productSearch=useRef<HTMLInputElement>(null);
   useEffect(()=>{const dialog=productDialog.current;if(selection&&!order&&dialog){dialog.showModal();dialog.querySelector<HTMLSelectElement>('select')?.focus();return()=>{if(dialog.open)dialog.close();};}},[selection,order]);
   useEffect(()=>{if(!selection&&!busy&&productTrigger.current){const trigger=productTrigger.current;productTrigger.current=null;restorePosProductFocus(trigger,productSearch.current);}},[selection,busy]);
@@ -33,6 +35,8 @@ export default function OpsPosCheckout({onComplete,dineIn=false}:{onComplete:()=
     const read=async()=>{if(polling.current)return;polling.current=true;try{const result=await posPayment(id);if(active){setPayment(result);if(result.order.paymentStatus==='PAID')await onComplete();}}catch(e){if(active)setError(e instanceof Error?e.message:'No pudimos verificar el pago.');}finally{polling.current=false;}};
     void read();const timer=setInterval(()=>void read(),5000);return()=>{active=false;clearInterval(timer);};
   },[order?.id,paid]);
+  // The button that confirmed the payment is gone: the result takes the focus. Not for a sale that was already paid.
+  useEffect(()=>{if(!order)return;if(!paid)unpaid.current=order.id;else if(unpaid.current===order.id){unpaid.current=null;paidTitle.current?.focus();}},[order?.id,paid]);
   async function run(action:()=>Promise<void>){if(lock.current)return;lock.current=true;setBusy(true);setError('');try{await action();}catch(e){setError(e instanceof Error?e.message:'No se pudo completar. Verifica el estado antes de intentar de nuevo.');}finally{lock.current=false;setBusy(false);}}
   async function recover(){const current=await posCurrent();setCart(current.cart);setOrder(current.order);if(current.order)setPayment(await posPayment(current.order.id));await onComplete();}
   async function newSale(){
@@ -59,8 +63,8 @@ export default function OpsPosCheckout({onComplete,dineIn=false}:{onComplete:()=
     setPayment({order:result.order,payment:result.payment});setChange(result.payment.cashChangeAmount??null);setCashReview(false);await onComplete();
   });}
   return <section className="mb-6 min-w-0" aria-labelledby="pos-title">
-    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 id="pos-title" className="sr-only">Nueva venta</h2><p className="text-sm text-[var(--piedra)]">Elige los productos que lleva el cliente.</p></div>
-      <button type="button" className={button} disabled={busy||!catalog} onClick={()=>void newSale()}>Empezar otra venta</button></div>
+    {paid?<h2 id="pos-title" className="sr-only">Nueva venta</h2>:<div className="flex flex-wrap items-center justify-between gap-3"><div><h2 id="pos-title" className="sr-only">Nueva venta</h2><p className="text-sm text-[var(--piedra)]">Elige los productos que lleva el cliente.</p></div>
+      <button type="button" className={button} disabled={busy||!catalog} onClick={()=>void newSale()}>Empezar otra venta</button></div>}
     {error&&<div role="alert" className="mt-4 rounded-[14px] bg-[var(--primario-suave)] p-4 text-[var(--primario-texto)]">{error}<button type="button" className={button+' mt-2 block'} disabled={busy} onClick={()=>void run(recover)}>Verificar estado</button></div>}
     {!cart&&!order&&<p className="mt-5">Pulsa Nueva venta para comenzar.</p>}
     {cart&&!order&&<div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_400px]">
@@ -89,9 +93,10 @@ export default function OpsPosCheckout({onComplete,dineIn=false}:{onComplete:()=
       {riceRequired&&<label className="mt-4 block">Arroz incluido<select className="w-full rounded-[12px] border p-3 text-base" value={rice} disabled={busy} onChange={e=>setRice(e.target.value as typeof rice)}><option value="">Elige el arroz</option><option value="WHITE">Blanco</option><option value="CHAUFA">Chaufa</option></select></label>}
       <button type="button" className={button+' mt-4 w-full border-0 bg-[var(--primario)] text-white'} disabled={busy||!chosen||(riceRequired&&!rice)} onClick={()=>void run(async()=>{if(chosen){setCart(await posItem(cart!.token,'add',{productId:chosen.id,quantity:1,riceChoice:rice}));setSelection(null);}})}>Agregar al pedido</button>
       <button type="button" className={button+' mt-2 w-full'} disabled={busy} onClick={()=>setSelection(null)}>Cancelar</button></div></dialog>}
-    {order&&<div className="mt-5 rounded-[20px] border border-[var(--linea)] bg-[var(--blanco)] p-5"><h3 className="text-xl font-bold">Pedido #{order.orderNumber}, {money(order.totals.total)}</h3><p>Productos registrados. {paid?'Pago confirmado.':'Pendiente de pago.'}</p>
+    {order&&paid&&<OpsSaleDone key={order.id} titleRef={paidTitle} orderId={order.id} orderNumber={String(order.orderNumber)} total={order.totals.total} change={change} canSetUp={canSetUp} busy={busy||!catalog} onNext={()=>void newSale()}/>}
+    {order&&!paid&&<div className="mt-5 rounded-[20px] border border-[var(--linea)] bg-[var(--blanco)] p-5"><h3 className="text-xl font-bold">Pedido #{order.orderNumber}, {money(order.totals.total)}</h3><p>Productos registrados. Pendiente de pago.</p>
       <div className="my-3 divide-y">{order.items.map((item,index)=><div key={index} className="flex flex-wrap justify-between gap-2 py-2"><span>{item.quantity} × {item.product.name}</span><strong>{money(item.lineTotal)}</strong></div>)}</div>
-      {paid?<div role="status" className="mt-4 rounded-[12px] bg-[var(--ok-suave)] p-4 text-[var(--ok)]">Pago confirmado. {change!==null&&`Cambio: ${money(change)}`} Ya puedes iniciar otra venta.</div>:<>
+      <>
         <div className="my-4 flex gap-3">{(['CASH','QR'] as const).map(v=><button type="button" key={v} className={button} disabled={busy} aria-pressed={method===v} onClick={()=>{setMethod(v);setCashReview(false);}}>{v==='CASH'?'Efectivo':'QR'}</button>)}</div>
         {method==='CASH'?<><label className="block">Efectivo recibido<input inputMode="decimal" className="mt-1 w-full max-w-sm rounded-[12px] border p-3 text-base" value={received} disabled={busy||cashReview} onChange={e=>setReceived(e.target.value)}/></label>{cashValid&&<p className="mt-2 font-bold">Cambio: {money(Math.round((cashAmount-order.totals.total)*100)/100)}</p>}
           {cashReview&&<p className="mt-3">Confirma únicamente después de recibir el dinero. El servidor comprobará cualquier QR pendiente antes de cobrar.</p>}
@@ -100,7 +105,7 @@ export default function OpsPosCheckout({onComplete,dineIn=false}:{onComplete:()=
           <button type="button" className={button+' mt-3'} disabled={busy} onClick={()=>void run(async()=>{const result=await posQr(order.id,phone);setPayment({order:result.order,payment:result.payment});})}>Generar o consultar QR</button>
           {payment?.payment?.qrPayload&&<div className="mt-4 max-w-xs rounded-[14px] border bg-[var(--blanco)] p-4">{payment.payment.qrContentType==='TEXT'?<QRCode value={payment.payment.qrPayload} size={220} style={{width:'100%',height:'auto'}}/>:payment.payment.qrContentType==='IMAGE_BASE64'&&<img alt="QR del pedido" src={`data:${payment.payment.qrMimeType};base64,${payment.payment.qrPayload}`} className="w-full"/>}</div>}<p className="mt-3">La confirmación se consulta automáticamente. Una captura no acredita el pago.</p>
         </>}
-      </>}
+      </>
     </div>}
   </section>;
 }

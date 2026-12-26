@@ -12,10 +12,11 @@ const sections: LegalSection[] = [
   ] },
   { title: "Qué datos guardamos", body: [
     "Cuando compras: tu nombre, tu celular y el detalle del pedido. Si pides envío, también la dirección y el punto en el mapa. Si es una encomienda, además tu número de carnet, para que puedas recogerla.",
+    "Cuando la tienda emite el comprobante de tu compra: el detalle de la venta y, si se los das, tu nombre y tu CI o NIT.",
     "Cuando creas una cuenta: tu nombre, tu celular y tu correo, al que te enviamos el código para ingresar. Si ingresas con Google o Apple, recibimos de ellos tu nombre, tu correo y un identificador de tu cuenta. Nunca vemos tu contraseña de Google ni de Apple.",
     "Cuando pagas con QR: el monto, la fecha y el estado del pago. No guardamos claves de tu banco ni datos de tarjetas.",
     "Cuando te devolvemos dinero: el banco, el número de cuenta, el titular y su documento.",
-    "Cuando creas una tienda: los datos del negocio y de la persona responsable, incluida la identificación y la cuenta bancaria que se usan para depositarte.",
+    "Cuando creas una tienda: los datos del negocio, incluidos la razón social y el NIT que salen en los comprobantes de tus ventas, y los de la persona responsable, con la identificación y la cuenta bancaria que se usan para depositarte.",
     "Si trabajas en una tienda o como repartidor: tu nombre, documento, contacto y, si recibes depósitos, tu cuenta bancaria.",
     "Cuando usas la app o la página: datos técnicos del dispositivo y de la conexión, y el identificador que permite enviarte avisos si los aceptas.",
   ] },

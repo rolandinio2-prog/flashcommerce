@@ -13,6 +13,12 @@ import { BUSINESS_CATEGORIES } from '../commerce/catalog/marketplace.service';
 import { DatabaseService } from '../core/database/database.service';
 import { StaffService } from '../core/staff/staff.service';
 import { addDays, todayIn } from '../platform/billing-rules';
+import {
+  DEFAULT_RECEIPT_FOOTER,
+  legalNameInput,
+  taxIdInput,
+} from '../payments/receipt-domain';
+import { saveReceiptSettings } from '../payments/sale-receipt.service';
 import { subdomainProblem } from '../platform/store-domains';
 import { Mailer } from './mailer';
 
@@ -30,6 +36,9 @@ export interface SignupInput {
   /** E6: a fleet's base address. */
   baseAddress?: unknown;
   businessName?: unknown;
+  /** CV1: stores only, for the header of their sale receipts. */
+  legalName?: unknown;
+  taxId?: unknown;
   category?: unknown;
   city?: unknown;
   subdomain?: unknown;
@@ -183,6 +192,8 @@ export class SignupService {
       150,
       fleet ? 'El nombre de la empresa' : 'El nombre del negocio',
     );
+    const legalName = fleet ? null : legalNameInput(input.legalName);
+    const taxId = fleet ? null : taxIdInput(input.taxId);
     const category = fleet ? 'OTROS' : input.category;
     if (
       typeof category !== 'string' ||
@@ -228,8 +239,9 @@ export class SignupService {
     const token = randomBytes(32).toString('base64url');
     await this.db.query(
       `insert into public.seller_signups (email, token_hash, expires_at, plan_code, business_name,
-         business_category, city, subdomain, first_name, last_name, password_hash, kind, base_address)
-       values ($1,$2, now() + make_interval(hours => $3), $4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+         business_category, city, subdomain, first_name, last_name, password_hash, kind, base_address,
+         legal_name, tax_id)
+       values ($1,$2, now() + make_interval(hours => $3), $4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
       [
         email,
         sha256(token),
@@ -244,6 +256,8 @@ export class SignupService {
         passwordHash,
         kind,
         baseAddress,
+        legalName,
+        taxId,
       ],
     );
     const link = `${(process.env.FLASH_CUSTOMER_URL || 'http://localhost:3000').replace(/\/$/, '')}/vender/confirmar?token=${token}`;
@@ -288,9 +302,12 @@ export class SignupService {
         password_hash: string;
         kind: string;
         base_address: string | null;
+        legal_name: string | null;
+        tax_id: string | null;
       }>(
         `select id::text, status, expires_at < now() as expired, tenant_id::text, plan_code, business_name,
-                business_category, subdomain, first_name, last_name, email, password_hash, kind, base_address
+                business_category, subdomain, first_name, last_name, email, password_hash, kind, base_address,
+                legal_name, tax_id
            from public.seller_signups where token_hash=$1 for update`,
         [tokenHash],
       );
@@ -343,6 +360,19 @@ export class SignupService {
           s.base_address,
         ],
       );
+      if (s.legal_name && s.tax_id)
+        await saveReceiptSettings(
+          client,
+          tenantId,
+          {
+            legalName: s.legal_name,
+            taxId: s.tax_id,
+            phone: null,
+            footer: DEFAULT_RECEIPT_FOOTER,
+            paper: 'ROLL_80',
+          },
+          null,
+        );
       // E6: a fleet starts with its profile (out of the directory until it turns it on).
       if (s.kind === 'FLEET')
         await client.query(
