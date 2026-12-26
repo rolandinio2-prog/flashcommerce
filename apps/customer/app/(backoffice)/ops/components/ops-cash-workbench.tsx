@@ -9,10 +9,12 @@ import s from './ops-w2.module.css';
 const mode = (order: OperationalOrder) => ({DINE_IN: 'En el local', TAKEAWAY: 'Para llevar', PICKUP: 'Recoger programado', DELIVERY: 'Envío'}[order.orderType] ?? order.orderType);
 
 /** W2 «Ops, caja»: orders to collect on the left, the selected one on the right. */
-export default function OpsCashWorkbench({orders, canCollect, busy, onCollect}: {
+export default function OpsCashWorkbench({orders, canCollect, busy, onCollect, focusId = null}: {
   orders: OperationalOrder[]; canCollect: boolean; busy: boolean; onCollect: (order: OperationalOrder) => void;
+  /** The order chosen from its card in Pedidos («Cobrar en Caja»). */
+  focusId?: string | null;
 }) {
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(focusId);
   const pending = orders.filter(order => order.orderType !== 'DELIVERY' && !['PAID', 'NOT_REQUIRED', 'REFUNDED'].includes(order.paymentStatus) && !['CANCELLED', 'COMPLETED'].includes(order.status));
   const order = pending.find(row => row.id === selected) ?? null;
   return <section aria-labelledby="cash-workbench-title" className={s.cashGrid}>

@@ -386,6 +386,7 @@ export default function OpsOrdersClient({
   );
   // Other pages (Seguimiento) link to a section with /ops?tab=CASH and similar. This client
   // mounts only after the staff session loaded in the browser, so reading the URL here is safe.
+  const [cashFocus, setCashFocus] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<OpsTab>(() => {
     if (typeof window === "undefined") return "ORDERS";
     const tab = new URLSearchParams(window.location.search).get("tab");
@@ -726,18 +727,20 @@ export default function OpsOrdersClient({
                         operationalDelivery !== null &&
                         busyHandoffDeliveryId === operationalDelivery?.id;
 
-                      // In the panel these stay fixed at the bottom; on the card they follow the order.
-                      const cashButton = canOperateCash && canReceiveCashPayment(order) && (
-                            <button
-                              type="button"
-                              disabled={busyOrderId !== null || cashBusy}
-                              onClick={() => openCashPayment(order)}
-                              className="mt-3 w-full rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-900 transition hover:bg-emerald-100 disabled:opacity-50"
-                            >
-                              {order.paymentStatus === "AWAITING_CONFIRMATION"
-                                ? "Cobrar en efectivo y anular el QR"
-                                : "Cobrar en efectivo"}
-                            </button>
+                      // Money is collected only in Caja; the card tells whoever prepares it that the payment is missing.
+                      const cashButton = canReceiveCashPayment(order) && (
+                            <div className="mt-3 rounded-xl border border-[var(--linea)] bg-[var(--fondo)] px-4 py-3">
+                              <p className="text-sm font-semibold text-[var(--tinta)]">Falta el pago. Se cobra en Caja.</p>
+                              {canOperateCash && capabilities?.permissions.includes("payments.read") && (
+                                <button
+                                  type="button"
+                                  onClick={() => { setCashFocus(order.id); setActiveTab("CASH"); }}
+                                  className="mt-2 min-h-11 w-full rounded-xl border border-[var(--linea)] bg-[var(--blanco)] px-4 text-sm font-bold text-[var(--tinta)] transition hover:bg-[var(--fondo)]"
+                                >
+                                  Cobrar en Caja
+                                </button>
+                              )}
+                            </div>
                           );
                       const action = storeOnTheWay ? (
                             <>
@@ -1180,7 +1183,7 @@ export default function OpsOrdersClient({
               </div>
             </div>
             {capabilities.permissions.includes('orders.create') && <OpsPosCheckout onComplete={async()=>{setCashSummaryRevision(value=>value+1);await loadOrders();}} />}
-            <OpsCashWorkbench orders={orders} canCollect={canOperateCash} busy={cashBusy || busyOrderId !== null} onCollect={openCashPayment} />
+            <OpsCashWorkbench key={cashFocus ?? "none"} focusId={cashFocus} orders={orders} canCollect={canOperateCash} busy={cashBusy || busyOrderId !== null} onCollect={openCashPayment} />
             <OpsCashPanel key={cashSummaryRevision} canReconcile={capabilities.permissions.includes("payments.reconcile")} />
           </>
         ) : activeTab === "TABLES" && capabilities?.permissions.includes("tables.read") && offers(capabilities, "DINE_IN") ? (

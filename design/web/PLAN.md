@@ -777,3 +777,11 @@ Pedido del usuario: en la tienda de ropa, y en cualquier otra, la misma barra fl
 - Estados que no se dibujaron: al arrastrar y con el punto fuera de la vista se usan los de la app de clientes (WAE5d, Wa8Ng y W9Vcs, en design/app/PLAN.md). Al arrastrar, «Guardar ubicación» queda desactivado. «Dirección completa» no se rellena sola: la escribe la tienda.
 - Término: en Administración se dice «punto»; en la app de clientes, «marca».
 - Validador: APROBADO CON OBSERVACIONES. Se corrigieron el radio, el color del mapa y el largo de línea de la ayuda.
+
+## W2. El cobro en efectivo solo en Caja (2026-12-26)
+
+Decisión del usuario en el ciclo de pruebas de Boutique Lisbeth: el dinero entra en la caja física, así que quien prepara los pedidos no cobra.
+
+- La tarjeta del pedido en Pedidos ya no tiene «Cobrar en efectivo». Muestra «Falta el pago. Se cobra en Caja.» a todos, y a quien puede cobrar le agrega «Cobrar en Caja», que abre Caja con ese pedido elegido.
+- El cobro sigue igual en Caja: «Por cobrar», «Revisar cobro» y la misma ventana.
+- Desvío: cambio chico sobre la pantalla W2 aprobada, sin lote nuevo en Pencil; el aviso usa los tokens de la tarjeta.
