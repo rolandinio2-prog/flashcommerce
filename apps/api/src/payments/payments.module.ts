@@ -2,6 +2,7 @@ import { CashClosingController } from './cash-closing.controller';
 import { CashClosingService } from './cash-closing.service';
 import { CashSummaryController } from './cash-summary.controller';
 import { CashSummaryService } from './cash-summary.service';
+import { SalesReportService } from './sales-report.service';
 import { OperationsModule } from '../core/operations/operations.module';
 import { Module } from '@nestjs/common';
 
@@ -45,6 +46,7 @@ import { Mailer } from '../signup/mailer';
   providers: [
     CashClosingService,
     CashSummaryService,
+    SalesReportService,
     PaymentsService,
     PayoutVerificationService,
     SellerPlanService,

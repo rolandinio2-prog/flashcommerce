@@ -1,0 +1,68 @@
+/* R1 «Ventas» in Caja (design/web/fastpay-web.pen: Y0YvNg, rEy5x, dXeq7, ZAoOO). Tokens come from ops-w2 .shell. */
+.sales { display: flex; flex-direction: column; gap: 16px; align-items: stretch; min-width: 0; }
+.sales:focus { outline: none; }
+.sales > button { align-self: flex-start; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.ranges { display: flex; flex-wrap: wrap; gap: 2px; padding: 4px; border: 1px solid var(--linea); border-radius: 14px; background: var(--blanco); }
+.ranges button { min-height: 44px; min-width: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--tinta); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+.ranges button:hover { background: var(--fondo); }
+.ranges button[aria-pressed="true"] { background: var(--tinta); color: var(--blanco); font-weight: 600; }
+.sales .download { padding: 0 16px; }
+.download { display: inline-flex; align-items: center; gap: 8px; }
+.download svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.summary { display: grid; gap: 12px; }
+.card { background: var(--blanco); border: 1px solid var(--linea); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.card h2 { margin: 0; font-size: 13px; font-weight: 400; color: var(--piedra); }
+.card dl { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.card dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; }
+.card dt { min-width: 0; }
+.card dd { margin: 0; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.total { white-space: nowrap; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.detail { font-size: 12px; color: var(--piedra); }
+.card .refund { font-size: 12px; font-weight: 500; }
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.filter { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; flex: 1 1 140px; max-width: 200px; }
+.filter select, .filter input { min-height: 44px; width: 100%; padding: 0 12px; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); color: var(--tinta); font-size: 14px; font-weight: 400; }
+.filter select[data-active="true"] { border: 2px solid var(--tinta); padding: 0 11px; font-weight: 600; }
+.filter input[aria-invalid="true"] { border-color: var(--primario); }
+.clear { min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: var(--primario-texto); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.tableWrap { background: var(--blanco); border: 1px solid var(--linea); border-radius: 14px; overflow-x: auto; }
+.summary[data-loading="true"], .tableWrap[data-loading="true"] { opacity: .6; }
+.table { width: 100%; min-width: 700px; border-collapse: collapse; font-size: 14px; text-align: left; }
+.table thead th { height: 40px; padding: 0 10px; background: var(--fondo); color: var(--piedra); font-size: 12px; font-weight: 500; }
+.table tbody th { font-weight: 400; }
+.table td, .table tbody th { height: 60px; padding: 8px 10px; border-top: 1px solid var(--linea); vertical-align: middle; }
+.table th:first-child, .table td:first-child { padding-left: 16px; }
+.table th:last-child, .table td:last-child { padding-right: 16px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.table th:nth-child(2) { width: 30%; }
+.table th:nth-child(n+3), .table td:nth-child(n+3) { white-space: nowrap; }
+.table strong { font-weight: 600; }
+.table small { display: block; font-size: 12px; color: var(--piedra); overflow-wrap: anywhere; }
+.table td.when { font-size: 13px; color: var(--piedra); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.when span { display: block; }
+.when span + span { font-size: 12px; }
+.refund, .table small.refund { color: var(--primario-texto); }
+.empty { background: var(--blanco); border: 1px solid var(--linea); border-radius: 20px; padding: 48px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: 14px; color: var(--piedra); }
+.empty p { margin: 0; }
+.empty .emptyTitle { font-size: 16px; font-weight: 600; color: var(--tinta); }
+.note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--piedra); }
+.hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (min-width: 768px) { .summary { grid-template-columns: minmax(max-content, 7fr) minmax(0, 11fr) minmax(0, 11fr); } }
+@media (max-width: 1279px) { .wide { display: none; } }
+@media (min-width: 1280px) { .summary { grid-template-columns: 240px minmax(0, 1fr) minmax(0, 1fr); } }
+@media (min-width: 1280px) { .ranges button { padding: 0 14px; } }
+/* Phone: each sale is a card, so the total, the payment and the delivery are seen without scrolling sideways. */
+@media (max-width: 639px) {
+  .filter { max-width: none; }
+  .ranges button { padding: 0 8px; }
+  .table { display: block; min-width: 0; }
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table tbody { display: block; }
+  .table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(45%); grid-template-areas: "order amount" "payment fulfillment" "origin when"; gap: 8px 12px; padding: 12px 16px; border-top: 1px solid var(--linea); }
+  .table tbody tr:first-child { border-top: 0; }
+  .table tbody tr > *:nth-child(n) { width: auto; height: auto; padding: 0; border: 0; }
+  .table tbody .amount small { white-space: normal; }
+  .order { grid-area: order; } .amount { grid-area: amount; } .payment { grid-area: payment; }
+  .fulfillment { grid-area: fulfillment; text-align: right; } .origin { grid-area: origin; } .when { grid-area: when; text-align: right; }
+}
+@media (pointer: coarse) { .filter select, .filter input { font-size: 16px; } }

@@ -2365,6 +2365,27 @@ export interface CashSummary {
 export function getCashSummary(date: string): Promise<CashSummary> {
  return apiRequest<CashSummary>('/api/v1/ops/payments/summary?date='+encodeURIComponent(date), {cache:'no-store'});
 }
+/** R1 «Ventas» in Caja: paid orders of a period, with how each was paid and handed over. */
+export interface SaleRecord {
+  id: string; orderNumber: string; day: string; time: string; amount: number; deliveryFee: number; refunded: number;
+  cancelled: boolean; tableCode: string | null; payment: string; fulfillment: string; origin: string; seller: string | null;
+  items: { name: string; quantity: number }[];
+}
+export interface SalesReport {
+  from: string; to: string;
+  total: { count: number; amount: number; refunded: number; refundedCount: number };
+  byPayment: { code: string; count: number; amount: number }[];
+  byFulfillment: { code: string; count: number; amount: number }[];
+  sales: SaleRecord[];
+  hasMore: boolean;
+}
+export function getSalesReport(query: { from: string; to: string; payment: string; fulfillment: string; origin: string; offset?: number; all?: boolean }, signal?: AbortSignal) {
+  const params = new URLSearchParams({ from: query.from, to: query.to });
+  for (const name of ['payment', 'fulfillment', 'origin'] as const) if (query[name]) params.set(name, query[name]);
+  if (query.offset) params.set('offset', String(query.offset));
+  if (query.all) params.set('all', '1');
+  return apiRequest<SalesReport>('/api/v1/ops/payments/sales?' + params.toString(), { cache: 'no-store', signal });
+}
 export function reconcileCashSummaryOrder(orderNumber: string): Promise<unknown> {
  return apiRequest('/api/v1/ops/payments/'+encodeURIComponent(orderNumber)+'/reconcile', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
 }

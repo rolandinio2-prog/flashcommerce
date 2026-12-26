@@ -72,6 +72,31 @@ test('cancelling an order paid by QR returns everything to the customer', async 
     const cooking = await order(true);
     const unpaid = await order(false);
 
+    // R1 «Ventas» in Caja: only what was paid, how, and the return once it is registered.
+    const sales = async (query = '') => {
+      const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/La_Paz' }).format(new Date());
+      const res = await page.request.get(api(`/ops/payments/sales?from=${today}&to=${today}${query}`), { headers });
+      expect(res.status(), await res.text()).toBe(200);
+      return (await res.json()) as { total: object; byPayment: object[]; byFulfillment: object[]; sales: { id: string }[]; hasMore: boolean };
+    };
+    const sold = await sales();
+    expect(sold).toMatchObject({
+      total: { count: 2, amount: 100, refunded: 0, refundedCount: 0 },
+      byPayment: [{ code: 'QR', count: 2, amount: 100 }],
+      byFulfillment: [{ code: 'DELIVERY', count: 2, amount: 100 }],
+      hasMore: false,
+    });
+    expect(sold.sales.find((o) => o.id === unpaid.id)).toBeUndefined();
+    expect(sold.sales.find((o) => o.id === paid.id)).toMatchObject({ amount: 50, deliveryFee: 10, origin: 'ONLINE', cancelled: false, items: [{ name: 'Jugo E2E', quantity: 2 }] });
+    expect((await sales('&payment=CASH')).total).toMatchObject({ count: 0, amount: 0 });
+    expect((await page.request.get(api('/ops/payments/sales?from=2026-01-02&to=2026-01-01'), { headers })).status()).toBe(400);
+    expect((await request.get(api('/ops/payments/sales?from=2026-01-01&to=2026-01-01'))).status()).toBe(401);
+    await page.goto('/ops?tab=CASH');
+    await page.getByRole('tab', { name: 'Ventas', exact: true }).click();
+    await expect(page.getByRole('row', { name: new RegExp(`#${paid.number}.*Tienda en línea.*Delivery.*QR.*Bs 50`) })).toBeVisible();
+    const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Descargar para Excel' }).click()]);
+    expect(file.suggestedFilename()).toMatch(/^ventas-.*\.xlsx$/);
+
     // Only an order paid by QR offers it.
     await page.goto('/ops');
     await page.getByRole('button', { name: `Ver el pedido #${unpaid.number}`, exact: true }).click();
@@ -135,6 +160,8 @@ test('cancelling an order paid by QR returns everything to the customer', async 
     await form.getByLabel('Número de cuenta').fill('4011223358');
     await form.getByRole('button', { name: 'Registrar devolución' }).click();
     await expect(page.getByText(/^Devolución registrada, Bs 50/)).toBeVisible();
+
+    expect((await sales()).total).toMatchObject({ count: 2, amount: 100, refunded: 50, refundedCount: 1 });
 
     const ledger = await db.query<{ kind: string; total: string }>('select kind, sum(amount)::text as total from public.tenant_ledger_entries where order_id=$1 group by kind', [paid.id]);
     const sum = Object.fromEntries(ledger.rows.map((r) => [r.kind, Number(r.total)]));
