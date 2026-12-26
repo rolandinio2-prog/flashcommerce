@@ -174,7 +174,7 @@ test('the proof belongs to one phone and one use, and a deleted buyer starts aga
       `insert into public.fastpay_customers (first_name, last_name, phone_normalized, phone_verified_at, terms_version, terms_accepted_at)
        values ('Ana','Rojas',$1,now(),'e2e',now())`, [phone]);
   const post = (path: string, data: object = {}) => page.request.post(`/api/v1/account/oauth/${path}`, { headers: { Origin: env.baseUrl }, data });
-  const profile = { firstName: 'Ana', lastName: 'Rojas', acceptTerms: true, termsVersion: '2026-12-23', marketing: false };
+  const profile = { firstName: 'Ana', lastName: 'Rojas', acceptTerms: true, termsVersion: '2026-12-26', marketing: false };
   const prove = async (phone: string) => {
     const sent = await post('code', { ...profile, phone });
     expect(sent.status(), await sent.text()).toBe(200);
