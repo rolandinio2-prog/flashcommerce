@@ -9,7 +9,7 @@ import { env } from '../support/env';
  * commission: the order leaves the balance of the business at zero.
  */
 test('cancelling an order paid by QR returns everything to the customer', async ({ page, request }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(150_000);
   const api = (path: string) => `${env.apiUrl}/api/v1${path}`;
   const stamp = Date.now().toString(36);
   const headers = { Origin: env.baseUrl };
@@ -18,7 +18,7 @@ test('cancelling an order paid by QR returns everything to the customer', async 
   const orderIds: string[] = [];
   try {
     const started = await request.post(api('/signup'), {
-      data: { plan: 'TIENDA', businessName: `Cancela E2E ${stamp}`, category: 'COMIDA', city: 'Santa Cruz', subdomain: `e2ecancela${stamp}`, firstName: 'Lisbeth', lastName: 'Rojas', email: `e2e.cancela.${stamp}@example.com`, password: 'clave1234', acceptTerms: true },
+      data: { plan: 'TIENDA', legalName: 'Lisbeth Rojas', taxId: '1023456789', businessName: `Cancela E2E ${stamp}`, category: 'COMIDA', city: 'Santa Cruz', subdomain: `e2ecancela${stamp}`, firstName: 'Lisbeth', lastName: 'Rojas', email: `e2e.cancela.${stamp}@example.com`, password: 'clave1234', acceptTerms: true },
     });
     expect(started.status(), await started.text()).toBe(201);
     const token = new URL(((await started.json()) as { devConfirmUrl: string }).devConfirmUrl).searchParams.get('token');
@@ -97,6 +97,26 @@ test('cancelling an order paid by QR returns everything to the customer', async 
     const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Descargar para Excel' }).click()]);
     expect(file.suggestedFilename()).toMatch(/^ventas-.*\.xlsx$/);
 
+    // CV1 «Comprobante de venta»: numbered by branch, issued once, and it keeps the data of that moment.
+    const receipt = (id: string) => api(`/ops/payments/sales/${id}/receipt`);
+    expect((await page.request.get(receipt(unpaid.id), { headers })).status()).toBe(404);
+    expect((await request.get(receipt(paid.id))).status()).toBe(401);
+    expect(await (await page.request.get(receipt(paid.id), { headers })).json()).toMatchObject({ number: null, ready: true, store: { legalName: 'Lisbeth Rojas', taxId: '1023456789' }, sale: { total: 50, totalInWords: 'Cincuenta 00/100 bolivianos', deliveryFee: 10 } });
+    await page.getByRole('button', { name: `Ver el comprobante del pedido #${paid.number}` }).click();
+    const sheet = page.getByRole('dialog', { name: /^Comprobante/ });
+    await sheet.getByLabel('CI o NIT (opcional)').fill('6234519');
+    const [pdf] = await Promise.all([page.waitForEvent('download'), sheet.getByRole('button', { name: 'Descargar PDF' }).click()]);
+    expect(pdf.suggestedFilename()).toBe('comprobante-000001.pdf');
+    await expect(page.getByRole('dialog', { name: 'Comprobante N.º 000001' }).getByText('Este documento no es una factura.')).toBeVisible();
+    await sheet.getByRole('button', { name: 'Cerrar el comprobante' }).click();
+    const settings = { legalName: 'Otra Razón S.R.L.', taxId: '555666777', phone: '', footer: '', paper: 'LETTER' };
+    expect((await page.request.put(api('/ops/payments/receipt-settings'), { headers, data: { ...settings, taxId: 'abc' } })).status()).toBe(400);
+    expect((await page.request.put(api('/ops/payments/receipt-settings'), { headers, data: settings })).status()).toBe(200);
+    // Two tills at once get the same receipt.
+    const both = await Promise.all([1, 2].map(() => page.request.post(receipt(cooking.id), { headers, data: { customerName: 'Ana' } })));
+    for (const r of both) expect(await r.json()).toMatchObject({ number: '000002', store: { taxId: '555666777' }, customer: { name: 'Ana', document: null } });
+    expect(await (await page.request.post(receipt(paid.id), { headers, data: { customerDocument: '999999' } })).json()).toMatchObject({ number: '000001', store: { taxId: '1023456789' }, customer: { document: '6234519' } });
+
     // Only an order paid by QR offers it.
     await page.goto('/ops');
     await page.getByRole('button', { name: `Ver el pedido #${unpaid.number}`, exact: true }).click();
@@ -131,6 +151,7 @@ test('cancelling an order paid by QR returns everything to the customer', async 
     const set = (s: string, id = cooking.id) => db.query('update public.orders set status=$2 where id=$1', [id, s]);
     await set('PREPARING');
     await as('CASHIER');
+    expect((await page.request.put(api('/ops/payments/receipt-settings'), { headers, data: settings })).status()).toBe(403);
     const refused = await status('CANCELLED');
     expect(refused.status(), await refused.text()).toBe(403);
     await as('ADMIN');
@@ -162,6 +183,8 @@ test('cancelling an order paid by QR returns everything to the customer', async 
     await expect(page.getByText(/^Devolución registrada, Bs 50/)).toBeVisible();
 
     expect((await sales()).total).toMatchObject({ count: 2, amount: 100, refunded: 50, refundedCount: 1 });
+
+    expect(await (await page.request.get(receipt(paid.id), { headers })).json()).toMatchObject({ number: '000001', refund: { amount: 50, remaining: 0 } });
 
     const ledger = await db.query<{ kind: string; total: string }>('select kind, sum(amount)::text as total from public.tenant_ledger_entries where order_id=$1 group by kind', [paid.id]);
     const sum = Object.fromEntries(ledger.rows.map((r) => [r.kind, Number(r.total)]));

@@ -86,6 +86,9 @@ export const CLEAN_ORDERS = `with ${MINE},
   holds as (
     update public.live_hold_orders set customer_name='${GONE_NAME}', customer_phone='${GONE_PHONE}'
      where order_id in (select id from over) returning 1),
+  receipts as (
+    update public.sale_receipts set customer_name=null, customer_document=null
+     where order_id in (select id from over) returning 1),
   notices as (delete from public.push_order_subscriptions where order_id in (select id from over) returning 1)
   select count(*)::int as orders from orders`;
 

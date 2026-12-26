@@ -1184,9 +1184,9 @@ export default function OpsOrdersClient({
             </div>} />
             <div id="caja-panel" role="tabpanel" aria-labelledby={cajaTab === "SALES" ? "caja-tab-ventas" : cajaTab === "SALE" ? "caja-tab-venta" : "caja-tab-cobrar"}>
               {cajaTab === "SALES"
-                ? <OpsCajaSales revision={cashSummaryRevision} live={capabilities.products?.includes("LIVE") ?? false} tables={offers(capabilities, "DINE_IN")} courier={(capabilities.products?.includes("DELIVERY") ?? true) && capabilities.permissions.includes("courier.read")} />
+                ? <OpsCajaSales canSetUp={operator.role === "ADMIN"} revision={cashSummaryRevision} live={capabilities.products?.includes("LIVE") ?? false} tables={offers(capabilities, "DINE_IN")} courier={(capabilities.products?.includes("DELIVERY") ?? true) && capabilities.permissions.includes("courier.read")} />
                 : cajaTab === "SALE" && capabilities.permissions.includes('orders.create')
-                ? <OpsPosCheckout dineIn={offers(capabilities, "DINE_IN")} onComplete={async()=>{setCashSummaryRevision(value=>value+1);await loadOrders();}} />
+                ? <OpsPosCheckout canSetUp={operator.role === "ADMIN"} dineIn={offers(capabilities, "DINE_IN")} onComplete={async()=>{setCashSummaryRevision(value=>value+1);await loadOrders();}} />
                 : <OpsCashWorkbench key={cashFocus ?? "none"} focusId={cashFocus} orders={orders} canCollect={canOperateCash} busy={cashBusy || busyOrderId !== null} onCollect={openCashPayment} />}
             </div>
           </>

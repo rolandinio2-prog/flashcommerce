@@ -2386,6 +2386,33 @@ export function getSalesReport(query: { from: string; to: string; payment: strin
   if (query.all) params.set('all', '1');
   return apiRequest<SalesReport>('/api/v1/ops/payments/sales?' + params.toString(), { cache: 'no-store', signal });
 }
+/** CV1 «Comprobante de venta»: `number` is null until it is issued. */
+export type ReceiptPaper = 'ROLL_80' | 'LETTER';
+export interface ReceiptStore { name: string; legalName: string | null; taxId: string | null; branchName: string; address: string | null; phone: string | null; footer: string | null; logoUrl: string | null }
+export interface ReceiptSettings { store: ReceiptStore; paper: ReceiptPaper; ready: boolean }
+export interface SaleReceipt {
+  orderId: string; number: string | null; issuedAt: string | null; paper: ReceiptPaper; ready: boolean; store: ReceiptStore; cancelled: boolean;
+  sale: {
+    orderNumber: string; paidAt: string; payment: string; fulfillment: string; origin: string; seller: string | null; tableCode: string | null;
+    items: { name: string; quantity: number; unitPrice: number; total: number }[];
+    subtotal: number; discount: number; deliveryFee: number; total: number; totalInWords: string; received: number | null; change: number | null;
+  };
+  customer: { name: string | null; document: string | null };
+  refund: { amount: number; date: string | null; items: { name: string; quantity: number }[]; remaining: number } | null;
+}
+const receiptPath = (orderId: string) => `/api/v1/ops/payments/sales/${encodeURIComponent(orderId)}/receipt`;
+export function getSaleReceipt(orderId: string, signal?: AbortSignal) {
+  return apiRequest<SaleReceipt>(receiptPath(orderId), { cache: 'no-store', signal });
+}
+export function issueSaleReceipt(orderId: string, input: { customerName: string; customerDocument: string }) {
+  return apiRequest<SaleReceipt>(receiptPath(orderId), { method: 'POST', body: JSON.stringify(input) });
+}
+export function getReceiptSettings(signal?: AbortSignal) {
+  return apiRequest<ReceiptSettings>('/api/v1/ops/payments/receipt-settings', { cache: 'no-store', signal });
+}
+export function saveReceiptSettings(input: { legalName: string; taxId: string; phone: string; footer: string; paper: ReceiptPaper }) {
+  return apiRequest<ReceiptSettings>('/api/v1/ops/payments/receipt-settings', { method: 'PUT', body: JSON.stringify(input) });
+}
 export function reconcileCashSummaryOrder(orderNumber: string): Promise<unknown> {
  return apiRequest('/api/v1/ops/payments/'+encodeURIComponent(orderNumber)+'/reconcile', {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
 }
@@ -2513,7 +2540,7 @@ export interface SignupPlan { code: SignupPlanCode; name: string; description: s
 export interface SignupPlans { currency: string; trialDays: number; plans: SignupPlan[] }
 export interface SubdomainCheck { subdomain: string; available: boolean; problem?: string; suggestion?: string }
 export interface SignupInput {
-  plan: SignupPlanCode; kind?: SignupKind; businessName: string; category?: BusinessCategory; city: string; subdomain?: string; baseAddress?: string;
+  plan: SignupPlanCode; kind?: SignupKind; businessName: string; legalName?: string; taxId?: string; category?: BusinessCategory; city: string; subdomain?: string; baseAddress?: string;
   firstName: string; lastName: string; email: string; password: string; acceptTerms: boolean;
 }
 export interface SignupConfirmed { businessName: string; tenantCode: string; branchCode: string; userCode: string; email: string; kind?: SignupKind }

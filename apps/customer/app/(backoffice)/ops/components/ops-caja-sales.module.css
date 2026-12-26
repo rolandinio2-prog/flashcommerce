@@ -33,7 +33,10 @@
 .table tbody th { font-weight: 400; }
 .table td, .table tbody th { height: 60px; padding: 8px 10px; border-top: 1px solid var(--linea); vertical-align: middle; }
 .table th:first-child, .table td:first-child { padding-left: 16px; }
-.table th:last-child, .table td:last-child { padding-right: 16px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.table th:last-child, .table td:last-child { padding-right: 16px; text-align: right; white-space: nowrap; }
+.table .amount { text-align: right; font-variant-numeric: tabular-nums; }
+.receipt button { padding: 0 16px; }
+.phone { display: none; }
 .table th:nth-child(2) { width: 30%; }
 .table th:nth-child(n+3), .table td:nth-child(n+3) { white-space: nowrap; }
 .table strong { font-weight: 600; }
@@ -58,11 +61,12 @@
   .table { display: block; min-width: 0; }
   .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .table tbody { display: block; }
-  .table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(45%); grid-template-areas: "order amount" "payment fulfillment" "origin when"; gap: 8px 12px; padding: 12px 16px; border-top: 1px solid var(--linea); }
+  .table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(45%); grid-template-areas: "order amount" "payment fulfillment" "origin when" "receipt receipt"; gap: 8px 12px; padding: 12px 16px; border-top: 1px solid var(--linea); }
   .table tbody tr:first-child { border-top: 0; }
   .table tbody tr > *:nth-child(n) { width: auto; height: auto; padding: 0; border: 0; }
   .table tbody .amount small { white-space: normal; }
   .order { grid-area: order; } .amount { grid-area: amount; } .payment { grid-area: payment; }
   .fulfillment { grid-area: fulfillment; text-align: right; } .origin { grid-area: origin; } .when { grid-area: when; text-align: right; }
+  .receipt { grid-area: receipt; } .receipt:empty { display: none; } .receipt button { width: 100%; } .phone { display: inline; }
 }
 @media (pointer: coarse) { .filter select, .filter input { font-size: 16px; } }

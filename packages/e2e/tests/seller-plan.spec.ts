@@ -10,7 +10,7 @@ test('seller plan: trial, plan change and one month paid with QR', async ({ page
   const api = (path: string) => `${env.apiUrl}/api/v1${path}`;
   const stamp = Date.now().toString(36);
   const started = await request.post(api('/signup'), {
-    data: { plan: 'TIENDA', businessName: `Plan E2E ${stamp}`, category: 'ROPA', city: 'Santa Cruz', subdomain: `e2eplan${stamp}`, firstName: 'Lisbeth', lastName: 'Rojas', email: `e2e.plan.${stamp}@example.com`, password: 'clave1234', acceptTerms: true },
+    data: { plan: 'TIENDA', legalName: 'Lisbeth Rojas', taxId: '1023456789', businessName: `Plan E2E ${stamp}`, category: 'ROPA', city: 'Santa Cruz', subdomain: `e2eplan${stamp}`, firstName: 'Lisbeth', lastName: 'Rojas', email: `e2e.plan.${stamp}@example.com`, password: 'clave1234', acceptTerms: true },
   });
   expect(started.status(), await started.text()).toBe(201);
   const token = new URL(((await started.json()) as { devConfirmUrl: string }).devConfirmUrl).searchParams.get('token');

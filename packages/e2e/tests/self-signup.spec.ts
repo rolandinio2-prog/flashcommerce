@@ -37,6 +37,9 @@ test('self signup: plan, business, account, email confirmation and first login',
 
   // Step 2: the address follows the name until the seller edits it, and is checked live.
   await page.getByLabel('Nombre del negocio').fill(`Tienda E2E ${stamp}`);
+  await page.getByLabel('Razón social').fill('Lisbeth Rojas');
+  await page.getByLabel('NIT', { exact: true }).fill('102-3456789');
+  await expect(page.getByLabel('NIT', { exact: true })).toHaveValue('1023456789');
   await page.getByRole('button', { name: 'Ropa y moda' }).click();
   await page.getByLabel('Dirección de tu tienda').fill(subdomain);
   await expect(page.getByText('Disponible')).toBeVisible();
@@ -90,7 +93,12 @@ test('self signup: plan, business, account, email confirmation and first login',
 
   // The same email cannot open a second store.
   const again = await request.post(api('/signup'), {
-    data: { plan: 'TIENDA', businessName: 'Otra', category: 'ROPA', city: 'La Paz', subdomain: `${subdomain}b`, firstName: 'L', lastName: 'R', email, password: 'clave1234', acceptTerms: true },
+    data: { plan: 'TIENDA', legalName: 'Lisbeth Rojas', taxId: '1023456789', businessName: 'Otra', category: 'ROPA', city: 'La Paz', subdomain: `${subdomain}b`, firstName: 'L', lastName: 'R', email, password: 'clave1234', acceptTerms: true },
   });
   expect(again.status()).toBe(409);
+  // A store always gives its NIT.
+  const withoutTaxId = await request.post(api('/signup'), {
+    data: { plan: 'TIENDA', businessName: 'Otra', legalName: 'Otra S.R.L.', category: 'ROPA', city: 'La Paz', subdomain: `${subdomain}c`, firstName: 'L', lastName: 'R', email: `x.${email}`, password: 'clave1234', acceptTerms: true },
+  });
+  expect(withoutTaxId.status()).toBe(400);
 });

@@ -857,3 +857,33 @@ Pedido del ciclo de pruebas de Boutique Lisbeth: un listado de ventas con report
 
 ### Cierre de caja con efectivo del repartidor (2026-12-26)
 - Decisión del usuario: el efectivo que cobra el repartidor no bloquea «Cerrar caja». La API lo separa como `DRIVER_CASH`; no entra en el efectivo esperado y sí en «Ventas de hoy», igual que en la pestaña «Ventas».
+
+## CV1. Comprobante de venta (2026-12-26), aprobado por el usuario
+
+Pedido del ciclo de pruebas de Boutique Lisbeth: un comprobante con los datos de la empresa y el detalle de la venta. Página «CV1 Comprobante de venta» (vPZoC).
+
+- Documentos: rollo de 80 mm jzH2d, rollo con devolución KfAdi y hoja carta aJ56c. Se imprimen en negro.
+- Pantallas: `Administración, comprobante` H1nZ9y, `Administración, comprobante, faltan datos` t22uFi, `Caja, venta cobrada` pBoDZ y `Caja, ventas, ver comprobante` az1Gz.
+- Alta de la tienda, en `fastpay-marketplace.pen`: Tsofy (celular) e IQA4D (computadora), con razón social y NIT.
+- Decisión del usuario: todas las tiendas tienen NIT, así que razón social y NIT son obligatorios.
+- Se llama «Comprobante de venta» y dice «Este documento no es una factura». La factura fiscal necesita un sistema autorizado por Impuestos y queda para otra etapa. Un contador revisa la leyenda.
+- Solo ventas pagadas. Número correlativo por sucursal. Guarda una copia de los datos de la tienda: los emitidos no cambian. Una devolución se marca, no se borra.
+
+### Notas de validación
+- 2026-12-26: RECHAZADO y corregido: hoja carta en negro, otra venta para el rollo con devolución, precio del pantalón (Bs 40), cifras del día en Caja, titular del alta, mensaje vacío en la vista previa y alto de H1nZ9y. También: total después de la devolución, pestañas completas de Administración y un solo título «Vista previa».
+- 2026-12-26, segunda revisión: APROBADO CON OBSERVACIONES. Corregido: «Total después de la devolución» y la barra lateral de la cajera sin Administración.
+- Sin dibujar, se resuelven en el código: rollo con envío, nombres y precios largos, panel de una venta devuelta y error al imprimir.
+
+### CV1, paso a código (2026-12-26), rama feat/sales-receipt
+- Migración 20261231002900: `tenant_receipt_settings`, `branch_receipt_counters`, `sale_receipts`, y razón social y NIT en `seller_signups`.
+- API: `GET/PUT ops/payments/receipt-settings` (guardar, solo ADMIN) y `GET/POST ops/payments/sales/:orderId/receipt`. Emitir dos veces devuelve el mismo comprobante. El monto en letras lo escribe la API.
+- Código: `sale-receipt.tsx` (documento, impresión, venta cobrada y panel), `sale-receipt-pdf.ts` y `lib/receipt-pdf.ts` (PDF sin librerías), `admin-receipt.tsx`, alta en `seller-signup.tsx`.
+- El número se asigna al imprimir o descargar por primera vez, no al cobrar. El PDF siempre es hoja carta; al imprimir se usa el formato de la tienda.
+- Un pedido cancelado sin comprobante ya no lo puede emitir. Una solicitud de envío no lleva comprobante.
+- Estados que no se dibujaron: panel de una venta sin emitir (pide los datos del cliente), pedido cancelado sin devolver, cajero sin acceso para completar los datos, logo en gris, varias hojas en carta.
+- Desvío: el PDF usa Helvetica, la fuente que trae todo lector, y recuadros rectos.
+- Desvío: el panel dice «emitido el 26/12/2026, 17:25» en vez de «hoy a las».
+- Privacidad: al eliminar la cuenta del comprador se borran su nombre y su documento de los comprobantes. El texto cambió a la versión 2026-12-27.
+- Pendiente de decidir: que el comprador vea su comprobante en el seguimiento (sin dibujar).
+- Validación del código: RECHAZADO por 5 fallos, corregidos (foco del panel al reintentar, foco al confirmar el cobro, contraste de los ejemplos, «Reintentar» en Administración y aviso del NIT incompleto).
+- Desvío: en Administración, la vista previa de la hoja carta es una miniatura, no se lee.

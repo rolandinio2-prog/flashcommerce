@@ -1,0 +1,14 @@
+/* CV1 «Administración, comprobante» (design/web/fastpay-web.pen: H1nZ9y, t22uFi). Tokens come from ops-w2 .shell. */
+@media (min-width: 1180px) { .layout { grid-template-columns: minmax(0, 1fr) 382px; } }
+.pair { display: grid; gap: 12px; align-items: start; }
+@media (min-width: 560px) { .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.address { display: flex; flex-direction: column; gap: 2px; font-size: 14px; overflow-wrap: anywhere; }
+.papers { display: flex; flex-wrap: wrap; gap: 4px; width: fit-content; margin-top: 6px; padding: 4px; border: 1px solid var(--linea); border-radius: 14px; }
+.papers label { position: relative; display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; }
+.papers input { position: absolute; opacity: 0; pointer-events: none; }
+.papers label:has(input:checked) { background: var(--tinta); color: var(--blanco); }
+.papers label:has(input:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.preview { align-items: center; gap: 16px; padding: 20px; }
+.previewTitle { align-self: stretch; margin: 0; font-size: 16px; font-weight: 600; }
+.empty { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.layout input { font-weight: 400; }

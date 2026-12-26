@@ -49,6 +49,9 @@ export default function SellerSignup() {
   const [baseAddress, setBaseAddress] = useState("");
   const fleet = kind === "FLEET";
   const [businessName, setBusinessName] = useState("");
+  // CV1: the header of the sale receipts. Every store has a NIT.
+  const [legalName, setLegalName] = useState("");
+  const [taxId, setTaxId] = useState("");
   const [category, setCategory] = useState<BusinessCategory | null>(null);
   const [city, setCity] = useState(CITIES[0]);
   const [address, setAddress] = useState<string | null>(null);
@@ -85,9 +88,10 @@ export default function SellerSignup() {
   const chosen = catalog?.plans.find((p) => p.code === plan);
   const passwordOk = password.length >= 8 && /[A-Za-z]/.test(password) && /\d/.test(password);
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+  const taxIdOk = /^\d{5,15}$/.test(taxId);
   const step2Ok = fleet
     ? businessName.trim().length > 1 && baseAddress.trim().length > 4
-    : businessName.trim().length > 1 && !!category && !!current?.available;
+    : businessName.trim().length > 1 && legalName.trim().length > 1 && taxIdOk && !!category && !!current?.available;
   const step3Ok = firstName.trim() && lastName.trim() && emailOk && passwordOk;
   const [termsError, setTermsError] = useState(false);
   const emailError = error && /correo/i.test(error) ? error : null;
@@ -100,7 +104,7 @@ export default function SellerSignup() {
       const who = { firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim(), password, acceptTerms: terms };
       const r = fleet
         ? await startSignup({ plan, kind, businessName: businessName.trim(), city, baseAddress: baseAddress.trim(), ...who })
-        : await startSignup({ plan, kind, businessName: businessName.trim(), category: category!, city, subdomain, ...who });
+        : await startSignup({ plan, kind, businessName: businessName.trim(), legalName: legalName.trim(), taxId, category: category!, city, subdomain, ...who });
       setSent(r); setStep(4);
     } catch (e) { setError(message(e)); } finally { setBusy(false); }
   }
@@ -170,6 +174,16 @@ export default function SellerSignup() {
                 </label>
               </>
             ) : (<>
+            <div className={s.legalData}>
+              <label className={s.field}><span>Razón social</span>
+                <input aria-label="Razón social" value={legalName} maxLength={150} autoComplete="off" aria-describedby="legal-name-help" onChange={(e) => setLegalName(e.target.value)} />
+                <span id="legal-name-help" className={s.help}>Como figura en tu NIT.</span>
+              </label>
+              <label className={s.field}><span>NIT</span>
+                <input aria-label="NIT" value={taxId} maxLength={15} inputMode="numeric" autoComplete="off" aria-invalid={taxId.length > 0 && taxId.length < 5} aria-describedby="tax-id-help" onChange={(e) => setTaxId(e.target.value.replace(/\D/g, ""))} />
+                <span id="tax-id-help" className={taxId && !taxIdOk ? s.bad : s.help}>{taxId && !taxIdOk ? "El NIT lleva solo números, de 5 a 15." : "Sale en los comprobantes de tus ventas."}</span>
+              </label>
+            </div>
             <fieldset className={s.field}><legend>Rubro</legend>
               <div className={s.chips}>
                 {RUBRO_ORDER.map((c) => <button key={c} type="button" aria-pressed={category === c} className={s.chip} onClick={() => setCategory(c)}>{RUBROS[c].label}</button>)}

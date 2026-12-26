@@ -26,6 +26,7 @@ import AdminProductsSection from "./admin-products-section";
 import AdminStoreDesign from "./admin-store-design";
 import AdminFirstSteps from "./admin-first-steps";
 import AdminPayouts from "./admin-payouts";
+import AdminReceipt from "./admin-receipt";
 import AdminPlan from "./admin-plan";
 import AdminTeam, { type TeamTab } from "./admin-team";
 import AdminContacts from "./admin-contacts";
@@ -33,13 +34,14 @@ import AdminPromotions from "./admin-promotions";
 import { useStorePromotions } from "@/lib/store-promotions";
 import s from "./admin.module.css";
 
-type Section = "catalog" | "products" | "store" | "branch" | "delivery" | "fleet" | "team" | "contacts" | "promotions" | "payouts" | "plan" | "settlements" | "tests";
+type Section = "catalog" | "products" | "store" | "branch" | "receipt" | "delivery" | "fleet" | "team" | "contacts" | "promotions" | "payouts" | "plan" | "settlements" | "tests";
 
 const SECTIONS: { id: Section; label: string; adminOnly: boolean }[] = [
   { id: "catalog", label: "Catálogo", adminOnly: true },
   { id: "products", label: "Productos y precios", adminOnly: true },
   { id: "store", label: "Tienda", adminOnly: true },
   { id: "branch", label: "Sucursal", adminOnly: true },
+  { id: "receipt", label: "Comprobante", adminOnly: true },
   { id: "delivery", label: "Envíos", adminOnly: true },
   { id: "fleet", label: "Clientes", adminOnly: true },
   { id: "team", label: "Equipo", adminOnly: false },
@@ -158,7 +160,7 @@ export default function AdminHomeClient() {
 
   // E6: a delivery company has DELIVERY without COMMERCE: no catalog, store, contacts or promotions.
   const sells = capabilities?.products?.includes("COMMERCE") ?? true;
-  const STORE_ONLY: Section[] = ["catalog", "products", "store", "contacts", "promotions", "tests"];
+  const STORE_ONLY: Section[] = ["catalog", "products", "store", "receipt", "contacts", "promotions", "tests"];
   const sections = SECTIONS.filter((x) => (sells || !STORE_ONLY.includes(x.id)) && (!x.adminOnly || isAdmin) && (x.id !== "tests" || testsEnabled) && (x.id !== "promotions" || promotionsOn) && (x.id !== "fleet" || hasDrivers));
   const current: Section = section && sections.some((x) => x.id === section) ? section : sections[0].id;
   const teamTab: TeamTab = !isAdmin ? "drivers" : hasDrivers ? team ?? "operators" : "operators";
@@ -203,6 +205,7 @@ export default function AdminHomeClient() {
             <AdminBranchLocationPanel hasDrivers={hasDrivers} tenantCode={user.tenantCode} branchCode={user.branchCode} />
           </div>
         )}
+        {current === "receipt" && <AdminReceipt key={"receipt:" + user.tenantCode + ":" + user.branchCode} onOpenBranch={() => go("branch")} />}
         {current === "fleet" && <AdminFleetClients key={"fleet:" + user.tenantCode} onEditZones={() => go("delivery")} />}
         {current === "delivery" && <><AdminDeliveryZones key={"delivery:" + user.tenantCode + ":" + user.branchCode} onOpenLocation={() => go("branch")} onOpenPlan={() => { setPlanDrivers(true); go("plan"); }} />{offers(capabilities, "SHIPPING") && <AdminShipping key={"shipping:" + user.tenantCode + ":" + user.branchCode} />}</>}
         {current === "team" && (

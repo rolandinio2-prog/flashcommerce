@@ -44,7 +44,7 @@ test('payout verification: send, correction, resend and approval', async ({ page
   const subdomain = `e2ecobros${stamp}`;
   const name = `Cobros E2E ${stamp}`;
   const started = await request.post(api('/signup'), {
-    data: { plan: 'TIENDA', businessName: name, category: 'ROPA', city: 'Santa Cruz', subdomain, firstName: 'Lisbeth', lastName: 'Rojas', email: `e2e.cobros.${stamp}@example.com`, password: 'clave1234', acceptTerms: true },
+    data: { plan: 'TIENDA', legalName: 'Lisbeth Rojas', taxId: '1023456789', businessName: name, category: 'ROPA', city: 'Santa Cruz', subdomain, firstName: 'Lisbeth', lastName: 'Rojas', email: `e2e.cobros.${stamp}@example.com`, password: 'clave1234', acceptTerms: true },
   });
   expect(started.status(), await started.text()).toBe(201);
   const token = new URL(((await started.json()) as { devConfirmUrl: string }).devConfirmUrl).searchParams.get('token');
