@@ -123,3 +123,48 @@
 .cashNote { margin-top: 12px; font-size: 13px; color: var(--piedra); }
 .cashButton { margin-top: 20px; width: 100%; min-height: 56px; border: 0; border-radius: 12px; background: var(--primario); color: var(--blanco); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
 .cashButton:disabled { opacity: .5; }
+
+/* W2b «Caja» (design/web/fastpay-web.pen, page «W2b Caja»: w51WWY, uB9oW, i7bFQ, oPucG, R0aXM). */
+.cajaHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.cajaFigures { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.figure { background: var(--blanco); border: 1px solid var(--linea); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 4px; text-align: left; font: inherit; color: var(--tinta); min-width: 0; }
+.figure[data-warn="true"] { background: var(--primario-suave); border-color: var(--primario-suave); color: var(--primario-texto); cursor: pointer; }
+.figureLabel { font-size: 13px; color: var(--piedra); }
+.figure[data-warn="true"] .figureLabel, .figure[data-warn="true"] .figureDetail { color: var(--primario-texto); }
+.figureAmount { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.figureDetail { font-size: 12px; color: var(--piedra); }
+.cajaTabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.cajaTab { min-height: 44px; padding: 0 20px; border-radius: 14px; border: 1px solid var(--linea); background: var(--blanco); color: var(--tinta); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.cajaTab[aria-selected="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--blanco); }
+.secondaryButton { min-height: 44px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--linea); background: var(--blanco); color: var(--tinta); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.secondaryButton:disabled, .primaryButton:disabled { opacity: .5; cursor: default; }
+.primaryButton { min-height: 48px; padding: 0 18px; border-radius: 14px; border: 0; background: var(--primario); color: var(--blanco); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.closedNote { font-size: 13px; color: var(--ok); font-weight: 600; }
+.reviewBox { background: var(--blanco); border: 1px solid var(--linea); border-radius: 20px; padding: 16px 20px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
+.reviewRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; border-top: 1px solid var(--linea); font-size: 14px; }
+.veil { position: fixed; inset: 0; background: rgb(20 24 32 / 40%); display: grid; place-items: center; padding: 16px; z-index: 50; }
+.dialog { width: min(500px, 100%); max-height: 90dvh; overflow: auto; background: var(--blanco); border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 16px; color: var(--tinta); }
+.dialogStep { font-size: 13px; color: var(--piedra); margin: 0; }
+.dialogTitle { font-size: 22px; font-weight: 700; margin: 0; }
+.dialogHelp { font-size: 14px; color: var(--piedra); line-height: 1.5; margin: 0; }
+.fieldLabel { font-size: 14px; font-weight: 600; display: flex; flex-direction: column; gap: 6px; }
+.moneyField { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 16px; border-radius: 12px; border: 2px solid var(--tinta); }
+.moneyField span { font-size: 18px; color: var(--piedra); }
+.moneyField input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; background: transparent; }
+.textArea { min-height: 80px; padding: 14px; border-radius: 12px; border: 1px solid var(--linea); font: inherit; font-size: 16px; resize: vertical; }
+.accounts { border: 1px solid var(--linea); border-radius: 14px; padding: 4px 16px; margin: 0; }
+.accounts div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; font-size: 14px; }
+.accounts div + div { border-top: 1px solid var(--linea); }
+.accounts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.difference { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 14px; background: var(--primario-suave); color: var(--primario-texto); font-weight: 600; }
+.difference[data-ok="true"] { background: var(--ok-suave); color: var(--ok); }
+.difference strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+.dialogActions { display: flex; gap: 12px; }
+.dialogActions > button { flex: 1; min-height: 48px; }
+.dialogError { font-size: 14px; color: var(--primario-texto); background: var(--primario-suave); border-radius: 12px; padding: 12px 14px; margin: 0; }
+.cashLayout { display: grid; gap: 16px; }
+.cashDetail .primaryButton { width: 100%; min-height: 52px; margin-top: 20px; font-size: 16px; }
+@media (min-width: 1024px) { .cashLayout { grid-template-columns: 340px minmax(0, 1fr); } }
+@media (min-width: 1280px) { .cashLayout { grid-template-columns: 420px minmax(0, 1fr); } }
+.moneyField:focus-within { outline: 2px solid var(--primario); outline-offset: 2px; }
+.dialogTitle:focus { outline: none; }

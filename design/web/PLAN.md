@@ -785,3 +785,25 @@ Decisión del usuario en el ciclo de pruebas de Boutique Lisbeth: el dinero entr
 - La tarjeta del pedido en Pedidos ya no tiene «Cobrar en efectivo». Muestra «Falta el pago. Se cobra en Caja.» a todos, y a quien puede cobrar le agrega «Cobrar en Caja», que abre Caja con ese pedido elegido.
 - El cobro sigue igual en Caja: «Por cobrar», «Revisar cobro» y la misma ventana.
 - Desvío: cambio chico sobre la pantalla W2 aprobada, sin lote nuevo en Pencil; el aviso usa los tokens de la tarjeta.
+## W2b. Caja rediseñada (2026-12-26), por aprobar
+
+Página «W2b Caja» (CVr5G). Guía: Square POS (grilla y carrito en vivo), Shopify POS (sesión con fondo y cierre ciego), Loyverse (resumen del turno).
+
+- `Caja, por cobrar` w51WWY: encabezado con fondo de cambio y «Cerrar caja», cuatro cifras del día («Por revisar» solo si hay algo), pestañas, lista y detalle con «Cobrar con QR» y «Cobrar en efectivo», «Movimientos de hoy».
+- `Caja, nueva venta` uB9oW: buscador, categorías, grilla de productos y carrito fijo con cantidades y total.
+- `Caja, cerrar caja, contar` i7bFQ: conteo ciego; el esperado se ve después.
+- `Caja, cerrar caja, resultado` oPucG: fondo, efectivo, debería haber, contado y diferencia; explicación obligatoria si no coincide.
+- `Caja, por cobrar, 1024` R0aXM.
+- Fuera del lote: ingresos y retiros de efectivo (falta API). La franja muestra el nombre del componente.
+
+### Notas de validación
+- 2026-12-26: APROBADO CON OBSERVACIONES. Corregido: chips de categoría a 44 px, texto de la cifra a 1024 («Fondo y efectivo»), mismo orden de botones de cobro en las dos pestañas (QR a la izquierda, efectivo principal a la derecha, sin monto en la etiqueta), «Cerrar caja» igual en todo el flujo, hora con ancho fijo en «Movimientos de hoy». Queda: espacio libre en el detalle a 1440 (botones anclados abajo).
+
+### W2b, paso a código (2026-12-26)
+- Aprobado por el usuario el 2026-12-26 (las 5 pantallas).
+- Código: `ops-caja-summary.tsx` (encabezado, cifras, pagos por revisar), `ops-caja-close-dialog.tsx` (cierre en dos pasos, conteo ciego), pestañas en `ops-orders-client.tsx`, `ops-cash-workbench.tsx` y `ops-pos-checkout.tsx` con el nuevo estilo. Se quitaron `ops-cash-panel.tsx` y `ops-cash-closing.tsx`.
+- Desvío: no se muestra el fondo de cambio. El cierre de la API compara solo el efectivo de las ventas y no guarda el fondo; el conteo pide dejarlo aparte.
+- Desvío: sin «Movimientos de hoy». La API no lista los cobros del día uno por uno.
+- Desvío: sin «Cobrar con QR» en «Por cobrar». El QR de caja solo sirve para las ventas de mostrador; un pedido en línea se paga con QR desde el enlace del cliente.
+- Desvío: el resumen es solo del día; ya no se consulta otra fecha desde Caja.
+- Desvío: «Nueva venta» conserva su flujo (revisar pedido, modalidad, nombre) dentro del nuevo diseño; el carrito no cobra directo desde la grilla.

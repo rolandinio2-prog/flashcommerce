@@ -18,8 +18,8 @@ import {
   type StaffSessionUser,
 } from "../../../../lib/flash-api";
 
-import OpsCashPanel from './ops-cash-panel';
-import OpsCashWorkbench from './ops-cash-workbench';
+import OpsCajaSummary from './ops-caja-summary';
+import OpsCashWorkbench, { cashPending } from './ops-cash-workbench';
 import OpsCashProducts from './ops-cash-products';
 import { canReceiveCashPayment, cashOrderFingerprint } from './ops-cash-eligibility';
 import OpsTablesPanel from "./ops-tables-panel";
@@ -387,6 +387,16 @@ export default function OpsOrdersClient({
   // Other pages (Seguimiento) link to a section with /ops?tab=CASH and similar. This client
   // mounts only after the staff session loaded in the browser, so reading the URL here is safe.
   const [cashFocus, setCashFocus] = useState<string | null>(null);
+  const [cajaTab, setCajaTab] = useState<"COLLECT" | "SALE">("COLLECT");
+  const cajaTabKeys = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    const next = event.currentTarget.id === "caja-tab-cobrar" ? "caja-tab-venta" : "caja-tab-cobrar";
+    const target = document.getElementById(next);
+    if (!target) return;
+    event.preventDefault();
+    setCajaTab(next === "caja-tab-venta" ? "SALE" : "COLLECT");
+    target.focus();
+  };
   const [activeTab, setActiveTab] = useState<OpsTab>(() => {
     if (typeof window === "undefined") return "ORDERS";
     const tab = new URLSearchParams(window.location.search).get("tab");
@@ -734,7 +744,7 @@ export default function OpsOrdersClient({
                               {canOperateCash && capabilities?.permissions.includes("payments.read") && (
                                 <button
                                   type="button"
-                                  onClick={() => { setCashFocus(order.id); setActiveTab("CASH"); }}
+                                  onClick={() => { setCashFocus(order.id); setCajaTab("COLLECT"); setActiveTab("CASH"); }}
                                   className="mt-2 min-h-11 w-full rounded-xl border border-[var(--linea)] bg-[var(--blanco)] px-4 text-sm font-bold text-[var(--tinta)] transition hover:bg-[var(--fondo)]"
                                 >
                                   Cobrar en Caja
@@ -1145,21 +1155,9 @@ export default function OpsOrdersClient({
         <div className="pb-4">
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-green-900">
             <div>
-              <p className="font-bold">
-                Cobro en efectivo registrado del pedido #{cashReceipt.orderNumber}
+              <p className="font-bold tabular-nums" role="status">
+                Cobraste {formatMoney(cashReceipt.total, cashReceipt.currency)} del pedido #{cashReceipt.orderNumber}. Cambio: {formatMoney(cashReceipt.change, cashReceipt.currency)}.
               </p>
-
-              <p className="mt-1 text-sm tabular-nums">
-                Total {formatMoney(cashReceipt.total, cashReceipt.currency)}, recibido{" "}
-                {formatMoney(cashReceipt.received, cashReceipt.currency)}, cambio{" "}
-                {formatMoney(cashReceipt.change, cashReceipt.currency)}
-              </p>
-
-              {cashReceipt.transactionId && (
-                <p className="mt-1 text-xs text-green-700">
-                  Transacción: {cashReceipt.transactionId}
-                </p>
-              )}
             </div>
 
             <button
@@ -1176,15 +1174,16 @@ export default function OpsOrdersClient({
       <div>
         {activeTab === "CASH" && capabilities?.permissions.includes("payments.read") ? (
           <>
-            <div className={s.head}>
-              <div>
-                <h1 className={s.title}>Caja</h1>
-                <p className={s.subtitle}>Cobra los pedidos del local y registra ventas en el mostrador.</p>
-              </div>
+            <OpsCajaSummary revision={cashSummaryRevision} canReconcile={capabilities.permissions.includes("payments.reconcile")} onChanged={() => void loadOrders()} />
+            <div className={s.cajaTabs} role="tablist" aria-label="Caja">
+              <button type="button" role="tab" id="caja-tab-cobrar" aria-controls="caja-panel" aria-selected={cajaTab === "COLLECT"} tabIndex={cajaTab === "COLLECT" ? 0 : -1} onKeyDown={cajaTabKeys} className={s.cajaTab} onClick={() => setCajaTab("COLLECT")}>Por cobrar, {cashPending(orders).length}</button>
+              {capabilities.permissions.includes('orders.create') && <button type="button" role="tab" id="caja-tab-venta" aria-controls="caja-panel" aria-selected={cajaTab === "SALE"} tabIndex={cajaTab === "SALE" ? 0 : -1} onKeyDown={cajaTabKeys} className={s.cajaTab} onClick={() => setCajaTab("SALE")}>Nueva venta</button>}
             </div>
-            {capabilities.permissions.includes('orders.create') && <OpsPosCheckout onComplete={async()=>{setCashSummaryRevision(value=>value+1);await loadOrders();}} />}
-            <OpsCashWorkbench key={cashFocus ?? "none"} focusId={cashFocus} orders={orders} canCollect={canOperateCash} busy={cashBusy || busyOrderId !== null} onCollect={openCashPayment} />
-            <OpsCashPanel key={cashSummaryRevision} canReconcile={capabilities.permissions.includes("payments.reconcile")} />
+            <div id="caja-panel" role="tabpanel" aria-labelledby={cajaTab === "SALE" ? "caja-tab-venta" : "caja-tab-cobrar"}>
+              {cajaTab === "SALE" && capabilities.permissions.includes('orders.create')
+                ? <OpsPosCheckout onComplete={async()=>{setCashSummaryRevision(value=>value+1);await loadOrders();}} />
+                : <OpsCashWorkbench key={cashFocus ?? "none"} focusId={cashFocus} orders={orders} canCollect={canOperateCash} busy={cashBusy || busyOrderId !== null} onCollect={openCashPayment} />}
+            </div>
           </>
         ) : activeTab === "TABLES" && capabilities?.permissions.includes("tables.read") && offers(capabilities, "DINE_IN") ? (
           <OpsTablesPanel
