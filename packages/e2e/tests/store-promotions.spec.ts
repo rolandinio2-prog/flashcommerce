@@ -92,6 +92,8 @@ test('store promotions: checkout permission, send, failure and BAJA', async ({ p
     await expect.poll(async () => {
       await page.getByRole('button', { name: 'Volver a promociones' }).click();
       await page.getByRole('button', { name: new RegExp(offer) }).click();
+      // The detail loads after the click: counting before would always read 0.
+      await expect(page.getByRole('heading', { name: offer })).toBeVisible({ timeout: 15_000 });
       return page.getByText('El número no tiene WhatsApp. No se descontó del cupo.').count();
     }, { timeout: 90_000, intervals: [3_000] }).toBe(1);
     await expect(page.getByRole('row', { name: /QA Promociones/ }).getByText('Entregado')).toBeVisible();
