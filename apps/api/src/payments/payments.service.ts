@@ -542,12 +542,12 @@ export class PaymentsService {
 
       if (outcomeUnknown) {
         throw new ServiceUnavailableException(
-          'QR payment creation requires reconciliation',
+          'No sabemos si el banco generó el QR. Espera unos minutos y vuelve a abrir tu pedido antes de intentarlo otra vez.',
         );
       }
 
       throw new ServiceUnavailableException(
-        'QR payment provider is not available',
+        'No pudimos generar el QR. Inténtalo de nuevo en unos minutos o elige otra forma de pago.',
       );
     }
   }

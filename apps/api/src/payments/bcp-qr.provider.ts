@@ -454,7 +454,9 @@ export class BcpQrProvider implements PaymentProvider {
 
             if (statusCode < 200 || statusCode >= 300) {
               fail(
-                new BadGatewayException('BCP QR service rejected the request'),
+                new BadGatewayException(
+                  `BCP QR service rejected the request (HTTP ${statusCode})`,
+                ),
               );
 
               return;

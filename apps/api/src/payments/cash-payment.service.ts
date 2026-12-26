@@ -702,7 +702,7 @@ export class CashPaymentService {
 
     if ('reconciliationRequired' in cashResult) {
       throw new ServiceUnavailableException(
-        'QR cancellation requires reconciliation before cash payment',
+        'Estamos confirmando con el banco el QR anterior. Espera unos minutos antes de pagar en efectivo.',
       );
     }
 
