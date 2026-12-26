@@ -208,7 +208,7 @@ El área tiene su propio documento en `design/web/fastpay-web.pen` y en `design/
 - Desvío: en la tarjeta del límite, el botón nombra el plan más barato donde cabe uno más; un encargado (sin acceso a Mi plan) ve «Pide a un administrador que cambie el plan».
 - Desvío: con Flota grande no hay plan más grande; la tarjeta del límite dice «Ya tienes el plan más grande: escríbenos para sumar más repartidores.» y no muestra botón.
 - Desvío: en Mi plan, si se puede subir pagando la diferencia, la nota usa el texto que ya existía («Subir de plan se activa al pagar la diferencia…») y suma «Para bajar de plan, tu flota debe caber en el nuevo límite.».
-- Validador (sección G, 2026-12-25): aprobado con observaciones; se corrigieron los textos de N6aqz y Q513m, el formato de dinero y los estilos en línea. Pendiente en Pencil: XjfHa todavía muestra Rubro y subdominio, y N6aqz «Ver mi tienda»; el código sigue la decisión «sin tienda».
+- Validador (sección G, 2026-12-25): aprobado con observaciones; se corrigieron los textos de N6aqz y Q513m, el formato de dinero y los estilos en línea. Pencil actualizado el 2026-12-26: se quitaron Rubro y subdominio de XjfHa y «Ver mi tienda» de N6aqz, como en el código. N6aqz suma «Editar» en el paso de zonas (como el código), crece con su contenido para que la barra de pestañas no se corte, y sus capas tienen nombres nuevos. Validador: aprobado con observaciones, todas corregidas.
 - Textos legales: los Términos no nombran a las empresas de envíos (hablan de «lo que publicas y vendes»). No se cambiaron; queda para la revisión del abogado.
 - e2e: `fleet-signup.spec.ts` (alta, Primeros pasos, plan, límite con la sexta invitación, no pasar a un plan de tienda).
 
