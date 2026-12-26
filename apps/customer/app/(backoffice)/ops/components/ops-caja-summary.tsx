@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { apiRequest, getCashSummary, reconcileCashSummaryOrder, type CashSummary } from '../../../../lib/flash-api';
 import { formatMoney } from '../../../../lib/money';
 import OpsCajaCloseDialog, { type ClosingPreview } from './ops-caja-close-dialog';
@@ -21,10 +21,11 @@ const total = (data: CashSummary | null, category: string) => {
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /**
- * W2b «Caja» head (design w51WWY, R0aXM): today's figures, payments to review and «Cerrar caja».
+ * W2b «Caja» head (design w51WWY, R0aXM): «Cerrar caja», the tabs, today's figures and payments to review.
+ * R1: the tabs stay under the title in the three sections; «Ventas» has its own figures.
  * Desvío: no change fund or movement list; the API does not keep them (design/web/PLAN.md, W2b).
  */
-export default function OpsCajaSummary({ revision, canReconcile, onChanged }: { revision: number; canReconcile: boolean; onChanged: () => void }) {
+export default function OpsCajaSummary({ tabs, showFigures, revision, canReconcile, onChanged }: { tabs: ReactNode; showFigures: boolean; revision: number; canReconcile: boolean; onChanged: () => void }) {
   const [date] = useState(cajaToday);
   const [summary, setSummary] = useState<CashSummary | null>(null);
   const [closing, setClosing] = useState<ClosingPreview | null>(null);
@@ -72,9 +73,10 @@ export default function OpsCajaSummary({ revision, canReconcile, onChanged }: { 
       </div>
       {closing && !closed && <button type="button" className={s.secondaryButton} disabled={!closing.canClose} onClick={() => setCloseOpen(true)}>Cerrar caja</button>}
     </div>
-    {error && !summary && <p role="alert" className={s.dialogError}>{error}</p>}
-    {closing && !closed && !closing.canClose && <p role="status" className={s.subtitle}>{closing.blocked ? 'Para cerrar la caja, primero revisa los pagos pendientes.' : 'Todavía no se puede cerrar la caja de hoy.'}</p>}
-    {summary && <div className={s.cajaFigures}>
+    {error && !summary && <p role="alert" className={`${s.dialogError} ${s.cajaNote}`}>{error}</p>}
+    {closing && !closed && !closing.canClose && <p role="status" className={`${s.subtitle} ${s.cajaNote}`}>{closing.blocked ? `Para cerrar la caja, primero revisa los pagos pendientes${showFigures ? '' : ' en «Por cobrar»'}.` : 'Todavía no se puede cerrar la caja de hoy.'}</p>}
+    {tabs}
+    {showFigures && summary && <div className={s.cajaFigures}>
       <div className={s.figure}>
         <span className={s.figureLabel}>Efectivo esperado</span>
         <strong className={s.figureAmount}>{formatMoney(Number(closing?.expectedCash ?? cash.amount), 'BOB')}</strong>
@@ -97,7 +99,7 @@ export default function OpsCajaSummary({ revision, canReconcile, onChanged }: { 
       </button>}
     </div>}
     {message && <p role="status" className={s.subtitle}>{message}</p>}
-    {showReview && summary && review > 0 && <section className={s.reviewBox} aria-label="Pagos por revisar">
+    {showFigures && showReview && summary && review > 0 && <section className={s.reviewBox} aria-label="Pagos por revisar">
       <strong>Pagos por revisar</strong>
       <span className={s.figureDetail}>Pueden ser de otros días. No se marcan como pagados a mano: se consultan con el banco.</span>
       {summary.reviewRequired.map(row => <div key={row.orderNumber} className={s.reviewRow}>

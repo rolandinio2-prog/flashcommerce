@@ -19,6 +19,7 @@ import {
 } from "../../../../lib/flash-api";
 
 import OpsCajaSummary from './ops-caja-summary';
+import OpsCajaSales from './ops-caja-sales';
 import OpsCashWorkbench, { cashPending } from './ops-cash-workbench';
 import OpsCashProducts from './ops-cash-products';
 import { canReceiveCashPayment, cashOrderFingerprint } from './ops-cash-eligibility';
@@ -387,14 +388,15 @@ export default function OpsOrdersClient({
   // Other pages (Seguimiento) link to a section with /ops?tab=CASH and similar. This client
   // mounts only after the staff session loaded in the browser, so reading the URL here is safe.
   const [cashFocus, setCashFocus] = useState<string | null>(null);
-  const [cajaTab, setCajaTab] = useState<"COLLECT" | "SALE">("COLLECT");
+  const [cajaTab, setCajaTab] = useState<"COLLECT" | "SALE" | "SALES">("COLLECT");
   const cajaTabKeys = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-    const next = event.currentTarget.id === "caja-tab-cobrar" ? "caja-tab-venta" : "caja-tab-cobrar";
-    const target = document.getElementById(next);
+    const tabs = [...(event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? [])];
+    const step = event.key === "ArrowRight" ? 1 : tabs.length - 1;
+    const target = tabs[(tabs.indexOf(event.currentTarget) + step) % tabs.length];
     if (!target) return;
     event.preventDefault();
-    setCajaTab(next === "caja-tab-venta" ? "SALE" : "COLLECT");
+    target.click();
     target.focus();
   };
   const [activeTab, setActiveTab] = useState<OpsTab>(() => {
@@ -1174,13 +1176,16 @@ export default function OpsOrdersClient({
       <div>
         {activeTab === "CASH" && capabilities?.permissions.includes("payments.read") ? (
           <>
-            <OpsCajaSummary revision={cashSummaryRevision} canReconcile={capabilities.permissions.includes("payments.reconcile")} onChanged={() => void loadOrders()} />
-            <div className={s.cajaTabs} role="tablist" aria-label="Caja">
+            <OpsCajaSummary revision={cashSummaryRevision} showFigures={cajaTab !== "SALES"} canReconcile={capabilities.permissions.includes("payments.reconcile")} onChanged={() => void loadOrders()}
+              tabs={<div className={s.cajaTabs} role="tablist" aria-label="Caja">
               <button type="button" role="tab" id="caja-tab-cobrar" aria-controls="caja-panel" aria-selected={cajaTab === "COLLECT"} tabIndex={cajaTab === "COLLECT" ? 0 : -1} onKeyDown={cajaTabKeys} className={s.cajaTab} onClick={() => setCajaTab("COLLECT")}>Por cobrar, {cashPending(orders).length}</button>
               {capabilities.permissions.includes('orders.create') && <button type="button" role="tab" id="caja-tab-venta" aria-controls="caja-panel" aria-selected={cajaTab === "SALE"} tabIndex={cajaTab === "SALE" ? 0 : -1} onKeyDown={cajaTabKeys} className={s.cajaTab} onClick={() => setCajaTab("SALE")}>Nueva venta</button>}
-            </div>
-            <div id="caja-panel" role="tabpanel" aria-labelledby={cajaTab === "SALE" ? "caja-tab-venta" : "caja-tab-cobrar"}>
-              {cajaTab === "SALE" && capabilities.permissions.includes('orders.create')
+              <button type="button" role="tab" id="caja-tab-ventas" aria-controls="caja-panel" aria-selected={cajaTab === "SALES"} tabIndex={cajaTab === "SALES" ? 0 : -1} onKeyDown={cajaTabKeys} className={s.cajaTab} onClick={() => setCajaTab("SALES")}>Ventas</button>
+            </div>} />
+            <div id="caja-panel" role="tabpanel" aria-labelledby={cajaTab === "SALES" ? "caja-tab-ventas" : cajaTab === "SALE" ? "caja-tab-venta" : "caja-tab-cobrar"}>
+              {cajaTab === "SALES"
+                ? <OpsCajaSales revision={cashSummaryRevision} live={capabilities.products?.includes("LIVE") ?? false} tables={offers(capabilities, "DINE_IN")} courier={(capabilities.products?.includes("DELIVERY") ?? true) && capabilities.permissions.includes("courier.read")} />
+                : cajaTab === "SALE" && capabilities.permissions.includes('orders.create')
                 ? <OpsPosCheckout dineIn={offers(capabilities, "DINE_IN")} onComplete={async()=>{setCashSummaryRevision(value=>value+1);await loadOrders();}} />
                 : <OpsCashWorkbench key={cashFocus ?? "none"} focusId={cashFocus} orders={orders} canCollect={canOperateCash} busy={cashBusy || busyOrderId !== null} onCollect={openCashPayment} />}
             </div>

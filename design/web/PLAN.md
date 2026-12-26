@@ -830,3 +830,27 @@ Pedido del ciclo de pruebas de Boutique Lisbeth: el stock no bajaba porque ning�
 - Desvío: en el historial, «Venta en Caja» dice «vendió Carla R.»: es quien hizo la venta de mostrador; no se guarda quién cobró.
 - Desvío: «Controlar stock» es una casilla, como «Disponible para nuevos pedidos» en el mismo formulario, y no un interruptor.
 - Validación del código 2026-12-26: APROBADO CON OBSERVACIONES. Corregido: «vendió» en vez de «cobró», sin coma suelta en el detalle, `aria-invalid` y ayuda en «Unidades que tienes hoy», regla `.num` repetida.
+
+## R1. Ventas en Caja (2026-12-26)
+
+Pedido del ciclo de pruebas de Boutique Lisbeth: un listado de ventas con reporte, que diga si se pagó con QR o efectivo y si fue en el local o por delivery. Página «R1 Ventas» (gHzAf).
+
+- `Caja, ventas de hoy` Y0YvNg, `Caja, ventas del mes con filtro` rEy5x, `Caja, ventas, sin ventas` dXeq7 y `Caja, ventas, 1024` ZAoOO.
+- Solo entran pedidos con el pago confirmado, por el día en que se pagaron.
+- El total incluye el envío; lo devuelto se muestra aparte y no resta.
+- El efectivo del repartidor se ve en el reporte, pero no suma al efectivo esperado de la caja.
+- Decisión del usuario: las pestañas de Caja quedan debajo del título en las tres secciones, y las cifras del día debajo. Cambia w51WWY, uB9oW y R0aXM.
+
+### Notas de validación
+- 2026-12-26: APROBADO CON OBSERVACIONES. Corregido: fuente `$font`, envío visible en la venta con devolución, nota en dos líneas, periodo junto al total, «Hora» en la vista de un día, fecha elegida en `$tinta`.
+
+### R1, paso a código (2026-12-26)
+- Aprobado por el usuario el 2026-12-26 (las 4 pantallas y las pestañas arriba).
+- API: `GET ops/payments/sales` (`sales-report.service.ts`), permiso `payments.read`, sin migración. Periodo de un año como máximo, 50 ventas por página y hasta 10 000 en el archivo.
+- Código: `ops-caja-sales.tsx` y `lib/xlsx.ts`. La descarga es .xlsx y no CSV: Excel en español abre un CSV con comas en una sola columna.
+- Estados que no se dibujaron: «Ver más ventas», elegir fechas (Desde y Hasta), «No hay ventas con estos filtros», error con «Reintentar» y «Cancelado, falta devolver».
+- Orígenes que no se dibujaron: «Mesa» y «Solicitud de envío»; el filtro los ofrece solo si la tienda usa esos servicios.
+- Desvío: sin «Fondo de cambio» en el encabezado; la API no lo guarda (ver W2b).
+- Desvío: los filtros son los selectores del sistema.
+- Celular (sin pantalla en Pencil): cada venta es una ficha con número y total, pago y entrega, y origen y hora.
+- Validación del código 2026-12-26: APROBADO CON OBSERVACIONES. Corregido: avisos junto a su botón, fichas en el celular, foco conservado, aviso de cierre sobre las pestañas, total en una línea y error de fechas unido a los campos.
