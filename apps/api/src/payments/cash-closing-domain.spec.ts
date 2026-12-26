@@ -1,5 +1,6 @@
 import {
   closingAmounts,
+  closingTotals,
   decimalAmount,
   minorUnits,
 } from './cash-closing-domain';
@@ -50,6 +51,49 @@ describe('cash closing money domain', () => {
       for (const value of ['0.00', '1.01', '99.99', '157.40']) {
         expect(decimalAmount(minorUnits(value))).toBe(value);
       }
+    });
+  });
+
+  describe('closingTotals', () => {
+    const row = (category: string, amount: string, currency = 'BOB') => ({
+      category,
+      amount,
+      currency,
+    });
+
+    it('closes with cash collected by the driver, outside the expected cash', () => {
+      expect(
+        closingTotals([
+          row('DRIVER_CASH', '168.00'),
+          row('LOCAL_CASH', '345.50'),
+          row('QR', '192.00'),
+        ]),
+      ).toEqual({ blocked: false, expected: '345.50' });
+      expect(closingTotals([row('DRIVER_CASH', '168.00')])).toEqual({
+        blocked: false,
+        expected: '0.00',
+      });
+      expect(closingTotals([])).toEqual({ blocked: false, expected: '0.00' });
+    });
+
+    it.each([
+      'REVIEW_REQUIRED',
+      'EXCLUDED_LEGACY',
+      'REFUND_PENDING',
+      'REFUNDED',
+      'SOMETHING_NEW',
+    ])('stays blocked with %s', (category) => {
+      expect(
+        closingTotals([row('LOCAL_CASH', '10.00'), row(category, '5.00')])
+          .blocked,
+      ).toBe(true);
+    });
+
+    it('stays blocked with another currency', () => {
+      expect(closingTotals([row('LOCAL_CASH', '10.00', 'USD')])).toEqual({
+        blocked: true,
+        expected: '0.00',
+      });
     });
   });
 

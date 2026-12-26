@@ -854,3 +854,6 @@ Pedido del ciclo de pruebas de Boutique Lisbeth: un listado de ventas con report
 - Desvío: los filtros son los selectores del sistema.
 - Celular (sin pantalla en Pencil): cada venta es una ficha con número y total, pago y entrega, y origen y hora.
 - Validación del código 2026-12-26: APROBADO CON OBSERVACIONES. Corregido: avisos junto a su botón, fichas en el celular, foco conservado, aviso de cierre sobre las pestañas, total en una línea y error de fechas unido a los campos.
+
+### Cierre de caja con efectivo del repartidor (2026-12-26)
+- Decisión del usuario: el efectivo que cobra el repartidor no bloquea «Cerrar caja». La API lo separa como `DRIVER_CASH`; no entra en el efectivo esperado y sí en «Ventas de hoy», igual que en la pestaña «Ventas».

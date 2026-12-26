@@ -60,6 +60,8 @@ export default function OpsCajaSummary({ tabs, showFigures, revision, canReconci
 
   const cash = total(summary, 'LOCAL_CASH');
   const qr = total(summary, 'QR');
+  // The driver has this money: it counts as a sale, like in «Ventas», but not as cash in the register.
+  const driver = total(summary, 'DRIVER_CASH');
   const review = Number(summary?.reviewRequiredCount ?? 0);
   const closed = closing?.closing;
   const closedAt = closed ? new Date(closed.closedAt).toLocaleTimeString('es-BO', { timeZone: 'America/La_Paz', hour: '2-digit', minute: '2-digit' }) : '';
@@ -89,8 +91,8 @@ export default function OpsCajaSummary({ tabs, showFigures, revision, canReconci
       </div>
       <div className={s.figure}>
         <span className={s.figureLabel}>Ventas de hoy</span>
-        <strong className={s.figureAmount}>{formatMoney(cash.amount + qr.amount, 'BOB')}</strong>
-        <span className={s.figureDetail}>{plural(cash.count + qr.count, 'venta', 'ventas')}</span>
+        <strong className={s.figureAmount}>{formatMoney(cash.amount + qr.amount + driver.amount, 'BOB')}</strong>
+        <span className={s.figureDetail}>{plural(cash.count + qr.count + driver.count, 'venta', 'ventas')}</span>
       </div>
       {review > 0 && <button type="button" className={s.figure} data-warn="true" aria-expanded={showReview} onClick={() => setShowReview(value => !value)}>
         <span className={s.figureLabel}>Por revisar</span>
