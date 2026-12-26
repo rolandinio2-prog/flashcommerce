@@ -32,7 +32,7 @@ Los datos de la empresa salen siempre de `COMPANY`. No los repitas en las págin
 - Edad mínima: 18 años.
 - Ubicaciones de los repartidores: se borran a los 90 días (`DriverLocationRetentionService`, en `apps/api/src/delivery`).
 - Copias de seguridad diarias: se borran a los 14 días (`fastpay-db-backup.sh`, en el servidor).
-- Devoluciones: 7 días desde la entrega, o desde el pago si no hubo envío. Las registra la tienda y FastPay transfiere el dinero.
+- Devoluciones: 7 días desde la entrega, o desde que el cliente retira el pedido si no hubo envío. Las registra la tienda y FastPay transfiere el dinero.
 
 ## 4. Ley de Bolivia
 

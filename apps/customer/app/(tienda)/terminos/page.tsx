@@ -31,7 +31,7 @@ const sections: LegalSection[] = [
     "Te pediremos una cuenta bancaria para transferirte el dinero.",
   ] },
   { title: "Devoluciones y cambios", body: [
-    "Si el producto llegó mal, no es lo que pediste o quieres cambiarlo, pídeselo a la tienda dentro de los 7 días desde la entrega. Si no hubo envío, el plazo corre desde el pago.",
+    "Si el producto llegó mal, no es lo que pediste o quieres cambiarlo, pídeselo a la tienda dentro de los 7 días desde la entrega. Si no hubo envío, el plazo corre desde que retiras el pedido.",
     "Si la tienda acepta la devolución de un pedido pagado con QR, la registra en FastPay y nosotros transferimos a tu cuenta bancaria lo que pagaste por los productos que devuelves. El costo de envío no se devuelve. Si pagaste en efectivo, te lo devuelve la tienda.",
     "Este plazo no reduce las garantías ni los derechos que te da la ley.",
   ] },
