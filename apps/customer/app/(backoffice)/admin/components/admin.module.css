@@ -64,8 +64,8 @@ textarea.input { padding: 10px 14px; }
 .itemName { font-size: 14px; font-weight: 600; margin: 0; }
 .itemMuted { color: var(--piedra); }
 .menuWrap { position: relative; }
-.menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 200px; background: var(--blanco); border: 1px solid var(--linea); border-radius: 12px; padding: 6px; display: flex; flex-direction: column; }
-.menuItem { min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--tinta); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; text-align: left; }
+.menu { position: fixed; z-index: 60; min-width: 200px; max-width: calc(100vw - 16px); overflow-y: auto; background: var(--blanco); border: 1px solid var(--linea); border-radius: 12px; padding: 6px; display: flex; flex-direction: column; }
+.menuItem { flex: none; white-space: nowrap; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--tinta); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; text-align: left; }
 .menuItem:hover, .menuItem:focus-visible { background: var(--fondo); }
 .menuItem:focus-visible { outline: 2px solid var(--tinta); outline-offset: -2px; }
 .menuItem:disabled { opacity: 0.45; cursor: default; }

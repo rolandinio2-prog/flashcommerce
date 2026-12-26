@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import {
   type CatalogCategory,
@@ -46,10 +46,36 @@ export function Icon({ name, size = 18 }: { name: keyof typeof ICONS; size?: num
   );
 }
 
-/** A «…» button with a small menu; closes on Escape, outside click or after an action. */
+/**
+ * A «…» button with a small menu; closes on Escape, outside click or after an action.
+ * The menu is fixed to the window so a table with its own scroll never cuts it; it opens upwards when there is more room there.
+ */
 export function RowMenu({ label, items }: { label: string; items: { label: string; icon: keyof typeof ICONS; danger?: boolean; disabled?: boolean; onSelect: () => void }[] }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const b = button.current?.getBoundingClientRect();
+      const m = menu.current;
+      if (!b || !m) return;
+      const gap = 6, edge = 8;
+      const below = window.innerHeight - b.bottom - gap - edge;
+      const above = b.top - gap - edge;
+      const height = m.scrollHeight + 2;
+      const up = height > below && above > below;
+      m.style.maxHeight = `${Math.max(up ? above : below, 96)}px`;
+      m.style.top = up ? "auto" : `${b.bottom + gap}px`;
+      m.style.bottom = up ? `${window.innerHeight - b.top + gap}px` : "auto";
+      m.style.right = `${Math.max(document.documentElement.clientWidth - b.right, edge)}px`;
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => { window.removeEventListener("resize", place); window.removeEventListener("scroll", place, true); };
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const close = (e: Event) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
@@ -60,11 +86,11 @@ export function RowMenu({ label, items }: { label: string; items: { label: strin
   }, [open]);
   return (
     <div className={s.menuWrap} ref={wrap}>
-      <button type="button" className={s.iconBtn} aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+      <button ref={button} type="button" className={s.iconBtn} aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <Icon name="more" />
       </button>
       {open && (
-        <div className={s.menu} role="menu">
+        <div ref={menu} className={s.menu} role="menu">
           {items.map((it) => (
             <button key={it.label} type="button" role="menuitem" disabled={it.disabled} className={`${s.menuItem} ${it.danger ? s.menuDanger : ""}`} onClick={() => { setOpen(false); it.onSelect(); }}>
               <Icon name={it.icon} />{it.label}
