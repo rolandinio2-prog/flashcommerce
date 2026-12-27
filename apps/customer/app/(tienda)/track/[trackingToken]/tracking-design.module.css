@@ -144,6 +144,13 @@
 .receipt img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: var(--fondo); }
 .receipt span { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
 .receipt small { font-size: 13px; color: var(--piedra); }
+.saleReceipt { padding: 10px 12px; }
+.saleReceipt i { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: var(--fondo); }
+.saleReceipt svg { width: 18px; height: 18px; }
+.saleReceipt > svg { flex: none; width: 20px; height: 20px; color: var(--piedra); }
+.saleReceipt > span { flex: 1; min-width: 0; }
+.saleReceipt strong { font-weight: 600; }
+.saleReceipt:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
 .pickup { padding: 16px; border: 1px solid var(--linea); border-radius: 14px; background: var(--blanco); }
 .pickupLead { margin: -4px 0 12px; font-size: 14px; color: var(--piedra); }
 .pickupRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--fondo); }

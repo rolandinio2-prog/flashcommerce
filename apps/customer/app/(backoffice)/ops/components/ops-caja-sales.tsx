@@ -5,7 +5,7 @@ import { formatMoney } from '../../../../lib/money';
 import { downloadXlsx } from '../../../../lib/xlsx';
 import { cajaToday } from './ops-caja-summary';
 import { OpsReceiptPanel } from './sale-receipt';
-import { FULFILLMENT, ORIGIN } from './sale-receipt-text';
+import { FULFILLMENT, ORIGIN } from '../../../_shared/sale-receipt-text';
 import w2 from './ops-w2.module.css';
 import s from './ops-caja-sales.module.css';
 

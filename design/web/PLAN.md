@@ -884,6 +884,18 @@ Pedido del ciclo de pruebas de Boutique Lisbeth: un comprobante con los datos de
 - Desvío: el PDF usa Helvetica, la fuente que trae todo lector, y recuadros rectos.
 - Desvío: el panel dice «emitido el 26/12/2026, 17:25» en vez de «hoy a las».
 - Privacidad: al eliminar la cuenta del comprador se borran su nombre y su documento de los comprobantes. El texto cambió a la versión 2026-12-27.
-- Pendiente de decidir: que el comprador vea su comprobante en el seguimiento (sin dibujar).
 - Validación del código: RECHAZADO por 5 fallos, corregidos (foco del panel al reintentar, foco al confirmar el cobro, contraste de los ejemplos, «Reintentar» en Administración y aviso del NIT incompleto).
 - Desvío: en Administración, la vista previa de la hoja carta es una miniatura, no se lee.
+
+### CV2. El comprobante para quien compra en línea (2026-12-26), aprobado por el usuario
+- En `design/app/fastpay-app.pen`, página «App clientes»: `Seguimiento, con comprobante` G8LoFX, `Comprobante, tus datos` n8VCk y `Comprobante, listo para descargar` m0oH09.
+- La fila aparece solo con el pedido pagado y si la tienda completó su razón social y NIT. Si el comprobante ya existe, se abre directo.
+- El nombre viene del pedido y se puede cambiar antes de crearlo; el CI o NIT empieza vacío. Después no cambian. Usa la misma numeración que Caja.
+- El enlace de seguimiento no pide ingreso: quien lo tenga puede ver o crear el comprobante. Las pantallas lo avisan.
+- Validación del diseño: APROBADO CON OBSERVACIONES; corregidos el número repetido, el espacio bajo el logo y los avisos.
+- Código: `track/[trackingToken]/comprobante`, API `GET/POST orders/track/:trackingToken/receipt`. El documento pasó a `app/_shared` para que lo usen la tienda y Caja.
+- Desvío: la fila va debajo de la caja del pedido, con borde, porque en el código esa caja es gris.
+- Desvío: la app instalada no guarda archivos. En iPhone se comparte el PDF; en Android se copia el enlace para abrirlo en el navegador.
+- Estados sin dibujar: cargando, error con «Reintentar», creando, tienda sin datos, pedido cancelado y comprobante con devolución (usa el recuadro de KfAdi).
+- Validación del código: APROBADO CON OBSERVACIONES. Corregidos el error de red en inglés, el tamaño de la ayuda, el foco de «Reintentar» y el PDF preparado antes de compartir. Falta probar en un iPhone y un Android reales.
+- Privacidad: el texto dice quién ve el comprobante. Versión 2026-12-28.

@@ -8,6 +8,7 @@ import { formatMoney } from "../../../../lib/money";
 import styles from './tracking-design.module.css';
 import TrackingMapClient from "../../components/tracking-map-client";
 import {
+  getBuyerReceipt,
   getOrderDeliveryLocation,
   getShipment,
   getStoreDeliveryTracking,
@@ -84,6 +85,21 @@ function ChatIcon() { return <svg aria-hidden="true" viewBox="0 0 24 24" fill="n
 function BackIcon() { return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m10 6-6 6 6 6M4 12h16"/></svg>; }
 export function confirmationHref(order: CreatedOrder, token: string) {
   return '/menu/'+encodeURIComponent(order.tenant.code)+'/'+encodeURIComponent(order.branch.code)+'#order='+encodeURIComponent(token);
+}
+/** CV2 (Pencil G8LoFX): only with a paid order, in a store that can give receipts. */
+function ReceiptLink({trackingToken}:{trackingToken:string}) {
+  const [offered,setOffered]=useState(false);
+  useEffect(()=>{
+    const abort=new AbortController();
+    getBuyerReceipt(trackingToken,abort.signal).then(r=>{if(!abort.signal.aborted)setOffered(!!r.number||(r.ready&&!r.cancelled));},()=>{/* Without it the order page still works. */});
+    return()=>abort.abort();
+  },[trackingToken]);
+  if(!offered)return null;
+  return <Link className={`${styles.receipt} ${styles.saleReceipt}`} href={`/track/${encodeURIComponent(trackingToken)}/comprobante`} aria-label="Comprobante de venta, descárgalo en PDF">
+    <i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7ZM14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></i>
+    <span><strong>Comprobante de venta</strong><small>Descárgalo en PDF</small></span>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+  </Link>;
 }
 export default function TrackingPageClient({trackingToken}:{trackingToken:string}) {
   // Etapa 4: in the FastPay app this phone gets this order's updates.
@@ -294,6 +310,7 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
           {refund&&order.status==='CANCELLED'&&<p className={styles.refundNote}>{refund.reason}. Se devuelve todo lo que pagaste.</p>}
           {refund&&order.status!=='CANCELLED'&&<p className={styles.refundNote}>{refund.reason}. Se devuelve {refund.items.map(i=>`${i.quantity} ${i.name}`).join(', ')}{isDelivery?'; el envío no entra':''}{order.items.length>refund.items.length?'. El resto del pedido no se devuelve':''}.</p>}
         </div>
+        {['PAID','REFUND_PENDING','REFUNDED'].includes(order.paymentStatus)&&<ReceiptLink trackingToken={trackingToken}/>}
         <dl className={styles.facts}>
           <div><dt>Modalidad</dt><dd>{shipment?'Envío a otra ciudad':ORDER_TYPE_LABELS[order.orderType]}</dd></div>
           {order.fulfillment.deliveryAddress&&<div><dt>Dirección</dt><dd>{order.fulfillment.deliveryAddress}</dd></div>}

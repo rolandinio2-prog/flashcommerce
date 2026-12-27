@@ -55,6 +55,8 @@ type Staff = Pick<
   StaffSessionPrincipal,
   'tenantId' | 'branchId' | 'userId' | 'role' | 'passwordChangeRequired'
 >;
+/** Whose sale it is. `userId` is null when the buyer asks for the receipt. */
+type Scope = Pick<Staff, 'tenantId' | 'branchId'> & { userId: string | null };
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -150,13 +152,13 @@ export class SaleReceiptService {
   }
 
   /** The issued receipt, or how it will look: then `number` is null. */
-  async get(staff: Staff, orderId: string) {
+  async get(staff: Scope, orderId: string) {
     return this.present(this.database, staff, this.orderId(orderId));
   }
 
   /** Issues the receipt. Asking again returns the first one: its number and its data never change. */
   async issue(
-    staff: Staff,
+    staff: Scope,
     rawOrderId: string,
     input: Record<string, unknown> | undefined,
   ) {
@@ -179,7 +181,7 @@ export class SaleReceiptService {
       const { store, ready } = await this.store(client, staff);
       if (!ready)
         throw new ConflictException(
-          'Completa la razón social y el NIT de la tienda para emitir comprobantes.',
+          'Faltan la razón social y el NIT de la tienda para emitir comprobantes.',
         );
       const next = await client.query<{ last_number: number }>(
         `insert into public.branch_receipt_counters (branch_id, tenant_id, last_number) values ($1::uuid,$2::uuid,1)
@@ -206,6 +208,40 @@ export class SaleReceiptService {
     });
   }
 
+  /** For the buyer: the tracking link is the key, as in the rest of the order page. */
+  async getByTracking(trackingToken: string) {
+    const { scope, orderId } = await this.byTracking(trackingToken);
+    return this.get(scope, orderId);
+  }
+
+  async issueByTracking(
+    trackingToken: string,
+    input: Record<string, unknown> | undefined,
+  ) {
+    const { scope, orderId } = await this.byTracking(trackingToken);
+    return this.issue(scope, orderId, input);
+  }
+
+  private async byTracking(trackingToken: string) {
+    const r = await this.database.query<{
+      id: string;
+      tenantId: string;
+      branchId: string;
+    }>(
+      `select id::text, tenant_id::text as "tenantId", branch_id::text as "branchId"
+         from public.orders where tracking_token=$1::uuid`,
+      [trackingToken],
+    );
+    const order = r.rows[0];
+    if (!order) throw this.notPaid();
+    const scope: Scope = {
+      tenantId: order.tenantId,
+      branchId: order.branchId,
+      userId: null,
+    };
+    return { scope, orderId: order.id };
+  }
+
   private orderId(value: string) {
     if (!UUID.test(value)) throw this.notPaid();
     return value;
@@ -217,7 +253,7 @@ export class SaleReceiptService {
     );
   }
 
-  private async issued(db: Db | DatabaseService, staff: Staff, id: string) {
+  private async issued(db: Db | DatabaseService, staff: Scope, id: string) {
     const r = await (db as DatabaseService).query<ReceiptRow>(
       `select number, store, sale, customer_name, customer_document,
               to_char(issued_at at time zone 'America/La_Paz','DD/MM/YYYY, HH24:MI') as issued_at
@@ -227,7 +263,7 @@ export class SaleReceiptService {
     return r.rows[0];
   }
 
-  private async sale(db: Db | DatabaseService, staff: Staff, id: string) {
+  private async sale(db: Db | DatabaseService, staff: Scope, id: string) {
     const r = await (db as DatabaseService).query<SaleRow>(SALE, [
       staff.tenantId,
       staff.branchId,
@@ -239,7 +275,7 @@ export class SaleReceiptService {
     return r.rows[0];
   }
 
-  private async present(db: Db | DatabaseService, staff: Staff, id: string) {
+  private async present(db: Db | DatabaseService, staff: Scope, id: string) {
     const row = await this.sale(db, staff, id);
     const receipt = await this.issued(db, staff, id);
     const live = await this.store(db, staff);
@@ -277,7 +313,7 @@ export class SaleReceiptService {
 
   private async store(
     db: Db | DatabaseService,
-    staff: Pick<Staff, 'tenantId' | 'branchId'>,
+    staff: Pick<Scope, 'tenantId' | 'branchId'>,
   ) {
     const r = await (db as DatabaseService).query<{
       name: string;

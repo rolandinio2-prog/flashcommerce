@@ -1,4 +1,4 @@
-import type { SaleReceipt } from '../../../../lib/flash-api';
+import type { SaleReceipt } from '../../lib/flash-api';
 
 export const PAYMENT: Record<string, string> = { QR: 'QR', CASH: 'Efectivo', DRIVER_CASH: 'Efectivo al repartidor' };
 export const FULFILLMENT: Record<string, string> = { LOCAL: 'En el local', DELIVERY: 'Delivery', SHIPPING: 'Encomienda', PICKUP: 'Retiro en tienda' };

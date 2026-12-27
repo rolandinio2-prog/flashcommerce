@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   Headers,
   Param,
   ParseUUIDPipe,
@@ -19,6 +20,7 @@ import {
 import { CheckoutService } from './checkout.service';
 import { CustomerRecoveryService } from './customer-recovery.service';
 import { OrderTrackingService } from './order-tracking.service';
+import { SaleReceiptService } from '../../payments/sale-receipt.service';
 import { PushService } from '../../core/push/push.service';
 import { PromotionsService } from '../../promotions/promotions.service';
 import type {
@@ -35,6 +37,7 @@ export class OrderController {
     private readonly orderTracking: OrderTrackingService,
     private readonly push: PushService,
     private readonly promotions: PromotionsService,
+    private readonly receipts: SaleReceiptService,
   ) {}
 
   // =======================================================
@@ -285,6 +288,28 @@ export class OrderController {
     trackingToken: string,
   ) {
     return this.orderTracking.realtimePass(trackingToken);
+  }
+
+  // CV2: the buyer's sale receipt. The first request with data issues it; later ones return the same.
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @Header('Cache-Control', 'no-store')
+  @Get('track/:trackingToken/receipt')
+  getReceipt(
+    @Param('trackingToken', new ParseUUIDPipe())
+    trackingToken: string,
+  ) {
+    return this.receipts.getByTracking(trackingToken);
+  }
+
+  @UseGuards(RecoveryRequestGuard)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('track/:trackingToken/receipt')
+  issueReceipt(
+    @Param('trackingToken', new ParseUUIDPipe())
+    trackingToken: string,
+    @Body() body: Record<string, unknown> | undefined,
+  ) {
+    return this.receipts.issueByTracking(trackingToken, body);
   }
 
   @Get('track/:trackingToken/delivery-pod')

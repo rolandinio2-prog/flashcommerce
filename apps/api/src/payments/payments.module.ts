@@ -63,6 +63,6 @@ import { Mailer } from '../signup/mailer';
     OpsAccessGuard,
     AdminDevQrPaymentService,
   ],
-  exports: [PaymentsService],
+  exports: [PaymentsService, SaleReceiptService],
 })
 export class PaymentsModule {}

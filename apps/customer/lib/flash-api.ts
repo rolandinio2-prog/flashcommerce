@@ -2407,6 +2407,14 @@ export function getSaleReceipt(orderId: string, signal?: AbortSignal) {
 export function issueSaleReceipt(orderId: string, input: { customerName: string; customerDocument: string }) {
   return apiRequest<SaleReceipt>(receiptPath(orderId), { method: 'POST', body: JSON.stringify(input) });
 }
+/** The buyer's own receipt, by the tracking link of the order. */
+const buyerReceiptPath = (trackingToken: string) => `/api/v1/orders/track/${encodeURIComponent(trackingToken)}/receipt`;
+export function getBuyerReceipt(trackingToken: string, signal?: AbortSignal) {
+  return apiRequest<SaleReceipt>(buyerReceiptPath(trackingToken), { cache: 'no-store', signal });
+}
+export function issueBuyerReceipt(trackingToken: string, input: { customerName: string; customerDocument: string }) {
+  return apiRequest<SaleReceipt>(buyerReceiptPath(trackingToken), { method: 'POST', body: JSON.stringify(input) });
+}
 export function getReceiptSettings(signal?: AbortSignal) {
   return apiRequest<ReceiptSettings>('/api/v1/ops/payments/receipt-settings', { cache: 'no-store', signal });
 }
