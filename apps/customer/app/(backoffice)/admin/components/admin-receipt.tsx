@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 
 import { getReceiptSettings, type ReceiptPaper, type ReceiptSettings, saveReceiptSettings, type SaleReceipt } from "../../../../lib/flash-api";
-import { SaleReceiptDocument } from "../../ops/components/sale-receipt";
-import doc from "../../ops/components/sale-receipt.module.css";
+import { SaleReceiptDocument } from "../../../_shared/sale-receipt-document";
+import doc from "../../../_shared/sale-receipt-document.module.css";
 import s from "./admin.module.css";
 import r from "./admin-receipt.module.css";
 

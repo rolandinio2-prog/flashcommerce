@@ -2,6 +2,7 @@ import { OrderController } from './order.controller';
 import type { CheckoutService } from './checkout.service';
 import type { CustomerRecoveryService } from './customer-recovery.service';
 import type { OrderTrackingService } from './order-tracking.service';
+import type { SaleReceiptService } from '../../payments/sale-receipt.service';
 import type { PushService } from '../../core/push/push.service';
 import type { PromotionsService } from '../../promotions/promotions.service';
 import type { CreateOrderInput } from './order.types';
@@ -22,6 +23,7 @@ describe('OrderController promotions consent', () => {
       {} as OrderTrackingService,
       {} as PushService,
       { consentFromOrder } as unknown as PromotionsService,
+      {} as SaleReceiptService,
     );
     return { controller, consentFromOrder };
   };

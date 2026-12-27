@@ -5,8 +5,8 @@
  * Set it to false once the text, the company name and a contact for data requests are approved.
  */
 export const LEGAL = {
-  version: "2026-12-27",
-  since: "27 de diciembre de 2026",
+  version: "2026-12-28",
+  since: "28 de diciembre de 2026",
   draft: true,
 } as const;
 

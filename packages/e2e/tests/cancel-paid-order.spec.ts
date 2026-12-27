@@ -117,6 +117,27 @@ test('cancelling an order paid by QR returns everything to the customer', async 
     for (const r of both) expect(await r.json()).toMatchObject({ number: '000002', store: { taxId: '555666777' }, customer: { name: 'Ana', document: null } });
     expect(await (await page.request.post(receipt(paid.id), { headers, data: { customerDocument: '999999' } })).json()).toMatchObject({ number: '000001', store: { taxId: '1023456789' }, customer: { document: '6234519' } });
 
+    // CV2: the buyer asks for the receipt from the order page, once and with the same numbering.
+    const online = await order(true);
+    const mine = (token: string) => api(`/orders/track/${token}/receipt`);
+    expect((await request.get(mine(unpaid.trackingToken))).status()).toBe(404);
+    expect((await request.get(mine('00000000-0000-4000-8000-000000000000'))).status()).toBe(404);
+    expect((await request.post(mine(online.trackingToken), { headers: { Origin: 'https://example.com' }, data: {} })).status()).toBe(403);
+    expect((await request.post(mine(online.trackingToken), { data: { customerDocument: '<b>' } })).status()).toBe(400);
+    expect(await (await request.get(mine(online.trackingToken))).json()).toMatchObject({ number: null, ready: true });
+    await page.goto(`/track/${online.trackingToken}`);
+    await page.getByRole('link', { name: /^Comprobante de venta/ }).click();
+    await page.getByLabel('Nombre o razón social (opcional)').fill('Ana Gutiérrez');
+    await page.getByLabel('CI o NIT (opcional)').fill('6543210');
+    await page.getByRole('button', { name: 'Crear comprobante' }).click();
+    await expect(page.getByText('N.º 000003')).toBeVisible();
+    const [own] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Descargar PDF' }).click()]);
+    expect(own.suggestedFilename()).toBe('comprobante-000003.pdf');
+    expect(await (await page.request.post(receipt(online.id), { headers, data: { customerName: 'Otra persona' } })).json()).toMatchObject({ number: '000003', customer: { name: 'Ana Gutiérrez', document: '6543210' } });
+    await page.goto(`/track/${unpaid.trackingToken}`);
+    await expect(page.getByRole('heading', { name: 'Tu pedido', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: /^Comprobante de venta/ })).toHaveCount(0);
+
     // Only an order paid by QR offers it.
     await page.goto('/ops');
     await page.getByRole('button', { name: `Ver el pedido #${unpaid.number}`, exact: true }).click();
@@ -182,7 +203,7 @@ test('cancelling an order paid by QR returns everything to the customer', async 
     await form.getByRole('button', { name: 'Registrar devolución' }).click();
     await expect(page.getByText(/^Devolución registrada, Bs 50/)).toBeVisible();
 
-    expect((await sales()).total).toMatchObject({ count: 2, amount: 100, refunded: 50, refundedCount: 1 });
+    expect((await sales()).total).toMatchObject({ count: 3, amount: 150, refunded: 50, refundedCount: 1 });
 
     expect(await (await page.request.get(receipt(paid.id), { headers })).json()).toMatchObject({ number: '000001', refund: { amount: 50, remaining: 0 } });
 

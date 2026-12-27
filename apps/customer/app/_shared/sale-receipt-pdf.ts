@@ -1,6 +1,6 @@
-import type { SaleReceipt } from '../../../../lib/flash-api';
-import { formatMoney } from '../../../../lib/money';
-import { PDF_HEIGHT, PDF_WIDTH, PdfDocument, wrapText } from '../../../../lib/receipt-pdf';
+import type { SaleReceipt } from '../../lib/flash-api';
+import { formatMoney } from '../../lib/money';
+import { PDF_HEIGHT, PDF_WIDTH, PdfDocument, wrapText } from '../../lib/receipt-pdf';
 import { branchLabel, initials, ORIGIN, PAYMENT, placeLabel, refundItems } from './sale-receipt-text';
 
 const M = 56;
@@ -116,11 +116,17 @@ export async function saleReceiptPdf(receipt: SaleReceipt): Promise<Uint8Array<A
   return pdf.toBytes();
 }
 
+const fileName = (receipt: SaleReceipt) => `comprobante-${receipt.number}.pdf`;
+
+export async function saleReceiptFile(receipt: SaleReceipt) {
+  return new File([await saleReceiptPdf(receipt)], fileName(receipt), { type: 'application/pdf' });
+}
+
 export async function downloadSaleReceipt(receipt: SaleReceipt) {
-  const url = URL.createObjectURL(new Blob([await saleReceiptPdf(receipt)], { type: 'application/pdf' }));
+  const url = URL.createObjectURL(await saleReceiptFile(receipt));
   const link = document.createElement('a');
   link.href = url;
-  link.download = `comprobante-${receipt.number}.pdf`;
+  link.download = fileName(receipt);
   document.body.append(link);
   link.click();
   link.remove();

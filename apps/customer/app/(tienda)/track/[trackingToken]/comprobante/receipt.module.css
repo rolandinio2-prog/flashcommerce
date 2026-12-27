@@ -1,0 +1,26 @@
+/* CV2 «Comprobante» of the buyer (design/app/fastpay-app.pen: n8VCk, m0oH09). Tokens come from tracking-design .v3. */
+.page { --ok-suave: #E6F2EC; background: var(--fondo); font-family: FastPayPoppins, Poppins, system-ui, sans-serif; }
+.head { display: flex; align-items: center; gap: 12px; padding: max(8px, env(safe-area-inset-top, 0px)) 20px 8px; }
+.head h1 { margin: 0; font-size: 17px; font-weight: 600; }
+.head h1:focus { outline: none; }
+.back { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--blanco); color: var(--tinta); }
+.content, .form { display: flex; flex-direction: column; gap: 16px; }
+.content { padding: 8px 20px max(32px, env(safe-area-inset-bottom, 0px)); }
+.form h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; }
+
+.form h2 + .help { font-size: 14px; }
+.summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border-radius: 14px; background: var(--blanco); }
+.summary > div { min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.summary strong { font-size: 16px; font-weight: 600; }
+.summary span { font-size: 13px; color: var(--piedra); }
+.summary b { flex: none; font-size: 18px; font-weight: 700; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; }
+.field input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid #8A909C; border-radius: 12px; background: var(--blanco); color: var(--tinta); font: inherit; font-size: 16px; font-weight: 400; }
+.help { margin: 0; font-size: 13px; line-height: 1.4; color: var(--piedra); }
+.main, .quiet { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; padding: 8px 16px; border: 0; border-radius: 14px; background: var(--primario); color: var(--blanco); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.quiet { border: 1px solid var(--linea); background: var(--blanco); color: var(--tinta); }
+.alert, .ok { margin: 0; padding: 12px 14px; border-radius: 12px; font-size: 14px; line-height: 1.5; }
+.alert { background: var(--primario-suave); color: var(--primario-texto); }
+.ok { background: var(--ok-suave); color: var(--ok); }
+.quietStatus { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.back:focus-visible, .main:focus-visible, .quiet:focus-visible, .field input:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
