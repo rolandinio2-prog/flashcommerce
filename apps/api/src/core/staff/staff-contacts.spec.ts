@@ -2,6 +2,7 @@ import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import {
   contactPhone,
   contactTags,
+  phoneSearch,
   StaffContactsService,
 } from './staff-contacts.service';
 import type { StaffSessionPrincipal } from './staff.types';
@@ -35,6 +36,15 @@ describe('store contacts', () => {
     expect(() =>
       contactTags(Array.from({ length: 11 }, (_, i) => `t${i}`)),
     ).toThrow(BadRequestException);
+  });
+
+  it('searches phones only when the text is written like one', () => {
+    expect(phoneSearch('7123 45')).toBe('712345');
+    expect(phoneSearch('+591 71234567')).toBe('71234567');
+    expect(phoneSearch('0059171234567')).toBe('71234567');
+    expect(phoneSearch('Talla 7')).toBe('');
+    expect(phoneSearch('Pruebamy7xfpep')).toBe('');
+    expect(phoneSearch('')).toBe('');
   });
 
   it('is only for the owner and the manager', async () => {
