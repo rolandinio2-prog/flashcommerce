@@ -276,7 +276,7 @@ Fotos (`design/marketplace/santa-cruz/`), todas de Parallelepiped09 en Wikimedia
 
 ### Notas de validación M6 (2026-12-28): APROBADO CON OBSERVACIONES. Aprobado por el usuario el mismo día
 - Corregido: «Créditos de las fotos» en el pie, con enlace a cada original y a la licencia; enlaces del pie de 44 px; separación de 24 px en tiendas, vivos y subastas.
-- Pendiente de decidir: la portada dice «Te lo llevamos a la puerta», pero lo ganado en una subasta se recoge en la tienda.
+- Portada (decisión del usuario, 2026-12-28): «Te lo llevamos a la puerta» se cambió por «Si ganas, coordinas la entrega con la tienda.», porque lo ganado en una subasta se recoge en la tienda.
 
 ### Paso a código M6 (rama feat/home-santa-cruz-photos)
 - `marketplace-home.tsx`, `marketplace-shared.tsx`, `public/images/santa-cruz` (WebP). El celular carga solo su foto de portada.
