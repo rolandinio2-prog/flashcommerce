@@ -20,7 +20,8 @@ test('admin contacts: add by hand, tag, note; cashiers are refused', async ({ pa
     await page.goto('/admin?section=contacts');
     const form = page.getByRole('form', { name: 'Agregar contacto' });
     await expect(form).toBeVisible({ timeout: 20_000 });
-    const last = `Prueba${Date.now().toString(36)}`;
+    // Always with a 7: a digit in the name must not match every phone that has it.
+    const last = `Prueba7${Date.now().toString(26).replace(/\d/g, (d) => 'qrstuvwxyz'[Number(d)])}`;
     await form.getByLabel('Nombre').fill('E2E');
     await form.getByLabel('Apellido').fill(last);
     await form.getByLabel('Celular').fill(phone);

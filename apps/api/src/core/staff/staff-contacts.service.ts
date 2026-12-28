@@ -110,6 +110,16 @@ const ORDERS = `
       from orders_by_phone where phone ~ '^[67][0-9]{7}$' group by phone
   )`;
 
+/**
+ * The digits to look for in the phones, only when the search is written like a phone: a name or a tag with
+ * a number in it («Talla 7») would otherwise match every phone with that digit.
+ */
+export function phoneSearch(search: string): string {
+  if (!/^[+\d\s().-]+$/.test(search)) return '';
+  // The phones are stored without the country code.
+  return search.replace(/^\s*(?:\+|00)\s*591/, '').replace(/\D/g, '');
+}
+
 @Injectable()
 export class StaffContactsService {
   constructor(private readonly database: DatabaseService) {}
@@ -135,7 +145,7 @@ export class StaffContactsService {
       typeof query === 'string'
         ? query.replace(/\s+/g, ' ').trim().slice(0, 60)
         : '';
-    const digits = search.replace(/\D/g, '');
+    const digits = phoneSearch(search);
     const { rows } = await this.database.query<{
       phone: string;
       name: string;
