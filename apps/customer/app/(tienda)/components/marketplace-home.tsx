@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { getMarketplaceLive, type BusinessCategory, type MarketplaceLive, type MarketplaceStore } from '../../../lib/flash-api';
 import {
-  AuctionReel, LiveReel, MarketBar, MarketFooter, MpIcon, RUBROS, SELL_URL, SearchForm, StoreCard, storeHref,
+  AuctionReel, LiveReel, MarketBar, MarketFooter, MpIcon, RUBROS, SELL_URL, SearchForm, StoreCard,
 } from './marketplace-shared';
 import { AUCTION_STEPS, HowItWorks, LIVE_STEPS, SELL_LIVE_URL } from './how-it-works';
 import s from './marketplace.module.css';
@@ -13,7 +13,21 @@ import s from './marketplace.module.css';
 const REELS = 12;
 
 /* M1 «Marketplace, inicio» (design/marketplace/fastpay-marketplace.pen: s8VQM computadora, Xt6TO celular),
-   M4 vivos y subastas siempre visibles (B5FWv, cOZ86), M5 tiendas primero y «Así funciona» (IV4OL, dYrWD; sin vivos ni subastas UhTm5, NCS3s). */
+   M4 vivos y subastas siempre visibles (B5FWv, cOZ86), M5 tiendas primero y «Así funciona» (IV4OL, dYrWD; sin vivos ni subastas UhTm5, NCS3s),
+   M6 fotos de Santa Cruz (GfNvP, arsBz). */
+
+/** Up to this many stores get the wide card and need no «Ver todas». */
+const FEW_STORES = 3;
+/** With fewer, the chips on top already show every rubro. */
+const MIN_RUBROS = 3;
+
+/** Photos by Parallelepiped09, CC BY-SA 4.0; sources in design/marketplace/PLAN.md. The credit in the footer is mandatory. */
+const PHOTOS = '/images/santa-cruz';
+const CITY = [
+  { src: 'catedral', name: 'Catedral de San Lorenzo' },
+  { src: 'equipetrol', name: 'Equipetrol' },
+  { src: 'plaza', name: 'Plaza 24 de Septiembre' },
+];
 
 export default function MarketplaceHome({ stores, loadError, onRetry }: {
   stores: MarketplaceStore[] | null;
@@ -37,10 +51,10 @@ export default function MarketplaceHome({ stores, loadError, onRetry }: {
   const auctions = feed?.auctions ?? [];
   const liveStores = new Set(lives.map((l) => l.store.code)).size;
   const categories = (Object.keys(RUBROS) as BusinessCategory[]).filter((c) => stores?.some((st) => st.category === c));
-  const covers = (stores ?? []).filter((st) => st.coverUrl).slice(0, 3);
+  const few = !!stores && stores.length <= FEW_STORES;
 
   return (
-    <div className={s.page}>
+    <div className={`${s.page} ${s.home}`}>
       <MarketBar search={<SearchForm />} />
 
       <nav className={s.mobileChips} aria-label="Accesos">
@@ -54,22 +68,26 @@ export default function MarketplaceHome({ stores, loadError, onRetry }: {
 
       <main>
       <section className={s.hero} aria-labelledby="hero-title">
-        <div className={`${s.heroMain} ${covers.length ? '' : s.heroSolo}`}>
+        <div className={s.heroMain}>
+          <picture>
+            <source media="(max-width: 899.98px)" srcSet={`${PHOTOS}/portada-celular.webp`} />
+            <img src={`${PHOTOS}/portada.webp`} alt="" className={s.heroPhoto} fetchPriority="high" />
+          </picture>
           {liveStores > 0 && <p className={s.heroChip}>{liveStores === 1 ? '1 tienda en vivo ahora' : `${liveStores} tiendas en vivo ahora`}</p>}
           <h1 id="hero-title" className={s.heroTitle}>Compra en vivo en las tiendas de Santa Cruz</h1>
           <p className={`${s.heroText} ${s.onPhone}`}>Mira el vivo, puja y paga con QR.</p>
           <p className={`${s.heroText} ${s.onComputer}`}>Mira el vivo, puja en la subasta y paga con QR. Te lo llevamos a la puerta.</p>
           <SearchForm big />
         </div>
-        {covers.length > 0 && (
-          <div className={s.collage} aria-hidden="true">
-            {covers.map((st) => (
-              <a key={st.code} href={storeHref(st)} tabIndex={-1} className={s.collageTile} style={{ backgroundImage: `url(${st.coverUrl})` }}>
-                <span className={s.collageCaption}>{st.name}</span>
-              </a>
-            ))}
-          </div>
-        )}
+        <div className={s.collage}>
+          {CITY.map((c) => (
+            <figure key={c.src} className={s.collageTile}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- small local photo; the caption names it */}
+              <img src={`${PHOTOS}/${c.src}.webp`} alt="" loading="lazy" />
+              <figcaption className={s.collageCaption}>{c.name}</figcaption>
+            </figure>
+          ))}
+        </div>
       </section>
 
       <section className={`${s.section} ${s.white}`} aria-labelledby="stores-title">
@@ -79,7 +97,7 @@ export default function MarketplaceHome({ stores, loadError, onRetry }: {
               <h2 id="stores-title" className={s.sectionTitle}>Tiendas en FastPay</h2>
               <p className={s.sectionText}>Cada tienda tiene sus colores, sus promociones y su propio vivo.</p>
             </div>
-            {stores && stores.length > 0 && <a href="/tiendas/todas" className={s.seeAll}>Ver todas<span className={s.seeAllWide}> las tiendas</span></a>}
+            {stores && !few && <a href="/tiendas/todas" className={s.seeAll}>Ver todas<span className={s.seeAllWide}> las tiendas</span></a>}
           </div>
           {loadError && !stores && (
             <div role="alert" className={s.error}>
@@ -89,8 +107,8 @@ export default function MarketplaceHome({ stores, loadError, onRetry }: {
           )}
           {!stores && !loadError && <p className={s.sectionText} role="status">Cargando tiendas…</p>}
           {stores && !stores.length && <p className={s.empty}>Todavía no hay tiendas abiertas. Vuelve pronto.</p>}
-          <ul className={s.storeRow}>
-            {(stores ?? []).slice(0, 8).map((st) => <li key={st.code}><StoreCard store={st} /></li>)}
+          <ul className={few ? s.storeFew : s.storeRow}>
+            {(stores ?? []).slice(0, 8).map((st) => <li key={st.code}><StoreCard store={st} wide={few} /></li>)}
           </ul>
         </div>
       </section>
@@ -130,7 +148,7 @@ export default function MarketplaceHome({ stores, loadError, onRetry }: {
         )}
       </div>
 
-      {categories.length > 0 && (
+      {categories.length >= MIN_RUBROS && (
         <section className={s.section} aria-labelledby="rubros-title">
           <div className={s.content}>
             <h2 id="rubros-title" className={s.sectionTitle}>Explora por rubro</h2>
@@ -170,7 +188,7 @@ export default function MarketplaceHome({ stores, loadError, onRetry }: {
       </section>
       </main>
 
-      <MarketFooter />
+      <MarketFooter photos />
     </div>
   );
 }
