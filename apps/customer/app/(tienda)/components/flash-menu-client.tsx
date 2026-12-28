@@ -13,6 +13,7 @@ import type { SauceSummary } from './sauce-selector';
 import { useAutomaticDeliveryQuote } from '../../../lib/use-automatic-delivery-quote';
 import { orderConfirmationCopy } from "../../../lib/checkout-presentation";
 import { OrderCart } from "./order-cart";
+import { cartSuggestions } from "./cart-suggestions";
 import { Icon } from "./fp-icons";
 import orderStyles from "./order-design.module.css";
 import storeStyles from "./store-page.module.css";
@@ -1603,13 +1604,16 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
       <AssistantLauncher raised={totalItems > 0}
         store={{ tenant: catalog.tenant.code, branch: catalog.branch.code, name: catalog.tenant.name, logoUrl: catalog.tenant.logoUrl ?? null, brandColor: catalog.tenant.brandColor ?? null }}
         onProduct={openProductFromChat} />
-      {cartOpen && <OrderCart
+      {cartOpen && <OrderCart tenant={catalog.tenant.code} branch={catalog.branch.code} asksDelivery={!tableContext && !reservationPreorder}
         storeLabel={`${catalog.tenant.name}, ${catalog.branch.name}`}
         businessCategory={catalog.tenant.businessCategory}
         items={cartItems} busy={cartBusy} pendingActions={pendingCartActions} onRefresh={cartUncertain ? refreshCartAfterError : undefined} refreshing={cartLoading} ready={cartReady && !draftRestoring && !cartUncertain} total={totalAmount}
         sauceSummary={sauceSummary} onChooseSauces={showSauces}
-        suggestions={catalog.categories.filter(category => ['guarniciones','bebidas','jugos'].includes(category.slug)).flatMap(category => category.products).filter(product => product.available && !product.hasPresentations && !cart[product.id]).slice(0, 8)}
-        onAddSuggestion={(product) => { const original = findCatalogProduct(product.id); if (original) void addProduct(original); }}
+        suggestions={cartSuggestions(catalog, cartItems)}
+        onAddSuggestion={(product) => {
+          if (product.hasPresentations) { setCartOpen(false); openProductFromChat(product.id); return; }
+          const original = findCatalogProduct(product.id); if (original) void addProduct(original);
+        }}
         currency={cartItems[0]?.product.currency ?? "BOB"} error={cartError}
         onClose={() => setCartOpen(false)}
         onAdd={(product) => { const original = findCatalogProduct(product.baseProductId ?? product.id); if (original) void addProduct(original,product.riceChoice); }}

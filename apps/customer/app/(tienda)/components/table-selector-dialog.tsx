@@ -24,7 +24,7 @@ export default function TableSelectorDialog() {
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-sm font-semibold uppercase tracking-wider text-zinc-500">
-              Comer aquí
+              En el local
             </p>
 
             <h3 className="mt-1 text-2xl font-bold">Mesa opcional</h3>

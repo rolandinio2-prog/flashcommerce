@@ -41,7 +41,7 @@ function Icon({name}: {name:'check'|'clock'|'route'|'receipt'|'share'|'home'|'ba
 }
 
 export default function OrderConfirmation({order,delivery,paymentPaid,payment,summary,attention,accessMessage,onShare,onClose,awaitingQr=false,storeName,businessCategory}: {
-  /** Design v3 "Paga con QR" (av21a): while the QR is unpaid the dialog is the payment screen. */
+  /** T5 "Paga con QR" (yc6So, GB5Qf): while the QR is unpaid the dialog is the payment screen. */
   awaitingQr?:boolean; storeName?:string; businessCategory?:string|null;
   order:CreatedOrder; delivery:PublicDeliveryLocation|null; paymentPaid:boolean;
   payment:ReactNode; summary:ReactNode; tracking:ReactNode; attention:ReactNode;
@@ -67,8 +67,8 @@ export default function OrderConfirmation({order,delivery,paymentPaid,payment,su
   return <dialog ref={dialog} className={`${styles.dialog} ${qrScreen ? styles.qrScreen : ""}`} aria-labelledby="order-confirmation-title" onCancel={e=>{e.preventDefault();onClose();}}>
     {qrScreen ? <>
     <header className={styles.qrHeader}>
-      <button type="button" aria-label={backToStoreLabel(businessCategory)} onClick={onClose}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       <div aria-live="polite" aria-atomic="true"><h2 ref={heading} tabIndex={-1} style={{outline:"none"}} id="order-confirmation-title">Paga con QR</h2><p>Pedido #{order.orderNumber}{storeName ? ` de ${storeName}` : ''}</p></div>
+      <button type="button" aria-label={backToStoreLabel(businessCategory)} onClick={onClose}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </header>
     {attention && <div className={styles.attention}>{attention}</div>}
     <section className={styles.qrPayment} aria-label="Pago del pedido">{payment}</section>

@@ -1,4 +1,5 @@
 import type { DeliveryCheckoutPreview } from './flash-api';
+import { formatMoney } from './money';
 
 export function usableDeliveryQuote(quote: DeliveryCheckoutPreview | null, issuedKey: string | undefined, currentKey: string, now = Date.now()) {
   return Boolean(quote && issuedKey === currentKey && quote.coverage === true &&
@@ -8,7 +9,7 @@ export function usableDeliveryQuote(quote: DeliveryCheckoutPreview | null, issue
 export function deliveryCheckoutError(message: string) {
   if (/outside the delivery area/.test(message)) return 'Esta dirección está fuera de la cobertura de la sucursal. Prueba otra dirección o elige recoger el pedido.';
   const missing = /Minimum delivery order not met: ([\d.]+) BOB missing/.exec(message);
-  if (missing) return `Agrega Bs ${Number(missing[1]).toFixed(2)} en productos para alcanzar el mínimo de envío de esta zona.`;
+  if (missing) return `Agrega ${formatMoney(Number(missing[1]))} en productos para alcanzar el mínimo de envío de esta zona.`;
   if (/Delivery is (disabled|not enabled)|Branch not found for delivery/.test(message)) return 'El envío no está disponible en esta sucursal. Puedes elegir otra modalidad.';
   if (/Cart has expired|Cart is not open|Cart not found/.test(message)) return 'El carrito ya no está disponible. Revisa tus pedidos antes de iniciar uno nuevo.';
   if (/no longer available|units are available|different currency/.test(message)) return 'Cambió la disponibilidad o el precio de algún producto. Actualiza el carrito y calcula nuevamente.';

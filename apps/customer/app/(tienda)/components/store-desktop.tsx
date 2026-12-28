@@ -166,8 +166,8 @@ export function DesktopOrder({ items, total, currency, ready, busy, pendingActio
       </>}
       <div className={s.orderFooter}>
         <div className={s.orderTotal}><span>Productos</span><strong>{formatMoney(total, currency)}</strong></div>
-        <p className={s.orderNote}>El envío se calcula al continuar.</p>
-        <OrderButton disabled={items.length === 0 || !ready} onClick={() => { if (!busy && ready) onContinue(); }}>Continuar al pago</OrderButton>
+        <p className={s.orderNote}>El envío se calcula con tu dirección.</p>
+        <OrderButton disabled={items.length === 0 || !ready} onClick={() => { if (!busy && ready) onContinue(); }}>Continuar</OrderButton>
       </div>
     </aside>
   );

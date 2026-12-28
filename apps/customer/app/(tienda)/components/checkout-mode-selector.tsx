@@ -4,19 +4,20 @@ import { useResetOnChange } from '../../../lib/use-reset-on-change';
 import { useEffect, useState } from 'react';
 import { getPublicBranchServices, getShippingOptions, type FlashOrderType, type BranchServiceKey } from '../../../lib/flash-api';
 import { setShipChoice, useShipChoice } from '../../../lib/ship-choice';
+import { formatMoney } from '../../../lib/money';
 import { Icon } from './fp-icons';
 import styles from './order-design.module.css';
 
 type Services = Awaited<ReturnType<typeof getPublicBranchServices>>;
 
 const modes: { value: FlashOrderType; title: string; description: string; icon: 'bike' | 'store' | 'timer' | 'dine' }[] = [
-  { value: 'DELIVERY', title: 'Delivery', description: 'A tu dirección', icon: 'bike' },
-  { value: 'TAKEAWAY', title: 'Retiro en tienda', description: 'Pides ahora y recoges', icon: 'store' },
-  { value: 'PICKUP', title: 'Programar retiro', description: 'Eliges día y hora', icon: 'timer' },
-  { value: 'DINE_IN', title: 'Estoy en el local', description: 'Consumo aquí', icon: 'dine' },
+  { value: 'DELIVERY', title: 'Envío a domicilio', description: 'A tu dirección', icon: 'bike' },
+  { value: 'TAKEAWAY', title: 'Retiro en la tienda', description: 'Pides ahora y recoges', icon: 'store' },
+  { value: 'PICKUP', title: 'Retiro programado', description: 'Eliges día y hora', icon: 'timer' },
+  { value: 'DINE_IN', title: 'En el local', description: 'Consumo aquí', icon: 'dine' },
 ];
 
-/** Design v3 "¿Cómo lo recibes?" (Checkout Y8JFN): only the modes the branch offers, with their times. */
+/** T5 "¿Cómo lo recibes?" (design/web gWo3J, DrpXG): only the modes the branch offers, with their times. */
 export default function CheckoutModeSelector({ tenant, branch, value, locked, busy, onChange }: {
   tenant: string; branch: string;
   value: FlashOrderType | null; locked: boolean; busy: boolean;
@@ -40,7 +41,7 @@ export default function CheckoutModeSelector({ tenant, branch, value, locked, bu
   if (locked) return null;
   const available = services?.available as Record<BranchServiceKey, boolean> | undefined;
   const detail = (mode: FlashOrderType) => {
-    if (mode === 'DELIVERY' && services?.delivery) return `${services.delivery.etaMin}–${services.delivery.etaMax} min`;
+    if (mode === 'DELIVERY' && services?.delivery) return `${services.delivery.etaMin}–${services.delivery.etaMax} min${services.delivery.feeFrom === 0 ? ', gratis' : services.delivery.feeFrom ? `, desde ${formatMoney(services.delivery.feeFrom)}` : ''}`;
     if (mode === 'TAKEAWAY' && services?.pickupMinutes) return `Listo en ${services.pickupMinutes} min`;
     return modes.find(m => m.value === mode)!.description;
   };
@@ -50,20 +51,20 @@ export default function CheckoutModeSelector({ tenant, branch, value, locked, bu
     <legend>¿Cómo lo recibes?</legend>
     {!available&&<p role="status" className={styles.checkoutNote}>Verificando servicios disponibles…</p>}
     {available&&!available.ORDERING&&<p role="status" className={styles.checkoutNote}>La sucursal no recibe nuevos pedidos por el momento. Tus pedidos existentes se conservan.</p>}
-    <div className={styles.checkoutModeGrid}>
+    <div className={styles.optionGrid}>
       {shown.map(mode => {const checked=value === mode.value && !(mode.value==='TAKEAWAY'&&ship.active);return <label key={mode.value}
-        className={`${styles.checkoutMode} ${checked ? styles.checkoutModeSelected : ''}`}>
-        <input type="radio" name="checkout-mode" value={mode.value} checked={checked}
-          disabled={!available?.ORDERING || !available?.[mode.value]} onChange={() => {setShipChoice({active:false});onChange(mode.value);}} />
+        className={`${styles.payOption} ${checked ? styles.payOptionSelected : ''}`}>
         <Icon name={mode.icon} size={22} />
         <span><strong>{mode.title}</strong><small>{detail(mode.value)}</small></span>
+        <input type="radio" name="checkout-mode" value={mode.value} checked={checked}
+          disabled={!available?.ORDERING || !available?.[mode.value]} onChange={() => {setShipChoice({active:false});onChange(mode.value);}} />
       </label>;})}
       {available?.ORDERING && ship.cities.length>0 && <label
-        className={`${styles.checkoutMode} ${value==='TAKEAWAY'&&ship.active ? styles.checkoutModeSelected : ''}`}>
+        className={`${styles.payOption} ${value==='TAKEAWAY'&&ship.active ? styles.payOptionSelected : ''}`}>
+        <Icon name="box" size={22} />
+        <span><strong>Envío a otra ciudad</strong><small>Encomienda</small></span>
         <input type="radio" name="checkout-mode" value="SHIP" checked={value==='TAKEAWAY'&&ship.active}
           onChange={() => {setShipChoice({active:true});onChange('TAKEAWAY');}} />
-        <Icon name="box" size={22} />
-        <span><strong>Otra ciudad</strong><small>Encomienda</small></span>
       </label>}
     </div>
   </fieldset>;

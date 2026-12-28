@@ -19,7 +19,7 @@ function Fact({ icon, children, tone }: { icon: IconName; children: string; tone
 }
 
 /** What the branch offers right now, refreshed every minute. */
-function useBranchInfo(tenant: string, branch: string) {
+export function useBranchInfo(tenant: string, branch: string) {
   const [info, setInfo] = useState<Info | null>(null);
 
   useEffect(() => {
@@ -60,7 +60,7 @@ export default function StoreInfoBar({ tenant, branch, cards = false }: { tenant
         <Fact icon="bike">{info.delivery.feeFrom === 0 ? 'Envío gratis' : `Envío desde ${money(info.delivery.feeFrom)}`}</Fact>
       )}
       {delivery && info.delivery?.minimumOrder ? <Fact icon="bag">{`Mínimo ${money(info.delivery.minimumOrder)}`}</Fact> : null}
-      {pickup && <Fact icon="store">{info.pickupMinutes ? `Retiro en ${info.pickupMinutes} min` : 'Retiro en tienda'}</Fact>}
+      {pickup && <Fact icon="store">{info.pickupMinutes ? `Retiro en ${info.pickupMinutes} min` : 'Retiro en la tienda'}</Fact>}
       {open && <Fact icon="qr">{cards ? (cash ? 'QR o efectivo al recibir' : 'Pago con QR') : 'Pago QR'}</Fact>}
       {cash && !cards && <Fact icon="cash">Efectivo al recibir</Fact>}
     </ul>

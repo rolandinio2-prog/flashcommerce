@@ -66,6 +66,8 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>FastPay guarda en tus fotos el QR de tu pago cuando tú lo eliges.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>FastPay usa tu ubicación para ubicar tu dirección de entrega en el mapa.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

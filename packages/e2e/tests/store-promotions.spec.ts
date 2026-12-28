@@ -39,9 +39,9 @@ test('store promotions: checkout permission, send, failure and BAJA', async ({ p
     await expect(add).toBeEnabled({ timeout: 30_000 });
     await add.click();
     await page.getByRole('button', { name: 'Ver mi pedido' }).click();
-    await page.getByRole('dialog', { name: 'Tu pedido' }).getByRole('button', { name: 'Continuar pedido' }).click();
+    await page.getByRole('dialog', { name: 'Tu pedido' }).getByRole('button', { name: /^Continuar/ }).click();
     const checkout = page.getByRole('dialog', { name: 'Confirma tu pedido' });
-    await checkout.getByRole('radio', { name: /Retiro en tienda/ }).check();
+    await checkout.getByRole('radio', { name: /Retiro en la tienda/ }).check();
     const account = await request.get(api('/account/status'));
     const guest = account.ok() && ((await account.json()) as { phoneSignIn: boolean }).phoneSignIn;
     if (!guest) await checkout.getByRole('button', { name: 'Primera vez' }).click();

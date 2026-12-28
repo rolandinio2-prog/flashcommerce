@@ -4,7 +4,7 @@ import RecoveryCodeInput from './recovery-code-input';
 import SignInDialog from './sign-in-dialog';
 import styles from './order-design.module.css';
 
-export default function CheckoutContact({ name, phone, onName, onPhone, disabled, pin, onPin, saved, samePhone, saving, error, onRetry, retryDisabled, pending, message, savedHint = "Recuperación activada para Delivery, Retiro y Retiro programado.", namePlaceholder = "¿Quién recibirá el pedido?", mode="register", onMode, editing=false, onEdit, onCancelEdit, onSaveEdit, guest=false, account=false, resume=false }: {
+export default function CheckoutContact({ name, phone, onName, onPhone, disabled, pin, onPin, saved, samePhone, saving, error, onRetry, retryDisabled, pending, message, savedHint = "Recuperación activada para envíos y retiros.", namePlaceholder = "¿Quién recibirá el pedido?", mode="register", onMode, editing=false, onEdit, onCancelEdit, onSaveEdit, guest=false, account=false, resume=false }: {
   /** In the checkout, which opens again after a trip to Google or Apple. */ resume?: boolean;
   /** Name and phone only, with «Ingresar» beside the title (Pencil Ydk0b). */ guest?: boolean;
   /** Signed in: the data comes from the FastPay account. */ account?: boolean;
@@ -20,7 +20,7 @@ export default function CheckoutContact({ name, phone, onName, onPhone, disabled
   const title = useRef<HTMLHeadingElement>(null);
   const signedIn = useRef(false);
   useEffect(() => { if (account && signedIn.current) { signedIn.current = false; title.current?.focus(); } }, [account]);
-  return <section className={`${styles.checkoutContact} ${account ? styles.contactLocked : ''}`} aria-label={guest || account ? 'Tus datos' : 'Tus datos y recuperación'} aria-busy={saving}>
+  return <section className={`${styles.checkoutContact} ${account ? styles.contactLocked : ''} ${guest || (samePhone && !editing) ? styles.contactTwo : ''}`} aria-label={guest || account ? 'Tus datos' : 'Tus datos y recuperación'} aria-busy={saving}>
     <div className={styles.contactHead}><h3 ref={title} tabIndex={-1}>Tus datos</h3>
       {guest && <button type="button" className={styles.contactSignIn} disabled={disabled} onClick={() => setSignIn(true)}>Ingresar</button>}</div>
     {signIn && <SignInDialog resume={resume} onDone={() => { signedIn.current = true; setSignIn(false); }} onClose={() => setSignIn(false)} />}
@@ -50,6 +50,6 @@ export default function CheckoutContact({ name, phone, onName, onPhone, disabled
     {samePhone && !account && !editing && onEdit && <button type="button" className={styles.contactEdit} disabled={disabled} onClick={onEdit}>Editar nombre</button>}
     {samePhone && editing && <div className={styles.contactModes}><button type="button" disabled={disabled || retryDisabled} onClick={onSaveEdit}>Guardar nombre</button><button type="button" disabled={disabled} onClick={onCancelEdit}>Cancelar</button></div>}
     {saved && !guest && !account && <p className={styles.contactAutoHint}>{savedHint}</p>}
-    {error && <div className={styles.contactAutoFailure}><button type="button" disabled={disabled || retryDisabled} onClick={onRetry}>Reintentar</button></div>}
+    {error && !guest && <div className={styles.contactAutoFailure}><button type="button" disabled={disabled || retryDisabled} onClick={onRetry}>Reintentar</button></div>}
   </section>;
 }
