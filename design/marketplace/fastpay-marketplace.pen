@@ -46635,7 +46635,7 @@
                                       "fontFamily": "$font",
                                       "fontSize": 13,
                                       "fontWeight": "normal",
-                                      "content": "Pagas desde tu banco y recoges tu compra en la tienda.",
+                                      "content": "Recoges en la tienda o coordinas la entrega.",
                                       "textGrowth": "fixed-width"
                                     }
                                   ]
@@ -50281,7 +50281,7 @@
                                   "fontFamily": "$font",
                                   "fontSize": 13,
                                   "fontWeight": "normal",
-                                  "content": "Pagas desde tu banco y recoges tu compra en la tienda.",
+                                  "content": "Recoges en la tienda o coordinas la entrega.",
                                   "textGrowth": "fixed-width"
                                 }
                               ]
@@ -51370,7 +51370,7 @@
                           "fontFamily": "$font",
                           "fontSize": 14,
                           "fontWeight": "normal",
-                          "content": "Solo paga quien gana. Pagas desde tu banco y recoges tu compra en la tienda.",
+                          "content": "Solo paga quien gana. Pagas desde tu banco y recoges en la tienda o coordinas la entrega.",
                           "textGrowth": "fixed-width"
                         }
                       ]
@@ -52115,7 +52115,7 @@
                           "fontFamily": "$font",
                           "fontSize": 14,
                           "fontWeight": "normal",
-                          "content": "Solo paga quien gana. Pagas desde tu banco y recoges tu compra en la tienda.",
+                          "content": "Solo paga quien gana. Pagas desde tu banco y recoges en la tienda o coordinas la entrega.",
                           "textGrowth": "fixed-width"
                         }
                       ]
@@ -59666,7 +59666,7 @@
                                       "fontFamily": "$font",
                                       "fontSize": 13,
                                       "fontWeight": "normal",
-                                      "content": "Pagas desde tu banco y recoges tu compra en la tienda.",
+                                      "content": "Recoges en la tienda o coordinas la entrega.",
                                       "textGrowth": "fixed-width"
                                     }
                                   ]
@@ -61296,7 +61296,7 @@
                                   "fontFamily": "$font",
                                   "fontSize": 13,
                                   "fontWeight": "normal",
-                                  "content": "Pagas desde tu banco y recoges tu compra en la tienda.",
+                                  "content": "Recoges en la tienda o coordinas la entrega.",
                                   "textGrowth": "fixed-width"
                                 }
                               ]
