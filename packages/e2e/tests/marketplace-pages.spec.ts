@@ -113,8 +113,14 @@ test('marketplace home: one-row phone bar, landmarks, retry and aligned order ro
   await retry.click();
   await expect(page.getByRole('main').getByText('Tienda B', { exact: true })).toBeVisible();
   await expect(retry).toHaveCount(0);
-  // The phone card only tells the state when the store is closed.
+  // M6: up to three stores get the wide card, which always tells the state.
   const card = (name: string) => page.getByRole('main').getByRole('listitem').filter({ hasText: name });
+  await expect(card('Tienda C').getByText('Cerrado por ahora')).toBeVisible();
+  await expect(card('Tienda B').getByText('Abierto')).toBeVisible();
+  // With more stores, the compact phone card only tells the state when the store is closed.
+  stores.push(store('DDD', 'Tienda D', 'ROPA'));
+  await page.reload();
+  await expect(card('Tienda D')).toBeVisible();
   await expect(card('Tienda C').getByText('Cerrado por ahora')).toBeVisible();
   await expect(card('Tienda B').getByText('Abierto')).toBeHidden();
 
