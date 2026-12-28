@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type RefObject } from "react";
 
 import { isCartActionPending } from "./cart-action-queue";
 import type { SizeGuide } from "./cart-model";
 import { Icon } from "./fp-icons";
-import { GarmentPicker, isGarment } from "./garment-picker";
+import { GarmentPicker, isGarment, type ProductStore } from "./garment-picker";
 import { OrderProductCard, ProductPhoto, QuantityStepper, cannotIncrease, orderMoney } from "./order-product-card";
+import { ShareProductButton } from "./store-extras";
 import styles from "./order-design.module.css";
 
 type CardProps = ComponentProps<typeof OrderProductCard>;
@@ -15,9 +16,10 @@ type CardProps = ComponentProps<typeof OrderProductCard>;
  * Design v3 "Product Row" (Tienda R9etNd) and the garnish grid tile. A simple product is added with "+";
  * a product with sizes or a rice choice opens a sheet with the same controls as before (OrderProductCard).
  */
-export function ProductRow(props: CardProps & { variant?: "row" | "tile" | "card"; videosHref?: string; sizeGuide?: SizeGuide }) {
+export function ProductRow(props: CardProps & { variant?: "row" | "tile" | "card"; videosHref?: string; sizeGuide?: SizeGuide; store?: ProductStore }) {
   const { product, quantity, ready, busy, pendingActions = [], presentations = [], requiresRice = false, onAdd, onDecrease, variant = "row" } = props;
   const [sheetOpen, setSheetOpen] = useState(false);
+  const nameButton = useRef<HTMLButtonElement>(null);
   const configurable = Boolean(product.hasPresentations) || presentations.length > 0 || requiresRice;
   const inOrder = configurable
     ? Object.entries(props.totalQuantities ?? {}).filter(([id]) => id === product.id || presentations.some(p => p.product.id === id)).reduce((sum, [, n]) => sum + n, 0)
@@ -42,10 +44,15 @@ export function ProductRow(props: CardProps & { variant?: "row" | "tile" | "card
   );
   const note = soldOut ? <p className={styles.rowNote}>No disponible</p> : configurable && inOrder > 0 ? <p className={styles.rowNote}>{inOrder} en tu pedido</p> : null;
 
+  // T4: with product cards, a garment or a product without choices opens in the full product view.
+  const store = variant === "card" && (isGarment(presentations) || !configurable) ? props.store : undefined;
   const sheet = sheetOpen && (
-    <ProductSheet title={product.name} onClose={() => setSheetOpen(false)}>
-      {isGarment(presentations)
-        ? <GarmentPicker product={product} options={presentations} ready={ready} busy={busy} totalQuantities={props.totalQuantities} sizeGuide={props.sizeGuide}
+    <ProductSheet title={product.name} onClose={() => setSheetOpen(false)} shareId={store && product.id} returnTo={nameButton}>
+      {store && !configurable
+        ? <GarmentPicker store={store} product={product} options={[]} ready={ready} busy={busy || adding} totalQuantities={{ [product.id]: quantity }}
+            onAdd={() => { onAdd(); setSheetOpen(false); }} />
+        : isGarment(presentations)
+        ? <GarmentPicker store={store} product={product} options={presentations} ready={ready} busy={busy} totalQuantities={props.totalQuantities} sizeGuide={props.sizeGuide}
             onAdd={(id) => { props.onAddPresentation?.(id); setSheetOpen(false); }} />
         : <OrderProductCard {...props} preselect={!requiresRice}
             onAdd={() => { onAdd(); setSheetOpen(false); }}
@@ -63,8 +70,8 @@ export function ProductRow(props: CardProps & { variant?: "row" | "tile" | "card
     const varies = prices.length > 0 && Math.min(...prices) !== Math.max(...prices);
     return (
       <article className={styles.productCard} data-product-id={product.id} data-sold-out={soldOut || undefined}>
-        {/* The photo is a bigger target for «+», which is the control for the keyboard and screen readers. */}
-        <div className={styles.cardPhoto} onClick={configurable && !disabled ? () => setSheetOpen(true) : undefined}>
+        {/* The photo is a bigger target for the name, which is the control for the keyboard and screen readers. */}
+        <div className={styles.cardPhoto} onClick={() => setSheetOpen(true)}>
           <ProductPhoto compact product={product} />
           {product.video && props.videosHref && (
             <a href={props.videosHref} className={styles.cardVideo} aria-label={`Ver video de ${product.name}`} onClick={(event) => event.stopPropagation()}>
@@ -73,7 +80,7 @@ export function ProductRow(props: CardProps & { variant?: "row" | "tile" | "card
           )}
         </div>
         <div className={styles.cardBody}>
-          <h3 className={styles.cardName}>{product.name}</h3>
+          <h3 className={styles.cardName}><button ref={nameButton} type="button" data-open-product aria-haspopup="dialog" onClick={() => setSheetOpen(true)}>{product.name}</button></h3>
           {sizes.length > 0
             ? <p className={styles.cardDetail}>{sizes.length === 1 ? "Talla" : "Tallas"} {sizes.length > 4 ? `${sizes[0]} a ${sizes[sizes.length - 1]}` : sizes.join(", ")}</p>
             : product.description && <p className={styles.cardDetail}>{product.description}</p>}
@@ -127,27 +134,36 @@ export function ProductRow(props: CardProps & { variant?: "row" | "tile" | "card
 }
 
 /** Bottom sheet (full screen on small phones) to choose a size, rice or presentation. */
-function ProductSheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+function ProductSheet({ title, onClose, shareId, returnTo, children }: { title: string; onClose: () => void; shareId?: string; returnTo?: RefObject<HTMLButtonElement | null>; children: React.ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    // Opened from the photo or a link no control has the focus, so it goes back to the product name.
+    const active = document.activeElement;
+    const previous = active instanceof HTMLElement && active.tabIndex >= 0 ? active : returnTo?.current;
     const overflow = document.body.style.overflow;
     dialog.showModal();
+    closeButton.current?.focus(); // the browser may pick the scrolling body instead
     document.body.style.overflow = "hidden";
     return () => {
       dialog.close();
       document.body.style.overflow = overflow;
       if (previous?.isConnected) previous.focus();
     };
-  }, []);
+  }, [returnTo]);
   return (
-    <dialog ref={ref} className={`${styles.scope} ${styles.sheet}`} aria-label={title}
-      onCancel={(event) => { event.preventDefault(); onClose(); }}
+    <dialog ref={ref} className={`${styles.scope} ${styles.sheet} ${shareId ? styles.sheetDetail : ""}`} aria-label={title}
+      onCancel={(event) => {
+        if (event.target !== event.currentTarget) return; // Escape in the size guide closes only the guide
+        event.preventDefault();
+        onClose();
+      }}
       onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <div className={styles.sheetBody}>
-        <button type="button" autoFocus className={`${styles.iconButton} ${styles.sheetClose}`} aria-label="Cerrar" onClick={onClose}><Icon name="close" /></button>
+        <button ref={closeButton} type="button" className={`${styles.iconButton} ${styles.sheetClose}`} aria-label="Cerrar" onClick={onClose}>{shareId && <Icon name="back" size={20} />}<Icon name="close" /></button>
+        {shareId && <ShareProductButton id={shareId} name={title} className={`${styles.iconButton} ${styles.sheetShare}`} toastClassName={styles.sheetToast} />}
         {children}
       </div>
     </dialog>

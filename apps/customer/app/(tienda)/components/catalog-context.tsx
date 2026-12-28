@@ -15,6 +15,9 @@ export interface CatalogValue {
   cart: Record<string, CartItem>;
   visibleCategories: Category[];
   normalizedSearch: string;
+  /** T4: the category picked in a small catalog, or null for all. */
+  categoryFilter: string | null;
+  setCategoryFilter: (id: string | null) => void;
   sauceProducts: Product[];
   sauceRevealRequest: number;
   sauceSummary: SauceSummary;

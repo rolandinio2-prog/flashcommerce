@@ -1,9 +1,10 @@
 "use client";
-import CategoryTabs from "./category-tabs";
+import CategoryTabs, { CategoryFilter } from "./category-tabs";
 import { isRestaurant } from "../../../lib/store-wording";
 import { CatalogSection } from "./catalog-section";
 import { ProductRow } from "./product-row";
 import { storeLayoutOf } from "./store-desktop";
+import { isSmallCatalog } from "./store-cards";
 import { BarOrdersButton } from "./store-extras";
 import { SauceCounter, SauceSelector } from "./sauce-selector";
 import orderStyles from "./order-design.module.css";
@@ -30,6 +31,8 @@ export default function StoreCatalog({ onOpenOrders }: { onOpenOrders: () => voi
     cart,
     visibleCategories,
     normalizedSearch,
+    categoryFilter,
+    setCategoryFilter,
     sauceProducts,
     sauceRevealRequest,
     sauceSummary,
@@ -47,38 +50,63 @@ export default function StoreCatalog({ onOpenOrders }: { onOpenOrders: () => voi
   const cards = storeLayoutOf(catalog.tenant.storeLayout) === "TARJETAS";
   const videosHref = `/videos/${encodeURIComponent(catalog.tenant.code)}/${encodeURIComponent(catalog.branch.code)}`;
 
+  const store = cards ? { tenant: catalog.tenant.code, branch: catalog.branch.code, name: catalog.tenant.name } : undefined;
+
+  function renderProduct(category: Category, product: Category["products"][number]) {
+    const isTile = ["guarniciones", "bebidas", "jugos"].includes(category.name.trim().toLocaleLowerCase("es"));
+    return (
+      <ProductRow
+        store={store}
+        videosHref={videosHref}
+        variant={cards ? "card" : isTile ? "tile" : "row"}
+        requiresRice={category.slug === 'pollos'}
+        riceQuantities={Object.fromEntries(Object.entries(cart).map(([key,item]) => [key,item.quantity]))}
+        totalQuantities={Object.values(cart).reduce<Record<string,number>>((counts,item)=>{const id=item.product.baseProductId ?? item.product.id;counts[id]=(counts[id] ?? 0)+item.quantity;return counts;},{})}
+        presentations={catalog.categories.flatMap(group => group.products).filter(child => child.presentationParentId === product.id).sort((a,b) => (a.presentationSortOrder ?? 0) - (b.presentationSortOrder ?? 0)).map(child => ({product:child,label:child.presentationLabel ?? child.name,quantity:cart[child.id]?.quantity ?? 0}))}
+        onAddPresentation={(id,rice) => {const selected=findCatalogProduct(id);if(selected)void addProduct(selected,rice);}}
+        onDecreasePresentation={(id,rice) => void decreaseProduct(cartLineKey(id,rice))}
+        sizeGuide={category.sizeGuide}
+        key={product.id}
+        product={product}
+        quantity={cart[product.id]?.quantity ?? 0}
+        ready={cartReady && !draftRestoring && !cartUncertain}
+        busy={cartLoading} pendingActions={pendingCartActions}
+        onAdd={() => void addProduct(product)}
+        onDecrease={() => void decreaseProduct(product.id)}
+      />
+    );
+  }
+
   function renderCategory(category: Category, showTitle = true) {
     return (<section className={orderStyles.category} id={`menu-category-${category.id}`} key={category.id}>
               {showTitle && <h2 className="mb-4 text-xl font-bold">{category.name.trim().toLocaleLowerCase("es") === "guarniciones" ? "Guarniciones (Extras)" : category.name}{cards && <span className={orderStyles.cardCount}>{countLabel(category, catalog.categories)}</span>}</h2>}
 
               {/* Design v3: rows for main dishes, a two-column grid for sides and drinks; sizes and rice in a sheet. */}
               <div className={cards ? orderStyles.cardGrid : ["guarniciones", "bebidas", "jugos"].includes(category.name.trim().toLocaleLowerCase("es")) ? orderStyles.tileGrid : orderStyles.rowList} role="region" aria-label={"Productos de " + category.name}>
-                {category.products.map((product) => {
-                  const cartItem = cart[product.id];
-
-                  return (
-                    <ProductRow
-                      videosHref={videosHref}
-                      variant={cards ? "card" : ["guarniciones", "bebidas", "jugos"].includes(category.name.trim().toLocaleLowerCase("es")) ? "tile" : "row"}
-                      requiresRice={category.slug === 'pollos'}
-                      riceQuantities={Object.fromEntries(Object.entries(cart).map(([key,item]) => [key,item.quantity]))}
-                      totalQuantities={Object.values(cart).reduce<Record<string,number>>((counts,item)=>{const id=item.product.baseProductId ?? item.product.id;counts[id]=(counts[id] ?? 0)+item.quantity;return counts;},{})}
-                      presentations={catalog.categories.flatMap(group => group.products).filter(child => child.presentationParentId === product.id).sort((a,b) => (a.presentationSortOrder ?? 0) - (b.presentationSortOrder ?? 0)).map(child => ({product:child,label:child.presentationLabel ?? child.name,quantity:cart[child.id]?.quantity ?? 0}))}
-                      onAddPresentation={(id,rice) => {const selected=findCatalogProduct(id);if(selected)void addProduct(selected,rice);}}
-                      onDecreasePresentation={(id,rice) => void decreaseProduct(cartLineKey(id,rice))}
-                      sizeGuide={category.sizeGuide}
-                      key={product.id}
-                      product={product}
-                      quantity={cartItem?.quantity ?? 0}
-                      ready={cartReady && !draftRestoring && !cartUncertain}
-                      busy={cartLoading} pendingActions={pendingCartActions}
-                      onAdd={() => void addProduct(product)}
-                      onDecrease={() => void decreaseProduct(product.id)}
-                    />
-                  );
-                })}
+                {category.products.map((product) => renderProduct(category, product))}
               </div>
             </section>);
+  }
+
+  // T4 (d69kxx, xgr63): few products fit in one grid; a row per category would be almost empty. A search looks in all of them.
+  if (cards && isSmallCatalog(catalog)) {
+    const picked = normalizedSearch ? undefined : visibleCategories.find((c) => c.id === categoryFilter);
+    const shown = picked ? [picked] : visibleCategories;
+    const title = normalizedSearch ? "Resultados" : picked?.name ?? (visibleCategories.length === 1 ? visibleCategories[0].name : "Todos los productos");
+    return (
+      <>
+        <CategoryFilter value={picked?.id ?? null} onChange={setCategoryFilter}
+          options={catalog.categories.filter((c) => c.products.length > 0).map((c) => ({ id: c.id, label: c.name }))} />
+        <div id="order-catalog" tabIndex={-1} className={`mx-auto max-w-6xl px-5 py-8 ${orderStyles.catalogAnchor} ${orderStyles.catalogCompact}`}>
+          {shown.length === 0
+            ? <p className={orderStyles.empty} role="status">{normalizedSearch ? "No encontramos productos con esa búsqueda." : "Los productos estarán disponibles pronto."}</p>
+            : <section className={orderStyles.category} aria-label={title}>
+                <h2 className="mb-4 text-xl font-bold" aria-live="polite">{title}</h2>
+                <div className={orderStyles.cardGrid}>{shown.flatMap((c) => c.products.map((p) => renderProduct(c, p)))}</div>
+              </section>}
+        </div>
+      </>
+    );
   }
 
   return (

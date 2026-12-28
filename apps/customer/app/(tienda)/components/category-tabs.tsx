@@ -6,6 +6,25 @@ import s from './store-page.module.css';
 
 export type CategoryTab = { id: string; label: string };
 
+/** T4 (d69kxx, xgr63): in a small catalog the categories filter the only grid, with «Todo» first. */
+export function CategoryFilter({ options, value, onChange }: { options: CategoryTab[]; value: string | null; onChange: (id: string | null) => void }) {
+  if (options.length < 2) return null;
+  return (
+    <div className={`${s.tabs} ${s.filter}`}>
+      <div className={s.tabsRow}>
+        <div role="group" aria-label="Filtrar por categoría" className={s.tabsInner}>
+          {[{ id: null, label: 'Todo' }, ...options].map((o) => (
+            <button key={o.id ?? 'todo'} type="button" className={s.tab} aria-pressed={value === o.id}
+              onClick={(e) => { onChange(o.id); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}>
+              {o.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Design v3 "Category Tabs": underlined tabs pinned at the top while scrolling; the one in view is
  * marked and a tap jumps to it. `action` stays still at the end of the bar while the categories scroll.

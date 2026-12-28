@@ -10,32 +10,58 @@ import s from "./store-page.module.css";
 
 /* T1 «Tienda» (design/marketplace: jzwZf computadora, k9wBu5 celular): share and the store's running auction. */
 
-/** Shares the store link with the phone's share sheet, or copies it on a computer. */
-export function ShareStoreButton({ store, compact = false }: { store: string; compact?: boolean }) {
-  const [copied, setCopied] = useState(false);
+/** The page's link, opening one product when given. */
+function shareUrl(product?: string) {
+  const url = new URL(window.location.href);
+  url.hash = "";
+  url.searchParams.delete("producto");
+  if (product) { url.search = ""; url.searchParams.set("producto", product); }
+  return url.toString();
+}
+
+/** Shares a link with the phone's share sheet, or copies it on a computer. */
+function useShare(title: string, product?: string) {
+  const [notice, setNotice] = useState("");
   useEffect(() => {
-    if (!copied) return;
-    const t = setTimeout(() => setCopied(false), 3000);
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(""), 3000);
     return () => clearTimeout(t);
-  }, [copied]);
+  }, [notice]);
   async function share() {
-    const url = window.location.href.split("#")[0];
+    const url = shareUrl(product);
     try {
-      if (navigator.share) await navigator.share({ title: store, url });
+      if (navigator.share) await navigator.share({ title, url });
       else {
         await navigator.clipboard.writeText(url);
-        setCopied(true);
+        setNotice("Enlace copiado");
       }
-    } catch {
-      // the customer closed the share sheet
+    } catch (error) {
+      // AbortError: the customer closed the share sheet
+      if (!(error instanceof DOMException && error.name === "AbortError")) setNotice("No se pudo copiar");
     }
   }
+  return { notice, share };
+}
+
+export function ShareStoreButton({ store, compact = false }: { store: string; compact?: boolean }) {
+  const { notice, share } = useShare(store);
   return (
     <>
       <button type="button" className={compact ? s.cardsIcon : s.shareButton} aria-label={compact ? "Compartir" : undefined} onClick={() => void share()}>
         <Icon name="share" size={compact ? 20 : 18} />{!compact && "Compartir"}
       </button>
-      <span role="status" className={s.shareToast}>{copied ? "Enlace copiado." : ""}</span>
+      <span role="status" className={s.shareToast}>{notice}</span>
+    </>
+  );
+}
+
+/** T4: a link that opens the store at this product. */
+export function ShareProductButton({ id, name, className, toastClassName }: { id: string; name: string; className: string; toastClassName: string }) {
+  const { notice, share } = useShare(name, id);
+  return (
+    <>
+      <button type="button" className={className} aria-label={`Compartir ${name}`} onClick={() => void share()}><Icon name="share" size={20} /></button>
+      <span role="status" className={toastClassName}>{notice}</span>
     </>
   );
 }

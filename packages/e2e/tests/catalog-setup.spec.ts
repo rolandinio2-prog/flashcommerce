@@ -61,7 +61,7 @@ async function newBusiness(request: APIRequestContext, platform: Record<string, 
  * R4c: a brand-new business creates its categories, a product with a photo and its logo,
  * and the public store catalog shows them.
  */
-test('catalog setup: categories, product photo and logo for a new business', async ({ request }) => {
+test('catalog setup: categories, product photo and logo for a new business', async ({ page, request }) => {
   await withOperator(async ({ email, password }) => {
     const platform = await platformLogin(request, email, password);
     const { code, admin } = await newBusiness(request, platform);
@@ -117,6 +117,15 @@ test('catalog setup: categories, product photo and logo for a new business', asy
 
     // V7: the cards style is accepted too.
     expect(await (await request.patch(cfg('/branding/store-layout'), { headers: admin, data: { storeLayout: 'TARJETAS' } })).json()).toEqual({ storeLayout: 'TARJETAS' });
+
+    // T4: a product link opens the product; Escape closes it and the focus goes back to its name.
+    await page.goto(`/tienda/${code}/CENTRAL?producto=${productId}`);
+    const sheet = page.getByRole('dialog', { name: 'Blusa de lino' });
+    await expect(sheet.getByRole('heading', { name: 'Blusa de lino' })).toBeVisible({ timeout: 20_000 });
+    await expect(sheet.getByRole('button', { name: 'Compartir Blusa de lino' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Blusa de lino', exact: true })).toBeFocused();
 
     // Hiding a category hides it from the store.
     await request.patch(cfg(`/categories/${blusas.id}`), { headers: admin, data: { active: false } });

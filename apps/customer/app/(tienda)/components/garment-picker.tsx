@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { SizeGuide } from "./cart-model";
 import { Icon } from "./fp-icons";
 import { type OrderProduct, ProductPhoto, cannotIncrease, orderMoney } from "./order-product-card";
+import { DeliveryAndPayment } from "./store-info-bar";
 import styles from "./garment.module.css";
 
 /*
@@ -22,8 +23,13 @@ export function isGarment(presentations: readonly { product: OrderProduct }[]) {
 
 const LOW_STOCK = 3;
 
-export function GarmentPicker({ product, options, ready, busy, totalQuantities = {}, sizeGuide, onAdd }: {
+/** The store a product belongs to, for the full product view (T4). */
+export type ProductStore = { tenant: string; branch: string; name: string };
+
+/** With `store` it is the T4 product view (lpCqu, JDXOm), which also shows a product without sizes. */
+export function GarmentPicker({ product, options, ready, busy, totalQuantities = {}, sizeGuide, store, onAdd }: {
   product: OrderProduct;
+  store?: ProductStore;
   sizeGuide?: SizeGuide;
   options: Option[];
   ready: boolean;
@@ -46,20 +52,25 @@ export function GarmentPicker({ product, options, ready, busy, totalQuantities =
   const [color, setColor] = useState<string | null>(() => colors.find((k) => options.some((o) => o.product.variantColor === k.name && free(o)))?.name ?? colors[0]?.name ?? null);
   const [size, setSize] = useState<string | null>(null);
   const inColor = (s: string) => options.find((o) => (o.product.variantColor ?? null) === color && o.product.variantSize === s);
-  const chosen = size ? inColor(size) : undefined;
+  const simple = options.length === 0;
+  const chosen: Option | undefined = simple ? { product, quantity: totalQuantities[product.id] ?? 0 } : size ? inColor(size) : undefined;
   const chosenFree = chosen ? free(chosen) : false;
   const soldOutSizes = sizes.filter((s) => { const o = inColor(s); return !o || !free(o); });
-  const prices = options.filter(free).map((o) => o.product.price);
+  const prices = (simple ? [chosen!] : options).filter(free).map((o) => o.product.price);
   const shown = chosen?.product ?? product;
   const fromPrice = !chosen && prices.length && Math.min(...prices) !== Math.max(...prices);
 
   return (
-    <article className={styles.garment} data-product-id={product.id}>
+    <article className={`${styles.garment} ${store ? styles.detail : ""}`} data-product-id={product.id}>
       {product.photos && product.photos.length > 0 ? <Gallery name={product.name} photos={product.photos} color={color} /> : <ProductPhoto product={product} />}
       <div className={styles.body}>
         <header className={styles.head}>
+          {store && <p className={styles.store}>{store.name}</p>}
           <h3>{product.name}</h3>
-          <p className={styles.price} aria-live="polite">{fromPrice ? `desde ${orderMoney(Math.min(...prices), product.currency)}` : orderMoney(shown.price, shown.currency)}</p>
+          <div className={styles.priceLine}>
+            <p className={styles.price} aria-live="polite">{fromPrice ? `desde ${orderMoney(Math.min(...prices), product.currency)}` : orderMoney(shown.price, shown.currency)}</p>
+            {simple && chosenFree && left(chosen!) <= LOW_STOCK && <p className={styles.low}>{left(chosen!) === 1 ? "Queda 1" : `Quedan ${left(chosen!)}`}</p>}
+          </div>
         </header>
 
         {colors.length > 0 && <fieldset className={styles.group} disabled={!ready || busy}>
@@ -75,7 +86,7 @@ export function GarmentPicker({ product, options, ready, busy, totalQuantities =
           </div>
         </fieldset>}
 
-        <fieldset className={styles.group} disabled={!ready || busy}>
+        {!simple && <fieldset className={styles.group} disabled={!ready || busy}>
           <legend className={styles.sizeLegend}>
             <span>Talla: <strong>{size ?? "elige una"}</strong></span>
             {sizeGuide && <SizeGuideButton guide={sizeGuide} size={size} />}
@@ -96,19 +107,20 @@ export function GarmentPicker({ product, options, ready, busy, totalQuantities =
           {soldOutSizes.length > 0 && <p className={styles.note}>
             {soldOutSizes.length === 1 ? `La ${soldOutSizes[0]} está agotada` : `Agotadas: ${soldOutSizes.join(", ")}`}{color ? ` en ${color.toLocaleLowerCase("es")}` : ""}.
           </p>}
-        </fieldset>
+        </fieldset>}
 
         {product.description && <section className={styles.details}>
           <h4>Detalles</h4>
           <p>{product.description}</p>
         </section>}
+        {store && <DeliveryAndPayment tenant={store.tenant} branch={store.branch} />}
       </div>
 
       <div className={styles.bar}>
         <button type="button" className={styles.add} disabled={!chosen || !chosenFree || !ready || busy}
           onClick={() => chosen && onAdd(chosen.product.id)}>
-          <span>{!prices.length ? "Agotada" : chosen ? "Agregar al pedido" : "Elige tu talla"}</span>
-          {chosen && <span className={styles.addPrice}>{orderMoney(chosen.product.price, chosen.product.currency)}</span>}
+          <span>{!prices.length ? (simple ? "No disponible" : "Agotada") : chosen ? "Agregar al pedido" : "Elige tu talla"}</span>
+          {chosen && prices.length > 0 && <span className={styles.addPrice}>{orderMoney(chosen.product.price, chosen.product.currency)}</span>}
         </button>
       </div>
     </article>
@@ -138,7 +150,7 @@ function Gallery({ name, photos, color }: { name: string; photos: { url: string;
   return (
     <div className={styles.gallery}>
       <div className={styles.frame}>
-      <div ref={track} className={styles.track} aria-label={`Fotos de ${name}`}
+      <div ref={track} className={styles.track} role="group" aria-label={`Fotos de ${name}`}
         onScroll={(e) => {
           const el = e.currentTarget;
           const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));

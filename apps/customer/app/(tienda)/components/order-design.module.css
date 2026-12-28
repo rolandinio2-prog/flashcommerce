@@ -566,6 +566,24 @@
 .sheet .content h3 { font-size: 20px; }
 .sheet .headingPrice { font-size: 18px; }
 @media (min-width: 640px) { .sheet { margin: auto; border-radius: 20px; } }
+/* T4 product view: full screen on a phone (JDXOm), a two-column window on a computer (lpCqu). */
+.sheetDetail .sheetClose svg:last-child { display: none; }
+.sheetShare { position: absolute; top: 12px; right: 12px; z-index: 2; }
+.sheetToast { position: absolute; top: 60px; right: 12px; z-index: 3; font-size: 13px; font-weight: 500; }
+.sheetToast:not(:empty) { padding: 8px 12px; border-radius: 8px; background: var(--tinta); color: var(--blanco); }
+@media (max-width: 639.98px) {
+  .sheetDetail { width: 100%; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
+  .sheetDetail .sheetBody { height: 100%; max-height: none; padding-bottom: 0; }
+  .sheetDetail .iconButton { background: #141820B3; color: var(--blanco); }
+  .sheetDetail .sheetClose { position: fixed; top: calc(12px + var(--safe-top, 0px)); right: auto; left: 16px; }
+  .sheetDetail .sheetShare { position: fixed; top: calc(12px + var(--safe-top, 0px)); right: 16px; }
+  .sheetDetail .sheetToast { position: fixed; top: calc(64px + var(--safe-top, 0px)); right: 16px; }
+}
+@media (min-width: 640px) {
+  .sheetDetail .sheetClose svg:first-child { display: none; }
+  .sheetDetail .sheetClose svg:last-child { display: block; }
+  .sheetDetail .sheetShare { right: 64px; }
+}
 
 /* Validator fixes, slice 2: cart line price in ink; summary weights as in the design. */
 .cartItem .itemPrice { color: var(--tinta); font-size: 15px; }
@@ -677,6 +695,11 @@
 @media (min-width: 1024px) {
   .vitrina .thumbnail > span, .mostrador .thumbnail > span, .libreta .thumbnail > span { width: 100%; height: 100%; display: grid; place-items: center; background: var(--primario-suave); color: var(--primario-texto); font-size: 14px; font-weight: 600; }
   .sheet { margin: auto; border-radius: 20px; width: min(100% - 48px, 560px); }
+  .sheetDetail { width: min(100% - 48px, 1040px); height: min(800px, 100dvh - 48px); max-height: none; overflow: hidden; }
+  .sheetDetail .sheetBody { height: 100%; max-height: none; overflow: hidden; }
+  .sheetDetail .sheetClose { top: 20px; right: 28px; }
+  .sheetDetail .sheetShare { top: 20px; right: 80px; }
+  .sheetDetail .sheetToast { top: 72px; right: 28px; }
 
   .vitrina .rowList { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); grid-auto-rows: 202px; gap: 16px; }
   .vitrina .rowList > .productRow:first-child { grid-row: span 2; }
@@ -719,20 +742,26 @@
 /* V7 Tarjetas: product cards, two per row on a phone and four on a computer. */
 .cardGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .productCard { min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--linea); border-radius: 14px; background: var(--blanco); overflow: hidden; }
-.cardPhoto { position: relative; height: 208px; flex: none; }
-.cardPhoto .thumbnail { width: 100%; height: 100%; border-radius: 0; }
-.cardPhoto .thumbnail img, .cardPhoto .thumbnail img[src^="/api/v1/catalog/images/"] { object-fit: cover; object-position: center; background: none; }
+.cardPhoto { position: relative; height: 232px; flex: none; cursor: pointer; }
+.cardPhoto .thumbnail { width: 100%; height: 100%; grid-template: minmax(0, 1fr) / minmax(0, 1fr); border-radius: 0; }
+.cardPhoto .thumbnail img, .cardPhoto .thumbnail img[src^="/api/v1/catalog/images/"] { object-fit: cover; object-position: center; background: none; mix-blend-mode: multiply; }
+/* T4: photos on white blend into the same soft background, so the cards match. */
+.cardPhoto .thumbnail { background: var(--fondo); isolation: isolate; }
 .cardPhoto .thumbnail > span { width: 100%; height: 100%; display: grid; place-items: center; background: var(--fondo); color: var(--piedra); font-size: 14px; font-weight: 500; }
 .productCard[data-sold-out] .cardPhoto { opacity: .55; }
 .productCard[data-sold-out] .cardPrice { color: var(--piedra); }
 .cardVideo { position: absolute; left: 8px; bottom: 8px; min-height: 44px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; border-radius: 12px; background: var(--blanco); color: var(--tinta); font-size: 13px; font-weight: 600; text-decoration: none; }
 .cardBody { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 12px; }
 .cardName { margin: 0; font-size: 14px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
+.cardName button { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.cardName button:hover { text-decoration: underline; }
+.cardName button:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; border-radius: 4px; }
 .cardDetail { margin: 0; color: var(--piedra); font-size: 12px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .cardColors { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-height: 18px; }
 .cardSwatch { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--piedra); }
 .cardLow { color: var(--primario-texto); font-size: 12px; font-weight: 600; }
-.cardLine { margin-top: auto; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cardLine { margin-top: auto; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
+.cardPrice, .cardSoldOut { white-space: nowrap; }
 .cardPrice { margin: 0; color: var(--tinta); font-size: 16px; line-height: 1.3; font-weight: 700; font-variant-numeric: tabular-nums; }
 .cardFrom { display: block; color: var(--piedra); font-size: 12px; font-weight: 400; }
 .cardSoldOut { color: var(--piedra); font-size: 12px; font-weight: 600; text-align: right; }
@@ -741,7 +770,6 @@
 .cardAdd:focus-visible, .cardVideo:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
 .cardCount { display: none; }
 .tarjetas .catalogCompact { padding-inline: 16px; }
-@media (max-width: 639px) { .cardName { min-height: 38px; } }
 @media (min-width: 640px) { .cardGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } .cardPhoto { height: 280px; } }
 @media (min-width: 1024px) {
   .cardGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }

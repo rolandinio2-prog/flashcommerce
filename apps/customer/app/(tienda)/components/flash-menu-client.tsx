@@ -172,12 +172,19 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     if (!catalogLoaded) return;
     const id = new URLSearchParams(window.location.search).get("producto");
     if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return;
-    const t = window.setTimeout(() => document.querySelector(`[data-product-id="${id}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
+    const t = window.setTimeout(() => {
+      const item = document.querySelector(`[data-product-id="${id}"]`);
+      item?.scrollIntoView({ behavior: "smooth", block: "center" });
+      // T4: with product cards the link opens the product itself.
+      item?.querySelector<HTMLButtonElement>("button[data-open-product]")?.click();
+    }, 300);
     return () => window.clearTimeout(t);
   }, [catalogLoaded]);
 
   const [cartOpen, setCartOpen] = useState(false);
+  const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
   const openProductFromChat = useCallback((id: string) => {
+    setCategoryFilter(null); // the product may be outside the chosen category
     window.setTimeout(() => {
       const row = document.querySelector<HTMLElement>(`[data-product-id="${CSS.escape(id)}"]`);
       row?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1468,6 +1475,8 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     cart,
     visibleCategories,
     normalizedSearch,
+    categoryFilter,
+    setCategoryFilter,
     sauceProducts,
     sauceRevealRequest,
     sauceSummary,
