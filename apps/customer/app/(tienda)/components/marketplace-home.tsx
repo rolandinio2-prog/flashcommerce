@@ -76,7 +76,7 @@ export default function MarketplaceHome({ stores, loadError, onRetry }: {
           {liveStores > 0 && <p className={s.heroChip}>{liveStores === 1 ? '1 tienda en vivo ahora' : `${liveStores} tiendas en vivo ahora`}</p>}
           <h1 id="hero-title" className={s.heroTitle}>Compra en vivo en las tiendas de Santa Cruz</h1>
           <p className={`${s.heroText} ${s.onPhone}`}>Mira el vivo, puja y paga con QR.</p>
-          <p className={`${s.heroText} ${s.onComputer}`}>Mira el vivo, puja en la subasta y paga con QR. Te lo llevamos a la puerta.</p>
+          <p className={`${s.heroText} ${s.onComputer}`}>Mira el vivo, puja en la subasta y paga con QR. Si ganas, coordinas la entrega con la tienda.</p>
           <SearchForm big />
         </div>
         <div className={s.collage}>

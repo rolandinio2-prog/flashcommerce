@@ -58426,7 +58426,7 @@
                           "fontFamily": "$font",
                           "fontSize": 17,
                           "fontWeight": "normal",
-                          "content": "Mira el vivo, puja en la subasta y paga con QR. Te lo llevamos a la puerta.",
+                          "content": "Mira el vivo, puja en la subasta y paga con QR. Si ganas, coordinas la entrega con la tienda.",
                           "textGrowth": "fixed-width"
                         },
                         {
