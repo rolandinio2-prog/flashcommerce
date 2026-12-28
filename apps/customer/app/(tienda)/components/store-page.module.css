@@ -146,7 +146,7 @@
 .storeActions:not(:has(button)) { display: none; }
 .shareButton { min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 12px; background: var(--primario-suave); color: var(--primario-texto); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .shareButton:focus-visible, .auctionCard:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
-.shareToast { font-size: 13px; color: var(--ok); }
+.shareToast { font-size: 13px; color: var(--tinta); }
 .auctionCard { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 20px; background: var(--blanco); border: 1px solid var(--linea); color: var(--tinta); text-decoration: none; }
 .auctionPhoto { width: 72px; height: 72px; border-radius: 12px; object-fit: cover; background: var(--fondo); flex-shrink: 0; }
 .auctionBody { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
@@ -174,7 +174,10 @@
 .cardsShare .shareToast { position: absolute; top: calc(100% + 4px); right: 0; z-index: 2; white-space: nowrap; background: var(--blanco); }
 .tarjetas .headerInner { padding: 8px 16px 16px; }
 .cardsCover { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
-.cardsCover .facts { grid-column: 1 / -1; grid-row: 2; gap: 6px 14px; padding-right: 56px; }
+.cardsCover .facts { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: minmax(0, 163fr) minmax(0, 183fr); gap: 10px 12px; }
+/* T4 (xgr63): sharing sits beside the name; with «Seguir» there, it goes under the facts. */
+.cardsCover:not(:has(.storeActions > button:not(.shareButton))) .cardsShare { grid-column: 2; grid-row: 1; }
+.cardsCover:has(.storeActions > button:not(.shareButton)) .cardsShare { grid-row: 3; }
 .cardsCover .name { font-size: 20px; letter-spacing: -0.2px; }
 .cardsCover .storeActions .shareButton, .cardsPhotos { display: none; }
 .tarjetas .tabs { top: calc(68px + var(--safe-top, 0px)); border-top: 0; }
@@ -182,6 +185,16 @@ main.tarjetas [id^='menu-category-'], main.tarjetas #menu-sauces { scroll-margin
 .tarjetas .tabsInner { padding: 0 16px; gap: 20px; }
 .tarjetas .tab { font-size: 14px; }
 .tarjetas .tab[aria-current='true'] { color: var(--primario-texto); }
+/* T4 (xgr63): filled chips, because here a category filters instead of scrolling to its section. */
+.filter .tabsInner { gap: 8px; padding: 0 16px 16px; }
+.filter .tab { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--fondo); color: var(--tinta); }
+.filter .tab[aria-pressed='true'] { background: var(--tinta); color: var(--blanco); font-weight: 600; }
+/* T4 «Entrega y pago» in a product (lpCqu, JDXOm). */
+.receive { list-style: none; margin: 0; padding: 16px; display: flex; flex-direction: column; gap: 12px; border-radius: 14px; background: var(--fondo); }
+.receive li { display: flex; align-items: center; gap: 12px; font-size: 13px; line-height: 1.5; color: var(--piedra); font-variant-numeric: tabular-nums; }
+.receive li svg { flex: none; }
+.receive strong { display: block; font-size: 14px; font-weight: 600; color: var(--tinta); }
+@media (max-width: 379.98px) { .cardsCover .fact { font-size: 12px; gap: 4px; } .cardsCover .facts { column-gap: 8px; } }
 
 /* A phone on its side: only the search bar with «Mis pedidos» stays pinned, so the products keep most of the screen. */
 @media (max-width: 1023px) and (max-height: 480px) {
@@ -205,21 +218,29 @@ main.tarjetas [id^='menu-category-'], main.tarjetas #menu-sauces { scroll-margin
   .cardsCover .branch { font-size: 16px; }
   .cardsCover .fact { font-size: 14px; }
   .cardsCover .name { font-size: 36px; letter-spacing: -0.6px; }
-  .cardsCover .facts { grid-row: auto; padding-right: 0; order: 1; gap: 8px 22px; }
+  .cardsCover .facts { grid-row: auto; display: flex; order: 1; gap: 8px 22px; }
+  .cardsCover:not(:has(.cardsPhotos)) .facts { display: grid; }
   .cardsCover .storeActions { order: 2; }
   .cardsCover .storeActions button { margin-left: 0; background: var(--blanco); color: var(--tinta); }
   .cardsCover .storeActions .shareButton { display: inline-flex; }
+  /* T4 (d69kxx): without photos the cover is one compact row. */
+  .cardsCover:not(:has(.cardsPhotos)) { grid-template-columns: minmax(0, 1fr) auto auto; gap: 28px; min-height: 0; padding: 28px 40px; }
+  .cardsCover:not(:has(.cardsPhotos)) .name { font-size: 32px; }
+  .cardsCover:not(:has(.cardsPhotos)) .facts { grid-column: 2; grid-row: 1; grid-template-columns: repeat(3, auto); gap: 12px 16px; }
+  .cardsCover:not(:has(.cardsPhotos)) .storeActions { grid-column: 3; grid-row: 1; flex-direction: column; align-items: stretch; }
   .cardsPhotos { position: absolute; inset: 0 0 0 auto; display: flex; gap: 8px; width: 544px; }
   .cardsPhotos img { flex: 1; min-width: 0; height: 100%; object-fit: cover; }
   .tarjetas .tabs { top: calc(80px + var(--safe-top, 0px)); border: 0; }
   .tarjetas .tabsRow { max-width: 1240px; }
   .tarjetas .tabsInner { gap: 12px; padding: 14px 20px; }
   .tarjetas .tab { min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--fondo); color: var(--tinta); }
+  .filter .tabsInner { padding: 20px; }
   .tarjetas .tab[aria-current='true'] { background: var(--tinta); color: var(--blanco); }
   main.tarjetas [id^='menu-category-'], main.tarjetas #menu-sauces { scroll-margin-top: 168px; }
 }
 @media (min-width: 1024px) and (max-width: 1279px) {
   .cardsCover:has(.cardsPhotos) { padding-right: 380px; }
   .cardsPhotos { width: 348px; }
+  .cardsCover:not(:has(.cardsPhotos)) .facts { grid-template-columns: repeat(2, auto); }
   .cardsPhotos img:nth-child(3) { display: none; }
 }

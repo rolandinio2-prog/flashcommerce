@@ -27,8 +27,21 @@ export function StoreCardsBar({ atTable, search, onSearch, onOpenOrders }: {
   );
 }
 
-/** The business's cover photo or, without one, up to three of its products, each from another category. */
+/** T4: below this many products, one grid with every product; the categories filter it. */
+const SMALL_CATALOG = 9;
+const SPECIAL = ["guarniciones", "bebidas", "jugos", "salsas"];
+export function isSmallCatalog(catalog: Catalog) {
+  const filled = catalog.categories.filter((c) => c.products.length > 0);
+  return !filled.some((c) => SPECIAL.includes(c.slug))
+    && filled.reduce((n, c) => n + c.products.filter((p) => !p.presentationParentId && !p.garnishParentId).length, 0) < SMALL_CATALOG;
+}
+
+/**
+ * The business's cover photo or, without one, up to three of its products, each from another category.
+ * T4: a small catalog without a cover shows none, so its products are not repeated right above the grid.
+ */
 export function StoreCardsPhotos({ catalog }: { catalog: Catalog }) {
+  if (!catalog.tenant.coverUrl && isSmallCatalog(catalog)) return null;
   const products = catalog.categories
     .map((c) => c.products.find((p) => !p.presentationParentId && p.imageUrl && p.available)?.imageUrl)
     .filter((url): url is string => Boolean(url));

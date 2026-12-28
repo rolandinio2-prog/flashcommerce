@@ -899,3 +899,36 @@ Pedido del ciclo de pruebas de Boutique Lisbeth: un comprobante con los datos de
 - Estados sin dibujar: cargando, error con «Reintentar», creando, tienda sin datos, pedido cancelado y comprobante con devolución (usa el recuadro de KfAdi).
 - Validación del código: APROBADO CON OBSERVACIONES. Corregidos el error de red en inglés, el tamaño de la ayuda, el foco de «Reintentar» y el PDF preparado antes de compartir. Falta probar en un iPhone y un Android reales.
 - Privacidad: el texto dice quién ve el comprobante. Versión 2026-12-28.
+
+## T4. Tienda y prenda (2026-12-28), aprobado por el usuario
+Pedido del usuario: trabajo más profesional de UX/UI en todas las pantallas; este es el lote 2.
+Página «T4 Tienda y prenda» (hP6OS) de `fastpay-web.pen`:
+
+| Pantalla | Nodo |
+|---|---|
+| Tienda con pocas prendas (computadora) | d69kxx |
+| Tienda con pocas prendas (celular) | xgr63 |
+| Prenda con tallas (computadora) | lpCqu |
+| Prenda sin tallas (celular) | JDXOm |
+
+Problemas de hoy: con pocas prendas, cada categoría deja casi toda la fila vacía; una prenda sin tallas no se puede abrir.
+
+Reglas (estilo `TARJETAS`):
+- Con menos de 9 productos, una sola cuadrícula «Todos los productos». Las categorías filtran, con «Todo» primero, y el título pasa a ser el de la categoría. Con 9 o más sigue V7 (aT6JE, KRMHc).
+- Tarjetas del tamaño de V7: 4 por fila y foto de 340 px en computadora; 2 por fila en celular, con foto de 232 px. No se estiran si hay menos.
+- Sin foto de portada, portada compacta, sin repetir las fotos de los productos. Con foto, sigue V7.
+- Tocar la foto o el nombre abre siempre la prenda. «+» agrega directo; si hay que elegir talla o color, abre la prenda.
+- «Compartir prenda» copia un enlace que abre la tienda con esa prenda. Avisa «Enlace copiado».
+- «Entrega y pago» sale de los datos de la sucursal: solo muestra lo que la sucursal ofrece.
+- Los productos sin tallas en computadora usan la misma ventana, sin los bloques de color y talla.
+- Ventana: en pantallas bajas se desplaza el contenido y «Agregar al pedido» queda fijo. Se cierra con Escape y el foco vuelve a la tarjeta. Precios con `tabular-nums`.
+- El pie «Mis pedidos» es el que ya está en producción.
+- Colores fuera de los tokens: muestras de color de las prendas (los pone la tienda) y velo #141820 sobre fotos y detrás de la ventana.
+- Las fotos se mezclan («multiply») con `$fondo`. Una foto con fondo gris propio se ve algo más oscura.
+- «Jean mom fit» es un ejemplo (V1); las otras tres prendas y sus fotos son de la tienda.
+
+### Notas de validación
+- Validador (2026-12-28): APROBADO CON OBSERVACIONES. Corregido después, sin volver a pasarlo: foto de 340 px, el jean en la tienda de atrás, botones sobre la foto como en fiVZb, 6 datos en filas completas, «Envío en 15–30 min» y este registro.
+- Paso a código (2026-12-28), rama `feat/store-and-garment`. Validador: APROBADO CON OBSERVACIONES, con 4 FAIL ya corregidos y revisados en el navegador, sin volver a pasarlo: Escape en la guía de tallas cierra solo la guía, fotos centradas en la tarjeta, precio en una línea a 360 px y margen de las miniaturas en tablet. También: foco visible en la galería, 5 tallas por fila en computadora y aviso si no se puede copiar el enlace.
+- Desvíos: «Volver» usa el ángulo de los iconos de la app. Con el celular de costado, el nombre queda debajo de la foto y se llega desplazando.
+- Sin probar: hoja de compartir en iPhone y Android reales.
