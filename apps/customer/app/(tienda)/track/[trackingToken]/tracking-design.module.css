@@ -182,3 +182,71 @@
 .staleLocation { position: absolute; z-index: 6; top: max(12px, env(safe-area-inset-top, 0px)); right: 16px; display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 0 14px 0 12px; border: 1px solid var(--linea); border-radius: 8px; background: var(--blanco); color: var(--tinta); font-size: 14px; font-weight: 600; }
 .staleLocation svg { width: 18px; height: 18px; flex: none; }
 .staleNote { margin: 12px 0 0; font-size: 13px; line-height: 1.4; color: var(--piedra); }
+
+/* ===== T5, Seguimiento (design/web GahaN, w5w9c) ===== */
+.track { background: var(--fondo); }
+.track .content { display: flex; flex-direction: column; gap: 16px; padding: 76px 16px max(28px, env(safe-area-inset-bottom, 0px)); }
+.track .mapTop + .content { margin-top: 0; padding-top: 16px; }
+.track .mapTop { height: 300px; }
+/* One list on a phone: «Entrega» goes after the order, before the help. */
+.track .side { display: contents; }
+.track .delivery { order: 1; }
+.track .helpButton, .track .backButton, .track .side > label { order: 2; }
+.bar { display: none; }
+.track .band h1 { margin: 2px 0; line-height: 1.4; }
+.track .steps { display: flex; justify-content: space-between; gap: 6px; }
+.track .steps li { align-content: start; gap: 6px; font-size: 12px; line-height: 1.4; }
+.track .steps li > span { background: #FFFFFF55; }
+.track .steps li[data-reached=true] > span { background: var(--blanco); }
+.track .steps li[aria-current=step] { font-weight: 700; }
+.track .bandRefund .steps li > span { background: var(--linea); }
+.track .bandRefund .steps li[data-reached=true] > span { background: var(--tinta); }
+.track .liveNote { margin: 0; }
+.track .block { padding: 16px 20px; border: 0; border-radius: 14px; background: var(--blanco); }
+.track .rider { gap: 14px; padding: 0; border: 0; }
+.track .rider > span { flex: none; width: 52px; height: 52px; }
+.track .rider small { margin: 0; font-size: 14px; font-weight: 400; color: var(--piedra); }
+.track .orderBox { gap: 0; padding: 0; border-radius: 0; background: none; }
+.track .orderBox ul { gap: 0; }
+.track .orderBox li, .track .orderBox p { min-height: 40px; align-items: center; }
+.track .orderBox li span, .track .orderBox p span { min-width: 0; overflow-wrap: anywhere; }
+.track .orderBox .orderTotal { min-height: 48px; padding: 0; font-size: 15px; }
+.track .orderBox .cashNote { min-height: 0; margin-bottom: 4px; font-weight: 500; }
+.track .orderBox .refundNote { min-height: 0; }
+.track .saleReceipt { min-height: 56px; margin-top: 4px; padding: 8px 14px; border: 0; border-radius: 12px; background: var(--fondo); }
+.track .saleReceipt i { width: 20px; height: 20px; background: none; color: var(--primario-texto); }
+.track .saleReceipt i svg { width: 20px; height: 20px; }
+.track .saleReceipt span { gap: 0; }
+.delivery ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.delivery li { display: flex; gap: 12px; font-size: 14px; line-height: 1.4; }
+.delivery li > svg { color: var(--piedra); }
+.delivery li > span { min-width: 0; color: var(--piedra); overflow-wrap: anywhere; }
+.delivery li strong { display: block; font-weight: 600; color: var(--tinta); }
+.track .expandMap { min-width: 44px; padding: 0 14px; gap: 8px; border: 0; font-size: 14px; color: var(--tinta); }
+.track .expandMap svg { width: 18px; height: 18px; stroke-width: 2; }
+@media (max-width: 1023.98px) {
+  .track .expandMap[aria-expanded=false] { padding: 0; }
+  .track .expandMap[aria-expanded=false] span { display: none; }
+}
+@media (min-width: 640px) { .track.page { padding-top: 0; } }
+@media (min-width: 1024px) {
+  .track .bar { display: block; border-bottom: 1px solid var(--linea); background: var(--blanco); }
+  .bar > div { display: flex; align-items: center; gap: 12px; max-width: 1264px; min-height: 80px; margin: 0 auto; padding: 0 24px; }
+  .bar a { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--fondo); color: var(--tinta); }
+  .bar a:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
+  .bar a svg { width: 20px; height: 20px; }
+  .bar p { margin: 0; font-size: 20px; font-weight: 700; }
+  .bar small { margin-left: auto; font-size: 13px; color: var(--piedra); }
+  .track .backFloating, .track .liveNote { display: none; }
+  .track .band { padding: 24px; }
+  .track:not(.withMap) .shell { max-width: 640px; }
+  .track:not(.withMap) .content { padding-top: 24px; }
+  .withMap:not(.mapExpanded) .shell { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 432px); gap: 16px 24px; max-width: 1264px; padding: 24px 24px 32px; }
+  .withMap:not(.mapExpanded) .content { display: contents; }
+  .withMap:not(.mapExpanded) .mapTop { grid-area: 1 / 1; height: clamp(360px, calc(100dvh - 261px), 640px); border-radius: 20px; overflow: hidden; }
+  .withMap:not(.mapExpanded) .expandMap { top: 16px; right: 16px; bottom: auto; }
+  .withMap:not(.mapExpanded) .side { grid-area: 1 / 2 / 3; display: flex; flex-direction: column; gap: 16px; }
+  .withMap:not(.mapExpanded) .delivery { grid-area: 2 / 1; align-self: start; }
+  .withMap .delivery ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; }
+  .withMap .staleLocation { right: auto; left: 16px; top: 16px; }
+}

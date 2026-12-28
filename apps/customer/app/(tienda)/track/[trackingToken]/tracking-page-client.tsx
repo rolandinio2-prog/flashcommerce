@@ -4,11 +4,13 @@ import {createMonitorSnapshotSync} from '../../../_shared/delivery-monitor-snaps
 
 
 import Link from "next/link";
+import { Icon, type IconName } from "../../components/fp-icons";
 import { formatMoney } from "../../../../lib/money";
 import styles from './tracking-design.module.css';
 import TrackingMapClient from "../../components/tracking-map-client";
 import {
   getBuyerReceipt,
+  getOrderPayment,
   getOrderDeliveryLocation,
   getShipment,
   getStoreDeliveryTracking,
@@ -36,11 +38,13 @@ function HistoryIcon() {
 }
 
 const ORDER_TYPE_LABELS: Record<CreatedOrder["orderType"], string> = {
-  DINE_IN: "Consumo en local",
-  TAKEAWAY: "Para llevar",
-  PICKUP: "Recoger en sucursal",
-  DELIVERY: "Delivery",
+  DINE_IN: "En el local",
+  TAKEAWAY: "Retiro en la tienda",
+  PICKUP: "Retiro programado",
+  DELIVERY: "Envío a domicilio",
 };
+
+const ORDER_TYPE_ICONS: Record<CreatedOrder["orderType"], IconName> = { DINE_IN: "dine", TAKEAWAY: "store", PICKUP: "timer", DELIVERY: "bike" };
 
 const PAYMENT_LABELS: Record<OrderPaymentStatus, string> = {
   NOT_REQUIRED: "No requerido",
@@ -86,7 +90,7 @@ function BackIcon() { return <svg aria-hidden="true" viewBox="0 0 24 24" fill="n
 export function confirmationHref(order: CreatedOrder, token: string) {
   return '/menu/'+encodeURIComponent(order.tenant.code)+'/'+encodeURIComponent(order.branch.code)+'#order='+encodeURIComponent(token);
 }
-/** CV2 (Pencil G8LoFX): only with a paid order, in a store that can give receipts. */
+/** CV2, inside the order card since T5 (GahaN, w5w9c): only with a paid order, in a store that can give receipts. */
 function ReceiptLink({trackingToken}:{trackingToken:string}) {
   const [offered,setOffered]=useState(false);
   useEffect(()=>{
@@ -186,6 +190,18 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
     getStoreDeliveryTracking(trackingToken,controller.signal).then(r=>setStoreDelivery(r.delivery),()=>undefined);
     return()=>controller.abort();
   },[trackingToken,order,fcG4114DeliveryLocation?.delivery.status]);
+  // Cash on delivery: the order only says it is unpaid, its payment says how it will be paid.
+  const [cashToDriver,setCashToDriver]=useState(false);
+  const [paymentTry,setPaymentTry]=useState(0);
+  useResetOnChange([trackingToken],()=>setCashToDriver(false));
+  const waitsPayment=order?.orderType==='DELIVERY'&&order.status!=='CANCELLED'&&(order.paymentStatus==='PENDING'||order.paymentStatus==='AWAITING_CONFIRMATION');
+  useEffect(()=>{
+    if(!isUuid(trackingToken)||!waitsPayment)return;
+    let stopped=false;
+    let retry:ReturnType<typeof setTimeout>|undefined;
+    getOrderPayment(trackingToken).then(r=>{if(!stopped)setCashToDriver(r.payment?.provider==='DRIVER_COD'&&r.payment.status!=='PAID');},()=>{if(!stopped)retry=setTimeout(()=>setPaymentTry(n=>n+1),15000);});
+    return()=>{stopped=true;clearTimeout(retry);};
+  },[trackingToken,waitsPayment,order?.status,order?.paymentStatus,paymentTry]);
   // Pencil upP4o: a clock so «Ubicación de hace N min» keeps counting between location polls.
   const [nowMs,setNowMs]=useState(()=>Date.now());
   useEffect(()=>{const timer=setInterval(()=>setNowMs(Date.now()),15000);return()=>clearInterval(timer);},[]);
@@ -221,7 +237,23 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
   const storeSentAt=storeDelivery?.sentAt?new Date(storeDelivery.sentAt).toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/La_Paz'}):null;
   const eta=storeDelivery&&enRoute?`${storeName} lo envió${storeSentAt?` a las ${storeSentAt}`:''}.`:shipment?(shipped?`Llega en ${shipment.eta} a la oficina de ${shipment.carrier}`:order.paymentStatus==='PAID'?`Va a ${shipment.city.name}. Te avisamos cuando lo despachemos.`:'Paga con QR para que despachemos tu pedido.'):enRoute&&typeof seconds==='number'&&Number.isFinite(seconds)&&seconds>=0?`Llega en unos ${Math.max(1,Math.ceil(seconds/60))} minutos`:arrived?'El repartidor está en tu dirección':STATUS_MESSAGES[order.status];
   const showMap=!refund&&isDelivery&&!storeDelivery&&Boolean(fcG4114DeliveryLocation?.destination||fcG4114DeliveryLocation?.branchOrigin);
-  return <main className={`${styles.page} ${styles.v3} ${mapExpanded ? styles.mapExpanded : ""}`}><div className={styles.shell}>
+  const updated=`Se actualiza solo${lastEvent?.changedAt?`. Último cambio a las ${new Date(lastEvent.changedAt).toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',hour12:false})}`:''}`;
+  const when=(value:string)=>new Date(value).toLocaleString('es-BO',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/La_Paz'});
+  const {fulfillment}=order;
+  // «Entrega»: how the order reaches the buyer and what they wrote for it.
+  const facts:{icon:IconName;title:string;text:string}[]=[
+    shipment?{icon:'box',title:'Envío a otra ciudad',text:shipment.city.name}
+      :{icon:ORDER_TYPE_ICONS[order.orderType],title:ORDER_TYPE_LABELS[order.orderType],
+        text:fulfillment.deliveryAddress||(fulfillment.scheduledFor?when(fulfillment.scheduledFor):fulfillment.tableCode?`Mesa ${fulfillment.tableCode}`:order.branch.name||storeName)},
+    ...(order.reservation?[{icon:'calendar' as const,title:`Reserva ${order.reservation.reservationCode}`,text:when(order.reservation.reservedFor)}]:[]),
+    ...(fulfillment.customerNotes?[{icon:'sms' as const,title:isDelivery?'Referencia':'Nota',text:fulfillment.customerNotes}]:[]),
+  ];
+  // T5 (design/web GahaN, w5w9c): map and delivery on the left, state and order on the right; without a map, one column.
+  return <main className={`${styles.page} ${styles.v3} ${styles.track} ${showMap ? styles.withMap : ""} ${mapExpanded ? styles.mapExpanded : ""}`}>
+    <header className={styles.bar} hidden={mapExpanded}><div>
+      <a href={backHref} aria-label="Volver al pedido"><BackIcon/></a><p>Seguimiento de tu pedido</p>{!terminal&&<small>{updated}</small>}
+    </div></header>
+    <div className={styles.shell}>
     <a className={styles.backFloating} href={backHref} aria-label="Volver al pedido"><BackIcon/></a>
     {showMap&&fcG4114DeliveryLocation&&<section id="tracking-map-region" data-fc-g4114-public-customer-map="true" className={styles.mapTop}>
       <TrackingMapClient
@@ -233,15 +265,15 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
         destination={fcG4114DeliveryLocation.destination}
         encodedPolyline={fcG4114DeliveryLocation.route?.encodedPolyline ?? null}
       />
-      <button ref={expandButton} type="button" className={styles.expandMap} aria-expanded={mapExpanded} aria-controls="tracking-map-region" onClick={()=>{if(!mapExpanded)scrollBeforeExpand.current=window.scrollY;setMapExpanded(value=>!value);}}>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d={mapExpanded?'M8 3v5H3m13-5v5h5M8 21v-5H3m13 5v-5h5':'M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5'}/></svg>{mapExpanded?'Reducir mapa':'Ampliar mapa'}
+      <button ref={expandButton} type="button" className={styles.expandMap} aria-expanded={mapExpanded} aria-label={mapExpanded?'Reducir mapa':'Ampliar mapa'} aria-controls="tracking-map-region" onClick={()=>{if(!mapExpanded)scrollBeforeExpand.current=window.scrollY;setMapExpanded(value=>!value);}}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d={mapExpanded?'M8 3v5H3m13-5v5h5M8 21v-5H3m13 5v-5h5':'M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5'}/></svg><span>{mapExpanded?'Reducir':'Ampliar'}</span>
       </button>
       {staleMinutes!==null&&<p className={styles.staleLocation}><HistoryIcon/>Ubicación de hace {staleLabel}</p>}
       {fcG4114DeliveryLocation.routeStatus==='MISSING_ORIGIN'&&<p role="status" className={styles.mapNote}>La sucursal no tiene ubicación configurada para calcular la ruta.</p>}
       {fcG4114DeliveryLocation.routeStatus==='UNAVAILABLE'&&<p role="status" className={styles.mapNote}>No se pudo cargar la ruta por calles. El seguimiento sigue actualizándose.</p>}
       {fcG4114DeliveryLocationError&&<p className={styles.mapNote}>{fcG4114DeliveryLocationError}</p>}
     </section>}
-    <div className={styles.content} hidden={mapExpanded}>
+    <div className={styles.content} hidden={mapExpanded}><div className={styles.side}>
       {refund?<section className={`${styles.band} ${styles.bandRefund}`} data-done={refundDone} aria-labelledby="tracking-title">
         <p className={styles.bandOrder}>Pedido #{order.orderNumber} de {order.tenant.name||order.branch.name||order.branch.code}</p>
         <h1 id="tracking-title" aria-live="polite" aria-atomic="true">{refundDone?'Devuelto':'En devolución'}</h1>
@@ -257,7 +289,7 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
         {order.status!=='CANCELLED'&&<ol className={styles.steps} aria-label="Progreso del pedido">{steps.map((label,index)=><li key={label} data-reached={index<=current} aria-current={index===current?'step':undefined}><span aria-hidden="true"/>{label}</li>)}</ol>}
       </section>}
       {error && <p role="status" className={styles.warning}>No pudimos actualizar. Mostramos la última información y volvemos a intentar.</p>}
-      {!terminal&&<p className={styles.liveNote}>Se actualiza solo{lastEvent?.changedAt?`. Último cambio a las ${new Date(lastEvent.changedAt).toLocaleTimeString('es-BO',{hour:'2-digit',minute:'2-digit',hour12:false})}`:''}</p>}
+      {!terminal&&<p className={styles.liveNote}>{updated}</p>}
       {!refund&&isDelivery&&fcG4114DeliveryLocation?.driver&&<section aria-labelledby="rider-title" className={styles.block}>
         <h2 id="rider-title">Tu repartidor</h2>
         <div className={styles.rider}><span aria-hidden="true">{fcG4114DeliveryLocation.driver.firstName.slice(0,1).toUpperCase()}</span><div><strong>{fcG4114DeliveryLocation.driver.firstName}</strong>{fcG4114DeliveryLocation.fleet&&<small>Envío por {fcG4114DeliveryLocation.fleet.name}</small>}{fcG4114DeliveryLocation.driver.plate&&<small>Placa {fcG4114DeliveryLocation.driver.plate}</small>}</div></div>
@@ -305,25 +337,23 @@ export default function TrackingPageClient({trackingToken}:{trackingToken:string
           {order.totals.discountTotal>0&&<p><span>Descuento</span><strong>−{formatMoney(order.totals.discountTotal,order.currency)}</strong></p>}
           {shipment&&<p><span>Envío a {shipment.city.name}</span><strong>{formatMoney(order.totals.deliveryFee,order.currency)}</strong></p>}
           {isDelivery&&<p><span>Envío</span><strong>{formatMoney(order.totals.deliveryFee,order.currency)}</strong></p>}
-          <p className={styles.orderTotal}><span>{order.paymentStatus==='PAID'?(shipment?'Total pagado con QR':'Total pagado'):`Total, pago ${PAYMENT_LABELS[order.paymentStatus].toLowerCase()}`}</span><strong>{formatMoney(order.totals.total,order.currency)}</strong></p>
+          <p className={styles.orderTotal}><span>{order.paymentStatus==='PAID'?(order.paidWithQr||shipment?'Total pagado con QR':'Total pagado'):cashToDriver?'Total':`Total, pago ${PAYMENT_LABELS[order.paymentStatus].toLowerCase()}`}</span><strong>{formatMoney(order.totals.total,order.currency)}</strong></p>
+          {cashToDriver&&<p className={styles.cashNote}>Pagas {formatMoney(order.totals.total,order.currency)} en efectivo al repartidor.</p>}
           {refund&&<p className={styles.refundLine}><span>{refundDone?'Te devolvimos':'Te devolveremos'}</span><strong>{formatMoney(refund.amount,order.currency)}</strong></p>}
           {refund&&order.status==='CANCELLED'&&<p className={styles.refundNote}>{refund.reason}. Se devuelve todo lo que pagaste.</p>}
           {refund&&order.status!=='CANCELLED'&&<p className={styles.refundNote}>{refund.reason}. Se devuelve {refund.items.map(i=>`${i.quantity} ${i.name}`).join(', ')}{isDelivery?'; el envío no entra':''}{order.items.length>refund.items.length?'. El resto del pedido no se devuelve':''}.</p>}
         </div>
         {['PAID','REFUND_PENDING','REFUNDED'].includes(order.paymentStatus)&&<ReceiptLink trackingToken={trackingToken}/>}
-        <dl className={styles.facts}>
-          <div><dt>Modalidad</dt><dd>{shipment?'Envío a otra ciudad':ORDER_TYPE_LABELS[order.orderType]}</dd></div>
-          {order.fulfillment.deliveryAddress&&<div><dt>Dirección</dt><dd>{order.fulfillment.deliveryAddress}</dd></div>}
-          {order.fulfillment.tableCode&&<div><dt>Mesa</dt><dd>{order.fulfillment.tableCode}</dd></div>}
-          {order.fulfillment.scheduledFor&&<div><dt>Retiro programado</dt><dd>{new Date(order.fulfillment.scheduledFor).toLocaleString('es-BO')}</dd></div>}
-          {order.reservation&&<div><dt>Reserva {order.reservation.reservationCode}</dt><dd>{new Date(order.reservation.reservedFor).toLocaleString('es-BO')}</dd></div>}
-          {order.fulfillment.customerNotes&&<div><dt>Nota</dt><dd>{order.fulfillment.customerNotes}</dd></div>}
-        </dl>
       </section>
       {/* L3: opt in to the store's live notices (FastPay app only, starts unchecked). */}
       <FollowFromOrder tenant={order.tenant.code} branch={order.branch.code} store={order.tenant.name||order.branch.name||order.branch.code} />
       {helpHref&&<a className={styles.helpButton} href={helpHref} target="_blank" rel="noopener"><ChatIcon/>{refund?'¿Dudas con tu devolución?':'¿Problemas con tu pedido?'}<span className={styles.srOnly}> (abre WhatsApp de la tienda)</span></a>}
       <a className={styles.backButton} href={backHref}>Volver al pedido</a>
+    </div>
+      <section aria-labelledby="delivery-title" className={`${styles.block} ${styles.delivery}`}>
+        <h2 id="delivery-title">Entrega</h2>
+        <ul>{facts.map(fact=><li key={fact.title}><Icon name={fact.icon}/><span><strong>{fact.title}</strong>{fact.text}</span></li>)}</ul>
+      </section>
     </div>
   </div></main>;
 }

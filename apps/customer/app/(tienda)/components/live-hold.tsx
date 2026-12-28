@@ -117,7 +117,7 @@ function HoldPayment({ token, subtotal, count, onPaid, tenant, branch, store }: 
           </label>
           <label className={mode === "SHIP" ? styles.holdShipOn : undefined}>
             <input type="radio" name="hold-ship" checked={mode === "SHIP"} onChange={() => setMode("SHIP")} />
-            <span><strong>Otra ciudad</strong><small>Por encomienda, pagas todo ahora</small></span>
+            <span><strong>Envío a otra ciudad</strong><small>Por encomienda, pagas todo ahora</small></span>
           </label>
           {mode === "SHIP" && (
             <div className={styles.holdShipFields}>

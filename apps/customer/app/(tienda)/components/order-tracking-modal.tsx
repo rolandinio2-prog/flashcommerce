@@ -1,7 +1,9 @@
 "use client";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 
+import { getShipment } from "../../../lib/flash-api";
 import OrderConfirmation from "./order-confirmation";
 import { orderMoney } from "./order-product-card";
 import orderStyles from "./order-design.module.css";
@@ -43,6 +45,16 @@ export default function OrderTrackingModal() {
     shareOrderAccess,
     tableContext,
   } = useOrderTracking();
+
+  // A courier order is stored as a takeaway, and its price can be 0: only the shipment itself tells them apart.
+  const [courier, setCourier] = useState<string | null>(null);
+  const takeawayToken = completedOrder?.orderType === "TAKEAWAY" ? completedOrder.trackingToken : null;
+  useEffect(() => {
+    if (!takeawayToken) return;
+    const controller = new AbortController();
+    getShipment(takeawayToken, controller.signal).then(({ shipment }) => { if (shipment) setCourier(takeawayToken); }, () => undefined);
+    return () => controller.abort();
+  }, [takeawayToken]);
 
   // FlashMenuClient renders this only with a placed order.
   if (!completedOrder) return null;
@@ -99,13 +111,13 @@ export default function OrderTrackingModal() {
             <span className="text-zinc-500">Modalidad</span>
 
             <span className="font-semibold">
-              {completedOrder.orderType === "DINE_IN" && "Comer aquí"}
+              {completedOrder.orderType === "DINE_IN" && "En el local"}
 
-              {completedOrder.orderType === "TAKEAWAY" && "Para llevar"}
+              {completedOrder.orderType === "TAKEAWAY" && (completedOrder.totals.deliveryFee > 0 || courier === completedOrder.trackingToken ? "Envío a otra ciudad" : "Retiro en la tienda")}
 
-              {completedOrder.orderType === "PICKUP" && "Recoger después"}
+              {completedOrder.orderType === "PICKUP" && "Retiro programado"}
 
-              {completedOrder.orderType === "DELIVERY" && "Delivery"}
+              {completedOrder.orderType === "DELIVERY" && "Envío a domicilio"}
             </span>
           </div>
 
@@ -340,7 +352,7 @@ export default function OrderTrackingModal() {
             deliveryPod?.pod.status === "ACTIVE" && (
               <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
                 <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-                  Codigo de entrega
+                  Código de entrega
                 </p>
 
                 <p className="mt-2 text-center font-mono text-4xl font-black tracking-[0.35em] text-emerald-950">
@@ -348,7 +360,7 @@ export default function OrderTrackingModal() {
                 </p>
 
                 <p className="mt-2 text-sm text-emerald-800">
-                  Indica este codigo al repartidor solamente cuando recibas tu pedido.
+                  Indica este código al repartidor solamente cuando recibas tu pedido.
                 </p>
               </div>
             )}
@@ -356,7 +368,7 @@ export default function OrderTrackingModal() {
             deliveryLocation?.delivery.status === "ARRIVED" &&
             deliveryPodError && (
               <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-                No se pudo obtener el codigo de entrega:{" "}
+                No se pudo obtener el código de entrega:{" "}
                 {deliveryPodError}
               </p>
             )}</> : null}

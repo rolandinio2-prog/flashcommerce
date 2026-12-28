@@ -340,13 +340,13 @@ test.describe('on a phone', () => {
     await choose.click();
     await page.getByRole('dialog').getByRole('button', { name: 'Agregar Coca-Cola · Personal al pedido' }).click();
     await page.getByRole('button', { name: 'Ver mi pedido' }).click();
-    await page.getByRole('dialog', { name: 'Tu pedido' }).getByRole('button', { name: 'Continuar pedido' }).click();
+    await page.getByRole('dialog', { name: 'Tu pedido' }).getByRole('button', { name: /^Continuar/ }).click();
     const checkout = page.getByRole('dialog', { name: 'Confirma tu pedido' });
-    await checkout.getByRole('radio', { name: /Retiro en tienda/ }).check();
+    await checkout.getByRole('radio', { name: /Retiro en la tienda/ }).check();
     await checkout.getByRole('button', { name: 'Ingresar' }).click();
     await signIn(page);
 
-    await expect(checkout.getByRole('radio', { name: /Retiro en tienda/ })).toBeChecked();
+    await expect(checkout.getByRole('radio', { name: /Retiro en la tienda/ })).toBeChecked();
     await expect(checkout.getByRole('textbox', { name: 'Nombre completo' })).toHaveValue('Ana Gutiérrez');
     await expect(checkout.getByRole('textbox', { name: /Celular/ })).toHaveValue(phone);
     await expect(checkout.getByRole('button', { name: 'Ingresar' })).toHaveCount(0);

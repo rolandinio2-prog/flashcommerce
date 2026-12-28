@@ -7,11 +7,15 @@ import DeliveryQuoteSummary from "./delivery-quote-summary";
 import { Icon } from "./fp-icons";
 import orderStyles from "./order-design.module.css";
 import { formatMoney } from "../../../lib/money";
+import { ProductPhoto } from "./order-product-card";
 import { useCheckout } from "./checkout-context";
 import { setStorePromotionsAccepted, useStorePromotions } from "../../../lib/store-promotions";
 import { setShipChoice, useShipChoice, validShipDocument } from "../../../lib/ship-choice";
 
-/** The checkout dialog: mode, fulfillment form, contact, delivery quote, payment and confirm. Moved unchanged out of FlashMenuClient (composition phase 6). */
+/**
+ * The checkout dialog (T5, design/web gWo3J and DrpXG): the form on the left and the order with its total
+ * on the right; one column on a phone, with the button always in view.
+ */
 export default function CheckoutPanel() {
   const {
     cartBusy,
@@ -121,11 +125,16 @@ export default function CheckoutPanel() {
   const shipCity = shipping ? ship.cities.find((c) => c.code === ship.city) ?? null : null;
   const shipReady = !shipping || Boolean(shipCity && validShipDocument(ship.document));
 
+  const quote = orderType === 'DELIVERY' ? currentDeliveryQuote : null;
+  const total = quote ? quote.total : totalAmount + (shipCity?.price ?? 0);
+  const cash = orderType === 'DELIVERY' && cashOnDeliveryAvailable && paymentChoice === 'CASH';
+  const contactMissing = Boolean(orderType) && orderType !== 'DINE_IN' && !registrationSaved;
+
   return (
     <div className={orderStyles.checkoutOverlay}>
       <div className={orderStyles.checkoutPanel} role="dialog" aria-modal="true" aria-labelledby="checkout-title"
         ref={panel} onKeyDown={onPanelKeyDown}>
-        {/* Design v3 Checkout (Y8JFN): back to the order, title and the store. */}
+        <div className={orderStyles.checkoutForm}>
         <header className={orderStyles.checkoutHeader}>
           <button type="button" className={orderStyles.iconButton} aria-label="Volver a tu pedido" disabled={orderBusy}
             onClick={backToCart}><Icon name="back" /></button>
@@ -292,7 +301,7 @@ export default function CheckoutPanel() {
             )}
 
             {orderType === "TAKEAWAY" && !ship.active && (
-              <div className="rounded-xl bg-white p-3 text-sm text-zinc-600">
+              <div className={orderStyles.pickupNote}>
                 Te avisamos cuando tu pedido esté listo para retirar.
               </div>
             )}
@@ -336,12 +345,7 @@ export default function CheckoutPanel() {
             {orderType === "PICKUP" && (
               <div className="space-y-4">
                 <div>
-                  <label
-                    htmlFor="scheduledFor"
-                    className="text-sm font-semibold"
-                  >
-                    Fecha y hora de retiro
-                  </label>
+                  <label htmlFor="scheduledFor">Fecha y hora de retiro</label>
 
                   <input
                     id="scheduledFor"
@@ -353,7 +357,6 @@ export default function CheckoutPanel() {
                     onChange={(event) =>
                       setScheduledFor(event.target.value)
                     }
-                    className="mt-2 w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 outline-none focus:border-zinc-950"
                   />
                   {scheduledFor && scheduledForError && (
                     <p id="scheduledFor-error" role="status" className="mt-2 text-sm text-red-700">
@@ -368,12 +371,8 @@ export default function CheckoutPanel() {
               <div className="space-y-4">
 
                 <div className="relative">
-                  <label
-                    htmlFor="deliveryAddress"
-                    className="text-sm font-semibold"
-                  >
-                    Dirección de entrega
-                  </label>
+                  <h3>Dirección de entrega</h3>
+                  <label htmlFor="deliveryAddress">Dirección</label>
 
                   <div className={orderStyles.addressField}>
                   <input
@@ -392,7 +391,6 @@ export default function CheckoutPanel() {
                       selectedDeliveryAddress === null
                     }
                     disabled={deliveryAddressResolving || orderBusy}
-                    className="mt-2 w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 outline-none focus:border-zinc-950 disabled:cursor-wait disabled:bg-zinc-100"
                   />
 
                   <button type="button"
@@ -470,13 +468,14 @@ export default function CheckoutPanel() {
                     </p>
                   )}
 
-                  {selectedDeliveryAddress && (
-                    <div className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2">
-                      <p className="text-xs font-semibold text-emerald-800">
+                  {/* Only when it says something the field does not: a point on the map, an approximate spot or another address. */}
+                  {selectedDeliveryAddress && (selectedDeliveryAddress.selectedOnMap || selectedDeliveryAddress.requiresMapConfirmation || selectedDeliveryAddress.formattedAddress.trim() !== deliveryAddress.trim()) && (
+                    <div className={orderStyles.addressFound}>
+                      <p>
                         {selectedDeliveryAddress.selectedOnMap ? 'Punto elegido en el mapa' : selectedDeliveryAddress.requiresMapConfirmation ? 'Ubicación aproximada: ajusta el punto' : 'Ubicación encontrada'}
                       </p>
 
-                      <p className="mt-1 text-xs text-emerald-900">
+                      <p>
                         {selectedDeliveryAddress.formattedAddress}
                       </p>
                     </div>
@@ -485,34 +484,33 @@ export default function CheckoutPanel() {
               </div>
             )}
 
+            {orderType === 'DELIVERY' && <DeliveryQuoteSummary
+              quote={currentDeliveryQuote} busy={deliveryQuoteBusy || deliveryAddressResolving}
+              contactMissing={Boolean(selectedDeliveryAddress && !selectedDeliveryAddress.requiresMapConfirmation) && !(customerName.trim() && customerPhone.trim())}
+              waiting={!checkoutFulfillmentValid || !selectedDeliveryAddress || Boolean(selectedDeliveryAddress.requiresMapConfirmation)}
+            />}
+
             {/* ===========================================
                 NOTA OPCIONAL PARA TODAS LAS MODALIDADES
             ============================================ */}
 
             <div className="mt-4">
-              <label
-                htmlFor="customerNotes"
-                className="text-sm font-semibold"
-              >
-                {orderType === "DELIVERY" ? "Referencia / indicaciones (opcional)" : "Nota opcional"}
+              <label htmlFor="customerNotes">
+                {orderType === "DELIVERY" ? (isRestaurant(catalog.tenant.businessCategory) ? "Referencia o indicaciones (opcional)" : "Referencia (opcional)") : "Nota (opcional)"}
               </label>
 
               <textarea
                 id="customerNotes"
                 value={customerNotes}
                 onChange={(event) => setCustomerNotes(event.target.value)}
-                placeholder={isRestaurant(catalog.tenant.businessCategory) ? "Ej.: sin picante, llamar al llegar…" : "Ej.: es para regalo, llamar al llegar…"}
-                rows={2}
-                className="mt-2 w-full resize-none rounded-xl border border-zinc-300 bg-white px-4 py-3 outline-none focus:border-zinc-950"
+                placeholder={orderType === "DELIVERY" ? (isRestaurant(catalog.tenant.businessCategory) ? "Ej.: portón negro, sin picante" : "Ej.: casa blanca, portón negro") : isRestaurant(catalog.tenant.businessCategory) ? "Ej.: sin picante" : "Ej.: es para regalo"}
+                rows={1}
+                className={orderStyles.checkoutNotes}
               />
             </div>
           </div>
         )}
 
-        {orderType === 'DELIVERY' && <DeliveryQuoteSummary
-          quote={currentDeliveryQuote} busy={deliveryQuoteBusy || deliveryAddressResolving}
-          waiting={!checkoutFulfillmentValid || !selectedDeliveryAddress || Boolean(selectedDeliveryAddress.requiresMapConfirmation)}
-        />}
         {orderType && orderType !== 'DINE_IN' && <CheckoutContact name={customerName} phone={customerPhone}
           mode={contactMode} onMode={mode => {markContactEdited(); setContactMode(mode); setRegistrationPin(''); setCustomerName(''); setRegistrationError(null); setEditingContact(false);}}
           editing={editingContact} onEdit={() => {setEditingContact(true); setRegistrationPin(''); setRegistrationError(null);}}
@@ -528,52 +526,51 @@ export default function CheckoutPanel() {
           onRetry={() => void saveCheckoutRegistration()}/>}
         {orderType && orderType !== 'DINE_IN' && <StorePromotionsOptIn store={catalog.tenant.name} disabled={orderBusy} />}
 
-        {/* ===============================================
-            ERROR DEL CHECKOUT
-        ================================================ */}
-
-        {checkoutError && (
-          <div role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            {checkoutError}
-          </div>
-        )}
-
-        {/* ===============================================
-            TOTAL + CONFIRMACIÓN
-        ================================================ */}
-
-
-        {/* Design v3 "¿Cómo pagas?": QR, or cash on delivery when the store accepts it. */}
+        {/* "¿Cómo pagas?": QR, or cash on delivery when the store accepts it. */}
         {orderType && orderType !== 'DINE_IN' && <fieldset className={orderStyles.checkoutPayment}>
           <legend>¿Cómo pagas?</legend>
+          <div className={orderStyles.optionGrid}>
           <label className={`${orderStyles.payOption} ${!(orderType === 'DELIVERY' && cashOnDeliveryAvailable) || paymentChoice === 'QR' ? orderStyles.payOptionSelected : ''}`}>
             <Icon name="qr" size={22} />
-            <span><strong>Pago QR</strong><small>Con la app de tu banco, al confirmar</small></span>
+            <span><strong>Pago QR</strong><small>Con la app de tu banco</small></span>
             <input type="radio" name="payment-choice" checked={!(orderType === 'DELIVERY' && cashOnDeliveryAvailable) || paymentChoice === 'QR'} onChange={() => setPaymentChoice('QR')} />
           </label>
+          {orderType === 'DELIVERY' && cashOnDeliveryAvailable && <label className={`${orderStyles.payOption} ${paymentChoice === 'CASH' ? orderStyles.payOptionSelected : ''}`}>
+            <Icon name="cash" size={22} />
+            <span><strong>Efectivo al recibir</strong><small>Monto exacto si puedes</small></span>
+            <input type="radio" name="payment-choice" checked={paymentChoice === 'CASH'} onChange={() => setPaymentChoice('CASH')} />
+          </label>}
+          </div>
           {shipping && <p className={orderStyles.shipHelp}>Los envíos a otra ciudad se pagan antes de despachar, con QR.</p>}
           {/* Design V6 `Checkout, envío con el delivery de la tienda` (wHyvG). */}
           {orderType === 'DELIVERY' && storeDelivery && <p className={orderStyles.shipHelp}>La tienda lo envía con su propio delivery. Se paga con QR antes de que salga; no hay pago en efectivo.</p>}
-          {orderType === 'DELIVERY' && cashOnDeliveryAvailable && <label className={`${orderStyles.payOption} ${paymentChoice === 'CASH' ? orderStyles.payOptionSelected : ''}`}>
-            <Icon name="cash" size={22} />
-            <span><strong>Efectivo al recibir</strong><small>Ten el monto exacto si puedes</small></span>
-            <input type="radio" name="payment-choice" checked={paymentChoice === 'CASH'} onChange={() => setPaymentChoice('CASH')} />
-          </label>}
         </fieldset>}
+        </div>
+
+        <section className={orderStyles.checkoutSummary} aria-labelledby="checkout-summary-title">
+          <header><h3 id="checkout-summary-title">Tu pedido</h3>
+            <button type="button" className={orderStyles.contactSignIn} aria-label="Cambiar los productos" disabled={orderBusy} onClick={backToCart}>Cambiar</button></header>
+          <ul className={orderStyles.checkoutItems}>
+            {cartItems.map(({ product, quantity, lineTotal }) => <li key={product.id}>
+              <ProductPhoto compact product={product} />
+              <span><strong>{product.variantSize ? product.name.replace(/\s*\([^()]*\)$/u, '') : product.name}</strong>
+                <small>{quantity} {quantity === 1 ? 'unidad' : 'unidades'}{product.variantSize ? `, ${product.variantColor ? `${product.variantColor}, ` : ''}talla ${product.variantSize}` : product.riceChoice ? (product.riceChoice === 'WHITE' ? ', con arroz blanco' : ', con arroz chaufa') : ''}</small></span>
+              <b>{formatMoney(lineTotal ?? product.price * quantity, product.currency)}</b>
+            </li>)}
+          </ul>
+          <dl className={orderStyles.checkoutTotals}>
+            <div><dt>Productos</dt><dd>{formatMoney(quote ? quote.subtotal : totalAmount, currency)}</dd></div>
+            {quote && quote.discountTotal > 0 && <div><dt>Descuento</dt><dd>−{formatMoney(quote.discountTotal, currency)}</dd></div>}
+            {orderType === 'DELIVERY' && <div><dt>Envío</dt><dd className={quote ? undefined : orderStyles.summaryNote}>{quote ? formatMoney(quote.deliveryFee, currency) : 'Se calcula con tu dirección'}</dd></div>}
+            {shipping && <div><dt>{shipCity ? `Envío a ${shipCity.name}` : 'Envío'}</dt><dd className={shipCity ? undefined : orderStyles.summaryNote}>{shipCity ? formatMoney(shipCity.price, currency) : 'Elige la ciudad'}</dd></div>}
+            <div className={orderStyles.checkoutGrandTotal}><dt>Total</dt><dd>{formatMoney(total, currency)}</dd></div>
+          </dl>
+        </section>
 
         <div className={orderStyles.checkoutFooter}>
-          {(() => {
-            const quote = orderType === 'DELIVERY' ? currentDeliveryQuote : null;
-            return <dl className={orderStyles.checkoutTotals}>
-              <div><dt>Productos</dt><dd>{formatMoney(quote ? quote.subtotal : totalAmount, currency)}</dd></div>
-              {quote && quote.discountTotal > 0 && <div><dt>Descuento</dt><dd>−{formatMoney(quote.discountTotal, currency)}</dd></div>}
-              {orderType === 'DELIVERY' && <div><dt>Envío</dt><dd className={quote ? undefined : orderStyles.summaryNote}>{quote ? formatMoney(quote.deliveryFee, currency) : 'Se calcula con tu dirección'}</dd></div>}
-              {shipping && <div><dt>{shipCity ? `Envío a ${shipCity.name}` : 'Envío'}</dt><dd className={shipCity ? undefined : orderStyles.summaryNote}>{shipCity ? formatMoney(shipCity.price, currency) : 'Elige la ciudad'}</dd></div>}
-              <div className={orderStyles.checkoutGrandTotal}><dt>Total</dt><dd>{formatMoney(quote ? quote.total : totalAmount + (shipCity?.price ?? 0), currency)}</dd></div>
-            </dl>;
-          })()}
+          {checkoutError && <p role="alert" className={orderStyles.checkoutAlert}>{checkoutError}</p>}
           {!orderType && <p className={orderStyles.checkoutHint}>Elige cómo recibes tu pedido.</p>}
-          {orderType && orderType !== 'DINE_IN' && !registrationSaved && <p className={orderStyles.checkoutHint}>{guestCheckout ? 'Completa tu nombre y celular para continuar.' : 'Completa y verifica tus datos para continuar.'}</p>}
+          {contactMissing && <p className={orderStyles.checkoutHint}>{guestCheckout ? 'Completa tu nombre y celular para continuar.' : 'Completa y verifica tus datos para continuar.'}</p>}
           {sauceSummary.missing > 0 && <button type="button" className={orderStyles.secondary} onClick={showSauces}>Elegir mis {sauceSummary.missing} salsas incluidas pendientes</button>}
           <button
             type="button"
@@ -596,11 +593,12 @@ export default function CheckoutPanel() {
               ? "Validando dirección…"
               : orderBusy
                 ? "Creando pedido…"
-                : orderType === 'DINE_IN' || (orderType === 'DELIVERY' && cashOnDeliveryAvailable && paymentChoice === 'CASH')
+                : orderType === 'DINE_IN' || cash
                   ? 'Confirmar pedido'
                   : 'Pagar con QR'}</span>
-            <span>{formatMoney(orderType === 'DELIVERY' && currentDeliveryQuote ? currentDeliveryQuote.total : totalAmount + (shipCity?.price ?? 0), currency)}</span>
+            <span>{formatMoney(total, currency)}</span>
           </button>
+          {orderType && orderType !== 'DINE_IN' && !contactMissing && !checkoutError && (orderType !== 'DELIVERY' || quote) && <p className={orderStyles.checkoutHint}>{cash ? `Pagas ${formatMoney(total, currency)} al recibir.` : 'No se cobra nada hasta que pagues el QR.'}</p>}
         </div>
       </div>
     </div>

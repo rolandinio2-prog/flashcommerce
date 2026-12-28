@@ -1,16 +1,18 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import QRCode from 'react-qr-code';
 
 import type { PaymentAttempt } from '../../../lib/flash-api';
 import { formatMoney } from '../../../lib/money';
+import { saveQrImage } from '../../../lib/save-qr';
 import { Icon } from './fp-icons';
 import QrCountdown from './qr-countdown';
 import styles from './qr-payment.module.css';
 
 /**
- * Design v3 "Paga con QR" (av21a) and "Pago QR vencido" (yAcV0): amount, QR, countdown, steps and save.
+ * T5 «Paga con QR» (design/web yc6So, GB5Qf): on a computer the QR is scanned with the phone; on a phone it is
+ * saved and uploaded to the bank app, because a phone cannot scan its own screen.
  * Same states as before: generating, active QR, expired or not generated yet, waiting for review, error.
  */
 export default function QrPaymentPanel({ payment, amount, currency, busy, active, expired, canGenerate, needsPhone, phone, onPhone, onGenerate, cashAvailable, onCash, needsReview, error, onExpire }: {
@@ -23,31 +25,43 @@ export default function QrPaymentPanel({ payment, amount, currency, busy, active
   const qrBox = useRef<HTMLDivElement>(null);
   const expiredAt = payment?.expiresAt ? new Date(payment.expiresAt).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit', hour12: false }) : null;
 
-  async function saveQr() {
-    const name = `qr-pedido${payment?.externalReference ? `-${payment.externalReference}` : ''}.png`;
-    let href: string | null = null;
-    if (payment?.qrContentType === 'IMAGE_BASE64' && payment.qrPayload) {
-      href = `data:${payment.qrMimeType === 'image/jpeg' ? 'image/jpeg' : 'image/png'};base64,${payment.qrPayload}`;
-    } else {
-      const svg = qrBox.current?.querySelector('svg');
-      if (!svg) return;
-      const image = new Image();
-      image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
-      await image.decode();
-      const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = 600;
-      const context = canvas.getContext('2d');
-      if (!context) return;
-      context.fillStyle = '#fff';
-      context.fillRect(0, 0, 600, 600);
-      context.drawImage(image, 40, 40, 520, 520);
-      href = canvas.toDataURL('image/png');
-    }
-    const link = document.createElement('a');
-    link.href = href;
-    link.download = name;
-    link.click();
+  const [notice, setNotice] = useState('');
+  const [failed, setFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  async function qrImage() {
+    if (payment?.qrContentType === 'IMAGE_BASE64' && payment.qrPayload)
+      return `data:${payment.qrMimeType === 'image/jpeg' ? 'image/jpeg' : 'image/png'};base64,${payment.qrPayload}`;
+    const svg = qrBox.current?.querySelector('svg');
+    if (!svg) throw new Error('No QR');
+    const image = new Image();
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 600;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('No canvas');
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, 600, 600);
+    context.drawImage(image, 40, 40, 520, 520);
+    return canvas.toDataURL('image/png');
   }
+
+  async function saveQr() {
+    if (saving) return;
+    setSaving(true); setNotice(''); setFailed(false);
+    try {
+      const extension = payment?.qrMimeType === 'image/jpeg' ? 'jpg' : 'png';
+      const saved = await saveQrImage(await qrImage(), `qr-pedido${payment?.externalReference ? `-${payment.externalReference}` : ''}.${extension}`);
+      if (saved === 'DOWNLOADED') setNotice('Listo. El QR está en tus descargas.');
+      if (saved === 'UNSUPPORTED') { setFailed(true); setNotice('Esta versión de la app no puede guardar el QR. Toma una captura de pantalla.'); }
+    } catch {
+      setFailed(true); setNotice('No pudimos guardar el QR. Toma una captura de pantalla.');
+    } finally { setSaving(false); }
+  }
+
+  const showQr = active && Boolean(payment?.qrPayload);
+  const step = (n: number, text: string) => <li key={n}><span aria-hidden="true">{n}</span>{text}</li>;
 
   return <div className={styles.panel}>
     <div className={styles.amount}>
@@ -55,27 +69,46 @@ export default function QrPaymentPanel({ payment, amount, currency, busy, active
       <strong>{formatMoney(payment?.amount ?? amount, payment?.currency ?? currency)}</strong>
     </div>
 
-    {busy && <div className={`${styles.qrBox} ${styles.qrMuted}`} role="status"><span className={styles.qrMessage}>Generando un QR seguro…</span></div>}
+    <div className={styles.code}>
+      {busy ? <div className={`${styles.qrBox} ${styles.qrMuted}`} role="status"><span className={styles.qrMessage}>Generando un QR seguro…</span></div>
+        : showQr && payment ? <>
+          <div className={styles.qrBox} ref={qrBox}>
+            {payment.qrContentType === 'IMAGE_BASE64'
+              ? <img src={`data:${payment.qrMimeType === 'image/jpeg' ? 'image/jpeg' : 'image/png'};base64,${payment.qrPayload}`} alt="QR de pago BCP" width={296} height={296} />
+              : <QRCode value={payment.qrPayload!} size={296} aria-label="QR de pago" />}
+          </div>
+          {payment.expiresAt && <QrCountdown createdAt={payment.createdAt} expiresAt={payment.expiresAt} onExpire={onExpire} />}
+          <div>
+            <button type="button" className={styles.save} aria-busy={saving} onClick={() => void saveQr()}><Icon name="download" />
+              <span className={styles.onPhone}>Guardar QR</span><span className={styles.onComputer}>Descargar QR</span></button>
+            <p role="status" className={failed ? styles.saveFailed : styles.saveNotice}>{notice}</p>
+          </div>
+        </>
+        : <div className={`${styles.qrBox} ${styles.qrMuted}`}><Icon name={expired ? 'timer' : needsReview ? 'info' : 'qr'} size={28} />
+          <span className={styles.qrMessage}>{expired ? 'Este QR venció' : needsReview ? 'Pago en revisión' : 'Todavía no hay un QR'}</span></div>}
+    </div>
 
-    {active && payment?.qrPayload && <>
-      <div className={styles.qrBox} ref={qrBox}>
-        {payment.qrContentType === 'IMAGE_BASE64'
-          ? <img src={`data:${payment.qrMimeType === 'image/jpeg' ? 'image/jpeg' : 'image/png'};base64,${payment.qrPayload}`} alt="QR de pago BCP" width={200} height={200} />
-          : <QRCode value={payment.qrPayload} size={200} aria-label="QR de pago" />}
-      </div>
-      {payment.expiresAt && <QrCountdown expiresAt={payment.expiresAt} onExpire={onExpire} />}
-      <ol className={styles.steps}>
-        <li><span>1</span>Abre la app de tu banco y elige pagar con QR</li>
-        <li><span>2</span>Escanea este código o súbelo desde tu galería</li>
-        <li><span>3</span>Vuelve aquí: el pago se confirma solo</li>
+    <div className={styles.how}>
+    {showQr && !busy && <>
+      <ol className={`${styles.steps} ${styles.onPhone}`}>
+        {step(1, 'Guarda el QR o toma una captura de pantalla')}
+        {step(2, 'Abre la app de tu banco y súbelo en pagar con QR')}
+        {step(3, 'Vuelve aquí para seguir tu pedido')}
       </ol>
-      <button type="button" className={styles.secondary} onClick={() => void saveQr()}><Icon name="download" />Guardar QR en la galería</button>
-      {payment.externalReference && <p className={styles.reference}>Referencia {payment.externalReference}</p>}
+      <ol className={`${styles.steps} ${styles.onComputer}`}>
+        {step(1, 'Abre la app de tu banco en tu celular')}
+        {step(2, 'Elige pagar con QR y escanea este código')}
+        {step(3, 'Revisa el monto y confirma el pago')}
+      </ol>
+      <div className={styles.waiting}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.6" /></svg>
+        <p><strong>Esperando tu pago</strong>Se confirma solo cuando el banco nos avisa.</p>
+      </div>
+      {payment?.externalReference && <p className={styles.reference}>Referencia {payment.externalReference}</p>}
     </>}
 
     {canGenerate && <>
       {expired ? <>
-        <div className={`${styles.qrBox} ${styles.qrMuted}`}><Icon name="timer" size={28} /><span className={styles.qrMessage}>Este QR venció</span></div>
         {expiredAt && <p className={styles.expiredAt}><Icon name="timer" size={18} />Venció a las {expiredAt}</p>}
         <p className={styles.explain}>No se cobró nada. Genera un QR nuevo{cashAvailable ? ' o paga en efectivo cuando llegue tu pedido' : ''}.</p>
       </> : <p className={styles.explain}>Genera el código QR para pagar tu pedido.</p>}
@@ -92,5 +125,6 @@ export default function QrPaymentPanel({ payment, amount, currency, busy, active
 
     {needsReview && <p className={styles.notice}>La sucursal está revisando el pago antes de que el pedido avance.</p>}
     {error && <p className={styles.error} role="alert">{error}</p>}
+    </div>
   </div>;
 }

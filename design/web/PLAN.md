@@ -932,3 +932,49 @@ Reglas (estilo `TARJETAS`):
 - Paso a código (2026-12-28), rama `feat/store-and-garment`. Validador: APROBADO CON OBSERVACIONES, con 4 FAIL ya corregidos y revisados en el navegador, sin volver a pasarlo: Escape en la guía de tallas cierra solo la guía, fotos centradas en la tarjeta, precio en una línea a 360 px y margen de las miniaturas en tablet. También: foco visible en la galería, 5 tallas por fila en computadora y aviso si no se puede copiar el enlace.
 - Desvíos: «Volver» usa el ángulo de los iconos de la app. Con el celular de costado, el nombre queda debajo de la foto y se llega desplazando.
 - Sin probar: hoja de compartir en iPhone y Android reales.
+
+## T5. Carrito, pago y seguimiento, aprobado por el usuario el 2026-12-28
+Lote 3 del trabajo de UX/UI. Página «T5 Carrito, pago y seguimiento» (Wc06S) de `fastpay-web.pen`:
+
+| Pantalla | Nodo |
+|---|---|
+| Carrito (computadora / celular) | IEXVn / b7C8B |
+| Confirmar pedido (computadora / celular) | gWo3J / DrpXG |
+| Pago QR (computadora / celular) | yc6So / GB5Qf |
+| Seguimiento (computadora / celular) | GahaN / w5w9c |
+
+Problemas de hoy: en computadora, el pago es una ventana angosta que no muestra qué se compra y el seguimiento es una columna de celular; el QR explica lo mismo en celular y en computadora, aunque en el celular no se puede escanear la propia pantalla; la entrega se llama de formas distintas según la pantalla.
+
+Reglas:
+- **Carrito:** foto de 88 × 108 px con `$fondo`; cantidad y «Quitar» en la misma fila. «Quitar» es un ícono con nombre accesible. «¿Algo más?» muestra hasta 4 productos disponibles que no están en el pedido; si hay que elegir talla, «+» abre la prenda. En comida sigue con guarniciones, bebidas y jugos.
+- **Confirmar pedido:** en computadora, formulario a la izquierda y resumen fijo a la derecha; el formulario se desplaza. En celular, una columna con el botón fijo abajo. «Cambiar» vuelve al carrito. Solo se muestran las formas de entrega y de pago que la sucursal ofrece.
+- **Pago QR:** en computadora se escanea con el celular. En celular, «Guardar QR» es el botón principal y el paso 1 ofrece también la captura de pantalla. Requisito del paso a código: que el QR se pueda guardar o compartir en las apps de Android y iPhone (hoy es una descarga del navegador), con un mensaje si falla. La barra de vencimiento necesita la vigencia total; sin ella, solo la cuenta regresiva.
+- **Seguimiento:** en computadora, dos columnas: mapa y entrega, y estado y pedido. Sin mapa (retiro, encomienda o delivery de la tienda), una sola columna centrada.
+- Mismo nombre en todo el recorrido: «Envío a domicilio», «Retiro en la tienda», «Retiro programado», «En el local» y «Envío a otra ciudad».
+- Con efectivo, el seguimiento dice «Pagas Bs 78 en efectivo al repartidor» en lugar de «Total pagado con QR».
+- El aviso bajo el botón depende del pago: con QR, «No se cobra nada hasta que pagues el QR.»; con efectivo, «Pagas Bs 78 al recibir.».
+- Bajo la dirección se conservan la zona, «Mínimo de productos» y «Se suma a tu envío anterior». Si no se llega al mínimo, se dice cuánto falta.
+- La línea de envío del carrito: «Envío desde Bs 3», «Envío gratis» o «Envío» si no hay tarifa; no aparece si la sucursal no hace envíos.
+- «Total pagado con QR» solo si se pagó con QR. «Llega en unos N minutos» solo con ruta; sin ella, el mensaje del estado, como hoy.
+- A 360 px, los pasos del seguimiento miden lo que su texto y la banda reduce su margen, sin bajar de 12 px.
+- «Comprobante de venta» va dentro de la tarjeta del pedido, con `$fondo`; en CV2 (G8LoFX) era una tarjeta aparte.
+- Se conserva todo lo que ya existe y no está dibujado: **código de entrega**, «Envío por {flota}», nota del pedido, descuento, «Volver al pedido», «Hacer pedido adicional», mesas y reservas, otra ciudad, salsas, promociones por WhatsApp, código de recuperación, QR vencido y por revisar, devoluciones, comprobantes, «Seguir la tienda» y ubicación sin actualizar.
+- Datos de ejemplo: pedido #84, Ana Gutiérrez, dirección, envío de Bs 3, Carlos, placa y QR (no se puede escanear).
+- Colores fuera de los tokens: velo #141820, borde de campos #8A909C (el de los demás campos de la app), paso pendiente #FFFFFF55 y dibujo del mapa (el real es Google Maps).
+
+### Notas de validación
+- Validador (2026-12-28): APROBADO CON OBSERVACIONES. Corregidos después, sin volver a pasarlo: los 3 FAIL (promesa de guardar en la galería, «Programar retiro», pasos a 360 px) y las observaciones, en el dibujo o en estas reglas.
+
+### Paso a código (2026-12-28)
+- Carrito: `order-cart.tsx` y `cart-suggestions.ts`. Confirmar: `checkout-panel.tsx`, `checkout-mode-selector.tsx`, `checkout-contact.tsx` y `delivery-quote-summary.tsx`. QR: `order-confirmation.tsx`, `qr-payment-panel.tsx`, `qr-countdown.tsx` y `lib/save-qr.ts`. Seguimiento: `tracking-page-client.tsx`; sus estilos van dentro de `.track` porque el comprobante usa el mismo módulo.
+- Las palabras del QR dependen del dispositivo (`pointer: fine` y 900 px o más), no solo del ancho: una tableta tampoco puede escanear su propia pantalla.
+- La dirección encontrada solo se repite bajo el campo si dice algo distinto: un punto del mapa, una ubicación aproximada u otra dirección.
+- Con el carrito vacío no hay totales ni botón. Al quitar un producto, el foco pasa al título.
+- Desvío: «Ver resumen» sigue en la pantalla del QR; no está dibujado, pero es la única forma de ver allí los productos.
+- Desvío: el botón «Ampliar mapa» del celular se conserva.
+- «Guardar QR» en las apps usa los plugins Share y Filesystem, y necesita una versión nueva de la app. En las versiones instaladas se pide tomar una captura de pantalla. Falta probarlo en teléfonos reales.
+- Revisado en el navegador con datos simulados a 1920, 1440, 1024, 390 y 360 px: sin desbordes, textos de menos de 12 px, toques de menos de 44 px ni errores. También Escape, foco, carrito vacío, QR vencido y comprobante. El mapa real no se carga en esta prueba.
+- El comprobante usa los mismos nombres de entrega que el resto del recorrido. Ventas de Caja conserva los suyos («Delivery», «Encomienda»).
+- En comida con envío, el campo se llama «Referencia o indicaciones (opcional)»: es el único lugar para pedir algo a la cocina.
+- Validador sobre el código (2026-12-28): APROBADO CON OBSERVACIONES. Corregidos después, sin volver a pasarlo: los 4 FAIL (fotos cortadas, envío gratis a otra ciudad mostrado como retiro, aviso de dirección cuando faltan nombre o celular, nombres distintos) y las observaciones de dinero, tildes, pasos a 360 px, aviso del QR y consulta del pago en efectivo.
+- Se dejan: «¿Cómo pagas?» queda más abajo a 1440 × 900 (el botón dice con qué se paga) y el ícono de volver de Confirmar.

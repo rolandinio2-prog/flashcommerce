@@ -88,7 +88,7 @@ function StoreRow({ store }: { store: MarketplaceStore }) {
           {!f.open && <Fact icon="timer">Cerrado por ahora</Fact>}
           {f.open && f.delivery && f.eta && <Fact icon="timer">{f.eta.min}–{f.eta.max} min</Fact>}
           {f.open && f.delivery && f.feeFrom !== null && <Fact icon="bike">{f.feeFrom === 0 ? 'Envío gratis' : `Envío desde ${money(f.feeFrom)}`}</Fact>}
-          {f.open && !f.delivery && f.takeaway && <Fact icon="store">Retiro en tienda</Fact>}
+          {f.open && !f.delivery && f.takeaway && <Fact icon="store">Retiro en la tienda</Fact>}
           {f.open && !f.delivery && <Fact icon="wallet">{f.cash ? 'QR o efectivo' : 'Pago QR'}</Fact>}
         </span>
       </span>

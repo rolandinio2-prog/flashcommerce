@@ -32,11 +32,11 @@ test('checkout: take-away order with simulated QR payment', async ({ page, reque
   await expect(cart.getByRole('heading', { name: 'Coca-Cola · Personal' })).toBeVisible();
   await cart.getByRole('button', { name: 'Agregar una unidad de Coca-Cola · Personal' }).click();
   await expect(cart.getByRole('group', { name: 'Cantidad de Coca-Cola · Personal' }).getByRole('status')).toHaveText('2');
-  await cart.getByRole('button', { name: 'Continuar pedido' }).click();
+  await cart.getByRole('button', { name: /^Continuar/ }).click();
 
   // 2. Checkout: take-away + first-time customer (unique test phone)
   const checkout = page.getByRole('dialog', { name: 'Confirma tu pedido' });
-  await checkout.getByRole('radio', { name: /Retiro en tienda/ }).check();
+  await checkout.getByRole('radio', { name: /Retiro en la tienda/ }).check();
   await expect(checkout).toContainText(/Total\s*Bs 24(?!\d)/);
   // With the FastPay account on (stage 3) a guest gives only name and phone; before, they also created a PIN.
   const account = await request.get(`${env.apiUrl}/api/v1/account/status`);
@@ -64,7 +64,7 @@ test('checkout: take-away order with simulated QR payment', async ({ page, reque
   expect(orderNumber).toBeGreaterThan(0);
   // BCP sandbox returns an image (alt "QR de pago BCP"); the MOCK provider (staging) a QR drawn as SVG.
   // Both show the scan instructions only when a QR is available.
-  await expect(received.getByText(/Escanea este código/)).toBeVisible();
+  await expect(received.getByText('Esperando tu pago')).toBeVisible();
   await expect(received.locator('img[alt^="QR de pago"], svg[aria-label="QR de pago"]').first()).toBeVisible();
   await expect(received).toContainText('Bs 24');
 
