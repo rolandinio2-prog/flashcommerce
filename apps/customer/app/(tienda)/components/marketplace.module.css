@@ -24,6 +24,7 @@
 .barInner { max-width: 1440px; margin: 0 auto; padding: 12px var(--pad); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .brand { color: var(--primario) !important; font-size: 22px; font-weight: 700; text-decoration: none; letter-spacing: -0.5px; min-height: 44px; display: flex; align-items: center; }
 .brandWide { display: none; }
+.brandMark, .place, .barIcon { display: none; }
 .barSpacer { flex: 1; }
 .sellButton { margin-left: auto; min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--primario-suave); color: var(--primario-texto) !important; font-weight: 600; font-size: 14px; text-decoration: none; display: flex; align-items: center; }
 .iconButton { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; border: 0; background: none; color: var(--tinta); cursor: pointer; }
@@ -52,12 +53,19 @@
 .heroMain { position: relative; background: var(--tinta); color: var(--blanco); padding: 28px 20px; display: flex; flex-direction: column; gap: 10px; justify-content: flex-end; }
 .heroChip { align-self: flex-start; margin: 0; display: none; align-items: center; gap: 8px; background: var(--primario); border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
 .heroChip::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+/* M6 (GfNvP, arsBz): a photo of Santa Cruz under a dark veil that keeps the text readable. */
+.home .heroMain { min-height: 300px; padding: 20px; overflow: hidden; isolation: isolate; }
+.heroPhoto { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.home .heroMain::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, #141820F5, #141820B3 50%, #14182000); }
 .heroTitle { margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; }
 .heroText { margin: 0; color: #E8EAEE; font-size: 14px; }
 .heroSearch { display: none; }
 .collage { display: none; }
 
 /* Sections */
+/* M6: the home spaces its sections once, 40 px on phones and 64 px on computers. */
+.home { --gap-section: 40px; }
+.home .liveDuo { padding-bottom: 0; }
 .section { padding-top: var(--gap-section); }
 .white { background: var(--blanco); padding-bottom: var(--gap-section); }
 /* M4: «En vivo ahora» and «Subastas», always shown (B5FWv, cOZ86, AT5Pf, z3HfcP). */
@@ -125,6 +133,16 @@
 .storeRow .storeCard { border: 0; }
 .storeCard { display: flex; flex-direction: column; height: 100%; background: var(--blanco); border: 1px solid var(--linea); border-radius: 20px; overflow: hidden; text-decoration: none; }
 .storeCover { height: 104px; background: var(--fondo) center / cover no-repeat; }
+.storeCoverEmpty { display: grid; place-items: center; background: var(--primario-suave); color: var(--primario); }
+.storeCoverEmpty .icon { width: 40px; height: 40px; }
+/* M6: few stores, photo beside the text (GfNvP, arsBz). */
+.storeFew { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.storeWide { flex-direction: row; }
+.storeWide .storeCover { flex: 0 0 104px; height: auto; min-height: 108px; }
+.storeWide .storeBody { flex: 1; min-width: 0; justify-content: space-between; }
+.storeFoot { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.storeGo { display: flex; align-items: center; gap: 6px; color: var(--primario-texto); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.storeGo .barIcon { display: block; width: 18px; height: 18px; }
 .storeBody { padding: 14px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .storeMark { display: flex; align-items: center; gap: 12px; width: 100%; }
 .storeText { min-width: 0; display: flex; flex-direction: column; }
@@ -161,6 +179,10 @@
 .footerInner p { margin: 0; font-weight: 600; font-size: 14px; }
 .footerText { display: flex; flex-direction: column; gap: 4px; }
 .footerText small { color: #D5D8DE; font-size: 13px; line-height: 1.45; }
+.photoCredit summary { width: fit-content; min-height: 44px; display: flex; align-items: center; color: #D5D8DE; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.photoCredit ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; column-gap: 24px; }
+.footerInner .photoCredit a { font-size: 13px; }
+.photoCredit summary:focus-visible, .footer a:focus-visible { outline: 2px solid var(--blanco); outline-offset: 2px; }
 .footerLinks { display: flex; flex-wrap: wrap; column-gap: 24px; }
 .footerInner a { color: #D5D8DE !important; font-size: 14px; min-height: 44px; display: flex; align-items: center; }
 
@@ -264,6 +286,14 @@
   .page:has(.heroSearch) .bar { border-bottom: 1px solid var(--linea); }
   .ordersLink { padding: 0 12px; font-size: 15px; }
   .brandWide { display: flex; }
+  /* M6 (GfNvP): brand with its mark, the city, and icons on the two links. */
+  .brand { gap: 10px; color: var(--tinta) !important; }
+  .brandMark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--primario); color: var(--blanco); }
+  .place { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 1.35; white-space: nowrap; }
+  .place .icon { width: 18px; height: 18px; color: var(--piedra); }
+  .place small { display: block; font-size: 12px; font-weight: 400; color: var(--piedra); }
+  .barIcon { display: block; width: 18px; height: 18px; flex-shrink: 0; }
+  .ordersLink, .sellButton { gap: 8px; }
   .barSearch { order: 0; flex: 1; flex-basis: auto; }
   .searchField { min-height: 48px; }
   .sellButton { padding: 0 16px; font-size: 15px; }
@@ -289,9 +319,12 @@
 
   .hero { grid-template-columns: minmax(0, 1fr) min(420px, 31%); gap: 12px; padding: 24px var(--pad); max-width: 1440px; margin: 0 auto; }
   .hero:has(.collage) { min-height: 520px; }
+  .home { --gap-section: 64px; }
+  .home .liveDuo { gap: 24px; }
+  .home .heroMain { padding: 72px 48px; justify-content: center; }
+  .home .heroMain::before { background: linear-gradient(to right, #141820F2, #141820B3 60%, #14182000); }
   .heroMain { border-radius: 20px; padding: 72px 48px; gap: 20px; justify-content: flex-start; }
   .heroChip { display: inline-flex; }
-  .heroSolo { grid-column: 1 / -1; }
   .heroTitle { font-size: 48px; line-height: 1.1; max-width: 620px; }
   .heroText { font-size: 17px; color: #E4E6EB; max-width: 520px; }
   .heroSearch { display: flex; gap: 8px; background: var(--blanco); border-radius: 14px; padding: 8px; max-width: 620px; }
@@ -301,10 +334,10 @@
   .heroSearch .icon { width: 22px; height: 22px; }
   .searchButton { min-height: 44px; padding: 0 22px; border: 0; border-radius: 12px; background: var(--primario); color: var(--blanco); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
   .collage { display: grid; grid-template-rows: 1fr 1fr; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .collageTile { position: relative; border-radius: 20px; background: var(--tinta) center / cover no-repeat; overflow: hidden; display: flex; align-items: flex-start; padding: 12px; text-decoration: none; }
+  .collageTile { position: relative; margin: 0; border-radius: 20px; background: var(--tinta); overflow: hidden; display: flex; align-items: flex-start; padding: 12px; }
+  .collageTile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .collageTile:first-child { grid-column: 1 / -1; }
-  .collageTile:only-child { grid-row: 1 / -1; }
-  .collageCaption { background: rgba(20, 24, 32, .7); color: var(--blanco); border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 500; }
+  .collageCaption { position: relative; background: rgba(20, 24, 32, .7); color: var(--blanco); border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 500; }
 
   .sectionHead { margin-bottom: 24px; gap: 24px; align-items: flex-end; }
   .sectionTitle { font-size: 32px; }
@@ -324,7 +357,17 @@
   .rubroText { gap: 4px; }
   .rubroName { font-size: 16px; }
   .rubroDetail { display: block; }
-  .sellBand { display: flex; align-items: center; gap: 40px; padding: 40px; }
+  .storeFew { gap: 24px; }
+  .storeFew:not(:has(li + li)) { grid-template-columns: minmax(0, 672px); }
+  .storeFew:has(li + li) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .storeWide .storeCover { flex-basis: 220px; }
+  .storeWide .storeCoverEmpty .icon { width: 56px; height: 56px; }
+  .storeWide .storeBody { padding: 24px; gap: 16px; }
+  .storeWide .storeName { font-size: 18px; }
+  .storeWide .storeRubro { font-size: 14px; }
+  .storeWide .storeFoot { min-height: 44px; }
+  .storeGo { font-size: 15px; }
+  .sellBand { display: flex; align-items: flex-start; gap: 40px; padding: 40px; }
   .sellLead { flex: 0 0 360px; gap: 16px; align-items: flex-start; }
   .sellTitle { font-size: 32px; }
   .sellList { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
@@ -391,6 +434,7 @@
   .pageSection > .sectionText, .sectionHead .sectionText { display: none; }
   /* M1 home (Xt6TO): compact store card, logo and name, plus the state only when closed; the bar fits in one row from 360 px. */
   .brand { font-size: 20px; }
+  .sellTitle { text-wrap: balance; }
   .ordersLink { padding: 0; }
   .footerInner { flex-direction: column; align-items: flex-start; }
   .storeRow .storeCover { height: 96px; }
@@ -418,3 +462,6 @@
   .reelStore { font-weight: 500; color: #E4E6EB; }
   .reelData { color: #E4E6EB; }
 }
+/* M6: with «Volver» and the search box, the city and the icons only fit from 1200 px. */
+@media (min-width: 900px) { .ordersLink, .sellButton { white-space: nowrap; } }
+@media (min-width: 900px) and (max-width: 1199.98px) { .barBack .place, .barBack .barIcon { display: none; } }

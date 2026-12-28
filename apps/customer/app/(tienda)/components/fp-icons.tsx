@@ -1,5 +1,6 @@
 /* Lucide-style outline icons of design v3 (design/app/fastpay-app.pen), drawn with currentColor. */
 const ICONS = {
+  bolt: 'M13 2 4 14h7l-1 8 9-12h-7z',
   home: 'M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4.3-4.3',
   live: 'M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M19.1 4.9a10 10 0 0 1 0 14.2M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',

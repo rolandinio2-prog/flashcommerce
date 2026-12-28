@@ -94,18 +94,28 @@ export function MarketBar({ search, back }: { search?: React.ReactNode; back?: s
         {back ? (
           <a href={back} className={s.iconButton} aria-label="Volver al inicio"><MpIcon name="back" /></a>
         ) : null}
-        <a href="/tiendas" className={`${s.brand} ${back ? s.brandWide : ''}`}>FastPay</a>
+        <a href="/tiendas" className={`${s.brand} ${back ? s.brandWide : ''}`}><span className={s.brandMark} aria-hidden="true"><MpIcon name="bolt" /></span>FastPay</a>
+        <p className={s.place}><MpIcon name="pin" /><span><small>Comprando en</small>Santa Cruz</span></p>
         {search ?? <span className={s.barSpacer} />}
-        <a href="/tiendas/pedidos" className={s.ordersLink}>Mis pedidos</a>
-        <a href={SELL_URL} className={s.sellButton}>Crear mi tienda</a>
+        <a href="/tiendas/pedidos" className={s.ordersLink}><MpIcon name="orders" className={s.barIcon} />Mis pedidos</a>
+        <a href={SELL_URL} className={s.sellButton}><MpIcon name="store" className={s.barIcon} />Crear mi tienda</a>
         <AccountLink className={s.accountLink} />
       </div>
     </header>
   );
 }
 
-/** Who runs FastPay is always shown; Términos and Privacidad once their texts are in force; «Ayuda» has no page yet. */
-export function MarketFooter() {
+/** The originals on Wikimedia Commons of the photos in public/images/santa-cruz. */
+const PHOTO_SOURCES = [
+  ['Casco viejo', 'Santa_Cruz_de_la_Sierra_3.jpg'],
+  ['Catedral de San Lorenzo', 'Catedral_Basílica_Menor_de_San_Lorenzo,_Santa_Cruz_de_la_Sierra_recorte.jpg'],
+  ['Equipetrol', 'Skyline_of_the_Equipetrol_Neighborhood.jpg'],
+  ['Plaza 24 de Septiembre', 'Plaza_24_de_Septiembre,_Santa_Cruz_de_la_Sierra.jpg'],
+];
+
+/** Who runs FastPay is always shown; Términos and Privacidad once their texts are in force; «Ayuda» has no page yet.
+    `photos`: the page shows the Santa Cruz photos, whose license (CC BY-SA 4.0) requires this credit. */
+export function MarketFooter({ photos }: { photos?: boolean }) {
   return (
     <>
     {/* FastPay help chat (design/chat/PLAN.md, Asistente FastPay G8GzO) on every marketplace page. */}
@@ -115,6 +125,18 @@ export function MarketFooter() {
         <div className={s.footerText}>
           <p>FastPay, Santa Cruz de la Sierra</p>
           <small>Un servicio de {COMPANY.name}, NIT {COMPANY.taxId}, {COMPANY.address}.</small>
+          {photos && (
+            <>
+              <small>Fotos de Santa Cruz: Parallelepiped09 en Wikimedia Commons, licencia CC BY-SA 4.0, recortadas.</small>
+              <details className={s.photoCredit}>
+                <summary>Créditos de las fotos</summary>
+                <ul>
+                  {PHOTO_SOURCES.map(([name, file]) => <li key={file}><a href={`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file)}`} rel="noopener">{name}, foto original</a></li>)}
+                  <li><a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" rel="license noopener">Licencia CC BY-SA 4.0</a></li>
+                </ul>
+              </details>
+            </>
+          )}
         </div>
         <nav className={s.footerLinks} aria-label="Enlaces">
           {!LEGAL.draft && <><a href="/terminos">Términos</a><a href="/privacidad">Privacidad</a></>}
@@ -187,11 +209,14 @@ function storeStatus(store: MarketplaceStore) {
   return { label: 'Cerrado por ahora', tone: s.statusClosed };
 }
 
-export function StoreCard({ store }: { store: MarketplaceStore }) {
+/** Without a cover, the panel shows the icon of the store's rubro. `wide`: photo beside the text, for a home with few stores (M6, GfNvP). */
+export function StoreCard({ store, wide }: { store: MarketplaceStore; wide?: boolean }) {
   const status = storeStatus(store);
   return (
-    <a className={s.storeCard} href={storeHref(store)}>
-      <span className={s.storeCover} style={store.coverUrl ? { backgroundImage: `url(${store.coverUrl})` } : { background: store.brandColor ?? 'var(--fondo)' }} />
+    <a className={`${s.storeCard} ${wide ? s.storeWide : ''}`} href={storeHref(store)}>
+      {store.coverUrl
+        ? <span className={s.storeCover} style={{ backgroundImage: `url(${store.coverUrl})` }} />
+        : <span className={`${s.storeCover} ${s.storeCoverEmpty}`} aria-hidden="true"><MpIcon name={RUBROS[store.category].icon} /></span>}
       <span className={s.storeBody}>
         <span className={s.storeMark}>
           <StoreLogo name={store.name} logoUrl={store.logoUrl} color={store.brandColor} />
@@ -200,7 +225,12 @@ export function StoreCard({ store }: { store: MarketplaceStore }) {
             <span className={s.storeRubro}>{RUBROS[store.category].label}</span>
           </span>
         </span>
-        <span className={`${s.status} ${status.tone}`}>{status.label}</span>
+        {wide ? (
+          <span className={s.storeFoot}>
+            <span className={`${s.status} ${status.tone}`}>{status.label}</span>
+            <span className={s.storeGo}>Ver tienda<MpIcon name="chevron" className={s.barIcon} /></span>
+          </span>
+        ) : <span className={`${s.status} ${status.tone}`}>{status.label}</span>}
       </span>
     </a>
   );

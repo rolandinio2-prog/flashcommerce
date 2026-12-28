@@ -147,7 +147,7 @@ Todos los lotes fueron aprobados por el usuario: M1, M2, T1, T2 y T3.
   - las tiendas que no son Boutique Lisbeth llevan «(ejemplo)»;
   - los carruseles del celular se cortan a propósito.
 - **Pendiente:**
-  - reemplazar las fotos de muestra por fotos reales de Santa Cruz (la Catedral, la Plaza 24 de Septiembre y los murales); las actuales no son de la ciudad;
+  - ~~reemplazar las fotos de muestra por fotos reales de Santa Cruz~~ (hecho en M6; sin murales, por falta de una foto con licencia);
   - poner los productos reales de Boutique Lisbeth cuando el usuario recree la tienda;
   - decidir si se deja un solo buscador en la primera pantalla de computadora (ahora hay uno en el encabezado y otro en el hero).
 - **Revisión de carga visual (2026-12-10, pedida por el usuario):**
@@ -253,3 +253,32 @@ Los textos se comprobaron en el código: solo paga quien gana la subasta; una pu
 - Desvío: en el celular, la barra de las páginas nuevas es solo «Volver», igual que las demás páginas con «Volver».
 - Agregado: en la franja «Tu tienda, tus colores, tu vivo», «Vende en vivo» y «Subastas» llevan a `/vender/en-vivo`.
 - Validador (sección G): APROBADO CON OBSERVACIONES. Corregido: foco visible en los enlaces nuevos. Los «Ver todos» mantienen su aria-label porque en el celular el texto largo se oculta.
+
+## Lote M6 Inicio con fotos de Santa Cruz (2026-12-28)
+Pedido del usuario: portada con fotos reales de la ciudad y un aspecto más profesional.
+
+| Pantalla | Computadora | Celular |
+|---|---|---|
+| Inicio con fotos de Santa Cruz (2 tiendas, sin vivos ni subastas) | GfNvP | arsBz |
+
+- Las fotos anteriores de Pencil no eran de Santa Cruz. No se encontró una foto de murales con licencia de uso: en su lugar va Equipetrol.
+- Con 3 tiendas o menos: tarjetas horizontales y sin «Ver todas». Sin foto de portada, el panel lleva el ícono del rubro.
+- «Explora por rubro» se oculta con menos de 3 rubros (los chips ya los muestran). Secciones a 64 px (40 en celular).
+
+Fotos (`design/marketplace/santa-cruz/`), todas de Parallelepiped09 en Wikimedia Commons, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), reducidas y recortadas. El crédito va en el pie de la página y es obligatorio:
+
+| Archivo | Original en Wikimedia Commons |
+|---|---|
+| casco-viejo.jpg | File:Santa Cruz de la Sierra 3.jpg |
+| catedral.jpg | File:Catedral Basílica Menor de San Lorenzo, Santa Cruz de la Sierra recorte.jpg |
+| equipetrol.jpg | File:Skyline of the Equipetrol Neighborhood.jpg |
+| plaza-24-de-septiembre.jpg | File:Plaza 24 de Septiembre, Santa Cruz de la Sierra.jpg |
+
+### Notas de validación M6 (2026-12-28): APROBADO CON OBSERVACIONES. Aprobado por el usuario el mismo día
+- Corregido: «Créditos de las fotos» en el pie, con enlace a cada original y a la licencia; enlaces del pie de 44 px; separación de 24 px en tiendas, vivos y subastas.
+- Pendiente de decidir: la portada dice «Te lo llevamos a la puerta», pero lo ganado en una subasta se recoge en la tienda.
+
+### Paso a código M6 (rama feat/home-santa-cruz-photos)
+- `marketplace-home.tsx`, `marketplace-shared.tsx`, `public/images/santa-cruz` (WebP). El celular carga solo su foto de portada.
+- La barra de computadora (marca con ícono, «Comprando en Santa Cruz») queda igual en todas las páginas del marketplace.
+- Desvío: «Créditos de las fotos» es un desplegable del pie, no una página aparte.

@@ -57980,6 +57980,3509 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "GfNvP",
+          "x": 19400,
+          "y": 0,
+          "name": "Marketplace, inicio con fotos de Santa Cruz (computadora)",
+          "width": 1440,
+          "fill": "$fondo",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "Un8cI",
+              "name": "Barra superior",
+              "width": "fill_container",
+              "stroke": "$linea",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "fill": "$blanco",
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "sIVgx",
+                  "name": "Fila marca",
+                  "width": "fill_container",
+                  "height": 76,
+                  "gap": 24,
+                  "padding": [
+                    0,
+                    40
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "MY2Tq",
+                      "name": "Marca",
+                      "gap": 10,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "WmL6W",
+                          "name": "Marca icono",
+                          "width": 36,
+                          "height": 36,
+                          "fill": "$primario",
+                          "cornerRadius": 10,
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "sJfnS",
+                              "name": "Rayo",
+                              "width": 20,
+                              "height": 20,
+                              "library": "lucide",
+                              "icon": "zap",
+                              "fill": "$blanco"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "vVxtA",
+                          "name": "Marca nombre",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 22,
+                          "fontWeight": "700",
+                          "content": "FastPay"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v1hUY",
+                      "name": "Ubicación",
+                      "width": "fill_container",
+                      "height": 44,
+                      "cornerRadius": 12,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "vkF8v",
+                          "name": "Pin",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "map-pin",
+                          "fill": "$piedra"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "V5Hka",
+                          "name": "Ubicación texto",
+                          "layout": "vertical",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "u1Dp2",
+                              "name": "Ubicación etiqueta",
+                              "fill": "$piedra",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "normal",
+                              "content": "Comprando en"
+                            },
+                            {
+                              "type": "text",
+                              "id": "mE0LC",
+                              "name": "Ubicación ciudad",
+                              "fill": "$tinta",
+                              "fontFamily": "$font",
+                              "fontSize": 14,
+                              "fontWeight": "600",
+                              "content": "Santa Cruz"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "csd2K",
+                      "name": "Mis pedidos",
+                      "height": 44,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "k7dkEt",
+                          "name": "Usuario",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "receipt-text",
+                          "fill": "$tinta"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Q0nmjq",
+                          "name": "Txt Ingresar",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "Mis pedidos"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ZmfpF",
+                      "name": "Botón Crear mi tienda",
+                      "height": 44,
+                      "fill": "$primario-suave",
+                      "cornerRadius": 14,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        18
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "z6RCNn",
+                          "name": "Tienda",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "store",
+                          "fill": "$primario-texto"
+                        },
+                        {
+                          "type": "text",
+                          "id": "xXqL1",
+                          "name": "Txt Crear mi tienda",
+                          "fill": "$primario-texto",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "Crear mi tienda"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "zFICQ",
+                  "name": "Fila accesos",
+                  "width": "fill_container",
+                  "gap": 8,
+                  "padding": [
+                    0,
+                    40,
+                    16,
+                    40
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "EuUN1",
+                      "name": "Chip Todo",
+                      "height": 44,
+                      "fill": "$tinta",
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "lkzYY",
+                          "name": "Txt",
+                          "fill": "$blanco",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "Todo"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "J4hnw8",
+                      "name": "Chip En vivo",
+                      "height": 44,
+                      "fill": "$fondo",
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Q4lEm",
+                          "name": "Txt",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "En vivo"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "tAA6c",
+                      "name": "Chip Subastas",
+                      "height": 44,
+                      "fill": "$fondo",
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "DSXzl",
+                          "name": "Txt",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "Subastas"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "O9kiYH",
+                      "name": "Chip Ropa y moda",
+                      "height": 44,
+                      "fill": "$fondo",
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "cPlRi",
+                          "name": "Txt",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "Ropa y moda"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "xbi0m",
+                      "name": "Chip Comida",
+                      "height": 44,
+                      "fill": "$fondo",
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "s52mGp",
+                          "name": "Txt",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "Comida"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "WT6GZ",
+              "name": "Portada collage",
+              "width": "fill_container",
+              "height": 520,
+              "gap": 12,
+              "padding": [
+                24,
+                40
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "R1ZNM",
+                  "name": "Foto casco viejo",
+                  "metadata": {
+                    "type": "unsplash",
+                    "username": "lukasbb",
+                    "link": "https://unsplash.com/@lukasbb",
+                    "author": "Lukáš Kačaliak"
+                  },
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "santa-cruz/casco-viejo.jpg",
+                    "mode": "cover"
+                  },
+                  "cornerRadius": 20,
+                  "clip": true,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "L42JRE",
+                      "x": 0,
+                      "y": 0,
+                      "name": "Velo",
+                      "layoutPosition": "absolute",
+                      "width": 928,
+                      "height": 472,
+                      "fill": {
+                        "type": "gradient",
+                        "gradientType": "linear",
+                        "enabled": true,
+                        "rotation": 270,
+                        "size": {
+                          "height": 1
+                        },
+                        "colors": [
+                          {
+                            "color": "#141820F2",
+                            "position": 0
+                          },
+                          {
+                            "color": "#141820B3",
+                            "position": 0.6
+                          },
+                          {
+                            "color": "#14182000",
+                            "position": 1
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "frame",
+                      "id": "U7eCp0",
+                      "x": 48,
+                      "y": 92,
+                      "name": "Portada texto",
+                      "layoutPosition": "absolute",
+                      "width": 620,
+                      "layout": "vertical",
+                      "gap": 20,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "wSq4n",
+                          "name": "Título",
+                          "width": "fill_container",
+                          "fill": "$blanco",
+                          "fontFamily": "$font",
+                          "fontSize": 48,
+                          "fontWeight": "700",
+                          "lineHeight": 1.1,
+                          "content": "Compra en vivo en las tiendas de Santa Cruz",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "WP1SY",
+                          "name": "Subtítulo",
+                          "width": 520,
+                          "fill": "#E4E6EB",
+                          "fontFamily": "$font",
+                          "fontSize": 17,
+                          "fontWeight": "normal",
+                          "content": "Mira el vivo, puja en la subasta y paga con QR. Te lo llevamos a la puerta.",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "YZDc2",
+                          "name": "Buscador grande",
+                          "width": "fill_container",
+                          "height": 60,
+                          "fill": "$blanco",
+                          "cornerRadius": 14,
+                          "gap": 12,
+                          "padding": [
+                            0,
+                            8,
+                            0,
+                            20
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "Chumv",
+                              "name": "Lupa",
+                              "width": 22,
+                              "height": 22,
+                              "library": "lucide",
+                              "icon": "search",
+                              "fill": "$piedra"
+                            },
+                            {
+                              "type": "text",
+                              "id": "D1siC",
+                              "name": "Buscador texto",
+                              "width": "fill_container",
+                              "fill": "$piedra",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "normal",
+                              "content": "¿Qué estás buscando hoy?",
+                              "textGrowth": "fixed-width"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "hSJwV",
+                              "name": "Botón Buscar",
+                              "height": 44,
+                              "fill": "$primario",
+                              "cornerRadius": 12,
+                              "padding": [
+                                0,
+                                22
+                              ],
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "i2bPb",
+                                  "name": "Txt Buscar",
+                                  "fill": "$blanco",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "600",
+                                  "content": "Buscar"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "F3Gjx",
+                  "name": "Fotos laterales",
+                  "width": 420,
+                  "height": "fill_container",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "d1hv96",
+                      "name": "Foto Catedral",
+                      "metadata": {
+                        "type": "unsplash",
+                        "username": "paoher94",
+                        "link": "https://unsplash.com/@paoher94",
+                        "author": "Paola Hernandez"
+                      },
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "santa-cruz/catedral.jpg",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": 20,
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "jJ6aO",
+                          "x": 12,
+                          "y": 12,
+                          "name": "Pie de foto",
+                          "layoutPosition": "absolute",
+                          "fill": "#141820B3",
+                          "cornerRadius": 8,
+                          "padding": [
+                            4,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "inU0k",
+                              "name": "Txt",
+                              "fill": "$blanco",
+                              "fontFamily": "$font",
+                              "fontSize": 12,
+                              "fontWeight": "500",
+                              "content": "Catedral de San Lorenzo"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "LKRro",
+                      "name": "Fila fotos",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "DKXJb",
+                          "name": "Foto Equipetrol",
+                          "metadata": {
+                            "type": "unsplash",
+                            "username": "craigmanners_com",
+                            "link": "https://unsplash.com/@craigmanners_com",
+                            "author": "Craig Manners"
+                          },
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "santa-cruz/equipetrol.jpg",
+                            "mode": "cover"
+                          },
+                          "cornerRadius": 20,
+                          "clip": true,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "Z4Qhm",
+                              "x": 12,
+                              "y": 12,
+                              "name": "Pie de foto",
+                              "layoutPosition": "absolute",
+                              "fill": "#141820B3",
+                              "cornerRadius": 8,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "d6tgi",
+                                  "name": "Txt",
+                                  "fill": "$blanco",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "500",
+                                  "content": "Equipetrol"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "t6nnCI",
+                          "name": "Foto Plaza",
+                          "metadata": {
+                            "type": "unsplash",
+                            "username": "dlugansky",
+                            "link": "https://unsplash.com/@dlugansky",
+                            "author": "Darya Luganskaya"
+                          },
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "santa-cruz/plaza-24-de-septiembre.jpg",
+                            "mode": "cover"
+                          },
+                          "cornerRadius": 20,
+                          "clip": true,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "TujTW",
+                              "x": 12,
+                              "y": 12,
+                              "name": "Pie de foto",
+                              "layoutPosition": "absolute",
+                              "fill": "#141820B3",
+                              "cornerRadius": 8,
+                              "padding": [
+                                4,
+                                10
+                              ],
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "Lb7f5",
+                                  "name": "Txt",
+                                  "fill": "$blanco",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "500",
+                                  "content": "Plaza 24 de Septiembre"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "XOysj",
+              "name": "Tiendas en FastPay",
+              "width": "fill_container",
+              "fill": "$blanco",
+              "layout": "vertical",
+              "gap": 24,
+              "padding": [
+                64,
+                40
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "CDlnH",
+                  "name": "Tiendas encabezado",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "end",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "vndk4",
+                      "name": "Títulos",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "y7LToH",
+                          "name": "Título sección",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 32,
+                          "fontWeight": "700",
+                          "content": "Tiendas en FastPay"
+                        },
+                        {
+                          "type": "text",
+                          "id": "z8Ts6J",
+                          "name": "Subtítulo sección",
+                          "fill": "$piedra",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "normal",
+                          "content": "Cada tienda tiene sus colores, sus promociones y su propio vivo."
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "GxJfY",
+                      "x": 1199,
+                      "y": 51,
+                      "name": "Enlace Ver todas las tiendas",
+                      "enabled": false,
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "600",
+                      "content": "Ver todas las tiendas"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "VzGqM",
+                  "name": "Fila tiendas",
+                  "width": "fill_container",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "C4oU3x",
+                      "name": "Tienda Boutique Lisbeth",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "$blanco",
+                      "cornerRadius": 20,
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "W9lDuZ",
+                          "name": "Portada de rubro",
+                          "width": 220,
+                          "height": "fill_container",
+                          "fill": "$primario-suave",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "h6biAm",
+                              "name": "Icono rubro",
+                              "width": 56,
+                              "height": 56,
+                              "library": "lucide",
+                              "icon": "shirt",
+                              "fill": "$primario"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "n9mct",
+                          "name": "Cuerpo",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 16,
+                          "padding": 24,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "F2eb3",
+                              "name": "Marca",
+                              "width": "fill_container",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "jjVXI",
+                                  "name": "Logo",
+                                  "width": 52,
+                                  "height": 52,
+                                  "fill": "#7B2D8E",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "W8vpZ",
+                                      "name": "Inicial",
+                                      "fill": "#FFFFFF",
+                                      "fontFamily": "$font",
+                                      "fontSize": 20,
+                                      "fontWeight": "700",
+                                      "content": "B"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "KEzIq",
+                                  "name": "Txt",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "ZiXqS",
+                                      "name": "Nombre",
+                                      "width": "fill_container",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 18,
+                                      "fontWeight": "600",
+                                      "content": "Boutique Lisbeth",
+                                      "textGrowth": "fixed-width"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "fQGoq",
+                                      "name": "Rubro",
+                                      "fill": "$piedra",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal",
+                                      "content": "Ropa y moda"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "yGw2G",
+                              "name": "Pie de tienda",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "hUxS0",
+                                  "name": "Estado",
+                                  "fill": "$ok-suave",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    4,
+                                    10
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "g3nFrx",
+                                      "name": "Txt",
+                                      "fill": "$ok",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "600",
+                                      "content": "Abierto"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "cAGAt",
+                                  "name": "Acción Ver tienda",
+                                  "height": 44,
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "gmOnU",
+                                      "name": "Txt",
+                                      "fill": "$primario-texto",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "600",
+                                      "content": "Ver tienda"
+                                    },
+                                    {
+                                      "type": "icon",
+                                      "id": "E6RxzP",
+                                      "name": "Flecha",
+                                      "width": 18,
+                                      "height": 18,
+                                      "library": "lucide",
+                                      "icon": "chevron-right",
+                                      "fill": "$primario-texto"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "qXYIG",
+                      "name": "Tienda Mr. Pollo (ejemplo)",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "$blanco",
+                      "cornerRadius": 20,
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "nUxCI",
+                          "name": "Portada de rubro",
+                          "width": 220,
+                          "height": "fill_container",
+                          "fill": "$primario-suave",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "Oz9Ki",
+                              "name": "Icono rubro",
+                              "width": 56,
+                              "height": 56,
+                              "library": "lucide",
+                              "icon": "utensils",
+                              "fill": "$primario"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "NVW9h",
+                          "name": "Cuerpo",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 16,
+                          "padding": 24,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "GdxXF",
+                              "name": "Marca",
+                              "width": "fill_container",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "XNt3X",
+                                  "name": "Logo",
+                                  "width": 52,
+                                  "height": 52,
+                                  "fill": "#C8102E",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "x1J3p",
+                                      "name": "Inicial",
+                                      "fill": "#FFFFFF",
+                                      "fontFamily": "$font",
+                                      "fontSize": 20,
+                                      "fontWeight": "700",
+                                      "content": "M"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "yIVZH",
+                                  "name": "Txt",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "U2w0i",
+                                      "name": "Nombre",
+                                      "width": "fill_container",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 18,
+                                      "fontWeight": "600",
+                                      "content": "Mr. Pollo (ejemplo)",
+                                      "textGrowth": "fixed-width"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "j6Cdq3",
+                                      "name": "Rubro",
+                                      "fill": "$piedra",
+                                      "fontFamily": "$font",
+                                      "fontSize": 14,
+                                      "fontWeight": "normal",
+                                      "content": "Comida"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Hz1vf",
+                              "name": "Pie de tienda",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "d3os8",
+                                  "name": "Estado",
+                                  "fill": "$ok-suave",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    4,
+                                    10
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "uPDT0",
+                                      "name": "Txt",
+                                      "fill": "$ok",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "600",
+                                      "content": "Abierto"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "BoY2v",
+                                  "name": "Acción Ver tienda",
+                                  "height": 44,
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "QD6mv",
+                                      "name": "Txt",
+                                      "fill": "$primario-texto",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "600",
+                                      "content": "Ver tienda"
+                                    },
+                                    {
+                                      "type": "icon",
+                                      "id": "TESgF",
+                                      "name": "Flecha",
+                                      "width": 18,
+                                      "height": 18,
+                                      "library": "lucide",
+                                      "icon": "chevron-right",
+                                      "fill": "$primario-texto"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Xy3u8",
+              "name": "Vivos y subastas",
+              "width": "fill_container",
+              "fill": "$fondo",
+              "gap": 24,
+              "padding": [
+                64,
+                40
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "gsEMv",
+                  "name": "En vivo ahora",
+                  "width": "fill_container",
+                  "fill": "$fondo",
+                  "layout": "vertical",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "sts2z",
+                      "name": "Vivos encabezado",
+                      "width": "fill_container",
+                      "gap": 24,
+                      "alignItems": "end",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "qjEts",
+                          "name": "Títulos",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ABpQX",
+                              "name": "Título sección",
+                              "fill": "$tinta",
+                              "fontFamily": "$font",
+                              "fontSize": 28,
+                              "fontWeight": "700",
+                              "content": "En vivo ahora"
+                            },
+                            {
+                              "type": "text",
+                              "id": "A5j7G",
+                              "name": "Subtítulo sección",
+                              "fill": "$piedra",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "normal",
+                              "content": "Ahora no hay tiendas en vivo. Así funciona:"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "utrJx",
+                      "name": "Así funciona",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "fill": "$blanco",
+                      "cornerRadius": 20,
+                      "layout": "vertical",
+                      "gap": 20,
+                      "padding": 24,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "vSxq9",
+                          "name": "Pasos",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 14,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "s5olOG",
+                              "name": "Paso Entra al vivo",
+                              "width": "fill_container",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "aOqD9",
+                                  "name": "Icono fondo",
+                                  "width": 44,
+                                  "height": 44,
+                                  "fill": "$primario-suave",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "w2owk4",
+                                      "name": "Icono",
+                                      "width": 22,
+                                      "height": 22,
+                                      "library": "lucide",
+                                      "icon": "radio",
+                                      "fill": "$primario-texto"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "jndnV",
+                                  "name": "Txt",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "XpjMB",
+                                      "name": "Nombre",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "600",
+                                      "content": "Entra al vivo"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "OUEY7",
+                                      "name": "Sub",
+                                      "width": "fill_container",
+                                      "fill": "$piedra",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal",
+                                      "content": "La tienda muestra sus productos en directo.",
+                                      "textGrowth": "fixed-width"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Oi2ia",
+                              "name": "Paso Pide con «Lo quiero»",
+                              "width": "fill_container",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "oCyXn",
+                                  "name": "Icono fondo",
+                                  "width": 44,
+                                  "height": 44,
+                                  "fill": "$primario-suave",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "AJFXV",
+                                      "name": "Icono",
+                                      "width": 22,
+                                      "height": 22,
+                                      "library": "lucide",
+                                      "icon": "hand",
+                                      "fill": "$primario-texto"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "O5kYPc",
+                                  "name": "Txt",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "w8wPk1",
+                                      "name": "Nombre",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "600",
+                                      "content": "Pide con «Lo quiero»"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "w2HHP",
+                                      "name": "Sub",
+                                      "width": "fill_container",
+                                      "fill": "$piedra",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal",
+                                      "content": "Pides el producto sin salir del vivo.",
+                                      "textGrowth": "fixed-width"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "yb7TW",
+                              "name": "Paso Paga con QR",
+                              "width": "fill_container",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "PXLJX",
+                                  "name": "Icono fondo",
+                                  "width": 44,
+                                  "height": 44,
+                                  "fill": "$primario-suave",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "aeaIz",
+                                      "name": "Icono",
+                                      "width": 22,
+                                      "height": 22,
+                                      "library": "lucide",
+                                      "icon": "qr-code",
+                                      "fill": "$primario-texto"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "ZYzR3",
+                                  "name": "Txt",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "dEMky",
+                                      "name": "Nombre",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "600",
+                                      "content": "Paga con QR"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "DAcSP",
+                                      "name": "Sub",
+                                      "width": "fill_container",
+                                      "fill": "$piedra",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal",
+                                      "content": "Pagas desde tu banco y la tienda te lo entrega.",
+                                      "textGrowth": "fixed-width"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "HRcnK",
+                          "name": "Enlace Mira cómo funciona",
+                          "height": 44,
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "jY2Cn",
+                              "name": "Txt",
+                              "fill": "$primario-texto",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "600",
+                              "content": "Mira cómo funciona"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "ZOyGN",
+                              "name": "Flecha",
+                              "width": 18,
+                              "height": 18,
+                              "library": "lucide",
+                              "icon": "chevron-right",
+                              "fill": "$primario-texto"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ndlej",
+                  "name": "Subastas",
+                  "width": "fill_container",
+                  "fill": "$fondo",
+                  "layout": "vertical",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ZiF6i",
+                      "name": "Vivos encabezado",
+                      "width": "fill_container",
+                      "gap": 24,
+                      "alignItems": "end",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "T68Rh",
+                          "name": "Títulos",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "rCuP1",
+                              "name": "Título sección",
+                              "fill": "$tinta",
+                              "fontFamily": "$font",
+                              "fontSize": 28,
+                              "fontWeight": "700",
+                              "content": "Subastas"
+                            },
+                            {
+                              "type": "text",
+                              "id": "B2vzYy",
+                              "name": "Subtítulo sección",
+                              "fill": "$piedra",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "normal",
+                              "content": "Ahora no hay subastas abiertas. Así funciona:"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "FVHdG",
+                      "name": "Así funciona",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "fill": "$blanco",
+                      "cornerRadius": 20,
+                      "layout": "vertical",
+                      "gap": 20,
+                      "padding": 24,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "qEjre",
+                          "name": "Pasos",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 14,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "A4TTJ",
+                              "name": "Paso Mira la subasta",
+                              "width": "fill_container",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "o2LtUH",
+                                  "name": "Icono fondo",
+                                  "width": 44,
+                                  "height": 44,
+                                  "fill": "$primario-suave",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "t4OVIT",
+                                      "name": "Icono",
+                                      "width": 22,
+                                      "height": 22,
+                                      "library": "lucide",
+                                      "icon": "gavel",
+                                      "fill": "$primario-texto"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "DPx3H",
+                                  "name": "Txt",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "Ru1mW",
+                                      "name": "Nombre",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "600",
+                                      "content": "Mira la subasta"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "qzemv",
+                                      "name": "Sub",
+                                      "width": "fill_container",
+                                      "fill": "$piedra",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal",
+                                      "content": "Ves el producto, la puja actual y el tiempo que queda.",
+                                      "textGrowth": "fixed-width"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "E9NQKa",
+                              "name": "Paso Puja antes del final",
+                              "width": "fill_container",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Kem7z",
+                                  "name": "Icono fondo",
+                                  "width": 44,
+                                  "height": 44,
+                                  "fill": "$primario-suave",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "FRcwy",
+                                      "name": "Icono",
+                                      "width": 22,
+                                      "height": 22,
+                                      "library": "lucide",
+                                      "icon": "trending-up",
+                                      "fill": "$primario-texto"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "ze7OA",
+                                  "name": "Txt",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "a2w1f5",
+                                      "name": "Nombre",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "600",
+                                      "content": "Puja antes del final"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "Q4It9w",
+                                      "name": "Sub",
+                                      "width": "fill_container",
+                                      "fill": "$piedra",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal",
+                                      "content": "Si alguien puja al final, el tiempo se alarga un poco.",
+                                      "textGrowth": "fixed-width"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "BmWvM",
+                              "name": "Paso Si ganas, pagas con QR",
+                              "width": "fill_container",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "L9FwV",
+                                  "name": "Icono fondo",
+                                  "width": 44,
+                                  "height": 44,
+                                  "fill": "$primario-suave",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "ktJ1X",
+                                      "name": "Icono",
+                                      "width": 22,
+                                      "height": 22,
+                                      "library": "lucide",
+                                      "icon": "trophy",
+                                      "fill": "$primario-texto"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "pAAwK",
+                                  "name": "Txt",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "CGrYq",
+                                      "name": "Nombre",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "600",
+                                      "content": "Si ganas, pagas con QR"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "kWoGX",
+                                      "name": "Sub",
+                                      "width": "fill_container",
+                                      "fill": "$piedra",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal",
+                                      "content": "Pagas desde tu banco y recoges tu compra en la tienda.",
+                                      "textGrowth": "fixed-width"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "VbZa1",
+                          "name": "Enlace Mira cómo funciona",
+                          "height": 44,
+                          "gap": 6,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "OOg6q",
+                              "name": "Txt",
+                              "fill": "$primario-texto",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "600",
+                              "content": "Mira cómo funciona"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "PNKjs",
+                              "name": "Flecha",
+                              "width": 18,
+                              "height": 18,
+                              "library": "lucide",
+                              "icon": "chevron-right",
+                              "fill": "$primario-texto"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "UH65L",
+              "name": "Vende en FastPay",
+              "width": "fill_container",
+              "padding": [
+                0,
+                40,
+                64,
+                40
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ix9rV",
+                  "name": "Banda",
+                  "width": "fill_container",
+                  "fill": "$primario",
+                  "cornerRadius": 20,
+                  "gap": 40,
+                  "padding": 40,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "LqOqg",
+                      "name": "Texto",
+                      "width": 360,
+                      "layout": "vertical",
+                      "gap": 16,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "x1wSL",
+                          "name": "Título",
+                          "width": "fill_container",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "$font",
+                          "fontSize": 32,
+                          "fontWeight": "700",
+                          "content": "Tu tienda, tus colores, tu vivo",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "rBZ6m",
+                          "name": "Botón Crear mi tienda",
+                          "height": 48,
+                          "fill": "$blanco",
+                          "cornerRadius": 12,
+                          "padding": [
+                            0,
+                            24
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "BU8Ln",
+                              "name": "Txt",
+                              "fill": "$primario-texto",
+                              "fontFamily": "$font",
+                              "fontSize": 15,
+                              "fontWeight": "600",
+                              "content": "Crear mi tienda"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Yes4S",
+                      "name": "Beneficio Personaliza",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "knpmt",
+                          "name": "Título",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "$font",
+                          "fontSize": 18,
+                          "fontWeight": "700",
+                          "content": "Personaliza"
+                        },
+                        {
+                          "type": "text",
+                          "id": "W49nz",
+                          "name": "Texto",
+                          "width": "fill_container",
+                          "fill": "$blanco",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Colores, banner y promociones de tu marca.",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "V5UgN",
+                      "name": "Beneficio Vende en vivo",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "C79Wq",
+                          "name": "Título",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "$font",
+                          "fontSize": 18,
+                          "fontWeight": "700",
+                          "content": "Vende en vivo"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ovN44",
+                          "name": "Texto",
+                          "width": "fill_container",
+                          "fill": "$blanco",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Transmite en YouTube o Facebook y recibe pedidos.",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "nvY9N",
+                      "name": "Beneficio Subastas",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "M5kxX",
+                          "name": "Título",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "$font",
+                          "fontSize": 18,
+                          "fontWeight": "700",
+                          "content": "Subastas"
+                        },
+                        {
+                          "type": "text",
+                          "id": "uPVMZ",
+                          "name": "Texto",
+                          "width": "fill_container",
+                          "fill": "$blanco",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Publica una subasta con tiempo y puja mínima.",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "O40vRx",
+                      "name": "Beneficio Cobra con QR",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 6,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "YZl1C",
+                          "name": "Título",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "$font",
+                          "fontSize": 18,
+                          "fontWeight": "700",
+                          "content": "Cobra con QR"
+                        },
+                        {
+                          "type": "text",
+                          "id": "WXPE9",
+                          "name": "Texto",
+                          "width": "fill_container",
+                          "fill": "$blanco",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "El dinero llega a tu cuenta cada día.",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "VErkr",
+              "name": "Pie",
+              "width": "fill_container",
+              "fill": "$tinta",
+              "padding": [
+                32,
+                40
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "LXERG",
+                  "name": "Empresa y créditos",
+                  "width": 900,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ZpQoT",
+                      "name": "Marca",
+                      "fill": "#FFFFFF",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "600",
+                      "content": "FastPay, Santa Cruz de la Sierra"
+                    },
+                    {
+                      "type": "text",
+                      "id": "B5zda",
+                      "name": "Empresa",
+                      "fill": "#D5D8DE",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "Un servicio de CLEANCODE S.R.L., NIT 697173022, calle Baudelaire 1330, Santa Cruz de la Sierra, Bolivia."
+                    },
+                    {
+                      "type": "text",
+                      "id": "hLty1",
+                      "name": "Créditos de las fotos",
+                      "fill": "#D5D8DE",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "Fotos de Santa Cruz: Parallelepiped09 en Wikimedia Commons, licencia CC BY-SA 4.0, recortadas."
+                    },
+                    {
+                      "type": "frame",
+                      "id": "t5m7m",
+                      "name": "Enlace Créditos",
+                      "height": 44,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "C06lcR",
+                          "name": "Txt",
+                          "fill": "#D5D8DE",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "content": "Créditos de las fotos"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "j6IrqU",
+                  "name": "Enlaces",
+                  "gap": 24,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "ix1xd",
+                      "name": "Enlace Crear mi tienda, área",
+                      "height": 44,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "X7cO5s",
+                          "name": "Enlace Crear mi tienda",
+                          "fill": "#D5D8DE",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "normal",
+                          "content": "Crear mi tienda"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "arsBz",
+          "x": 20960,
+          "y": 0,
+          "name": "Marketplace, inicio con fotos de Santa Cruz (celular)",
+          "width": 390,
+          "fill": "$fondo",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "h7Iva5",
+              "name": "Barra superior",
+              "width": "fill_container",
+              "fill": "$blanco",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                12,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "z6RJFQ",
+                  "name": "Fila marca",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "NvNwF",
+                      "name": "Marca",
+                      "fill": "$primario",
+                      "fontFamily": "$font",
+                      "fontSize": 20,
+                      "fontWeight": "700",
+                      "content": "FastPay"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "bvYeG",
+                      "name": "Botón Crear mi tienda",
+                      "height": 44,
+                      "fill": "$primario-suave",
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "RcQpA",
+                          "name": "Txt",
+                          "fill": "$primario-texto",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "Crear mi tienda"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "E7zmx",
+                  "name": "Buscador",
+                  "width": "fill_container",
+                  "height": 44,
+                  "fill": "$fondo",
+                  "cornerRadius": 12,
+                  "padding": [
+                    0,
+                    14
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "IiomJ",
+                      "name": "Txt",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "content": "Busca productos, tiendas o vivos"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "V8Z5ry",
+                  "name": "Rubros",
+                  "gap": 8,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "bqqQz",
+                      "name": "Chip Todo",
+                      "height": 44,
+                      "fill": "$tinta",
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "u9mv8",
+                          "name": "Txt",
+                          "fill": "#FFFFFF",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "Todo"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Nvxb7",
+                      "name": "Chip En vivo",
+                      "height": 44,
+                      "fill": "$fondo",
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "UWsjY",
+                          "name": "Txt",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "En vivo"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "HFJgH",
+                      "name": "Chip Subastas",
+                      "height": 44,
+                      "fill": "$fondo",
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "UFdKR",
+                          "name": "Txt",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "Subastas"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "eIOHu",
+                      "name": "Chip Ropa y moda",
+                      "height": 44,
+                      "fill": "$fondo",
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "fB1a1",
+                          "name": "Txt",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "Ropa y moda"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "uUPes",
+                      "name": "Chip Comida",
+                      "height": 44,
+                      "fill": "$fondo",
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "jKRsn",
+                          "name": "Txt",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "Comida"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "whAFg",
+              "name": "Portada",
+              "metadata": {
+                "type": "unsplash",
+                "username": "collectedmomentsbydaniel",
+                "link": "https://unsplash.com/@collectedmomentsbydaniel",
+                "author": "Daniel Splisser"
+              },
+              "width": "fill_container",
+              "height": 300,
+              "fill": {
+                "type": "image",
+                "enabled": true,
+                "url": "santa-cruz/catedral.jpg",
+                "mode": "cover"
+              },
+              "layout": "vertical",
+              "gap": 10,
+              "padding": 20,
+              "justifyContent": "end",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "MUKZN",
+                  "x": 0,
+                  "y": 0,
+                  "name": "Velo",
+                  "layoutPosition": "absolute",
+                  "width": 390,
+                  "height": 300,
+                  "fill": {
+                    "type": "gradient",
+                    "gradientType": "linear",
+                    "enabled": true,
+                    "rotation": 0,
+                    "size": {
+                      "height": 1
+                    },
+                    "colors": [
+                      {
+                        "color": "#141820F5",
+                        "position": 0
+                      },
+                      {
+                        "color": "#141820B3",
+                        "position": 0.5
+                      },
+                      {
+                        "color": "#14182000",
+                        "position": 1
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "text",
+                  "id": "LeBzd",
+                  "name": "Título",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "fontFamily": "$font",
+                  "fontSize": 28,
+                  "fontWeight": "700",
+                  "content": "Compra en vivo en las tiendas de Santa Cruz",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "text",
+                  "id": "d1x7VE",
+                  "name": "Sub",
+                  "fill": "#E8EAEE",
+                  "fontFamily": "$font",
+                  "fontSize": 14,
+                  "fontWeight": "normal",
+                  "content": "Mira el vivo, puja y paga con QR."
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "vgdVU",
+              "name": "Tiendas en FastPay",
+              "width": "fill_container",
+              "fill": "$blanco",
+              "layout": "vertical",
+              "gap": 16,
+              "padding": [
+                40,
+                0
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ZXQSG",
+                  "name": "Encabezado",
+                  "width": "fill_container",
+                  "padding": [
+                    0,
+                    16
+                  ],
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "T73SIv",
+                      "name": "Título sección",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 22,
+                      "fontWeight": "700",
+                      "content": "Tiendas en FastPay"
+                    },
+                    {
+                      "type": "text",
+                      "id": "gPRi8",
+                      "x": 305,
+                      "y": 5.5,
+                      "name": "Enlace",
+                      "enabled": false,
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "content": "Ver todas"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "vjJWU",
+                  "name": "Fila tiendas",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": [
+                    0,
+                    16
+                  ],
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "Ay2Pc",
+                      "name": "Tienda Boutique Lisbeth",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "$blanco",
+                      "cornerRadius": 20,
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "VSl7t",
+                          "name": "Portada de rubro",
+                          "width": 104,
+                          "height": "fill_container",
+                          "fill": "$primario-suave",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "Vqwu8",
+                              "name": "Icono rubro",
+                              "width": 36,
+                              "height": 36,
+                              "library": "lucide",
+                              "icon": "shirt",
+                              "fill": "$primario"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "P0cdLx",
+                          "name": "Cuerpo",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "padding": 14,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "oqwLl",
+                              "name": "Marca",
+                              "width": "fill_container",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "blMzT",
+                                  "name": "Logo",
+                                  "width": 44,
+                                  "height": 44,
+                                  "fill": "#7B2D8E",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "z1hcw",
+                                      "name": "Inicial",
+                                      "fill": "#FFFFFF",
+                                      "fontFamily": "$font",
+                                      "fontSize": 20,
+                                      "fontWeight": "700",
+                                      "content": "B"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "DsqX2",
+                                  "name": "Txt",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "CCrSi",
+                                      "name": "Nombre",
+                                      "width": "fill_container",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "600",
+                                      "content": "Boutique Lisbeth",
+                                      "textGrowth": "fixed-width"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "p0szR",
+                                      "name": "Rubro",
+                                      "fill": "$piedra",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal",
+                                      "content": "Ropa y moda"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "aCCHP",
+                              "name": "Pie de tienda",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "DKj9j",
+                                  "name": "Estado",
+                                  "fill": "$ok-suave",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    4,
+                                    10
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "KeyYn",
+                                      "name": "Txt",
+                                      "fill": "$ok",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "600",
+                                      "content": "Abierto"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "btz06",
+                                  "name": "Acción Ver tienda",
+                                  "height": 26,
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "wvfFT",
+                                      "name": "Txt",
+                                      "fill": "$primario-texto",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "600",
+                                      "content": "Ver tienda"
+                                    },
+                                    {
+                                      "type": "icon",
+                                      "id": "h5dxy",
+                                      "name": "Flecha",
+                                      "width": 18,
+                                      "height": 18,
+                                      "library": "lucide",
+                                      "icon": "chevron-right",
+                                      "fill": "$primario-texto"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "NhA4g",
+                      "name": "Tienda Mr. Pollo (ejemplo)",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "$blanco",
+                      "cornerRadius": 20,
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "vCyd3",
+                          "name": "Portada de rubro",
+                          "width": 104,
+                          "height": "fill_container",
+                          "fill": "$primario-suave",
+                          "justifyContent": "center",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "EyEdt",
+                              "name": "Icono rubro",
+                              "width": 36,
+                              "height": 36,
+                              "library": "lucide",
+                              "icon": "utensils",
+                              "fill": "$primario"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "e3heJ6",
+                          "name": "Cuerpo",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 10,
+                          "padding": 14,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "onO5X",
+                              "name": "Marca",
+                              "width": "fill_container",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "qqa0Z",
+                                  "name": "Logo",
+                                  "width": 44,
+                                  "height": 44,
+                                  "fill": "#C8102E",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "f53el",
+                                      "name": "Inicial",
+                                      "fill": "#FFFFFF",
+                                      "fontFamily": "$font",
+                                      "fontSize": 20,
+                                      "fontWeight": "700",
+                                      "content": "M"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "R97Vx",
+                                  "name": "Txt",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 2,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "whYoM",
+                                      "name": "Nombre",
+                                      "width": "fill_container",
+                                      "fill": "$tinta",
+                                      "fontFamily": "$font",
+                                      "fontSize": 15,
+                                      "fontWeight": "600",
+                                      "content": "Mr. Pollo (ejemplo)",
+                                      "textGrowth": "fixed-width"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "ywuBL",
+                                      "name": "Rubro",
+                                      "fill": "$piedra",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "normal",
+                                      "content": "Comida"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "X4x6aD",
+                              "name": "Pie de tienda",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "czpzj",
+                                  "name": "Estado",
+                                  "fill": "$ok-suave",
+                                  "cornerRadius": 8,
+                                  "padding": [
+                                    4,
+                                    10
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "OfRv0",
+                                      "name": "Txt",
+                                      "fill": "$ok",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "600",
+                                      "content": "Abierto"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "D7ifte",
+                                  "name": "Acción Ver tienda",
+                                  "height": 26,
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "TKr9t",
+                                      "name": "Txt",
+                                      "fill": "$primario-texto",
+                                      "fontFamily": "$font",
+                                      "fontSize": 13,
+                                      "fontWeight": "600",
+                                      "content": "Ver tienda"
+                                    },
+                                    {
+                                      "type": "icon",
+                                      "id": "NHUlp",
+                                      "name": "Flecha",
+                                      "width": 18,
+                                      "height": 18,
+                                      "library": "lucide",
+                                      "icon": "chevron-right",
+                                      "fill": "$primario-texto"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "t4xbN",
+              "name": "En vivo ahora",
+              "width": "fill_container",
+              "fill": "$fondo",
+              "layout": "vertical",
+              "gap": 16,
+              "padding": [
+                40,
+                16,
+                20,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "l8AvZ",
+                  "name": "Encabezado",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "BgnFV",
+                      "name": "Título sección",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 22,
+                      "fontWeight": "700",
+                      "content": "En vivo ahora"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "aokzb",
+                  "name": "Intro",
+                  "width": "fill_container",
+                  "fill": "$piedra",
+                  "fontFamily": "$font",
+                  "fontSize": 14,
+                  "fontWeight": "normal",
+                  "content": "Ahora no hay tiendas en vivo. Así funciona:",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "frame",
+                  "id": "G1NqyE",
+                  "name": "Así funciona",
+                  "width": "fill_container",
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "fill": "$blanco",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 16,
+                  "padding": 20,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "RQryB",
+                      "name": "Pasos",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Oq4ak",
+                          "name": "Paso Entra al vivo",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "U32fbb",
+                              "name": "Icono fondo",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "$primario-suave",
+                              "cornerRadius": 12,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "uPHR8",
+                                  "name": "Icono",
+                                  "width": 22,
+                                  "height": 22,
+                                  "library": "lucide",
+                                  "icon": "radio",
+                                  "fill": "$primario-texto"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "PttLe",
+                              "name": "Txt",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "J6Q6mS",
+                                  "name": "Nombre",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "600",
+                                  "content": "Entra al vivo"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "Tb0sh",
+                                  "name": "Sub",
+                                  "width": "fill_container",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "La tienda muestra sus productos en directo.",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "v1mvQB",
+                          "name": "Paso Pide con «Lo quiero»",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "r5U2L",
+                              "name": "Icono fondo",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "$primario-suave",
+                              "cornerRadius": 12,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "f1SO1",
+                                  "name": "Icono",
+                                  "width": 22,
+                                  "height": 22,
+                                  "library": "lucide",
+                                  "icon": "hand",
+                                  "fill": "$primario-texto"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "j7mXG",
+                              "name": "Txt",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "wQMtA",
+                                  "name": "Nombre",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "600",
+                                  "content": "Pide con «Lo quiero»"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "kFC5F",
+                                  "name": "Sub",
+                                  "width": "fill_container",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "Pides el producto sin salir del vivo.",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "OSeAr",
+                          "name": "Paso Paga con QR",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "merNY",
+                              "name": "Icono fondo",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "$primario-suave",
+                              "cornerRadius": 12,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "jneSB",
+                                  "name": "Icono",
+                                  "width": 22,
+                                  "height": 22,
+                                  "library": "lucide",
+                                  "icon": "qr-code",
+                                  "fill": "$primario-texto"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "lC5jb",
+                              "name": "Txt",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "isJMt",
+                                  "name": "Nombre",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "600",
+                                  "content": "Paga con QR"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "CMsm3",
+                                  "name": "Sub",
+                                  "width": "fill_container",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "Pagas desde tu banco y la tienda te lo entrega.",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PCrcg",
+                      "name": "Enlace Mira cómo funciona",
+                      "height": 44,
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "X78ozx",
+                          "name": "Txt",
+                          "fill": "$primario-texto",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "Mira cómo funciona"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "c0NfmM",
+                          "name": "Flecha",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "chevron-right",
+                          "fill": "$primario-texto"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "sH5qB",
+              "name": "Subastas",
+              "width": "fill_container",
+              "fill": "$fondo",
+              "layout": "vertical",
+              "gap": 16,
+              "padding": [
+                20,
+                16,
+                40,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "zOCJm",
+                  "name": "Encabezado",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "v15Rl",
+                      "name": "Título sección",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 22,
+                      "fontWeight": "700",
+                      "content": "Subastas"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "ba33X",
+                  "name": "Intro",
+                  "width": "fill_container",
+                  "fill": "$piedra",
+                  "fontFamily": "$font",
+                  "fontSize": 14,
+                  "fontWeight": "normal",
+                  "content": "Ahora no hay subastas abiertas. Así funciona:",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "frame",
+                  "id": "MnCRO",
+                  "name": "Así funciona",
+                  "width": "fill_container",
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "fill": "$blanco",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 16,
+                  "padding": 20,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "XQixY",
+                      "name": "Pasos",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 14,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "OE4Qu",
+                          "name": "Paso Mira la subasta",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "pXI39",
+                              "name": "Icono fondo",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "$primario-suave",
+                              "cornerRadius": 12,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "CxMqP",
+                                  "name": "Icono",
+                                  "width": 22,
+                                  "height": 22,
+                                  "library": "lucide",
+                                  "icon": "gavel",
+                                  "fill": "$primario-texto"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "wZN5i",
+                              "name": "Txt",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "vQlvi",
+                                  "name": "Nombre",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "600",
+                                  "content": "Mira la subasta"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "US7sQ",
+                                  "name": "Sub",
+                                  "width": "fill_container",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "Ves el producto, la puja actual y el tiempo que queda.",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "m6nQ6E",
+                          "name": "Paso Puja antes del final",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "FFpaN",
+                              "name": "Icono fondo",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "$primario-suave",
+                              "cornerRadius": 12,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "jDudr",
+                                  "name": "Icono",
+                                  "width": 22,
+                                  "height": 22,
+                                  "library": "lucide",
+                                  "icon": "trending-up",
+                                  "fill": "$primario-texto"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "iNmH8",
+                              "name": "Txt",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "GTQdw",
+                                  "name": "Nombre",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "600",
+                                  "content": "Puja antes del final"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "QGfmO",
+                                  "name": "Sub",
+                                  "width": "fill_container",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "Si alguien puja al final, el tiempo se alarga un poco.",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "fOTh9",
+                          "name": "Paso Si ganas, pagas con QR",
+                          "width": "fill_container",
+                          "gap": 12,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "si6me",
+                              "name": "Icono fondo",
+                              "width": 44,
+                              "height": 44,
+                              "fill": "$primario-suave",
+                              "cornerRadius": 12,
+                              "justifyContent": "center",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "n8AmjS",
+                                  "name": "Icono",
+                                  "width": 22,
+                                  "height": 22,
+                                  "library": "lucide",
+                                  "icon": "trophy",
+                                  "fill": "$primario-texto"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "MROXh",
+                              "name": "Txt",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "E0B15I",
+                                  "name": "Nombre",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "600",
+                                  "content": "Si ganas, pagas con QR"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "MSodf",
+                                  "name": "Sub",
+                                  "width": "fill_container",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "normal",
+                                  "content": "Pagas desde tu banco y recoges tu compra en la tienda.",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Vzt2D",
+                      "name": "Enlace Mira cómo funciona",
+                      "height": 44,
+                      "gap": 6,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "iWVcW",
+                          "name": "Txt",
+                          "fill": "$primario-texto",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "Mira cómo funciona"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "Tn5el",
+                          "name": "Flecha",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "chevron-right",
+                          "fill": "$primario-texto"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "xg366",
+              "name": "Vende en FastPay",
+              "width": "fill_container",
+              "layout": "vertical",
+              "padding": [
+                0,
+                16,
+                40,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "w2TyvW",
+                  "name": "Banda",
+                  "width": "fill_container",
+                  "fill": "$primario",
+                  "cornerRadius": 20,
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 20,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ANstW",
+                      "name": "Título",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF",
+                      "fontFamily": "$font",
+                      "fontSize": 22,
+                      "fontWeight": "700",
+                      "content": "Tu tienda, tus colores, tu vivo",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "text",
+                      "id": "MRpQG",
+                      "name": "Texto",
+                      "width": "fill_container",
+                      "fill": "$blanco",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "normal",
+                      "content": "Personaliza tu tienda, vende en vivo en YouTube o Facebook, publica subastas y cobra con QR.",
+                      "textGrowth": "fixed-width"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "ZJ3wk",
+                      "name": "Botón Crear mi tienda",
+                      "width": "fill_container",
+                      "height": 48,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "MMeOm",
+                          "name": "Txt",
+                          "fill": "$primario-texto",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "Crear mi tienda"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "kkWq7",
+              "name": "Pie",
+              "width": "fill_container",
+              "fill": "$tinta",
+              "layout": "vertical",
+              "gap": 8,
+              "padding": [
+                24,
+                16
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "h3t1l",
+                  "name": "Marca",
+                  "fill": "#FFFFFF",
+                  "fontFamily": "$font",
+                  "fontSize": 14,
+                  "fontWeight": "600",
+                  "content": "FastPay, Santa Cruz de la Sierra"
+                },
+                {
+                  "type": "text",
+                  "id": "NNlKq",
+                  "name": "Empresa",
+                  "width": "fill_container",
+                  "fill": "#D5D8DE",
+                  "fontFamily": "$font",
+                  "fontSize": 12,
+                  "fontWeight": "normal",
+                  "content": "Un servicio de CLEANCODE S.R.L., NIT 697173022, calle Baudelaire 1330, Santa Cruz de la Sierra, Bolivia.",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "text",
+                  "id": "dfa5U",
+                  "name": "Créditos de las fotos",
+                  "width": "fill_container",
+                  "fill": "#D5D8DE",
+                  "fontFamily": "$font",
+                  "fontSize": 12,
+                  "fontWeight": "normal",
+                  "content": "Fotos de Santa Cruz: Parallelepiped09 en Wikimedia Commons, licencia CC BY-SA 4.0, recortadas.",
+                  "textGrowth": "fixed-width"
+                },
+                {
+                  "type": "frame",
+                  "id": "YLYWC",
+                  "name": "Enlace Créditos",
+                  "height": 44,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "W0o6F",
+                      "name": "Txt",
+                      "fill": "#D5D8DE",
+                      "fontFamily": "$font",
+                      "fontSize": 13,
+                      "fontWeight": "normal",
+                      "content": "Créditos de las fotos"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },
