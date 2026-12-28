@@ -27,12 +27,12 @@ function WinnerPayment({ result }: { result: MyAuctionResult }) {
     }, 4000);
     return () => clearInterval(t);
   }, [paid, payment, token]);
-  if (paid) return <p className={styles.winOk}>¡Pago recibido! Tu pedido #{result.orderNumber} está confirmado. Pasa a recogerlo.</p>;
+  if (paid) return <p className={styles.winOk}>¡Pago recibido! Tu pedido #{result.orderNumber} está confirmado. Recoges en la tienda o coordinas la entrega.</p>;
   if (result.outcome === "UNPAID") return <p className={styles.auctionNote}>El plazo de pago venció. Comunícate con el negocio.</p>;
   return (
     <div className={styles.win}>
       <p className={styles.winTitle}>¡Ganaste con {bs(result.amount ?? 0)}!</p>
-      {result.paymentDeadline && <p className={styles.auctionNote}>Paga antes de las {new Date(result.paymentDeadline).toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" })} para quedarte con el producto (pedido #{result.orderNumber}, retiro en el local).</p>}
+      {result.paymentDeadline && <p className={styles.auctionNote}>Paga antes de las {new Date(result.paymentDeadline).toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" })} para quedarte con el producto (pedido #{result.orderNumber}). Recoges en la tienda o coordinas la entrega.</p>}
       {payment?.qrPayload ? (
         <div className={styles.winQr}>
           {payment.qrContentType === "IMAGE_BASE64" ? (
@@ -164,7 +164,7 @@ export default function LiveAuctionBox({ tenant, sessionId, menuHref }: { tenant
                 <button key={v} type="button" aria-pressed={v === chosen} onClick={() => setChoice(v)}>{bs(v)}</button>
               ))}
             </div>
-            <p className={styles.auctionRule}>Si ganas, pagas con QR en los próximos {auction.paymentMinutes} minutos y lo recoges en la tienda.</p>
+            <p className={styles.auctionRule}>Si ganas, pagas con QR en los próximos {auction.paymentMinutes} minutos. Recoges en la tienda o coordinas la entrega.</p>
             <button type="button" data-after-sign-in="pujar" className={styles.bid} onClick={() => void bid(chosen)}>Pujar {bs(chosen)}</button>
             <details className={styles.more}>
               <summary>Pujar otro monto</summary>

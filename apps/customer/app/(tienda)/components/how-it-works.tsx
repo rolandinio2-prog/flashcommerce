@@ -18,7 +18,7 @@ export const LIVE_STEPS: (Step & { detail: string })[] = [
 export const AUCTION_STEPS: (Step & { detail: string })[] = [
   { icon: 'gavel', title: 'Mira la subasta', text: 'Ves el producto, la puja actual y el tiempo que queda.', detail: 'Ves el producto, la puja actual, la puja mínima y el tiempo que queda.' },
   { icon: 'timer', title: 'Puja antes del final', text: 'Si alguien puja al final, el tiempo se alarga un poco.', detail: 'Si alguien puja en los últimos segundos, el tiempo se alarga un poco para que todos puedan responder.' },
-  { icon: 'check', title: 'Si ganas, pagas con QR', text: 'Pagas desde tu banco y recoges tu compra en la tienda.', detail: 'Solo paga quien gana. Pagas desde tu banco y recoges tu compra en la tienda.' },
+  { icon: 'check', title: 'Si ganas, pagas con QR', text: 'Recoges en la tienda o coordinas la entrega.', detail: 'Solo paga quien gana. Pagas desde tu banco y recoges en la tienda o coordinas la entrega.' },
 ];
 
 export const HOW_TO_BUY_URL = '/tiendas/como-comprar';
