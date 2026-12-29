@@ -4,6 +4,7 @@ import {
   Get,
   Header,
   Headers,
+  Logger,
   Param,
   ParseUUIDPipe,
   Post,
@@ -31,6 +32,8 @@ import type {
 
 @Controller('orders')
 export class OrderController {
+  private readonly logger = new Logger(OrderController.name);
+
   constructor(
     private readonly checkout: CheckoutService,
     private readonly customerRecovery: CustomerRecoveryService,
@@ -70,7 +73,14 @@ export class OrderController {
     // CheckoutService.createOrder returns the order itself ({ id, orderNumber, trackingToken, … }).
     const orderId = (result as { id?: unknown }).id;
     if (body?.storePromotions === true && typeof orderId === 'string')
-      await this.promotions.consentFromOrder(orderId);
+      // The order exists: a permission that was not saved must not look like a failed purchase.
+      await this.promotions
+        .consentFromOrder(orderId)
+        .catch((error: unknown) =>
+          this.logger.error(
+            `ORDER_PROMOTIONS_CONSENT_FAILED order=${orderId}: ${error instanceof Error ? error.name : 'unknown'}`,
+          ),
+        );
     return result;
   }
 

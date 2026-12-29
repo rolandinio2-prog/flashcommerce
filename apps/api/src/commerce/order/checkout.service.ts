@@ -129,6 +129,39 @@ export function joinsExistingDelivery(
   );
 }
 
+/** How long a repeated «Confirmar» gets the order it already created. */
+const REPLAY_MINUTES = 15;
+
+/** Whether the repeated request asks for what the order already has. What the buyer left out is not compared. */
+export function sameOrderData(
+  input: CreateOrderInput,
+  order: {
+    orderType: string;
+    fulfillment: {
+      scheduledFor: string | Date | null;
+      customerName: string | null;
+      customerPhone: string | null;
+      deliveryAddress: string | null;
+      customerNotes: string | null;
+    };
+  },
+): boolean {
+  const f = order.fulfillment;
+  const same = (sent: string | undefined, saved: string | null) =>
+    !sent?.trim() || sent.trim() === saved;
+  return (
+    input.orderType?.trim() === order.orderType &&
+    same(input.customerName, f.customerName) &&
+    same(input.customerPhone, f.customerPhone) &&
+    same(input.deliveryAddress, f.deliveryAddress) &&
+    (input.customerNotes?.trim() || null) === f.customerNotes &&
+    (!input.scheduledFor?.trim() ||
+      (f.scheduledFor !== null &&
+        new Date(input.scheduledFor).getTime() ===
+          new Date(f.scheduledFor).getTime()))
+  );
+}
+
 @Injectable()
 export class CheckoutService {
   constructor(
@@ -158,13 +191,58 @@ export class CheckoutService {
     input: CreateOrderInput,
     customerRecoverySessionToken?: string | null,
   ) {
-    const result = await this.checkout(
-      input,
-      customerRecoverySessionToken,
-      false,
+    const saved = await this.alreadyCreated(input);
+    if (saved) return saved;
+    try {
+      const result = await this.checkout(
+        input,
+        customerRecoverySessionToken,
+        false,
+      );
+      if (result.kind !== 'order') throw new Error('Order invariant failed');
+      return result.order;
+    } catch (error) {
+      // The first request may have finished while this one waited for the cart.
+      if (error instanceof ConflictException) {
+        const saved = await this.alreadyCreated(input);
+        if (saved) return saved;
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * The order this cart already became, for a buyer who lost the answer and sends it again. Only for a few
+   * minutes: a cart link can be shared, and the order carries the buyer's data. Counter sales have their own.
+   */
+  private async alreadyCreated(input: CreateOrderInput) {
+    const cartToken =
+      typeof input?.cartToken === 'string' ? input.cartToken.trim() : '';
+    if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(cartToken))
+      return null;
+    const found = await this.databaseService.query<{
+      id: string;
+      tracking_token: string;
+    }>(
+      `select o.id::text, o.tracking_token::text
+         from public.carts c
+         join public.orders o on o.tenant_id = c.tenant_id and o.cart_id = c.id
+        where c.cart_token = $1::uuid and c.status = 'CONVERTED'
+          and o.created_at > now() - make_interval(mins => $2)
+          and not exists (select 1 from public.pos_drafts d where d.cart_id = c.id)
+        limit 1`,
+      [cartToken, REPLAY_MINUTES],
     );
-    if (result.kind !== 'order') throw new Error('Order invariant failed');
-    return result.order;
+    const row = found.rows[0];
+    if (!row) return null;
+    const order = await this.orderTracking.getOrderTracking(row.tracking_token);
+    return {
+      ...order,
+      id: row.id,
+      replayed: sameOrderData(input, order)
+        ? ('SAME' as const)
+        : ('CHANGED' as const),
+    };
   }
 
   async createPosOrder(
@@ -1535,6 +1613,10 @@ export class CheckoutService {
           'Additional order source table session is no longer open',
         );
       }
+
+      // A table picked on the web is a request: anyone can read its code from home. It is taken when
+      // someone scans its QR or the staff assigns it («Pedidos sin mesa»); the order keeps the code.
+      if (!tableContext && !additionalOrderContext) return null;
 
       if (openSession) {
         // El QR contextual identifica al mismo grupo que ya

@@ -149,7 +149,17 @@ export class OpsOrderQueryService {
                 coalesce(op.image_url, parent.image_url),
 
                 'variant',
-                op.presentation_label
+                op.presentation_label,
+
+                -- The order was paid or accepted after its hold ended and no units were left.
+                'shortage',
+                exists (
+                  select 1 from public.stock_reservations sr
+                   where sr.tenant_id = oi.tenant_id
+                     and sr.order_id = oi.order_id
+                     and sr.product_id = oi.product_id
+                     and sr.status = 'SHORTAGE'
+                )
               )
               order by oi.created_at
             )

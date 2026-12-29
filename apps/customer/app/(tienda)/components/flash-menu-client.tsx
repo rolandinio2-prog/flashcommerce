@@ -817,7 +817,8 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
 
         // Actualizamos los datos del pedido,
         // pero NO volvemos a abrir el modal en cada consulta.
-        setCompletedOrder(order);
+        // Solo la respuesta de crear el pedido dice si ya existía: el aviso no se pierde al consultar.
+        setCompletedOrder((current) => current?.trackingToken === order.trackingToken && current.replayed ? { ...order, replayed: current.replayed } : order);
         upsertOrderVaultOrder(order);
 
         // Si el pedido terminó, detenemos el polling.

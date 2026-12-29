@@ -95,6 +95,9 @@ function Items({ order, limit }: { order: OperationalOrder; limit: number }) {
   </ul>;
 }
 
+/** A table picked on the web is a request until the staff assigns it in «Mesas». */
+const tableText = (order: OperationalOrder, code: string) => order.tableSession || order.reservation ? `, mesa ${code}` : `, pidió la mesa ${code}`;
+
 /** «Ops, pedidos» (Y7mCX, ou2VD, JJXML): who, how, what and how much, and one button. */
 export function OpsOrderCard({ order, ops }: { order: OperationalOrder; ops: OrderOps }) {
   const late = isLate(order, ops.now);
@@ -110,11 +113,12 @@ export function OpsOrderCard({ order, ops }: { order: OperationalOrder; ops: Ord
       </div>
       <div className={s.who}>
         {order.fulfillment?.customerName && <p className={s.customer}>{order.fulfillment.customerName}</p>}
-        <p className={s.mode}><NavIcon name={orderModeIcon(order)} size={16} />{orderMode(order)}{order.orderType === "DINE_IN" && order.fulfillment?.tableCode ? `, mesa ${order.fulfillment.tableCode}` : ""}{order.orderType === "PICKUP" && order.fulfillment?.scheduledFor ? `, ${formatBoliviaTime(order.fulfillment.scheduledFor)}` : ""}</p>
+        <p className={s.mode}><NavIcon name={orderModeIcon(order)} size={16} />{orderMode(order)}{order.orderType === "DINE_IN" && order.fulfillment?.tableCode ? tableText(order, order.fulfillment.tableCode) : ""}{order.orderType === "PICKUP" && order.fulfillment?.scheduledFor ? `, ${formatBoliviaTime(order.fulfillment.scheduledFor)}` : ""}</p>
         {order.reservation && <p className={s.note}>Anticipado para las {formatBoliviaTime(order.reservation.reservedFor)}</p>}
         {driver && <p className={s.note}>Repartidor: {driver.name ?? driver.code}</p>}
         {onTheWay && <p className={s.note}>En camino con {order.delivery?.store?.company ?? "tu delivery"}</p>}
       </div>
+      <ShortageNotice order={order} />
       <Items order={order} limit={3} />
       {more > 0 && <button type="button" className={s.moreItems} onClick={(event) => ops.open(order.id, event.currentTarget)}>Y {more} {more === 1 ? "producto" : "productos"} más</button>}
       <div className={s.pay}><strong>{formatMoney(order.total, order.currency)}</strong><span className={s.chip} data-tone={chip.tone}>{chip.label}</span></div>
@@ -123,17 +127,30 @@ export function OpsOrderCard({ order, ops }: { order: OperationalOrder; ops: Ord
   );
 }
 
+/** Units that ran out before the order was paid or accepted. Once the order is ready, the store solved it. */
+const missingItems = (order: OperationalOrder) => order.status === "READY" ? [] : order.items.filter((item) => item.shortage);
+
 function PaymentNotice({ order }: { order: OperationalOrder }) {
   const chip = paymentChip(order);
   let text = `${chip.label}.`;
   if (isPaymentVerified(order)) {
     text = order.paymentStatus === "NOT_REQUIRED" ? "Este pedido no se cobra aquí." : order.paidWithQr ? "Pagado con QR." : "Pago verificado.";
-    if (order.status === "CONFIRMED") text += " Ya puedes prepararlo.";
+    if (order.status === "CONFIRMED") text += missingItems(order).length ? "" : " Ya puedes prepararlo.";
   } else if (order.paymentStatus === "REVIEW_REQUIRED") text = "El banco no confirmó este pago. Consúltalo en Caja, en «Por revisar», antes de preparar.";
-  else if (order.cashOnDelivery) text = `El repartidor cobra ${formatMoney(order.total, order.currency)} al entregar. Puedes preparar el pedido.`;
+  else if (order.cashOnDelivery) text = `El repartidor cobra ${formatMoney(order.total, order.currency)} al entregar.${missingItems(order).length ? "" : " Puedes preparar el pedido."}`;
   else if (canReceiveCashPayment(order)) text = `${chip.label === "Falta pagar" ? "Falta el pago" : chip.label}. Se cobra en Caja. No lo prepares hasta que esté pagado.`;
   else if (isPaymentLocked(order)) text = `${chip.label === "Falta pagar" ? "Falta el pago" : chip.label}. No lo prepares hasta que el banco lo confirme.`;
   return <p className={s.notice} data-tone={chip.tone}><NavIcon name={chip.tone === "ok" ? "check" : "alert"} size={20} /><span>{text}</span></p>;
+}
+
+/** Said in the card and, with what to do, in the open order. `canCancel`: the panel offers «Cancelar pedido». */
+function ShortageNotice({ order, full, canCancel }: { order: OperationalOrder; full?: boolean; canCancel?: boolean }) {
+  const missing = missingItems(order);
+  if (!missing.length) return null;
+  const names = missing.map((item) => { const { name, variant } = splitVariant(item.name, item.variant); return `${item.quantity} ${name}${variant ? ` (${variant})` : ""}`; }).join(", ");
+  return <p role="note" className={s.notice} data-tone="alert"><NavIcon name="alert" size={20} /><span>{full
+    ? `No alcanza el stock: ${names}. Consigue el producto o ${canCancel ? "cancela el pedido para devolver el dinero" : "habla con el cliente para acordar un cambio"}.`
+    : `No alcanza el stock: ${names}`}</span></p>;
 }
 
 const STATUS_NAMES: Partial<Record<string, string>> = { PENDING: "Por confirmar pago", CONFIRMED: "Confirmado", PREPARING: "En preparación", READY: "Listo" };
@@ -164,6 +181,7 @@ export function OpsOrderPanel({ order, ops, shared, onClose, cancel }: {
       <button type="button" className={s.close} onClick={onClose} aria-label="Cerrar el pedido" autoFocus><NavIcon name="x" /></button>
     </div>
     {onTheWay ? <OpsStoreDeliveryNotice order={order} /> : <PaymentNotice order={order} />}
+    <ShortageNotice order={order} full canCancel={Boolean(cancel)} />
     {order.delivery?.isShared && <div className={s.box} data-ops-shared-delivery="true">
       <strong>Entrega conjunta de {order.delivery.memberCount} pedidos</strong>
       <p>Van juntos: {shared.map((number) => `#${number}`).join(", ")}. Este es el {order.delivery.relationshipRole === "PRIMARY" ? "principal" : "adicional"}.</p>
@@ -187,7 +205,7 @@ export function OpsOrderPanel({ order, ops, shared, onClose, cancel }: {
         <div>{f.customerName && <p className={s.clientName}>{f.customerName}</p>}{f.customerPhone && <p className={s.clientPhone}>{f.customerPhone}</p>}</div>
         {phone && <a className={s.call} href={`tel:${phone}`}><NavIcon name="phone" size={18} />Llamar</a>}
       </div>}
-      <p className={s.mode}><NavIcon name={orderModeIcon(order)} size={18} />{orderMode(order)}{order.orderType === "DINE_IN" && f.tableCode ? `, mesa ${f.tableCode}` : ""}{order.orderType === "PICKUP" && f.scheduledFor ? `, ${formatBoliviaTime(f.scheduledFor)}` : ""}</p>
+      <p className={s.mode}><NavIcon name={orderModeIcon(order)} size={18} />{orderMode(order)}{order.orderType === "DINE_IN" && f.tableCode ? tableText(order, f.tableCode) : ""}{order.orderType === "PICKUP" && f.scheduledFor ? `, ${formatBoliviaTime(f.scheduledFor)}` : ""}</p>
       {f.deliveryAddress && <p className={s.address}><NavIcon name="map" size={18} /><span>{f.deliveryAddress}</span></p>}
       {driver && <p className={s.address}><NavIcon name="bike" size={18} /><span>Repartidor: {driver.name ?? driver.code}{driver.name && driver.code ? ` (${driver.code})` : ""}</span></p>}
       {f.customerNotes && <p className={s.box}><strong>Nota</strong><span>{f.customerNotes}</span></p>}

@@ -236,6 +236,20 @@ export class LiveHoldsService
       let minutes: number;
       if (open.rowCount) {
         orderId = open.rows[0].order_id;
+        // `createQrPayment` locks the order too: the total cannot change under a QR that is being made or paid.
+        const o = await c.query<{ free: boolean }>(
+          `select (status='PENDING' and payment_status is distinct from 'PAID') as free
+             from public.orders where tenant_id=$1::uuid and id=$2::uuid for update`,
+          [tenant_id, orderId],
+        );
+        if (!o.rows[0]?.free)
+          throw new ConflictException(
+            'Tu apartado acaba de cambiar. Espera unos segundos y vuelve a intentarlo.',
+          );
+        if (await hasOpenQr(c, orderId))
+          throw new ConflictException(
+            'Tu apartado ya tiene un QR para pagar. Págalo primero y después aparta otra prenda.',
+          );
         // Joins the same deadline (at least one minute so the unit is really held).
         minutes = Math.max(1, Math.ceil(open.rows[0].seconds / 60));
         const dup = await c.query(

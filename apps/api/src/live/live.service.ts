@@ -153,7 +153,7 @@ export class LiveService {
               (c.active and cbp.is_available) as available
          from public.live_session_products lp
          join public.products c on c.tenant_id=lp.tenant_id and c.presentation_parent_id=lp.product_id
-         join public.branch_products cbp on cbp.tenant_id=c.tenant_id and cbp.branch_id=$2::uuid and cbp.product_id=c.id
+         join public.branch_products cbp on cbp.tenant_id=c.tenant_id and cbp.branch_id=$2::uuid and cbp.product_id=c.id and cbp.removed_at is null
          left join public.branch_products pbp on pbp.tenant_id=c.tenant_id and pbp.branch_id=$2::uuid and pbp.product_id=lp.product_id
         where lp.tenant_id=$1::uuid and lp.session_id=$3::uuid and (c.variant_size is not null or c.variant_color is not null)
         order by c.presentation_sort_order, c.name`,

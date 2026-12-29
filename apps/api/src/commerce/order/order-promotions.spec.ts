@@ -36,6 +36,14 @@ describe('OrderController promotions consent', () => {
     expect(consentFromOrder).toHaveBeenCalledWith('order-1');
   });
 
+  it('still returns the order when the permission cannot be saved', async () => {
+    const { controller, consentFromOrder } = setup();
+    consentFromOrder.mockRejectedValue(new Error('timeout'));
+    await expect(
+      controller.createOrder(input({ storePromotions: true })),
+    ).resolves.toMatchObject({ id: 'order-1' });
+  });
+
   it('saves nothing when the box is not ticked', async () => {
     const { controller, consentFromOrder } = setup();
     await controller.createOrder(input({}));

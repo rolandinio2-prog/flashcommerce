@@ -33,7 +33,7 @@ const PRODUCTS = `select bp.product_id::text,p.name,c.name as category,c.slug as
  p.image_url,p.presentation_parent_id::text as parent_id,p.variant_size is not null as is_variant,p.variant_size as size,p.variant_color as color,bp.available_quantity as stock
  from public.branch_products bp join public.products p on p.tenant_id=bp.tenant_id and p.id=bp.product_id
  join public.product_categories c on c.tenant_id=p.tenant_id and c.id=p.category_id
- where bp.tenant_id=$1::uuid and bp.branch_id=$2::uuid and p.active=true and c.active=true`;
+ where bp.tenant_id=$1::uuid and bp.branch_id=$2::uuid and bp.removed_at is null and p.active=true and c.active=true`;
 type ProductRow = {
   product_id: string;
   name: string;

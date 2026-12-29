@@ -30,8 +30,8 @@ export default function TableSelectorDialog() {
             <h3 className="mt-1 text-2xl font-bold">Mesa opcional</h3>
 
             <p className="mt-2 text-sm text-zinc-500">
-              Las mesas ocupadas se muestran como referencia, pero no
-              pueden seleccionarse.
+              Elige la mesa que prefieres. El personal la confirma cuando
+              llegas; las ocupadas no se pueden elegir.
             </p>
           </div>
 

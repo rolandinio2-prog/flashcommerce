@@ -597,7 +597,8 @@ export function useOrderSubmission({
       setCart({});
       setCartToken(null);
     } catch (error) {
-      setDeliveryPreview(null);
+      // Without connection the price is kept: confirming again must be possible, and finds the order if it was created.
+      if (!(error instanceof TypeError)) setDeliveryPreview(null);
       if (error instanceof FlashApiError && error.status === 401) {
         setCheckoutProfile(null); setRegistrationError('La sesión venció. Ingresa tu código actual y guarda tus datos de nuevo.');
         setCheckoutError('Verifica tu código de recuperación antes de confirmar.');

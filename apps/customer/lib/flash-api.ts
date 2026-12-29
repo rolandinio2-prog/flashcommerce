@@ -407,6 +407,8 @@ export interface OrderRefundInfo {
 }
 
 export interface CreatedOrder {
+  /** The cart already was this order: the first answer got lost. CHANGED when the data sent now is different. */
+  replayed?: 'SAME' | 'CHANGED';
   paidWithQr?: boolean;
   refund?: OrderRefundInfo | null;
   id: string;
@@ -851,7 +853,7 @@ export function createOrder(
   orderType: FlashOrderType,
   fulfillment: FlashOrderFulfillmentInput = {},
 ): Promise<CreatedOrder> {
-  return apiRequest<CreatedOrder>("/api/v1/orders", {
+  const send = () => apiRequest<CreatedOrder>("/api/v1/orders", {
     method: "POST",
 
     body: JSON.stringify({
@@ -860,6 +862,14 @@ export function createOrder(
       ...fulfillment,
     }),
   });
+  // The order may exist even if its answer got lost. Asking again returns that same order, never a second one.
+  const lost = (error: unknown) => error instanceof TypeError || (error instanceof FlashApiError && (error.status === 502 || error.status === 504));
+  const again = (wait: number) => async (error: unknown) => {
+    if (!lost(error)) throw error;
+    await new Promise((resolve) => setTimeout(resolve, wait));
+    return send();
+  };
+  return send().catch(again(1000)).catch(again(3000));
 }
 
 export function getOrderTracking(trackingToken: string, signal?: AbortSignal): Promise<CreatedOrder> {
@@ -1478,6 +1488,8 @@ export interface OperationalOrderItem {
   /** T7: photo and size («Talla M») of the product today; missing on an older API. */
   imageUrl?: string | null;
   variant?: string | null;
+  /** Paid or accepted when no units were left: the store has to find it or cancel. Missing on an older API. */
+  shortage?: boolean;
 }
 
 export interface OperationalTableSession {
