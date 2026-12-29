@@ -59,7 +59,7 @@ export default function StoreCatalog({ onOpenOrders }: { onOpenOrders: () => voi
         store={store}
         videosHref={videosHref}
         variant={cards ? "card" : isTile ? "tile" : "row"}
-        requiresRice={category.slug === 'pollos'}
+        requiresRice={Boolean(category.requiresRice)}
         riceQuantities={Object.fromEntries(Object.entries(cart).map(([key,item]) => [key,item.quantity]))}
         totalQuantities={Object.values(cart).reduce<Record<string,number>>((counts,item)=>{const id=item.product.baseProductId ?? item.product.id;counts[id]=(counts[id] ?? 0)+item.quantity;return counts;},{})}
         presentations={catalog.categories.flatMap(group => group.products).filter(child => child.presentationParentId === product.id).sort((a,b) => (a.presentationSortOrder ?? 0) - (b.presentationSortOrder ?? 0)).map(child => ({product:child,label:child.presentationLabel ?? child.name,quantity:cart[child.id]?.quantity ?? 0}))}
@@ -113,7 +113,7 @@ export default function StoreCatalog({ onOpenOrders }: { onOpenOrders: () => voi
     <>
       {/* Audit mockup v2: categories pinned while scrolling (same grouping as the sections below). */}
       <CategoryTabs action={cards ? undefined : <BarOrdersButton onOpen={onOpenOrders} />} tabs={[
-        ...visibleCategories.filter(category => !['guarniciones','bebidas','jugos','salsas'].includes(category.slug)).map(category => ({ id: `menu-category-${category.id}`, label: category.name })),
+        ...visibleCategories.filter(category => !category.saucePromotion && !['guarniciones','bebidas','jugos'].includes(category.slug)).map(category => ({ id: `menu-category-${category.id}`, label: category.name })),
         ...visibleCategories.filter(category => category.slug === 'guarniciones').slice(0, 1).map(category => ({ id: `menu-category-${category.id}`, label: 'Guarniciones' })),
         ...visibleCategories.filter(category => ['bebidas','jugos'].includes(category.slug)).slice(0, 1).map(category => ({ id: `menu-category-${category.id}`, label: 'Bebidas y jugos' })),
         ...(sauceProducts.length > 0 ? [{ id: 'menu-sauces', label: 'Salsas' }] : []),
@@ -122,7 +122,7 @@ export default function StoreCatalog({ onOpenOrders }: { onOpenOrders: () => voi
       <div id="order-catalog" tabIndex={-1} className={`mx-auto max-w-6xl px-5 py-8 ${orderStyles.catalogAnchor} ${orderStyles.catalogCompact}`}>
         {visibleCategories.length === 0 && <p className={orderStyles.empty} role="status">{normalizedSearch ? "No encontramos productos con esa búsqueda." : (isRestaurant(catalog.tenant.businessCategory) ? "El menú estará disponible pronto." : "Los productos estarán disponibles pronto.")}</p>}
         <div className="space-y-10">
-          {visibleCategories.filter(category => !['guarniciones','bebidas','jugos','salsas'].includes(category.slug)).map(category => renderCategory(category))}
+          {visibleCategories.filter(category => !category.saucePromotion && !['guarniciones','bebidas','jugos'].includes(category.slug)).map(category => renderCategory(category))}
           {/* Design v3: sides and drinks are plain sections with a tile grid, no bordered panel. */}
           {visibleCategories.some(category => category.slug === 'guarniciones') && <div>
             <h2 className="mb-4 text-xl font-bold">Guarniciones</h2>

@@ -974,6 +974,15 @@ export interface PaymentAttempt {
   updatedAt: string;
 }
 
+/**
+ * The bank may have this payment: nobody should be asked to pay again. A QR that was never shown and
+ * already expired does not count (the API frees it when another one is made).
+ */
+export function isPaymentInReview(payment: PaymentAttempt | null, now = Date.now()): boolean {
+  if (payment?.status !== "REVIEW_REQUIRED") return false;
+  return Boolean(payment.providerPaymentId || payment.qrPayload) || !payment.expiresAt || new Date(payment.expiresAt).getTime() > now;
+}
+
 export interface CreateQrPaymentResponse {
   reused: boolean;
   order: PaymentOrderSummary;
@@ -2360,11 +2369,11 @@ export function getStockMovements(id:string,signal?:AbortSignal){return apiReque
 export function adjustProductStock(id:string,value:{kind:StockAdjustKind;quantity?:number;note?:string|null}){return apiRequest<{stock:number|null;changed:boolean}>('/api/v1/ops/branch-configuration/products/'+encodeURIComponent(id)+'/stock',{method:'POST',body:JSON.stringify(value)});}
 
 // R4c: catalog setup by the business ADMIN (categories, product photos, logo).
-export interface CatalogCategory {id:string;name:string;slug:string;sortOrder:number;active:boolean;productCount:number;}
+export interface CatalogCategory {id:string;name:string;slug:string;sortOrder:number;active:boolean;productCount:number;requiresRice?:boolean;canRequireRice?:boolean;}
 const CONFIG = '/api/v1/ops/branch-configuration';
 export function getCatalogCategories(signal?:AbortSignal){return apiRequest<{categories:CatalogCategory[]}>(CONFIG+'/categories',{cache:'no-store',signal});}
 export function createCatalogCategory(name:string){return apiRequest<{id:string;name:string;slug:string}>(CONFIG+'/categories',{method:'POST',body:JSON.stringify({name})});}
-export function updateCatalogCategory(id:string,value:{name?:string;active?:boolean;move?:'up'|'down'}){return apiRequest<{updated:true}>(CONFIG+'/categories/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify(value)});}
+export function updateCatalogCategory(id:string,value:{name?:string;active?:boolean;move?:'up'|'down';requiresRice?:boolean}){return apiRequest<{updated:true}>(CONFIG+'/categories/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify(value)});}
 /** Uploads an image already resized in the browser (see lib/image-resize.ts). */
 export function uploadCatalogImage(image:Blob){return apiRequest<{id:string;url:string}>(CONFIG+'/images',{method:'POST',body:image,headers:{'Content-Type':image.type}});}
 export type StoreLayoutValue='VITRINA'|'MOSTRADOR'|'LIBRETA'|'TARJETAS';
@@ -2392,7 +2401,8 @@ export function getProductSheet(id:string,signal?:AbortSignal){return apiRequest
 export function saveProductSheet(id:string,value:ProductSheetChange){return apiRequest<{saved:true}>(CONFIG+'/products/'+encodeURIComponent(id)+'/sheet',{method:'PATCH',body:JSON.stringify(value)});}
 export function getPublicBranchServices(tenant:string,branch:string,signal?:AbortSignal){return apiRequest<{available:Record<BranchServiceKey,boolean>;cashOnDelivery?:boolean;storeDelivery?:boolean;delivery?:{etaMin:number;etaMax:number;feeFrom:number|null;minimumOrder:number|null}|null;pickupMinutes?:number|null}>('/api/v1/catalog/services?tenant='+encodeURIComponent(tenant)+'&branch='+encodeURIComponent(branch),{cache:'no-store',signal});}
 
-export interface ProductCategoryOption {id:string;name:string;slug:string;}
+/** `requiresSizes`: its products need a size with its price. `fixedPrice`: the branch's sauce promotion sets it. */
+export interface ProductCategoryOption {id:string;name:string;slug:string;requiresSizes?:boolean;fixedPrice?:string|null;}
 export interface ProductCreation {requestId:string;name:string;description:string;categoryId:string;price:string;available:boolean;presentations:{label:string;price:string}[];reason:string;stock?:number|null;}
 export interface ProductDeletion {canDelete:boolean;reasons:string[];revision:string;products:{id:string;name:string}[];count:number;}
 export function getProductCreationOptions(signal?:AbortSignal){return apiRequest<{categories:ProductCategoryOption[]}>('/api/v1/ops/branch-configuration/product-creation-options',{cache:'no-store',signal});}

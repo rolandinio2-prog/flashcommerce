@@ -384,6 +384,8 @@ export interface Difference {
   amount: number;
   state: "MISSING_IN_STATEMENT" | "ONLY_IN_STATEMENT" | "EXPLAINED";
   explanation: { reason: ExplainReason; detail: string; by: string; at: string } | null;
+  /** The line is, or may be, a payment to give back to a buyer. */
+  refund?: boolean;
   candidates: { id: string; title: string; detail: string; amount: number }[];
 }
 interface Tally {

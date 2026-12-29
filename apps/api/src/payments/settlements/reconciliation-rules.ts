@@ -211,6 +211,48 @@ export interface MatchLine {
 }
 
 const cents = (n: number) => Math.round(n * 100);
+
+/** A QR payment the bank confirmed that its order could not take (`PAYMENT_UNAPPLIED`). */
+export interface UnappliedPayment {
+  id: string;
+  amount: number;
+  /** The bank's operation number and our reference. */
+  hints: string[];
+  /** Day it arrived, in Bolivia. */
+  date: string;
+}
+
+/**
+ * Which statement line is each unapplied payment: the one that names it, else one of the same day and
+ * amount (`sure: false`). It never closes the difference; it tells the operator whose money it is.
+ */
+export function unappliedLines<U extends UnappliedPayment>(
+  lines: MatchLine[],
+  unapplied: U[],
+): Map<string, { payment: U; sure: boolean }> {
+  const found = new Map<string, { payment: U; sure: boolean }>();
+  const used = new Set<string>();
+  for (const sure of [true, false])
+    for (const u of unapplied) {
+      if (used.has(u.id)) continue;
+      const line = lines.find(
+        (l) =>
+          l.direction === 'IN' &&
+          !found.has(l.id) &&
+          cents(l.amount) === cents(u.amount) &&
+          (sure
+            ? u.hints.some(
+                (h) => h && `${l.gloss} ${l.reference ?? ''}`.includes(h),
+              )
+            : l.date === u.date),
+      );
+      if (!line) continue;
+      found.set(line.id, { payment: u, sure });
+      used.add(u.id);
+    }
+  return found;
+}
+
 /** Money in (QR payments of orders and plans) or out (payout deposits). */
 export const recordDirection = (kind: RecordItem['kind']) =>
   kind === 'PAYOUT' ? ('OUT' as const) : ('IN' as const);

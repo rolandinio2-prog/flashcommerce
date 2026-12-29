@@ -48,6 +48,7 @@ const lower = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 function linkHelp(d: Difference) {
   const m = /^(.*), (\d{2}:\d{2})\./.exec(d.detail);
   if ((d.kind === "PAYMENT" || d.kind === "PLAN") && m) return `${m[1]}, ${money(d.amount)}, confirmado por el BCP a las ${m[2]}. Elige el movimiento del extracto que le corresponde.`;
+  if (d.refund) return `${d.detail} ${money(d.amount)}. Si aun así corresponde a otro pago, elígelo aquí. Si lo devolviste, ciérralo con «Explicar».`;
   if (d.kind === "LINE") return `${d.detail} ${money(d.amount)}. Elige el pago o depósito que le corresponde.`;
   return `${d.detail.split(".")[0]}, ${money(d.amount)}. Elige el movimiento del extracto que le corresponde.`;
 }
@@ -258,7 +259,7 @@ function LinkPanel({ date, diff, onClose, onDone }: { date: string; diff: Differ
 
 /** Design LQ3 `Plataforma, explicar diferencia` (ZAJas). */
 function ExplainPanel({ date, diff, onClose, onDone }: { date: string; diff: Difference; onClose: () => void; onDone: (d: ReconciliationDay) => void }) {
-  const [reason, setReason] = useState<ExplainReason>(diff.kind === "LINE" ? "NOT_FASTPAY" : "OTHER_DAY");
+  const [reason, setReason] = useState<ExplainReason>(diff.refund ? "OTHER" : diff.kind === "LINE" ? "NOT_FASTPAY" : "OTHER_DAY");
   const [detail, setDetail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

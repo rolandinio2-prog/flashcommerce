@@ -34,6 +34,8 @@ interface Category {
   name: string;
   slug: string;
   sortOrder: number;
+  requiresRice?: boolean;
+  saucePromotion?: boolean;
   sizeGuide?: { measures: string[]; rows: { size: string; values: (number | null)[] }[] };
   products: Product[];
 }

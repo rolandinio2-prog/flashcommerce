@@ -8,7 +8,7 @@ export function riceChoice(value: unknown): RiceChoice {
 export function validateRice(required: boolean, choice: RiceChoice) {
   if (required && !choice)
     throw new BadRequestException(
-      'Elige el arroz del pollo. Si estaba guardado antes, elimínalo del carrito y vuelve a agregarlo con arroz blanco o chaufa.',
+      'Elige el arroz. Si estaba guardado antes, elimínalo del carrito y vuelve a agregarlo con arroz blanco o chaufa.',
     );
   if (!required && choice)
     throw new BadRequestException(

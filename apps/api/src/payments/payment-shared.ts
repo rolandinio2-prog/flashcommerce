@@ -526,6 +526,33 @@ export function isUnseenExpiredQr(
   );
 }
 
+/** A QR payment the bank confirmed that no order could take. The money is owed to the buyer. */
+export const UNAPPLIED_PAYMENT_EVENT = 'PAYMENT_UNAPPLIED';
+
+/** Why a payment confirmed by the bank cannot count for its order, or null when it can. */
+export function unappliedReason(p: {
+  paymentStatus: PaymentAttemptStatus;
+  orderStatus: OrderStatus;
+  orderPaymentStatus: OrderPaymentStatus;
+  sameTotal: boolean;
+  /** A fleet's driver already carries the order of collecting it in cash. */
+  cashWithFleet: boolean;
+}) {
+  if (p.orderPaymentStatus === 'PAID') return 'ORDER_ALREADY_PAID';
+  if (
+    p.orderStatus === 'COMPLETED' ||
+    p.orderPaymentStatus === 'NOT_REQUIRED' ||
+    p.orderPaymentStatus === 'REFUND_PENDING' ||
+    p.orderPaymentStatus === 'REFUNDED'
+  )
+    return 'ORDER_CLOSED';
+  if (p.paymentStatus === 'CANCELLED' || p.paymentStatus === 'FAILED')
+    return 'ATTEMPT_CLOSED';
+  if (!p.sameTotal) return 'ORDER_TOTAL_CHANGED';
+  if (p.cashWithFleet) return 'CASH_WITH_FLEET';
+  return null;
+}
+
 export function assertOrderCanReceivePayment(order: PaymentOrderRow): void {
   if (order.payment_status === 'NOT_REQUIRED') {
     throw new ConflictException(

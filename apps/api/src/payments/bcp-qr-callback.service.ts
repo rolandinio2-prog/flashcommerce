@@ -3,6 +3,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -19,11 +20,15 @@ import {
   confirmedPaidAt,
   insertPaymentEvent,
   isUnseenExpiredQr,
+  UNAPPLIED_PAYMENT_EVENT,
+  unappliedReason,
 } from './payment-shared';
 
 /** BCP QR: the bank payment callback and the Ops REVIEW_REQUIRED reconciliation against the provider. */
 @Injectable()
 export class BcpQrCallbackService {
+  private readonly logger = new Logger(BcpQrCallbackService.name);
+
   constructor(
     private readonly databaseService: DatabaseService,
     private readonly configService: ConfigService,
@@ -125,7 +130,8 @@ export class BcpQrCallbackService {
           throw new ConflictException('BCP QR payment was not found');
         }
 
-        if (order.payment_status === 'PAID' && payment.status === 'PAID') {
+        // The paid attempt may be an earlier one than the last.
+        if (order.payment_status === 'PAID') {
           return {
             action: 'ALREADY_PAID' as const,
             orderNumber: order.order_number,
@@ -315,7 +321,7 @@ export class BcpQrCallbackService {
         throw new ConflictException('Payment changed during reconciliation');
       }
 
-      if (order.payment_status === 'PAID' && payment.status === 'PAID') {
+      if (order.payment_status === 'PAID') {
         return {
           changed: false,
           action: 'UNCHANGED' as const,
@@ -522,13 +528,22 @@ export class BcpQrCallbackService {
     }
 
     return this.databaseService.withTransaction(async (client) => {
+      // The order first, like `createQrPayment`: two QRs of one order confirmed at once wait for each other.
+      await client.query(
+        `select o.id from public.orders o
+          where exists (select 1 from public.order_payments p
+                         where p.order_id = o.id and p.tenant_id = o.tenant_id
+                           and p.method = 'QR' and upper(p.provider) = 'BCP_QR'
+                           and p.provider_payment_id = $1)
+          for update of o`,
+        [String(callbackId)],
+      );
+
       const paymentResult = await client.query<{
         id: string;
         tenant_id: string;
         branch_id: string;
         order_id: string;
-        attempt_number: number;
-        max_attempt_number: number;
         method: string;
         provider: string;
         status: PaymentAttemptStatus;
@@ -552,15 +567,6 @@ export class BcpQrCallbackService {
                 p.tenant_id::text,
                 p.branch_id::text,
                 p.order_id::text,
-                p.attempt_number,
-                (
-                  select
-                    max(p2.attempt_number)::int
-                  from public.order_payments p2
-                  where p2.tenant_id = p.tenant_id
-                    and p2.branch_id = p.branch_id
-                    and p2.order_id = p.order_id
-                ) as max_attempt_number,
                 p.method,
                 p.provider,
                 p.status,
@@ -612,28 +618,12 @@ export class BcpQrCallbackService {
         storedAmount === null ||
         orderAmount === null ||
         storedAmount !== amount ||
-        orderAmount !== amount ||
         payment.currency.toUpperCase() !== currency ||
-        payment.order_currency.toUpperCase() !== currency ||
-        payment.attempt_number !== payment.max_attempt_number
+        payment.order_currency.toUpperCase() !== currency
       ) {
         return this.buildBcpCallbackErrorResponse(
           '102',
           'Notificacion no correlacionada',
-        );
-      }
-
-      if (
-        // A cancelled order does take the payment: the money is in the bank and goes back to the
-        // customer through «Devoluciones». The order stays cancelled.
-        payment.order_status === 'COMPLETED' ||
-        payment.order_payment_status === 'NOT_REQUIRED' ||
-        payment.order_payment_status === 'REFUND_PENDING' ||
-        payment.order_payment_status === 'REFUNDED'
-      ) {
-        return this.buildBcpCallbackErrorResponse(
-          '103',
-          'Pago requiere conciliacion',
         );
       }
 
@@ -709,6 +699,10 @@ export class BcpQrCallbackService {
         );
       }
 
+      if (existingEvent?.event_type === UNAPPLIED_PAYMENT_EVENT) {
+        return this.buildBcpCallbackSuccessResponse(callbackId);
+      }
+
       if (existingEvent) {
         return this.buildBcpCallbackErrorResponse(
           '103',
@@ -749,6 +743,81 @@ export class BcpQrCallbackService {
         );
       }
 
+      const siblings = await client.query<{
+        id: string;
+        method: string;
+        with_fleet: boolean;
+      }>(
+        `
+              select
+                p.id::text,
+                p.method,
+                exists (
+                  select 1 from public.deliveries d
+                  where d.tenant_id = p.tenant_id
+                    and d.order_id = p.order_id
+                    and d.fleet_delivery_id is not null
+                ) as with_fleet
+              from public.order_payments p
+              where p.tenant_id = $1::uuid
+                and p.order_id = $2::uuid
+                and p.id <> $3::uuid
+                and p.status in (
+                  'CREATED',
+                  'AWAITING_CONFIRMATION',
+                  'REVIEW_REQUIRED'
+                )
+              for update of p
+            `,
+        [payment.tenant_id, payment.order_id, payment.id],
+      );
+
+      const unapplied = unappliedReason({
+        paymentStatus: payment.status,
+        // A cancelled order does take the payment: the money is in the bank and goes back to the
+        // customer through «Devoluciones». The order stays cancelled.
+        orderStatus: payment.order_status,
+        orderPaymentStatus: payment.order_payment_status,
+        sameTotal: orderAmount === amount,
+        cashWithFleet: siblings.rows.some(
+          (p) => p.method === 'CASH' && p.with_fleet,
+        ),
+      });
+
+      if (unapplied) {
+        // The money arrived but this order cannot take it. It is written down for the reconciliation,
+        // which does not let the cut be approved until someone returns it.
+        await client.query(
+          `
+              update public.order_payments
+              set provider_transaction_id = $2, updated_at = now()
+              where id = $1::uuid
+            `,
+          [payment.id, operationNumber],
+        );
+        await insertPaymentEvent(client, {
+          tenantId: payment.tenant_id,
+          branchId: payment.branch_id,
+          paymentId: payment.id,
+          eventType: UNAPPLIED_PAYMENT_EVENT,
+          providerEventId: operationNumber,
+          source: 'PROVIDER_WEBHOOK',
+          processingStatus: 'RECEIVED',
+          payload: {
+            reason: unapplied,
+            provider: payment.provider,
+            providerPaymentId: payment.provider_payment_id,
+            providerTransactionId: operationNumber,
+            amount: payment.amount,
+            currency: payment.currency,
+          },
+        });
+        this.logger.warn(
+          `QR payment ${payment.id} arrived but was not applied to its order: ${unapplied}`,
+        );
+        return this.buildBcpCallbackSuccessResponse(callbackId);
+      }
+
       if (
         payment.status !== 'AWAITING_CONFIRMATION' &&
         payment.status !== 'REVIEW_REQUIRED' &&
@@ -758,6 +827,25 @@ export class BcpQrCallbackService {
           '103',
           'Pago requiere conciliacion',
         );
+      }
+
+      // An earlier QR paid late counts for the order. Whatever replaced it is closed; if that one is
+      // paid too, it falls in `unappliedReason` above.
+      for (const sibling of siblings.rows) {
+        const cash = sibling.method === 'CASH';
+        await client.query(
+          'update public.order_payments set status = $2, updated_at = now() where id = $1::uuid',
+          [sibling.id, cash ? 'CANCELLED' : 'EXPIRED'],
+        );
+        await insertPaymentEvent(client, {
+          tenantId: payment.tenant_id,
+          branchId: payment.branch_id,
+          paymentId: sibling.id,
+          eventType: cash ? 'PAYMENT_CANCELLED' : 'PAYMENT_EXPIRED',
+          source: 'SYSTEM',
+          processingStatus: 'PROCESSED',
+          payload: { reason: 'OTHER_ATTEMPT_PAID' },
+        });
       }
 
       const paidAt = new Date();

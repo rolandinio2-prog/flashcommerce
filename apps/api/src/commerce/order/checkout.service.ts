@@ -1168,7 +1168,7 @@ export class CheckoutService {
               select
                 ci.product_id::text,
                 ci.rice_choice,
-                exists(select 1 from public.product_categories rc where rc.tenant_id=p.tenant_id and rc.id=p.category_id and rc.slug='pollos') as requires_rice,
+                exists(select 1 from public.product_categories rc where rc.tenant_id=p.tenant_id and rc.id=p.category_id and rc.requires_rice) as requires_rice,
                 p.sku,
                 p.name,
 
@@ -2142,7 +2142,7 @@ export class CheckoutService {
           select
             ci.product_id::text,
             ci.rice_choice,
-            exists(select 1 from public.product_categories rc where rc.tenant_id=p.tenant_id and rc.id=p.category_id and rc.slug='pollos') as requires_rice,
+            exists(select 1 from public.product_categories rc where rc.tenant_id=p.tenant_id and rc.id=p.category_id and rc.requires_rice) as requires_rice,
             p.sku,
             p.name,
 

@@ -195,14 +195,14 @@ export default function OpsPosCheckout({ onComplete, cashier, dineIn = false, ca
     if (order) { setCart(null); setCartOpen(false); setName(""); setNotes(""); setNotesOpen(false); void onComplete(); }
   }
 
-  const products = catalog?.categories.flatMap((c) => c.products.map((p) => ({ ...p, categoryId: c.id, categorySlug: c.slug }))) ?? [];
+  const products = catalog?.categories.flatMap((c) => c.products.map((p) => ({ ...p, categoryId: c.id, requiresRice: Boolean(c.requiresRice) }))) ?? [];
   const byId = new Map(products.map((p) => [p.id, p]));
   const childrenOf = (id: string) => products.filter((p) => p.presentationParentId === id && !p.garnishParentId);
   const term = search.trim().toLowerCase();
   const sold = products.filter((p) => !p.presentationParentId && !p.garnishParentId);
   const visible = sold.filter((p) => (!category || p.categoryId === category) && `${p.name} ${p.sku ?? ""}`.toLowerCase().includes(term));
   const categories = catalog?.categories.filter((c) => sold.some((p) => p.categoryId === c.id)) ?? [];
-  const needsRice = (p: PosProduct) => byId.get(p.id)?.categorySlug === "pollos";
+  const needsRice = (p: PosProduct) => byId.get(p.id)?.requiresRice ?? false;
 
   const items = cart?.items ?? [];
   const count = items.reduce((sum, line) => sum + line.quantity, 0);
