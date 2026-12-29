@@ -221,6 +221,13 @@ export async function createStore(db: DatabaseService) {
     return { id, items };
   };
 
+  const table = (tableCode: string, capacity = 4, at = main) =>
+    one(
+      `insert into public.dining_tables (tenant_id, branch_id, code, name, capacity)
+       values ($1::uuid, $2::uuid, $3::text, 'Mesa ' || $3::text, $4::int)`,
+      [tenantId, at.id, tableCode, capacity],
+    );
+
   /** Cash and settlement rows do not cascade from the business on purpose: they go first. */
   const remove = async () => {
     for (const table of [
@@ -233,6 +240,9 @@ export async function createStore(db: DatabaseService) {
       'delivery_assignments',
       'deliveries',
       'orders',
+      'table_reservations',
+      'table_sessions',
+      'dining_tables',
       'tenants',
     ])
       await db.query(
@@ -253,6 +263,7 @@ export async function createStore(db: DatabaseService) {
     arrive,
     deliver,
     sale,
+    table,
     remove,
   };
 }

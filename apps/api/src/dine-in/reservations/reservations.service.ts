@@ -1168,6 +1168,7 @@ export class ReservationsService {
     return branchRow;
   }
 
+  /** The table is locked before the reservation, as when it is freed: the other way round they block each other. */
   private async loadReservationById(
     client: PoolClient,
     reservationId: string,
@@ -1185,7 +1186,7 @@ export class ReservationsService {
 
           limit 1
 
-          ${lock ? 'for update of r, dt' : ''}
+          ${lock ? 'for update of dt, r' : ''}
         `,
       [reservationId, tenant, branch],
     );

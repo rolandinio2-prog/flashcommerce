@@ -1150,7 +1150,7 @@ export class CheckoutService {
                 and r.tenant_id = $2::uuid
                 and r.branch_id = $3::uuid
 
-              for update of r, dt
+              for update of dt, r
             `,
             [reservationTrackingToken, cart.tenant_id, cart.branch_id],
           );

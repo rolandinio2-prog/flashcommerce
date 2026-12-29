@@ -289,6 +289,7 @@ interface AssignableOrderRow {
   branch_id: string;
   table_code: string | null;
   table_session_id: string | null;
+  reservation_id: string | null;
 }
 
 interface AssignableOpenTableSessionRow {
@@ -1239,7 +1240,8 @@ export class TablesService {
                 o.tenant_id::text,
                 o.branch_id::text,
                 o.table_code,
-                o.table_session_id::text
+                o.table_session_id::text,
+                o.reservation_id::text
 
               from public.orders o
 
@@ -1281,6 +1283,12 @@ export class TablesService {
 
       if (order.table_session_id !== null) {
         throw new ConflictException('Order already has a table session');
+      }
+
+      if (order.reservation_id !== null) {
+        throw new ConflictException(
+          'Este pedido es de una reserva: va a su mesa al hacer el check-in.',
+        );
       }
 
       const tableResult = await client.query<LockedOperationalDiningTableRow>(
