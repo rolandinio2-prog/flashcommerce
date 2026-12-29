@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Ref } from 'react';
 import { createPortal } from 'react-dom';
-import { FlashApiError, getSaleReceipt, issueSaleReceipt, type SaleReceipt } from '../../../../lib/flash-api';
+import { errorText, FlashApiError, getSaleReceipt, issueSaleReceipt, type SaleReceipt } from '../../../../lib/flash-api';
 import { formatMoney } from '../../../../lib/money';
 import { SaleReceiptDocument } from '../../../_shared/sale-receipt-document';
 import doc from '../../../_shared/sale-receipt-document.module.css';
@@ -9,7 +9,7 @@ import { downloadSaleReceipt } from '../../../_shared/sale-receipt-pdf';
 import w2 from './ops-w2.module.css';
 import s from './sale-receipt.module.css';
 
-const failure = (e: unknown, text: string) => (e instanceof FlashApiError && !e.message.startsWith('Flash API error') ? e.message : text);
+const failure = (e: unknown, text: string) => (e instanceof FlashApiError ? errorText(e, text) : text);
 
 /** Prints only the receipt, on a page of its own size. */
 function PrintJob({ receipt, onDone }: { receipt: SaleReceipt; onDone: () => void }) {

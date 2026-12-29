@@ -185,7 +185,7 @@ export const platformApi = {
   assignSubscription: (id: string, body: { paidUntil: string; monthlyPriceOverride: number | null; notes?: string }) =>
     apiRequest<Subscription>(`${BASE}/tenants/${id}/subscription`, json("PUT", body)),
   exemptSubscription: (id: string) => apiRequest<Subscription>(`${BASE}/tenants/${id}/subscription`, json("DELETE")),
-  recordPayment: (id: string, body: { months: number; amount: number; method: PaymentMethod; reference?: string }) =>
+  recordPayment: (id: string, body: { months: number; amount: number; method: PaymentMethod; reference?: string; /** The same in every retry, so the payment is saved once. */ requestId: string }) =>
     apiRequest<Subscription>(`${BASE}/tenants/${id}/subscription/payments`, json("POST", body)),
   voidPayment: (id: string, paymentId: string, reason: string) =>
     apiRequest<Subscription>(`${BASE}/tenants/${id}/subscription/payments/${paymentId}/void`, json("POST", { reason })),

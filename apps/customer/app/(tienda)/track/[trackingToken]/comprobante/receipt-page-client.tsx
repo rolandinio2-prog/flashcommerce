@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
-import { FlashApiError, getBuyerReceipt, issueBuyerReceipt, type SaleReceipt } from "../../../../../lib/flash-api";
+import { errorText, FlashApiError, getBuyerReceipt, issueBuyerReceipt, type SaleReceipt } from "../../../../../lib/flash-api";
 import { formatMoney } from "../../../../../lib/money";
 import { SaleReceiptDocument } from "../../../../_shared/sale-receipt-document";
 import doc from "../../../../_shared/sale-receipt-document.module.css";
@@ -12,7 +12,7 @@ import t from "../tracking-design.module.css";
 import s from "./receipt.module.css";
 
 /** Only what our API answered; a network error comes in English from the browser. */
-const failure = (e: unknown, text: string) => (e instanceof FlashApiError && !e.message.startsWith("Flash API error") ? e.message : text);
+const failure = (e: unknown, text: string) => (e instanceof FlashApiError ? errorText(e, text) : text);
 const PAID_WITH: Record<string, string> = { QR: "pagado con QR", CASH: "pagado en efectivo", DRIVER_CASH: "pagado en efectivo" };
 
 /**

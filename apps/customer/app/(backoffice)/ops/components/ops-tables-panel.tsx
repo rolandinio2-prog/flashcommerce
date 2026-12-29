@@ -12,6 +12,7 @@ import {
   assignOperationalOrderToTable,
   closeOperationalTableSession,
   getOperationalTableQrContext,
+  errorText,
   getOperationalTables,
   occupyOperationalTable,
   type OperationalDiningTable,
@@ -20,6 +21,7 @@ import {
   type OperationalOrderStatus,
   type OperationalTableQrContextResponse,
 } from '../../../../lib/flash-api';
+import OpsPanelErrors from './ops-panel-errors';
 
 interface OpsTablesPanelProps {
   tenantCode: string;
@@ -148,6 +150,9 @@ export default function OpsTablesPanel({
   const [loading, setLoading] =
     useState(true);
 
+  const [loadError, setLoadError] =
+    useState<string | null>(null);
+
   const [error, setError] =
     useState<string | null>(null);
 
@@ -181,14 +186,9 @@ export default function OpsTablesPanel({
           );
 
         setTablesResponse(result);
-        setError(null);
+        setLoadError(null);
       } catch (error) {
-        setError(
-          getErrorMessage(
-            error,
-            'No se pudieron recuperar las mesas',
-          ),
-        );
+        setLoadError(errorText(error, 'No pudimos cargar las mesas. Seguimos intentando.'));
       } finally {
         setLoading(false);
       }
@@ -670,11 +670,7 @@ export default function OpsTablesPanel({
 
   return (
     <div className="space-y-6">
-      {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">
-          {error}
-        </div>
-      )}
+      <OpsPanelErrors load={loadError} action={error} onClose={() => setError(null)} />
 
       <section className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">

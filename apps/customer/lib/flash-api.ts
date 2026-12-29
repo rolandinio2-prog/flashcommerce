@@ -1,5 +1,6 @@
 import {announceStaffLogout} from './staff-session-lifecycle';
 import {withReadDeadline} from './read-deadline';
+import {NO_CONNECTION, spanishApiMessage} from './api-message';
 export interface FlashCartProduct {
   id: string;
   sku: string | null;
@@ -537,7 +538,27 @@ export function getApiUrl(): string {
 }
 
 export class FlashApiError extends Error {
-  constructor(message: string, public status: number, public retryAfterSeconds: number | null, /** Which case it is, when the API says it. */ public code: string | null = null) { super(message); this.name = 'FlashApiError'; }
+  /** False when the API gave no reason a person can use: a screen may say its own text instead. */
+  readonly explained: boolean;
+
+  /** `detail` is the API's own text, for comparing; `message` is what the person reads, always in Spanish. */
+  constructor(public readonly detail: string | null, public status: number, public retryAfterSeconds: number | null, /** Which case it is, when the API says it. */ public code: string | null = null) {
+    const { text, explained } = spanishApiMessage(detail, status);
+    super(text);
+    this.name = 'FlashApiError';
+    this.explained = explained;
+  }
+}
+
+/** The error's text, or `fallback` when it does not say what happened. */
+export function errorText(error: unknown, fallback: string): string {
+  if (error instanceof FlashApiError) return error.explained ? error.message : fallback;
+  return error instanceof Error && error.message ? error.message : fallback;
+}
+
+/** A lost connection, said in Spanish. It stays a TypeError, as `fetch` throws it; an abort or a timeout passes as it is. */
+function connectionError(error: unknown): unknown {
+  return error instanceof TypeError ? new TypeError(NO_CONNECTION, { cause: error }) : error;
 }
 
 export function normalizeRecoveryContactPhone(value: string): string {
@@ -577,10 +598,10 @@ export async function apiRequest<T>(path: string, options?: RequestInit): Promis
       "Content-Type": "application/json",
       ...(options?.headers ?? {}),
     },
-  });
+  }).catch((error: unknown) => { throw connectionError(error); });
 
   if (!response.ok) {
-    let message = `Flash API error: ${response.status}`;
+    let detail: string | null = null;
     let retryAfterSeconds = Number(response.headers.get("Retry-After")) || null;
     let code: string | null = null;
 
@@ -589,27 +610,38 @@ export async function apiRequest<T>(path: string, options?: RequestInit): Promis
       if (Number.isFinite(error?.retryAfterSeconds) && error.retryAfterSeconds > 0) retryAfterSeconds = error.retryAfterSeconds;
 
       if (typeof error?.message === "string") {
-        message = error.message;
+        detail = error.message;
       }
       if (typeof error?.code === "string") code = error.code;
     } catch {
-      // Conservamos el mensaje HTTP.
+      // Sin cuerpo JSON: queda el texto según el código HTTP.
     }
 
-    throw new FlashApiError(message, response.status, retryAfterSeconds, code);
+    throw new FlashApiError(detail, response.status, retryAfterSeconds, code);
   }
 
   if (response.status === 204) {
     return undefined as T;
   }
 
-  const responseText = await response.text();
+  const responseText = await response.text().catch((error: unknown) => { throw connectionError(error); });
 
   if (!responseText.trim()) {
     return undefined as T;
   }
 
   return JSON.parse(responseText) as T;
+}
+
+export type StoreProduct = { id: string; name: string; price: number | null; imageUrl: string | null };
+
+/** The branch's products as the store shows them, without the sizes and colors that hang from another one. */
+export async function getStoreProducts(tenantCode: string, branchCode: string, signal?: AbortSignal): Promise<StoreProduct[]> {
+  const data = await apiRequest<{ categories?: { products?: { id: string; name: string; price?: number | string | null; imageUrl?: string | null; presentationParentId?: string | null }[] }[] }>(
+    `/api/v1/catalog?tenant=${encodeURIComponent(tenantCode)}&branch=${encodeURIComponent(branchCode)}`, { cache: "no-store", signal });
+  return (data.categories ?? []).flatMap((category) => (category.products ?? [])
+    .filter((product) => !product.presentationParentId)
+    .map((product) => ({ id: product.id, name: product.name, price: product.price == null ? null : Number(product.price), imageUrl: product.imageUrl ?? null })));
 }
 
 export function createCart(

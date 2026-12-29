@@ -1,6 +1,6 @@
 "use client";
 
-import type { OfferedService } from "../../../lib/flash-api";
+import { FlashApiError, type OfferedService } from "../../../lib/flash-api";
 import { defaultOfferedFor, servicesFor } from "../../../lib/offered-services";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
@@ -120,7 +120,7 @@ function Options<T extends string>({ label, value, options, onChange }: { label:
 }
 
 /** P2 «Registrar pago»: months, amount, method and reference, with the resulting paid-until date. */
-function PaymentPanel({ tenantId, tenantName, sub, onClose, onSaved }: { tenantId: string; tenantName: string; sub: Subscription; onClose: () => void; onSaved: (s: Subscription) => void }) {
+function PaymentPanel({ tenantId, tenantName, sub, onClose, onSaved }: { tenantId: string; tenantName: string; sub: Subscription; onClose: (failed: boolean) => void; onSaved: (s: Subscription) => void }) {
   const [months, setMonths] = useState("1");
   const [other, setOther] = useState(false);
   const [amount, setAmount] = useState(String(sub.monthlyAmount));
@@ -128,9 +128,13 @@ function PaymentPanel({ tenantId, tenantName, sub, onClose, onSaved }: { tenantI
   const [reference, setReference] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // One per open panel: if the answer is lost, pressing again does not add the months twice.
+  const [requestId] = useState(() => crypto.randomUUID());
   const n = Number(months);
   const validMonths = Number.isInteger(n) && n >= 1 && n <= 24;
   const validAmount = amount.trim() !== "" && Number(amount) >= 0;
+  // After a failed try the payment may be saved: closing reads the subscription again.
+  const close = () => onClose(error !== null);
   const pickMonths = (m: string) => { setMonths(m); setAmount(String(Math.round(sub.monthlyAmount * Number(m) * 100) / 100)); };
 
   async function submit(e: FormEvent) {
@@ -139,15 +143,15 @@ function PaymentPanel({ tenantId, tenantName, sub, onClose, onSaved }: { tenantI
     setBusy(true);
     setError(null);
     try {
-      onSaved(await platformApi.recordPayment(tenantId, { months: n, amount: Number(amount), method, reference: reference.trim() || undefined }));
+      onSaved(await platformApi.recordPayment(tenantId, { months: n, amount: Number(amount), method, reference: reference.trim() || undefined, requestId }));
     } catch (err) {
-      setError(platformError(err));
+      setError(err instanceof FlashApiError ? platformError(err) : "Se cortó la conexión y no sabemos si el pago se guardó. Vuelve a tocar «Registrar pago»: no se registrará dos veces.");
       setBusy(false);
     }
   }
 
   return (
-    <SidePanel title="Registrar pago" help={`${tenantName}. Monto mensual ${money(sub.monthlyAmount)}.`} onClose={onClose}>
+    <SidePanel title="Registrar pago" help={`${tenantName}. Monto mensual ${money(sub.monthlyAmount)}.`} onClose={close}>
       <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 24, flex: 1 }}>
         <div className={s.field} role="group" aria-labelledby="months-label">
           <span id="months-label">Meses que paga</span>
@@ -177,7 +181,7 @@ function PaymentPanel({ tenantId, tenantName, sub, onClose, onSaved }: { tenantI
         )}
         {error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
         <div className={s.panelFoot}>
-          <button type="button" className={s.btn} onClick={onClose}>Cancelar</button>
+          <button type="button" className={s.btn} onClick={close}>Cancelar</button>
           <button type="submit" className={s.btnPrimary} disabled={busy || !validMonths || !validAmount}>
             {busy ? "Registrando…" : `Registrar pago de ${validAmount ? money(Number(amount)) : "Bs 0"}`}
           </button>
@@ -266,7 +270,8 @@ export function SubscriptionCard({ tenant, prices, panel, setPanel, onChanged }:
   setPanel: (p: SubscriptionPanel) => void;
   onChanged: (sub: Subscription) => void;
 }) {
-  const [sub, setSub, error] = useLoad(() => platformApi.getSubscription(tenant.id), [tenant.id]);
+  const [check, setCheck] = useState(0);
+  const [sub, setSub, error] = useLoad(() => platformApi.getSubscription(tenant.id), [tenant.id, check]);
   const [voiding, setVoiding] = useState<string | null>(null);
   const saved = (next: Subscription) => {
     setSub(next);
@@ -340,7 +345,7 @@ export function SubscriptionCard({ tenant, prices, panel, setPanel, onChanged }:
           </div>
         </>
       )}
-      {panel === "pay" && !sub.exempt && <PaymentPanel tenantId={tenant.id} tenantName={tenant.name} sub={sub} onClose={() => setPanel(null)} onSaved={saved} />}
+      {panel === "pay" && !sub.exempt && <PaymentPanel tenantId={tenant.id} tenantName={tenant.name} sub={sub} onClose={(failed) => { setPanel(null); if (failed) { setSub(null); setCheck((n) => n + 1); } }} onSaved={saved} />}
       {panel === "pay" && sub.exempt && <AssignPanel tenantId={tenant.id} sub={sub} onClose={() => setPanel(null)} onSaved={saved} />}
       {panel === "assign" && <AssignPanel tenantId={tenant.id} sub={sub} onClose={() => setPanel(null)} onSaved={saved} />}
       {voiding && latest && (

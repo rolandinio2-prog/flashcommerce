@@ -2,6 +2,7 @@
 
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
+import { errorText, getStoreProducts, type StoreProduct } from "../../../../lib/flash-api";
 import { formatMoney } from "../../../../lib/money";
 import { type LiveAuction, type LiveChatMessage, type LiveHold, type LiveSession, liveOps, type YoutubeStatus } from "../../../../lib/live-api";
 import { useLiveChanges } from "../../../../lib/live-realtime";
@@ -29,20 +30,6 @@ function itemMeta(v: LiveSession) {
   if (v.status === "SCHEDULED") return v.scheduledFor ? `${day(v.scheduledFor)}, ${hour(v.scheduledFor)}` : "Sin fecha";
   const end = v.endedAt ?? v.createdAt;
   return v.startedAt ? `${day(end)}, ${length(Date.parse(end) - Date.parse(v.startedAt))}` : day(end);
-}
-
-type CatalogItem = { id: string; name: string; price: number | null; imageUrl: string | null };
-
-/** Root products of the branch catalog (public catalog endpoint, same data the store shows). */
-async function loadCatalog(tenant: string, branch: string): Promise<CatalogItem[]> {
-  const res = await fetch(`/api/v1/catalog?tenant=${encodeURIComponent(tenant)}&branch=${encodeURIComponent(branch)}`, { cache: "no-store" });
-  if (!res.ok) return [];
-  const data = (await res.json()) as { categories?: { products?: { id: string; name: string; price?: number | string | null; imageUrl?: string | null; presentationParentId?: string | null }[] }[] };
-  const out: CatalogItem[] = [];
-  for (const c of data.categories ?? [])
-    for (const p of c.products ?? [])
-      if (!p.presentationParentId) out.push({ id: p.id, name: p.name, price: p.price == null ? null : Number(p.price), imageUrl: p.imageUrl ?? null });
-  return out;
 }
 
 /* Icons (stroke 2, 18 px like the design). */
@@ -477,6 +464,8 @@ function Holds({ session, ask }: { session: LiveSession; ask: Ask }) {
   const [holds, setHolds] = useState<LiveHold[]>([]);
   const [mins, setMins] = useState(10);
   const [error, setError] = useState<string | null>(null);
+  /** The hold being saved, or "minutes": a second tap on «Dar 5 min más» would add 5 more. */
+  const [saving, setSaving] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
   const [offset, setOffset] = useState(0);
   const [now, setNow] = useState(() => Date.now());
@@ -503,16 +492,17 @@ function Holds({ session, ask }: { session: LiveSession; ask: Ask }) {
       clearInterval(reload);
     };
   }, []);
-  const act = (fn: () => Promise<unknown>) => {
+  const act = (what: string, fn: () => Promise<unknown>) => {
     setError(null);
-    return fn().then(() => setTick((n) => n + 1), (e: unknown) => setError(message(e)));
+    setSaving(what);
+    return fn().then(() => setTick((n) => n + 1), (e: unknown) => setError(message(e))).finally(() => setSaving(null));
   };
   if (session.status === "SCHEDULED" || (session.status === "ENDED" && holds.length === 0)) return null;
   const paid = holds.filter((h) => h.status === "PAID" || h.status === "CONFIRMED").length;
   const rows = holds.flatMap((h) => h.items.map((i, k) => ({ h, i, first: k === 0 })));
   const confirm = (h: LiveHold) =>
     void ask({ title: `¿Confirmar el pedido de ${h.customerName}?`, body: "La prenda queda separada para ella aunque todavía no pagó. Cobra por tu cuenta, por ejemplo al entregar.", ok: "Confirmar sin pago", cancel: "Volver" })
-      .then((ok) => { if (ok) void act(() => liveOps.confirmHold(h.orderId)); });
+      .then((ok) => { if (ok) void act(h.orderId, () => liveOps.confirmHold(h.orderId)); });
   return (
     <section className={s.card} aria-labelledby="holds-title">
       <div className={s.liveHead}>
@@ -521,8 +511,8 @@ function Holds({ session, ask }: { session: LiveSession; ask: Ask }) {
       </div>
       <div className={s.liveHead}>
         <label htmlFor="hold-minutes" className={`${s.help} ${s.grow}`}>Tiempo para pagar</label>
-        <select id="hold-minutes" className={`${s.input} ${s.holdSelect}`} value={mins} disabled={session.status !== "LIVE"}
-          onChange={(e) => { const m = Number(e.target.value); setMins(m); void act(() => liveOps.holdMinutes(session.id, m)); }}>
+        <select id="hold-minutes" className={`${s.input} ${s.holdSelect}`} value={mins} disabled={session.status !== "LIVE" || saving !== null} aria-busy={saving === "minutes"}
+          onChange={(e) => { const m = Number(e.target.value); setMins(m); void act("minutes", () => liveOps.holdMinutes(session.id, m)); }}>
           {HOLD_MINUTES.map((m) => <option key={m} value={m}>{m} min</option>)}
         </select>
       </div>
@@ -542,8 +532,8 @@ function Holds({ session, ask }: { session: LiveSession; ask: Ask }) {
                 <span className={s.meta}>{i.name}{h.status === "EXPIRED" ? ". Volvió a estar disponible en la tienda." : ""}</span>
                 {h.status === "HELD" && first && (
                   <div className={s.holdActions}>
-                    <button type="button" className={s.btn} onClick={() => void act(() => liveOps.extendHold(h.orderId))}>Dar 5 min más</button>
-                    <button type="button" className={s.btn} onClick={() => confirm(h)}>Confirmar sin pago</button>
+                    <button type="button" className={s.btn} disabled={saving !== null} aria-busy={saving === h.orderId} onClick={() => void act(h.orderId, () => liveOps.extendHold(h.orderId))}>Dar 5 min más</button>
+                    <button type="button" className={s.btn} disabled={saving !== null} aria-busy={saving === h.orderId} onClick={() => confirm(h)}>Confirmar sin pago</button>
                   </div>
                 )}
               </li>
@@ -560,7 +550,9 @@ function Holds({ session, ask }: { session: LiveSession; ask: Ask }) {
 
 function SessionView({ id, tenantCode, branchCode, ask, onChanged, onEdit }: { id: string; tenantCode: string; branchCode: string; ask: Ask; onChanged: () => void; onEdit: (v: LiveSession) => void }) {
   const [v, setV] = useState<LiveSession | null>(null);
-  const [catalog, setCatalog] = useState<CatalogItem[]>([]);
+  const [catalog, setCatalog] = useState<StoreProduct[] | null>(null);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [catalogTry, setCatalogTry] = useState(0);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -572,11 +564,17 @@ function SessionView({ id, tenantCode, branchCode, ask, onChanged, onEdit }: { i
   useEffect(() => {
     let alive = true;
     liveOps.get(id).then((x) => alive && setV(x), (e: unknown) => alive && setError(message(e)));
-    void loadCatalog(tenantCode, branchCode).then((c) => alive && setCatalog(c));
     return () => {
       alive = false;
     };
-  }, [id, tenantCode, branchCode]);
+  }, [id]);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    getStoreProducts(tenantCode, branchCode, ctrl.signal).then(
+      (items) => { setCatalog(items); setCatalogError(null); },
+      (e: unknown) => { if (!ctrl.signal.aborted) setCatalogError(errorText(e, "Inténtalo de nuevo.")); });
+    return () => ctrl.abort();
+  }, [tenantCode, branchCode, catalogTry]);
   async function run(fn: () => Promise<LiveSession>) {
     setBusy(true);
     setError(null);
@@ -602,7 +600,7 @@ function SessionView({ id, tenantCode, branchCode, ask, onChanged, onEdit }: { i
     : v.status === "SCHEDULED" ? (v.scheduledFor ? `${day(v.scheduledFor)}, ${hour(v.scheduledFor)}.${daysLeft(v.scheduledFor)}` : "Sin fecha. Inícialo cuando empieces a transmitir.")
     : `${day(v.endedAt ?? v.createdAt)}${v.startedAt && v.endedAt ? `, de ${hour(v.startedAt)} a ${hour(v.endedAt)}` : ""}. El chat está cerrado.`;
   const tag = v.status === "LIVE" ? <span className={`${s.tag} ${s.tagLive}`}>En vivo</span> : <span className={s.tag}>{v.status === "SCHEDULED" ? "Programado" : "Terminado"}</span>;
-  const shown = v.status === "ENDED" ? catalog.filter((p) => featured.includes(p.id)) : catalog;
+  const shown = v.status === "ENDED" ? (catalog ?? []).filter((p) => featured.includes(p.id)) : catalog ?? [];
   return (
     <>
       <div className={s.col}>
@@ -650,6 +648,13 @@ function SessionView({ id, tenantCode, branchCode, ask, onChanged, onEdit }: { i
             <h2 id="live-products" className={s.cardTitle}>Productos del vivo</h2>
             <p className={s.help}>{v.status === "ENDED" ? `${featured.length} ${featured.length === 1 ? "producto estuvo" : "productos estuvieron"} en este vivo.` : "Los encendidos aparecen bajo el video. El fijado sale primero, en grande."}</p>
           </div>
+          {catalogError ? (
+            <>
+              <p role="alert" className={s.alert}>No se cargaron tus productos. {catalogError}</p>
+              <div className={s.row}><button type="button" className={s.btn} onClick={() => { setCatalogError(null); setCatalogTry((n) => n + 1); }}>Reintentar</button></div>
+            </>
+          ) : !catalog ? <p className={s.help}>Cargando productos…</p>
+            : catalog.length === 0 && v.status !== "ENDED" && <p className={s.help}>Tu tienda todavía no tiene productos. Agrégalos en Administración para mostrarlos aquí.</p>}
           {shown.length > 0 && (
             <ul className={s.products}>
               {shown.map((p) => {

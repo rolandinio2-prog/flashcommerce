@@ -25,6 +25,7 @@ import { FollowFromOrder } from "../../components/live-follow";
 import { useTrackChanges, type TrackChange } from "../../../../lib/track-realtime";
 
 import {
+  FlashApiError,
   getOrderTracking,
   type CreatedOrder,
   type FlashOrderStatus,
@@ -76,9 +77,7 @@ function isUuid(value: string): boolean {
 
 
 function trackingErrorMessage(error: unknown): string {
-  const message = error instanceof Error ? error.message : "";
-
-  if (/404|not found|no encontrado/i.test(message)) {
+  if (error instanceof FlashApiError && error.status === 404) {
     return "No encontramos un pedido para este enlace.";
   }
 

@@ -23,6 +23,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import { pickupDateError } from "../../../lib/pickup-date-validation";
 
 import {
+  FlashApiError,
   getCart,
   getOrderDeliveryLocation,
   getOrderDeliveryPod,
@@ -832,7 +833,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
 
         const message = getErrorMessage(error);
 
-        if (message === "Order not found") {
+        if (error instanceof FlashApiError && error.detail === "Order not found") {
           window.localStorage.removeItem(orderStorageKey);
 
           setActiveTrackingToken(null);
