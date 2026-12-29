@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { messagesOps, type AssistantMessage, type InboxConversation, type InboxThread } from "../../../../lib/assistant-api";
+import { errorText } from "../../../../lib/flash-api";
 import { formatMoney } from "../../../../lib/money";
 import w2 from "./ops-w2.module.css";
 import s from "./ops-messages.module.css";
@@ -10,7 +11,7 @@ import s from "./ops-messages.module.css";
 /** Ops «Mensajes» (design/chat/PLAN.md, stage C3): chats the assistant handed to a person of this branch. */
 const POLL_MS = 8000;
 const KIND: Record<string, string> = { COMPLAINT: "Reclamo", REFUND: "Devolución", QUESTION: "Consulta", OTHER: "Consulta" };
-const message = (e: unknown) => (e instanceof Error && !/^Flash API error/.test(e.message) ? e.message : "No pudimos completar la acción. Revisa tu conexión e inténtalo de nuevo.");
+const message = (e: unknown) => errorText(e, "No pudimos completar la acción. Revisa tu conexión e inténtalo de nuevo.");
 const time = (iso: string) => new Date(iso).toLocaleString("es-BO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 function reasonOf(reason: string | null) {
   if (!reason) return { kind: "Consulta", text: "" };

@@ -4,6 +4,7 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 
 import {
   createPromotion,
+  errorText,
   FlashApiError,
   getPromoAudiences,
   getPromotion,
@@ -16,7 +17,6 @@ import {
 import { Icon } from "./admin-catalog-setup";
 import s from "./admin.module.css";
 
-const fail = (e: unknown, fallback: string) => (e instanceof Error && e.message && !e.message.startsWith("Flash API error") ? e.message : fallback);
 const TZ = "America/La_Paz";
 const fmtTime = (d: Date) => clean(dayShort.format(d)) + ", " + new Intl.DateTimeFormat("es-BO", { hour: "numeric", minute: "2-digit", hour12: false, timeZone: TZ }).format(d).replace(/^0(\d)/, "$1");
 const dayShort = new Intl.DateTimeFormat("es-BO", { day: "numeric", month: "short", timeZone: TZ });
@@ -60,7 +60,7 @@ function NewPromotion({ data, onDone, onCancel }: { data: PromoOverview; onDone:
 
   useEffect(() => {
     const ctrl = new AbortController();
-    getPromoAudiences(ctrl.signal).then(setAud, (e: unknown) => { if (!ctrl.signal.aborted) setError(fail(e, "No pudimos cargar tus contactos. Recarga la página.")); });
+    getPromoAudiences(ctrl.signal).then(setAud, (e: unknown) => { if (!ctrl.signal.aborted) setError(errorText(e, "No pudimos cargar tus contactos. Recarga la página.")); });
     return () => ctrl.abort();
   }, []);
 
@@ -84,7 +84,7 @@ function NewPromotion({ data, onDone, onCancel }: { data: PromoOverview; onDone:
       });
       onDone(r.id);
     } catch (err) {
-      setError(err instanceof FlashApiError && err.code === "QUOTA" ? err.message : fail(err, "No se pudo enviar. Revisa la conexión y vuelve a intentarlo."));
+      setError(err instanceof FlashApiError && err.code === "QUOTA" ? err.message : errorText(err, "No se pudo enviar. Revisa la conexión y vuelve a intentarlo."));
     } finally { setBusy(false); }
   }
 
@@ -176,7 +176,7 @@ function Sent({ id, onBack }: { id: string; onBack: () => void }) {
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     const ctrl = new AbortController();
-    getPromotion(id, ctrl.signal).then(setD, (e: unknown) => { if (!ctrl.signal.aborted) setError(fail(e, "No pudimos abrir la promoción. Recarga la página.")); });
+    getPromotion(id, ctrl.signal).then(setD, (e: unknown) => { if (!ctrl.signal.aborted) setError(errorText(e, "No pudimos abrir la promoción. Recarga la página.")); });
     return () => ctrl.abort();
   }, [id]);
   if (error) return <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>;
@@ -246,7 +246,7 @@ export default function AdminPromotions({ onPlan }: { onPlan?: () => void }) {
 
   useEffect(() => {
     const ctrl = new AbortController();
-    getPromotions(ctrl.signal).then((r) => { setData(r); setError(null); }, (e: unknown) => { if (!ctrl.signal.aborted) setError(fail(e, "No pudimos cargar tus promociones. Verifica tu sesión y recarga la página.")); });
+    getPromotions(ctrl.signal).then((r) => { setData(r); setError(null); }, (e: unknown) => { if (!ctrl.signal.aborted) setError(errorText(e, "No pudimos cargar tus promociones. Verifica tu sesión y recarga la página.")); });
     return () => ctrl.abort();
   }, [version]);
 

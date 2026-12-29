@@ -148,6 +148,7 @@ export class PlatformBillingController {
       amount?: unknown;
       method?: unknown;
       reference?: unknown;
+      requestId?: unknown;
     },
   ) {
     return this.billing.recordPayment(req.platform!, id, body);

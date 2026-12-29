@@ -83,7 +83,7 @@ export function useDeliveryQuote({
         setDeliveryPreview({ key: deliveryPreviewKey, quote });
       }
     } catch (error) {
-      if (requestVersion === quoteRequestVersion.current) setCheckoutError(deliveryCheckoutError(getErrorMessage(error)));
+      if (requestVersion === quoteRequestVersion.current) setCheckoutError(deliveryCheckoutError(error));
     } finally {
       setDeliveryQuoteBusy(false);
     }

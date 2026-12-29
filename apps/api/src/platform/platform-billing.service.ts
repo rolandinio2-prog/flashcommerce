@@ -323,9 +323,16 @@ export class PlatformBillingService
       amount?: unknown;
       method?: unknown;
       reference?: unknown;
+      requestId?: unknown;
     },
   ) {
     const tenantId = this.id(tenantIdInput);
+    const requestId = input?.requestId ?? null;
+    if (
+      requestId !== null &&
+      (typeof requestId !== 'string' || !UUID.test(requestId))
+    )
+      throw new BadRequestException('El identificador del pago no es válido.');
     const months =
       typeof input?.months === 'string' ? Number(input.months) : input?.months;
     if (
@@ -349,12 +356,37 @@ export class PlatformBillingService
         throw new ConflictException(
           'Asigna primero la suscripción (fecha de vencimiento) a este negocio.',
         );
+      if (requestId) {
+        // The subscription row is locked, so a retry waits here and finds the first payment.
+        const repeated = await client.query<{
+          amount: string;
+          months: number;
+          method: string;
+          reference: string | null;
+        }>(
+          'select amount::text, months, method, reference from public.tenant_subscription_payments where tenant_id=$1::uuid and request_id=$2::uuid',
+          [tenantId, requestId],
+        );
+        const saved = repeated.rows[0];
+        if (saved) {
+          if (
+            cents(Number(saved.amount)) !== amount ||
+            saved.months !== months ||
+            saved.method !== input.method ||
+            saved.reference !== reference
+          )
+            throw new ConflictException(
+              'Este pago ya se registró con otros datos. Cierra el panel y revisa el historial antes de registrar otro.',
+            );
+          return;
+        }
+      }
       const before = s.rows[0].paid_until;
       const after = extendPaidUntil(before, today, months);
       await client.query(
         `insert into public.tenant_subscription_payments
-           (tenant_id, amount, months, method, reference, paid_until_before, paid_until_after, created_by_platform_user_id)
-         values ($1::uuid,$2,$3,$4,$5,$6::date,$7::date,$8::uuid)`,
+           (tenant_id, amount, months, method, reference, paid_until_before, paid_until_after, created_by_platform_user_id, request_id)
+         values ($1::uuid,$2,$3,$4,$5,$6::date,$7::date,$8::uuid,$9::uuid)`,
         [
           tenantId,
           amount,
@@ -364,6 +396,7 @@ export class PlatformBillingService
           before,
           after,
           actor.userId,
+          requestId,
         ],
       );
       await client.query(

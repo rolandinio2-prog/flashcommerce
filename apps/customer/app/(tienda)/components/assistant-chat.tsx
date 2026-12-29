@@ -6,6 +6,7 @@ import {
   assistantAvailable, openConversation, readConversation, sendMessage,
   type AssistantCard, type AssistantConversation, type AssistantMessage, type AssistantState,
 } from "../../../lib/assistant-api";
+import { errorText } from "../../../lib/flash-api";
 import { formatMoney } from "../../../lib/money";
 import { Icon, type IconName } from "./fp-icons";
 import { StoreLogo } from "./marketplace-shared";
@@ -45,7 +46,7 @@ function savedConversation(key: string): AssistantConversation | null {
     return null;
   }
 }
-const errorText = (e: unknown) => (e instanceof Error && !/^Flash API error/.test(e.message) ? e.message : OFFLINE);
+const failureText = (e: unknown) => errorText(e, OFFLINE);
 
 export function AssistantLauncher({ store, raised = false, aboveNav = false, onProduct }: {
   store: AssistantStore | null;
@@ -155,7 +156,7 @@ function AssistantDialog({ store, onClose, onProduct }: { store: AssistantStore 
       const orders = !store ? [] : readSavedOrders().filter((o) => o.tenant === store.tenant).slice(0, 10).map((o) => o.trackingToken);
       merge(await sendMessage(c, body, orders, lastId));
     } catch (e) {
-      setError(errorText(e));
+      setError(failureText(e));
       setText(body);
     } finally {
       setPending(null);

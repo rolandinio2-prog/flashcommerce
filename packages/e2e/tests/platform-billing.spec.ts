@@ -58,6 +58,14 @@ test('platform billing: prices, overdue suspension, payment and Ops notice', asy
       // A second payment extends from paid_until; only the latest payment can be voided.
       const second = (await (await request.post(sub('/payments'), { headers, data: { months: 2, amount: 500, method: 'QR' } })).json()) as Sub;
       expect(second.paidUntil! > paid.paidUntil!).toBe(true);
+      // A retry with the same requestId answers the same and adds nothing; with other data it is refused.
+      const once = { months: 1, amount: 250, method: 'TRANSFER', requestId: crypto.randomUUID() };
+      const first = (await (await request.post(sub('/payments'), { headers, data: once })).json()) as Sub;
+      const again = (await (await request.post(sub('/payments'), { headers, data: once })).json()) as Sub;
+      expect(again.paidUntil).toBe(first.paidUntil);
+      expect(again.payments).toHaveLength(first.payments.length);
+      expect((await request.post(sub('/payments'), { headers, data: { ...once, amount: 300 } })).status()).toBe(409);
+      expect((await request.post(sub(`/payments/${first.payments[0].id}/void`), { headers, data: { reason: 'prueba' } })).status()).toBeLessThan(300);
       const older = second.payments[1].id;
       expect((await request.post(sub(`/payments/${older}/void`), { headers, data: { reason: 'prueba' } })).status()).toBe(409);
       const voided = (await (await request.post(sub(`/payments/${second.payments[0].id}/void`), { headers, data: { reason: 'Monto equivocado' } })).json()) as Sub;

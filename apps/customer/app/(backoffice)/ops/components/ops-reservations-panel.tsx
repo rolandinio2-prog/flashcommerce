@@ -4,11 +4,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
   checkInOperationalReservation,
+  errorText,
   getOperationalReservations,
   updateOperationalReservationStatus,
   type TableReservation,
   type TableReservationStatus,
 } from "../../../../lib/flash-api";
+import OpsPanelErrors from "./ops-panel-errors";
 
 interface OpsReservationsPanelProps {
   tenantCode: string;
@@ -153,23 +155,19 @@ export default function OpsReservationsPanel({
   const [busyReservationId, setBusyReservationId] = useState<string | null>(
     null,
   );
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pendingAction, setPendingAction] =
     useState<PendingReservationAction | null>(null);
 
   const loadReservations = useCallback(async () => {
-    setError(null);
-
     try {
       const result = await getOperationalReservations(tenantCode, branchCode);
+      setLoadError(null);
       setReservations(result.reservations);
       setTimeZone(result.timeZone);
     } catch (caught) {
-      setError(
-        caught instanceof Error
-          ? caught.message
-          : "No se pudieron recuperar las reservas",
-      );
+      setLoadError(errorText(caught, "No pudimos cargar las reservas. Seguimos intentando."));
     } finally {
       setLoading(false);
     }
@@ -330,11 +328,7 @@ export default function OpsReservationsPanel({
         </button>
       </div>
 
-      {error && (
-        <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 font-semibold text-red-700">
-          {error}
-        </div>
-      )}
+      <OpsPanelErrors load={loadError} action={error} onClose={() => setError(null)} />
 
       {loading ? (
         <div className="mt-5 rounded-2xl border border-zinc-200 bg-white p-8 text-center">

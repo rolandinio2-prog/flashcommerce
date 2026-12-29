@@ -1216,3 +1216,14 @@ En la rama `fix/screen-high-findings`. Migración `20261231003500_screen_review_
 - En el vivo, cuando se acaba el tiempo del apartado no se ofrece otro QR: se pide a quien ya pagó que escriba a la tienda con su número de pedido.
 - Desvío: el menú de cada categoría suma «Pedir arroz blanco o chaufa» en negocios de Comida (lo decide la API, `canRequireRice`). Reemplaza la regla que dependía del nombre «Pollos». Un producto nuevo empieza sin precios sugeridos.
 - El precio fijo de las salsas vale solo en la sucursal con las dos salsas incluidas, no en toda categoría «Salsas». En los demás negocios esa categoría se muestra como cualquier otra (`saucePromotion` del catálogo).
+
+### Problemas medios
+
+En la rama `fix/screen-medium-findings`. Migración `20261231003600_subscription_payment_request_v1.sql`.
+
+- Pedidos, Mesas y Reservas separan dos errores: el de la actualización automática se va cuando la siguiente funciona; el de una acción se queda hasta la próxima acción o hasta tocar «Cerrar».
+- Los textos técnicos en inglés de la API se dicen en español en un solo lugar, `lib/api-message.ts`. El texto original queda en `FlashApiError.detail`: para comparar se usa ese, nunca `message`.
+- Al confirmar un pedido con envío, «No pudimos calcular el envío» sale solo al calcularlo. Un fallo del pago, del stock o de la conexión dice lo que pasó.
+- «Registrar pago» de la consola manda el mismo `requestId` mientras el panel está abierto: repetirlo tras perder la respuesta no suma otro mes.
+- En el vivo, «Dar 5 min más», «Confirmar sin pago» y el tiempo para pagar se bloquean mientras se guarda.
+- Desvío: si no cargan los productos en En vivo o en Videos, sale el error con «Reintentar»; antes la lista quedaba vacía sin aviso.

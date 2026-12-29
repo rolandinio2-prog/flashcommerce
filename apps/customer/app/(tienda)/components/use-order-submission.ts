@@ -601,7 +601,7 @@ export function useOrderSubmission({
       if (error instanceof FlashApiError && error.status === 401) {
         setCheckoutProfile(null); setRegistrationError('La sesión venció. Ingresa tu código actual y guarda tus datos de nuevo.');
         setCheckoutError('Verifica tu código de recuperación antes de confirmar.');
-      } else setCheckoutError(orderType === 'DELIVERY' ? deliveryCheckoutError(getErrorMessage(error)) : getErrorMessage(error));
+      } else setCheckoutError(orderType === 'DELIVERY' ? deliveryCheckoutError(error, getErrorMessage(error)) : getErrorMessage(error));
     } finally {
       checkoutRequestBusy.current = false;
       setOrderBusy(false);

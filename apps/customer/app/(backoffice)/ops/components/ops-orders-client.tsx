@@ -5,7 +5,7 @@ import OpsPosCheckout from './ops-pos-checkout';
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
-  FlashApiError,
+  errorText, FlashApiError,
   confirmOperationalCashPayment,
   getOperationalOrders,
   getOperationsCapabilities,
@@ -183,6 +183,9 @@ export default function OpsOrdersClient({
     setResolved(message);
   }
 
+  /** What the 5 s refresh could not read: it goes away when the next one works. */
+  const [loadError, setLoadError] = useState<string | null>(null);
+  /** What an action could not do: it stays until the next action or until the person closes it. */
   const [error, setError] = useState<string | null>(null);
 
   const [busyOrderId, setBusyOrderId] = useState<string | null>(null);
@@ -237,10 +240,10 @@ export default function OpsOrdersClient({
       const access = await getOperationsCapabilities();
       if (access.tenantCode !== tenantCode || access.branchCode !== branchCode) throw new ScopeError('La sucursal de la sesión cambió. Vuelve a ingresar.');
       setCapabilities(access);
-      setError(null);
       const result = await getOperationalOrders(tenantCode, branchCode);
 
       setOrders(result.orders);
+      setLoadError(null);
       // Below 1280 px one state is seen at a time: the first load chooses it, and then the person does.
       if (result.orders.length) setBoardStatus((value) => value ?? (["CONFIRMED", "PENDING", "PREPARING", "READY"] as const).find((status) => result.orders.some((order) => order.status === status)) ?? null);
       setNow(Date.now());
@@ -252,11 +255,7 @@ export default function OpsOrdersClient({
         setOrders([]);
         setActiveTab("ORDERS");
       }
-      if (error instanceof Error) {
-        setError(error.message);
-      } else {
-        setError("No se pudieron recuperar los pedidos");
-      }
+      setLoadError(errorText(error, "No pudimos cargar los pedidos. Seguimos intentando."));
     } finally {
       setLoading(false);
     }
@@ -456,7 +455,7 @@ export default function OpsOrdersClient({
 
   // T7b: below the page title in Pedidos (FOR2n, VKXcd); above the section everywhere else.
   const driverNotices = <>
-      {problemsFailed && !error && <p role="alert" className={s.message} data-tone="alert">No pudimos revisar los avisos de los repartidores. Seguimos intentando.</p>}
+      {problemsFailed && !loadError && <p role="alert" className={s.message} data-tone="alert">No pudimos revisar los avisos de los repartidores. Seguimos intentando.</p>}
       {resolved && <div className={s.message} data-tone="ok">
       <NavIcon name="check" size={20} />
         <p ref={resolvedRef} role="status" tabIndex={-1}>{resolved}</p>
@@ -472,7 +471,11 @@ export default function OpsOrdersClient({
       <div className={s.content}>
       {capabilities?.subscription && <SubscriptionNotice notice={capabilities.subscription} />}
 
-      {error && <p role="alert" className={s.message} data-tone="alert">{error}</p>}
+      {loadError && <p role="alert" className={s.message} data-tone="alert">{loadError}</p>}
+      {error && <div className={s.message} data-tone="alert">
+        <p role="alert">{error}</p>
+        <button type="button" onClick={() => setError(null)} className={s.secondaryButton}>Cerrar</button>
+      </div>}
 
       {cashReceipt && <div className={s.message} data-tone="ok">
         <p ref={receiptRef} role="status" tabIndex={-1}>Cobraste {formatMoney(cashReceipt.total, cashReceipt.currency)} del pedido #{cashReceipt.orderNumber}. Cambio: {formatMoney(cashReceipt.change, cashReceipt.currency)}.</p>

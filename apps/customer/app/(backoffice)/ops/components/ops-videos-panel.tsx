@@ -2,6 +2,7 @@
 
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 
+import { errorText, getStoreProducts, type StoreProduct } from "../../../../lib/flash-api";
 import { type OpsVideo, type OpsVideoList, readDuration, videosOps } from "../../../../lib/videos-api";
 
 const input = "w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm";
@@ -17,19 +18,12 @@ const STATUS: Record<OpsVideo["status"], [string, string]> = {
 };
 const length = (s: number | null) => (s == null ? "" : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`);
 
-type CatalogItem = { id: string; name: string };
-
-async function loadCatalog(tenant: string, branch: string): Promise<CatalogItem[]> {
-  const res = await fetch(`/api/v1/catalog?tenant=${encodeURIComponent(tenant)}&branch=${encodeURIComponent(branch)}`, { cache: "no-store" });
-  if (!res.ok) return [];
-  const data = (await res.json()) as { categories?: { products?: { id: string; name: string; presentationParentId?: string | null }[] }[] };
-  return (data.categories ?? []).flatMap((c) => (c.products ?? []).filter((p) => !p.presentationParentId).map((p) => ({ id: p.id, name: p.name })));
-}
-
 /** R5c: the business uploads short product videos that the store shows on the product and in a feed. */
 export default function OpsVideosPanel({ tenantCode, branchCode }: { tenantCode: string; branchCode: string }) {
   const [data, setData] = useState<OpsVideoList | null>(null);
-  const [catalog, setCatalog] = useState<CatalogItem[]>([]);
+  const [catalog, setCatalog] = useState<StoreProduct[] | null>(null);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [catalogTry, setCatalogTry] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -41,8 +35,14 @@ export default function OpsVideosPanel({ tenantCode, branchCode }: { tenantCode:
   const load = useCallback(() => videosOps.list().then(setData, (e: unknown) => setError(message(e))), []);
   useEffect(() => {
     void load();
-    void loadCatalog(tenantCode, branchCode).then(setCatalog);
-  }, [load, tenantCode, branchCode]);
+  }, [load]);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    getStoreProducts(tenantCode, branchCode, ctrl.signal).then(
+      (items) => { setCatalog(items); setCatalogError(null); },
+      (e: unknown) => { if (!ctrl.signal.aborted) setCatalogError(errorText(e, "Inténtalo de nuevo.")); });
+    return () => ctrl.abort();
+  }, [tenantCode, branchCode, catalogTry]);
   // Stream videos take a moment to process; refresh while any is pending.
   useEffect(() => {
     if (!data?.videos.some((v) => v.status === "PROCESSING" || v.status === "UPLOADING")) return;
@@ -108,10 +108,17 @@ export default function OpsVideosPanel({ tenantCode, branchCode }: { tenantCode:
           <label className="block space-y-1">
             <span className="text-xs font-bold uppercase text-zinc-500">Producto</span>
             <select className={input} required value={productId} onChange={(e) => setProductId(e.target.value)}>
-              <option value="">Elige el producto…</option>
-              {catalog.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              <option value="">{catalog || catalogError ? "Elige el producto…" : "Cargando productos…"}</option>
+              {catalog?.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </label>
+          {catalog?.length === 0 && <p className="text-sm text-zinc-600 sm:col-span-2 sm:row-start-2">Tu tienda todavía no tiene productos. Agrégalos en Administración para subir sus videos.</p>}
+          {catalogError && (
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:col-span-2 sm:row-start-2">
+              <p role="alert" className="grow">No se cargaron tus productos. {catalogError}</p>
+              <button type="button" className={`${secondary} min-h-11`} onClick={() => { setCatalogError(null); setCatalogTry((n) => n + 1); }}>Reintentar</button>
+            </div>
+          )}
           <label className="block space-y-1">
             <span className="text-xs font-bold uppercase text-zinc-500">Texto (opcional)</span>
             <input className={input} value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder="Ej.: Así queda con jean" />

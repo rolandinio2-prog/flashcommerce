@@ -4,6 +4,7 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from "react"
 
 import {
   createStoreContact,
+  errorText,
   getStoreContact,
   getStoreContacts,
   updateStoreContact,
@@ -16,7 +17,6 @@ import { useStorePromotions } from "@/lib/store-promotions";
 import { Icon } from "./admin-catalog-setup";
 import s from "./admin.module.css";
 
-const fail = (e: unknown, fallback: string) => (e instanceof Error && e.message && !e.message.startsWith("Flash API error") ? e.message : fallback);
 const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 const phoneLabel = (p: string) => `+591 ${p[0]} ${p.slice(1, 4)} ${p.slice(4)}`;
 const short = new Intl.DateTimeFormat("es-BO", { day: "numeric", month: "short", timeZone: "America/La_Paz" });
@@ -44,7 +44,7 @@ function ContactCard({ phone, promos, onClose, onChanged }: { phone: string; pro
     const ctrl = new AbortController();
     getStoreContact(phone, ctrl.signal).then(
       (c) => { setContact(c); setNote(c.note ?? ""); },
-      (e: unknown) => { if (!ctrl.signal.aborted) setError(fail(e, "No pudimos abrir el contacto. Recarga la página.")); },
+      (e: unknown) => { if (!ctrl.signal.aborted) setError(errorText(e, "No pudimos abrir el contacto. Recarga la página.")); },
     );
     return () => ctrl.abort();
   }, [phone]);
@@ -58,7 +58,7 @@ function ContactCard({ phone, promos, onClose, onChanged }: { phone: string; pro
       onChanged();
       return true;
     } catch (e) {
-      setError(fail(e, "No se pudo guardar. Revisa la conexión y vuelve a intentarlo."));
+      setError(errorText(e, "No se pudo guardar. Revisa la conexión y vuelve a intentarlo."));
       return false;
     } finally { setBusy(false); }
   }
@@ -171,7 +171,7 @@ export default function AdminContacts() {
     const timer = window.setTimeout(() => {
       getStoreContacts(filter, query, ctrl.signal).then(
         (r) => { setData(r); setError(null); },
-        (e: unknown) => { if (!ctrl.signal.aborted) setError(fail(e, "No pudimos cargar tus contactos. Verifica tu sesión y recarga la página.")); },
+        (e: unknown) => { if (!ctrl.signal.aborted) setError(errorText(e, "No pudimos cargar tus contactos. Verifica tu sesión y recarga la página.")); },
       );
     }, query ? 250 : 0);
     return () => { window.clearTimeout(timer); ctrl.abort(); };
@@ -194,7 +194,7 @@ export default function AdminContacts() {
       setNotice(`${created.name} está en tus contactos.`);
       reload();
     } catch (err) {
-      setFormError(fail(err, "No se pudo agregar. Revisa la conexión y vuelve a intentarlo."));
+      setFormError(errorText(err, "No se pudo agregar. Revisa la conexión y vuelve a intentarlo."));
     } finally { setBusy(false); }
   }
 
