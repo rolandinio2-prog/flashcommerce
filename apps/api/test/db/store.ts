@@ -55,7 +55,11 @@ export async function createStore(db: DatabaseService) {
                'SRID=4326;MULTIPOLYGON(((-64 -18,-63 -18,-63 -17,-64 -17,-64 -18)))', 20, 40)`,
       [tenantId, id],
     );
-    return { id, zoneId, staff: { tenantId, branchId: id, userId } };
+    return {
+      id,
+      zoneId,
+      staff: { tenantId, branchId: id, userId, role: 'ADMIN' as const },
+    };
   };
   const main = await branch('B1');
 

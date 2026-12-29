@@ -111,6 +111,21 @@ describe('the fee', () => {
     expect(manual.fee).toBe(7.1);
   });
 
+  it('is written by hand only by who sets the rates', async () => {
+    const as = (role: 'ADMIN' | 'MANAGER' | 'CASHIER', feeOverride?: unknown) =>
+      courier.createRequest({ ...store.staff, role }, { ...door, feeOverride });
+    for (const fee of [0, '0', 7.1])
+      await expect(as('CASHIER', fee)).rejects.toThrow(
+        'Solo un encargado o administrador',
+      );
+    expect(await requests()).toBe(0);
+    // An empty field is not a manual fee.
+    for (const empty of [undefined, null, ''])
+      expect((await as('CASHIER', empty)).fee).toBe(12.5);
+    for (const role of ['ADMIN', 'MANAGER'] as const)
+      expect((await as(role, 0)).fee).toBe(0);
+  });
+
   it('keeps one rate when two people save it at the same time', async () => {
     const client = await nearClient();
     await Promise.all(
