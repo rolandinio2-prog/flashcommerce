@@ -1,0 +1,99 @@
+# Runs on every pull request: builds, unit tests, types, lint and design tokens.
+# The Playwright suite is not here: it needs the full local stack or staging.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Keep both in step with the Dockerfiles.
+  NODE_VERSION: 24.19.0
+  PNPM_VERSION: 11.21.0
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  api:
+    name: API
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - run: npm install --global "pnpm@$PNPM_VERSION" --ignore-scripts --no-audit --no-fund
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Build
+        run: pnpm build
+      - name: Unit tests
+        if: ${{ !cancelled() }}
+        run: pnpm test
+      # Not `pnpm lint`: that script rewrites files instead of failing.
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: pnpm exec eslint "{src,test}/**/*.ts"
+
+  web:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { app: customer, name: Customer app }
+          - { app: driver, name: Driver app }
+    defaults:
+      run:
+        working-directory: apps/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - run: npm install --global "pnpm@$PNPM_VERSION" --ignore-scripts --no-audit --no-fund
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Types
+        run: pnpm exec next typegen && pnpm exec tsc --noEmit
+      - name: Lint
+        if: ${{ !cancelled() }}
+        run: pnpm lint
+
+  repo:
+    name: E2E types and design tokens
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          package-manager-cache: false
+      - run: npm install --global "pnpm@$PNPM_VERSION" --ignore-scripts --no-audit --no-fund
+      - name: Install (also checks that the root lockfile is up to date)
+        run: pnpm install --frozen-lockfile --ignore-scripts --filter @flashcommerce/e2e
+      - name: E2E types
+        run: pnpm --filter @flashcommerce/e2e typecheck
+      - name: Design tokens
+        if: ${{ !cancelled() }}
+        run: node .claude/skills/fastpay-pencil/scripts/check-css-tokens.mjs

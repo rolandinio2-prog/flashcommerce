@@ -81,4 +81,6 @@ pnpm --dir apps/driver lint
 node .claude/skills/fastpay-pencil/scripts/check-css-tokens.mjs
 ```
 
+GitHub corre estas mismas comprobaciones en cada PR (`.github/workflows/checks.yml`), menos las e2e.
+
 `pnpm --dir apps/api lint` corrige archivos por su cuenta (`--fix`): revisa el diff después. Las pruebas e2e necesitan el entorno local o staging; si no las corriste, dilo.
