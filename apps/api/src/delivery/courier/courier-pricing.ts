@@ -1,3 +1,5 @@
+import { roundMoney } from '../delivery-helpers';
+
 export type CourierPricingMode = 'ZONE' | 'DISTANCE';
 
 export interface CourierRate {
@@ -6,8 +8,6 @@ export interface CourierRate {
   perKmFee: number;
   minFee: number;
 }
-
-const round2 = (value: number) => Math.round(value * 100) / 100;
 
 /**
  * Fee for one courier delivery. ZONE (or no configured rate) uses the coverage
@@ -18,9 +18,9 @@ export function courierFee(
   zoneFee: number,
   distanceMeters: number,
 ): number {
-  if (!rate || rate.pricingMode === 'ZONE') return round2(zoneFee);
+  if (!rate || rate.pricingMode === 'ZONE') return roundMoney(zoneFee);
   const km = Math.max(0, distanceMeters) / 1000;
-  return round2(Math.max(rate.minFee, rate.baseFee + rate.perKmFee * km));
+  return roundMoney(Math.max(rate.minFee, rate.baseFee + rate.perKmFee * km));
 }
 
 /** Client-specific rate wins over the tenant default; null when none is set. */

@@ -49,6 +49,8 @@ export interface CourierRequestSummary {
 }
 
 export interface CourierRequestInput {
+  /** The same when the request is sent again: a retry never creates a second delivery. */
+  requestKey: string;
   courierClientId?: string;
   pickupName?: string;
   pickupPhone?: string;

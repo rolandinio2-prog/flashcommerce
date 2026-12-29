@@ -5,11 +5,13 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type { PoolClient } from 'pg';
 
+import { lockBranchAdmission } from '../../core/branch-operations/service-policy';
 import { DatabaseService } from '../../core/database/database.service';
 import type { StaffSessionPrincipal } from '../../core/staff/staff.types';
 import { DeliveryCheckoutService } from '../delivery-checkout.service';
-import { requireCoordinate } from '../delivery-helpers';
+import { requireCoordinate, roundMoney } from '../delivery-helpers';
 import {
   courierFee,
   pickCourierRate,
@@ -40,7 +42,7 @@ function money(value: unknown, field: string): number {
   const n = typeof value === 'string' ? Number(value) : value;
   if (typeof n !== 'number' || !Number.isFinite(n) || n < 0 || n > 100000)
     throw new BadRequestException(`${field} no es válido.`);
-  return Math.round(n * 100) / 100;
+  return roundMoney(n);
 }
 function optionalId(value: unknown, field: string): string | null {
   if (value === undefined || value === null || value === '') return null;
@@ -76,6 +78,8 @@ export interface CourierRateInput {
   minFee?: unknown;
 }
 export interface CourierRequestInput {
+  /** One per request, the same when it is sent again: a retry never sends a second driver. */
+  requestKey?: unknown;
   courierClientId?: unknown;
   pickupName?: unknown;
   pickupPhone?: unknown;
@@ -128,6 +132,16 @@ function clientView(r: ClientRow) {
     status: r.status,
   };
 }
+
+/** Where the package is picked up: the point given, else the client's own, else (null) the branch. */
+const pickupPoint = (input: CourierRequestInput, courier: ClientRow | null) =>
+  optionalPoint(input?.pickupLatitude, input?.pickupLongitude, 'pickup') ??
+  (courier?.pickup_latitude && courier.pickup_longitude
+    ? {
+        latitude: Number(courier.pickup_latitude),
+        longitude: Number(courier.pickup_longitude),
+      }
+    : null);
 
 /**
  * FlashCommerce Delivery (standalone): courier clients, rates and manual
@@ -332,12 +346,11 @@ export class CourierService {
         if (!c.rowCount) throw new NotFoundException('Cliente no encontrado.');
       }
       await client.query(
-        `delete from public.courier_rates where tenant_id=$1::uuid and courier_client_id is not distinct from $2::uuid`,
-        [staff.tenantId, clientId],
-      );
-      await client.query(
         `insert into public.courier_rates (tenant_id, courier_client_id, pricing_mode, base_fee, per_km_fee, min_fee)
-         values ($1::uuid,$2::uuid,$3,$4,$5,$6)`,
+         values ($1::uuid,$2::uuid,$3,$4,$5,$6)
+         on conflict (tenant_id, coalesce(courier_client_id, '00000000-0000-0000-0000-000000000000'::uuid))
+         do update set pricing_mode=excluded.pricing_mode, base_fee=excluded.base_fee,
+                       per_km_fee=excluded.per_km_fee, min_fee=excluded.min_fee`,
         [
           staff.tenantId,
           clientId,
@@ -352,6 +365,83 @@ export class CourierService {
   }
 
   // ---------------- quote + request ----------------
+
+  private async activeClient(
+    db: Db,
+    staff: Staff,
+    clientId: string | null,
+  ): Promise<ClientRow | null> {
+    if (!clientId) return null;
+    const c = await db.query<ClientRow>(
+      `select ${CLIENT_COLUMNS} from public.courier_clients where tenant_id=$1::uuid and id=$2::uuid`,
+      [staff.tenantId, clientId],
+    );
+    if (!c.rows[0]) throw new NotFoundException('Cliente no encontrado.');
+    if (c.rows[0].status !== 'ACTIVE')
+      throw new ConflictException('El cliente está inactivo.');
+    return c.rows[0];
+  }
+
+  /**
+   * Paused deliveries take no new requests either: otherwise the branch never finishes the pending ones. Only
+   * the pause counts: a fleet may carry for others without offering delivery to customers of its own.
+   */
+  private async assertNotPaused(client: PoolClient, staff: Staff) {
+    await lockBranchAdmission(client, staff.tenantId, staff.branchId, []);
+    const r = await client.query<{ paused: boolean }>(
+      `select states->>'DELIVERY' <> 'ENABLED' as paused from public.branch_service_settings
+        where tenant_id=$1::uuid and branch_id=$2::uuid`,
+      [staff.tenantId, staff.branchId],
+    );
+    if (r.rows[0]?.paused)
+      throw new ConflictException(
+        'La sucursal tiene los envíos en pausa. Actívalos para crear uno nuevo.',
+      );
+  }
+
+  /** The request already made with this key. Two at once wait here, so the second one finds the first. */
+  private async requestByKey(client: PoolClient, staff: Staff, key: string) {
+    await client.query(
+      'select pg_advisory_xact_lock(hashtextextended($1::text, 0))',
+      [`courier-request:${staff.branchId}:${key.toLowerCase()}`],
+    );
+    const r = await client.query<{
+      order_id: string;
+      order_number: string;
+      tracking_token: string;
+      delivery_id: string;
+      zone_code: string;
+      zone_name: string;
+      distance_meters: number;
+      fee: string;
+      collect_amount: string;
+      eta_min_minutes: number;
+      eta_max_minutes: number;
+    }>(
+      `select o.id::text as order_id, o.order_number::text, o.tracking_token::text, d.id::text as delivery_id,
+              z.code as zone_code, z.name as zone_name, d.distance_meters, d.quoted_delivery_fee::text as fee,
+              d.collect_amount::text, d.eta_min_minutes, d.eta_max_minutes
+         from public.deliveries d
+         join public.orders o on o.tenant_id=d.tenant_id and o.id=d.order_id
+         join public.delivery_zones z on z.tenant_id=d.tenant_id and z.id=d.zone_id
+        where d.tenant_id=$1::uuid and d.branch_id=$2::uuid and d.request_key=$3::uuid`,
+      [staff.tenantId, staff.branchId, key],
+    );
+    const x = r.rows[0];
+    return x
+      ? {
+          orderId: x.order_id,
+          orderNumber: Number(x.order_number),
+          trackingToken: x.tracking_token,
+          deliveryId: x.delivery_id,
+          zone: { code: x.zone_code, name: x.zone_name },
+          distanceMeters: x.distance_meters,
+          fee: Number(x.fee),
+          collectAmount: Number(x.collect_amount),
+          eta: { minMinutes: x.eta_min_minutes, maxMinutes: x.eta_max_minutes },
+        }
+      : null;
+  }
 
   private async quoteWith(
     db: Db,
@@ -428,10 +518,9 @@ export class CourierService {
   async quote(staff: Staff, input: CourierRequestInput) {
     await this.assertDeliveryProduct(this.databaseService, staff);
     const clientId = optionalId(input?.courierClientId, 'courierClientId');
-    const pickup = optionalPoint(
-      input?.pickupLatitude,
-      input?.pickupLongitude,
-      'pickup',
+    const pickup = pickupPoint(
+      input,
+      await this.activeClient(this.databaseService, staff, clientId),
     );
     const destination = {
       latitude: requireCoordinate(input?.latitude, 'latitude', -90, 90),
@@ -449,6 +538,7 @@ export class CourierService {
 
   async createRequest(staff: Staff, input: CourierRequestInput) {
     const body = input ?? {};
+    const requestKey = optionalId(body.requestKey, 'requestKey');
     const clientId = optionalId(body.courierClientId, 'courierClientId');
     const recipientName = text(body.recipientName, 'recipientName', 120, true)!;
     const recipientPhone = text(
@@ -484,25 +574,13 @@ export class CourierService {
 
     return this.databaseService.withTransaction(async (client) => {
       await this.assertDeliveryProduct(client, staff);
-      let courier: ClientRow | null = null;
-      if (clientId) {
-        const c = await client.query<ClientRow>(
-          `select ${CLIENT_COLUMNS} from public.courier_clients where tenant_id=$1::uuid and id=$2::uuid`,
-          [staff.tenantId, clientId],
-        );
-        courier = c.rows[0] ?? null;
-        if (!courier) throw new NotFoundException('Cliente no encontrado.');
-        if (courier.status !== 'ACTIVE')
-          throw new ConflictException('El cliente está inactivo.');
+      if (requestKey) {
+        const made = await this.requestByKey(client, staff, requestKey);
+        if (made) return made;
       }
-      const pickup =
-        optionalPoint(body.pickupLatitude, body.pickupLongitude, 'pickup') ??
-        (courier?.pickup_latitude && courier.pickup_longitude
-          ? {
-              latitude: Number(courier.pickup_latitude),
-              longitude: Number(courier.pickup_longitude),
-            }
-          : null);
+      await this.assertNotPaused(client, staff);
+      const courier = await this.activeClient(client, staff, clientId);
+      const pickup = pickupPoint(body, courier);
       const pickupName =
         text(body.pickupName, 'pickupName', 120) ?? courier?.name ?? null;
       const pickupPhone =
@@ -587,7 +665,7 @@ export class CourierService {
       );
       await client.query(
         `update public.deliveries set courier_client_id=$3::uuid, pickup_name=$4, pickup_phone=$5, pickup_address=$6,
-                pickup_reference=$7, pickup_latitude=$8, pickup_longitude=$9, package_description=$10, collect_amount=$11
+                pickup_reference=$7, pickup_latitude=$8, pickup_longitude=$9, package_description=$10, collect_amount=$11, request_key=$12::uuid
           where tenant_id=$1::uuid and id=$2::uuid`,
         [
           staff.tenantId,
@@ -601,6 +679,7 @@ export class CourierService {
           pickup?.longitude ?? null,
           packageDescription,
           collectAmount,
+          requestKey,
         ],
       );
       // No kitchen: the request is ready for dispatch immediately (fires auto-dispatch).
@@ -624,7 +703,9 @@ export class CourierService {
 
   async listRequests(staff: Staff, limitInput?: unknown) {
     await this.assertDeliveryProduct(this.databaseService, staff);
-    const limit = Math.min(Math.max(Number(limitInput) || 50, 1), 200);
+    const limit = Math.trunc(
+      Math.min(Math.max(Number(limitInput) || 50, 1), 200),
+    );
     const r = await this.databaseService.query<{
       order_number: string;
       tracking_token: string;

@@ -241,6 +241,7 @@ export async function createStore(db: DatabaseService) {
       'deliveries',
       'orders',
       'carts',
+      'branch_service_settings',
       'table_reservations',
       'table_sessions',
       'dining_tables',
