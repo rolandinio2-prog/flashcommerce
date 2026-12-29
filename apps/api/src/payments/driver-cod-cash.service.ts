@@ -152,55 +152,13 @@ export class DriverCodCashService {
         return mapPaymentResponse(order, existingPayment, true);
       }
 
-      assertOrderCanReceivePayment(order);
-
-      // -------------------------------------------------
-      // COD solamente pertenece a un pedido DELIVERY que
-      // aun no entro al flujo de dispatch.
-      // -------------------------------------------------
-
-      const deliveryResult = await client.query<{
-        id: string;
-        status: string;
-      }>(
-        `
-              select
-                d.id::text,
-                d.status
-
-              from public.deliveries d
-
-              where d.tenant_id = $1::uuid
-                and d.branch_id = $2::uuid
-                and d.order_id = $3::uuid
-
-              limit 1
-
-              for update of d
-            `,
-        [order.tenant_id, order.branch_id, order.id],
-      );
-
-      const delivery = deliveryResult.rows[0] ?? null;
-
-      if (!delivery) {
-        throw new ConflictException(
-          'Cash on delivery is only available for DELIVERY orders',
-        );
-      }
-
-      if (delivery.status !== 'CREATED') {
-        throw new ConflictException(
-          'Payment method is locked after delivery dispatch',
-        );
-      }
-
       // -------------------------------------------------
       // No hacemos switching automatico desde QR,
       // REVIEW_REQUIRED u otro intento activo.
       // Un DRIVER_COD ya activo puede reutilizarse.
       // -------------------------------------------------
-
+      // Before the status check: choosing cash already confirmed the order, and a retry whose first answer was
+      // lost must hear that the cash is registered, not that it failed.
       const activeResult = await client.query<PaymentAttemptRow>(
         `
               select
@@ -262,13 +220,59 @@ export class DriverCodCashService {
           );
         }
 
-        if (order.payment_status !== 'AWAITING_CONFIRMATION') {
+        if (
+          order.status === 'CANCELLED' ||
+          order.payment_status !== 'AWAITING_CONFIRMATION'
+        ) {
           throw new ConflictException(
             'Cash on delivery payment state is inconsistent',
           );
         }
 
         return mapPaymentResponse(order, activePayment, true);
+      }
+
+      assertOrderCanReceivePayment(order);
+
+      // -------------------------------------------------
+      // COD solamente pertenece a un pedido DELIVERY que
+      // aun no entro al flujo de dispatch.
+      // -------------------------------------------------
+
+      const deliveryResult = await client.query<{
+        id: string;
+        status: string;
+      }>(
+        `
+              select
+                d.id::text,
+                d.status
+
+              from public.deliveries d
+
+              where d.tenant_id = $1::uuid
+                and d.branch_id = $2::uuid
+                and d.order_id = $3::uuid
+
+              limit 1
+
+              for update of d
+            `,
+        [order.tenant_id, order.branch_id, order.id],
+      );
+
+      const delivery = deliveryResult.rows[0] ?? null;
+
+      if (!delivery) {
+        throw new ConflictException(
+          'Cash on delivery is only available for DELIVERY orders',
+        );
+      }
+
+      if (delivery.status !== 'CREATED') {
+        throw new ConflictException(
+          'Payment method is locked after delivery dispatch',
+        );
       }
 
       // -------------------------------------------------

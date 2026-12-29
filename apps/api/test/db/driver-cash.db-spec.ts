@@ -77,14 +77,30 @@ describe('choosing cash on delivery', () => {
     expect(await count('order_payments')).toBe(1);
   });
 
-  it('makes one payment when it is asked twice at once', async () => {
+  it('answers a retry with the cash already registered, also at the same time', async () => {
     const order = await store.order({ total: 80 });
-    const both = await Promise.allSettled([
-      cod.createDriverCodPayment(order.tracking, randomUUID()),
-      cod.createDriverCodPayment(order.tracking, randomUUID()),
-    ]);
-    expect(outcome(both)).toEqual(['fulfilled', 'rejected']);
+    const choose = () =>
+      cod.createDriverCodPayment(order.tracking, randomUUID());
+    const [first, second] = await Promise.all([choose(), choose()]);
+    const third = await choose();
+    expect(second.payment.id).toBe(first.payment.id);
+    expect(third).toMatchObject({
+      order: { status: 'CONFIRMED' },
+      payment: { id: first.payment.id, status: 'AWAITING_CONFIRMATION' },
+    });
     expect(await count('order_payments')).toBe(1);
+  });
+
+  it('does not answer that for a cancelled order', async () => {
+    const order = await store.order({ total: 80 });
+    await cod.createDriverCodPayment(order.tracking, randomUUID());
+    await db.query(
+      `update public.orders set status = 'CANCELLED' where id = $1::uuid`,
+      [order.id],
+    );
+    await expect(
+      cod.createDriverCodPayment(order.tracking, randomUUID()),
+    ).rejects.toThrow();
   });
 
   it('is refused where the branch does not take cash', async () => {
