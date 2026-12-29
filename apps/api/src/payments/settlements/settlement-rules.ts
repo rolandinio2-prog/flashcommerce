@@ -88,3 +88,15 @@ export function toCsv(rows: (string | number)[][]) {
 }
 
 export const money = (n: number) => (Math.round(n * 100) / 100).toFixed(2);
+
+/** Whether the ledger entries taken into a deposit add up to the amount that will be deposited. */
+export function entriesMatch(
+  entries: { amount: string | number }[],
+  amount: number,
+): boolean {
+  const cents = (v: string | number) => Math.round(Number(v) * 100);
+  return entries.reduce((t, e) => t + cents(e.amount), 0) === cents(amount);
+}
+
+export const BALANCES_CHANGED =
+  'Los saldos cambiaron mientras se aprobaba el corte. Vuelve a aprobarlo.';

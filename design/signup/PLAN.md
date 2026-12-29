@@ -240,6 +240,7 @@ Decidido con el usuario el 2026-12-11. Las tiendas se crean solas desde el marke
 - Desvíos y pendientes:
   - el estado «Tienda suspendida» (LJqqO) existe en la pantalla pero no se alcanza: una tienda suspendida no puede iniciar sesión. Falta decidir si el administrador de una tienda suspendida por falta de pago puede entrar solo a «Mi plan»;
   - el QR del BCP pide celular: si el usuario no tiene, la pantalla lo pide;
+  - desde 2026-12-29, un QR vencido o reemplazado se sigue consultando hasta 2 días (`PlanPaymentRecoveryService`, cada minuto) hasta que el BCP diga que ya no se puede pagar;
   - el pago se confirma por consulta al BCP, no por el callback; la conciliación LQ3 verá estos pagos como diferencias a explicar.
 
 ## Tienda suspendida entra solo a «Mi plan» (2026-12-11, decisión del usuario)

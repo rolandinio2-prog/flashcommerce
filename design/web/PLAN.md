@@ -553,6 +553,8 @@ Lotes (los nombres LQ evitan confusión con los lotes L de En vivo):
 ### LQ3, paso a código (2026-12-10)
 - Código: migración `20261224000100_settlements_lq3_reconciliation_v1` (formatos, extractos, movimientos, vínculos y explicaciones); API `platform/reconciliation` (día, vista previa, formato, cargar extracto, vincular, explicar); pestañas «Corte del día» y «Conciliación» en «Depósitos». «Aprobar corte» responde 409 si el día no tiene extracto o le quedan diferencias.
 - Emparejamiento automático: primero los vínculos a mano; luego la glosa o la referencia que contiene el número de transacción del pago (o el nombre del negocio, en los depósitos); luego el mismo monto con la hora más cercana, a 10 minutos o menos para los pagos con QR. Lo que queda se vincula a mano o se explica.
+- Desde 2026-12-29: el corte exige la conciliación de cada día con dinero en el lote, no solo la del día elegido, y también al dar la segunda aprobación. Todos los cortes usan un mismo bloqueo.
+- Desde 2026-12-29: un pago «Revisar pago» que el BCP confirma sin fecha se registra con la hora de la consulta, o con el vencimiento del QR si ya pasó. Si el QR nunca llegó a mostrarse, al vencer el pedido se puede cobrar de nuevo.
 - Desvío: solo se cargan archivos CSV (en Excel: Guardar como, CSV) hasta conocer el archivo real del BCP; el diseño muestra un .xlsx.
 - Desvío: los diálogos «Vincular» y «Explicar» usan el panel lateral de la consola (como «Rechazar cuenta»), no un diálogo centrado.
 - Desvío: el selector de día es el campo de fecha del navegador y va arriba de la tarjeta del extracto, no junto al título.
