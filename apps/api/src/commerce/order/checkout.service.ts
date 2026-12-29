@@ -18,6 +18,7 @@ import { issueQuote, requireQuoteToken, verifyQuote } from './checkout-quote';
 import type { PoolClient } from 'pg';
 import { DatabaseService } from '../../core/database/database.service';
 import { DeliveryCheckoutService } from '../../delivery/delivery-checkout.service';
+import { roundMoney } from '../../delivery/delivery-helpers';
 import {
   type CreatedDelivery,
   type DeliveryCheckoutQuote,
@@ -1327,9 +1328,11 @@ export class CheckoutService {
         cart.branch_code,
         items,
       );
-      const subtotal = pricedOrderItems.reduce(
-        (total, item) => total + Number(item.price) * item.quantity,
-        0,
+      const subtotal = roundMoney(
+        pricedOrderItems.reduce(
+          (total, item) => total + Number(item.price) * item.quantity,
+          0,
+        ),
       );
       const discountTotal = 0;
 
@@ -1387,7 +1390,7 @@ export class CheckoutService {
         deliveryFee = shippingQuote.price;
       }
 
-      const total = subtotal - discountTotal + deliveryFee;
+      const total = roundMoney(subtotal - discountTotal + deliveryFee);
 
       if (orderType === 'DELIVERY' && deliveryQuote && deliveryRouteSnapshot) {
         // Same locked cart, current prices, zone rules and JOIN decision for preview and confirmation.
@@ -1973,7 +1976,7 @@ export class CheckoutService {
     for (const item of pricedOrderItems) {
       const unitPrice = Number(item.price);
 
-      const lineTotal = unitPrice * item.quantity;
+      const lineTotal = roundMoney(unitPrice * item.quantity);
 
       await client.query(
         `
@@ -2148,7 +2151,7 @@ export class CheckoutService {
 
           unitPrice: Number(item.price),
 
-          lineTotal: Number(item.price) * item.quantity,
+          lineTotal: roundMoney(Number(item.price) * item.quantity),
 
           currency: item.currency,
         })),
@@ -2282,9 +2285,11 @@ export class CheckoutService {
       cart.branch_code,
       items,
     );
-    const subtotal = pricedOrderItems.reduce(
-      (total, item) => total + Number(item.price) * item.quantity,
-      0,
+    const subtotal = roundMoney(
+      pricedOrderItems.reduce(
+        (total, item) => total + Number(item.price) * item.quantity,
+        0,
+      ),
     );
 
     return this.deliveryCheckout.prepareDeliveryCheckoutRoute({
