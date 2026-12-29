@@ -27,6 +27,15 @@ const COMMISSIONED_ORIGINS = [
   'RESERVATION_CHECKIN',
   'LIVE_AUCTION',
 ];
+/** Live holds paid in cash count from this month on: earlier months were not announced to the stores. */
+const LIVE_HOLD_SINCE = '2027-01-01';
+
+/** Which orders carry the monthly commission; `period` is the first day of the month they were paid. */
+export const commissionedOrigins = (period: string): string[] =>
+  period >= LIVE_HOLD_SINCE
+    ? [...COMMISSIONED_ORIGINS, 'LIVE_HOLD']
+    : COMMISSIONED_ORIGINS;
+
 type Query = {
   query: <R = unknown>(
     text: string,
@@ -109,7 +118,7 @@ export class PlatformCommissionsService {
                        where p.tenant_id = o.tenant_id and p.order_id = o.id and p.status = 'PAID'
                          and p.paid_at >= ($2::date)::timestamp at time zone $4
                          and p.paid_at < (($2::date + interval '1 month'))::timestamp at time zone $4)`,
-      [tenantId, period, COMMISSIONED_ORIGINS, BILLING_TIMEZONE],
+      [tenantId, period, commissionedOrigins(period), BILLING_TIMEZONE],
     );
     const row = r.rows[0];
     return {
