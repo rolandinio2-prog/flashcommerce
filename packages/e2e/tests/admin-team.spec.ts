@@ -23,7 +23,6 @@ test('admin team: create an operator, show credentials, deactivate', async ({ pa
     await form.getByLabel('Nombre').fill('E2E');
     await form.getByLabel('Apellido').fill(last);
     await form.getByRole('radio', { name: /^Caja/ }).check();
-    page.on('dialog', (d) => void d.accept());
     await form.getByRole('button', { name: 'Crear usuario' }).click();
 
     const card = page.getByRole('region', { name: `Credenciales de E2E ${last}` });

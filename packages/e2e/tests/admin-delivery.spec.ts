@@ -15,7 +15,6 @@ test('admin delivery: create, validate, edit and delete a zone', async ({ page, 
     await context.addCookies([{ name: STAFF_SESSION_COOKIE, value: token, url: env.baseUrl, httpOnly: true, sameSite: 'Lax' }]);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    page.on('dialog', (d) => void d.accept());
 
     await page.goto('/admin?section=delivery');
     await expect(page.getByRole('heading', { name: 'Zonas de envío' })).toBeVisible({ timeout: 20_000 });
@@ -26,6 +25,7 @@ test('admin delivery: create, validate, edit and delete a zone', async ({ page, 
     for (let n = await leftovers.count(); n > 0; n--) {
       await leftovers.first().getByRole('button', { name: /^Más acciones de la zona E2E / }).click();
       await page.getByRole('menuitem', { name: 'Eliminar' }).click();
+      await page.getByRole('dialog', { name: /^¿Eliminar la zona E2E / }).getByRole('button', { name: 'Eliminar zona' }).click();
       await expect(leftovers).toHaveCount(n - 1, { timeout: 15_000 });
     }
 
@@ -64,6 +64,13 @@ test('admin delivery: create, validate, edit and delete a zone', async ({ page, 
 
     await row.getByRole('button', { name: `Más acciones de la zona ${name}` }).click();
     await page.getByRole('menuitem', { name: 'Eliminar' }).click();
+    const confirm = page.getByRole('dialog', { name: `¿Eliminar la zona ${name}?` });
+    await confirm.getByRole('button', { name: 'Volver' }).click();
+    await expect(confirm).toBeHidden();
+    await expect(row).toBeVisible();
+    await row.getByRole('button', { name: `Más acciones de la zona ${name}` }).click();
+    await page.getByRole('menuitem', { name: 'Eliminar' }).click();
+    await confirm.getByRole('button', { name: 'Eliminar zona' }).click();
     await expect(row).toBeHidden({ timeout: 15_000 });
     expect(errors).toEqual([]);
   } finally {

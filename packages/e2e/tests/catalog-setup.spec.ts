@@ -343,8 +343,8 @@ test('product page: Admin renames a product, is warned before leaving and finds 
     await page.getByLabel('Nombre', { exact: true }).fill('Bolso tejido');
 
     // Leaving with changes asks first; staying keeps what was written.
-    page.once('dialog', (d) => void d.dismiss());
     await page.getByRole('button', { name: 'Productos y precios' }).first().click();
+    await page.getByRole('dialog', { name: '¿Salir sin guardar?' }).getByRole('button', { name: 'Seguir editando' }).click();
     await expect(page.getByLabel('Nombre', { exact: true })).toHaveValue('Bolso tejido');
 
     await page.getByRole('button', { name: 'Guardar cambios' }).click();

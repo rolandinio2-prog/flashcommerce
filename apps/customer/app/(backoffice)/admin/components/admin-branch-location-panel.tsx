@@ -3,6 +3,7 @@ import { useResetOnChange } from '../../../../lib/use-reset-on-change';
 import {useEffect,useRef,useState} from 'react';
 import {FlashApiError,getStaffBranchLocation,saveStaffBranchLocation,type StaffBranchLocation} from '../../../../lib/flash-api';
 import AdminBranchMap from '../../../_shared/admin-branch-map';
+import { askConfirm } from '../../../_shared/confirm-dialog';
 import a from './admin-shell.module.css';
 import s from './admin.module.css';
 
@@ -37,11 +38,11 @@ export default function AdminBranchLocationPanel({tenantCode,branchCode}:{tenant
     }catch(cause){if(alive.current&&generation.current===id){setReloadRequired(true);setError(cause instanceof FlashApiError&&cause.status===409?'La sucursal cambió en otra sesión. Recarga los datos y revisa los cambios.':cause instanceof FlashApiError&&[401,403].includes(cause.status)?'La sesión venció o no tienes permiso. Inicia sesión como administrador y recarga los datos.':'No pudimos confirmar el guardado. Recarga los datos para comprobar el resultado antes de volver a guardar.');}}
     finally{oneFlight.current=false;if(alive.current&&generation.current===id)setBusy(false);}
   }
-  function reload(){if(busy)return;if(dirty&&!window.confirm('¿Recargar los datos guardados y descartar lo que editaste aquí?'))return;setLoadVersion(v=>v+1);}
+  async function reload(){if(busy)return;if(dirty&&!await askConfirm({title:'¿Recargar los datos guardados?',body:'Se descarta lo que editaste aquí.',ok:'Recargar',cancel:'Seguir editando',danger:true}))return;setLoadVersion(v=>v+1);}
   function changed(){setNotice('');}
   return <section className={s.card} aria-labelledby="branch-location-title">
     <div className={s.cardHead}><h2 id="branch-location-title" className={s.cardTitle}>Ubicación</h2><p className={s.help}>Desde este punto calculamos el costo y el tiempo de cada envío. Marca la puerta por donde salen los pedidos.</p></div>
-    {loading?<p role="status" className={s.help}>Cargando datos de la sucursal…</p>:!saved?<><p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p><div><button className={a.button} type="button" onClick={reload}>Volver a cargar</button></div></>:<form className={a.stack} onSubmit={e=>{e.preventDefault();void save();}}>
+    {loading?<p role="status" className={s.help}>Cargando datos de la sucursal…</p>:!saved?<><p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p><div><button className={a.button} type="button" onClick={()=>void reload()}>Volver a cargar</button></div></>:<form className={a.stack} onSubmit={e=>{e.preventDefault();void save();}}>
       <div><AdminBranchMap point={point} onChange={p=>{if(!busy&&!reloadRequired){setLatitude(p.latitude.toFixed(6));setLongitude(p.longitude.toFixed(6));changed();}}} disabled={busy||reloadRequired}/></div>
       <label className={s.label}>Dirección completa<textarea className={s.input} rows={2} required minLength={8} maxLength={400} disabled={busy||reloadRequired} placeholder="Calle o avenida, número, zona y ciudad" value={address} onChange={e=>{setAddress(e.target.value);changed();}}/></label>
       <div className={s.formRow2}>
@@ -51,7 +52,7 @@ export default function AdminBranchLocationPanel({tenantCode,branchCode}:{tenant
       {!saved.deliveryEnabled&&<p className={s.help}>Los envíos a domicilio están apagados. Después de guardar la ubicación, enciéndelos en «Envíos».</p>}
       {dirty&&!busy&&!error&&<p className={s.help}>Tienes cambios sin guardar. Quien ya cotizó su envío tendrá que calcularlo otra vez.</p>}
       {error&&<p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}{notice&&<p role="status" className={`${s.notice} ${s.ok}`}>{notice}</p>}
-      <div className={s.end}>{(dirty||reloadRequired)&&<button className={a.button} type="button" disabled={busy} onClick={reload}>Recargar datos</button>}<button className={a.dark} type="submit" disabled={!valid||!dirty||busy||reloadRequired} aria-busy={busy}>{busy?'Guardando…':'Guardar ubicación'}</button></div>
+      <div className={s.end}>{(dirty||reloadRequired)&&<button className={a.button} type="button" disabled={busy} onClick={()=>void reload()}>Recargar datos</button>}<button className={a.dark} type="submit" disabled={!valid||!dirty||busy||reloadRequired} aria-busy={busy}>{busy?'Guardando…':'Guardar ubicación'}</button></div>
     </form>}
   </section>;
 }

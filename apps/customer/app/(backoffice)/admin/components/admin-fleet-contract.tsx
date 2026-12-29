@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 
 import { apiRequest } from "@/lib/flash-api";
+import { askConfirm } from "../../../_shared/confirm-dialog";
 import { formatMoney } from "@/lib/money";
 import s from "./admin-fleet.module.css";
 
@@ -131,8 +132,10 @@ export default function AdminFleetContract({ branchName, directory, onContract }
               {!pending && <div><dt>Envíos este mes</dt><dd>{contract.month.total} envíos, {contract.month.byFleet} por {name}</dd></div>}
             </dl>
             <div className={s.actions}>
-              <button type="button" className={s.btn} disabled={busy} onClick={() => {
-                if (window.confirm(pending ? `¿Cancelar la solicitud a ${name}?` : `¿Terminar el contrato con ${name}? Los envíos que ya lleva se terminan de entregar.`))
+              <button type="button" className={s.btn} disabled={busy} onClick={async () => {
+                if (await askConfirm(pending
+                  ? { title: `¿Cancelar la solicitud a ${name}?`, ok: "Cancelar solicitud", cancel: "Volver", danger: true }
+                  : { title: `¿Terminar el contrato con ${name}?`, body: "Los envíos que ya lleva se terminan de entregar.", ok: "Terminar contrato", cancel: "Volver", danger: true }))
                   void act(pending ? "mine/cancel" : "mine/end", null, pending ? "Cancelaste la solicitud." : "Terminaste el contrato.");
               }}>
                 {pending ? "Cancelar solicitud" : "Terminar contrato"}

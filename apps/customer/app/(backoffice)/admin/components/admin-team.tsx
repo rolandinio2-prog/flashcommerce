@@ -24,6 +24,7 @@ import {
   type StaffUserSummary,
 } from "../../../../lib/flash-api";
 import { RowMenu } from "./admin-catalog-setup";
+import { askConfirm } from "../../../_shared/confirm-dialog";
 import { NavIcon } from "../../ops/components/ops-strip";
 import { AdminHead, AdminPanel, AdminViews } from "./admin-shell";
 import a from "./admin-shell.module.css";
@@ -191,8 +192,9 @@ export default function AdminTeam({ tab, onTab, isAdmin, hasDrivers, dineIn, cur
   }
 
   const list = operators ? users : drivers;
-  function newUserKey(u: StaffUserSummary) {
-    if (!window.confirm(`¿Generar una clave nueva para ${u.displayName}? La anterior deja de servir.`)) return;
+  const askNewKey = (name: string, body: string) => askConfirm({ title: `¿Generar una clave nueva para ${name}?`, body, ok: "Generar clave", cancel: "Volver" });
+  async function newUserKey(u: StaffUserSummary) {
+    if (!(await askNewKey(u.displayName, "La anterior deja de servir."))) return;
     void run(async () => { const r = await resetStaffCredentials(u.id); setCredentials({ name: u.displayName, code: r.credentials.userCode, password: r.credentials.temporaryPassword }); });
   }
   const adding = operators ? "Agregar persona" : phoneSignIn ? "Invitar repartidor" : "Agregar repartidor";
@@ -283,22 +285,22 @@ export default function AdminTeam({ tab, onTab, isAdmin, hasDrivers, dineIn, cur
                     <td>
                       {phoneSignIn ? (
                         <div className={s.rowActions}>
-                          <button type="button" className={a.button} disabled={busy || (d.status === "ACTIVE" && d.activeAssignments > 0)} aria-label={`${d.status === "ACTIVE" ? "Retirar de la flota a" : "Volver a activar a"} ${d.displayName}`} onClick={() => {
-                            if (d.status === "ACTIVE" && !window.confirm(`¿Retirar a ${d.displayName} de tu flota? Deja de recibir tus envíos; puede seguir con otras flotas.`)) return;
+                          <button type="button" className={a.button} disabled={busy || (d.status === "ACTIVE" && d.activeAssignments > 0)} aria-label={`${d.status === "ACTIVE" ? "Retirar de la flota a" : "Volver a activar a"} ${d.displayName}`} onClick={async () => {
+                            if (d.status === "ACTIVE" && !(await askConfirm({ title: `¿Retirar a ${d.displayName} de tu flota?`, body: "Deja de recibir tus envíos; puede seguir con otras flotas.", ok: "Retirar", cancel: "Volver", danger: true }))) return;
                             void run(async () => { await updateDeliveryAdminDriverStatus(d.id, d.status === "ACTIVE" ? "INACTIVE" : "ACTIVE"); });
                           }}>{d.status === "ACTIVE" ? "Retirar" : "Activar"}</button>
                           <RowMenu label={`Más acciones de ${d.displayName}`} items={[
                             { label: "Editar datos", icon: "pencil", disabled: busy, onSelect: () => editDriver(d) },
-                            ...(d.passwordConfigured ? [{ label: "Nueva clave", icon: "eye" as const, disabled: busy, onSelect: () => {
-                              if (!window.confirm(`¿Generar una clave nueva para ${d.displayName}? Su sesión en el celular se cierra.`)) return;
+                            ...(d.passwordConfigured ? [{ label: "Nueva clave", icon: "eye" as const, disabled: busy, onSelect: async () => {
+                              if (!(await askNewKey(d.displayName, "Su sesión en el celular se cierra."))) return;
                               void run(async () => { const r = await resetDeliveryAdminDriverCredentials(d.id); setCredentials({ name: d.displayName, code: r.credentials.driverCode, password: r.credentials.temporaryPassword }); });
                             } }] : []),
                           ]} />
                         </div>
                       ) : (
                       <div className={s.rowActions}>
-                        <button type="button" className={a.button} disabled={busy} aria-label={`Nueva clave para ${d.displayName}`} onClick={() => {
-                          if (!window.confirm(`¿Generar una clave nueva para ${d.displayName}? Su sesión en el celular se cierra.`)) return;
+                        <button type="button" className={a.button} disabled={busy} aria-label={`Nueva clave para ${d.displayName}`} onClick={async () => {
+                          if (!(await askNewKey(d.displayName, "Su sesión en el celular se cierra."))) return;
                           void run(async () => { const r = await resetDeliveryAdminDriverCredentials(d.id); setCredentials({ name: d.displayName, code: r.credentials.driverCode, password: r.credentials.temporaryPassword }); });
                         }}>Nueva clave</button>
                         <RowMenu label={`Más acciones de ${d.displayName}`} items={[
@@ -328,7 +330,7 @@ export default function AdminTeam({ tab, onTab, isAdmin, hasDrivers, dineIn, cur
                       <div className={s.rowActions}>
                         <button type="button" className={a.button} disabled={busy} aria-label={`Reenviar la invitación a ${i.displayName}`} onClick={() => void run(async () => { await resendDriverInvitation(i.id); setNotice(`Reenviamos la invitación a ${i.displayName}.`); })}>Reenviar</button>
                         <RowMenu label={`Más acciones de la invitación a ${i.displayName}`} items={[
-                          { label: "Cancelar invitación", icon: "eyeOff", danger: true, disabled: busy, onSelect: () => { if (!window.confirm(`¿Cancelar la invitación a ${i.displayName}? Ya no podrá aceptarla.`)) return; void run(async () => { await cancelDriverInvitation(i.id); }); } },
+                          { label: "Cancelar invitación", icon: "eyeOff", danger: true, disabled: busy, onSelect: async () => { if (!(await askConfirm({ title: `¿Cancelar la invitación a ${i.displayName}?`, body: "Ya no podrá aceptarla.", ok: "Cancelar invitación", cancel: "Volver", danger: true }))) return; void run(async () => { await cancelDriverInvitation(i.id); }); } },
                         ]} />
                       </div>
                     </td>

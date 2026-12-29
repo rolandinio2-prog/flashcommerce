@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import ConfirmDialog from "./_shared/confirm-dialog";
 import NativeDeepLinks from "./_shared/native-deep-links";
 import NativeTextZoom from "./_shared/native-text-zoom";
 
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="es"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col"><NativeDeepLinks /><NativeTextZoom />{children}</body>
+      <body className="min-h-full flex flex-col"><NativeDeepLinks /><NativeTextZoom />{children}<ConfirmDialog /></body>
     </html>
   );
 }

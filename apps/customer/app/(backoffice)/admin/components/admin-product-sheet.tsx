@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { type CatalogCategory, FlashApiError, type GarmentColor, type GarmentGrid, type GarmentPhoto, getCatalogCategories, getProductSheet, type ProductPresentation, type ProductSheet, type ProductSheetChange, saveProductSheet } from "../../../../lib/flash-api";
+import { askConfirm } from "../../../_shared/confirm-dialog";
 import { formatMoney } from "../../../../lib/money";
 import { NavIcon } from "../../ops/components/ops-strip";
 import { FileButton, Icon, RowMenu } from "./admin-catalog-setup";
@@ -104,7 +105,7 @@ export default function AdminProductSheet({ productId, storeHref, guardRef, noti
   const changes = useMemo(() => (data && draft ? changesOf(data, draft) : {}), [data, draft]);
   const dirty = Object.keys(changes).length > 0;
   useEffect(() => {
-    guardRef.current = () => !dirty || window.confirm("¿Salir sin guardar? Perderás los cambios de este producto.");
+    guardRef.current = () => !dirty || askConfirm({ title: "¿Salir sin guardar?", body: "Perderás los cambios de este producto.", ok: "Salir sin guardar", cancel: "Seguir editando", danger: true });
     const warn = (e: BeforeUnloadEvent) => { if (dirty) e.preventDefault(); };
     window.addEventListener("beforeunload", warn);
     return () => { guardRef.current = null; window.removeEventListener("beforeunload", warn); };

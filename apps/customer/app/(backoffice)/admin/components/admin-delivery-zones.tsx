@@ -1,6 +1,7 @@
 "use client";
 
 import AdminFleetContract from "./admin-fleet-contract";
+import { askConfirm } from "../../../_shared/confirm-dialog";
 import { useEffect, useState } from "react";
 import {
   FlashApiError,
@@ -246,8 +247,8 @@ export default function AdminDeliveryZones({ onOpenLocation, onOpenPlan }: { onO
                   </button>
                   <RowMenu label={`Más acciones de la zona ${z.name}`} items={[
                     { label: "Editar", icon: "pencil", disabled: busy, onSelect: () => edit(z) },
-                    { label: "Eliminar", icon: "trash", danger: true, disabled: busy, onSelect: () => {
-                      if (window.confirm(`¿Eliminar la zona ${z.name}? Los clientes de esa zona dejarán de ver Delivery.`))
+                    { label: "Eliminar", icon: "trash", danger: true, disabled: busy, onSelect: async () => {
+                      if (await askConfirm({ title: `¿Eliminar la zona ${z.name}?`, body: "Los clientes de esa zona dejarán de ver Delivery.", ok: "Eliminar zona", cancel: "Volver", danger: true }))
                         void run(() => deleteStaffDeliveryZone(z.id), `Zona ${z.name} eliminada.`);
                     } },
                   ]} />

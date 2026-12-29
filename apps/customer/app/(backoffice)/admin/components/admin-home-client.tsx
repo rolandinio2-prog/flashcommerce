@@ -58,7 +58,9 @@ export default function AdminHomeClient() {
   const [shipTab, setShipTab] = useState<"city" | "national">("city");
   const phone = usePhone();
   // The open form says here whether it may be left without saving.
-  const guardRef = useRef<(() => boolean) | null>(null);
+  const guardRef = useRef<(() => true | Promise<boolean>) | null>(null);
+  // «Atrás» was already confirmed: the next popstate does not ask again.
+  const leaving = useRef(false);
   const address = useRef("");
   const [team, setTeam] = useState<TeamTab | null>(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("team") === "drivers" ? "drivers" : null));
 
@@ -94,8 +96,12 @@ export default function AdminHomeClient() {
   useEffect(() => {
     address.current = window.location.href;
     const back = () => {
-      if (guardRef.current && !guardRef.current()) {
+      const may = leaving.current || (guardRef.current?.() ?? true);
+      leaving.current = false;
+      if (may !== true) {
+        // The browser already moved: stay on the form while the person answers, and go back only if they leave.
         window.history.pushState(null, "", address.current);
+        void may.then((ok) => { if (ok) { leaving.current = true; window.history.back(); } });
         return;
       }
       address.current = window.location.href;
@@ -108,7 +114,11 @@ export default function AdminHomeClient() {
 
   const nav = useMemo(() => {
     const open = (section: Section | null, product: string | null) => {
-      if (guardRef.current && !guardRef.current()) return false;
+      const may = guardRef.current?.() ?? true;
+      if (may === true) show(section, product);
+      else void may.then((ok) => { if (ok) show(section, product); });
+    };
+    const show = (section: Section | null, product: string | null) => {
       const url = new URL(window.location.href);
       if (section) url.searchParams.set("section", section); else url.searchParams.delete("section");
       if (product) url.searchParams.set("product", product); else url.searchParams.delete("product");
@@ -116,11 +126,11 @@ export default function AdminHomeClient() {
       address.current = url.href;
       setSection(section);
       setProduct(product);
+      if (section && section !== "plan" && !product) setPlanDrivers(false);
       window.scrollTo(0, 0);
-      return true;
     };
     return {
-      go: (next: Section) => { if (open(next, null) && next !== "plan") setPlanDrivers(false); },
+      go: (next: Section) => { open(next, null); },
       toIndex: () => { open(null, null); },
       openProduct: (id: string | null) => { open("products", id); },
     };

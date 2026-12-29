@@ -99,7 +99,7 @@ export function RowMenu({ label, items }: { label: string; items: { label: strin
       {open && (
         <div ref={menu} className={s.menu} role="menu">
           {items.map((it) => (
-            <button key={it.label} type="button" role="menuitem" disabled={it.disabled} className={`${s.menuItem} ${it.danger ? s.menuDanger : ""}`} onClick={() => { setOpen(false); it.onSelect(); }}>
+            <button key={it.label} type="button" role="menuitem" disabled={it.disabled} className={`${s.menuItem} ${it.danger ? s.menuDanger : ""}`} onClick={() => { setOpen(false); button.current?.focus(); it.onSelect(); }}>
               <Icon name={it.icon} />{it.label}
             </button>
           ))}
@@ -190,8 +190,8 @@ export default function AdminCatalogSetup({ guardRef }: { guardRef: LeaveGuard }
     void run(async () => { for (let n = Math.abs(to - from); n > 0; n--) await updateCatalogCategory(id, { move: to < from ? "up" : "down" }); });
   }
   const current = list?.find((c) => c.id === picked) ?? list?.find((c) => c.active && c.productCount > 0) ?? list?.[0] ?? null;
-  function pick(id: string) {
-    if (id === current?.id || (guardRef.current && !guardRef.current())) return;
+  async function pick(id: string) {
+    if (id === current?.id || !(await (guardRef.current?.() ?? true))) return;
     setPicked(id);
     if (window.matchMedia("(max-width: 1179px)").matches) requestAnimationFrame(() => guide.current?.scrollIntoView({ block: "start" }));
   }
