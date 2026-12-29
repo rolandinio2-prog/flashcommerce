@@ -1,7 +1,6 @@
-import { MarketplaceOrders } from '../../components/marketplace-pages';
+import { redirect } from 'next/navigation';
 
-export const metadata = { title: 'Mis pedidos | FastPay', robots: { index: false, follow: false } };
-
+/** M7: orders belong to each store («Mis pedidos» there). Links saved before still open FastPay. */
 export default function Page() {
-  return <MarketplaceOrders />;
+  redirect('/tiendas');
 }

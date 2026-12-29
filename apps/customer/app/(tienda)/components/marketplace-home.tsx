@@ -14,7 +14,7 @@ const REELS = 12;
 
 /* M1 «Marketplace, inicio» (design/marketplace/fastpay-marketplace.pen: s8VQM computadora, Xt6TO celular),
    M4 vivos y subastas siempre visibles (B5FWv, cOZ86), M5 tiendas primero y «Así funciona» (IV4OL, dYrWD; sin vivos ni subastas UhTm5, NCS3s),
-   M6 fotos de Santa Cruz (GfNvP, arsBz). */
+   M6 fotos de Santa Cruz (GfNvP, arsBz), M7 sin «Mis pedidos» (b4s4J, wbCXi). */
 
 /** Up to this many stores get the wide card and need no «Ver todas». */
 const FEW_STORES = 3;
@@ -188,7 +188,7 @@ export default function MarketplaceHome({ stores, loadError, onRetry }: {
       </section>
       </main>
 
-      <MarketFooter photos />
+      <MarketFooter home />
     </div>
   );
 }

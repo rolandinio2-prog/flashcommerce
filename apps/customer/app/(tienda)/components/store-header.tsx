@@ -8,7 +8,7 @@ import { ShareStoreButton, StoreAuctionCard, StorePromotion } from "./store-extr
 import storeStyles from "./store-page.module.css";
 import { storeInitials } from "./customer-order-labels";
 import { Icon } from "./fp-icons";
-import { customStoreHost, storeSubdomainFromHost } from "../../../lib/store-host";
+import { customStoreHost } from "../../../lib/store-host";
 import type { StoreLayout } from "./store-desktop";
 import { StoreCardsPhotos } from "./store-cards";
 import type { Catalog } from "./flash-menu-client";
@@ -31,9 +31,16 @@ interface StoreHeaderProps {
  * reservation preorder / table QR notices. Moved unchanged out of FlashMenuClient (composition phase 7).
  */
 export const noSubscribe = () => () => {};
-/** Inside FastPay (app or app.fastpay.com.bo), not on the business's own address. False while rendering on the server. */
-export const insideFastPay = () =>
-  !storeSubdomainFromHost(window.location.host) && !customStoreHost(window.location.host);
+/** FastPay or a store's subdomain, not the business's own domain. */
+export const partOfFastPay = () => !customStoreHost(window.location.host);
+
+/**
+ * M7 «Volver a FastPay» (Uthhx, G1dtl): from a store's subdomain, /tiendas continues in FastPay (tiendas/layout.tsx).
+ * Not on a business's own domain, nor when ordering from a table QR.
+ */
+export function BackToFastPay({ className }: { className: string }) {
+  return <a href="/tiendas" className={className}><Icon name="arrowLeft" size={20} />Volver a FastPay</a>;
+}
 
 export default function StoreHeader({
   catalog,
@@ -46,9 +53,7 @@ export default function StoreHeader({
   tableContext,
   tableContextError,
 }: StoreHeaderProps) {
-  // Back to the store list, only when the customer came from it: not on the business's own address
-  // and not when ordering from a table QR.
-  const showBack = useSyncExternalStore(noSubscribe, insideFastPay, () => false) && !tableContext;
+  const showBack = useSyncExternalStore(noSubscribe, partOfFastPay, () => false) && !tableContext;
   const cards = layout === "TARJETAS";
   return (
     <header className={storeStyles.header}>
@@ -58,10 +63,7 @@ export default function StoreHeader({
       )}
       <div className={storeStyles.headerInner}>
         {showBack && !cards && (
-          // Design v3 "Tienda sin portada" Back Button: 44 px round button with the arrow only.
-          <a href="/tiendas" className={storeStyles.backToStores} aria-label="Volver a tiendas" title="Volver a tiendas">
-            <Icon name="back" size={20} />
-          </a>
+          <BackToFastPay className={storeStyles.backToStores} />
         )}
         {/* Design v3 "Store Identity": the store's logo next to its name; actions stay FastPay blue. */}
         <div className={cards ? storeStyles.cardsCover : storeStyles.plain}>

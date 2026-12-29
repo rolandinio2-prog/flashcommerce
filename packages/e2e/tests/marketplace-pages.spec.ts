@@ -1,11 +1,8 @@
-import { randomUUID } from 'node:crypto';
-
 import { expect, test } from '@playwright/test';
 
 import { liveBusiness } from '../support/live-fixture';
 import { env } from '../support/env';
 import { platformApi as api, platformLogin, withOperator } from '../support/platform-fixture';
-import { StaffFixture } from '../support/staff-fixture';
 
 /** M3: «Todos los vivos» drops an auction when its time is up, and a store without Live is not on air. */
 test('marketplace lives and stores: running auction, its end and the Live product', async ({ page, request }) => {
@@ -62,48 +59,49 @@ test('marketplace lives and stores: running auction, its end and the Live produc
   });
 });
 
-/** M3 «Mis pedidos»: an order that no longer exists is not a connection problem, and a damaged list hides nothing. */
-test('marketplace orders: empty, missing order, damaged list and no connection', async ({ page }) => {
-  const fixture = await StaffFixture.open();
-  const token = await fixture.latestTrackingToken();
-  await fixture.dispose();
-  test.skip(!token, 'the test branch has no orders');
+/** M7: the marketplace has no orders (each store has its own) and a store with a subdomain opens there. */
+test('marketplace: stores open at their own address and orders stay in each store', async ({ page, context }) => {
+  const branch = (code: string, open = true) => ({ code, name: code, open, liveNow: false, delivery: true, takeaway: true, cashOnDelivery: false, deliveryEta: null, deliveryFeeFrom: null, minimumOrder: null, pickupMinutes: null });
+  const store = (code: string, subdomain: string | null, branches: unknown[]) => ({ code, name: `Tienda ${code}`, subdomain, category: 'ROPA', logoUrl: null, coverUrl: null, brandColor: null, liveNow: false, branches });
+  const stores = [store('UNA', 'tienda-una', [branch('CENTRAL')]), store('DOS', 'tienda-dos', [branch('NORTE'), branch('SUR', false)]), store('SIN', null, [branch('CENTRAL')])];
+  const product = (tenantCode: string) => ({ productId: 'p-1', name: `Blusa ${tenantCode}`, tenantCode, tenantName: `Tienda ${tenantCode}`, branchCode: 'CENTRAL', price: 30, priceFrom: false, currency: 'BOB', imageUrl: null, categoryName: 'Blusas' });
+  // The FastPay hosts are served by the app under test: the links depend on the address of the page.
+  await context.route(/^https:\/\/(app|staging)\.fastpay\.com\.bo\//, async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith('/catalog/stores')) return route.fulfill({ json: { categories: ['ROPA'], stores } });
+    if (url.pathname.endsWith('/live/marketplace')) return route.fulfill({ json: { lives: [], auctions: [] } });
+    if (url.pathname.endsWith('/catalog/search')) return route.fulfill({ json: { query: 'blusa', stores: [], products: [product('UNA'), product('SIN')] } });
+    return route.fulfill({ response: await route.fetch({ url: `${env.baseUrl}${url.pathname}${url.search}` }) });
+  });
+  const open = (code: string) => page.getByRole('main').getByRole('link', { name: new RegExp(`Tienda ${code}`) });
 
-  await page.goto('/tiendas/pedidos');
-  await expect(page.getByText('Todavía no hiciste pedidos desde este navegador')).toBeVisible();
+  for (const [host, suffix] of [['app', ''], ['staging', '-staging']]) {
+    await page.goto(`https://${host}.fastpay.com.bo/tiendas`);
+    await expect(open('UNA')).toHaveAttribute('href', `https://tienda-una${suffix}.fastpay.com.bo/`);
+    await expect(open('DOS')).toHaveAttribute('href', `https://tienda-dos${suffix}.fastpay.com.bo/?branch=NORTE`);
+    await expect(open('SIN')).toHaveAttribute('href', '/tienda/SIN/CENTRAL');
+  }
+  await page.goto('https://app.fastpay.com.bo/tiendas/buscar?q=blusa');
+  await expect(page.getByRole('link', { name: /Blusa UNA/ })).toHaveAttribute('href', 'https://tienda-una.fastpay.com.bo/?branch=CENTRAL&producto=p-1');
+  await expect(page.getByRole('link', { name: /Blusa SIN/ })).toHaveAttribute('href', '/tienda/SIN/CENTRAL?producto=p-1');
 
-  const key = `flashcommerce.orderVault:v1:${env.tenantCode}:${env.branchCode}`;
-  const entry = (trackingToken: string, orderNumber: string) => ({ trackingToken, orderNumber, status: 'PENDING', paymentStatus: 'PENDING', orderType: 'TAKEAWAY', currency: 'BOB', total: 1.5, createdAt: new Date().toISOString(), savedAt: new Date().toISOString() });
-  await page.evaluate(([k, list]) => {
-    localStorage.setItem('flashcommerce.orderVault:v1:AAA:CENTRAL', '{damaged');
-    localStorage.setItem(k, list);
-  }, [key, JSON.stringify([entry(token!, '900001'), entry(randomUUID(), '900002')])]);
-  await page.reload();
-  const row = (n: string) => page.getByRole('listitem').filter({ hasText: `#${n}` });
-  await expect(row('900002')).toContainText('No disponible');
-  await expect(row('900002').getByRole('link')).toHaveCount(0);
-  await expect(row('900001').getByRole('link', { name: /Ver pedido/ })).toBeVisible();
-  await expect(page.getByText('No pudimos actualizar el estado')).toHaveCount(0);
-  // The fresh total is kept for the next visit and for the store's own list.
-  await expect.poll(() => page.evaluate((k) => (JSON.parse(localStorage.getItem(k)!) as { total: number }[])[0].total, key)).not.toBe(1.5);
+  // The installed app stays in FastPay's address: notices only work there.
+  await page.addInitScript(() => { (window as unknown as { Capacitor: unknown }).Capacitor = { isNativePlatform: () => true }; });
+  await page.goto('https://app.fastpay.com.bo/tiendas');
+  await expect(open('UNA')).toHaveAttribute('href', '/tienda/UNA/CENTRAL');
 
-  await page.route('**/orders/track/**', (r) => r.abort());
-  await page.reload();
-  await expect(page.getByText('No pudimos actualizar el estado')).toBeVisible();
-  await page.unroute('**/orders/track/**');
-  await page.getByRole('button', { name: 'Reintentar' }).click();
-  await expect(page.getByText('No pudimos actualizar el estado')).toHaveCount(0);
-
-  // The app's «Pedidos» tab reads the same list with the same names.
+  await expect(page.getByText('Tus pedidos están en la tienda donde compraste.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Mis pedidos' })).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/tiendas');
-  await page.getByRole('button', { name: 'Pedidos', exact: true }).click();
-  await expect(page.getByText('Pedido #900002')).toBeVisible();
-  await expect(page.getByText('No disponible')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('button')).toHaveText(['Inicio', 'Buscar', 'En vivo']);
+
+  // The old page still answers and opens the marketplace.
+  await page.goto('/tiendas/pedidos');
+  await expect(page).toHaveURL(/\/tiendas$/);
 });
 
-/** M1 home (Xt6TO / s8VQM) and the order rows (JrvCQ) with fixed data: layout, landmarks and retry. */
-test('marketplace home: one-row phone bar, landmarks, retry and aligned order rows', async ({ page }) => {
+/** M1 home (Xt6TO / s8VQM) with fixed data: layout, landmarks and retry. */
+test('marketplace home: one-row phone bar, landmarks and retry', async ({ page }) => {
   const store = (code: string, name: string, category: string) => ({
     code, name, category, logoUrl: null, coverUrl: null, brandColor: '#7B2D8E', liveNow: false,
     branches: [{ code: 'CENTRAL', name: 'Central', open: true, liveNow: false, delivery: true, takeaway: true, cashOnDelivery: false, deliveryEta: null, deliveryFeeFrom: null, minimumOrder: null, pickupMinutes: null }],
@@ -153,13 +151,12 @@ test('marketplace home: one-row phone bar, landmarks, retry and aligned order ro
   const how = page.getByRole('link', { name: 'Mira cómo funciona' });
   if (await how.count()) await expect(how.first()).toHaveAttribute('href', '/tiendas/como-comprar');
   const bar = page.getByRole('banner').first();
-  // With the FastPay account on, its button takes the place of «Mis pedidos» (the Pedidos tab is below).
   const account = await page.request.get('/api/v1/account/status');
   const accountsOn = account.ok() && ((await account.json()) as { phoneSignIn: boolean }).phoneSignIn;
   if (accountsOn) await expect(bar.getByRole('link', { name: 'Ingresar' })).toBeVisible();
   for (const width of [360, 375, 390]) {
     await page.setViewportSize({ width, height: 780 });
-    const tops = await Promise.all(['FastPay', accountsOn ? 'Ingresar' : 'Mis pedidos', 'Crear mi tienda'].map(async (name) => (await bar.getByRole('link', { name, exact: true }).boundingBox())!.y));
+    const tops = await Promise.all(['FastPay', ...(accountsOn ? ['Ingresar'] : []), 'Crear mi tienda'].map(async (name) => (await bar.getByRole('link', { name, exact: true }).boundingBox())!.y));
     expect(Math.max(...tops) - Math.min(...tops), `bar in one row at ${width}`).toBeLessThan(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   }
@@ -168,22 +165,11 @@ test('marketplace home: one-row phone bar, landmarks, retry and aligned order ro
     const entry = (n: string, total: number) => ({ trackingToken: `00000000-0000-4000-8000-00000000000${n}`, orderNumber: n, status: 'PENDING', paymentStatus: 'PENDING', orderType: 'TAKEAWAY', currency: 'BOB', total, createdAt: new Date().toISOString(), savedAt: new Date().toISOString() });
     localStorage.setItem('flashcommerce.orderVault:v1:AAA:CENTRAL', JSON.stringify([entry('1', 2450.5), entry('2', 8)]));
   });
-  await page.goto('/tiendas/pedidos');
-  const rows = page.getByRole('listitem').filter({ hasText: 'Pedido #' });
-  await expect(rows).toHaveCount(2);
-  for (let i = 0; i < 2; i += 1) {
-    const total = (await rows.nth(i).getByText(/^Bs /).boundingBox())!;
-    const button = (await rows.nth(i).getByRole('link').boundingBox())!;
-    expect(Math.abs(total.x + total.width - button.x - button.width), 'the total ends where the button ends').toBeLessThan(2);
-  }
-
-  // The home never shows an order, not even to who placed it; «Pedidos» does.
+  // The home never shows an order, not even to who placed it.
   await page.goto('/tiendas');
   await expect(card('Tienda B').first()).toBeVisible();
   await expect(page.getByText(/Pedido #/)).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Ver seguimiento' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Pedidos', exact: true }).click();
-  await expect(page.getByRole('region', { name: 'Pedido en curso' }).getByRole('link', { name: 'Ver seguimiento' })).toBeVisible();
 });
 
 test('M5: the buyer and store presentation pages explain lives and auctions', async ({ page }) => {

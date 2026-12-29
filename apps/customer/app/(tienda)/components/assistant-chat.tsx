@@ -151,7 +151,8 @@ function AssistantDialog({ store, onClose, onProduct }: { store: AssistantStore 
         try { localStorage.setItem(key, JSON.stringify(c)); } catch { /* the chat still works for this visit */ }
         setConv(c);
       }
-      const orders = readSavedOrders().filter((o) => !store || o.tenant === store.tenant).slice(0, 10).map((o) => o.trackingToken);
+      // M7: orders belong to each store; FastPay help tells where to find them.
+      const orders = !store ? [] : readSavedOrders().filter((o) => o.tenant === store.tenant).slice(0, 10).map((o) => o.trackingToken);
       merge(await sendMessage(c, body, orders, lastId));
     } catch (e) {
       setError(errorText(e));

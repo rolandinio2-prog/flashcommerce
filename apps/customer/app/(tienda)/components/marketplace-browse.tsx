@@ -7,8 +7,7 @@ import {
   type BusinessCategory, type MarketplaceLive, type MarketplaceSearch, type MarketplaceStore,
 } from '../../../lib/flash-api';
 import { formatMoney } from '../../../lib/money';
-import { storePath } from '../../../lib/store-wording';
-import { MarketBar, MarketFooter, MpIcon, RUBROS, SearchForm, StoreLogo, StoreRows, liveHref } from './marketplace-shared';
+import { MarketBar, MarketFooter, MpIcon, RUBROS, SearchForm, StoreLogo, StoreRows, liveHref, resultHref } from './marketplace-shared';
 import s from './marketplace.module.css';
 
 /* T6 «Buscar» (design/web/fastpay-web.pen: fEaAa computadora, qFCK0 celular, Q3cOd sin resultados). */
@@ -173,7 +172,7 @@ export default function MarketplaceBrowse({ query, rubro }: { query: string; rub
           <ul className={s.hits} aria-label="Tiendas encontradas">
             {hits.map((h) => (
               <li key={h.code} className={s.hit}>
-                <a className={s.hitStore} href={storePath(byCode.get(h.code)?.category, h.code, h.branchCode)}>
+                <a className={s.hitStore} href={resultHref(byCode.get(h.code), h.code, h.branchCode)}>
                   <StoreLogo name={h.name} logoUrl={h.logoUrl} color={byCode.get(h.code)?.brandColor} size={52} />
                   <span className={s.hitText}>
                     <span className={s.hitName}>{h.name}</span>
@@ -218,7 +217,7 @@ export default function MarketplaceBrowse({ query, rubro }: { query: string; rub
                 const branch = st?.branches.find((b) => b.code === p.branchCode);
                 return (
                   <li key={`${p.tenantCode}-${p.branchCode}-${p.productId}`}>
-                    <a className={s.product} href={`${storePath(st?.category, p.tenantCode, p.branchCode)}?producto=${encodeURIComponent(p.productId)}`}>
+                    <a className={s.product} href={resultHref(st, p.tenantCode, p.branchCode, p.productId)}>
                       <span className={s.productPhoto} style={p.imageUrl ? { backgroundImage: `url(${p.imageUrl})` } : undefined}>
                         {!p.imageUrl && <MpIcon name="bag" className={s.productPlaceholder} />}
                       </span>

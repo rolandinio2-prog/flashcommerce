@@ -172496,6 +172496,2532 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "Uthhx",
+          "x": 0,
+          "y": 1400,
+          "name": "Tienda en su dirección, con Volver a FastPay (computadora)",
+          "width": 1440,
+          "fill": "$blanco",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "eMCVi",
+              "name": "Barra",
+              "width": "fill_container",
+              "fill": "$blanco",
+              "gap": 24,
+              "padding": [
+                16,
+                112
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "XIZ2g",
+                  "name": "Volver a FastPay",
+                  "height": 48,
+                  "fill": "$fondo",
+                  "cornerRadius": 12,
+                  "gap": 8,
+                  "padding": [
+                    0,
+                    16
+                  ],
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "kn0YN",
+                      "name": "Ícono volver",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "arrow-left",
+                      "fill": "$tinta"
+                    },
+                    {
+                      "type": "text",
+                      "id": "jEJgw",
+                      "name": "Texto volver",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "600",
+                      "content": "Volver a FastPay"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "h7ONUW",
+                  "name": "Buscador",
+                  "width": 560,
+                  "height": 48,
+                  "fill": "$fondo",
+                  "cornerRadius": 12,
+                  "gap": 12,
+                  "padding": [
+                    0,
+                    16
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "AmnLG",
+                      "name": "Ícono buscar",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "search",
+                      "fill": "$piedra"
+                    },
+                    {
+                      "type": "text",
+                      "id": "DqX9B",
+                      "name": "Texto buscar",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 15,
+                      "fontWeight": "400",
+                      "content": "Buscar en la tienda"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "D4EqT",
+                  "name": "Pedidos",
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "hkxoU",
+                      "name": "Mis pedidos",
+                      "height": 48,
+                      "fill": "$fondo",
+                      "cornerRadius": 12,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        16
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "fVoYz",
+                          "name": "Ícono pedidos",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "receipt-text",
+                          "fill": "$tinta"
+                        },
+                        {
+                          "type": "text",
+                          "id": "QeyEe",
+                          "name": "Texto Mis pedidos",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 15,
+                          "fontWeight": "600",
+                          "content": "Mis pedidos"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "A8Kxo",
+              "name": "Zona portada",
+              "width": "fill_container",
+              "padding": [
+                0,
+                112
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "H1tfG",
+                  "name": "Portada sin foto",
+                  "width": "fill_container",
+                  "fill": "$primario-suave",
+                  "cornerRadius": 20,
+                  "gap": 28,
+                  "padding": [
+                    28,
+                    40
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "BABZA",
+                      "name": "Marca",
+                      "width": "fill_container",
+                      "gap": 20,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "hmoL5",
+                          "name": "Logo",
+                          "width": 88,
+                          "height": 88,
+                          "fill": [
+                            "$blanco",
+                            {
+                              "type": "image",
+                              "enabled": true,
+                              "url": "images/lisbeth-logo.webp",
+                              "mode": "contain"
+                            }
+                          ],
+                          "cornerRadius": 14
+                        },
+                        {
+                          "type": "frame",
+                          "id": "c3QTC",
+                          "name": "Nombre y sucursal",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 2,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "H3qh8",
+                              "name": "Nombre",
+                              "fill": "$tinta",
+                              "fontFamily": "$font",
+                              "fontSize": 32,
+                              "fontWeight": "700",
+                              "content": "Boutique Lisbeth"
+                            },
+                            {
+                              "type": "text",
+                              "id": "ClWCr",
+                              "name": "Sucursal",
+                              "fill": "$piedra",
+                              "fontFamily": "$font",
+                              "fontSize": 16,
+                              "fontWeight": "400",
+                              "content": "Sucursal Central"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "R4OFd",
+                      "name": "Datos",
+                      "layout": "vertical",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Lf4Lr",
+                          "name": "Fila de datos 1",
+                          "gap": 12,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "ICg40",
+                              "name": "Dato Recibiendo pedidos",
+                              "width": 166,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "XDp1R",
+                                  "name": "Ícono Recibiendo pedidos",
+                                  "width": 18,
+                                  "height": 18,
+                                  "library": "lucide",
+                                  "icon": "circle-check",
+                                  "fill": "$ok"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "I9QNOq",
+                                  "name": "Texto Recibiendo pedidos",
+                                  "fill": "$ok",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "500",
+                                  "content": "Recibiendo pedidos"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "w8G6a",
+                              "name": "Dato Envío en 15–30 min",
+                              "width": 166,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "XbBCk",
+                                  "name": "Ícono Envío en 15–30 min",
+                                  "width": 18,
+                                  "height": 18,
+                                  "library": "lucide",
+                                  "icon": "timer",
+                                  "fill": "$piedra"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "H3sZR",
+                                  "name": "Texto Envío en 15–30 min",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "500",
+                                  "content": "Envío en 15–30 min"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "PFrRg",
+                              "name": "Dato Envío desde Bs 3",
+                              "width": 190,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "rcQnP",
+                                  "name": "Ícono Envío desde Bs 3",
+                                  "width": 18,
+                                  "height": 18,
+                                  "library": "lucide",
+                                  "icon": "bike",
+                                  "fill": "$piedra"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "HNGoF",
+                                  "name": "Texto Envío desde Bs 3",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "500",
+                                  "content": "Envío desde Bs 3"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ZG4Y5",
+                          "name": "Fila de datos 2",
+                          "gap": 12,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "c4gYpm",
+                              "name": "Dato Mínimo Bs 10",
+                              "width": 166,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "GExHd",
+                                  "name": "Ícono Mínimo Bs 10",
+                                  "width": 18,
+                                  "height": 18,
+                                  "library": "lucide",
+                                  "icon": "shopping-bag",
+                                  "fill": "$piedra"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "H7Uma",
+                                  "name": "Texto Mínimo Bs 10",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "500",
+                                  "content": "Mínimo Bs 10"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "ea7uu",
+                              "name": "Dato Retiro en 20 min",
+                              "width": 166,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "VVDRw",
+                                  "name": "Ícono Retiro en 20 min",
+                                  "width": 18,
+                                  "height": 18,
+                                  "library": "lucide",
+                                  "icon": "store",
+                                  "fill": "$piedra"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "U3H5XR",
+                                  "name": "Texto Retiro en 20 min",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "500",
+                                  "content": "Retiro en 20 min"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "cwMbT",
+                              "name": "Dato QR o efectivo al recibir",
+                              "width": 190,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "icon",
+                                  "id": "OjqM3",
+                                  "name": "Ícono QR o efectivo al recibir",
+                                  "width": 18,
+                                  "height": 18,
+                                  "library": "lucide",
+                                  "icon": "qr-code",
+                                  "fill": "$piedra"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "Wk5dG",
+                                  "name": "Texto QR o efectivo al recibir",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "500",
+                                  "content": "QR o efectivo al recibir"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Q6kTMh",
+                      "name": "Compartir",
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        18
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "ymGzu",
+                          "name": "Ícono share-2",
+                          "width": 18,
+                          "height": 18,
+                          "library": "lucide",
+                          "icon": "share-2",
+                          "fill": "$tinta"
+                        },
+                        {
+                          "type": "text",
+                          "id": "vMo6X",
+                          "name": "Texto Compartir",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "Compartir"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "JHxck",
+              "name": "Categorías",
+              "width": "fill_container",
+              "gap": 12,
+              "padding": [
+                20,
+                112
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "JzKUq",
+                  "name": "Categoría Todo",
+                  "height": 44,
+                  "fill": "$tinta",
+                  "cornerRadius": 12,
+                  "padding": [
+                    0,
+                    18
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "G8rhA",
+                      "name": "Texto Todo",
+                      "fill": "$blanco",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "content": "Todo"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "rV8a8",
+                  "name": "Categoría Pantalones",
+                  "height": 44,
+                  "fill": "$fondo",
+                  "cornerRadius": 12,
+                  "padding": [
+                    0,
+                    18
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "yIGTG",
+                      "name": "Texto Pantalones",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "500",
+                      "content": "Pantalones"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ePlfU",
+                  "name": "Categoría Blusas",
+                  "height": 44,
+                  "fill": "$fondo",
+                  "cornerRadius": 12,
+                  "padding": [
+                    0,
+                    18
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "z3mc5H",
+                      "name": "Texto Blusas",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "500",
+                      "content": "Blusas"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "o9Yez",
+                  "name": "Categoría Shorts",
+                  "height": 44,
+                  "fill": "$fondo",
+                  "cornerRadius": 12,
+                  "padding": [
+                    0,
+                    18
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "tmp9d",
+                      "name": "Texto Shorts",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "500",
+                      "content": "Shorts"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "kS0Hq",
+              "name": "Productos",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 20,
+              "padding": [
+                16,
+                112,
+                48,
+                112
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "W5KghZ",
+                  "name": "Título productos",
+                  "fill": "$tinta",
+                  "fontFamily": "$font",
+                  "fontSize": 28,
+                  "fontWeight": "700",
+                  "content": "Todos los productos"
+                },
+                {
+                  "type": "frame",
+                  "id": "gtaJk",
+                  "name": "Fila de productos",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "aaXQ2",
+                      "name": "Tarjeta Pantalón",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Q2wLdn",
+                          "name": "Foto Pantalón",
+                          "width": "fill_container",
+                          "height": 340,
+                          "fill": [
+                            "$fondo",
+                            {
+                              "type": "image",
+                              "enabled": true,
+                              "url": "images/lisbeth-pantalon.webp",
+                              "mode": "cover",
+                              "blendMode": "multiply"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "Xasqh",
+                          "name": "Detalle Pantalón",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 12,
+                          "padding": 16,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "u1suac",
+                              "name": "Textos Pantalón",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "A7dag",
+                                  "name": "Nombre Pantalón",
+                                  "width": "fill_container",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 16,
+                                  "fontWeight": "600",
+                                  "content": "Pantalón",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "yEOhi",
+                                  "name": "Descripción Pantalón",
+                                  "width": "fill_container",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "400",
+                                  "content": "Pantalón talla M",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "idxdI",
+                              "name": "Aviso Pantalón",
+                              "width": "fill_container",
+                              "height": 20,
+                              "alignItems": "center"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "i0wqDN",
+                              "name": "Precio y agregar Pantalón",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "iP7ma",
+                                  "name": "Precio Pantalón",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 18,
+                                  "fontWeight": "700",
+                                  "content": "Bs 45"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "JMTXc",
+                                  "name": "Agregar Pantalón",
+                                  "width": 44,
+                                  "height": 44,
+                                  "fill": "$primario-suave",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "JRlQ6",
+                                      "name": "Ícono plus",
+                                      "width": 22,
+                                      "height": 22,
+                                      "library": "lucide",
+                                      "icon": "plus",
+                                      "fill": "$primario-texto"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Qzyxx",
+                      "name": "Tarjeta Blusa",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "mKO5N",
+                          "name": "Foto Blusa",
+                          "width": "fill_container",
+                          "height": 340,
+                          "fill": [
+                            "$fondo",
+                            {
+                              "type": "image",
+                              "enabled": true,
+                              "url": "images/lisbeth-blusa.webp",
+                              "mode": "cover",
+                              "blendMode": "multiply"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ruzEu",
+                          "name": "Detalle Blusa",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 12,
+                          "padding": 16,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "qrDwY",
+                              "name": "Textos Blusa",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "e5xYOl",
+                                  "name": "Nombre Blusa",
+                                  "width": "fill_container",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 16,
+                                  "fontWeight": "600",
+                                  "content": "Blusa",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "t6BIZ",
+                                  "name": "Descripción Blusa",
+                                  "width": "fill_container",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "400",
+                                  "content": "Blusa lista para la venta",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "j9PiNH",
+                              "name": "Aviso Blusa",
+                              "width": "fill_container",
+                              "height": 20,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "CiU0N",
+                                  "name": "Quedan Blusa",
+                                  "fill": "$primario-texto",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "600",
+                                  "content": "Quedan 3"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "VQJUj",
+                              "name": "Precio y agregar Blusa",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "ZHb8j",
+                                  "name": "Precio Blusa",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 18,
+                                  "fontWeight": "700",
+                                  "content": "Bs 30"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "KeCMB",
+                                  "name": "Agregar Blusa",
+                                  "width": 44,
+                                  "height": 44,
+                                  "fill": "$primario-suave",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "XaYoC",
+                                      "name": "Ícono plus",
+                                      "width": 22,
+                                      "height": 22,
+                                      "library": "lucide",
+                                      "icon": "plus",
+                                      "fill": "$primario-texto"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "qEFPo",
+                      "name": "Tarjeta Shorts",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "N6SBbZ",
+                          "name": "Foto Shorts",
+                          "width": "fill_container",
+                          "height": 340,
+                          "fill": [
+                            "$fondo",
+                            {
+                              "type": "image",
+                              "enabled": true,
+                              "url": "images/lisbeth-shorts.webp",
+                              "mode": "cover",
+                              "blendMode": "multiply"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "RHlwe",
+                          "name": "Detalle Shorts",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 12,
+                          "padding": 16,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "AT9OK",
+                              "name": "Textos Shorts",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "cSkkp",
+                                  "name": "Nombre Shorts",
+                                  "width": "fill_container",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 16,
+                                  "fontWeight": "600",
+                                  "content": "Shorts",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "ZV2C0",
+                                  "name": "Descripción Shorts",
+                                  "width": "fill_container",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "400",
+                                  "content": "Diferentes tallas",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "aj43g",
+                              "name": "Aviso Shorts",
+                              "width": "fill_container",
+                              "height": 20,
+                              "alignItems": "center"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "oprpU",
+                              "name": "Precio y agregar Shorts",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "hL38W",
+                                  "name": "Precio Shorts",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 18,
+                                  "fontWeight": "700",
+                                  "content": "Bs 35"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "XJfzk",
+                                  "name": "Agregar Shorts",
+                                  "width": 44,
+                                  "height": 44,
+                                  "fill": "$primario-suave",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "l1WQN",
+                                      "name": "Ícono plus",
+                                      "width": 22,
+                                      "height": 22,
+                                      "library": "lucide",
+                                      "icon": "plus",
+                                      "fill": "$primario-texto"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "rYx5t",
+                      "name": "Tarjeta Jean mom fit",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Z5jA8X",
+                          "name": "Foto Jean mom fit",
+                          "width": "fill_container",
+                          "height": 340,
+                          "fill": [
+                            "$fondo",
+                            {
+                              "type": "image",
+                              "enabled": true,
+                              "url": "https://images.unsplash.com/photo-1779406165472-07e8e32c3be4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+                              "mode": "cover"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "O1nOZA",
+                          "name": "Detalle Jean mom fit",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 12,
+                          "padding": 16,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "MtdAi",
+                              "name": "Textos Jean mom fit",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "p6gcP0",
+                                  "name": "Nombre Jean mom fit",
+                                  "width": "fill_container",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 16,
+                                  "fontWeight": "600",
+                                  "content": "Jean mom fit",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "UMDiw",
+                                  "name": "Descripción Jean mom fit",
+                                  "width": "fill_container",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "400",
+                                  "content": "Tallas 36 a 44",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "j2RSt",
+                              "name": "Aviso Jean mom fit",
+                              "width": "fill_container",
+                              "height": 20,
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "r37v5",
+                                  "name": "Color Celeste",
+                                  "width": 18,
+                                  "height": 18,
+                                  "stroke": "$piedra",
+                                  "strokeWidth": 1,
+                                  "strokeAlignment": "inner",
+                                  "fill": "#9DB9D6"
+                                },
+                                {
+                                  "type": "ellipse",
+                                  "id": "T8ZUq",
+                                  "name": "Color Azul oscuro",
+                                  "width": 18,
+                                  "height": 18,
+                                  "stroke": "$piedra",
+                                  "strokeWidth": 1,
+                                  "strokeAlignment": "inner",
+                                  "fill": "#2F3E5C"
+                                },
+                                {
+                                  "type": "ellipse",
+                                  "id": "Jo8Uw",
+                                  "name": "Color Negro",
+                                  "width": 18,
+                                  "height": 18,
+                                  "stroke": "$piedra",
+                                  "strokeWidth": 1,
+                                  "strokeAlignment": "inner",
+                                  "fill": "#1E1E1E"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "jQU1n",
+                              "name": "Precio y agregar Jean mom fit",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "u7DI5Q",
+                                  "name": "Precio Jean mom fit",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 18,
+                                  "fontWeight": "700",
+                                  "content": "Bs 180"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "LKp4x",
+                                  "name": "Agregar Jean mom fit",
+                                  "width": 44,
+                                  "height": 44,
+                                  "fill": "$primario-suave",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "sefGT",
+                                      "name": "Ícono plus",
+                                      "width": 22,
+                                      "height": 22,
+                                      "library": "lucide",
+                                      "icon": "plus",
+                                      "fill": "$primario-texto"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Y62dDi",
+              "name": "Pie",
+              "width": "fill_container",
+              "padding": [
+                0,
+                112,
+                56,
+                112
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Y3xvtZ",
+                  "name": "Mis pedidos",
+                  "width": "fill_container",
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": "$blanco",
+                  "cornerRadius": 14,
+                  "gap": 12,
+                  "padding": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "r7rKSD",
+                      "name": "Ícono receipt-text",
+                      "width": 24,
+                      "height": 24,
+                      "library": "lucide",
+                      "icon": "receipt-text",
+                      "fill": "$primario-texto"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "jIK4t",
+                      "name": "Textos mis pedidos",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "iycZB",
+                          "name": "Título mis pedidos",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "content": "Mis pedidos"
+                        },
+                        {
+                          "type": "text",
+                          "id": "lX7oZ",
+                          "name": "Ayuda mis pedidos",
+                          "width": "fill_container",
+                          "fill": "$piedra",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "400",
+                          "content": "Recupéralos con tu número y tu código",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "icon",
+                      "id": "f10cn9",
+                      "name": "Ícono chevron-right",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "chevron-right",
+                      "fill": "$piedra"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "G1dtl",
+          "x": 1540,
+          "y": 1400,
+          "name": "Tienda en su dirección, con Volver a FastPay (celular)",
+          "width": 390,
+          "fill": "$blanco",
+          "layout": "vertical",
+          "clip": true,
+          "children": [
+            {
+              "type": "frame",
+              "id": "tUOMO",
+              "name": "Fila volver",
+              "width": "fill_container",
+              "fill": "$blanco",
+              "padding": [
+                4,
+                16,
+                0,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "MbsbO",
+                  "name": "Volver a FastPay",
+                  "height": 44,
+                  "gap": 8,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "xenHG",
+                      "name": "Ícono volver",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "arrow-left",
+                      "fill": "$tinta"
+                    },
+                    {
+                      "type": "text",
+                      "id": "b9qsU",
+                      "name": "Texto volver",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "content": "Volver a FastPay"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Na6gC",
+              "name": "Barra",
+              "width": "fill_container",
+              "fill": "$blanco",
+              "gap": 8,
+              "padding": [
+                4,
+                16,
+                12,
+                16
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "SVYOV",
+                  "name": "Buscador",
+                  "width": "fill_container",
+                  "height": 44,
+                  "fill": "$fondo",
+                  "cornerRadius": 12,
+                  "gap": 10,
+                  "padding": [
+                    0,
+                    14
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "CmMpS",
+                      "name": "Ícono buscar",
+                      "width": 18,
+                      "height": 18,
+                      "library": "lucide",
+                      "icon": "search",
+                      "fill": "$piedra"
+                    },
+                    {
+                      "type": "text",
+                      "id": "UwkYr",
+                      "name": "Texto buscar",
+                      "fill": "$piedra",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "400",
+                      "content": "Buscar en la tienda"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "lDYij",
+                  "name": "Mis pedidos",
+                  "width": 56,
+                  "height": 44,
+                  "layout": "vertical",
+                  "gap": 2,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "epyoE",
+                      "name": "Ícono pedidos",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "receipt-text",
+                      "fill": "$tinta"
+                    },
+                    {
+                      "type": "text",
+                      "id": "TsB7l",
+                      "name": "Texto Pedidos",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "content": "Pedidos"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "G3kKy",
+              "name": "Identidad",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 16,
+              "padding": [
+                8,
+                16,
+                16,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "HbgvD",
+                  "name": "Marca",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "H9F5i",
+                      "name": "Logo",
+                      "width": 56,
+                      "height": 56,
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": [
+                        "$blanco",
+                        {
+                          "type": "image",
+                          "enabled": true,
+                          "url": "images/lisbeth-logo.webp",
+                          "mode": "contain"
+                        }
+                      ],
+                      "cornerRadius": 14
+                    },
+                    {
+                      "type": "frame",
+                      "id": "o0twhr",
+                      "name": "Nombre y sucursal",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Hdr0q",
+                          "name": "Nombre",
+                          "width": "fill_container",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 20,
+                          "fontWeight": "700",
+                          "content": "Boutique Lisbeth",
+                          "textGrowth": "fixed-width"
+                        },
+                        {
+                          "type": "text",
+                          "id": "OqlgO",
+                          "name": "Sucursal",
+                          "fill": "$piedra",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "400",
+                          "content": "Sucursal Central"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "VjRBG",
+                      "name": "Compartir",
+                      "width": 44,
+                      "height": 44,
+                      "fill": "$fondo",
+                      "cornerRadius": 22,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "XNOH1",
+                          "name": "Ícono share-2",
+                          "width": 20,
+                          "height": 20,
+                          "library": "lucide",
+                          "icon": "share-2",
+                          "fill": "$tinta"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "qMs8Q",
+                  "name": "Datos",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 10,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "QK9OS",
+                      "name": "Fila de datos 1",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "k55xZ",
+                          "name": "Dato Recibiendo pedidos",
+                          "width": 163,
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "Vsibo",
+                              "name": "Ícono Recibiendo pedidos",
+                              "width": 18,
+                              "height": 18,
+                              "library": "lucide",
+                              "icon": "circle-check",
+                              "fill": "$ok"
+                            },
+                            {
+                              "type": "text",
+                              "id": "tDxll",
+                              "name": "Texto Recibiendo pedidos",
+                              "fill": "$ok",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "Recibiendo pedidos"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "znC6f",
+                          "name": "Dato Envío en 15–30 min",
+                          "width": 183,
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "rJPL4",
+                              "name": "Ícono Envío en 15–30 min",
+                              "width": 18,
+                              "height": 18,
+                              "library": "lucide",
+                              "icon": "timer",
+                              "fill": "$piedra"
+                            },
+                            {
+                              "type": "text",
+                              "id": "jkKvn",
+                              "name": "Texto Envío en 15–30 min",
+                              "fill": "$tinta",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "Envío en 15–30 min"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Fct4X",
+                      "name": "Fila de datos 2",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "F6dgy",
+                          "name": "Dato Envío desde Bs 3",
+                          "width": 163,
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "AcoYT",
+                              "name": "Ícono Envío desde Bs 3",
+                              "width": 18,
+                              "height": 18,
+                              "library": "lucide",
+                              "icon": "bike",
+                              "fill": "$piedra"
+                            },
+                            {
+                              "type": "text",
+                              "id": "O4H9f",
+                              "name": "Texto Envío desde Bs 3",
+                              "fill": "$tinta",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "Envío desde Bs 3"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "d9QvG5",
+                          "name": "Dato Mínimo Bs 10",
+                          "width": 183,
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "k69av2",
+                              "name": "Ícono Mínimo Bs 10",
+                              "width": 18,
+                              "height": 18,
+                              "library": "lucide",
+                              "icon": "shopping-bag",
+                              "fill": "$piedra"
+                            },
+                            {
+                              "type": "text",
+                              "id": "l5OkHO",
+                              "name": "Texto Mínimo Bs 10",
+                              "fill": "$tinta",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "Mínimo Bs 10"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "yhHTq",
+                      "name": "Fila de datos 3",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "b0NkXp",
+                          "name": "Dato Retiro en 20 min",
+                          "width": 163,
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "L80WvD",
+                              "name": "Ícono Retiro en 20 min",
+                              "width": 18,
+                              "height": 18,
+                              "library": "lucide",
+                              "icon": "store",
+                              "fill": "$piedra"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Jm5Yv",
+                              "name": "Texto Retiro en 20 min",
+                              "fill": "$tinta",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "Retiro en 20 min"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "q7vHk",
+                          "name": "Dato QR o efectivo al recibir",
+                          "width": 183,
+                          "gap": 8,
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "X2h2wT",
+                              "name": "Ícono QR o efectivo al recibir",
+                              "width": 18,
+                              "height": 18,
+                              "library": "lucide",
+                              "icon": "qr-code",
+                              "fill": "$piedra"
+                            },
+                            {
+                              "type": "text",
+                              "id": "mIXjB",
+                              "name": "Texto QR o efectivo al recibir",
+                              "fill": "$tinta",
+                              "fontFamily": "$font",
+                              "fontSize": 13,
+                              "fontWeight": "500",
+                              "content": "QR o efectivo al recibir"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "yMug5",
+              "name": "Categorías",
+              "width": "fill_container",
+              "stroke": "$linea",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "gap": 8,
+              "padding": [
+                0,
+                16,
+                16,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "CtIt5",
+                  "name": "Categoría Todo",
+                  "height": 44,
+                  "fill": "$tinta",
+                  "cornerRadius": 12,
+                  "padding": [
+                    0,
+                    14
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "O9mihY",
+                      "name": "Texto Todo",
+                      "fill": "$blanco",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "600",
+                      "content": "Todo"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "L4BgeD",
+                  "name": "Categoría Pantalones",
+                  "height": 44,
+                  "fill": "$fondo",
+                  "cornerRadius": 12,
+                  "padding": [
+                    0,
+                    14
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "vMNxG",
+                      "name": "Texto Pantalones",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "500",
+                      "content": "Pantalones"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Nxw7g",
+                  "name": "Categoría Blusas",
+                  "height": 44,
+                  "fill": "$fondo",
+                  "cornerRadius": 12,
+                  "padding": [
+                    0,
+                    14
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "TGMT7",
+                      "name": "Texto Blusas",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "500",
+                      "content": "Blusas"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "t26Ug",
+                  "name": "Categoría Shorts",
+                  "height": 44,
+                  "fill": "$fondo",
+                  "cornerRadius": 12,
+                  "padding": [
+                    0,
+                    14
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "MoXQo",
+                      "name": "Texto Shorts",
+                      "fill": "$tinta",
+                      "fontFamily": "$font",
+                      "fontSize": 14,
+                      "fontWeight": "500",
+                      "content": "Shorts"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Cxorx",
+              "name": "Productos",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                20,
+                16,
+                24,
+                16
+              ],
+              "children": [
+                {
+                  "type": "text",
+                  "id": "vesRh",
+                  "name": "Título productos",
+                  "fill": "$tinta",
+                  "fontFamily": "$font",
+                  "fontSize": 20,
+                  "fontWeight": "700",
+                  "content": "Todos los productos"
+                },
+                {
+                  "type": "frame",
+                  "id": "x7v8zt",
+                  "name": "Fila 1",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "lmvKJ",
+                      "name": "Tarjeta Pantalón",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "BVq9p",
+                          "name": "Foto Pantalón",
+                          "width": "fill_container",
+                          "height": 232,
+                          "fill": [
+                            "$fondo",
+                            {
+                              "type": "image",
+                              "enabled": true,
+                              "url": "images/lisbeth-pantalon.webp",
+                              "mode": "cover",
+                              "blendMode": "multiply"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "hiItu",
+                          "name": "Detalle Pantalón",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "padding": 12,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "tg5pg",
+                              "name": "Textos Pantalón",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "aiUI6",
+                                  "name": "Nombre Pantalón",
+                                  "width": "fill_container",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "600",
+                                  "content": "Pantalón",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "YhGnz",
+                                  "name": "Descripción Pantalón",
+                                  "width": "fill_container",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "400",
+                                  "content": "Pantalón talla M",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "rTrtp",
+                              "name": "Aviso Pantalón",
+                              "width": "fill_container",
+                              "height": 20,
+                              "alignItems": "center"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "moICV",
+                              "name": "Precio y agregar Pantalón",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "rPeBk",
+                                  "name": "Precio Pantalón",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 16,
+                                  "fontWeight": "700",
+                                  "content": "Bs 45"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "y9FTz",
+                                  "name": "Agregar Pantalón",
+                                  "width": 44,
+                                  "height": 44,
+                                  "fill": "$primario-suave",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "X7n9Nh",
+                                      "name": "Ícono plus",
+                                      "width": 22,
+                                      "height": 22,
+                                      "library": "lucide",
+                                      "icon": "plus",
+                                      "fill": "$primario-texto"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "fjoXb",
+                      "name": "Tarjeta Blusa",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "xYdQQ",
+                          "name": "Foto Blusa",
+                          "width": "fill_container",
+                          "height": 232,
+                          "fill": [
+                            "$fondo",
+                            {
+                              "type": "image",
+                              "enabled": true,
+                              "url": "images/lisbeth-blusa.webp",
+                              "mode": "cover",
+                              "blendMode": "multiply"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "zgCWX",
+                          "name": "Detalle Blusa",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "padding": 12,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "R9BqZ",
+                              "name": "Textos Blusa",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "RihKb",
+                                  "name": "Nombre Blusa",
+                                  "width": "fill_container",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "600",
+                                  "content": "Blusa",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "C1qnTt",
+                                  "name": "Descripción Blusa",
+                                  "width": "fill_container",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "400",
+                                  "content": "Blusa lista para la venta",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "GV5JR",
+                              "name": "Aviso Blusa",
+                              "width": "fill_container",
+                              "height": 20,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "poRzC",
+                                  "name": "Quedan Blusa",
+                                  "fill": "$primario-texto",
+                                  "fontFamily": "$font",
+                                  "fontSize": 13,
+                                  "fontWeight": "600",
+                                  "content": "Quedan 3"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "z6w3t",
+                              "name": "Precio y agregar Blusa",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "F0HKOX",
+                                  "name": "Precio Blusa",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 16,
+                                  "fontWeight": "700",
+                                  "content": "Bs 30"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "O7QeLq",
+                                  "name": "Agregar Blusa",
+                                  "width": 44,
+                                  "height": 44,
+                                  "fill": "$primario-suave",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "sazdD",
+                                      "name": "Ícono plus",
+                                      "width": 22,
+                                      "height": 22,
+                                      "library": "lucide",
+                                      "icon": "plus",
+                                      "fill": "$primario-texto"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ua3zB",
+                  "name": "Fila 2",
+                  "width": "fill_container",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "i474n",
+                      "name": "Tarjeta Shorts",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "iRBBu",
+                          "name": "Foto Shorts",
+                          "width": "fill_container",
+                          "height": 232,
+                          "fill": [
+                            "$fondo",
+                            {
+                              "type": "image",
+                              "enabled": true,
+                              "url": "images/lisbeth-shorts.webp",
+                              "mode": "cover",
+                              "blendMode": "multiply"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "yVo9x",
+                          "name": "Detalle Shorts",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "padding": 12,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "ItOFQ",
+                              "name": "Textos Shorts",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "wQgHw",
+                                  "name": "Nombre Shorts",
+                                  "width": "fill_container",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "600",
+                                  "content": "Shorts",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "o4112b",
+                                  "name": "Descripción Shorts",
+                                  "width": "fill_container",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "400",
+                                  "content": "Diferentes tallas",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Mbdoy",
+                              "name": "Aviso Shorts",
+                              "width": "fill_container",
+                              "height": 20,
+                              "alignItems": "center"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "LAzcT",
+                              "name": "Precio y agregar Shorts",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "iNoM9",
+                                  "name": "Precio Shorts",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 16,
+                                  "fontWeight": "700",
+                                  "content": "Bs 35"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "YjQWV",
+                                  "name": "Agregar Shorts",
+                                  "width": 44,
+                                  "height": 44,
+                                  "fill": "$primario-suave",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "JfZ0Y",
+                                      "name": "Ícono plus",
+                                      "width": 22,
+                                      "height": 22,
+                                      "library": "lucide",
+                                      "icon": "plus",
+                                      "fill": "$primario-texto"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "m7oMG0",
+                      "name": "Tarjeta Jean mom fit",
+                      "width": "fill_container",
+                      "stroke": "$linea",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "fill": "$blanco",
+                      "cornerRadius": 14,
+                      "layout": "vertical",
+                      "clip": true,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "o4Z48",
+                          "name": "Foto Jean mom fit",
+                          "width": "fill_container",
+                          "height": 232,
+                          "fill": [
+                            "$fondo",
+                            {
+                              "type": "image",
+                              "enabled": true,
+                              "url": "https://images.unsplash.com/photo-1779406165472-07e8e32c3be4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+                              "mode": "cover"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "V5Vbf",
+                          "name": "Detalle Jean mom fit",
+                          "width": "fill_container",
+                          "layout": "vertical",
+                          "gap": 8,
+                          "padding": 12,
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "aorBr",
+                              "name": "Textos Jean mom fit",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 2,
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "VxnCi",
+                                  "name": "Nombre Jean mom fit",
+                                  "width": "fill_container",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 14,
+                                  "fontWeight": "600",
+                                  "content": "Jean mom fit",
+                                  "textGrowth": "fixed-width"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "oXjK4",
+                                  "name": "Descripción Jean mom fit",
+                                  "width": "fill_container",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "400",
+                                  "content": "Tallas 36 a 44",
+                                  "textGrowth": "fixed-width"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "fqHH4",
+                              "name": "Aviso Jean mom fit",
+                              "width": "fill_container",
+                              "height": 20,
+                              "gap": 6,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "eUatg",
+                                  "name": "Color Celeste",
+                                  "width": 18,
+                                  "height": 18,
+                                  "stroke": "$piedra",
+                                  "strokeWidth": 1,
+                                  "strokeAlignment": "inner",
+                                  "fill": "#9DB9D6"
+                                },
+                                {
+                                  "type": "ellipse",
+                                  "id": "fTrf5",
+                                  "name": "Color Azul oscuro",
+                                  "width": 18,
+                                  "height": 18,
+                                  "stroke": "$piedra",
+                                  "strokeWidth": 1,
+                                  "strokeAlignment": "inner",
+                                  "fill": "#2F3E5C"
+                                },
+                                {
+                                  "type": "ellipse",
+                                  "id": "hZhbR",
+                                  "name": "Color Negro",
+                                  "width": 18,
+                                  "height": 18,
+                                  "stroke": "$piedra",
+                                  "strokeWidth": 1,
+                                  "strokeAlignment": "inner",
+                                  "fill": "#1E1E1E"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "VnaNS",
+                              "name": "Precio y agregar Jean mom fit",
+                              "width": "fill_container",
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "I3pk0o",
+                                  "name": "Precio Jean mom fit",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 16,
+                                  "fontWeight": "700",
+                                  "content": "Bs 180"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "zlIX7",
+                                  "name": "Agregar Jean mom fit",
+                                  "width": 44,
+                                  "height": 44,
+                                  "fill": "$primario-suave",
+                                  "cornerRadius": 12,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "W6DO2",
+                                      "name": "Ícono plus",
+                                      "width": 22,
+                                      "height": 22,
+                                      "library": "lucide",
+                                      "icon": "plus",
+                                      "fill": "$primario-texto"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Qdf3f",
+              "name": "Pie",
+              "width": "fill_container",
+              "padding": [
+                0,
+                16,
+                32,
+                16
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "SzDXl",
+                  "name": "Mis pedidos",
+                  "width": "fill_container",
+                  "stroke": "$linea",
+                  "strokeWidth": 1,
+                  "strokeAlignment": "inner",
+                  "fill": "$blanco",
+                  "cornerRadius": 14,
+                  "gap": 12,
+                  "padding": 16,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "cuaix",
+                      "name": "Ícono receipt-text",
+                      "width": 24,
+                      "height": 24,
+                      "library": "lucide",
+                      "icon": "receipt-text",
+                      "fill": "$primario-texto"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "TCpFW",
+                      "name": "Textos mis pedidos",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 2,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "x9iKOj",
+                          "name": "Título mis pedidos",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 16,
+                          "fontWeight": "600",
+                          "content": "Mis pedidos"
+                        },
+                        {
+                          "type": "text",
+                          "id": "bGG8R",
+                          "name": "Ayuda mis pedidos",
+                          "width": "fill_container",
+                          "fill": "$piedra",
+                          "fontFamily": "$font",
+                          "fontSize": 13,
+                          "fontWeight": "400",
+                          "content": "Recupéralos con tu número y tu código",
+                          "textGrowth": "fixed-width"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "icon",
+                      "id": "iB7xm",
+                      "name": "Ícono chevron-right",
+                      "width": 20,
+                      "height": 20,
+                      "library": "lucide",
+                      "icon": "chevron-right",
+                      "fill": "$piedra"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     },

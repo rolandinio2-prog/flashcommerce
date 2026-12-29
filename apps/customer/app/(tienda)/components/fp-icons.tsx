@@ -20,6 +20,7 @@ const ICONS = {
   minus: 'M5 12h14',
   close: 'M18 6 6 18M6 6l12 12',
   back: 'M15 18l-6-6 6-6',
+  arrowLeft: 'M19 12H5M12 19l-7-7 7-7',
   pin: 'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0zM12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   download: 'M12 3v12M7 10l5 5 5-5M5 21h14',
   refresh: 'M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5',

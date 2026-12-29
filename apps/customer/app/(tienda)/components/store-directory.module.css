@@ -12,7 +12,6 @@
   font-family: FastPayPoppins, Poppins, Arial, sans-serif; font-size: 14px;
   padding-bottom: calc(96px + env(safe-area-inset-bottom));
 }
-.appGray { background: var(--fondo); }
 .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; display: flex; flex-direction: column; gap: 24px; }
 .top { padding-top: 12px; display: flex; flex-direction: column; gap: 14px; }
 .brand { margin: 0; color: var(--primario); font-size: 24px; font-weight: 700; letter-spacing: -0.6px; }
@@ -27,14 +26,6 @@
 .clear { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--piedra); cursor: pointer; border-radius: 12px; }
 
 /* The order in progress, in «Pedidos». */
-.bandCompact { background: var(--primario); color: var(--blanco); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 2px; }
-.bandCompact p { margin: 0; }
-.bandMeta { color: var(--primario-claro); font-size: 14px; font-weight: 500; }
-.bandStatusSmall { font-size: 20px; font-weight: 700; }
-.bandLine { font-size: 16px; font-variant-numeric: tabular-nums; }
-.bandCompact .bandLine { font-size: 14px; }
-.bandButton { margin-top: 14px; min-height: 48px; border-radius: 12px; background: var(--blanco); color: var(--primario); font-size: 15px; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px; }
-.bandCompact .bandButton { min-height: 44px; font-size: 14px; margin-top: 12px; }
 
 .results { display: flex; flex-direction: column; gap: 24px; }
 .section { display: flex; flex-direction: column; gap: 4px; }
@@ -53,10 +44,8 @@
 .list { list-style: none; margin: 0; padding: 0; }
 .row { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--linea); color: inherit; text-decoration: none; min-height: 72px; }
 .closed .logo, .closed .logoText { filter: grayscale(1); }
-.logo, .logoSmall { width: 56px; height: 56px; border-radius: 14px; flex-shrink: 0; object-fit: contain; background: var(--blanco); }
-.logoSmall { width: 48px; height: 48px; }
+.logo { width: 56px; height: 56px; border-radius: 14px; flex-shrink: 0; object-fit: contain; background: var(--blanco); }
 .logoText { display: grid; place-items: center; background: var(--primario); color: var(--blanco); font-weight: 700; font-size: 18px; }
-.logoSmall.logoText { font-size: 16px; }
 .rowBody { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
 .rowTitle { font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rowSub { color: var(--piedra); font-size: 13px; margin: 0; }
@@ -67,12 +56,6 @@
 .price { flex-shrink: 0; color: var(--tinta); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .go { width: 44px; height: 44px; border-radius: 22px; background: var(--primario-suave); color: var(--primario-texto); display: grid; place-items: center; flex-shrink: 0; }
 
-.box { list-style: none; margin: 0; padding: 0 16px; background: var(--blanco); border-radius: 14px; }
-.box li + li { border-top: 1px solid var(--linea); }
-.pastOrder { display: flex; flex-direction: column; gap: 12px; padding: 16px 0; color: inherit; text-decoration: none; }
-.pastHead { display: flex; align-items: center; gap: 12px; }
-.total { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; flex-shrink: 0; }
-.totalMuted { color: var(--piedra); font-weight: 500; }
 
 .empty { margin: 0; background: var(--blanco); border-radius: 14px; padding: 20px; color: var(--piedra); line-height: 1.45; }
 .error { margin: 0; background: var(--blanco); color: var(--tinta); border: 1px solid var(--rojo); border-radius: 12px; padding: 12px 14px; }
@@ -84,10 +67,9 @@
 .navIcon { width: 24px; height: 24px; }
 .navBtn[aria-current='page'] { background: var(--primario-suave); color: var(--primario-texto); font-weight: 600; }
 
-.row:focus-visible, .chip:focus-visible, .navBtn:focus-visible, .bandButton:focus-visible, .liveTile:focus-visible, .pastOrder:focus-visible, .clear:focus-visible {
+.row:focus-visible, .chip:focus-visible, .navBtn:focus-visible, .liveTile:focus-visible, .clear:focus-visible {
   outline: 2px solid var(--primario); outline-offset: 2px;
 }
-.bandCompact .bandButton:focus-visible { outline-color: var(--blanco); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* M1: the marketplace home keeps the app's bottom bar on phones; computers use the top bar. */
