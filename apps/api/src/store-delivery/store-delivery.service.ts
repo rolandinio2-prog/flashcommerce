@@ -129,7 +129,31 @@ const view = (r: ViewRow): StoreDeliveryView => ({
 export class StoreDeliveryService {
   constructor(private readonly db: DatabaseService) {}
 
+  /**
+   * First the delivery, like the assignment of a driver, and then what it says: read before the lock it could
+   * be already assigned. Whoever changes the order holds it and may be waiting for the delivery: that is not
+   * waited for (it would never end), the operator tries again.
+   */
   private async lock(c: PoolClient, staff: Staff, orderId: string) {
+    const scope = [staff.tenantId, staff.branchId, orderId];
+    await c.query(
+      `select 1 from public.deliveries
+        where tenant_id=$1::uuid and branch_id=$2::uuid and order_id=$3::uuid for update`,
+      scope,
+    );
+    await c
+      .query(
+        `select 1 from public.orders
+          where tenant_id=$1::uuid and branch_id=$2::uuid and id=$3::uuid for update nowait`,
+        scope,
+      )
+      .catch((e: unknown) => {
+        if ((e as { code?: string } | null)?.code === '55P03')
+          throw new ConflictException(
+            'El pedido está cambiando en este momento. Inténtalo de nuevo.',
+          );
+        throw e;
+      });
     const r = await c.query<DeliveryRow>(
       `select o.status as order_status, o.payment_status, o.order_type,
               d.id::text as delivery_id, d.status as delivery_status, d.carrier,
@@ -139,18 +163,13 @@ export class StoreDeliveryService {
                        where a.tenant_id=d.tenant_id and a.delivery_id=d.id and a.status in ('ASSIGNED','ACCEPTED')) as active_assignment
          from public.orders o
          left join public.deliveries d on d.tenant_id=o.tenant_id and d.branch_id=o.branch_id and d.order_id=o.id
-        where o.tenant_id=$1::uuid and o.branch_id=$2::uuid and o.id=$3::uuid
-        for update of o`,
-      [staff.tenantId, staff.branchId, orderId],
+        where o.tenant_id=$1::uuid and o.branch_id=$2::uuid and o.id=$3::uuid`,
+      scope,
     );
     const row = r.rows[0];
     if (!row) throw new NotFoundException('Pedido no encontrado.');
     if (row.order_type !== 'DELIVERY' || !row.delivery_id)
       throw new ConflictException('Este pedido no es un envío a domicilio.');
-    await c.query(
-      'select 1 from public.deliveries where id=$1::uuid for update',
-      [row.delivery_id],
-    );
     return row as DeliveryRow & { delivery_id: string };
   }
 
