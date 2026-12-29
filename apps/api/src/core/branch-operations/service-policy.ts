@@ -201,3 +201,53 @@ export async function loadOffered(
     ? effectiveOffered(row.business_category, row.offered_services)
     : [];
 }
+
+const several = (n: number, one: string, many: string) =>
+  n ? [`${n} ${n === 1 ? one : many}`] : [];
+
+/**
+ * The console cannot take tables or reservations away while a branch still has some: Ops would hide the tabs
+ * that finish them. Call it with the business row locked FOR UPDATE: new ones wait in `lockBranchAdmission`.
+ */
+export async function assertCanStopOffering(
+  client: PoolClient,
+  tenantId: string,
+  before: readonly OfferedService[],
+  after: readonly OfferedService[],
+) {
+  const removed = RESTAURANT_ONLY.filter(
+    (s) => before.includes(s) && !after.includes(s),
+  );
+  if (!removed.length) return;
+  const r = await client.query<{
+    tables: number;
+    orders: number;
+    reservations: number;
+  }>(
+    `select (select count(*)::int from public.table_sessions where tenant_id=$1::uuid and status='OPEN') as tables,
+            (select count(*)::int from public.orders where tenant_id=$1::uuid and order_type='DINE_IN'
+                and status not in ('COMPLETED','CANCELLED')) as orders,
+            (select count(*)::int from public.table_reservations where tenant_id=$1::uuid
+                and status in ('PENDING','CONFIRMED','SEATED')) as reservations`,
+    [tenantId],
+  );
+  const { tables, orders, reservations } = r.rows[0];
+  // A reservation ends at a table, so it also needs «Comer en el local».
+  const pending = [
+    ...(removed.includes('DINE_IN')
+      ? [
+          ...several(tables, 'mesa abierta', 'mesas abiertas'),
+          ...several(
+            orders,
+            'pedido en el local sin terminar',
+            'pedidos en el local sin terminar',
+          ),
+        ]
+      : []),
+    ...several(reservations, 'reserva pendiente', 'reservas pendientes'),
+  ];
+  if (pending.length)
+    throw new ConflictException(
+      `No se puede quitar ${removed.map((s) => (s === 'DINE_IN' ? '«Comer en el local»' : '«Reservas»')).join(' ni ')} todavía. El negocio tiene: ${pending.join(', ')}. Primero debe terminar o cancelar lo pendiente en Ops.`,
+    );
+}

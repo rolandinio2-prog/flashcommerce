@@ -5,6 +5,9 @@ import type { DatabaseService } from '../../src/core/database/database.service';
 import type { StaffSessionPrincipal } from '../../src/core/staff/staff.types';
 import { ReservationsService } from '../../src/dine-in/reservations/reservations.service';
 import { TablesService } from '../../src/dine-in/tables/tables.service';
+import type { StaffService } from '../../src/core/staff/staff.service';
+import type { PlatformPrincipal } from '../../src/platform/platform-auth.service';
+import { PlatformTenantsService } from '../../src/platform/platform-tenants.service';
 import { createStore, testDatabase, type Store } from './store';
 
 const MINUTE = 60_000;
@@ -413,5 +416,126 @@ describe('the tables of the room', () => {
     await expect(tables.resolvePermanentTableQr(randomUUID())).rejects.toThrow(
       'does not reference',
     );
+  });
+});
+
+describe('taking tables or reservations away from the console', () => {
+  let tenants: PlatformTenantsService;
+  let actor: PlatformPrincipal;
+  beforeAll(async () => {
+    tenants = new PlatformTenantsService(db, {} as StaffService);
+    const r = await db.query<{ id: string }>(
+      `insert into public.platform_users (email, display_name, password_hash)
+       values ($1, 'Operador', 'x') returning id::text`,
+      [`${randomUUID()}@example.test`],
+    );
+    actor = { userId: r.rows[0].id } as PlatformPrincipal;
+  });
+  afterEach(() =>
+    db.query(
+      'delete from public.platform_audit_events where actor_user_id = $1::uuid',
+      [actor.userId],
+    ),
+  );
+  afterAll(() =>
+    db.query('delete from public.platform_users where id = $1::uuid', [
+      actor.userId,
+    ]),
+  );
+
+  const offer = (...services: string[]) =>
+    tenants.setServices(actor, store.tenantId, { services });
+  const become = (category: string) =>
+    tenants.setCategory(actor, store.tenantId, { category });
+  const refused = (text: string) => ({
+    status: 409,
+    message: expect.stringContaining(text) as string,
+  });
+
+  it('waits for the open table, and leaves everything as it was', async () => {
+    const { tableSession } = await occupy();
+    await expect(offer('TAKEAWAY')).rejects.toMatchObject(
+      refused('1 mesa abierta'),
+    );
+    await expect(become('ROPA')).rejects.toMatchObject(
+      refused('1 mesa abierta'),
+    );
+    expect(await tenants.get(store.tenantId)).toMatchObject({
+      businessCategory: 'COMIDA',
+      services: ['TAKEAWAY', 'DELIVERY', 'DINE_IN', 'RESERVATIONS'],
+      audit: [],
+    });
+    // An open table is not a reason to keep anything else.
+    await expect(offer('DINE_IN')).resolves.toMatchObject({
+      services: ['DINE_IN'],
+    });
+    await close(tableSession.id);
+    await expect(become('ROPA')).resolves.toMatchObject({ services: [] });
+  });
+
+  it('waits for the reservations, also in another branch', async () => {
+    const other = await store.branch('B2');
+    const { id } = await book(at(600), {
+      branchCode: 'B2',
+      tableId: await store.table('M2', 4, other),
+    });
+    for (const services of [['DINE_IN'], ['RESERVATIONS'], ['TAKEAWAY']])
+      await expect(offer(...services)).rejects.toMatchObject(
+        refused('1 reserva pendiente'),
+      );
+    await change(id, 'CANCELLED', 'B2');
+    await expect(offer('TAKEAWAY')).resolves.toMatchObject({
+      services: ['TAKEAWAY'],
+    });
+  });
+
+  it('waits for an order that has no table yet', async () => {
+    const id = await dineIn();
+    await expect(offer('TAKEAWAY')).rejects.toMatchObject(
+      refused('1 pedido en el local sin terminar'),
+    );
+    await db.query(
+      `update public.orders set status = 'CANCELLED' where id = $1::uuid`,
+      [id],
+    );
+    await expect(offer('TAKEAWAY')).resolves.toBeDefined();
+  });
+
+  it('ignores what a neighbour has pending', async () => {
+    const neighbour = await createStore(db);
+    try {
+      await db.query(
+        `insert into public.table_reservations (tenant_id, branch_id, table_id, reservation_code, reserved_for, reserved_until,
+                                                duration_minutes, party_size, customer_name, customer_phone, source)
+         values ($1::uuid, $2::uuid, $3::uuid, 'RES-1', now(), now() + interval '1 hour', 60, 2, 'Eva Roca', '70000001', 'OPS')`,
+        [
+          neighbour.tenantId,
+          neighbour.staff.branchId,
+          await neighbour.table('M1'),
+        ],
+      );
+      await expect(offer('TAKEAWAY')).resolves.toBeDefined();
+    } finally {
+      await neighbour.remove();
+    }
+  });
+
+  it('never leaves a table open behind when both happen at once', async () => {
+    for (let i = 0; i < 5; i++) {
+      await db.query(
+        `update public.tenants set offered_services = null where id = $1::uuid`,
+        [store.tenantId],
+      );
+      const [seated, removed] = await Promise.allSettled([
+        occupy(),
+        offer('TAKEAWAY'),
+      ]);
+      expect([seated.status, removed.status].sort()).toEqual([
+        'fulfilled',
+        'rejected',
+      ]);
+      if (seated.status === 'fulfilled')
+        await close(seated.value.tableSession.id);
+    }
   });
 });
