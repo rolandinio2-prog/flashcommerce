@@ -103,6 +103,18 @@ export async function needsFullScreenPermission(): Promise<boolean> {
 export const openFullScreenSettings = () =>
   cap()?.Plugins?.BatteryOptimization?.openFullScreenSettings?.().catch(() => undefined) ?? Promise.resolve();
 
+/** The phone settings of the app, to allow the location after it was refused. False on the web. */
+export async function openLocationSettings(): Promise<boolean> {
+  const plugin = cap()?.Plugins?.BackgroundGeolocation;
+  if (!isNativeApp() || !plugin) return false;
+  try {
+    await plugin.openSettings();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export const openBatterySettings = () =>
   cap()?.Plugins?.BatteryOptimization?.openSettings().catch(() => undefined) ?? Promise.resolve();
 

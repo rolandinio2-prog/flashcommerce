@@ -269,3 +269,31 @@ Decisión del usuario: la marca se arrastra (Google Advanced Marker, con Map ID)
   - La dirección del pie se busca 400 ms después de soltar la marca. Un GPS tardío o pedido con «Usar mi ubicación» nunca pisa un punto movido a mano.
   - Desvío: en Administración, la ayuda de estado va en la barra bajo el mapa, que ya existía, y no en una tarjeta sobre el mapa.
   - Validador (código): APROBADO CON OBSERVACIONES. Se corrigieron el GPS que pisaba la marca, el aviso cuando la marca se mueve mientras se confirma, el doble nombre de la marca y la búsqueda por cada tecla. Quedan por revisar en staging las capturas con la clave de Maps (no hay clave en la copia local).
+
+## Lote 7: app del repartidor, un envío en una sola pantalla (2026-12-29, aprobado por el usuario)
+
+El repartidor ve el mapa, a dónde va, cuánto cobra y un solo botón: el siguiente paso. Antes repartía esa información entre la lista, el detalle y la pestaña «Ruta».
+
+- Barra `Tab Bar Repartidor 2` (IEtbh): Entregas, Ganancias, Avisos y Cuenta. Reemplaza a czjne: «Ruta» desaparece porque el mapa vive en el envío, y «Ganancias» pasa a la barra.
+- Pantallas (página «App repartidor»):
+  - Entregas: MOaR7 (en turno) y gLJEl (fuera de turno).
+  - El envío: tHkGi (nuevo), WJ8cs (la tienda prepara), HoyJI (recoger), m9df9 (salir), U16YSu (en camino) y vhzhs (sin señal).
+  - En la puerta: dvnhx (cobro con montos rápidos), af4e9 (falta dinero), Zcgzf (el código no coincide) y aIhrz (entregado).
+  - Problema: GSrHU, vEpg4 y PBd0X.
+  - Lo demás: JbZV3 y KMg0S (Ganancias), e9BZz (Avisos), kRwl1 (Mi cuenta) y FeMV6 (ingreso incorrecto).
+- Validador (diseño): 1.ª pasada RECHAZADO (faltaba llamar en el cobro, el paso 2 y el ancho de 360 px). Corregido. 2.ª pasada APROBADO.
+
+### Paso a código (2026-12-29, rama `feat/driver-redesign-v2`)
+- La API agrega `pickupAddress` a `/driver/deliveries/active`: la dirección de la sucursal. En un pedido de courier va `null`, porque se recoge en el cliente.
+- Sin señal, el envío sigue a la vista y el botón espera. Un código incorrecto ya no obliga a revisar el estado de la entrega.
+- Desvío: «Problema» (GSrHU, vEpg4, PBd0X) no está. Va en otro PR, con su registro en el servidor y el aviso en Ops, que primero se dibuja y se aprueba.
+- Desvío: hasta la tienda se muestra la distancia en línea recta («A 700 m de ti»), sin minutos: la API solo calcula la ruta hacia el comprador.
+- Desvío: en el envío nuevo, la distancia sale solo si el teléfono ya tiene ubicación, y la ruta no se dibuja antes de aceptar.
+- Desvío: «Ganas por este envío» sale solo con pago fijo por envío. Con porcentaje, la app no conoce el monto y no lo muestra.
+- Desvío: con varias entregas se mantiene la lista «Mis entregas», sin pantalla propia en Pencil.
+- Desvío: «Trabajando con» y la tarjeta de flotas siguen en Mi cuenta.
+- Desvío: sin señal (vhzhs), la ayuda bajo el botón dice «Puedes ver la dirección y llamar. El botón se activa cuando vuelva la señal.»
+- Desvío: si no se pueden leer las entregas, sale «No pudimos cargar tus entregas» con «Reintentar», nunca «Esperando envíos». No tiene pantalla en Pencil; usa el patrón de MOaR7.
+- Si un paso se guardó pero la lista no se pudo leer, la app lo dice, bloquea el botón y ofrece «Revisar estado». Así nadie registra dos veces un cobro.
+- Se quitaron la ventana estimada del pedido y los mensajes de éxito después de cada paso: la pantalla ya cambia al paso siguiente.
+- Validador (código): 1.ª pasada RECHAZADO (con mala señal, un paso guardado se veía como fallido y una lista que no cargaba decía «Esperando envíos»). Corregido. 2.ª pasada APROBADO CON OBSERVACIONES; las siete se corrigieron y se probaron en el navegador, sin una tercera pasada. Falta ver el mapa real de Google en staging.

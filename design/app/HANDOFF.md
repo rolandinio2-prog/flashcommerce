@@ -48,7 +48,7 @@ Pega en el chat nuevo: «Lee `design/app/HANDOFF.md` y continúa con el pendient
   - Lote 3: `Buscar` (vz2My), `Mis pedidos` (t1cYg) y `Código de recuperación` (YxYQf). El código llega por WhatsApp, por decisión del usuario.
 - El 2026-12-05 se sincronizó `Mis pedidos` con el código: «Quitar», «Versión 1.0.1 (3)» y logos de 44 px. Detalle en PLAN.md.
 - Página «App repartidor», todas aprobadas (PR #36 a #38):
-  - Componente `Tab Bar Repartidor` (czjne): Entregas, Ruta, Avisos y Cuenta.
+  - Componente `Tab Bar Repartidor 2` (IEtbh): Entregas, Ganancias, Avisos y Cuenta. Reemplaza a czjne (lote 7, 2026-12-29; ids y desvíos en `PLAN.md`).
   - D1: `Ingreso` (p23eXJ), `Primer ingreso` (RbSLy), `Entregas` (XTuUb) y `Entregas sin entregas` (S3jZaC).
   - D2: `Listo para salir` (KYVJ2), `En camino` (zMuec), `Cobro en efectivo` (xyXI1), `Código de entrega` (nHFYB) y `Ruta` (cQlaX).
   - D3, en la segunda fila: `Nuevo envío asignado` (itenH), `Entregas con envío nuevo` (w9glkh), `Avisos` (Qt6q8) y `Mi cuenta` (E6NYpE).
