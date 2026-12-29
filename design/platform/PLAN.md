@@ -96,6 +96,7 @@ Cada lote sigue el flujo de siempre: diseño, validador, aprobación del usuario
   - «No cobrar» pide un motivo. Los errores de los campos del panel van debajo de cada campo en `$primario-texto`, como en el ingreso.
   - A 1024 px la columna lateral pasa debajo de la principal. Todos los botones de texto («Anular», «Cambiar», «Revisar», «No cobrar») tienen 44 px de alto.
 - Confirmado en la API: las ventas en el local (POS) y los envíos solos no pagan comisión (`COMMISSIONED_ORIGINS`).
+- Decisión del usuario (2026-12-29): los apartados del vivo cobrados en efectivo también pagan la comisión mensual, con la tasa «en vivo», desde los pagos de enero de 2027. Los meses anteriores no cambian.
 
 ### P3 Tienda (2026-12-06): APROBADO CON OBSERVACIONES, corregido
 - Página «P3 Tienda»: `Administración, tienda` (V7FXm) y `Administración, tienda, color que no se lee` (HcaXW). «Tienda» es una sección nueva de Administración, entre «Productos y precios» y «Sucursal»; reemplaza a la tarjeta «Logo y estilo de la tienda» de Catálogo.
