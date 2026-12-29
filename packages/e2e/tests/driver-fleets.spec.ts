@@ -114,7 +114,7 @@ test('driver fleets: invite by phone, SMS sign-in, two fleets, one at a time', a
         where p.phone_normalized = $1 and d.tenant_id <> $2::uuid`,
       [phone, other.rows[0].tenant_id],
     );
-    const reset = await request.post(url(`/staff/drivers/${mine.rows[0].id}/reset-credentials`), { headers: staff });
+    const reset = await request.post(url(`/staff/drivers/${mine.rows[0].id}/reset-credentials`), { headers: staff, data: {} });
     expect(reset.status(), await reset.text()).toBe(409);
 
     // 4. One fleet at a time: starting the second ends the first one's session.

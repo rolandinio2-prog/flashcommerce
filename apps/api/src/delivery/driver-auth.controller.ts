@@ -33,7 +33,7 @@ export class DriverAuthController {
   @Post('change-password')
   changePassword(
     @Req() request: DriverAuthenticatedRequest,
-    @Body() body: { newPassword?: unknown },
+    @Body() body: { currentPassword?: unknown; newPassword?: unknown },
   ) {
     return this.driverAuthService.changePassword(
       this.requireIdentity(request),
