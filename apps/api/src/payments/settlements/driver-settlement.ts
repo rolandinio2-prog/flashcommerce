@@ -1,5 +1,7 @@
+import { ConflictException } from '@nestjs/common';
+
 import type { Query } from './settlement-ledger';
-import { lastDigits } from './settlement-rules';
+import { BALANCES_CHANGED, entriesMatch, lastDigits } from './settlement-rules';
 
 const n = (v: unknown) => Number(v ?? 0);
 const cents = (v: number) => Math.round(v * 100) / 100;
@@ -251,12 +253,17 @@ export async function driverBatchItems(
   }));
 }
 
-/** Puts the ready drivers into a new batch (first approval). */
+/** Puts the ready drivers into a new batch (first approval). The caller holds the cut's lock. */
 export async function addDriversToBatch(
   c: Query,
   batchId: string,
   cutDate: string,
 ) {
+  // Locked before adding them up, so the amounts are the ones that end in the batch.
+  await c.query(
+    'select id from public.driver_ledger_entries where payout_item_id is null and entry_date <= $1::date order by id for update',
+    [cutDate],
+  );
   const rows = (await driverOpenRows(c, cutDate)).filter(
     (r) => r.state === 'READY' && r.amount > 0,
   );
@@ -269,10 +276,13 @@ export async function addDriversToBatch(
        returning id::text`,
       [batchId, r.tenantId, r.driverId, r.earnings, r.cash, r.amount],
     );
-    await c.query(
-      'update public.driver_ledger_entries set payout_item_id=$1::uuid where driver_id=$2::uuid and payout_item_id is null and entry_date <= $3::date',
+    if (!it.rows[0]) throw new ConflictException(BALANCES_CHANGED);
+    const taken = await c.query<{ amount: string }>(
+      'update public.driver_ledger_entries set payout_item_id=$1::uuid where driver_id=$2::uuid and payout_item_id is null and entry_date <= $3::date returning amount::text',
       [it.rows[0].id, r.driverId, cutDate],
     );
+    if (!entriesMatch(taken.rows, r.amount))
+      throw new ConflictException(BALANCES_CHANGED);
   }
   return rows.length;
 }

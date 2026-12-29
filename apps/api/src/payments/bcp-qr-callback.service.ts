@@ -16,7 +16,9 @@ import {
   type PaymentAttemptStatus,
   type PaymentAttemptRow,
   type BcpQrCallbackInput,
+  confirmedPaidAt,
   insertPaymentEvent,
+  isUnseenExpiredQr,
 } from './payment-shared';
 
 /** BCP QR: the bank payment callback and the Ops REVIEW_REQUIRED reconciliation against the provider. */
@@ -94,8 +96,7 @@ export class BcpQrCallbackService {
           status: PaymentAttemptStatus;
           provider_payment_id: string | null;
           provider_transaction_id: string | null;
-          paid_at: string | Date | null;
-          verified_at: string | Date | null;
+          expires_at: string | Date | null;
         }>(
           `
             select
@@ -107,8 +108,7 @@ export class BcpQrCallbackService {
               status,
               provider_payment_id,
               provider_transaction_id,
-              paid_at,
-              verified_at
+              expires_at
             from public.order_payments
             where order_id = $1::uuid
               and method = 'QR'
@@ -132,6 +132,7 @@ export class BcpQrCallbackService {
             orderStatus: order.status,
             paymentStatus: order.payment_status,
             providerPaymentId: null as string | null,
+            expiresAt: null as string | Date | null,
           };
         }
 
@@ -145,7 +146,18 @@ export class BcpQrCallbackService {
         }
 
         if (!payment.provider_payment_id) {
-          throw new ConflictException('BCP provider reference is unavailable');
+          if (!isUnseenExpiredQr(payment))
+            throw new ConflictException(
+              'Este QR no llegó a mostrarse, así que nadie pudo pagarlo. Espera unos minutos a que venza y consulta otra vez.',
+            );
+          return {
+            action: 'CLOSE_UNSEEN' as const,
+            orderNumber: order.order_number,
+            orderStatus: order.status,
+            paymentStatus: order.payment_status,
+            providerPaymentId: null as string | null,
+            expiresAt: payment.expires_at,
+          };
         }
 
         return {
@@ -154,6 +166,7 @@ export class BcpQrCallbackService {
           orderStatus: order.status,
           paymentStatus: order.payment_status,
           providerPaymentId: payment.provider_payment_id,
+          expiresAt: payment.expires_at,
         };
       },
     );
@@ -167,6 +180,15 @@ export class BcpQrCallbackService {
         paymentStatus: 'PAID' as const,
         providerStatus: 'PAID' as const,
       };
+    }
+
+    if (snapshot.action === 'CLOSE_UNSEEN' || !snapshot.providerPaymentId) {
+      return this.applyBcpTerminalReconciliationByOrderNumber(
+        snapshot.orderNumber,
+        'EXPIRED',
+        principal,
+        'QR_NEVER_SHOWN',
+      );
     }
 
     let providerTruth;
@@ -211,9 +233,9 @@ export class BcpQrCallbackService {
     const providerTransactionId =
       providerTruth.providerTransactionId?.trim() || '';
 
-    const paidAt = providerTruth.paidAt ? new Date(providerTruth.paidAt) : null;
+    const paidAt = confirmedPaidAt(providerTruth.paidAt, snapshot.expiresAt);
 
-    if (!providerTransactionId || !paidAt || Number.isNaN(paidAt.getTime())) {
+    if (!providerTransactionId) {
       return {
         changed: false,
         action: 'REVIEW_REQUIRED' as const,
@@ -316,6 +338,31 @@ export class BcpQrCallbackService {
       if (payment.provider_payment_id !== snapshot.providerPaymentId) {
         throw new ConflictException(
           'Provider reference changed during reconciliation',
+        );
+      }
+
+      if (order.status === 'CANCELLED') {
+        throw new ConflictException(
+          'El banco confirma el pago, pero el pedido está cancelado. El dinero se devuelve a mano: avisa a FastPay.',
+        );
+      }
+
+      const transactionOwner = await client.query<{ id: string }>(
+        `
+          select id::text
+          from public.order_payments
+          where tenant_id = $3::uuid
+            and upper(provider) = 'BCP_QR'
+            and provider_transaction_id = $1
+            and id <> $2::uuid
+          limit 1
+        `,
+        [providerTransactionId, payment.id, payment.tenant_id],
+      );
+
+      if (transactionOwner.rows[0]) {
+        throw new ConflictException(
+          'Ese movimiento del banco ya pagó otro pedido. Avisa a FastPay para revisarlo.',
         );
       }
 
@@ -1000,6 +1047,7 @@ export class BcpQrCallbackService {
     orderNumber: string,
     terminalStatus: 'EXPIRED' | 'CANCELLED',
     principal: Pick<StaffSessionPrincipal, 'tenantId' | 'branchId'>,
+    reason = 'BCP_PROVIDER_TERMINAL_STATUS_CONFIRMED',
   ) {
     return this.databaseService.withTransaction(async (client) => {
       const lockedResult = await client.query<{
@@ -1131,7 +1179,7 @@ export class BcpQrCallbackService {
         source: 'RECONCILIATION',
         processingStatus: 'PROCESSED',
         payload: {
-          reason: 'BCP_PROVIDER_TERMINAL_STATUS_CONFIRMED',
+          reason,
           provider: 'BCP_QR',
           providerStatus: terminalStatus,
         },

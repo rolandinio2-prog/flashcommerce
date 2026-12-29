@@ -23,6 +23,7 @@ import {
   type PreparedQrPayment,
   loadOrderForPayment,
   assertOrderCanReceivePayment,
+  isUnseenExpiredQr,
   insertPaymentEvent,
   mapPaymentResponse,
   mapOrder,
@@ -205,9 +206,10 @@ export class PaymentsService {
 
         if (
           activePayment &&
-          activePayment.status !== 'REVIEW_REQUIRED' &&
-          activePayment.expires_at &&
-          new Date(activePayment.expires_at).getTime() <= Date.now()
+          (isUnseenExpiredQr(activePayment) ||
+            (activePayment.status !== 'REVIEW_REQUIRED' &&
+              activePayment.expires_at &&
+              new Date(activePayment.expires_at).getTime() <= Date.now()))
         ) {
           await client.query(
             `
@@ -1134,9 +1136,17 @@ export class PaymentsService {
 
               where o.tracking_token =
                   $1::uuid
-                and p.status in (
-                  'CREATED',
-                  'AWAITING_CONFIRMATION'
+                and (
+                  p.status in (
+                    'CREATED',
+                    'AWAITING_CONFIRMATION'
+                  )
+                  or (
+                    -- The QR never reached the customer (see isUnseenExpiredQr).
+                    p.status = 'REVIEW_REQUIRED'
+                    and p.method = 'QR'
+                    and p.provider_payment_id is null
+                  )
                 )
 
               order by
@@ -1172,12 +1182,18 @@ export class PaymentsService {
             update public.orders
             set payment_status = 'EXPIRED'
             where id = $1::uuid
-              and payment_status in (
-                'PENDING',
-                'AWAITING_CONFIRMATION'
+              and (
+                payment_status in (
+                  'PENDING',
+                  'AWAITING_CONFIRMATION'
+                )
+                or (
+                  payment_status = 'REVIEW_REQUIRED'
+                  and $2::boolean
+                )
               )
           `,
-        [payment.order_id],
+        [payment.order_id, payment.status === 'REVIEW_REQUIRED'],
       );
 
       await insertPaymentEvent(client, {

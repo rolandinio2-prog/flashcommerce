@@ -29,6 +29,7 @@ import {
 } from './settlements/settlements.controller';
 import { PayoutVerificationService } from './settlements/payout-verification.service';
 import { SellerPlanController } from './plan/seller-plan.controller';
+import { PlanPaymentRecoveryService } from './plan/plan-payment-recovery.service';
 import { SellerPlanService } from './plan/seller-plan.service';
 import { Mailer } from '../signup/mailer';
 
@@ -54,6 +55,7 @@ import { Mailer } from '../signup/mailer';
     PaymentsService,
     PayoutVerificationService,
     SellerPlanService,
+    PlanPaymentRecoveryService,
     Mailer,
     BcpQrCallbackService,
     CashPaymentService,

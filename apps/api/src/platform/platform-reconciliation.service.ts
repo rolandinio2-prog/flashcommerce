@@ -324,16 +324,16 @@ export class PlatformReconciliationService {
     };
   }
 
-  /** Called before approving a cut: the day must be reconciled. */
+  /** Called before approving a cut, for each day with money in it: the day must be reconciled. */
   async assertReconciled(client: unknown, cutDate: string) {
     const d = await this.day(cutDate, client);
     if (d.blockReason === 'NO_STATEMENT')
       throw new ConflictException(
-        'Carga el extracto del BCP de ese día y concilia antes de aprobar el corte.',
+        `Carga el extracto del BCP del ${ddmm(cutDate)} y concilia antes de aprobar el corte.`,
       );
     if (d.blockReason === 'DIFFERENCES')
       throw new ConflictException(
-        `Resuelve ${d.unresolved === 1 ? 'la diferencia' : `las ${d.unresolved} diferencias`} de la conciliación antes de aprobar el corte.`,
+        `Resuelve ${d.unresolved === 1 ? 'la diferencia' : `las ${d.unresolved} diferencias`} de la conciliación del ${ddmm(cutDate)} antes de aprobar el corte.`,
       );
   }
 

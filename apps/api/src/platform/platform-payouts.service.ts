@@ -24,6 +24,8 @@ import {
 } from '../payments/settlements/settlement-ledger';
 import {
   addDays,
+  BALANCES_CHANGED,
+  entriesMatch,
   lastDigits,
   money,
   toCsv,
@@ -54,6 +56,8 @@ export interface CutRow {
 }
 
 const n = (v: unknown) => Number(v ?? 0);
+/** One lock for every cut: a cut takes all earlier days too, so two dates also compete for the same entries. */
+const CUT_LOCK = "select pg_advisory_xact_lock(hashtext('payout_cut'))";
 const accountLabel = (bank: string | null, num: string | null) =>
   bank && num ? `${bank}, terminada en ${lastDigits(num)}` : null;
 
@@ -93,6 +97,12 @@ export class PlatformPayoutsService {
     cutDate: string,
     lock = false,
   ): Promise<CutRow[]> {
+    // Locked before adding them up, so the amounts are the ones that end in the batch.
+    if (lock)
+      await c.query(
+        'select id from public.tenant_ledger_entries where payout_item_id is null and sale_date <= $1::date order by id for update',
+        [cutDate],
+      );
     const r = await c.query<Row>(
       `select t.id::text as tenant_id, t.name as tenant_name,
               coalesce(sum(e.amount) filter (where e.kind in ('SALE','REFUND')),0)::text as sales,
@@ -107,11 +117,6 @@ export class PlatformPayoutsService {
         order by t.name`,
       [cutDate],
     );
-    if (lock)
-      await c.query(
-        'select id from public.tenant_ledger_entries where payout_item_id is null and sale_date <= $1::date for update',
-        [cutDate],
-      );
     return r.rows.map((x) => ({
       tenantId: String(x.tenant_id),
       tenantName: String(x.tenant_name),
@@ -190,9 +195,7 @@ export class PlatformPayoutsService {
     const c = this.q();
     // LQ4b: the drivers' side of a closed day is recorded when the platform opens it.
     await this.db.withTransaction(async (client) => {
-      await this.q(client).query('select pg_advisory_xact_lock(hashtext($1))', [
-        `payout:${cutDate}`,
-      ]);
+      await this.q(client).query(CUT_LOCK);
       await closeDriverDay(this.q(client), cutDate);
     });
     const accounts = await c.query<Row>(
@@ -246,9 +249,7 @@ export class PlatformPayoutsService {
       );
     await this.db.withTransaction(async (client) => {
       const c = this.q(client);
-      await c.query('select pg_advisory_xact_lock(hashtext($1))', [
-        `payout:${cutDate}`,
-      ]);
+      await c.query(CUT_LOCK);
       // LQ3: a cut is approved only when its day is reconciled with the BCP statement.
       await this.reconciliation.assertReconciled(client, cutDate);
       const b = await c.query<Row>(
@@ -263,6 +264,7 @@ export class PlatformPayoutsService {
           throw new ConflictException(
             'Ya aprobaste este corte. Falta la aprobación de otra persona.',
           );
+        await this.assertBatchReconciled(c, existing.id, cutDate);
         await c.query(
           `update public.payout_batches set second_approved_by=$2::uuid, second_approved_at=now(), status='APPROVED' where id=$1::uuid`,
           [existing.id, actor.userId],
@@ -297,13 +299,17 @@ export class PlatformPayoutsService {
            returning id::text`,
           [nb.rows[0].id, r.tenantId, r.sales, r.commission, r.amount],
         );
-        await c.query(
-          'update public.tenant_ledger_entries set payout_item_id=$1::uuid where tenant_id=$2::uuid and payout_item_id is null and sale_date <= $3::date',
+        if (!it.rows[0]) throw new ConflictException(BALANCES_CHANGED);
+        const taken = await c.query<{ amount: string }>(
+          'update public.tenant_ledger_entries set payout_item_id=$1::uuid where tenant_id=$2::uuid and payout_item_id is null and sale_date <= $3::date returning amount::text',
           [it.rows[0].id, r.tenantId, cutDate],
         );
+        if (!entriesMatch(taken.rows, r.amount))
+          throw new ConflictException(BALANCES_CHANGED);
       }
       const drivers = await addDriversToBatch(c, nb.rows[0].id, cutDate);
       const refunds = await addRefundsToBatch(c, nb.rows[0].id, cutDate);
+      await this.assertBatchReconciled(c, nb.rows[0].id, cutDate);
       await this.audit(c, actor, 'PAYOUT_APPROVED', null, {
         cutDate,
         step: 1,
@@ -313,6 +319,29 @@ export class PlatformPayoutsService {
       });
     });
     return this.overview(cutDate);
+  }
+
+  /**
+   * A cut also takes what earlier days left open (a day nobody approved, a business without an account),
+   * so every day with money in the batch must be reconciled, not only the cut date.
+   */
+  private async assertBatchReconciled(
+    c: Query,
+    batchId: unknown,
+    cutDate: string,
+  ) {
+    const days = await c.query<{ day: string }>(
+      `select distinct x.day::text as day from (
+         select e.sale_date as day from public.tenant_ledger_entries e
+           join public.payout_items i on i.id=e.payout_item_id where i.batch_id=$1::uuid
+         union
+         select e.entry_date from public.driver_ledger_entries e
+           join public.payout_items i on i.id=e.payout_item_id where i.batch_id=$1::uuid) x
+        where x.day <> $2::date order by day`,
+      [batchId, cutDate],
+    );
+    for (const d of days.rows)
+      await this.reconciliation.assertReconciled(c, d.day);
   }
 
   /** The bank file, only after two approvals. */

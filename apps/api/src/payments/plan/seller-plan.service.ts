@@ -24,10 +24,13 @@ import { Mailer } from '../../signup/mailer';
 import { BcpQrProvider } from '../bcp-qr.provider';
 import { MockQrProvider } from '../mock-qr.provider';
 import type { PaymentProvider } from '../payment-provider';
+import { confirmedPaidAt } from '../payment-shared';
 
 const ALL_PRODUCTS = ['COMMERCE', 'DELIVERY', 'LIVE'];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const QR_MINUTES = 15;
+/** How long a QR that was not paid is asked about; the bank closes it minutes after it expires. */
+const RECOVERY_WINDOW = "interval '2 days'";
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 
 /**
@@ -94,6 +97,27 @@ export interface PlanPaymentView {
   kind: 'MONTH' | 'UPGRADE';
 }
 
+interface PlanPaymentRow {
+  id: string;
+  status: PlanPaymentView['status'];
+  plan_code: string;
+  amount: string;
+  period_from: string;
+  period_to: string;
+  qr_payload: string | null;
+  qr_content_type: string | null;
+  qr_mime_type: string | null;
+  expires_at: string;
+  paid_at: string | null;
+  provider: string;
+  provider_payment_id: string | null;
+  /** The provider said the QR can no longer be paid; until then a closed one may still turn out paid. */
+  provider_closed_at: string | null;
+  plan_name: string;
+  email: string | null;
+  kind: 'MONTH' | 'UPGRADE';
+}
+
 /**
  * The plan a payment is for: an upgrade names it; without a name (one month, or an older page) it is
  * the plan chosen for the next payment, or the current one.
@@ -110,7 +134,8 @@ export function paymentPlanCode(
 /**
  * A4 «Mi plan»: the seller sees the plan and the trial, changes plan (applied at once while nothing
  * was paid, otherwise from the next payment) and pays one month with a FastPay QR. The payment is
- * confirmed by asking the provider while the payment screen waits; once PAID it extends paid_until
+ * confirmed by asking the provider while the payment screen waits, and by PlanPaymentRecoveryService when
+ * nobody is waiting (screen closed, QR expired or replaced); once PAID it extends paid_until
  * exactly like a payment recorded in the platform console.
  */
 @Injectable()
@@ -372,27 +397,27 @@ export class SellerPlanService {
       plan,
     );
 
-    // The open QR is reused only for the same plan and kind of payment; another one is closed,
-    // unless the provider says it was already paid.
-    const open = await this.db.query<{
+    // The open QR is reused only for the same plan and kind of payment; another one is closed. First the
+    // provider is asked about every QR it may still have collected, so the store never pays twice.
+    const previous = await this.db.query<{
       id: string;
       kind: string;
       plan_code: string;
     }>(
       `select id::text, kind, plan_code from public.tenant_plan_payments
-        where tenant_id = $1::uuid and status = 'CREATED' and expires_at > now()`,
+        where tenant_id = $1::uuid
+          and (status = 'CREATED'
+               or (status <> 'PAID' and provider_closed_at is null and provider_payment_id is not null
+                   and created_at > now() - ${RECOVERY_WINDOW}))
+        order by created_at desc limit 3`,
       [staff.tenantId],
     );
-    const previous = open.rows[0];
-    if (previous) {
-      const view = await this.payment(staff, previous.id);
-      const same = previous.kind === kind && previous.plan_code === plan.code;
-      if (view.status === 'PAID' || (same && view.status === 'CREATED'))
-        return view;
-      await this.db.query(
-        "update public.tenant_plan_payments set status = 'CANCELLED' where id = $1::uuid and status = 'CREATED'",
-        [previous.id],
-      );
+    for (const p of previous.rows) {
+      const view = await this.payment(staff, p.id);
+      if (view.status === 'PAID') return view;
+      if (view.status !== 'CREATED') continue;
+      if (p.kind === kind && p.plan_code === plan.code) return view;
+      await this.replace(p.id, provider);
     }
 
     const current = allPlans.find((p) => p.code === s.plan_code)!;
@@ -489,34 +514,104 @@ export class SellerPlanService {
     return this.payment(staff, id);
   }
 
-  /** The payment screen polls this; it asks the provider while the QR is open. */
+  /** Closes an open QR that another one replaces, here and at the bank, so only one can be paid. */
+  private async replace(id: string, provider: PaymentProvider) {
+    const r = await this.db.query<{ provider_payment_id: string | null }>(
+      `update public.tenant_plan_payments set status = 'CANCELLED'
+        where id = $1::uuid and status = 'CREATED' returning provider_payment_id`,
+      [id],
+    );
+    const providerPaymentId = r.rows[0]?.provider_payment_id;
+    if (!providerPaymentId) return;
+    try {
+      await provider.cancelQrPayment({
+        providerPaymentId,
+        reason: 'Reemplazado por otro pago del plan',
+      });
+      await this.db.query(
+        "update public.tenant_plan_payments set provider_closed_at = now() where id = $1::uuid and status <> 'PAID'",
+        [id],
+      );
+    } catch (e) {
+      // It may still be paid: the recovery job keeps asking about it.
+      this.logger.warn(
+        `PLAN_PAYMENT_CANCEL_FAILED payment=${id} ${e instanceof Error ? e.message : String(e)}`,
+      );
+    }
+  }
+
+  /**
+   * Asks the provider about a payment that is not PAID yet and applies the answer. A QR whose time passed
+   * is shown as expired, but it stays unsettled (and is asked again) until the provider says it can no
+   * longer be paid.
+   */
+  private async settle(row: PlanPaymentRow) {
+    if (row.status === 'PAID' || row.provider_closed_at) return;
+    if (!row.provider_payment_id) return;
+    let closed = false;
+    try {
+      const provider = this.provider();
+      if (provider.name === row.provider) {
+        const st = await provider.getPaymentStatus(row.provider_payment_id);
+        if (st.status === 'PAID') {
+          await this.markPaid(
+            row.id,
+            confirmedPaidAt(st.paidAt, row.expires_at),
+          );
+          return;
+        }
+        closed = st.status === 'EXPIRED' || st.status === 'CANCELLED';
+      }
+    } catch (e) {
+      this.logger.warn(
+        `PLAN_PAYMENT_STATUS_FAILED payment=${row.id} ${e instanceof Error ? e.message : String(e)}`,
+      );
+    }
+    if (new Date(row.expires_at) > new Date()) return;
+    await this.db.query(
+      `update public.tenant_plan_payments
+          set status = case when status = 'CREATED' then 'EXPIRED' else status end,
+              provider_closed_at = case when $2::boolean then now() else provider_closed_at end
+        where id = $1::uuid and status <> 'PAID'`,
+      [row.id, closed],
+    );
+  }
+
+  /**
+   * Payments nobody is waiting for: paid after the screen was closed or the QR expired. Rows are claimed
+   * in one statement, so two API instances never ask about the same one, and the bank is asked outside
+   * any transaction.
+   */
+  async recoverUnsettled(limit = 10): Promise<number> {
+    const name = String(this.config.get<string>('PAYMENT_PROVIDER') ?? '');
+    if (name.trim().toUpperCase() !== 'BCP_QR') return 0;
+    const claimed = await this.db.query<{ id: string; tenant_id: string }>(
+      `update public.tenant_plan_payments p set provider_checked_at = now()
+         from (select id from public.tenant_plan_payments
+                where status <> 'PAID' and provider_closed_at is null and provider_payment_id is not null
+                  and provider = 'BCP_QR' and created_at > now() - ${RECOVERY_WINDOW}
+                  and (provider_checked_at is null or provider_checked_at < now() - interval '50 seconds')
+                order by provider_checked_at nulls first, created_at
+                limit $1 for update skip locked) x
+        where p.id = x.id returning p.id::text, p.tenant_id::text`,
+      [limit],
+    );
+    let paid = 0;
+    for (const x of claimed.rows) {
+      await this.settle(await this.loadPayment(x.tenant_id, x.id));
+      if ((await this.loadPayment(x.tenant_id, x.id)).status === 'PAID') paid++;
+    }
+    return paid;
+  }
+
+  /** The payment screen polls this; it asks the provider until the payment is settled. */
   async payment(
     staff: StaffSessionPrincipal,
     id: string,
   ): Promise<PlanPaymentView> {
     if (!UUID.test(id)) throw new NotFoundException('Pago no encontrado.');
-    let row = await this.loadPayment(staff.tenantId, id);
-    if (row.status === 'CREATED' && row.provider_payment_id) {
-      if (new Date(row.expires_at) <= new Date()) {
-        await this.db.query(
-          "update public.tenant_plan_payments set status = 'EXPIRED' where id = $1::uuid and status = 'CREATED'",
-          [id],
-        );
-      } else {
-        try {
-          const st = await this.provider().getPaymentStatus(
-            row.provider_payment_id,
-          );
-          if (st.status === 'PAID') await this.markPaid(id, st.paidAt);
-        } catch (e) {
-          this.logger.warn(
-            `PLAN_PAYMENT_STATUS_FAILED ${e instanceof Error ? e.message : String(e)}`,
-          );
-        }
-      }
-      row = await this.loadPayment(staff.tenantId, id);
-    }
-    return this.view(row);
+    await this.settle(await this.loadPayment(staff.tenantId, id));
+    return this.view(await this.loadPayment(staff.tenantId, id));
   }
 
   /** Staging/local only: the sandbox never pays, so the dev tools mark the QR as paid. */
@@ -534,12 +629,14 @@ export class SellerPlanService {
   async simulatePaid(staff: StaffSessionPrincipal, id: string) {
     if (!this.devTools())
       throw new NotFoundException('Development payment tools are unavailable');
-    await this.loadPayment(staff.tenantId, id);
-    await this.markPaid(id, new Date());
+    const row = await this.loadPayment(staff.tenantId, id);
+    if (row.status === 'CREATED') await this.markPaid(id, new Date());
     return this.payment(staff, id);
   }
 
-  private async markPaid(id: string, paidAt: Date | null) {
+  /** Records the payment once, also when the QR was already closed here: the money arrived. */
+  private async markPaid(id: string, paidAt: Date) {
+    const plans = await this.plans();
     const result = await this.db.withTransaction(async (client) => {
       const p = await client.query<{
         tenant_id: string;
@@ -554,7 +651,15 @@ export class SellerPlanService {
         [id],
       );
       const pay = p.rows[0];
-      if (!pay || pay.status !== 'CREATED') return null;
+      if (!pay || pay.status === 'PAID') return null;
+      // The store already paid a newer QR: this money counts, but the plan it chose last stays.
+      const superseded = await client.query<{ newer: boolean }>(
+        `select exists (select 1 from public.tenant_plan_payments o
+                  join public.tenant_plan_payments me on me.id = $1::uuid
+                 where o.tenant_id = me.tenant_id and o.status = 'PAID' and o.created_at > me.created_at) as newer`,
+        [id],
+      );
+      const keepPlan = superseded.rows[0]?.newer === true;
       const s = await client.query<{ paid_until: string; plan_code: string }>(
         'select paid_until::text, plan_code from public.tenant_subscriptions where tenant_id = $1::uuid for update',
         [pay.tenant_id],
@@ -578,18 +683,20 @@ export class SellerPlanService {
         ],
       );
       await client.query(
-        `update public.tenant_plan_payments set status = 'PAID', paid_at = coalesce($2, now()),
+        `update public.tenant_plan_payments set status = 'PAID', paid_at = $2::timestamptz,
            subscription_payment_id = $3::uuid where id = $1::uuid`,
-        [id, paidAt, sp.rows[0].id],
+        [id, paidAt.toISOString(), sp.rows[0].id],
       );
       await client.query(
         'update public.tenant_subscriptions set paid_until = $2::date, updated_at = now() where tenant_id = $1::uuid',
         [pay.tenant_id, after],
       );
-      if (pay.plan_code !== s.rows[0].plan_code) {
-        const plan = (await this.plans()).find(
-          (x) => x.code === pay.plan_code,
-        )!;
+      if (keepPlan) {
+        this.logger.error(
+          `PLAN_PAYMENT_SUPERSEDED payment=${id} kind=${pay.kind}: paid after a newer one, check if it must be returned`,
+        );
+      } else if (pay.plan_code !== s.rows[0].plan_code) {
+        const plan = plans.find((x) => x.code === pay.plan_code)!;
         await this.applyPlan(client, pay.tenant_id, plan);
       } else {
         await client.query(
@@ -608,6 +715,8 @@ export class SellerPlanService {
             method: 'QR',
             paidUntil: after,
             source: 'SELLER_PLAN_QR',
+            ...(pay.status === 'CREATED' ? {} : { recoveredFrom: pay.status }),
+            ...(keepPlan ? { supersededByNewerPayment: true } : {}),
           }),
         ],
       );
@@ -664,26 +773,10 @@ export class SellerPlanService {
   }
 
   private async loadPayment(tenantId: string, id: string) {
-    const r = await this.db.query<{
-      id: string;
-      status: PlanPaymentView['status'];
-      plan_code: string;
-      amount: string;
-      period_from: string;
-      period_to: string;
-      qr_payload: string | null;
-      qr_content_type: string | null;
-      qr_mime_type: string | null;
-      expires_at: string;
-      paid_at: string | null;
-      provider_payment_id: string | null;
-      plan_name: string;
-      email: string | null;
-      kind: 'MONTH' | 'UPGRADE';
-    }>(
+    const r = await this.db.query<PlanPaymentRow>(
       `select p.id::text, p.status, p.plan_code, p.amount::text, p.period_from::text, p.period_to::text,
               p.qr_payload, p.qr_content_type, p.qr_mime_type, p.expires_at::text, p.paid_at::text,
-              p.provider_payment_id, pp.name as plan_name, ss.email, p.kind
+              p.provider, p.provider_payment_id, p.provider_closed_at::text, pp.name as plan_name, ss.email, p.kind
          from public.tenant_plan_payments p
          join public.platform_plans pp on pp.code = p.plan_code
          left join public.seller_signups ss on ss.tenant_id = p.tenant_id and ss.status = 'CONFIRMED'
@@ -694,9 +787,7 @@ export class SellerPlanService {
     return r.rows[0];
   }
 
-  private view(
-    r: Awaited<ReturnType<SellerPlanService['loadPayment']>>,
-  ): PlanPaymentView {
+  private view(r: PlanPaymentRow): PlanPaymentView {
     const expired =
       r.status === 'CREATED' && new Date(r.expires_at) <= new Date();
     return {

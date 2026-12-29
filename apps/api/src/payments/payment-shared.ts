@@ -487,6 +487,45 @@ export async function loadOrderForPayment(
   return order;
 }
 
+/**
+ * When a QR payment confirmed by asking the bank was made. The BCP query does not say when: it is now, or
+ * the QR's expiry if that already passed (it cannot be paid later), so the money stays on its bank day.
+ */
+export function confirmedPaidAt(
+  reported: Date | string | null | undefined,
+  expiresAt: Date | string | null,
+  now = new Date(),
+): Date {
+  const valid = (v: Date | string | null | undefined) => {
+    const d = v ? new Date(v) : null;
+    return d && !Number.isNaN(d.getTime()) ? d : null;
+  };
+  const exact = valid(reported);
+  if (exact) return exact;
+  const limit = valid(expiresAt);
+  return limit && limit < now ? limit : now;
+}
+
+/**
+ * The bank did not answer when the QR was created, so its image never reached the customer and nobody
+ * could pay it: once its time passes the attempt is closed and the order can be charged again.
+ */
+export function isUnseenExpiredQr(
+  p: {
+    status: PaymentAttemptStatus;
+    provider_payment_id: string | null;
+    expires_at: Date | string | null;
+  },
+  now = new Date(),
+): boolean {
+  return (
+    p.status === 'REVIEW_REQUIRED' &&
+    !p.provider_payment_id &&
+    !!p.expires_at &&
+    new Date(p.expires_at) <= now
+  );
+}
+
 export function assertOrderCanReceivePayment(order: PaymentOrderRow): void {
   if (order.payment_status === 'NOT_REQUIRED') {
     throw new ConflictException(
