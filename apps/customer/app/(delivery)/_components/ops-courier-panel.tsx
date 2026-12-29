@@ -2,7 +2,7 @@
 
 import { formatMoney } from "../../../lib/money";
 import c from "./ops-courier.module.css";
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 
 import AdminBranchMap, { type BranchPoint } from "../../_shared/admin-branch-map";
 import {
@@ -173,6 +173,9 @@ function NewRequest({ origin, clients }: { origin: BranchPoint | null; clients: 
     }
   }
 
+  /** Sent again unchanged after an error, a request keeps its key, so the API does not create it twice. */
+  const attempt = useRef<{ body: string; key: string } | null>(null);
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!destination) {
@@ -182,7 +185,7 @@ function NewRequest({ origin, clients }: { origin: BranchPoint | null; clients: 
     setBusy(true);
     setError(null);
     try {
-      const result = await courierApi.createRequest({
+      const request = {
         ...pickupPayload(),
         pickupName: pickupName || undefined,
         pickupPhone: pickupPhone || undefined,
@@ -197,7 +200,11 @@ function NewRequest({ origin, clients }: { origin: BranchPoint | null; clients: 
         notes: notes || undefined,
         feeOverride: feeOverride === "" ? undefined : Number(feeOverride),
         collectAmount: collectAmount === "" ? undefined : Number(collectAmount),
-      });
+      };
+      const body = JSON.stringify(request);
+      if (attempt.current?.body !== body) attempt.current = { body, key: crypto.randomUUID() };
+      const result = await courierApi.createRequest({ ...request, requestKey: attempt.current.key });
+      attempt.current = null;
       setCreated(result);
       setRecipientName("");
       setRecipientPhone("");
