@@ -155,10 +155,21 @@ test('push: assigning a delivery notifies the driver phone', async ({ request })
       const { deliveries } = (await response.json()) as {
         deliveries: {
           delivery: { id: string };
+          pickupAddress: string | null;
           assignment: { assignedAt: string; pickedUpAt: string | null; arrivedAt: string | null };
         }[];
       };
-      return deliveries.find((d) => d.delivery.id === assignedDelivery)!.assignment;
+      const mine = deliveries.find((d) => d.delivery.id === assignedDelivery)!;
+      // The driver sees the store's address; in a courier request the pickup is at the client, not at the store.
+      const origin = await db.query<{ address: string | null }>(
+        `select case when coalesce(d.pickup_address, d.pickup_phone, d.package_description) is null
+                     then nullif(btrim(b.delivery_origin_address), '') end as address
+           from public.deliveries d join public.branches b on b.id = d.branch_id and b.tenant_id = d.tenant_id
+          where d.id = $1`,
+        [assignedDelivery],
+      );
+      expect(mine.pickupAddress).toBe(origin.rows[0].address);
+      return mine.assignment;
     };
     const before = await stepTimes();
     expect(Math.abs(Date.now() - Date.parse(before.assignedAt))).toBeLessThan(5 * 60_000);

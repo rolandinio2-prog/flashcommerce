@@ -46,6 +46,8 @@ export type DriverActiveDelivery = {
   branchOrigin?: {name: string; latitude: number; longitude: number} | null;
   /** Courier requests: pickup contact/address and package (null for store orders). */
   pickup?: {phone: string | null; address: string | null; reference: string | null; packageDescription: string | null} | null;
+  /** Street address of the store, for its own orders; absent with an older API. */
+  pickupAddress?: string | null;
   delivery: {
     id: string;
     status: string;
@@ -232,8 +234,8 @@ export async function loginDriver(
     throw new FlashApiError(
       response.status,
       response.status === 401
-        ? "Código de repartidor o contraseña incorrectos."
-        : `No se pudo iniciar sesión. HTTP ${response.status}.`,
+        ? "El código o la contraseña no coinciden. Revísalos e intenta otra vez."
+        : "No pudimos iniciar sesión. Inténtalo otra vez en un momento.",
     );
   }
 
