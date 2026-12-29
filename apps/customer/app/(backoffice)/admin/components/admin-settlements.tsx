@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useState } from "react";
 import {
   FlashApiError,
   getSettlements,
@@ -9,6 +9,9 @@ import {
   type Settlements,
 } from "../../../../lib/flash-api";
 import { formatMoney } from "../../../../lib/money";
+import { AdminHead, AdminIcon, usePhone } from "./admin-shell";
+import a from "./admin-shell.module.css";
+import l from "./admin-settlements.module.css";
 import s from "./admin.module.css";
 
 const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
@@ -23,8 +26,8 @@ function addDays(date: string, days: number) {
   return d.toISOString().slice(0, 10);
 }
 const SHORT_BANK: Record<string, string> = { "Banco Nacional de Bolivia": "BNB", "Banco Mercantil Santa Cruz": "Mercantil", "Banco de Crédito de Bolivia": "BCP", "Banco Unión": "Unión", "Banco BISA": "BISA", "Banco Económico": "Económico", "Banco Ganadero": "Ganadero" };
-/** «7,5 %». */
-const pct = (n: number) => `${String(n).replace(".", ",")} %`;
+/** «7.5 %». */
+const pct = (n: number) => `${n} %`;
 const typeName = (t: BankAccount["accountType"]) => (t === "CHECKING" ? "Cuenta corriente" : "Caja de ahorro");
 
 function message(cause: unknown, fallback: string) {
@@ -40,12 +43,13 @@ function csvCell(v: string | number) {
   return `"${(typeof v === "string" && /^[=+\-@]/.test(t) ? `'${t}` : t).replace(/"/g, '""')}"`;
 }
 
-/** Designs LQ1 `Administración, liquidaciones` (zUbzL, yMfxZ) and LQ2 `Administración, cuenta bancaria` (ugskz). */
+/** T8 «Liquidaciones» (O2iCY0, jXhto). Designs LQ1 `Administración, liquidaciones` (zUbzL, yMfxZ) and LQ2 `Administración, cuenta bancaria` (ugskz). */
 export default function AdminSettlements() {
   const [data, setData] = useState<Settlements | null>(null);
   const [error, setError] = useState("");
   const [open, setOpen] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  const phone = usePhone();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -55,7 +59,8 @@ export default function AdminSettlements() {
     return () => controller.abort();
   }, []);
 
-  if (!data) return <section className={s.card}>{error ? <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p> : <p role="status" className={s.help}>Cargando liquidaciones…</p>}</section>;
+  const head = (actions?: ReactNode, fleet = false) => <AdminHead title="Liquidaciones" detail={fleet ? "Lo que ganas por tus envíos y lo que depositamos en tu cuenta." : "Lo que vendes con QR, la comisión de FastPay y lo que depositamos en tu cuenta."} phone={fleet ? "Tarifas de tus envíos" : "Ventas con QR"} actions={actions} />;
+  if (!data) return <>{head()}<section className={s.card}>{error ? <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p> : <p role="status" className={s.help}>Cargando liquidaciones…</p>}</section></>;
 
   const account = data.account;
   const confirmed = account?.status === "CONFIRMED";
@@ -99,25 +104,49 @@ export default function AdminSettlements() {
       rows.push([o.date, `#${o.orderNumber}`, o.summary, o.refund ? "Devolución" : o.live ? "En vivo" : "Tienda", o.sales.toFixed(2), o.commission.toFixed(2), o.net.toFixed(2), day?.status === "PAID" ? "Depositado" : "Por depositar"]);
     }
     const blob = new Blob(["﻿" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `liquidaciones-${data!.today}.csv`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `liquidaciones-${data!.today}.csv`;
+    link.click();
+    URL.revokeObjectURL(link.href);
   }
 
+  const commission = fleetView ? "Sin comisión" : `${pct(data.rates.store)} en la tienda`;
+  const dayOrders = (date: string) => data.orders.filter((o) => o.date === date);
+  const orderKey = (o: Settlements["orders"][number]) => o.orderNumber + (o.refund ? "-refund" : "");
+  const chip = (status: string) => <span className={`${s.chip} ${status === "PAID" ? s.chipOk : s.chipMuted}`}>{status === "PAID" ? "Depositado" : "Por depositar"}</span>;
+  const payoutText = data.balance <= 0 ? next.detail : confirmed
+    ? `Lo depositamos mañana temprano en tu cuenta del ${SHORT_BANK[account!.bank] ?? account!.bank} terminada en ${account!.lastDigits}.`
+    : account?.status === "PENDING" ? "Lo depositamos todo cuando confirmemos tu cuenta." : "Registra tu cuenta y depositamos al día siguiente.";
+
   return (
-    <div className={`${s.grid} ${s.gridSettlements}`}>
-      <div className={s.stack}>
-        <section className={s.card} aria-labelledby="settle-summary">
-          <h2 id="settle-summary" className={s.cardTitle}>Resumen</h2>
-          <div className={s.facts}>
-            <div><p className={s.help}>Saldo por depositar</p><p className={s.factBig}>{formatMoney(data.balance)}</p><p className={s.help}>{data.balance > 0 ? rangeText : fleetView ? "Sin tarifas por depositar" : "Sin ventas por depositar"}</p></div>
-            <div><p className={s.help}>Próximo depósito</p><p className={s.factValue}>{next.value}</p><p className={s.help}>{next.detail}</p></div>
-            {fleetView
-              ? <div><p className={s.help}>Comisión FastPay</p><p className={s.factValue}>Sin comisión</p><p className={s.help}>No cobramos por envío: pagas solo tu plan</p></div>
-              : <div><p className={s.help}>Comisión FastPay</p><p className={s.factValue}>{pct(data.rates.store)} en la tienda</p><p className={s.help}>{pct(data.rates.live)} en ventas en vivo</p></div>}
-          </div>
+    <>
+      {head(<button type="button" className={a.button} aria-label="Descargar CSV" onClick={downloadCsv} disabled={!data.orders.length}><AdminIcon name="download" /><span className={a.long}>Descargar CSV</span></button>, fleetView)}
+      <div className={a.stack}>
+        {/* Without an account the money waits: it goes first. */}
+        {!editing && !account && (
+          <section className={`${s.card} ${s.cardAlert}`} aria-labelledby="settle-register">
+            <h2 id="settle-register" className={s.cardTitle}>Registra tu cuenta bancaria</h2>
+            <p className={s.bodyText}>Tus ventas con QR están guardadas. Para depositarte necesitamos una cuenta a tu nombre o al de tu negocio, en cualquier banco.</p>
+            <div><button type="button" className={s.btnRed} onClick={() => setEditing(true)}>Registrar cuenta</button></div>
+          </section>
+        )}
+        <section className={s.card} aria-label="Resumen">
+          {phone ? (
+            <div className={l.summary}>
+              <p className={s.help}>Saldo por depositar</p>
+              <p className={s.factBig}>{formatMoney(data.balance)}</p>
+              <p className={l.payout}>{payoutText}</p>
+              {data.balance > 0 && <p className={s.help}>{rangeText}</p>}
+              <p className={l.rates}><span>Comisión FastPay</span><strong>{fleetView ? "Sin comisión" : `${pct(data.rates.store)} tienda, ${pct(data.rates.live)} en vivo`}</strong></p>
+            </div>
+          ) : (
+            <div className={s.facts}>
+              <div><p className={s.help}>Saldo por depositar</p><p className={s.factBig}>{formatMoney(data.balance)}</p><p className={s.help}>{data.balance > 0 ? rangeText : fleetView ? "Sin tarifas por depositar" : "Sin ventas por depositar"}</p></div>
+              <div><p className={s.help}>Próximo depósito</p><p className={s.factValue}>{next.value}</p><p className={s.help}>{next.detail}</p></div>
+              <div><p className={s.help}>Comisión FastPay</p><p className={s.factValue}>{commission}</p><p className={s.help}>{fleetView ? "No cobramos por envío: pagas solo tu plan" : `${pct(data.rates.live)} en vivo. El envío no paga comisión.`}</p></div>
+            </div>
+          )}
         </section>
 
         <section className={`${s.card} ${s.cardFlush}`} aria-labelledby="settle-days">
@@ -127,27 +156,45 @@ export default function AdminSettlements() {
               <p className={s.help}>{fleetView
                 ? "Tarifas de las tiendas que te contratan, menos lo que pagas a tus repartidores y el efectivo de las tiendas, que ya tienes porque te lo rinden. Si una tienda devuelve un pedido, tu tarifa no cambia. Si un día el neto queda en negativo, se descuenta de los días siguientes."
                 : carried.length
-                  ? "Solo ventas pagadas con QR. El efectivo que cobras en tu tienda ya lo tienes en caja; el que cobra una empresa de envíos por ti aparece a la derecha."
-                  : "Solo ventas pagadas con QR. El efectivo ya lo tienes en caja y no pasa por aquí."}</p>
+                  ? "Solo ventas pagadas con QR. El efectivo que cobras en tu tienda ya lo tienes en caja; el que cobra una empresa de envíos por ti aparece más abajo."
+                  : `Solo ventas pagadas con QR. El efectivo ya lo tienes en caja y no pasa por aquí.${phone ? " El envío no paga comisión." : ""}`}</p>
             </div>
-            <button type="button" className={s.btn} onClick={downloadCsv} disabled={!data.orders.length}>Descargar CSV</button>
           </div>
           {days.length === 0 ? (
             <p className={s.help} style={{ padding: "0 24px 24px" }}>{fleetView ? "Todavía no hay envíos para tiendas. Cuando lleves uno, verás aquí cada día." : "Todavía no hay ventas con QR. Cuando cobres con QR, verás aquí cada día."}</p>
+          ) : phone ? (
+            <ul className={l.days}>
+              {days.map((d) => {
+                const expanded = open === d.date, orders = dayOrders(d.date);
+                const n = fleetView ? d.fleetDeliveries ?? 0 : d.orders;
+                return (
+                  <li key={d.date}>
+                    <button type="button" className={l.day} aria-expanded={expanded} onClick={() => setOpen(expanded ? null : d.date)}>
+                      <span aria-hidden="true" className={s.chevron} data-open={expanded} />
+                      <span className={l.dayText}><strong>{d.date === data.today ? "Hoy" : dayName(d.date)}</strong><small>{fleetView ? `${n} ${n === 1 ? "envío" : "envíos"}, tarifas ${formatMoney(d.fleetFees ?? 0)}` : `${n} ${n === 1 ? "pedido" : "pedidos"}, vendiste ${formatMoney(d.sales)}`}</small></span>
+                      <span className={l.dayNet}><strong>{signed(d.net)}</strong>{chip(d.status)}</span>
+                    </button>
+                    {expanded && orders.length > 0 && (
+                      <ul className={l.orders}>
+                        {orders.map((o) => <li key={orderKey(o)}><div><p>{o.refund ? `Devolución #${o.orderNumber}` : `#${o.orderNumber}`}, {o.summary}{o.live && !o.refund ? ", en vivo" : ""}</p><small>{o.refund ? `Sale de tu saldo ${formatMoney(Math.abs(o.sales))}; vuelve la comisión de ${formatMoney(Math.abs(o.commission))}` : `${formatMoney(o.sales)} menos ${formatMoney(o.commission)} de comisión`}</small></div><strong>{signed(o.net)}</strong></li>)}
+                      </ul>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           ) : (
             <div className={s.tableWrap}>
               <table className={s.table}>
-                <thead>{fleetView
-                  ? <tr><th>Día</th><th className={s.num}>Envíos</th><th className={s.num}>Tarifas</th><th className={s.num}>Salidas</th><th className={s.num}>Neto</th><th>Estado</th></tr>
-                  : <tr><th>Día</th><th className={s.num}>Pedidos</th><th className={s.num}>Ventas</th><th className={s.num}>Comisión</th><th className={s.num}>Neto</th><th>Estado</th></tr>}</thead>
+                <thead><tr><th scope="col">Día</th>{(fleetView ? ["Envíos", "Tarifas", "Salidas", "Neto"] : ["Pedidos", "Ventas", "Comisión", "Neto"]).map((x) => <th key={x} scope="col" className={s.num}>{x}</th>)}<th scope="col">Estado</th></tr></thead>
                 <tbody>
                   {days.map((d) => {
                     const expanded = open === d.date;
                     return (
                       <Fragment key={d.date}>
-                        <tr>
+                        <tr className={l.dayRow} onClick={() => setOpen(expanded ? null : d.date)}>
                           <td>
-                            <button type="button" className={s.dayToggle} aria-expanded={expanded} onClick={() => setOpen(expanded ? null : d.date)}>
+                            <button type="button" className={s.dayToggle} aria-expanded={expanded}>
                               <span aria-hidden="true" className={s.chevron} data-open={expanded} />
                               {d.date === data.today ? "Hoy" : dayName(d.date)}
                             </button>
@@ -155,17 +202,17 @@ export default function AdminSettlements() {
                           <td className={s.num}>{fleetView ? (d.fleetDeliveries ?? 0) : d.orders}</td>
                           <td className={s.num}>{formatMoney(fleetView ? (d.fleetFees ?? 0) : d.sales)}</td>
                           <td className={s.num}>{formatMoney(fleetView ? Math.round(((d.fleetFees ?? 0) - d.net) * 100) / 100 : d.commission)}</td>
-                          <td className={s.num}>{signed(d.net)}</td>
-                          <td><span className={`${s.chip} ${d.status === "PAID" ? s.chipOk : s.chipMuted}`}>{d.status === "PAID" ? "Depositado" : "Por depositar"}</span></td>
+                          <td className={`${s.num} ${l.net}`}>{signed(d.net)}</td>
+                          <td>{chip(d.status)}</td>
                         </tr>
-                        {expanded && data.orders.filter((o) => o.date === d.date).map((o) => (
-                          <tr key={o.orderNumber + (o.refund ? "-refund" : "")} className={s.subRow}>
+                        {expanded && dayOrders(d.date).map((o) => (
+                          <tr key={orderKey(o)} className={s.subRow}>
                             {/* LQ5 (Pencil dF1yC): a return, taken from the balance with its commission given back. */}
-                            <td>{o.refund ? `Devolución #${o.orderNumber} ${o.summary}` : `#${o.orderNumber} ${o.summary}, ${o.live ? "en vivo" : "tienda"}`}</td>
+                            <td>{o.refund ? `Devolución #${o.orderNumber}, ${o.summary}` : `#${o.orderNumber}, ${o.summary}, ${o.live ? "en vivo" : "tienda"}`}</td>
                             <td />
                             <td className={s.num}>{signed(o.sales)}</td>
                             <td className={s.num}>{signed(o.commission)}</td>
-                            <td className={s.num}>{signed(o.net)}</td>
+                            <td className={`${s.num} ${l.net}`}>{signed(o.net)}</td>
                             <td />
                           </tr>
                         ))}
@@ -177,42 +224,48 @@ export default function AdminSettlements() {
             </div>
           )}
         </section>
-      </div>
 
-      <div className={s.stack}>
-        {editing || !account ? (
-          !editing && !account ? (
-            <section className={`${s.card} ${s.cardAlert}`} aria-labelledby="settle-register">
-              <h2 id="settle-register" className={s.cardTitle}>Registra tu cuenta bancaria</h2>
-              <p className={s.bodyText}>Tus ventas con QR están guardadas. Para depositarte necesitamos una cuenta a tu nombre o al de tu negocio, en cualquier banco.</p>
-              <div><button type="button" className={s.btnRed} onClick={() => setEditing(true)}>Registrar cuenta</button></div>
-            </section>
-          ) : (
-            <BankAccountForm banks={data.banks ?? []} initial={account} onCancel={() => setEditing(false)} onSaved={(a) => { setData({ ...data, account: a }); setEditing(false); }} />
-          )
-        ) : account.status === "REJECTED" ? (
+        <div className={l.columns}>
+        {editing ? (
+          <BankAccountForm banks={data.banks ?? []} initial={account} onCancel={() => setEditing(false)} onSaved={(x) => { setData({ ...data, account: x }); setEditing(false); }} />
+        ) : !account ? null : account.status === "REJECTED" ? (
           <section className={s.card} aria-labelledby="settle-rejected">
             <h2 id="settle-rejected" className={s.cardTitle}>Revisa tu cuenta bancaria</h2>
             <div className={`${s.notice} ${s.bad}`} role="alert"><strong>No pudimos confirmar la cuenta</strong><br />{account.rejectReason}</div>
             <p className={s.bodyText}>Tus ventas siguen guardadas. Corrige los datos y la revisamos de nuevo.</p>
-            <div><button type="button" className={s.btnPrimary} onClick={() => setEditing(true)}>Corregir cuenta</button></div>
+            <div><button type="button" className={a.dark} onClick={() => setEditing(true)}>Corregir cuenta</button></div>
           </section>
         ) : (
           <section className={s.card} aria-labelledby="settle-account">
-            <div className={s.cardHead}>
-              <h2 id="settle-account" className={s.cardTitle}>{confirmed ? "Cuenta para depósitos" : "Cuenta en revisión"}</h2>
-              <p className={s.help}>{confirmed ? (fleetView ? "Depositamos aquí, de lunes a domingo, lo del día anterior." : "Depositamos aquí, de lunes a domingo, lo vendido el día anterior.") : "FastPay confirma que la cuenta es tuya. Suele tardar menos de un día hábil."}</p>
+            <div className={l.accountHead}>
+              <div className={s.cardHead}>
+                <h2 id="settle-account" className={s.cardTitle}>{confirmed ? "Cuenta para depósitos" : "Cuenta en revisión"}</h2>
+                <p className={s.help}>{confirmed ? (fleetView ? "De lunes a domingo, lo del día anterior." : "De lunes a domingo, lo vendido el día anterior.") : "FastPay confirma que la cuenta es tuya. Suele tardar menos de un día hábil."}</p>
+              </div>
+              <button type="button" className={a.button} aria-label="Cambiar cuenta" onClick={() => setEditing(true)}><span className={a.long}>Cambiar cuenta</span><span className={a.short}>Cambiar</span></button>
             </div>
-            <dl className={s.accountList}>
+            <dl className={l.account}>
               <div><dt>Banco</dt><dd>{account.bank}</dd></div>
               <div><dt>Cuenta</dt><dd>{typeName(account.accountType)} terminada en {account.lastDigits}</dd></div>
               <div><dt>Titular</dt><dd>{account.holderName}</dd></div>
             </dl>
-            {!confirmed && <><div><span className={`${s.chip} ${s.chipMuted}`}>En revisión</span></div><p className={s.bodyText}>Tus ventas siguen guardadas y se depositan juntas cuando la cuenta quede confirmada.</p></>}
-            <div><button type="button" className={s.btn} onClick={() => setEditing(true)}>Cambiar cuenta</button></div>
+            {!confirmed && <p className={s.bodyText}>Tus ventas siguen guardadas y se depositan juntas cuando la cuenta quede confirmada.</p>}
           </section>
         )}
 
+        {data.deposits.length > 0 && (
+          <section className={`${s.card} ${s.cardFlush}`} aria-labelledby="settle-deposits">
+            <div className={s.cardHeadRow}><h2 id="settle-deposits" className={s.cardTitle}>Últimos depósitos</h2></div>
+            <ul className={s.depositList}>
+              {data.deposits.map((d) => (
+                <li key={d.cutDate}>
+                  <div><p>{dayName(d.paidAt.slice(0, 10))}</p><p className={s.help}>Ventas del {dayName(d.cutDate)}</p></div>
+                  <strong>{formatMoney(d.amount)}</strong>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {!!data.driverPayments?.drivers.length && (
           <section className={`${s.card} ${s.cardFlush}`} aria-labelledby="settle-drivers">
             <div className={s.cardHead} style={{ padding: "24px 24px 0" }}>
@@ -292,22 +345,9 @@ export default function AdminSettlements() {
             </ul>
           </section>
         )}
-
-        {data.deposits.length > 0 && (
-          <section className={`${s.card} ${s.cardFlush}`} aria-labelledby="settle-deposits">
-            <h2 id="settle-deposits" className={s.cardTitle} style={{ padding: "24px 24px 0" }}>Últimos depósitos</h2>
-            <ul className={s.depositList}>
-              {data.deposits.map((d) => (
-                <li key={d.cutDate}>
-                  <div><p>{dayName(d.paidAt.slice(0, 10))}</p><p className={s.help}>Ventas del {dayName(d.cutDate)}</p></div>
-                  <strong>{formatMoney(d.amount)}</strong>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 

@@ -69,7 +69,7 @@ export default function AdminFleetClients({ onEditZones }: { onEditZones: () => 
     <div className={s.grid}>
       <section className={s.card} aria-labelledby="fleet-clients-title">
         <div>
-          <h2 id="fleet-clients-title" className={s.panelTitle}>Tiendas que te contratan</h2>
+          <h2 id="fleet-clients-title" className={s.panelTitle}>Tiendas</h2>
           <p className={s.help}>Sus envíos entran a tu despacho cuando sus propios repartidores no los toman. Cobras tu tarifa por zona.</p>
         </div>
         {error && <p role="alert" className={s.bad}>{error}</p>}

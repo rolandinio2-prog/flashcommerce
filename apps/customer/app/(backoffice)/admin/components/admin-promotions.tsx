@@ -204,7 +204,7 @@ function Sent({ id, onBack }: { id: string; onBack: () => void }) {
         ))}
       </div>
       <div className={`${s.grid} ${s.gridTeam}`}>
-        <div className={s.tableWrap}>
+        <div className={`${s.tableWrap} ${s.phoneCards}`}>
           <table className={s.table}>
             <thead><tr><th>Contacto</th><th>Estado</th><th>Detalle</th></tr></thead>
             <tbody>
@@ -218,8 +218,8 @@ function Sent({ id, onBack }: { id: string; onBack: () => void }) {
                 return (
                   <tr key={i}>
                     <td><span className={s.itemName} style={{ display: "block" }}>{m.name}</span>{m.phone !== "00000000" && <span className={s.help} style={{ display: "block" }}>{phoneLabel(m.phone)}</span>}</td>
-                    <td><span className={`${s.chip} ${s[st.tone] ?? s.chipMuted}`}>{st.label}</span></td>
-                    <td className={s.help}>{detail}</td>
+                    <td data-label="Estado"><span className={`${s.chip} ${s[st.tone] ?? s.chipMuted}`}>{st.label}</span></td>
+                    <td data-label="Detalle" className={s.help}>{detail}</td>
                   </tr>
                 );
               })}
@@ -292,7 +292,7 @@ export default function AdminPromotions({ onPlan }: { onPlan?: () => void }) {
       {data.campaigns.length === 0 ? (
         <div className={s.card}><p className={s.help}>Todavía no enviaste promociones. Tus envíos aparecerán aquí con cuántos se entregaron y leyeron.</p></div>
       ) : (
-        <div className={s.tableWrap}>
+        <div className={`${s.tableWrap} ${s.phoneCards}`}>
           <table className={s.table} aria-labelledby="promo-sends">
             <thead><tr><th>Promoción</th><th>Fecha</th><th>Destinatarios</th><th>Entregados</th><th>Leídos</th><th>Fallaron</th></tr></thead>
             <tbody>
@@ -303,11 +303,11 @@ export default function AdminPromotions({ onPlan }: { onPlan?: () => void }) {
                       <span><span className={s.itemName} style={{ display: "block" }}>{title(c)}</span><span className={s.help} style={{ display: "block" }}>{TEMPLATE[c.template]}</span></span>
                     </button>
                   </td>
-                  <td>{c.status === "SCHEDULED" && c.scheduledFor ? <><span className={`${s.chip} ${s.chipMuted}`}>Programada</span><span className={s.help} style={{ display: "block" }}>{fmtTime(new Date(c.scheduledFor))}</span></> : clean(dayShort.format(new Date(c.at)))}</td>
-                  <td className={s.tabular}>{c.recipients}</td>
-                  <td className={s.tabular}>{c.status === "SCHEDULED" ? "—" : c.delivered}</td>
-                  <td className={s.tabular}>{c.status === "SCHEDULED" ? "—" : c.read}</td>
-                  <td className={s.tabular}>{c.status === "SCHEDULED" ? "—" : c.failed}</td>
+                  <td data-label="Fecha">{c.status === "SCHEDULED" && c.scheduledFor ? <span><span className={`${s.chip} ${s.chipMuted}`}>Programada</span><span className={s.help} style={{ display: "block" }}>{fmtTime(new Date(c.scheduledFor))}</span></span> : clean(dayShort.format(new Date(c.at)))}</td>
+                  <td data-label="Destinatarios" className={s.tabular}>{c.recipients}</td>
+                  <td data-label="Entregados" className={s.tabular}>{c.status === "SCHEDULED" ? "—" : c.delivered}</td>
+                  <td data-label="Leídos" className={s.tabular}>{c.status === "SCHEDULED" ? "—" : c.read}</td>
+                  <td data-label="Fallaron" className={s.tabular}>{c.status === "SCHEDULED" ? "—" : c.failed}</td>
                 </tr>
               ))}
             </tbody>

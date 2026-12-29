@@ -1075,3 +1075,63 @@ Reglas para lo que no se dibujó:
 ### Notas de validación
 - 2026-12-28: APROBADO CON OBSERVACIONES, con 7 fallos corregidos y sin volver a pasar el validador: «Cerrar caja» y la venta en el celular, la barra de la cajera sin «En vivo», «Agotado» legible, y tiempos, pagos QR y contadores que no coincidían. También: categorías en el celular, «Cancelar pedido» con menos peso, «Por confirmar pago» en las fichas y el pedido más antiguo primero en «Por cobrar».
 - 2026-12-28, código: APROBADO CON OBSERVACIONES. Se corrigieron los 5 fallos: fotos cortadas, foco detrás de la venta y del detalle en el celular, foco en el aviso del cambio, etiqueta de atraso a 1280 px y tamaños de la venta en el celular. También el foco al buscar y el borde de los campos. Medido otra vez en el navegador, sin volver a pasar el validador.
+
+## T8. Administración, aprobado el 2026-12-29
+
+Lote 6 del rediseño. En `fastpay-web.pen`, página «T8 Administración» (shcQw).
+
+- Computadora: `Administración, productos` yK52D, `Administración, producto abierto` apGYM, `Administración, categorías y tallas` e6r0N, `Administración, sucursal` gkqL6, `Administración, envíos` dUsro, `Administración, equipo` WeCE8, `Administración, agregar persona` zthgU y `Administración, liquidaciones` O2iCY0.
+- 1024: `Administración, productos, 1024` YCSEI.
+- Celular: `Administración, índice, celular` E337Cd, `Administración, productos, celular` O3i7Y, `Administración, producto abierto, celular` SCEve, `Administración, equipo, celular` GsKGy y `Administración, liquidaciones, celular` jXhto.
+
+Qué cambia:
+- Las 14 pestañas en fila pasan a cuatro grupos: Productos, Tienda, Clientes y Dinero. Cada sección tiene su propio título en vez de «Administración».
+- En computadora, los grupos van en una columna junto a la franja. Por debajo de 1280 px, la columna se abre con el botón «Secciones». En el celular, Administración es una lista y cada sección se abre con un botón para volver.
+- Una prenda se edita en una sola página: tallas y stock, fotos, datos, disponibilidad, movimientos y eliminar. Reemplaza las 8 acciones del menú de cada fila. Todo se guarda con un solo «Motivo del cambio».
+- «Catálogo» pasa a «Categorías y tallas»: a la izquierda las categorías y a la derecha la guía de la elegida.
+- «Agregar persona» abre un panel; el formulario ya no ocupa la pantalla todo el tiempo.
+
+Reglas de lo que no está dibujado:
+- El gating no cambia: cada sección se muestra con las mismas condiciones de hoy y un grupo sin secciones no aparece. El encargado ve Equipo (repartidores), Contactos y Promociones. La tienda suspendida solo ve Mi plan. «Clientes» de una empresa de envíos va en el grupo Clientes como «Tiendas que te contratan».
+- Primeros pasos va arriba de la primera sección, y arriba de la lista en el celular, mientras falte algún paso (HSxk6 y WWYV8).
+- Los enlaces `?section=` de hoy siguen sirviendo.
+- Un producto sin tallas muestra una tarjeta «Stock» con «Ajustar stock» (P1YRCi) en vez de la tabla. Uno con tamaños con precio muestra sus tamaños.
+- «Nuevo producto» usa la misma página, vacía, con los campos de jbyFN.
+- Encender o apagar «Disponible» desde la lista pide el motivo en una ventana corta.
+- El orden de las categorías se cambia arrastrando o con «Subir» y «Bajar» del menú. El de las fotos, arrastrando o con «Mover antes» y «Mover después».
+- Diseño de la tienda, Comprobante, Contactos, Promociones, Cobros, Mi plan y Envíos a otras ciudades conservan su contenido aprobado dentro del armazón nuevo.
+- Las tablas pasan a tarjetas en el celular, también en las secciones no dibujadas.
+- «···» de cada foto abre «Mover antes», «Mover después» y «Quitar foto».
+- «Disponible» no oculta la prenda: apagada, se ve como agotada, igual que hoy. En el celular se cambia dentro del producto.
+- En «Agregar persona», Cocina y Mesero aparecen solo si la tienda ofrece «Comer en el local» (`offers(capabilities, "DINE_IN")`), nunca por rubro. La pantalla dibuja los cinco roles.
+- «Efectivo al recibir» aparece en Sucursal solo con repartidores FastPay.
+- «Repartidores» en Equipo conserva pago por entrega, placa, invitaciones con «Reenviar» y el límite del plan.
+- Liquidaciones conserva «Pagos a repartidores», «Envíos por [empresa]» y «Efectivo de tiendas» cuando corresponden, y los estados de la cuenta: sin registrar, en revisión y por corregir.
+- «Pagos de prueba» conserva su condición de hoy y va en el grupo Dinero.
+- En el celular, «Cambiar tallas, colores y precios» abre una pantalla con los colores, las tallas y el precio de cada talla; vuelve a la prenda sin guardar, porque guarda la barra de la prenda.
+- Los cambios de la tabla quedan en los movimientos como «Cambio en tallas y colores» (hoy el código dice «Tallas y colores»).
+- Las tallas de la guía salen de las prendas de la categoría.
+- Los círculos del mapa de zonas van a escala.
+- Las pestañas elegidas van en negro, como en Ops y Caja.
+- La comisión se calcula sobre los productos, no sobre el envío. Las ventas del ejemplo son las seis cobradas con QR en la Caja de T7: Bs 474, comisión Bs 25.50 y neto Bs 448.50.
+
+Lo que necesita la API:
+- Hoy no se puede cambiar el nombre, la categoría ni la descripción de un producto ya creado. Esta pantalla lo necesita, con el mismo permiso y con registro del cambio.
+- Guardar la prenda completa en una sola transacción, para que no quede a medias.
+
+Validación (2026-12-29): `design-validator`, RECHAZADO en la primera revisión (10 puntos), un punto nuevo en la segunda (faltaba la talla XL en la guía) y APROBADO en la tercera. Para el código: revisar foco visible, 360 px y números tabulares; en Liquidaciones, la fila completa del día se puede tocar.
+
+### Paso a código
+
+En la rama `feat/admin-redesign`. No hay migración.
+
+- API: `GET` y `PATCH ops/branch-configuration/products/:id/sheet` (`product-sheet.service.ts`) leen y guardan la prenda completa en una transacción, con motivo y registro. Una copia vieja recibe 409 y no se guarda nada. El stock que cambió por una venta también responde 409.
+- Web: el armazón está en `admin-shell.tsx`; la prenda, en `admin-product-sheet.tsx`. Al salir con cambios sin guardar, la página pregunta.
+- La prenda abierta va en la dirección (`?section=products&product=<id>`), así el botón Atrás del navegador vuelve a la lista.
+- Desvío: Contactos, Envíos a otras ciudades y Cobros pasan a una sola columna (Cobros, a dos) cerca de 1280 px, porque la columna de secciones les quita 216 px y sus tablas se cortaban.
+- Desvío: en el celular, «Descargar CSV» y «Ver en la tienda» son botones con ícono; el lector de pantalla lee el nombre completo.
+- Desvío: en Sucursal salen los servicios que tiene la API (nuevos pedidos, delivery, retiro en local, retiro programado y, en Comida, mesas y reservas), con sus nombres de siempre y una línea que explica cada uno. «Envío a otras ciudades» no tiene estado por sucursal: se maneja en Envíos.
+- Desvío: los nombres de las zonas van en la leyenda, debajo del mapa, porque sobre los círculos se tapan cuando dos radios son parecidos.
+- Desvío: en la guía, una talla que ya no tiene ninguna prenda se puede quitar con «×». Las demás no llevan ese botón.
+
+Validación del código (2026-12-29): `design-validator`, RECHAZADO en la primera revisión (10 puntos) y APROBADO CON OBSERVACIONES en la segunda. Después se corrigieron sus dos observaciones: la guía sin tallas conserva «Quitar guía», y la fecha de una promoción programada va junto a su etiqueta en el celular. Sin verificar: el mapa de Google, la barra fija de Mi plan en el celular (usa la misma regla que Cobros) y el guardado contra la API real, que se prueba en staging.

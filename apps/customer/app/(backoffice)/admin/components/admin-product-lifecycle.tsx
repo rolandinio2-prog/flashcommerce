@@ -1,66 +1,166 @@
-'use client';
-import {useEffect,useRef,useState} from 'react';
-import {createBranchProduct,deleteBranchProduct,getProductCreationOptions,getProductDeletion,type ProductDeletion,type ProductCategoryOption,type BranchCatalogProduct,type ProductCreation} from '../../../../lib/flash-api';
-import s from './admin.module.css';
-const button=s.btn;
-const field=s.input+' mt-1';
-type Props={product:BranchCatalogProduct|null;onClose:()=>void;onSaved:(message:string)=>void};
-export default function AdminProductLifecycle({product,onClose,onSaved}:Props){
- const [categories,setCategories]=useState<ProductCategoryOption[]>([]),[check,setCheck]=useState<ProductDeletion|null>(null);
- const [name,setName]=useState(''),[description,setDescription]=useState(''),[categoryId,setCategoryId]=useState(''),[price,setPrice]=useState(''),[available,setAvailable]=useState(false);
- const [presentations,setPresentations]=useState<{label:string;price:string}[]>([]),[reason,setReason]=useState(''),[confirmed,setConfirmed]=useState(false);
- const [trackStock,setTrackStock]=useState(false),[stock,setStock]=useState('');
- const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState('');
- const [retryCommand,setRetryCommand]=useState<{kind:'create';body:ProductCreation}|{kind:'delete';body:{requestId:string;revision:string;reason:string}}|null>(null);
- const flight=useRef(false),heading=useRef<HTMLHeadingElement>(null);
- useEffect(()=>{const controller=new AbortController();heading.current?.focus();
-  const load=async()=>{try{if(product)setCheck(await getProductDeletion(product.id,controller.signal));else{const r=await getProductCreationOptions(controller.signal);setCategories(r.categories);}}
-   catch{if(!controller.signal.aborted)setError('No pudimos revisar los datos. Cierra esta ficha y vuelve a abrirla.');}
-   finally{if(!controller.signal.aborted)setLoading(false);}};
-  void load();return()=>controller.abort();
- },[product]);
- useEffect(()=>{if(!busy&&!retryCommand&&!name&&!reason)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[busy,retryCommand,name,reason]);
- function close(){if(busy)return;if((retryCommand||name||reason)&&!window.confirm('¿Cerrar esta ficha? Si enviaste una solicitud, revisa el catálogo antes de crear otra.'))return;onClose();}
- function chooseCategory(id:string){setCategoryId(id);const slug=categories.find(c=>c.id===id)?.slug;setPrice(slug==='salsas'?'7.00':'');setPresentations(slug==='pollos'?[{label:'Económico',price:'21.00'},{label:'Cuarto',price:'30.00'},{label:'Medio',price:'55.00'},{label:'Entero',price:'110.00'}]:[]);}
- const category=categories.find(c=>c.id===categoryId);
- async function submit(){
-  if(flight.current||loading)return;
-  const command=retryCommand??(product?{kind:'delete' as const,body:{requestId:crypto.randomUUID(),revision:check!.revision,reason}}:{kind:'create' as const,body:{requestId:crypto.randomUUID(),name,description,categoryId,price:presentations.length?presentations[0].price:price,available,presentations,reason,stock:trackStock&&!presentations.length?Number(stock):null}});
-  flight.current=true;setBusy(true);setError('');setRetryCommand(command);
-  try{
-   if(command.kind==='create')await createBranchProduct(command.body);else await deleteBranchProduct(product!.id,command.body);
-   onSaved(command.kind==='create'?'Producto creado. Revisa su disponibilidad antes de ofrecerlo.':'Producto eliminado. Se conservó el registro de auditoría.');
-  }catch(cause){setError((cause instanceof Error?cause.message:'No pudimos confirmar el resultado.')+' Puedes consultar el catálogo o repetir esta misma solicitud; no se duplicará.');}
-  finally{flight.current=false;setBusy(false);}
- }
- return <section className={s.panel} aria-labelledby="product-lifecycle-title">
-  <div className="flex items-start justify-between gap-3"><h3 ref={heading} tabIndex={-1} id="product-lifecycle-title" className={s.cardTitle}>{product?'Eliminar '+product.name:'Nuevo producto'}</h3><button type="button" disabled={busy} className={button} onClick={close}>Cerrar</button></div>
-  {loading&&<p role="status" className="mt-3">Revisando datos…</p>}{error&&<p role="alert" className="my-3 rounded-xl bg-red-50 p-3 text-red-800">{error}</p>}
-  {!loading&&(!product||check)&&<form className="mt-4" onSubmit={e=>{e.preventDefault();void submit();}}>
-   <fieldset disabled={busy||!!retryCommand}>
-    {product&&check?<><p className="mb-3">{check.count} registro(s) en este conjunto. También se revisan pedidos cancelados, carritos y otras sucursales.</p><ul className="max-h-48 list-disc overflow-auto pl-5">{check.products.map(p=><li key={p.id}>{p.name}</li>)}</ul>
-     {!check.canDelete?<div role="status" className={`my-3 ${s.notice} ${s.bad}`}><strong>No se puede eliminar</strong><ul className="list-disc pl-5">{check.reasons.map(r=><li key={r}>{r}</li>)}</ul></div>:<label className="my-4 flex items-start gap-2"><input required type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>Confirmo eliminar definitivamente el producto y los registros indicados.</label>}
-    </>:<div className="grid gap-4 sm:grid-cols-2">
-     <label className="sm:col-span-2">Nombre<input required maxLength={85} className={field} value={name} onChange={e=>setName(e.target.value)}/></label>
-     <label>Categoría<select required className={field} value={categoryId} onChange={e=>chooseCategory(e.target.value)}><option value="">Selecciona una categoría</option>{categories.map(c=><option value={c.id} key={c.id}>{c.name}</option>)}</select></label>
-     {!presentations.length&&<label>Precio (BOB)<input required inputMode="decimal" readOnly={category?.slug==='salsas'} className={field} value={price} onChange={e=>setPrice(e.target.value.replace(',','.'))}/></label>}
-     <label className="sm:col-span-2">Descripción (opcional)<textarea maxLength={1000} rows={2} className={field} value={description} onChange={e=>setDescription(e.target.value.replace(/[\r\n]+/g,' '))}/></label>
-     <div className="sm:col-span-2"><h4 className="font-bold">Presentaciones y precios</h4>{category?.slug==='pollos'&&<p className="text-sm text-zinc-600">Revisa los tamaños y precios sugeridos. El cliente seguirá eligiendo su arroz.</p>}
-      {presentations.map((p,i)=><div className="my-2 grid grid-cols-[1fr_1fr_auto] items-end gap-2" key={i}><label>Tamaño o presentación<input required maxLength={60} className={field} value={p.label} onChange={e=>setPresentations(list=>list.map((x,n)=>n===i?{...x,label:e.target.value}:x))}/></label><label>Precio (BOB)<input required inputMode="decimal" className={field} value={p.price} onChange={e=>setPresentations(list=>list.map((x,n)=>n===i?{...x,price:e.target.value.replace(',','.')}:x))}/></label><button type="button" aria-label={'Quitar presentación '+(i+1)} className={button} disabled={category?.slug==='pollos'&&presentations.length===1} onClick={()=>setPresentations(list=>list.filter((_,n)=>n!==i))}>Quitar</button></div>)}
-      {categoryId&&category?.slug!=='salsas'&&<button className={button+' mt-2'} type="button" disabled={presentations.length>=12} onClick={()=>setPresentations(list=>[...list,{label:'',price:''}])}>Agregar presentación</button>}
-      {category?.slug==='salsas'&&<p className="mt-2 text-sm">Salsas: dos incluidas y Bs 7 por cada adicional.</p>}
-     </div>
-     {!presentations.length&&<div className={s.stockKinds+' sm:col-span-2'}>
-      <label className={s.check}><input type="checkbox" checked={trackStock} onChange={e=>setTrackStock(e.target.checked)}/><span><strong>Controlar stock</strong><br/><span className={s.help}>Cada pedido aparta unidades. Con 0 se muestra agotado.</span></span></label>
-      {trackStock&&<label className={s.label}>Unidades que tienes hoy<input required inputMode="numeric" maxLength={5} pattern="[0-9]{1,5}" aria-invalid={!/^\d{1,5}$/.test(stock)} aria-describedby="initial-stock-help" className={s.input+' '+s.stockInput} value={stock} onChange={e=>setStock(e.target.value.replace(/\D/g,''))}/><span id="initial-stock-help" className={s.help}>Escribe las unidades que tienes hoy, de 0 a 99999.</span></label>}
-      <p className={s.help}>Si la prenda tiene tallas o colores, el stock se pone en «Tallas y colores» para cada combinación.</p>
-     </div>}
-     <label className={s.check+' sm:col-span-2'}><input type="checkbox" checked={available} onChange={e=>setAvailable(e.target.checked)}/>Disponible para nuevos pedidos</label>
-     <p className="text-sm text-zinc-600 sm:col-span-2">El código interno se genera automáticamente. La foto se agrega después desde la lista de productos.</p>
-    </div>}
-    {(!product||check?.canDelete)&&<label className="mt-4 block">Motivo<input required minLength={5} maxLength={200} className={field} value={reason} onChange={e=>setReason(e.target.value)}/><small>No incluyas datos personales.</small></label>}
-   </fieldset>
-   {(!product||check?.canDelete)&&<button className={(product?s.btnDanger:s.btnPrimary)+' mt-4'} type="submit" disabled={busy||(!retryCommand&&(reason.trim().length<5||(product?!confirmed:!categoryId||!name.trim()||(trackStock&&!presentations.length&&!/^\d{1,5}$/.test(stock)))))}>{busy?'Procesando…':retryCommand?'Repetir la misma solicitud':product?'Eliminar definitivamente':'Crear producto'}</button>}
-  </form>}
- </section>;
+"use client";
+
+import { type RefObject, useEffect, useRef, useState } from "react";
+
+import { createBranchProduct, deleteBranchProduct, getProductCreationOptions, getProductDeletion, type ProductCategoryOption, type ProductCreation, type ProductDeletion } from "../../../../lib/flash-api";
+import { NavIcon } from "../../ops/components/ops-strip";
+import { AdminHead, AdminPanel } from "./admin-shell";
+import a from "./admin-shell.module.css";
+import p from "./admin-product-sheet.module.css";
+import s from "./admin.module.css";
+
+const problem = (cause: unknown) => `${cause instanceof Error ? cause.message : "No pudimos confirmar el resultado."} Puedes revisar la lista de productos o repetir esta misma solicitud; no se duplicará.`;
+const money = (v: string) => v.replace(",", ".").replace(/[^\d.]/g, "").slice(0, 9);
+export type LeaveGuard = RefObject<(() => boolean) | null>;
+
+/** T8: a new product on its own page. Photos, sizes and colours are added in its sheet, which opens next. */
+export function AdminProductCreate({ guardRef, onBack, onCreated }: { guardRef: LeaveGuard; onBack: () => void; onCreated: (id: string, message: string) => void }) {
+  const [categories, setCategories] = useState<ProductCategoryOption[] | null>(null);
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [price, setPrice] = useState("");
+  const [available, setAvailable] = useState(false);
+  const [presentations, setPresentations] = useState<{ label: string; price: string }[]>([]);
+  const [trackStock, setTrackStock] = useState(false);
+  const [stock, setStock] = useState("");
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // The same request is sent again after a failure, so a lost answer never creates two products.
+  const [retry, setRetry] = useState<ProductCreation | null>(null);
+  const flight = useRef(false);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    getProductCreationOptions(ctrl.signal).then((r) => setCategories(r.categories), () => { if (!ctrl.signal.aborted) setError("No pudimos cargar las categorías. Recarga la página."); });
+    return () => ctrl.abort();
+  }, []);
+  const dirty = !!(name || description || categoryId || price || reason || retry);
+  useEffect(() => {
+    guardRef.current = () => !dirty || window.confirm("¿Salir sin crear el producto? Perderás lo que escribiste.");
+    const warn = (e: BeforeUnloadEvent) => { if (dirty) e.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => { guardRef.current = null; window.removeEventListener("beforeunload", warn); };
+  }, [dirty, guardRef]);
+
+  const slug = categories?.find((c) => c.id === categoryId)?.slug;
+  function chooseCategory(id: string) {
+    setCategoryId(id);
+    const next = categories?.find((c) => c.id === id)?.slug;
+    if (next === "salsas") setPrice("7.00");
+    setPresentations(next === "pollos" ? [{ label: "Económico", price: "21.00" }, { label: "Cuarto", price: "30.00" }, { label: "Medio", price: "55.00" }, { label: "Entero", price: "110.00" }] : []);
+  }
+  const editPresentation = (i: number, change: Partial<{ label: string; price: string }>) => setPresentations((all) => all.map((x, n) => (n === i ? { ...x, ...change } : x)));
+
+  async function submit() {
+    if (flight.current) return;
+    const body = retry ?? { requestId: crypto.randomUUID(), name, description, categoryId, price: presentations.length ? presentations[0].price : price, available, presentations, reason, stock: trackStock && !presentations.length ? Number(stock) : null };
+    flight.current = true; setBusy(true); setError(null); setRetry(body);
+    try {
+      const r = await createBranchProduct(body);
+      guardRef.current = null;
+      onCreated(r.id, `Creamos ${body.name}. Ahora agrega sus fotos y, si tiene, sus tallas y colores.`);
+    } catch (cause) { setError(problem(cause)); }
+    finally { flight.current = false; setBusy(false); }
+  }
+
+  return (
+    <form className={p.withBar} onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+      <AdminHead title="Nuevo producto" detail="Al crearlo se abre su página para agregar fotos, tallas y colores." phone="Después agregas fotos y tallas" back={{ label: "Productos y precios", onClick: onBack }} />
+      {error && <p role="alert" className={`${s.notice} ${s.bad}`} style={{ marginBottom: 16 }}>{error}</p>}
+      {retry && !busy && <p className={p.muted} style={{ marginBottom: 16 }}>Para corregir algún dato, <button type="button" className={p.link} onClick={() => { setRetry(null); setError(null); }}>edita y envía otra solicitud</button></p>}
+      <fieldset disabled={busy || !!retry} className={p.main} style={{ border: 0, margin: 0, padding: "0 0 16px" }}>
+        <section className={p.card} aria-labelledby="new-data">
+          <h2 id="new-data">Datos</h2>
+          <label className={p.field}>Nombre<input required maxLength={85} className={p.input} value={name} onChange={(e) => setName(e.target.value)} /></label>
+          <div className={p.two}>
+            <label className={p.field}>Categoría
+              <select required className={p.input} value={categoryId} disabled={!categories} onChange={(e) => chooseCategory(e.target.value)}>
+                <option value="">{categories ? "Elige una" : "Cargando…"}</option>
+                {categories?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </label>
+            {!presentations.length && <label className={p.field}>Precio (Bs)<input required inputMode="decimal" readOnly={slug === "salsas"} className={p.input} value={price} onChange={(e) => setPrice(money(e.target.value))} /></label>}
+          </div>
+          {categories?.length === 0 && <p className={p.muted}>Todavía no tienes categorías. Crea la primera en «Categorías y tallas».</p>}
+          {slug === "salsas" && <p className={p.muted}>Salsas: dos incluidas y Bs 7 por cada adicional.</p>}
+          <label className={p.field}>Descripción (opcional)<textarea maxLength={1000} className={p.input} value={description} onChange={(e) => setDescription(e.target.value.replace(/[\r\n]+/g, " "))} /></label>
+          <label className={p.checkRow}><input type="checkbox" checked={available} onChange={(e) => setAvailable(e.target.checked)} /><span><strong>Disponible</strong><br /><span className={p.muted}>Tus clientes pueden pedirlo desde ahora. Si falta la foto o el stock, enciéndelo después.</span></span></label>
+        </section>
+        {categoryId && slug !== "salsas" && (
+          <section className={p.card} aria-labelledby="new-presentations">
+            <div><h2 id="new-presentations">Tamaños con su precio</h2><p className={p.muted}>Para lo que se vende en más de un tamaño, como mediano y grande. Las tallas de ropa van después, en su página.</p></div>
+            {presentations.map((x, i) => (
+              <div key={i} className={p.offer}>
+                <label className={p.field}>Tamaño<input required maxLength={60} className={p.input} value={x.label} onChange={(e) => editPresentation(i, { label: e.target.value })} /></label>
+                <label className={p.field}>Precio (Bs)<input required inputMode="decimal" className={p.input} value={x.price} onChange={(e) => editPresentation(i, { price: money(e.target.value) })} /></label>
+                <button type="button" className={a.button} aria-label={`Quitar el tamaño ${x.label || i + 1}`} disabled={slug === "pollos" && presentations.length === 1} onClick={() => setPresentations((all) => all.filter((_, n) => n !== i))}>Quitar</button>
+              </div>
+            ))}
+            <div><button type="button" className={a.button} disabled={presentations.length >= 12} onClick={() => setPresentations((all) => [...all, { label: "", price: "" }])}><NavIcon name="plus" size={18} />Agregar tamaño</button></div>
+          </section>
+        )}
+        {!presentations.length && (
+          <section className={p.card} aria-labelledby="new-stock">
+            <h2 id="new-stock">Stock</h2>
+            <label className={p.checkRow}><input type="checkbox" checked={trackStock} onChange={(e) => setTrackStock(e.target.checked)} /><span><strong>Controlar stock</strong><br /><span className={p.muted}>Cada pedido aparta unidades. Con 0 se muestra agotado. Si tiene tallas o colores, el stock va en cada una.</span></span></label>
+            {trackStock && <label className={p.field}>Unidades que tienes hoy<input required inputMode="numeric" maxLength={5} pattern="[0-9]{1,5}" className={p.input} value={stock} onChange={(e) => setStock(e.target.value.replace(/\D/g, ""))} /></label>}
+          </section>
+        )}
+      </fieldset>
+      <div className={p.saveBar}>
+        <label className={p.field}>Motivo<input required minLength={5} maxLength={200} disabled={busy || !!retry} className={p.input} placeholder="Ej.: llegó mercadería nueva" value={reason} onChange={(e) => setReason(e.target.value)} /></label>
+        <button type="button" className={a.button} disabled={busy} onClick={onBack}>Cancelar</button>
+        <button type="submit" className={a.dark} disabled={busy || !categories} aria-busy={busy}>{busy ? "Creando…" : retry ? "Repetir la misma solicitud" : "Crear producto"}</button>
+      </div>
+    </form>
+  );
+}
+
+/** «Eliminar producto»: first it checks the orders, carts and branches that use it. */
+export function AdminProductDelete({ productId, name, onClose, onDeleted }: { productId: string; name: string; onClose: () => void; onDeleted: (message: string) => void }) {
+  const [check, setCheck] = useState<ProductDeletion | null>(null);
+  const [confirmed, setConfirmed] = useState(false);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [retry, setRetry] = useState<{ requestId: string; revision: string; reason: string } | null>(null);
+  const flight = useRef(false);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    getProductDeletion(productId, ctrl.signal).then(setCheck, (e: unknown) => { if (!ctrl.signal.aborted) setError(e instanceof Error ? e.message : "No pudimos revisar el producto. Cierra y vuelve a intentarlo."); });
+    return () => ctrl.abort();
+  }, [productId]);
+
+  async function submit() {
+    if (!check || flight.current) return;
+    const body = retry ?? { requestId: crypto.randomUUID(), revision: check.revision, reason };
+    flight.current = true; setBusy(true); setError(null); setRetry(body);
+    try { await deleteBranchProduct(productId, body); onDeleted(`Eliminamos ${name}. Los pedidos y ventas anteriores se conservan.`); }
+    catch (cause) { setError(problem(cause)); }
+    finally { flight.current = false; setBusy(false); }
+  }
+
+  const canDelete = check?.canDelete === true;
+  return (
+    <AdminPanel title={`Eliminar ${name}`} detail="Deja de verse en la tienda y en Caja. Los pedidos y ventas anteriores se conservan." busy={busy} onClose={onClose}
+      actions={<>
+        <button type="button" className={a.button} disabled={busy} onClick={onClose}>{check && !canDelete ? "Cerrar" : "Cancelar"}</button>
+        {canDelete && <button type="submit" form="delete-product" className={s.btnDanger} disabled={busy || (!retry && (!confirmed || reason.trim().length < 5))} aria-busy={busy}>{busy ? "Eliminando…" : retry ? "Repetir la misma solicitud" : "Eliminar producto"}</button>}
+      </>}>
+      {error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
+      {!check && !error && <p role="status" className={p.muted}>Revisando pedidos, carritos y otras sucursales…</p>}
+      {check && !canDelete && (
+        <div role="status" className={`${s.notice} ${s.bad}`}><strong>Todavía no se puede eliminar</strong><ul className={p.reasons}>{check.reasons.map((r) => <li key={r}>{r}</li>)}</ul></div>
+      )}
+      {check && canDelete && (
+        <form id="delete-product" className={a.stack} onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+          {check.count > 1 && <p className={p.muted}>También se eliminan sus {check.count - 1} tallas, colores o tamaños.</p>}
+          <label className={p.checkRow}><input type="checkbox" required checked={confirmed} disabled={busy || !!retry} onChange={(e) => setConfirmed(e.target.checked)} /><span>Entiendo que no se puede deshacer.</span></label>
+          <label className={p.field}>Motivo<input required minLength={5} maxLength={200} className={p.input} disabled={busy || !!retry} placeholder="Ej.: ya no lo vendemos" value={reason} onChange={(e) => setReason(e.target.value)} /></label>
+        </form>
+      )}
+    </AdminPanel>
+  );
 }

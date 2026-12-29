@@ -219,7 +219,7 @@ export class ProductStockService {
                 d.order_id is not null as pos,
                 su.first_name || coalesce('|' || su.last_name, '') as actor,
                 cs.first_name || coalesce('|' || cs.last_name, '') as cashier,
-                case when x.id <> $4::uuid then nullif(concat_ws(', ', x.variant_color, x.variant_size, x.presentation_label), '') end as variant
+                case when x.id <> $4::uuid then nullif(concat_ws(', ', 'talla ' || x.variant_size, x.variant_color, x.presentation_label), '') end as variant
            from public.stock_movements m
            join public.products x on x.tenant_id=m.tenant_id and x.id=m.product_id
            left join public.orders o on o.tenant_id=m.tenant_id and o.id=m.order_id

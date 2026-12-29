@@ -33,6 +33,7 @@ import { FirstStepsService } from './first-steps.service';
 import { CatalogSetupService } from './catalog-setup.service';
 import { ClothingCatalogService } from './clothing-catalog.service';
 import { ProductStockService } from './product-stock.service';
+import { ProductSheetService } from './product-sheet.service';
 @Controller('ops/branch-configuration')
 @OperationsAccess()
 export class BranchConfigurationController {
@@ -41,6 +42,7 @@ export class BranchConfigurationController {
     private readonly lifecycle: ProductLifecycleService,
     private readonly variants: ProductVariantsService,
     private readonly stock: ProductStockService,
+    private readonly sheet: ProductSheetService,
   ) {}
   @Get('services')
   @OperationPermission('configuration.read')
@@ -92,6 +94,25 @@ export class BranchConfigurationController {
   @OperationPermission('configuration.read')
   getProducts(@Req() r: StaffAuthenticatedRequest) {
     return this.service.getProducts(r.staff);
+  }
+  /** T8: the whole product on one page, saved in a single transaction. */
+  @Get('products/:id/sheet')
+  @OperationPermission('configuration.read')
+  getSheet(
+    @Req() r: StaffAuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.sheet.get(r.staff, id);
+  }
+  @Patch('products/:id/sheet')
+  @OperationPermission('configuration.write')
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  saveSheet(
+    @Req() r: StaffAuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: unknown,
+  ) {
+    return this.sheet.save(r.staff, id, body);
   }
   @Get('products/:id/variants')
   @OperationPermission('configuration.read')
@@ -164,6 +185,7 @@ export class PublicBranchServicesController {
     ProductLifecycleService,
     ProductVariantsService,
     ProductStockService,
+    ProductSheetService,
     CatalogSetupService,
     ClothingCatalogService,
     StoreDesignService,
