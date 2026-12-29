@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 
 import {
+  assertCanStopOffering,
   effectiveOffered,
   parseOffered,
 } from '../core/branch-operations/service-policy';
@@ -463,18 +464,29 @@ export class PlatformTenantsService {
     )
       throw new BadRequestException('Elige un rubro de la lista.');
     await this.db.withTransaction(async (client) => {
-      const r = await client.query<{ business_category: string }>(
-        'select business_category from public.tenants where id=$1::uuid for update',
+      const r = await client.query<{
+        business_category: string;
+        offered_services: string[] | null;
+      }>(
+        'select business_category, offered_services from public.tenants where id=$1::uuid for update',
         [id],
       );
       if (!r.rowCount) throw new NotFoundException('Negocio no encontrado.');
-      if (r.rows[0].business_category === category) return;
+      const { business_category: current, offered_services: stored } =
+        r.rows[0];
+      if (current === category) return;
+      await assertCanStopOffering(
+        client,
+        id,
+        effectiveOffered(current, stored),
+        effectiveOffered(category, stored),
+      );
       await client.query(
         'update public.tenants set business_category=$2, updated_at=now() where id=$1::uuid',
         [id, category],
       );
       await this.audit(client, actor, 'BUSINESS_CATEGORY_CHANGED', id, {
-        from: r.rows[0].business_category,
+        from: current,
         to: category,
       });
     });
@@ -507,6 +519,7 @@ export class PlatformTenantsService {
         before.every((s) => services.includes(s))
       )
         return;
+      await assertCanStopOffering(client, id, before, services);
       await client.query(
         'update public.tenants set offered_services=$2::text[], updated_at=now() where id=$1::uuid',
         [id, services],
