@@ -132,7 +132,7 @@ export function FollowFromOrder({ tenant, branch, store }: { tenant: string; bra
 }
 
 /** «Avisarme cuando empiece» on a scheduled live; tapping «Te avisaremos» takes it back. */
-export function RemindButton({ tenant, sessionId, className }: { tenant: string; sessionId: string; className: string }) {
+export function RemindButton({ tenant, sessionId, className, label = "Avisarme cuando empiece", about }: { tenant: string; sessionId: string; className: string; label?: string; /** Which live, for screen readers in a list. */ about?: string }) {
   const [on, setOn] = useState<boolean | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -170,7 +170,7 @@ export function RemindButton({ tenant, sessionId, className }: { tenant: string;
     <>
       <button type="button" className={`${className} ${on ? s.reminded : ""}`} aria-pressed={on} disabled={busy} onClick={() => void toggle()}>
         <Svg d={on ? BELL_RING : BELL_PLUS} />
-        {on ? "Te avisaremos" : "Avisarme cuando empiece"}
+        {on ? "Te avisaremos" : label}{about && <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clipPath: "inset(50%)" }}> de {about}</span>}
       </button>
       <div role="status" aria-live="polite">{note && <p className={s.note}>{note}</p>}</div>
     </>

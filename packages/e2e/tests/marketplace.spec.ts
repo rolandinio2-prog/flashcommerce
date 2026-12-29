@@ -24,8 +24,10 @@ test('marketplace: store directory, global search and the /tiendas page', async 
   expect((await request.get(api('/catalog/search?q=a'))).status()).toBe(400);
   const search = await request.get(api('/catalog/search?q=Coca'));
   expect(search.status(), await search.text()).toBe(200);
-  const found = (await search.json()) as { products: { tenantCode: string; name: string; price: number }[] };
+  const found = (await search.json()) as { products: { tenantCode: string; name: string; price: number; priceFrom: boolean }[] };
   expect(found.products.some((p) => p.tenantCode === env.tenantCode && /Coca/i.test(p.name))).toBe(true);
+  // T6: every result says whether its price is «Desde».
+  expect(found.products.every((p) => p.price > 0 && typeof p.priceFrom === 'boolean')).toBe(true);
   // LIKE wildcards are searched as text, not as patterns.
   const wildcard = (await (await request.get(api('/catalog/search?q=%25%25'))).json()) as { products: unknown[] };
   expect(wildcard.products).toEqual([]);
@@ -46,8 +48,8 @@ test('marketplace: store directory, global search and the /tiendas page', async 
   // M1: lives on air and running auctions for the home.
   const feed = await request.get(api('/live/marketplace'));
   expect(feed.status(), await feed.text()).toBe(200);
-  const live = (await feed.json()) as { lives: unknown[]; auctions: unknown[] };
-  expect(Array.isArray(live.lives) && Array.isArray(live.auctions)).toBe(true);
+  const live = (await feed.json()) as { lives: unknown[]; auctions: unknown[]; upcoming: unknown[] };
+  expect([live.lives, live.auctions, live.upcoming].every(Array.isArray)).toBe(true);
 
   // M1 home on a computer: hero, store carousel and the big search, which opens the M2 page.
   await page.setViewportSize({ width: 1440, height: 900 });

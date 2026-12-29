@@ -1,66 +1,94 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import QRCode from "react-qr-code";
 
-import { FlashApiError, type PaymentAttempt, createQrPayment, getOrderPayment } from "../../../lib/flash-api";
+import { FlashApiError } from "../../../lib/flash-api";
 import { formatMoney } from "../../../lib/money";
+import { Icon } from "./fp-icons";
+import LiveQrPayment from "./live-qr-payment";
 import LiveSignIn from "./live-sign-in";
 import styles from "./live.module.css";
 import { useLiveChanges } from "../../../lib/live-realtime";
 import { type AuctionBid, type LiveAuction, type MyAuctionResult, livePublic } from "../../../lib/live-api";
 
 const bs = (n: number) => formatMoney(n);
+const clock = (s: number) => {
+  const h = Math.floor(s / 3600);
+  const two = (n: number) => String(n).padStart(2, "0");
+  return h ? `${h}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}` : `${Math.floor(s / 60)}:${two(s % 60)}`;
+};
+/** How long the result of an auction the buyer did not win stays on the live. */
+const RESULT_MS = 120_000;
 
-/** The winner pays the auction order with the same QR flow as the store checkout. */
-function WinnerPayment({ result }: { result: MyAuctionResult }) {
-  const [payment, setPayment] = useState<PaymentAttempt | null>(null);
-  const [paid, setPaid] = useState(result.outcome === "PAID");
-  const [error, setError] = useState<string | null>(null);
-  const token = result.trackingToken!;
-  useEffect(() => {
-    if (paid || !payment) return;
-    const t = setInterval(() => {
-      getOrderPayment(token).then((r) => {
-        if (r.order.paymentStatus === "PAID") setPaid(true);
-      }, () => undefined);
-    }, 4000);
-    return () => clearInterval(t);
-  }, [paid, payment, token]);
-  if (paid) return <p className={styles.winOk}>¡Pago recibido! Tu pedido #{result.orderNumber} está confirmado. Recoges en la tienda o coordinas la entrega.</p>;
+/* Bids carry no account: this browser remembers its own, so «Vas ganando» and «Te superaron» survive a reload. */
+const BID_KEY = "fp-live-bid:";
+function savedBid(auctionId: string) {
+  try {
+    const n = Number(localStorage.getItem(BID_KEY + auctionId));
+    return n > 0 ? n : null;
+  } catch {
+    return null;
+  }
+}
+function saveBid(auctionId: string, amount: number) {
+  try {
+    for (const k of Object.keys(localStorage)) if (k.startsWith(BID_KEY)) localStorage.removeItem(k);
+    localStorage.setItem(BID_KEY + auctionId, String(amount));
+  } catch { /* storage blocked: it lasts as long as this page */ }
+}
+
+/** T6 «Subasta ganada» (S57o2K): what was won, until when to pay, and the QR. */
+function WinnerPayment({ result, auction, store, now, onPaid }: { result: MyAuctionResult; auction: LiveAuction; store: string; now: number; onPaid: () => void }) {
+  if (result.outcome === "PAID") return <p className={styles.winOk} role="status">¡Pago recibido! Tu pedido #{result.orderNumber} está confirmado. Recoges en la tienda o coordinas la entrega.</p>;
   if (result.outcome === "UNPAID") return <p className={styles.auctionNote}>El plazo de pago venció. Comunícate con el negocio.</p>;
+  const deadline = result.paymentDeadline ? Date.parse(result.paymentDeadline) : null;
+  const left = deadline ? Math.max(0, Math.ceil((deadline - now) / 1000)) : null;
   return (
     <div className={styles.win}>
-      <p className={styles.winTitle}>¡Ganaste con {bs(result.amount ?? 0)}!</p>
-      {result.paymentDeadline && <p className={styles.auctionNote}>Paga antes de las {new Date(result.paymentDeadline).toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" })} para quedarte con el producto (pedido #{result.orderNumber}). Recoges en la tienda o coordinas la entrega.</p>}
-      {payment?.qrPayload ? (
-        <div className={styles.winQr}>
-          {payment.qrContentType === "IMAGE_BASE64" ? (
-            // eslint-disable-next-line @next/next/no-img-element -- QR image from the payment provider
-            <img alt="QR de pago" className="h-56 w-56" src={`data:${payment.qrMimeType === "image/jpeg" ? "image/jpeg" : "image/png"};base64,${payment.qrPayload}`} />
-          ) : (
-            <QRCode value={payment.qrPayload} size={224} />
-          )}
+      <h2 className={styles.winTitle}><Icon name="check" size={28} />¡Ganaste con {bs(result.amount ?? 0)}!</h2>
+      <div className={styles.auctionTop}>
+        {auction.product.imageUrl && (
+          // eslint-disable-next-line @next/next/no-img-element -- product photo served by the API
+          <img src={auction.product.imageUrl} alt="" />
+        )}
+        <div className={styles.auctionText}>
+          <p className={styles.auctionName}>{auction.product.name}</p>
+          <p className={styles.auctionPrice}>Pedido #{result.orderNumber} de {store}</p>
         </div>
-      ) : (
-        <button
-          type="button"
-          className={styles.bid}
-          onClick={() => {
-            setError(null);
-            createQrPayment(token).then((r) => setPayment(r.payment), (e: unknown) => setError(e instanceof Error ? e.message : "No se pudo generar el QR."));
-          }}
-        >
-          Pagar con QR
-        </button>
+      </div>
+      {deadline && left != null && (
+        <p className={styles.deadline}>
+          <span>Paga antes de las {new Date(deadline).toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit", hour12: false })}</span>
+          <b role="timer" aria-label={`Quedan ${clock(left)} para pagar`}>{clock(left)}</b>
+        </p>
       )}
-      {error && <p role="alert" className={styles.auctionError}>{error}</p>}
+      <LiveQrPayment token={result.trackingToken!} orderNumber={result.orderNumber} store={store} amount={result.amount ?? 0} onPaid={onPaid} />
+      <p className={styles.auctionRule}>Después de pagar, recoges en la tienda o coordinas la entrega.</p>
     </div>
   );
 }
 
-/** R5b: the auction of the live session: countdown from the server clock, bids and the result. */
-export default function LiveAuctionBox({ tenant, sessionId, menuHref }: { tenant: string; sessionId: string; menuHref: string }) {
+/** Latest bids: beside the chat on a computer (tQYyZ), folded inside the card on a phone. */
+export function BidList({ bids, leading }: { bids: AuctionBid[]; leading: boolean }) {
+  return (
+    <ol className={styles.bids}>
+      {bids.map((b, i) => {
+        const me = i === 0 && leading;
+        return <li key={b.id} className={me ? styles.bidMine : undefined}><span>{me ? "Tú, vas ganando" : b.bidder}</span><b>{bs(b.amount)}</b></li>;
+      })}
+    </ol>
+  );
+}
+
+export interface AuctionView {
+  /** Running, or won and not paid yet: it goes before the garment on screen. */
+  first: boolean;
+  bids: AuctionBid[];
+  leading: boolean;
+}
+
+/** T6 «Subasta» (tQYyZ, oSzo5): countdown from the server clock, whether the buyer leads or was outbid, amounts and the result. */
+export default function LiveAuctionBox({ tenant, sessionId, menuHref, store, onView }: { tenant: string; sessionId: string; menuHref: string; store: string; onView: (view: AuctionView) => void }) {
   const [auction, setAuction] = useState<LiveAuction | null>(null);
   const [bids, setBids] = useState<AuctionBid[]>([]);
   const [now, setNow] = useState(() => Date.now());
@@ -70,7 +98,9 @@ export default function LiveAuctionBox({ tenant, sessionId, menuHref }: { tenant
   const [amount, setAmount] = useState("");
   const [offset, setOffset] = useState(0);
   const [choice, setChoice] = useState<number | null>(null);
-  const [myBid, setMyBid] = useState<number | null>(null);
+  const [other, setOther] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [placed, setPlaced] = useState<{ auction: string; amount: number } | null>(null);
 
   const current = useRef(sessionId);
   useEffect(() => {
@@ -92,6 +122,17 @@ export default function LiveAuctionBox({ tenant, sessionId, menuHref }: { tenant
   // L4: bids and the auction's start and end arrive at once; every 1.5 s only while realtime is down.
   useLiveChanges(sessionId, "auction", load, { fallbackMs: 1500 });
 
+  const auctionId = auction?.id ?? null;
+  const [asked, setAsked] = useState<string | null>(null);
+  if (auctionId && asked !== auctionId) {
+    setAsked(auctionId);
+    const amount = savedBid(auctionId);
+    setPlaced(amount ? { auction: auctionId, amount } : null);
+    setMine(null);
+    setOther(false);
+    setChoice(null);
+    setNotice(null);
+  }
   const closedId = auction?.status === "CLOSED" && auction.outcome !== "NO_BIDS" ? auction.id : null;
   useEffect(() => {
     if (!closedId) return;
@@ -102,97 +143,121 @@ export default function LiveAuctionBox({ tenant, sessionId, menuHref }: { tenant
     };
   }, [tenant, closedId]);
 
+  const askResult = useCallback(() => {
+    if (closedId) livePublic.me(tenant, closedId).then(setMine, () => undefined);
+  }, [tenant, closedId]);
+  // The deadline may pass while the buyer looks at the screen.
+  const unpaid = mine?.won === true && mine.outcome === "PENDING_PAYMENT";
+  useEffect(() => {
+    if (!unpaid) return;
+    const t = setInterval(askResult, 15_000);
+    return () => clearInterval(t);
+  }, [unpaid, askResult]);
+
+  const top = bids[0]?.amount ?? 0;
+  const myBid = placed && placed.auction === auctionId ? placed.amount : null;
+  const leading = myBid != null && top <= myBid;
+  const outbid = myBid != null && top > myBid;
+  const isRunning = auction?.status === "RUNNING" && Boolean(auction.endsAt) && Date.parse(auction.endsAt!) > now + offset;
+  const first = isRunning || unpaid;
+  useEffect(() => onView({ first, bids: isRunning ? bids : [], leading }), [onView, first, isRunning, bids, leading]);
+
   if (!auction) return null;
   const remaining = auction.endsAt ? Math.max(0, Math.ceil((Date.parse(auction.endsAt) - (now + offset)) / 1000)) : 0;
-  const running = auction.status === "RUNNING" && remaining > 0;
   async function bid(value: number) {
+    if (busy) return;
     setNotice(null);
+    setBusy(true);
     try {
       await livePublic.bid(tenant, auction!.id, value);
+      saveBid(auction!.id, value);
+      setPlaced({ auction: auction!.id, amount: value });
       setAmount("");
-      setMyBid(value);
+      setOther(false);
       setChoice(null);
       load();
     } catch (err) {
       if (err instanceof FlashApiError && err.status === 401) setNeedLogin(true);
-      else setNotice(err instanceof Error ? err.message : "No se pudo registrar tu puja.");
+      else {
+        setNotice(err instanceof Error ? err.message : "No se pudo registrar tu puja.");
+        load();
+      }
+    } finally {
+      setBusy(false);
     }
   }
+
+  if (!isRunning) {
+    if (mine?.won) return <section className={styles.auction} aria-label="Subasta"><WinnerPayment result={mine} auction={auction} store={store} now={now + offset} onPaid={askResult} /></section>;
+    // Someone else won, or nobody bid: a short note that leaves by itself.
+    if (auction.closedAt && now + offset - Date.parse(auction.closedAt) > RESULT_MS) return null;
+    return (
+      <section className={styles.auction} aria-label="Subasta">
+        <p className={styles.auctionNote} role="status">
+          {auction.status === "RUNNING" ? <>Terminó la subasta de {auction.product.name}. Buscando al ganador…</>
+            : auction.outcome === "NO_BIDS" ? <>La subasta de {auction.product.name} terminó sin pujas.</>
+            : <>{auction.product.name}: ganó <b>{auction.winnerName ?? "otra persona"}</b>{auction.currentPrice != null ? ` con ${bs(auction.currentPrice)}` : ""}.</>}
+        </p>
+      </section>
+    );
+  }
+
   const step = auction.minIncrement;
   const quick = [auction.nextMinimumBid, auction.nextMinimumBid + step, auction.nextMinimumBid + 3 * step];
   const chosen = choice != null && choice >= auction.nextMinimumBid ? choice : auction.nextMinimumBid;
-  // T3: the phone that placed the top bid is winning (bids carry no account, so this tab remembers its own).
-  const leading = myBid != null && bids[0]?.amount === myBid;
   const price = auction.currentPrice ?? auction.startPrice;
 
   return (
     <section className={styles.auction} aria-label="Subasta">
+      <div role="status">
+        {leading ? <p className={`${styles.standing} ${styles.standingWin}`}><Icon name="check" size={20} /><span>Vas ganando con <span className={styles.amount}>{bs(myBid!)}</span></span></p>
+          : outbid ? <p className={styles.standing}><Icon name="info" size={20} /><span>Te superaron. Otra persona pujó <span className={styles.amount}>{bs(top)}</span></span></p> : null}
+      </div>
       <div className={styles.auctionTop}>
         {auction.product.imageUrl && (
           // eslint-disable-next-line @next/next/no-img-element -- product photo served by the API
           <img src={auction.product.imageUrl} alt="" />
         )}
         <div className={styles.auctionText}>
-          <span className={styles.auctionTag}>Subasta</span>
+          <span className={styles.cardKind}>Subasta</span>
           <p className={styles.auctionName}>{auction.product.name}</p>
         </div>
       </div>
-
       <div className={styles.figures}>
         <p className={styles.figure}><span>{auction.currentPrice != null ? "Puja actual" : "Precio base"}</span><b>{bs(price)}</b></p>
-        {running ? (
-          <p className={`${styles.figure} ${styles.figureTime}`} aria-label={`Quedan ${remaining} segundos`}>
-            <span aria-hidden="true">Termina en</span><b aria-hidden="true">{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}</b>
-          </p>
-        ) : <p className={styles.figure}><span>Estado</span><b>Cerrada</b></p>}
-      </div>
-
-      {running && (
-        <p className={leading ? styles.leading : styles.auctionNote} role="status">
-          {leading ? "Vas ganando. " : auction.bidCount ? `${auction.bidCount === 1 ? "1 puja" : `${auction.bidCount} pujas`}. ` : ""}
-          Puja mínima siguiente: {bs(auction.nextMinimumBid)}.
+        <p className={`${styles.figure} ${styles.figureTime}`} aria-label={`Quedan ${remaining} segundos`}>
+          <span aria-hidden="true">Termina en</span><b aria-hidden="true">{clock(remaining)}</b>
         </p>
-      )}
-
-      {running ? (
-        needLogin ? (
-          <LiveSignIn action="pujar" menuHref={menuHref} className={styles.auctionNote} onDone={() => setNeedLogin(false)} />
-        ) : (
-          <>
-            <div className={styles.quick} role="group" aria-label="Elige tu puja">
-              {quick.map((v) => (
-                <button key={v} type="button" aria-pressed={v === chosen} onClick={() => setChoice(v)}>{bs(v)}</button>
-              ))}
-            </div>
-            <p className={styles.auctionRule}>Si ganas, pagas con QR en los próximos {auction.paymentMinutes} minutos. Recoges en la tienda o coordinas la entrega.</p>
-            <button type="button" data-after-sign-in="pujar" className={styles.bid} onClick={() => void bid(chosen)}>Pujar {bs(chosen)}</button>
-            <details className={styles.more}>
-              <summary>Pujar otro monto</summary>
-              <form onSubmit={(e) => { e.preventDefault(); void bid(Number(amount)); }}>
-                <input type="number" step="0.5" min={auction.nextMinimumBid} aria-label="Tu puja" placeholder={`Mínimo ${bs(auction.nextMinimumBid)}`} value={amount} onChange={(e) => setAmount(e.target.value)} />
-                <button type="submit">Pujar</button>
-              </form>
-            </details>
-          </>
-        )
-      ) : auction.outcome === "NO_BIDS" ? (
-        <p className={styles.auctionNote}>Terminó sin pujas.</p>
-      ) : mine?.won ? (
-        <WinnerPayment result={mine} />
+      </div>
+      {needLogin ? (
+        <LiveSignIn action="pujar" menuHref={menuHref} className={styles.auctionNote} onDone={() => setNeedLogin(false)} />
       ) : (
-        <p className={styles.auctionNote}>Ganó <b>{auction.winnerName ?? "otra persona"}</b>{auction.currentPrice != null ? ` con ${bs(auction.currentPrice)}` : ""}.</p>
+        <>
+          <div className={`${styles.quick} ${quick.some((v) => bs(v).length >= 8) ? styles.quickWide : ""}`} role="group" aria-label="Elige tu puja">
+            {quick.map((v) => (
+              <button key={v} type="button" aria-pressed={!other && v === chosen} onClick={() => { setOther(false); setChoice(v); }}>{bs(v)}</button>
+            ))}
+            <button type="button" aria-pressed={other} aria-label="Otro monto" onClick={() => setOther(true)}>Otro</button>
+          </div>
+          {other ? (
+            <form className={styles.otherBid} onSubmit={(e) => { e.preventDefault(); void bid(Number(amount)); }}>
+              <input autoFocus required type="number" inputMode="decimal" step="0.5" min={auction.nextMinimumBid} aria-label="Tu puja en bolivianos" placeholder={`Mínimo ${bs(auction.nextMinimumBid)}`} value={amount} onChange={(e) => setAmount(e.target.value)} />
+              <button type="submit" disabled={busy}>{busy ? "Pujando…" : "Pujar"}</button>
+            </form>
+          ) : (
+            <button type="button" data-after-sign-in="pujar" className={`${styles.bid} ${leading ? styles.bidSoft : ""}`} disabled={busy} onClick={() => void bid(chosen)}>
+              {busy ? "Pujando…" : leading ? `Subir mi puja a ${bs(chosen)}` : `Pujar ${bs(chosen)}`}
+            </button>
+          )}
+        </>
       )}
       {notice && <p role="alert" className={styles.auctionError}>{notice}</p>}
+      <p className={styles.auctionRule}>Si ganas, pagas con QR en los próximos {auction.paymentMinutes} minutos. Recoges en la tienda o coordinas la entrega.</p>
       {bids.length > 0 && (
-        <div className={styles.history}>
-          <h3 className={styles.historyTitle}>Últimas pujas</h3>
-          <ol className={styles.bids}>
-            {bids.map((b, i) => {
-              const me = i === 0 && leading;
-              return <li key={b.id} className={me ? styles.bidMine : undefined}><span>{me ? "Tú, vas ganando" : b.bidder}</span><b>{bs(b.amount)}</b></li>;
-            })}
-          </ol>
-        </div>
+        <details className={styles.history}>
+          <summary>Últimas pujas<Icon name="chevron" size={18} /></summary>
+          <BidList bids={bids} leading={leading} />
+        </details>
       )}
     </section>
   );

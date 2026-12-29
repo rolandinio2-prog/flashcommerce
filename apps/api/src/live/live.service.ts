@@ -472,7 +472,7 @@ export class LiveService {
    * the Live product (the home shows the first ones, «Todos los vivos» all). Public, read only, no customer data.
    */
   async marketplace() {
-    const [lives, auctions] = await Promise.all([
+    const [lives, auctions, upcoming] = await Promise.all([
       this.db.query<{
         id: string;
         title: string;
@@ -521,6 +521,31 @@ export class LiveService {
           order by a.ends_at
           limit 100`,
       ),
+      // T6: the next scheduled live of each branch; one more than an hour late is no longer announced.
+      this.db.query<{
+        id: string;
+        title: string;
+        scheduled_for: string;
+        tenant_code: string;
+        tenant_name: string;
+        branch_code: string;
+        logo: string | null;
+        brand_color: string | null;
+      }>(
+        `select * from (
+           select distinct on (l.tenant_id, l.branch_id) l.id::text, l.title, l.scheduled_for::text, l.scheduled_for as starts_at,
+                  t.code as tenant_code, t.name as tenant_name, b.code as branch_code, tb.logo_image_id::text as logo, tb.brand_color
+             from public.live_sessions l
+             join public.tenants t on t.id = l.tenant_id and t.status = 'ACTIVE' and t.payments_status = 'VERIFIED'
+             join public.branches b on b.tenant_id = l.tenant_id and b.id = l.branch_id and b.status = 'ACTIVE'
+             left join public.tenant_branding tb on tb.tenant_id = t.id
+            where l.status = 'SCHEDULED' and l.scheduled_for > now() - interval '1 hour'
+              and not exists(select 1 from public.live_sessions x where x.tenant_id=l.tenant_id and x.branch_id=l.branch_id and x.status='LIVE')
+              and exists(select 1 from public.tenant_products p where p.tenant_id=t.id and p.product='LIVE' and p.status='ACTIVE')
+            order by l.tenant_id, l.branch_id, l.scheduled_for) u
+          order by u.starts_at
+          limit 12`,
+      ),
     ]);
     const image = (id: string | null) =>
       id ? `/api/v1/catalog/images/${id}` : null;
@@ -552,6 +577,18 @@ export class LiveService {
           code: a.tenant_code,
           name: a.tenant_name,
           branchCode: a.branch_code,
+        },
+      })),
+      upcoming: upcoming.rows.map((u) => ({
+        id: u.id,
+        title: u.title,
+        scheduledFor: new Date(u.scheduled_for).toISOString(),
+        store: {
+          code: u.tenant_code,
+          name: u.tenant_name,
+          branchCode: u.branch_code,
+          logoUrl: image(u.logo),
+          brandColor: u.brand_color,
         },
       })),
     };

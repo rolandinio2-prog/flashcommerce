@@ -21,6 +21,7 @@ describe('MarketplaceService.search', () => {
                 name: 'Pantalón jean',
                 image_url: null,
                 price: '180.00',
+                price_from: true,
                 currency: 'BOB',
                 category_name: 'Jeans',
               },
@@ -39,6 +40,7 @@ describe('MarketplaceService.search', () => {
     expect(r.category).toBe('ROPA');
     expect(r.products[0]).toMatchObject({
       price: 180,
+      priceFrom: true,
       categoryName: 'Jeans',
     });
   });

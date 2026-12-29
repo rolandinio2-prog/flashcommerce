@@ -2449,7 +2449,7 @@ export interface MarketplaceSearch {
   query: string;
   stores: { code: string; name: string; logoUrl: string | null; branchCode: string }[];
   category?: BusinessCategory | null;
-  products: { tenantCode: string; tenantName: string; branchCode: string; branchName: string; productId: string; name: string; imageUrl: string | null; price: number; currency: string; categoryName?: string }[];
+  products: { tenantCode: string; tenantName: string; branchCode: string; branchName: string; productId: string; name: string; imageUrl: string | null; price: number; /** T6: other sizes cost more. */ priceFrom?: boolean; currency: string; categoryName?: string }[];
 }
 /** M1: lives on air and running auctions across FastPay, for the marketplace home. */
 export interface MarketplaceLive {
@@ -2457,6 +2457,9 @@ export interface MarketplaceLive {
     store: { code: string; name: string; branchCode: string; logoUrl: string | null; brandColor: string | null } }[];
   auctions: { id: string; sessionId: string; productName: string; imageUrl: string | null; price: number; bidCount: number; endsAt: string;
     store: { code: string; name: string; branchCode: string } }[];
+  /** T6: the next scheduled live of each store. */
+  upcoming?: { id: string; title: string; scheduledFor: string;
+    store: { code: string; name: string; branchCode: string; logoUrl: string | null; brandColor: string | null } }[];
 }
 export function getMarketplaceLive(signal?: AbortSignal) {
   return apiRequest<MarketplaceLive>('/api/v1/live/marketplace', { cache: 'no-store', signal });

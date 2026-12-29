@@ -14,6 +14,16 @@ test('marketplace lives and stores: running auction, its end and the Live produc
     const b = await liveBusiness(request, platform);
     await db.query("update public.tenants set payments_status='VERIFIED' where id=$1::uuid", [b.tenantId]);
     const ops = (p: string) => api(`/ops/live${p}`);
+    // T6: a scheduled live is announced until the store goes on air.
+    const announced = async () => ((await (await request.get(api('/live/marketplace'))).json()) as { upcoming: { store: { code: string } }[] }).upcoming.some((u) => u.store.code === b.code);
+    const planned = await request.post(ops('/sessions'), { headers: b.admin, data: { title: `Nueva temporada ${b.code}`, videoUrl: 'https://youtu.be/dQw4w9WgXcQ' } });
+    expect(planned.status(), await planned.text()).toBe(201);
+    const { id: plannedId } = (await planned.json()) as { id: string };
+    expect((await request.patch(ops(`/sessions/${plannedId}`), { headers: b.admin, data: { scheduledFor: new Date(Date.now() + 5 * 60_000).toISOString() } })).status()).toBe(200);
+    expect(await announced()).toBe(true);
+    await page.goto('/tiendas/vivos');
+    await expect(page.getByRole('region', { name: 'Próximos vivos' }).getByText(`Nueva temporada ${b.code}`)).toBeVisible();
+
     const s = (await (await request.post(ops('/sessions'), { headers: b.admin, data: { title: `Remate ${b.code}`, videoUrl: 'https://youtu.be/dQw4w9WgXcQ' } })).json()) as { id: string };
     await request.patch(ops(`/sessions/${s.id}`), { headers: b.admin, data: { productIds: [b.productId] } });
     const a = (await (await request.post(ops(`/sessions/${s.id}/auctions`), {
@@ -21,6 +31,7 @@ test('marketplace lives and stores: running auction, its end and the Live produc
     })).json()) as { id: string };
     expect((await request.post(ops(`/sessions/${s.id}/start`), { headers: b.admin, data: {} })).status()).toBe(201);
     expect((await request.post(ops(`/auctions/${a.id}/start`), { headers: b.admin, data: {} })).status()).toBe(201);
+    expect(await announced()).toBe(false);
 
     await page.goto('/tiendas/todas');
     await expect(page.getByRole('heading', { name: 'Tiendas en FastPay' })).toBeVisible();

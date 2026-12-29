@@ -1,14 +1,14 @@
 "use client";
 
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import QRCode from "react-qr-code";
 
-import { type PaymentAttempt, type ShippingCity, chooseHoldShipping, createQrPayment, getOrderPayment, getShippingOptions } from "../../../lib/flash-api";
+import { type ShippingCity, chooseHoldShipping, getShippingOptions } from "../../../lib/flash-api";
 import { validShipDocument } from "../../../lib/ship-choice";
 import { type LiveHold, type LiveProduct, type LiveVariant, livePublic } from "../../../lib/live-api";
 import { formatMoney } from "../../../lib/money";
 import { PERSON_KEY, SAVED_CI_KEY } from "../../../lib/buyer-device";
 import { Icon } from "./fp-icons";
+import LiveQrPayment from "./live-qr-payment";
 import styles from "./live.module.css";
 
 const HOLDER_KEY = "fp-live-holder";
@@ -45,6 +45,8 @@ const clock =(ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
+/** How long a paid or expired hold stays above a running auction. */
+const RESULT_MS = 120_000;
 const garments = (n: number) => (n === 1 ? "1 prenda" : `${n} prendas`);
 const unique = (xs: (string | null)[]) => [...new Set(xs.filter((x): x is string => Boolean(x)))];
 
@@ -52,12 +54,11 @@ const unique = (xs: (string | null)[]) => [...new Set(xs.filter((x): x is string
  * Pays the hold order with the same QR flow as the store checkout. Design V5 `En vivo, pagar apartado con
  * envío` (R8Lon): when the store ships to other cities the customer first chooses pickup or shipping.
  */
-function HoldPayment({ token, subtotal, count, onPaid, tenant, branch, store }: { token: string; subtotal: number; count: number; onPaid: () => void; tenant: string; branch: string; store: string }) {
-  const [payment, setPayment] = useState<PaymentAttempt | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+function HoldPayment({ token, orderNumber, subtotal, count, onPaid, tenant, branch, store }: { token: string; orderNumber: number; subtotal: number; count: number; onPaid: () => void; tenant: string; branch: string; store: string }) {
   const [cities, setCities] = useState<ShippingCity[]>([]);
   const [mode, setMode] = useState<"PICKUP" | "SHIP">("PICKUP");
+  // Once there is a QR for a total, the delivery no longer changes.
+  const [locked, setLocked] = useState(false);
   const [city, setCity] = useState("");
   // The ID card from the last shipped hold on this device, so a repeat buyer does not type it again.
   // This panel only opens after a hold in the browser, never in the server render.
@@ -71,44 +72,16 @@ function HoldPayment({ token, subtotal, count, onPaid, tenant, branch, store }: 
   const shipCity = mode === "SHIP" ? cities.find((c) => c.code === city) ?? null : null;
   const total = subtotal + (shipCity?.price ?? 0);
   const ready = mode === "PICKUP" || Boolean(shipCity && validShipDocument(document));
-  useEffect(() => {
-    if (!payment) return;
-    const t = setInterval(() => {
-      getOrderPayment(token).then((r) => r.order.paymentStatus === "PAID" && onPaid(), () => undefined);
-    }, 4000);
-    return () => clearInterval(t);
-  }, [payment, token, onPaid]);
-  if (payment?.qrPayload)
-    return (
-      <div className={styles.winQr}>
-        {payment.qrContentType === "IMAGE_BASE64" ? (
-          // eslint-disable-next-line @next/next/no-img-element -- QR image from the payment provider
-          <img alt="QR de pago" src={`data:${payment.qrMimeType === "image/jpeg" ? "image/jpeg" : "image/png"};base64,${payment.qrPayload}`} />
-        ) : (
-          <QRCode value={payment.qrPayload} size={224} />
-        )}
-      </div>
-    );
-  const pay = async () => {
-    setError(null);
-    setBusy(true);
-    try {
-      if (cities.length) {
-        const ci = document.trim().toUpperCase().replace(/\s+/g, " ");
-        await chooseHoldShipping(token, mode === "SHIP" ? { mode, city, document: ci } : { mode: "PICKUP" });
-        if (mode === "SHIP") try { window.localStorage.setItem(SAVED_CI_KEY, ci); } catch { /* storage blocked */ }
-      }
-      setPayment((await createQrPayment(token)).payment);
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "No se pudo generar el QR.");
-    } finally {
-      setBusy(false);
-    }
+  const chooseDelivery = async () => {
+    if (!cities.length || locked) return;
+    const ci = document.trim().toUpperCase().replace(/\s+/g, " ");
+    await chooseHoldShipping(token, mode === "SHIP" ? { mode, city, document: ci } : { mode: "PICKUP" });
+    if (mode === "SHIP") try { window.localStorage.setItem(SAVED_CI_KEY, ci); } catch { /* storage blocked */ }
   };
   return (
     <>
       {cities.length > 0 && (
-        <fieldset className={styles.holdShip} disabled={busy}>
+        <fieldset className={styles.holdShip} disabled={locked}>
           <legend>¿Cómo lo recibes?</legend>
           <p className={styles.holdShipSummary}>{garments(count)} {count === 1 ? "apartada" : "apartadas"}, {formatMoney(subtotal)}</p>
           <label className={mode === "PICKUP" ? styles.holdShipOn : undefined}>
@@ -148,17 +121,84 @@ function HoldPayment({ token, subtotal, count, onPaid, tenant, branch, store }: 
           )}
         </fieldset>
       )}
-      <button type="button" className={styles.bid} disabled={busy || !ready} onClick={() => void pay()}>
-        {busy ? "Generando QR…" : `Pagar ${formatMoney(total)} con QR`}{!busy && !cities.length && count > 1 ? `, ${garments(count)}` : ""}
-      </button>
-      {error && <p role="alert" className={styles.auctionError}>{error}</p>}
+      <LiveQrPayment token={token} orderNumber={orderNumber} store={store} amount={total} disabled={!ready} prepare={chooseDelivery} onQr={() => setLocked(true)} onPaid={onPaid} />
+    </>
+  );
+}
+
+async function placeHold(sessionId: string, productId: string, person: { name: string; phone: string }) {
+  const r = await livePublic.hold(sessionId, { productId, name: person.name, phone: person.phone, holder: holderId() });
+  try { localStorage.setItem(PERSON_KEY, JSON.stringify(person)); } catch { /* storage blocked */ }
+  return r.hold;
+}
+
+/** T6 «En vivo, Lo quiero» (H545Uz, yYaJN): the garment on screen, its sizes and one button. */
+function PinnedCard({ pinned, minutes, onWant }: { pinned: LiveProduct; minutes: number; onWant: (size: string | null) => Promise<void> }) {
+  const [picked, setPicked] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const variants = pinned.variants ?? [];
+  const sizes = unique(variants.map((v) => v.size));
+  const free = (s: string) => variants.some((v) => v.size === s && v.available);
+  const size = picked && free(picked) ? picked : sizes.find(free) ?? null;
+  const out = sizes.filter((s) => !free(s));
+  const options = variants.filter((v) => v.available && (!size || v.size === size));
+  const canHold = pinned.available && (!variants.length || options.length > 0);
+  const prices = options.map((v) => v.price).filter((p): p is number => p != null);
+  const price = prices.length ? Math.min(...prices) : pinned.price;
+  // Only when the store counts every one of them.
+  const stock = options.length && options.every((v) => v.left != null) ? options.reduce((n, v) => n + v.left!, 0) : null;
+
+  async function want() {
+    setError(null);
+    setBusy(true);
+    try {
+      await onWant(size);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo apartar. Intenta de nuevo.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <div className={styles.auctionTop}>
+        {pinned.imageUrl && (
+          // eslint-disable-next-line @next/next/no-img-element -- product photo served by the API
+          <img src={pinned.imageUrl} alt="" />
+        )}
+        <div className={styles.auctionText}>
+          <span className={styles.cardKind}>En pantalla ahora</span>
+          <p className={styles.auctionName}>{pinned.name}</p>
+          <p className={styles.pinnedPrice}>
+            {price != null && <b>{prices.some((p) => p !== price) ? "Desde " : ""}{formatMoney(price, pinned.currency)}</b>}
+            {canHold && stock != null && <span>{stock === 1 ? "Queda 1" : `Quedan ${stock}`}{size ? ` en talla ${size}` : ""}</span>}
+          </p>
+        </div>
+      </div>
+      {canHold ? (
+        <>
+          {sizes.length > 0 && (
+            <div className={styles.pinnedSizes} role="group" aria-label="Talla">
+              {sizes.map((s) => (
+                <button key={s} type="button" aria-pressed={size === s} aria-disabled={!free(s)} aria-label={free(s) ? s : `${s}, agotada`} onClick={() => free(s) && setPicked(s)}>{s}</button>
+              ))}
+            </div>
+          )}
+          <button type="button" className={styles.bid} disabled={busy} onClick={() => void want()}>{busy ? "Apartando…" : size ? `Lo quiero, talla ${size}` : "Lo quiero"}</button>
+          {error && <p role="alert" className={styles.auctionError}>{error}</p>}
+          <p className={styles.holdNote}>{out.length === 1 ? `La ${out[0]} está agotada. ` : out.length > 1 ? `Agotadas: ${out.join(", ")}. ` : ""}Apartamos la tuya {minutes === 1 ? "1 minuto" : `${minutes} minutos`}.</p>
+        </>
+      ) : <p className={styles.auctionNote}>Esta prenda está agotada.</p>}
     </>
   );
 }
 
 /** Design V3 `En vivo, apartar` (Vodmi): size, colour, name and phone, then «Apartar por N min». */
-function HoldSheet({ product, minutes, sessionId, onClose, onHeld }: {
+function HoldSheet({ product, initialSize, minutes, sessionId, onClose, onHeld }: {
   product: LiveProduct;
+  initialSize: string | null;
   minutes: number;
   sessionId: string;
   onClose: () => void;
@@ -168,7 +208,7 @@ function HoldSheet({ product, minutes, sessionId, onClose, onHeld }: {
   const variants: LiveVariant[] = product.variants ?? [];
   const sizes = unique(variants.map((v) => v.size));
   const colors = unique(variants.map((v) => v.color));
-  const firstFree = variants.find((v) => v.available);
+  const firstFree = variants.find((v) => v.available && (!initialSize || v.size === initialSize)) ?? variants.find((v) => v.available);
   const [size, setSize] = useState<string | null>(firstFree?.size ?? null);
   const [color, setColor] = useState<string | null>(firstFree?.color ?? null);
   const [person, setPerson] = useState(savedPerson);
@@ -192,9 +232,7 @@ function HoldSheet({ product, minutes, sessionId, onClose, onHeld }: {
     setBusy(true);
     setError(null);
     try {
-      const r = await livePublic.hold(sessionId, { productId: chosen?.id ?? product.id, name: person.name, phone: person.phone, holder: holderId() });
-      localStorage.setItem(PERSON_KEY, JSON.stringify(person));
-      onHeld(r.hold);
+      onHeld(await placeHold(sessionId, chosen?.id ?? product.id, person));
       ref.current?.close();
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo apartar. Intenta de nuevo.");
@@ -283,17 +321,25 @@ function HoldSheet({ product, minutes, sessionId, onClose, onHeld }: {
  * V3 «Lo quiero» (designs tN3UO, BZk94, lLy2s): the pinned garment with «Lo quiero», then the customer's
  * hold with its countdown and payment, or the notice that it expired.
  */
-export default function LiveHoldBox({ sessionId, pinned, tenant, branch, store }: { sessionId: string; pinned: LiveProduct | undefined; tenant: string; branch: string; store: string }) {
+export default function LiveHoldBox({ sessionId, pinned, tenant, branch, store, auctionFirst }: { sessionId: string; pinned: LiveProduct | undefined; tenant: string; branch: string; store: string; /** T6: one card at a time; only a hold waiting for payment stays beside an auction. */ auctionFirst: boolean }) {
   const [hold, setHold] = useState<LiveHold | null>(null);
   const [minutes, setMinutes] = useState(10);
-  const [sheet, setSheet] = useState(false);
+  const [sheet, setSheet] = useState<{ size: string | null } | null>(null);
+  const box = useRef<HTMLElement>(null);
   const [paid, setPaid] = useState(false);
+  // How the buyer's own hold ended stays in sight for a while, also during an auction.
+  const wasHeld = useRef(false);
+  const [justEnded, setJustEnded] = useState(false);
   const [offset, setOffset] = useState(0);
   const [now, setNow] = useState(() => Date.now());
 
   const apply = useCallback((r: { holdMinutes: number; hold: LiveHold | null }) => {
     setMinutes(r.holdMinutes);
     setHold(r.hold);
+    const isHeld = r.hold?.status === "HELD";
+    if (wasHeld.current && !isHeld) setJustEnded(true);
+    else if (isHeld) setJustEnded(false);
+    wasHeld.current = isHeld;
     if (r.hold) setOffset(new Date(r.hold.serverNow).getTime() - Date.now());
   }, []);
   const load = useCallback(() => {
@@ -306,6 +352,11 @@ export default function LiveHoldBox({ sessionId, pinned, tenant, branch, store }
   }, [load]);
   const held = hold?.status === "HELD";
   useEffect(() => {
+    if (!justEnded) return;
+    const t = setTimeout(() => setJustEnded(false), RESULT_MS);
+    return () => clearTimeout(t);
+  }, [justEnded]);
+  useEffect(() => {
     if (!held) return;
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
@@ -316,24 +367,40 @@ export default function LiveHoldBox({ sessionId, pinned, tenant, branch, store }
   }, [load]);
 
   const left = held ? new Date(hold.deadline).getTime() - (now + offset) : 0;
-  const stock = pinned?.variants?.length ? pinned.variants.reduce((n, v) => n + (v.available ? (v.left ?? 0) : 0), 0) : null;
   const canHold = Boolean(pinned?.available) && (pinned?.variants?.length ? pinned.variants.some((v) => v.available) : true);
   const first = hold?.items[0];
   const rest = hold?.items.slice(1) ?? [];
   // The garment as the design shows it: name, then «talla, color» on its own line.
   const describe = (productId: string | undefined, fallback: string) => {
     const v = pinned?.variants?.find((x) => x.id === productId);
-    return v ? { name: pinned!.name, variant: [v.size, v.color].filter(Boolean).join(", "), image: pinned!.imageUrl } : { name: fallback, variant: "", image: pinned?.id === productId ? pinned?.imageUrl ?? null : null };
+    return v ? { name: pinned!.name, variant: [v.size && `Talla ${v.size}`, v.color].filter(Boolean).join(", "), image: pinned!.imageUrl } : { name: fallback, variant: "", image: pinned?.id === productId ? pinned?.imageUrl ?? null : null };
   };
   const firstView = describe(first?.productId, first?.name ?? "");
   // «Apartar otra vez» only while the same garment is still pinned; otherwise show the new one.
   const stillPinned = Boolean(first && (pinned?.id === first.productId || pinned?.variants?.some((v) => v.id === first.productId)));
 
+  const takeHold = useCallback((h: LiveHold | null) => {
+    setPaid(false);
+    setJustEnded(false);
+    wasHeld.current = h?.status === "HELD";
+    setHold(h);
+    if (h) setOffset(new Date(h.serverNow).getTime() - Date.now());
+  }, []);
+  // Name and phone are asked once; the colour, when there is more than one, is chosen in the sheet.
+  async function want(size: string | null) {
+    const person = savedPerson();
+    const options = (pinned!.variants ?? []).filter((v) => v.available && (!size || v.size === size));
+    if (!person.name || !person.phone || options.length > 1) return setSheet({ size });
+    takeHold(await placeHold(sessionId, options[0]?.id ?? pinned!.id, person));
+  }
+
   let card: ReactNode = null;
+  // The buyer's own hold, not just the garment on screen.
+  let own = false;
   if (hold && hold.status === "HELD") {
     card = (
       <>
-        <span className={styles.holdTag}>Apartada para ti</span>
+        <span className={styles.holdTag} role="status">Apartada para ti</span>
         <div className={styles.auctionTop}>
           {firstView.image && (
             // eslint-disable-next-line @next/next/no-img-element -- product photo served by the API
@@ -350,12 +417,14 @@ export default function LiveHoldBox({ sessionId, pinned, tenant, branch, store }
         {rest.length > 0 && (
           <p className={styles.holdMore}>También apartaste: {rest.map((i) => `${i.name}, ${formatMoney(i.price)}`).join("; ")}</p>
         )}
-        {hold.trackingToken && <HoldPayment token={hold.trackingToken} subtotal={hold.items.reduce((n, i) => n + i.price, 0)} count={hold.items.length} onPaid={onPaid} tenant={tenant} branch={branch} store={store} />}
+        {hold.trackingToken && <HoldPayment token={hold.trackingToken} orderNumber={hold.orderNumber} subtotal={hold.items.reduce((n, i) => n + i.price, 0)} count={hold.items.length} onPaid={onPaid} tenant={tenant} branch={branch} store={store} />}
       </>
     );
   } else if (paid || hold?.status === "PAID" || hold?.status === "CONFIRMED") {
-    card = <p className={styles.winOk}>¡Listo! Tu pedido #{hold?.orderNumber} está confirmado. La tienda te escribe para la entrega.</p>;
+    own = true;
+    card = <p className={styles.winOk} role="status">¡Listo! Tu pedido #{hold?.orderNumber} está confirmado. Recoges en la tienda o coordinas la entrega.</p>;
   } else if (hold?.status === "EXPIRED" && pinned && stillPinned) {
+    own = true;
     card = (
       <>
         <span className={`${styles.holdTag} ${styles.holdTagOff}`}>Se venció tu apartado</span>
@@ -371,36 +440,26 @@ export default function LiveHoldBox({ sessionId, pinned, tenant, branch, store }
           <p className={styles.timer}><b>Vencido</b></p>
         </div>
         <p className={styles.holdMore}>{canHold ? "La prenda volvió a estar disponible: puedes apartarla otra vez." : "La prenda ya se agotó."}</p>
-        {canHold && <button type="button" className={styles.bid} onClick={() => setSheet(true)}>Apartar otra vez</button>}
+        {canHold && <button type="button" className={styles.bid} onClick={() => setSheet({ size: pinned.variants?.find((v) => v.id === first?.productId)?.size ?? null })}>Apartar otra vez</button>}
       </>
     );
   } else if (pinned) {
-    card = (
-      <>
-        <div className={styles.auctionTop}>
-          {pinned.imageUrl && (
-            // eslint-disable-next-line @next/next/no-img-element -- product photo served by the API
-            <img src={pinned.imageUrl} alt="" />
-          )}
-          <div className={styles.auctionText}>
-            <p className={styles.auctionName}>{pinned.name}</p>
-            <p className={styles.auctionPrice}>En pantalla ahora {pinned.price != null && <b>{formatMoney(pinned.price, pinned.currency)}</b>}</p>
-          </div>
-          {stock != null && <p className={styles.timer}><b>{stock}</b><span>{stock === 1 ? "queda" : "quedan"}</span></p>}
-        </div>
-        {canHold
-          ? <button type="button" className={styles.bid} onClick={() => setSheet(true)}>Lo quiero</button>
-          : <p className={styles.auctionNote}>Esta prenda está agotada.</p>}
-      </>
-    );
+    card = <PinnedCard key={pinned.id} pinned={pinned} minutes={minutes} onWant={want} />;
   }
 
-  if (!card) return null;
+  // Closing the sheet puts the focus back on the card: its button was disabled when the sheet opened.
+  const closeSheet = () => {
+    setSheet(null);
+    requestAnimationFrame(() => box.current?.querySelector<HTMLElement>(`.${styles.bid}`)?.focus());
+  };
+
+  // An auction that starts while the buyer fills the sheet does not close it.
+  if (!card || (auctionFirst && !held && !sheet && !(own && justEnded))) return null;
   return (
-    <section className={`${styles.auction} ${styles.hold}`} aria-label="Prenda del vivo" aria-live="polite">
+    <section ref={box} className={`${styles.auction} ${styles.hold}`} aria-label="Prenda del vivo">
       {card}
       {sheet && pinned && (
-        <HoldSheet product={pinned} minutes={minutes} sessionId={sessionId} onClose={() => setSheet(false)} onHeld={(h) => { setPaid(false); setHold(h); if (h) setOffset(new Date(h.serverNow).getTime() - Date.now()); }} />
+        <HoldSheet product={pinned} initialSize={sheet.size} minutes={minutes} sessionId={sessionId} onClose={closeSheet} onHeld={takeHold} />
       )}
     </section>
   );

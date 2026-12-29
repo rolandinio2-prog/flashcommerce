@@ -207,17 +207,27 @@ export class MarketplaceService {
         name: string;
         image_url: string | null;
         price: string;
+        price_from: boolean;
         currency: string;
         category_name: string;
       }>(
         `select t.code as tenant_code, t.name as tenant_name, b.code as branch_code, b.name as branch_name,
-                p.id::text as product_id, p.name, p.image_url, bp.price::text as price, bp.currency,
+                p.id::text as product_id, p.name, p.image_url, coalesce(v.low, bp.price)::text as price,
+                coalesce(v.low < v.high, false) as price_from, bp.currency,
                 c.name as category_name
            from public.products p
            join public.tenants t on t.id = p.tenant_id and t.status = 'ACTIVE' and t.payments_status = 'VERIFIED'
            join public.product_categories c on c.tenant_id = p.tenant_id and c.id = p.category_id and c.active
            join public.branch_products bp on bp.tenant_id = p.tenant_id and bp.product_id = p.id and bp.is_available
            join public.branches b on b.tenant_id = bp.tenant_id and b.id = bp.branch_id and b.status = 'ACTIVE'
+           -- T6: the cheapest size or presentation on sale, and whether others cost more («Desde Bs 180»).
+           left join lateral (
+             select min(cbp.price) as low, max(cbp.price) as high
+               from public.products child
+               join public.branch_products cbp on cbp.tenant_id = child.tenant_id and cbp.product_id = child.id
+                    and cbp.branch_id = bp.branch_id and cbp.is_available
+              where child.tenant_id = p.tenant_id and child.presentation_parent_id = p.id and child.active
+           ) v on true
           where p.active
             and p.presentation_parent_id is null and p.garnish_parent_id is null
             and (p.name ilike $1 or c.name ilike $1)
@@ -245,6 +255,7 @@ export class MarketplaceService {
         name: p.name,
         imageUrl: p.image_url,
         price: Number(p.price),
+        priceFrom: p.price_from,
         currency: p.currency,
         /** M2: the store's own product category, shown as the «subrubro» filter. */
         categoryName: p.category_name,
