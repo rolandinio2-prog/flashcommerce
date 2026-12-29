@@ -119,18 +119,18 @@ export default function AdminShipping() {
           </button>
         </div>
 
-        <div className={s.tableWrap}>
+        <div className={`${s.tableWrap} ${s.phoneCards}`}>
           <table className={s.table}>
             <thead><tr><th>Ciudad</th><th>Envío (Bs)</th><th>Llega en</th><th>Activa</th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.code} className={r.enabled ? "" : s.itemMuted}>
                   <td className={s.itemName}>{r.name}</td>
-                  <td><input className={s.input} style={{ width: 96 }} inputMode="decimal" value={r.price} disabled={busy}
+                  <td data-label="Envío (Bs)"><input className={s.input} style={{ width: 96 }} inputMode="decimal" value={r.price} disabled={busy}
                     aria-label={`Precio del envío a ${r.name}, en Bs`} onChange={(e) => set(r.code, { price: e.target.value })} /></td>
-                  <td><input className={s.input} style={{ width: 140 }} value={r.eta} disabled={busy} maxLength={40}
+                  <td data-label="Llega en"><input className={s.input} style={{ width: 140 }} value={r.eta} disabled={busy} maxLength={40}
                     aria-label={`En cuánto llega a ${r.name}`} onChange={(e) => set(r.code, { eta: e.target.value })} /></td>
-                  <td>
+                  <td data-label="Activa">
                     {/* The whole cell is the touch target (44 px), the switch inside is 26 px tall. */}
                     <button type="button" role="switch" aria-checked={r.enabled} className={s.switchCell} disabled={busy}
                       aria-label={`${r.name}: ${r.enabled ? "activa" : "apagada"}`} onClick={() => set(r.code, { enabled: !r.enabled })}>

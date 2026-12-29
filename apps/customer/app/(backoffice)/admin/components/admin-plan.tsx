@@ -32,7 +32,7 @@ const addsDeliveryTo = (products: PlanProducts, from: string, to: string) =>
  * V6 «Mi plan, activar repartidores FastPay (computadora)» (yCD7H).
  * `openDrivers`: opened from «Activar» in Envíos, so it shows the same upgrade card at once.
  */
-export default function AdminPlan({ onPaid, onPaymentPaid, openDrivers = false }: { onPaid?: () => void; onPaymentPaid?: () => void; openDrivers?: boolean } = {}) {
+export default function AdminPlan({ onPaid, onPaymentPaid, openDrivers = false, titled = true }: { /** `false` when the page already says «Mi plan». */ titled?: boolean; onPaid?: () => void; onPaymentPaid?: () => void; openDrivers?: boolean } = {}) {
   const [plan, setPlan] = useState<SellerPlan | null>(null);
   const [payment, setPaymentState] = useState<PlanPayment | null>(null);
   const setPayment = useCallback((p: PlanPayment | null) => {
@@ -125,7 +125,7 @@ export default function AdminPlan({ onPaid, onPaymentPaid, openDrivers = false }
 
   return (
     <section className={s.page} aria-labelledby="plan-title">
-      <h2 id="plan-title" ref={title} tabIndex={-1} className={s.title}>Mi plan</h2>
+      <h2 id="plan-title" ref={title} tabIndex={-1} className={titled ? s.title : "sr-only"}>{titled ? "Mi plan" : "Tu plan de hoy"}</h2>
 
       <div className={s.layout}>
         <div className={s.side}>

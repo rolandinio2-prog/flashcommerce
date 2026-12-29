@@ -1,0 +1,33 @@
+/* T8 «Liquidaciones» (fastpay-web.pen O2iCY0, jXhto). */
+.dayRow { cursor: pointer; }
+.dayRow:hover td { background: var(--fondo); }
+.net { font-weight: 600; color: var(--tinta); }
+.columns { display: grid; gap: 16px; align-items: start; }
+.accountHead { display: flex; align-items: center; gap: 16px; }
+.accountHead > div { flex: 1; min-width: 0; }
+.account { margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.account div { display: flex; justify-content: space-between; gap: 16px; }
+.account dt { flex: none; font-size: 13px; color: var(--piedra); }
+.account dd { margin: 0; min-width: 0; font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+@media (min-width: 1180px) { .columns { grid-template-columns: minmax(0, 1fr) 380px; } }
+
+.summary { display: flex; flex-direction: column; gap: 4px; }
+.summary p { margin: 0; }
+.payout { font-size: 14px; line-height: 1.5; }
+.summary .rates { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--linea); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 13px; }
+.rates span { color: var(--piedra); }
+.rates strong { font-weight: 600; }
+.days, .orders { list-style: none; margin: 0; padding: 0; }
+.days > li { border-top: 1px solid var(--linea); }
+.day { width: 100%; min-height: 68px; display: flex; align-items: center; gap: 4px; padding: 10px 16px 10px 8px; border: 0; background: none; color: var(--tinta); text-align: left; cursor: pointer; }
+.day:focus-visible { outline-offset: -3px; border-radius: 14px; }
+.dayText { flex: 1; min-width: 0; }
+.dayText strong, .dayText small { display: block; }
+.day strong { font-size: 15px; font-weight: 600; line-height: 1.4; }
+.dayText small, .orders small { font-size: 12px; line-height: 1.5; color: var(--piedra); }
+.dayNet { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.orders { padding: 4px 16px; background: var(--fondo); }
+.orders li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--linea); font-size: 13px; }
+.orders li:first-child { border-top: 0; }
+.orders p { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.orders strong { flex: none; font-weight: 600; }

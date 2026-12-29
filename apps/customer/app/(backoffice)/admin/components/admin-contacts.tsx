@@ -222,7 +222,7 @@ export default function AdminContacts() {
             </p>
           </div>
         ) : (
-          <div className={s.tableWrap}>
+          <div className={`${s.tableWrap} ${s.phoneCards}`}>
             <table className={s.table}>
               <thead>
                 <tr><th>Contacto</th><th>Última compra</th><th>Pedidos</th>{promos && <th>Promociones</th>}<th>Etiquetas</th></tr>
@@ -239,10 +239,10 @@ export default function AdminContacts() {
                         </span>
                       </button>
                     </td>
-                    <td>{c.lastOrderAt ? shortDate(c.lastOrderAt) : <span className={s.help}>Sin compras</span>}</td>
-                    <td className={s.tabular}>{c.orders}</td>
-                    {promos && <td>{c.permission ? <span className={`${s.chip} ${s.chipOk}`}>Con permiso</span> : <span className={`${s.chip} ${s.chipMuted}`}>Sin permiso</span>}</td>}
-                    <td>{c.tags.length ? <span className={s.row} style={{ gap: 6 }}>{c.tags.map((t) => <span key={t} className={`${s.chip} ${s.chipMuted}`} style={{ fontWeight: 500, color: "var(--tinta)", background: selected === c.phone ? "var(--blanco)" : undefined }}>{t}</span>)}</span> : <span className={s.help}>Sin etiquetas</span>}</td>
+                    <td data-label="Última compra">{c.lastOrderAt ? shortDate(c.lastOrderAt) : <span className={s.help}>Sin compras</span>}</td>
+                    <td data-label="Pedidos" className={s.tabular}>{c.orders}</td>
+                    {promos && <td data-label="Promociones">{c.permission ? <span className={`${s.chip} ${s.chipOk}`}>Con permiso</span> : <span className={`${s.chip} ${s.chipMuted}`}>Sin permiso</span>}</td>}
+                    <td data-label="Etiquetas">{c.tags.length ? <span className={s.row} style={{ gap: 6 }}>{c.tags.map((t) => <span key={t} className={`${s.chip} ${s.chipMuted}`} style={{ fontWeight: 500, color: "var(--tinta)", background: selected === c.phone ? "var(--blanco)" : undefined }}>{t}</span>)}</span> : <span className={s.help}>Sin etiquetas</span>}</td>
                   </tr>
                 ))}
               </tbody>

@@ -2313,7 +2313,7 @@ export interface BranchServices {
 export type OfferedService = 'TAKEAWAY'|'DELIVERY'|'SHIPPING'|'DINE_IN'|'RESERVATIONS';
 /** Which offered service a branch service belongs to (ORDERING is the store itself). */
 export const OFFER_OF: Record<BranchServiceKey, OfferedService|null> = {ORDERING:null,DELIVERY:'DELIVERY',TAKEAWAY:'TAKEAWAY',PICKUP:'TAKEAWAY',DINE_IN:'DINE_IN',RESERVATIONS:'RESERVATIONS'};
-export interface BranchCatalogProduct {id:string;name:string;category:string;price:string;currency:string;available:boolean;priceLocked:boolean;revision:string;imageUrl?:string|null;parentId?:string|null;variant?:boolean;stock?:number|null;}
+export interface BranchCatalogProduct {id:string;name:string;category:string;price:string;currency:string;available:boolean;priceLocked:boolean;revision:string;imageUrl?:string|null;parentId?:string|null;variant?:boolean;size?:string|null;color?:string|null;stock?:number|null;}
 // I1 Inventario: stock adjustments and movement history.
 export type StockAdjustKind='RECEIVED'|'COUNT'|'LOSS'|'UNTRACK';
 export type StockMovementKind='ORDER'|'ORDER_RETURNED'|'HOLD_EXPIRED'|'ORDER_RETAKEN'|'INITIAL'|'RECEIVED'|'COUNT'|'LOSS'|'UNTRACKED'|'VARIANTS';
@@ -2329,7 +2329,6 @@ export function createCatalogCategory(name:string){return apiRequest<{id:string;
 export function updateCatalogCategory(id:string,value:{name?:string;active?:boolean;move?:'up'|'down'}){return apiRequest<{updated:true}>(CONFIG+'/categories/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify(value)});}
 /** Uploads an image already resized in the browser (see lib/image-resize.ts). */
 export function uploadCatalogImage(image:Blob){return apiRequest<{id:string;url:string}>(CONFIG+'/images',{method:'POST',body:image,headers:{'Content-Type':image.type}});}
-export function setCatalogProductImage(productId:string,imageId:string|null){return apiRequest<{imageUrl:string|null}>(CONFIG+'/products/'+encodeURIComponent(productId)+'/image',{method:'PATCH',body:JSON.stringify({imageId})});}
 export type StoreLayoutValue='VITRINA'|'MOSTRADOR'|'LIBRETA'|'TARJETAS';
 export function getCatalogBranding(signal?:AbortSignal){return apiRequest<{logoUrl:string|null;storeLayout?:StoreLayoutValue}>(CONFIG+'/branding',{cache:'no-store',signal});}
 export function setStoreLayout(storeLayout:StoreLayoutValue){return apiRequest<{storeLayout:StoreLayoutValue}>(CONFIG+'/branding/store-layout',{method:'PATCH',body:JSON.stringify({storeLayout})});}
@@ -2340,26 +2339,26 @@ export function saveBranchServices(value:{revision:string;states:BranchServices[
 export function getBranchCatalog(signal?:AbortSignal){return apiRequest<{products:BranchCatalogProduct[]}>('/api/v1/ops/branch-configuration/products',{cache:'no-store',signal});}
 // V2 clothing: garment photos (each may belong to a colour) and size guides per category.
 export interface GarmentPhoto {imageId:string;url:string;color:string|null;}
-export function getGarmentPhotos(id:string,signal?:AbortSignal){return apiRequest<{productId:string;photos:GarmentPhoto[];colors:GarmentColor[];max:number}>(CONFIG+'/products/'+encodeURIComponent(id)+'/photos',{cache:'no-store',signal});}
-export function saveGarmentPhotos(id:string,photos:{imageId:string;color:string|null}[]){return apiRequest<{productId:string;photos:GarmentPhoto[];coverUrl:string|null}>(CONFIG+'/products/'+encodeURIComponent(id)+'/photos',{method:'PATCH',body:JSON.stringify({photos})});}
 export interface SizeGuideData {measures:string[];rows:{size:string;values:(number|null)[]}[];}
 export function getSizeGuide(categoryId:string,signal?:AbortSignal){return apiRequest<{categoryId:string;categoryName:string;guide:(SizeGuideData&{updatedAt:string})|null;sizes:string[]}>(CONFIG+'/categories/'+encodeURIComponent(categoryId)+'/size-guide',{cache:'no-store',signal});}
 export function saveSizeGuide(categoryId:string,guide:SizeGuideData){return apiRequest<{categoryId:string;guide:SizeGuideData}>(CONFIG+'/categories/'+encodeURIComponent(categoryId)+'/size-guide',{method:'PATCH',body:JSON.stringify(guide)});}
 export function deleteSizeGuide(categoryId:string){return apiRequest<{categoryId:string;guide:null}>(CONFIG+'/categories/'+encodeURIComponent(categoryId)+'/size-guide',{method:'DELETE',body:'{}'});}
-// V1 clothing: sizes and colours of a garment, with stock and own price per combination.
+// T8: everything of one product on a single page, saved together. What is not sent does not change.
 export interface GarmentColor {name:string;hex:string|null;}
 export interface GarmentCell {color:string|null;size:string;stock:number;price:string|null;}
-export interface GarmentVariants {id:string;name:string;price:string;currency:string;revision:string;hasPresentations:boolean;colors:GarmentColor[];sizes:string[];cells:GarmentCell[];}
-export function getGarmentVariants(id:string,signal?:AbortSignal){return apiRequest<GarmentVariants>('/api/v1/ops/branch-configuration/products/'+encodeURIComponent(id)+'/variants',{cache:'no-store',signal});}
-export function saveGarmentVariants(id:string,value:{revision:string;colors:GarmentColor[];sizes:string[];cells:GarmentCell[];reason:string}){return apiRequest<{saved:true;combinations:number}>('/api/v1/ops/branch-configuration/products/'+encodeURIComponent(id)+'/variants',{method:'PATCH',body:JSON.stringify(value)});}
-export function saveBranchCatalogProduct(id:string,value:{revision:string;price:string;available:boolean;reason:string}){return apiRequest('/api/v1/ops/branch-configuration/products/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify(value)});}
+export interface GarmentGrid {revision:string;colors:GarmentColor[];sizes:string[];cells:GarmentCell[];}
+export interface ProductPresentation {id:string;label:string;price:string;available:boolean;}
+export interface ProductSheet {id:string;revision:string;name:string;description:string;categoryId:string;price:string;currency:string;priceLocked:boolean;available:boolean;stock:number|null;photos:GarmentPhoto[];maxPhotos:number;variants:GarmentGrid;presentations:ProductPresentation[];}
+export interface ProductSheetChange {revision:string;reason:string;name?:string;description?:string;categoryId?:string;price?:string;available?:boolean;photos?:{imageId:string;color:string|null}[];variants?:GarmentGrid;presentations?:{id:string;price:string;available:boolean}[];}
+export function getProductSheet(id:string,signal?:AbortSignal){return apiRequest<ProductSheet>(CONFIG+'/products/'+encodeURIComponent(id)+'/sheet',{cache:'no-store',signal});}
+export function saveProductSheet(id:string,value:ProductSheetChange){return apiRequest<{saved:true}>(CONFIG+'/products/'+encodeURIComponent(id)+'/sheet',{method:'PATCH',body:JSON.stringify(value)});}
 export function getPublicBranchServices(tenant:string,branch:string,signal?:AbortSignal){return apiRequest<{available:Record<BranchServiceKey,boolean>;cashOnDelivery?:boolean;storeDelivery?:boolean;delivery?:{etaMin:number;etaMax:number;feeFrom:number|null;minimumOrder:number|null}|null;pickupMinutes?:number|null}>('/api/v1/catalog/services?tenant='+encodeURIComponent(tenant)+'&branch='+encodeURIComponent(branch),{cache:'no-store',signal});}
 
 export interface ProductCategoryOption {id:string;name:string;slug:string;}
 export interface ProductCreation {requestId:string;name:string;description:string;categoryId:string;price:string;available:boolean;presentations:{label:string;price:string}[];reason:string;stock?:number|null;}
 export interface ProductDeletion {canDelete:boolean;reasons:string[];revision:string;products:{id:string;name:string}[];count:number;}
 export function getProductCreationOptions(signal?:AbortSignal){return apiRequest<{categories:ProductCategoryOption[]}>('/api/v1/ops/branch-configuration/product-creation-options',{cache:'no-store',signal});}
-export function createBranchProduct(value:ProductCreation){return apiRequest('/api/v1/ops/branch-configuration/products',{method:'POST',body:JSON.stringify(value)});}
+export function createBranchProduct(value:ProductCreation){return apiRequest<{id:string}>('/api/v1/ops/branch-configuration/products',{method:'POST',body:JSON.stringify(value)});}
 export function getProductDeletion(id:string,signal?:AbortSignal){return apiRequest<ProductDeletion>('/api/v1/ops/branch-configuration/products/'+encodeURIComponent(id)+'/deletion',{cache:'no-store',signal});}
 export function deleteBranchProduct(id:string,value:{requestId:string;revision:string;reason:string}){return apiRequest('/api/v1/ops/branch-configuration/products/'+encodeURIComponent(id),{method:'DELETE',body:JSON.stringify(value)});}
 

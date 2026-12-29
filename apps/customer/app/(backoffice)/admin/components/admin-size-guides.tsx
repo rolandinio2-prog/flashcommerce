@@ -2,182 +2,109 @@
 
 import { useEffect, useState } from "react";
 
-import { type CatalogCategory, deleteSizeGuide, getCatalogCategories, getSizeGuide, saveSizeGuide } from "../../../../lib/flash-api";
-import { Icon } from "./admin-catalog-setup";
+import { type CatalogCategory, deleteSizeGuide, getSizeGuide, saveSizeGuide } from "../../../../lib/flash-api";
+import { NavIcon } from "../../ops/components/ops-strip";
+import v from "./admin-catalog.module.css";
+import type { LeaveGuard } from "./admin-product-lifecycle";
+import a from "./admin-shell.module.css";
+import p from "./admin-product-sheet.module.css";
 import s from "./admin.module.css";
-import v from "./admin-garment-variants.module.css";
 
-/*
- * V2 clothing (Pencil «Administración, guía de tallas» B0jJnh): one size guide per category, in cm.
- * The store shows it under «Guía de tallas» on every garment of that category.
- */
-
-type Row = { size: string; values: string[] };
+type Guide = { measures: string[]; rows: { size: string; values: string[] }[] };
 const DEFAULT_MEASURES = ["Cintura", "Cadera", "Largo"];
 const message = (e: unknown) => (e instanceof Error ? e.message : "No se pudo completar. Revisa tu conexión y vuelve a intentar.");
-const clean = (v: string) => v.replace(",", ".").replace(/[^\d.]/g, "").slice(0, 5);
+const clean = (value: string) => value.replace(",", ".").replace(/[^\d.]/g, "").slice(0, 5);
 
-export default function AdminSizeGuides() {
-  const [cats, setCats] = useState<CatalogCategory[] | null>(null);
-  const [has, setHas] = useState<Record<string, boolean>>({});
-  const [cat, setCat] = useState<string | null>(null);
-  const [measures, setMeasures] = useState<string[]>([]);
-  const [rows, setRows] = useState<Row[]>([]);
-  const [newSize, setNewSize] = useState("");
-  const [loading, setLoading] = useState(false);
+/** V2 clothing, T8 (e6r0N): the size guide of one category, in cm. The store shows it on each of its garments. */
+export default function AdminSizeGuide({ category, guardRef, onGuide }: { category: CatalogCategory; guardRef: LeaveGuard; onGuide: (saved: boolean) => void }) {
+  const [guide, setGuide] = useState<Guide | null>(null);
+  const [saved, setSaved] = useState<Guide | null>(null);
+  const [has, setHas] = useState(false);
+  const [inUse, setInUse] = useState<string[]>([]);
+  const [version, setVersion] = useState(0);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { id, name } = category;
 
   useEffect(() => {
-    const ctl = new AbortController();
-    getCatalogCategories(ctl.signal).then(async (r) => {
-      const active = r.categories.filter((c) => c.active && c.productCount > 0);
-      setCats(active);
-      const flags = await Promise.all(active.map((c) => getSizeGuide(c.id, ctl.signal).then((g) => [c.id, !!g.guide] as const, () => [c.id, false] as const)));
-      setHas(Object.fromEntries(flags));
-    }, (e: unknown) => { if (!ctl.signal.aborted) setError(message(e)); });
-    return () => ctl.abort();
-  }, []);
+    const ctrl = new AbortController();
+    getSizeGuide(id, ctrl.signal).then((g) => {
+      const measures = g.guide?.measures ?? DEFAULT_MEASURES;
+      const used = g.sizes.map((z) => z.toUpperCase());
+      const known = (g.guide?.rows ?? []).map((r) => ({ size: r.size, values: r.values.map((x) => (x == null ? "" : String(x))) }));
+      // Sizes added to garments after the guide was saved appear empty, ready to fill.
+      const extra = used.filter((z) => !known.some((r) => r.size === z)).map((size) => ({ size, values: measures.map(() => "") }));
+      const next = { measures, rows: [...known, ...extra] };
+      setGuide(next); setSaved(next); setInUse(used); setHas(!!g.guide);
+    }, (e: unknown) => { if (!ctrl.signal.aborted) setError(message(e)); });
+    return () => ctrl.abort();
+  }, [id, version]);
 
-  const open = async (id: string) => {
-    setCat(id);
-    setNotice(null);
-    setError(null);
-    setLoading(true);
-    try {
-      const g = await getSizeGuide(id);
-      if (g.guide) {
-        setMeasures(g.guide.measures);
-        const known = g.guide.rows.map((r) => ({ size: r.size, values: r.values.map((x) => (x == null ? "" : String(x))) }));
-        // Sizes added to garments after the guide was saved appear empty, ready to fill.
-        const extra = g.sizes.filter((z) => !known.some((r) => r.size === z.toUpperCase())).map((z) => ({ size: z.toUpperCase(), values: g.guide!.measures.map(() => "") }));
-        setRows([...known, ...extra]);
-      } else {
-        setMeasures(DEFAULT_MEASURES);
-        setRows(g.sizes.map((z) => ({ size: z.toUpperCase(), values: DEFAULT_MEASURES.map(() => "") })));
-      }
-    } catch (e) {
-      setError(message(e));
-    } finally {
-      setLoading(false);
-    }
-  };
+  const dirty = !!guide && JSON.stringify(guide) !== JSON.stringify(saved);
+  useEffect(() => {
+    guardRef.current = () => !dirty || window.confirm(`¿Salir sin guardar la guía de ${name}? Perderás las medidas que escribiste.`);
+    const warn = (e: BeforeUnloadEvent) => { if (dirty) e.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => { guardRef.current = null; window.removeEventListener("beforeunload", warn); };
+  }, [dirty, guardRef, name]);
 
-  const save = async () => {
-    if (!cat) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await saveSizeGuide(cat, { measures: measures.map((m) => m.trim()), rows: rows.map((r) => ({ size: r.size, values: r.values.map((x) => (x === "" ? null : Number(x))) })) });
-      setHas((h) => ({ ...h, [cat]: true }));
-      setNotice(`La guía de ${cats?.find((c) => c.id === cat)?.name ?? "la categoría"} quedó guardada.`);
-    } catch (e) {
-      setError(message(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-  const remove = async () => {
-    if (!cat) return;
-    setBusy(true);
-    try {
-      await deleteSizeGuide(cat);
-      setHas((h) => ({ ...h, [cat]: false }));
-      setNotice("La guía se quitó: la tienda ya no la muestra en esta categoría.");
-      await open(cat);
-    } catch (e) {
-      setError(message(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-  const addSize = () => {
-    const z = newSize.trim().toUpperCase();
-    if (!z || rows.some((r) => r.size === z)) return;
-    setRows([...rows, { size: z, values: measures.map(() => "") }]);
-    setNewSize("");
-  };
-  const name = cats?.find((c) => c.id === cat)?.name ?? "";
+  async function run(action: () => Promise<unknown>, on: boolean, done: string) {
+    setBusy(true); setError(null); setNotice(null);
+    try { await action(); onGuide(on); setNotice(done); setVersion((n) => n + 1); }
+    catch (e) { setError(message(e)); }
+    finally { setBusy(false); }
+  }
+  const change = (next: Guide) => { setNotice(null); setGuide(next); };
+  const save = (g: Guide) => run(() => saveSizeGuide(id, { measures: g.measures.map((m) => m.trim()), rows: g.rows.map((r) => ({ size: r.size, values: r.values.map((x) => (x === "" ? null : Number(x))) })) }), true, `La guía de ${name} quedó guardada.`);
 
   return (
-    <section className={s.panel} aria-labelledby="size-guide-title">
-      <div className={s.cardHead}>
-        <h2 id="size-guide-title" className={s.cardTitle}>Guía de tallas</h2>
-        <p className={s.help}>Tus clientes la ven en todas las prendas de la categoría, en «Guía de tallas».</p>
-      </div>
-      {!cats ? <p role="status" className={s.help}>Cargando categorías…</p> : cats.length === 0 ? <p className={s.help}>Todavía no tienes categorías con productos.</p> : (
-        <div className={v.guideCats} role="group" aria-label="Categoría">
-          {cats.map((c) => (
-            <button key={c.id} type="button" className={v.guideCat} aria-pressed={cat === c.id} onClick={() => void open(c.id)}>
-              {c.name}<small>{has[c.id] ? "Con guía" : "Sin guía"}</small>
-            </button>
-          ))}
-        </div>
-      )}
-      {loading && <p role="status" className={s.help}>Cargando guía…</p>}
-      {cat && !loading && (
-        <form className={v.fields} onSubmit={(e) => { e.preventDefault(); void save(); }}>
-          <div className={s.cardHead}>
-            <h3 className={s.cardTitle}>Medidas de {name}</h3>
-            <p className={s.help}>En centímetros. Mide la prenda estirada sobre una mesa.</p>
-          </div>
-          <fieldset disabled={busy} className={v.fields}>
+    <section className={p.card} aria-labelledby="size-guide-title">
+      <div><h2 id="size-guide-title">Guía de tallas de {name}</h2><p className={p.muted}>En centímetros. Mide la prenda estirada sobre una mesa.</p></div>
+      {!guide ? !error && <p role="status" className={p.muted}>Cargando guía…</p> : !category.productCount && !has ? (
+        <p className={p.muted}>Todavía no hay productos en {name}. Cuando agregues una prenda con tallas, aquí pones sus medidas.</p>
+      ) : !guide.rows.length && !has ? (
+        <p className={p.muted}>Las prendas de {name} todavía no tienen tallas. Ponlas en cada prenda, desde «Productos y precios», y aquí cargas sus medidas.</p>
+      ) : (
+        <form className={a.stack} onSubmit={(e) => { e.preventDefault(); void save(guide); }}>
+          <fieldset disabled={busy} className={`${a.roles} ${v.fields}`}>
             <legend className="sr-only">Medidas de {name}</legend>
-            <div style={{ overflowX: "auto" }}>
-              <table className={v.guideTable}>
-                <thead>
-                  <tr>
-                    <th scope="col">Talla</th>
-                    {measures.map((m, i) => (
-                      <th key={i} scope="col">
-                        <span className={v.measureHead}>
-                          <input className={s.input} value={m} maxLength={30} aria-label={`Nombre de la medida ${i + 1}`}
-                            onChange={(e) => setMeasures(measures.map((x, n) => (n === i ? e.target.value : x)))} />
-                          {measures.length > 1 && <button type="button" className={v.remove} aria-label={`Quitar la medida ${m || i + 1}`}
-                            onClick={() => { setMeasures(measures.filter((_, n) => n !== i)); setRows(rows.map((r) => ({ ...r, values: r.values.filter((_, n) => n !== i) }))); }}><Icon name="x" /></button>}
-                        </span>
-                      </th>
-                    ))}
-                    <th scope="col">
-                      {measures.length < 6 && <button type="button" className={v.add} onClick={() => { setMeasures([...measures, ""]); setRows(rows.map((r) => ({ ...r, values: [...r.values, ""] }))); }}><Icon name="plus" />Agregar medida</button>}
-                    </th>
-                  </tr>
-                </thead>
+            <div className={p.gridWrap}>
+              <table className={`${p.grid} ${v.guide}`}>
+                <thead><tr>
+                  <th scope="col">Talla</th>
+                  {guide.measures.map((m, i) => (
+                    <th key={i} scope="col"><span className={v.measure}>
+                      <input value={m} maxLength={30} placeholder="Ej.: Busto" aria-label={`Nombre de la medida ${i + 1}`} onChange={(e) => change({ ...guide, measures: guide.measures.map((x, n) => (n === i ? e.target.value : x)) })} />
+                      {guide.measures.length > 1 && <button type="button" aria-label={`Quitar la medida ${m || i + 1}`} onClick={() => change({ measures: guide.measures.filter((_, n) => n !== i), rows: guide.rows.map((r) => ({ ...r, values: r.values.filter((_, n) => n !== i) })) })}><NavIcon name="x" size={16} /></button>}
+                    </span></th>
+                  ))}
+                </tr></thead>
                 <tbody>
-                  {rows.map((r, ri) => (
+                  {guide.rows.map((r, ri) => (
                     <tr key={r.size}>
-                      <th scope="row">{r.size}</th>
-                      {r.values.map((x, i) => (
-                        <td key={i}>
-                          <input className={s.input} inputMode="decimal" value={x} aria-label={`${measures[i] || "Medida"} de la talla ${r.size}, en centímetros`}
-                            onChange={(e) => setRows(rows.map((y, n) => (n === ri ? { ...y, values: y.values.map((z, k) => (k === i ? clean(e.target.value) : z)) } : y)))} />
-                        </td>
-                      ))}
-                      <td>
-                        <button type="button" className={v.remove} aria-label={`Quitar la talla ${r.size} de la guía`} onClick={() => setRows(rows.filter((_, n) => n !== ri))}><Icon name="x" /></button>
-                      </td>
+                      <th scope="row"><span className={v.size}>{r.size}{!inUse.includes(r.size) && <button type="button" aria-label={`Quitar la talla ${r.size} de la guía: ninguna prenda la tiene`} onClick={() => change({ ...guide, rows: guide.rows.filter((_, n) => n !== ri) })}><NavIcon name="x" size={16} /></button>}</span></th>
+                      {r.values.map((x, i) => <td key={i}><input className={p.cell} inputMode="decimal" value={x} aria-label={`${guide.measures[i] || "Medida"} de la talla ${r.size}, en centímetros`} onChange={(e) => change({ ...guide, rows: guide.rows.map((y, n) => (n === ri ? { ...y, values: y.values.map((z, k) => (k === i ? clean(e.target.value) : z)) } : y)) })} /></td>)}
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <span className={v.adder}>
-              <input className={`${s.input} ${v.small}`} placeholder="Ej.: M o 38" maxLength={20} aria-label="Talla nueva de la guía" value={newSize}
-                onChange={(e) => setNewSize(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addSize(); } }} />
-              <button type="button" className={v.add} onClick={addSize}><Icon name="plus" />Agregar talla</button>
-            </span>
-            <p className={s.help}>Las tallas salen de tus prendas de {name}. Si agregas una talla nueva a una prenda, aparece aquí para que pongas sus medidas.</p>
+            <div className={p.rowGroup}>
+              {guide.measures.length < 6 && <button type="button" className={p.link} onClick={() => change({ measures: [...guide.measures, ""], rows: guide.rows.map((r) => ({ ...r, values: [...r.values, ""] })) })}><NavIcon name="plus" size={18} />Agregar medida</button>}
+            </div>
           </fieldset>
-          {notice && <p role="status" className={s.notice}>{notice}</p>}
+          {!guide.rows.length && <p className={p.muted}>Ninguna prenda de {name} tiene tallas ahora. Si ya no necesitas la guía, quítala.</p>}
+          <p className={p.muted}>Las tallas salen de tus prendas de {name}. Tus clientes ven esta guía en cada prenda de la categoría.</p>
+          {notice && <p role="status" className={`${s.notice} ${s.ok}`}>{notice}</p>}
           {error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
           <div className={s.end}>
-            {has[cat] && <button type="button" className={s.btn} disabled={busy} onClick={() => void remove()}>Quitar guía</button>}
-            <button type="submit" className={s.btnPrimary} disabled={busy || !rows.length || measures.some((m) => !m.trim())}>{busy ? "Guardando…" : "Guardar guía"}</button>
+            {has && <button type="button" className={`${a.button} ${a.danger}`} disabled={busy} onClick={() => { if (window.confirm(`¿Quitar la guía de ${name}? Tus clientes dejan de verla.`)) void run(() => deleteSizeGuide(id), false, "La guía se quitó: la tienda ya no la muestra en esta categoría."); }}>Quitar guía</button>}
+            <button type="submit" className={a.dark} disabled={busy || !guide.rows.length || guide.measures.some((m) => !m.trim())} aria-busy={busy}>{busy ? "Guardando…" : "Guardar guía"}</button>
           </div>
         </form>
       )}
-      {!cat && error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
+      {!guide && error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
     </section>
   );
 }

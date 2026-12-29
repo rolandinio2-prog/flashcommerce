@@ -40,10 +40,10 @@ test('plan Tienda: own delivery, no FastPay drivers until the upgrade is paid', 
 
     // Nothing about FastPay drivers or cash: not on screen, not in the API.
     await page.goto('/admin?section=team');
-    await expect(page.getByRole('form', { name: 'Nuevo operador' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Repartidores', exact: true })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Agregar persona' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Repartidores/ })).toBeHidden();
     await page.goto('/admin?section=branch');
-    await expect(page.getByRole('heading', { name: 'Servicios de la sucursal' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Servicios', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Guardar servicios' })).toBeVisible();
     await expect(page.getByText('Efectivo al recibir')).toBeHidden();
     const driver = { firstName: 'Juan', lastName: 'Prueba', identityDocument: '1234567', phone: '70011223', email: `e2e.driver.${stamp}@example.com`, vehiclePlate: '1234ABC' };
@@ -191,8 +191,8 @@ test('plan Tienda: own delivery, no FastPay drivers until the upgrade is paid', 
 
     // Now the drivers are there.
     await page.goto('/admin?section=team');
-    await page.getByRole('button', { name: 'Repartidores', exact: true }).click();
-    await expect(page.getByRole('form', { name: /^(Invitar repartidor|Nuevo repartidor)$/ })).toBeVisible();
+    await page.getByRole('button', { name: /^Repartidores/ }).click();
+    await expect(page.getByRole('button', { name: /^(Invitar|Agregar) repartidor$/ })).toBeVisible();
     await page.goto('/admin?section=branch');
     await expect(page.getByText('Efectivo al recibir')).toBeVisible();
   } finally {

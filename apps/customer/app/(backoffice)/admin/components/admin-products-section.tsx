@@ -2,275 +2,197 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import {
-  type BranchCatalogProduct,
-  getBranchCatalog,
-  saveBranchCatalogProduct,
-  setCatalogProductImage,
-} from "../../../../lib/flash-api";
+import { type BranchCatalogProduct, getBranchCatalog, getProductSheet, saveProductSheet } from "../../../../lib/flash-api";
 import { formatMoney } from "../../../../lib/money";
-import { CATALOG_CHANGED, FileButton, Icon, RowMenu } from "./admin-catalog-setup";
-import AdminGarmentPhotos from "./admin-garment-photos";
-import AdminGarmentVariants from "./admin-garment-variants";
-import AdminProductLifecycle from "./admin-product-lifecycle";
-import { AdminStockAdjust, AdminStockMovements, LOW_STOCK, units } from "./admin-product-stock";
+import { NavIcon } from "../../ops/components/ops-strip";
+import { CATALOG_CHANGED, Icon } from "./admin-catalog-setup";
+import { AdminProductCreate, type LeaveGuard } from "./admin-product-lifecycle";
+import AdminProductSheet from "./admin-product-sheet";
+import { LOW_STOCK, units } from "./admin-product-stock";
+import { AdminHead, AdminIcon, AdminPanel, usePhone } from "./admin-shell";
+import a from "./admin-shell.module.css";
+import p from "./admin-product-sheet.module.css";
 import s from "./admin.module.css";
 
 type Row = { product: BranchCatalogProduct; sizes: BranchCatalogProduct[] };
-type Draft = { id: string; label: string; price: string; available: boolean; revision: string; priceLocked: boolean };
+type StockState = "OUT" | "LOW" | null;
 
-const sizeLabel = (parent: BranchCatalogProduct, child: BranchCatalogProduct) =>
-  child.name.startsWith(parent.name) ? child.name.slice(parent.name.length).replace(/^[^\p{L}\p{N}]+/u, "") || child.name : child.name;
+const distinct = (list: (string | null | undefined)[]) => [...new Set(list.filter((x): x is string => !!x))];
+const isGarment = (row: Row) => row.sizes.length > 0 && row.sizes.every((x) => x.variant);
+const isAvailable = (row: Row) => (row.sizes.length ? row.sizes.some((x) => x.available) : row.product.available);
 
-const isGarment = (row: Row) => row.sizes.length > 0 && row.sizes.every((p) => p.variant);
 function priceText(row: Row) {
+  const prices = [...new Set((row.sizes.length ? row.sizes : [row.product]).map((x) => Number(x.price)))].sort((x, y) => x - y);
+  const money = (n: number) => formatMoney(n, row.product.currency);
+  return prices.length > 1 ? `${money(prices[0])} a ${money(prices[prices.length - 1])}` : money(prices[0]);
+}
+/** «Blusas. Tallas S, M, L, 2 colores.» */
+function describe(row: Row) {
+  const { category } = row.product;
   if (isGarment(row)) {
-    const prices = [...new Set(row.sizes.map((p) => Number(p.price)))].sort((a, b) => a - b);
-    const money = prices.map((n) => formatMoney(n, row.product.currency)).join(" a ");
-    return `${prices.length > 1 ? money : formatMoney(Number(row.product.price), row.product.currency)}, ${row.sizes.length} tallas y colores`;
+    const sizes = distinct(row.sizes.map((x) => x.size));
+    const colors = distinct(row.sizes.map((x) => x.color)).length;
+    return `${category}. ${sizes.length === 1 ? "Talla" : "Tallas"} ${sizes.join(", ")}${colors ? `, ${colors} ${colors === 1 ? "color" : "colores"}` : ""}.`;
   }
-  const list = row.sizes.length ? row.sizes : [row.product];
-  return list.map((p) => `${row.sizes.length ? sizeLabel(row.product, p) + " " : ""}${formatMoney(Number(p.price), p.currency)}`).join(", ");
+  return row.sizes.length ? `${category}. ${row.sizes.length} ${row.sizes.length === 1 ? "tamaño" : "tamaños"}.` : `${category}.`;
 }
 /** Stock of a row: own units, or the sum of its sizes; null when nothing tracks stock. */
-function rowStock(row: Row) {
-  const list = row.sizes.length ? row.sizes : [row.product];
-  const tracked = list.filter((p) => p.stock !== null && p.stock !== undefined);
+function rowStock(row: Row): { units: number; state: StockState; soldOut: string | null } | null {
+  const tracked = (row.sizes.length ? row.sizes : [row.product]).filter((x) => x.stock !== null && x.stock !== undefined);
   if (!tracked.length) return null;
-  return { units: tracked.reduce((n, p) => n + (p.stock ?? 0), 0), soldOut: row.sizes.length ? tracked.filter((p) => p.stock === 0).length : 0 };
+  const total = tracked.reduce((n, x) => n + (x.stock ?? 0), 0);
+  const out = row.sizes.length ? tracked.filter((x) => x.stock === 0) : [];
+  const soldOut = !out.length || !total ? null : !isGarment(row) ? (out.length === 1 ? "1 tamaño agotado" : `${out.length} tamaños agotados`)
+    : out.length === 1 && !out[0].color ? `Talla ${out[0].size} agotada` : out.length === 1 ? "1 talla agotada" : `${out.length} tallas agotadas`;
+  return { units: total, state: total === 0 ? "OUT" : total <= LOW_STOCK ? "LOW" : null, soldOut };
 }
-type StockState = "OUT" | "LOW" | null;
-function stockState(row: Row): StockState {
-  const st = rowStock(row);
-  if (!st) return null;
-  if (st.units === 0) return "OUT";
-  return st.units <= LOW_STOCK ? "LOW" : null;
-}
-const isAvailable = (row: Row) => (row.sizes.length ? row.sizes.some((p) => p.available) : row.product.available);
 
-/** W4 «Productos y precios»: table with photo, sizes and prices, availability, edit, photo and delete. */
-export default function AdminProductsSection() {
+/** T8 «Productos y precios» (yK52D, YCSEI, O3i7Y): the list, and one page with everything of a product. */
+export default function AdminProductsSection({ storeHref, open, onOpen, guardRef }: { storeHref: string; open: string | null; onOpen: (id: string | null) => void; guardRef: LeaveGuard }) {
   const [products, setProducts] = useState<BranchCatalogProduct[] | null>(null);
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<string | null>(null);
+  const [category, setCategory] = useState("");
   const [stockFilter, setStockFilter] = useState<StockState>(null);
-  const [adjusting, setAdjusting] = useState<{ id: string; name: string; stock: number | null } | null>(null);
-  const [movementsFor, setMovementsFor] = useState<Row | null>(null);
-  const [editing, setEditing] = useState<{ row: Row; drafts: Draft[] } | null>(null);
-  const [reason, setReason] = useState("");
-  const [lifecycle, setLifecycle] = useState<{ product: BranchCatalogProduct | null } | null>(null);
-  const [garment, setGarment] = useState<string | null>(null);
-  const [photosFor, setPhotosFor] = useState<{ id: string; name: string } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [switching, setSwitching] = useState<Row | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const phone = usePhone();
 
-  const load = useCallback(() => getBranchCatalog().then((r) => setProducts(r.products), () => setError("No pudimos cargar los productos. Verifica tu sesión de administrador y recarga la página.")), []);
+  const load = useCallback(() => getBranchCatalog().then((r) => { setProducts(r.products); setError(null); }, () => setError("No pudimos cargar los productos. Verifica tu sesión de administrador y recarga la página.")), []);
   useEffect(() => { void load(); }, [load]);
-  useEffect(() => {
-    const refresh = () => void load();
-    window.addEventListener(CATALOG_CHANGED, refresh);
-    return () => window.removeEventListener(CATALOG_CHANGED, refresh);
-  }, [load]);
 
   const rows = useMemo<Row[]>(() => {
     const all = products ?? [];
-    return all.filter((p) => !p.parentId).map((p) => ({ product: p, sizes: all.filter((c) => c.parentId === p.id) }));
+    return all.filter((x) => !x.parentId).map((x) => ({ product: x, sizes: all.filter((c) => c.parentId === x.id) }));
   }, [products]);
-  const categories = useMemo(() => [...new Set(rows.map((r) => r.product.category))], [rows]);
+  const categories = useMemo(() => distinct(rows.map((r) => r.product.category)), [rows]);
+  const inCategory = rows.filter((r) => !category || r.product.category === category);
   const tracked = rows.some((r) => rowStock(r) !== null);
-  const visible = rows.filter((r) => (!category || r.product.category === category) && (!stockFilter || stockState(r) === stockFilter)
-    && (r.product.name + " " + r.product.category).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+  const needle = query.trim().toLocaleLowerCase("es");
+  const visible = inCategory.filter((r) => (!stockFilter || rowStock(r)?.state === stockFilter) && `${r.product.name} ${r.product.category}`.toLocaleLowerCase("es").includes(needle));
+  const soldOut = rows.filter((r) => rowStock(r)?.state === "OUT").length;
 
-  function openEdit(row: Row, available?: boolean) {
-    const list = row.sizes.length ? row.sizes : [row.product];
-    setEditing({ row, drafts: list.map((p) => ({ id: p.id, label: row.sizes.length ? sizeLabel(row.product, p) : "Precio", price: p.price, available: available ?? p.available, revision: p.revision, priceLocked: p.priceLocked })) });
-    setReason(""); setNotice(null); setError(null);
+  function changed(message: string) {
+    setNotice(message);
+    void load();
+    window.dispatchEvent(new Event(CATALOG_CHANGED));
   }
 
-  async function saveEdit() {
-    if (!editing || busy || reason.trim().length < 5) return;
-    setBusy(true); setError(null);
-    try {
-      for (const d of editing.drafts) {
-        const before = (products ?? []).find((p) => p.id === d.id);
-        if (before && before.price === d.price && before.available === d.available) continue;
-        await saveBranchCatalogProduct(d.id, { revision: d.revision, price: d.price, available: d.available, reason });
-      }
-      setNotice(`${editing.row.product.name} quedó guardado. Los pedidos anteriores conservan sus datos.`);
-      setEditing(null); setReason("");
-      await load();
-    } catch {
-      setError("No pudimos confirmar el guardado. Recarga la página y revisa si el cambio quedó antes de volver a guardar.");
-    } finally { setBusy(false); }
-  }
+  if (open === "new") return <AdminProductCreate guardRef={guardRef} onBack={() => onOpen(null)} onCreated={(id, m) => { changed(m); onOpen(id); }} />;
+  if (open) return <AdminProductSheet key={open} productId={open} storeHref={storeHref} guardRef={guardRef} notice={notice} onNotice={setNotice} onBack={() => { setNotice(null); onOpen(null); }} onSaved={changed} onDeleted={(m) => { changed(m); onOpen(null); }} />;
 
-  function openAdjust(row: Row) {
-    if (isGarment(row)) { setGarment(row.product.id); return; }
-    setEditing(null); setNotice(null); setError(null);
-    setAdjusting({ id: row.product.id, name: row.product.name, stock: row.product.stock ?? null });
-  }
-
-  async function setPhoto(product: BranchCatalogProduct, imageId: string | null) {
-    setError(null); setNotice(null);
-    await setCatalogProductImage(product.id, imageId);
-    await load();
-  }
-
+  const totals = `${rows.length} ${rows.length === 1 ? "producto" : "productos"}`;
+  const filters: [StockState, string, number][] = [[null, "Todas", inCategory.length], ["LOW", "Quedan pocas", inCategory.filter((r) => rowStock(r)?.state === "LOW").length], ["OUT", "Agotadas", inCategory.filter((r) => rowStock(r)?.state === "OUT").length]];
   return (
-    <div>
-      <div className={s.toolbar}>
-        <label className={s.searchBox}>
-          <Icon name="search" />
-          <input type="search" className={s.search} placeholder="Nombre o categoría" aria-label="Buscar producto" value={query} onChange={(e) => setQuery(e.target.value)} />
-        </label>
-        {categories.length > 1 && (
-          <div className={s.filters} role="group" aria-label="Categoría">
-            <button type="button" className={s.filter} aria-pressed={category === null} onClick={() => setCategory(null)}>Todas, {rows.length}</button>
-            {categories.map((c) => (
-              <button key={c} type="button" className={s.filter} aria-pressed={category === c} onClick={() => setCategory(c)}>{c}, {rows.filter((r) => r.product.category === c).length}</button>
-            ))}
-          </div>
-        )}
-        {tracked && (
-          <div className={s.filters} role="group" aria-label="Stock">
-            {([["LOW", "Quedan pocas"], ["OUT", "Agotadas"]] as const).map(([k, label]) => (
-              <button key={k} type="button" className={s.filter} aria-pressed={stockFilter === k} onClick={() => setStockFilter(stockFilter === k ? null : k)}>{label}, {rows.filter((r) => stockState(r) === k).length}</button>
-            ))}
-          </div>
-        )}
-        <span className={s.spacer} />
-        <button type="button" className={s.btnPrimary} disabled={busy || !!lifecycle} onClick={() => { setEditing(null); setLifecycle({ product: null }); }}>
-          <Icon name="plus" />Nuevo producto
-        </button>
-      </div>
-
+    <>
+      <AdminHead title="Productos y precios" detail="En Editar está todo lo de una prenda: fotos, tallas, stock y precio."
+        compact={products ? `${totals}${soldOut ? `, ${soldOut} ${soldOut === 1 ? "agotado" : "agotados"}` : ""}.` : "Fotos, tallas, stock y precio."} phone={products ? totals : "Fotos, tallas, stock y precio"}
+        actions={<button type="button" className={a.dark} aria-label="Nuevo producto" onClick={() => { setNotice(null); onOpen("new"); }}><NavIcon name="plus" size={18} /><span className={a.long}>Nuevo producto</span><span className={a.short}>Nuevo</span></button>} />
       {error && <p role="alert" className={`${s.notice} ${s.bad}`} style={{ marginBottom: 16 }}>{error}</p>}
       {notice && <p role="status" className={`${s.notice} ${s.ok}`} style={{ marginBottom: 16 }}>{notice}</p>}
-
-      {lifecycle && (
-        <AdminProductLifecycle product={lifecycle.product} onClose={() => setLifecycle(null)} onSaved={(m) => { setLifecycle(null); setNotice(m); void load(); window.dispatchEvent(new Event(CATALOG_CHANGED)); }} />
-      )}
-
-      {adjusting && (
-        <AdminStockAdjust key={adjusting.id} productId={adjusting.id} name={adjusting.name} stock={adjusting.stock} onClose={() => setAdjusting(null)}
-          onSaved={(m) => { setAdjusting(null); setMovementsFor(null); setNotice(m); void load(); window.dispatchEvent(new Event(CATALOG_CHANGED)); }} />
-      )}
-      {movementsFor && !adjusting && (
-        <AdminStockMovements key={movementsFor.product.id} productId={movementsFor.product.id} onClose={() => setMovementsFor(null)}
-          onAdjust={movementsFor.sizes.length ? null : () => openAdjust(movementsFor)} />
-      )}
-
-      {photosFor && (
-        <AdminGarmentPhotos key={photosFor.id} productId={photosFor.id} productName={photosFor.name} onClose={() => setPhotosFor(null)}
-          onSaved={(m) => { setPhotosFor(null); setNotice(m); void load(); window.dispatchEvent(new Event(CATALOG_CHANGED)); }} />
-      )}
-      {garment && (
-        <AdminGarmentVariants key={garment} productId={garment} onClose={() => setGarment(null)}
-          onSaved={(m) => { setGarment(null); setNotice(m); void load(); window.dispatchEvent(new Event(CATALOG_CHANGED)); }} />
-      )}
-
-      {editing && (
-        <form className={s.panel} aria-labelledby="edit-product-title" onSubmit={(e) => { e.preventDefault(); void saveEdit(); }}>
-          <div className={s.cardHead}>
-            <h2 id="edit-product-title" className={s.cardTitle}>Editar {editing.row.product.name}</h2>
-            <p className={s.help}>{editing.row.product.category}. Los precios van en bolivianos.</p>
-          </div>
-          <fieldset disabled={busy} style={{ border: 0, margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 12 }}>
-            {editing.drafts.map((d, i) => (
-              <div key={d.id} className={s.priceRow}>
-                <span className={s.itemName}>{d.label}</span>
-                <label className={s.label}>Precio (Bs)
-                  <input className={s.input} required inputMode="decimal" readOnly={d.priceLocked} value={d.price}
-                    onChange={(e) => setEditing({ ...editing, drafts: editing.drafts.map((x, n) => n === i ? { ...x, price: e.target.value.replace(",", ".") } : x) })} />
-                </label>
-                <label className={s.check}>
-                  <input type="checkbox" checked={d.available} onChange={(e) => setEditing({ ...editing, drafts: editing.drafts.map((x, n) => n === i ? { ...x, available: e.target.checked } : x) })} />
-                  Disponible
-                </label>
-              </div>
-            ))}
-            {editing.drafts.some((d) => d.priceLocked) && <p className={s.help}>Salsas: dos incluidas y Bs 7 por cada adicional.</p>}
-            <label className={s.label}>Motivo del cambio
-              <input className={s.input} required minLength={5} maxLength={200} placeholder="Ej.: subió el precio del pollo" value={reason} onChange={(e) => setReason(e.target.value)} />
-            </label>
-            <p className={s.help}>No incluyas datos personales. El cambio se registra para esta sucursal.</p>
-          </fieldset>
-          <div className={s.end}>
-            <button type="button" className={s.btn} disabled={busy} onClick={() => setEditing(null)}>Cancelar</button>
-            <button type="submit" className={s.btnPrimary} disabled={busy || reason.trim().length < 5}>{busy ? "Guardando…" : "Guardar cambios"}</button>
-          </div>
-        </form>
-      )}
-
-      {products === null && !error ? <p role="status" className={s.help}>Cargando productos…</p> : rows.length === 0 ? (
-        <div className={s.card}><p className={s.help}>Todavía no hay productos. Crea el primero con «Nuevo producto».</p></div>
+      {products === null ? !error && <p role="status" className={p.muted}>Cargando productos…</p> : rows.length === 0 ? (
+        <div className={p.card}><h2>Todavía no hay productos</h2><p className={p.muted}>Crea el primero con «Nuevo producto». Después agregas sus fotos, tallas y colores.</p></div>
       ) : (
-        <div className={s.tableWrap}>
-          <table className={s.table}>
-            <thead>
-              <tr><th>Foto</th><th>Producto</th><th>Categoría</th><th>Presentaciones y precios</th><th>Stock</th><th>Disponible</th><th><span className="sr-only">Acciones</span></th></tr>
-            </thead>
-            <tbody>
-              {visible.map((row) => {
-                const p = row.product;
-                const on = isAvailable(row);
-                return (
-                  <tr key={p.id}>
-                    {/* eslint-disable-next-line @next/next/no-img-element -- served by the API, already resized */}
-                    <td><span className={s.thumb}>{p.imageUrl ? <img src={p.imageUrl} alt="" /> : <Icon name="image" />}</span></td>
-                    <td>
-                      <p className={s.itemName}>{p.name}</p>
-                      {!p.imageUrl && <p className={s.help}>Sin foto todavía.</p>}
-                    </td>
-                    <td>{p.category}</td>
-                    <td>{priceText(row)}</td>
-                    <td><StockCell row={row} /></td>
-                    <td>
-                      <button type="button" className={s.switchCell} title="Para cambiarlo te pedimos un motivo" aria-label={`${p.name}: ${on ? "disponible, toca para marcar agotado" : "agotado, toca para marcar disponible"}`} onClick={() => (isGarment(row) ? setGarment(p.id) : openEdit(row, !on))}>
-                        <span className={`${s.switch} ${on ? s.switchOn : ""}`} aria-hidden="true" />
-                        <span className={on ? "" : s.soldOut}>{on ? "Sí" : "Agotado"}</span>
-                      </button>
-                    </td>
-                    <td>
-                      <div className={s.rowActions}>
-                        <button type="button" className={s.btn} aria-label={`Editar ${p.name}`} onClick={() => (isGarment(row) ? setGarment(p.id) : openEdit(row))}>{isGarment(row) ? "Tallas" : "Editar"}</button>
-                        <FileButton label={p.imageUrl ? `Cambiar foto de ${p.name}` : `Subir foto de ${p.name}`} className={`${s.btn} sr-only`} onError={() => setError("No se pudo subir la foto. Prueba con una imagen JPG o PNG.")} onUploaded={(id) => setPhoto(p, id)} />
-                        <RowMenu label={`Más acciones de ${p.name}`} items={[
-                          { label: p.imageUrl ? "Cambiar foto" : "Subir foto", icon: "image", onSelect: () => (document.querySelector(`input[aria-label="${CSS.escape(`${p.imageUrl ? "Cambiar" : "Subir"} foto de ${p.name}`)}"]`) as HTMLInputElement | null)?.click() },
-                          { label: "Galería de fotos", icon: "image" as const, onSelect: () => { setEditing(null); setGarment(null); setPhotosFor({ id: p.id, name: p.name }); } },
-                          ...(row.sizes.length === 0 || isGarment(row) ? [{ label: "Tallas y colores", icon: "pencil" as const, onSelect: () => { setEditing(null); setGarment(p.id); } }] : []),
-                          ...(isGarment(row) ? [{ label: "Precio de la prenda", icon: "pencil" as const, onSelect: () => { setGarment(null); setEditing({ row: { product: p, sizes: [] }, drafts: [{ id: p.id, label: "Precio", price: p.price, available: p.available, revision: p.revision, priceLocked: false }] }); setReason(""); } }] : []),
-                          ...(row.sizes.length === 0 || isGarment(row) ? [{ label: "Ajustar stock", icon: "box" as const, onSelect: () => openAdjust(row) }] : []),
-                          { label: "Movimientos de stock", icon: "history" as const, onSelect: () => { setEditing(null); setAdjusting(null); setMovementsFor(row); } },
-                          ...(p.imageUrl ? [{ label: "Quitar foto", icon: "x" as const, onSelect: () => void setPhoto(p, null).catch(() => setError("No se pudo quitar la foto.")) }] : []),
-                          { label: "Eliminar", icon: "trash", danger: true, onSelect: () => { setEditing(null); setLifecycle({ product: p }); } },
-                        ]} />
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          {visible.length === 0 && <p className={s.help} style={{ padding: 20 }}>No hay productos para esta búsqueda.</p>}
-        </div>
+        <>
+          <div className={p.tools}>
+            <label className={p.search}><NavIcon name="search" size={18} /><input type="search" placeholder="Nombre o categoría" aria-label="Buscar producto" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
+            {tracked && (
+              <div className={p.stockFilters} role="group" aria-label="Stock">
+                {filters.map(([value, label, n]) => <button key={label} type="button" aria-pressed={stockFilter === value} onClick={() => setStockFilter(value)}>{label}, {n}</button>)}
+              </div>
+            )}
+            {categories.length > 1 && (
+              <label className={p.category} data-on={category ? "" : undefined}>
+                <i className={p.slider}><AdminIcon name="sliders" size={20} /></i>
+                <span>{category || <><span className={p.wide}>Todas las categorías</span><span className={p.medium}>Categoría</span></>}</span>
+                <span className={p.down}><NavIcon name="chevron" size={16} /></span>
+                <select aria-label="Categoría" value={category} onChange={(e) => setCategory(e.target.value)}>
+                  <option value="">Todas las categorías</option>
+                  {categories.map((c) => <option key={c}>{c}</option>)}
+                </select>
+              </label>
+            )}
+          </div>
+          {visible.length === 0 ? <div className={p.card}><p className={p.muted}>No hay productos para esta búsqueda.</p></div> : phone ? (
+            <ul className={p.cards}>
+              {visible.map((row) => (
+                <li key={row.product.id}>
+                  <button type="button" aria-label={`Editar ${row.product.name}`} aria-describedby={`product-${row.product.id}`} onClick={() => { setNotice(null); onOpen(row.product.id); }}>
+                    <Thumb url={row.product.imageUrl} />
+                    <span id={`product-${row.product.id}`}><span className={p.name}>{row.product.name}</span><span className={p.price}>{priceText(row)}</span><PhoneStock row={row} /></span>
+                    <NavIcon name="chevron" size={18} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className={p.tableCard}>
+              <table className={p.table}>
+                <thead><tr><th scope="col">Producto</th><th scope="col">Precio</th><th scope="col">Stock</th><th scope="col">Disponible</th><th scope="col"><span className="sr-only">Acciones</span></th></tr></thead>
+                <tbody>
+                  {visible.map((row) => {
+                    const { product } = row, on = isAvailable(row), st = rowStock(row);
+                    return (
+                      <tr key={product.id}>
+                        <td><div className={p.product}><Thumb url={product.imageUrl} /><div><p className={p.name}>{product.name}</p><p className={p.muted}>{describe(row)}</p></div></div></td>
+                        <td className={p.price}>{priceText(row)}</td>
+                        <td>
+                          <p className={p.strong}>{st ? units(st.units) : "Sin control"}</p>
+                          {!st ? <p className={p.small}>Se vende sin límite</p> : st.state === "OUT" ? <span className={`${p.chip} ${p.chipOut}`}>Agotado</span> : st.state === "LOW" ? <span className={p.chip}>Quedan pocas</span> : st.soldOut && <p className={p.small}>{st.soldOut}</p>}
+                        </td>
+                        <td><button type="button" role="switch" aria-checked={on} aria-label={`${product.name} disponible`} className={p.toggle} onClick={() => { setNotice(null); setSwitching(row); }}><span className={p.track} aria-hidden="true" /><span aria-hidden="true">{on ? "Sí" : "No"}</span></button></td>
+                        <td><button type="button" className={a.button} aria-label={`Editar ${product.name}`} onClick={() => { setNotice(null); onOpen(product.id); }}>Editar</button></td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p className={p.foot}>Cada pedido aparta sus unidades, en la tienda y en Caja. Si se cancela o no se paga a tiempo, vuelven al stock.</p>
+        </>
       )}
-      <p className={s.help} style={{ marginTop: 16 }}>Un producto agotado sigue en la tienda pero no se puede pedir. Cada pedido aparta sus unidades, en la tienda y en Caja. Si se cancela o no se paga a tiempo, vuelven al stock.</p>
-    </div>
+      {switching && <AvailabilityPanel row={switching} onClose={() => setSwitching(null)} onSaved={(m) => { setSwitching(null); changed(m); }} />}
+    </>
   );
 }
 
-function StockCell({ row }: { row: Row }) {
+function Thumb({ url }: { url?: string | null }) {
+  // eslint-disable-next-line @next/next/no-img-element -- served by the API, already resized
+  return <span className={p.thumb}>{url ? <img src={url} alt="" /> : <Icon name="image" />}</span>;
+}
+
+function PhoneStock({ row }: { row: Row }) {
   const st = rowStock(row);
-  if (!st) return <div className={s.stockCell}><p className={s.stockOff}>Sin control de stock</p><span className={s.help}>Se vende sin límite</span></div>;
-  const state = stockState(row);
+  if (!isAvailable(row)) return <span className={`${p.muted} ${p.bad}`}>No disponible</span>;
+  if (!st) return <span className={p.muted}>Sin control de stock</span>;
+  if (st.state === "OUT") return <span className={`${p.muted} ${p.bad}`}>Agotado</span>;
+  if (st.state === "LOW") return <span className={p.muted} style={{ color: "var(--tinta)", fontWeight: 600 }}>{st.units === 1 ? "Queda 1" : `Quedan ${st.units}`}</span>;
+  return <span className={p.muted}>{units(st.units)}{st.soldOut ? `, ${st.soldOut.charAt(0).toLowerCase()}${st.soldOut.slice(1)}` : ""}</span>;
+}
+
+/** The switch of the list asks for the reason, which the audit of the branch keeps. */
+function AvailabilityPanel({ row, onClose, onSaved }: { row: Row; onClose: () => void; onSaved: (message: string) => void }) {
+  const { product } = row, next = !isAvailable(row);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function submit() {
+    if (busy || reason.trim().length < 5) return;
+    setBusy(true); setError(null);
+    try {
+      const { revision } = await getProductSheet(product.id);
+      await saveProductSheet(product.id, { revision, reason, available: next });
+      onSaved(next ? `${product.name} ya se puede pedir.` : `${product.name} ya no se puede pedir.`);
+    } catch (e) { setError(e instanceof Error ? e.message : "No pudimos guardar. Recarga la página y revisa si el cambio quedó."); setBusy(false); }
+  }
   return (
-    <div className={s.stockCell}>
-      <p className={s.stockUnits}>{units(st.units)}</p>
-      {st.soldOut > 0 && state !== "OUT" && <span className={s.help}>{st.soldOut === 1 ? "1 combinación agotada" : `${st.soldOut} combinaciones agotadas`}</span>}
-      {state === "LOW" && <span className={s.stockChip}>Quedan pocas</span>}
-      {state === "OUT" && <span className={`${s.stockChip} ${s.stockChipBad}`}>Agotado</span>}
-    </div>
+    <AdminPanel title={next ? `Encender ${product.name}` : `Apagar ${product.name}`} detail={next ? "Tus clientes podrán pedirlo en la tienda y en Caja." : "Se verá como agotado en la tienda y no se podrá vender en Caja."} busy={busy} onClose={onClose}
+      actions={<><button type="button" className={a.button} disabled={busy} onClick={onClose}>Cancelar</button><button type="submit" form="availability" className={a.dark} disabled={busy || reason.trim().length < 5} aria-busy={busy}>{busy ? "Guardando…" : next ? "Encender" : "Apagar"}</button></>}>
+      <form id="availability" className={a.stack} onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+        <label className={p.field}>Motivo del cambio<input data-first required minLength={5} maxLength={200} disabled={busy} className={p.input} placeholder={next ? "Ej.: llegó mercadería nueva" : "Ej.: se acabó"} value={reason} onChange={(e) => setReason(e.target.value)} /></label>
+        {error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
+      </form>
+    </AdminPanel>
   );
 }

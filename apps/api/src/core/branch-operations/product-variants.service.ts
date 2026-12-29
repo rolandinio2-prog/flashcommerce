@@ -25,7 +25,7 @@ const MAX_COLORS = 12;
 const MAX_SIZES = 12;
 const NAME = /^[\p{L}\p{N} .,'/()+-]+$/u;
 
-type Garment = {
+export type Garment = {
   id: string;
   name: string;
   sku: string;
@@ -36,8 +36,9 @@ type Garment = {
   price: string;
   currency: string;
 };
-type Child = {
+export type Child = {
   id: string;
+  name: string;
   color: string | null;
   hex: string | null;
   size: string;
@@ -178,9 +179,23 @@ export class ProductVariantsService {
     return g;
   }
 
-  private async children(c: PoolClient, p: StaffSessionPrincipal, id: string) {
+  async children(
+    c: PoolClient,
+    p: StaffSessionPrincipal,
+    id: string,
+    lock = false,
+  ) {
+    // Before writing, hold the stock of every size: a sale at the same moment waits instead of being overwritten.
+    if (lock)
+      await c.query(
+        `select bp.product_id from public.branch_products bp
+           join public.products p on p.tenant_id=bp.tenant_id and p.id=bp.product_id
+          where bp.tenant_id=$1::uuid and bp.branch_id=$2::uuid and p.presentation_parent_id=$3::uuid
+          order by bp.product_id for update of bp`,
+        [p.tenantId, p.branchId, id],
+      );
     const r = await c.query<Child>(
-      `select p.id::text,p.variant_color as color,p.variant_color_hex as hex,p.variant_size as size,p.active,
+      `select p.id::text,p.name,p.variant_color as color,p.variant_color_hex as hex,p.variant_size as size,p.active,
               bp.price::text,bp.available_quantity as stock,bp.is_available as available,bp.updated_at::text as updated
          from public.products p
          left join public.branch_products bp on bp.tenant_id=p.tenant_id and bp.product_id=p.id and bp.branch_id=$2::uuid
@@ -191,7 +206,7 @@ export class ProductVariantsService {
     return r.rows;
   }
 
-  private revision(g: Garment, children: Child[]) {
+  revision(g: Pick<Garment, 'price'>, children: Child[]) {
     return createHash('sha256')
       .update(
         JSON.stringify([
@@ -209,6 +224,33 @@ export class ProductVariantsService {
       .digest('hex');
   }
 
+  /** Colours, sizes and stock of the table, keeping the units of a garment that is switched off. */
+  gridOf(g: Pick<Garment, 'price'>, children: Child[]) {
+    const live = children.filter(
+      (x) => x.active && x.size && x.available !== null,
+    );
+    const colors: { name: string; hex: string | null }[] = [];
+    const sizes: string[] = [];
+    for (const x of live) {
+      if (x.color && !colors.some((k) => k.name === x.color))
+        colors.push({ name: x.color, hex: x.hex });
+      if (!sizes.includes(x.size)) sizes.push(x.size);
+    }
+    return {
+      colors,
+      sizes,
+      cells: live.map((x) => ({
+        color: x.color,
+        size: x.size,
+        stock: x.stock ?? 0,
+        price:
+          x.price !== null && Number(x.price) !== Number(g.price)
+            ? Number(x.price).toFixed(2)
+            : null,
+      })),
+    };
+  }
+
   /** The garment's grid: colours and sizes in order, and the stock and own price of each combination. */
   async get(p: StaffSessionPrincipal, id: string) {
     return this.db.withTransaction(async (c) => {
@@ -216,16 +258,6 @@ export class ProductVariantsService {
       const g = await this.garment(c, p, id, false);
       const all = await this.children(c, p, id);
       const plain = all.filter((x) => x.active && !x.size);
-      const live = all.filter(
-        (x) => x.active && x.size && x.available !== null,
-      );
-      const colors: { name: string; hex: string | null }[] = [];
-      const sizes: string[] = [];
-      for (const x of live) {
-        if (x.color && !colors.some((k) => k.name === x.color))
-          colors.push({ name: x.color, hex: x.hex });
-        if (!sizes.includes(x.size)) sizes.push(x.size);
-      }
       return {
         id: g.id,
         name: g.name,
@@ -234,17 +266,7 @@ export class ProductVariantsService {
         revision: this.revision(g, all),
         // A garment that already uses plain presentations (food sizes) cannot also have sizes and colours.
         hasPresentations: plain.length > 0,
-        colors,
-        sizes,
-        cells: live.map((x) => ({
-          color: x.color,
-          size: x.size,
-          stock: x.available ? (x.stock ?? 0) : 0,
-          price:
-            x.price !== null && Number(x.price) !== Number(g.price)
-              ? Number(x.price).toFixed(2)
-              : null,
-        })),
+        ...this.gridOf(g, all),
       };
     });
   }
@@ -255,124 +277,143 @@ export class ProductVariantsService {
     return this.db.withTransaction(async (c) => {
       await this.operations.authorize(c, p, true);
       const g = await this.garment(c, p, id, true);
-      const all = await this.children(c, p, id);
+      const all = await this.children(c, p, id, true);
       if (this.revision(g, all) !== revision)
         throw new ConflictException(
           'La prenda cambió. Recarga antes de guardar.',
         );
-      if (all.some((x) => x.active && !x.size))
-        throw new ConflictException(
-          'Esta prenda usa tamaños con precio; no puede tener tallas y colores.',
-        );
-      const hex = new Map(grid.colors.map((k) => [k.name, k.hex]));
-      const order = (cell: VariantGrid['cells'][number]) =>
-        (grid.colors.findIndex((k) => k.name === cell.color) + 1) * 100 +
-        grid.sizes.indexOf(cell.size) +
-        1;
-      const same = (x: Child, cell: VariantGrid['cells'][number]) =>
-        x.size?.toLocaleLowerCase('es') === cell.size.toLocaleLowerCase('es') &&
-        (x.color ?? '').toLocaleLowerCase('es') ===
-          (cell.color ?? '').toLocaleLowerCase('es');
-      const kept = new Set<string>();
-      for (const cell of grid.cells) {
-        const tag = cell.color
-          ? `${cell.color}, talla ${cell.size}`
-          : `Talla ${cell.size}`;
-        const name = `${g.name} (${tag})`.slice(0, 160);
-        const price = cell.price ?? g.price;
-        const existing = all.find((x) => x.size && same(x, cell));
-        let childId = existing?.id;
-        if (childId) {
-          await c.query(
-            `update public.products set active=true,name=$3,presentation_label=$4,presentation_sort_order=$5,
+      return this.apply(c, p, g, all, grid, reason, true);
+    });
+  }
+
+  /** Writes the grid inside the caller's transaction, once its revision was checked. */
+  async apply(
+    c: PoolClient,
+    p: StaffSessionPrincipal,
+    g: Garment,
+    all: Child[],
+    grid: VariantGrid,
+    reason: string,
+    available: boolean,
+  ) {
+    if (all.some((x) => x.active && !x.size))
+      throw new ConflictException(
+        'Esta prenda usa tamaños con precio; no puede tener tallas y colores.',
+      );
+    const hex = new Map(grid.colors.map((k) => [k.name, k.hex]));
+    const order = (cell: VariantGrid['cells'][number]) =>
+      (grid.colors.findIndex((k) => k.name === cell.color) + 1) * 100 +
+      grid.sizes.indexOf(cell.size) +
+      1;
+    const same = (x: Child, cell: VariantGrid['cells'][number]) =>
+      x.size?.toLocaleLowerCase('es') === cell.size.toLocaleLowerCase('es') &&
+      (x.color ?? '').toLocaleLowerCase('es') ===
+        (cell.color ?? '').toLocaleLowerCase('es');
+    const kept = new Set<string>();
+    for (const cell of grid.cells) {
+      const tag = cell.color
+        ? `${cell.color}, talla ${cell.size}`
+        : `Talla ${cell.size}`;
+      const name = `${g.name} (${tag})`.slice(0, 160);
+      const price = cell.price ?? g.price;
+      const existing = all.find((x) => x.size && same(x, cell));
+      let childId = existing?.id;
+      if (childId) {
+        await c.query(
+          `update public.products set active=true,name=$3,presentation_label=$4,presentation_sort_order=$5,
                     variant_color=$6,variant_color_hex=$7,variant_size=$8,image_url=$9,updated_at=clock_timestamp()
               where tenant_id=$1::uuid and id=$2::uuid`,
-            [
-              p.tenantId,
-              childId,
-              name,
-              tag,
-              order(cell),
-              cell.color,
-              cell.color ? (hex.get(cell.color) ?? null) : null,
-              cell.size,
-              g.image_url,
-            ],
-          );
-        } else {
-          childId = randomUUID();
-          await c.query(
-            `insert into public.products(id,tenant_id,category_id,sku,name,description,active,presentation_parent_id,
+          [
+            p.tenantId,
+            childId,
+            name,
+            tag,
+            order(cell),
+            cell.color,
+            cell.color ? (hex.get(cell.color) ?? null) : null,
+            cell.size,
+            g.image_url,
+          ],
+        );
+      } else {
+        childId = randomUUID();
+        await c.query(
+          `insert into public.products(id,tenant_id,category_id,sku,name,description,active,presentation_parent_id,
                     presentation_label,presentation_sort_order,variant_color,variant_color_hex,variant_size,image_url)
              values($1::uuid,$2::uuid,$3::uuid,$4,$5,$6,true,$7::uuid,$8,$9,$10,$11,$12,$13)`,
-            [
-              childId,
-              p.tenantId,
-              g.category_id,
-              `${g.sku}-V${childId.slice(0, 8).toUpperCase()}`,
-              name,
-              g.description,
-              g.id,
-              tag,
-              order(cell),
-              cell.color,
-              cell.color ? (hex.get(cell.color) ?? null) : null,
-              cell.size,
-              g.image_url,
-            ],
-          );
-        }
-        await c.query(
-          `insert into public.branch_products(tenant_id,branch_id,product_id,price,currency,is_available,available_quantity)
-           values($1::uuid,$2::uuid,$3::uuid,$4::numeric,$5,true,$6)
+          [
+            childId,
+            p.tenantId,
+            g.category_id,
+            `${g.sku}-V${childId.slice(0, 8).toUpperCase()}`,
+            name,
+            g.description,
+            g.id,
+            tag,
+            order(cell),
+            cell.color,
+            cell.color ? (hex.get(cell.color) ?? null) : null,
+            cell.size,
+            g.image_url,
+          ],
+        );
+      }
+      await c.query(
+        `insert into public.branch_products(tenant_id,branch_id,product_id,price,currency,is_available,available_quantity)
+           values($1::uuid,$2::uuid,$3::uuid,$4::numeric,$5,$7,$6)
            on conflict (tenant_id,branch_id,product_id) do update
-             set price=excluded.price,is_available=true,available_quantity=excluded.available_quantity,updated_at=clock_timestamp()`,
-          [p.tenantId, p.branchId, childId, price, g.currency, cell.stock],
-        );
-        const before = existing?.stock ?? null;
-        if (before !== cell.stock)
-          await c.query(
-            `insert into public.stock_movements(tenant_id,branch_id,product_id,kind,delta,balance,actor_id)
-             values($1::uuid,$2::uuid,$3::uuid,'VARIANTS',$4,$5,$6::uuid)`,
-            [
-              p.tenantId,
-              p.branchId,
-              childId,
-              cell.stock - (before ?? 0),
-              cell.stock,
-              p.userId,
-            ],
-          );
-        kept.add(childId);
-      }
-      // Combinations left out disappear from the store; the product row stays for order history.
-      for (const x of all.filter(
-        (y) => y.size && y.active && !kept.has(y.id),
-      )) {
-        await c.query(
-          `update public.products set active=false,updated_at=clock_timestamp() where tenant_id=$1::uuid and id=$2::uuid`,
-          [p.tenantId, x.id],
-        );
-        await c.query(
-          `update public.branch_products set is_available=false,available_quantity=0,updated_at=clock_timestamp()
-            where tenant_id=$1::uuid and branch_id=$2::uuid and product_id=$3::uuid`,
-          [p.tenantId, p.branchId, x.id],
-        );
-      }
-      await this.operations.audit(
-        c,
-        p,
-        'PRODUCT_VARIANTS_SAVED',
-        g.id,
-        reason,
-        { combinations: all.filter((x) => x.size && x.available).length },
-        {
-          colors: grid.colors.map((k) => k.name),
-          sizes: grid.sizes,
-          stock: grid.cells.reduce((s, x) => s + x.stock, 0),
-        },
+             set price=excluded.price,is_available=excluded.is_available,available_quantity=excluded.available_quantity,updated_at=clock_timestamp()`,
+        [
+          p.tenantId,
+          p.branchId,
+          childId,
+          price,
+          g.currency,
+          cell.stock,
+          available,
+        ],
       );
-      return { saved: true, combinations: grid.cells.length };
-    });
+      const before = existing?.stock ?? null;
+      if (before !== cell.stock)
+        await c.query(
+          `insert into public.stock_movements(tenant_id,branch_id,product_id,kind,delta,balance,actor_id)
+             values($1::uuid,$2::uuid,$3::uuid,'VARIANTS',$4,$5,$6::uuid)`,
+          [
+            p.tenantId,
+            p.branchId,
+            childId,
+            cell.stock - (before ?? 0),
+            cell.stock,
+            p.userId,
+          ],
+        );
+      kept.add(childId);
+    }
+    // Combinations left out disappear from the store; the product row stays for order history.
+    for (const x of all.filter((y) => y.size && y.active && !kept.has(y.id))) {
+      await c.query(
+        `update public.products set active=false,updated_at=clock_timestamp() where tenant_id=$1::uuid and id=$2::uuid`,
+        [p.tenantId, x.id],
+      );
+      await c.query(
+        `update public.branch_products set is_available=false,available_quantity=0,updated_at=clock_timestamp()
+            where tenant_id=$1::uuid and branch_id=$2::uuid and product_id=$3::uuid`,
+        [p.tenantId, p.branchId, x.id],
+      );
+    }
+    await this.operations.audit(
+      c,
+      p,
+      'PRODUCT_VARIANTS_SAVED',
+      g.id,
+      reason,
+      { combinations: all.filter((x) => x.size && x.available).length },
+      {
+        colors: grid.colors.map((k) => k.name),
+        sizes: grid.sizes,
+        stock: grid.cells.reduce((s, x) => s + x.stock, 0),
+      },
+    );
+    return { saved: true, combinations: grid.cells.length };
   }
 }

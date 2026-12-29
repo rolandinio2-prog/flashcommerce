@@ -15,7 +15,17 @@ import s from './admin.module.css';
 
 const STATES: [BranchServiceState, string][] = [['ENABLED', 'Activo'], ['DRAINING', 'Pausado'], ['DISABLED', 'Apagado']];
 
-/** W4 «Sucursal», left column: service states, cash on delivery and the reason for the change. */
+/** What each service means for the buyer, under its name. */
+const HELP: Record<BranchServiceKey, string> = {
+  ORDERING: 'Si lo pausas, no entra ningún pedido nuevo en línea.',
+  DELIVERY: 'Envíos dentro de tu ciudad.',
+  TAKEAWAY: 'El cliente paga en línea y recoge.',
+  PICKUP: 'El cliente elige el día y la hora para recoger.',
+  DINE_IN: 'Pedidos desde la mesa con su código QR.',
+  RESERVATIONS: 'Los clientes reservan mesa con día y hora.',
+};
+
+/** T8 «Sucursal» (gkqL6): service states, cash on delivery and the reason for the change. */
 /** P5: only the services the business offers (every service on an older API without `offered`). */
 const shown = (services: BranchServices, key: BranchServiceKey) =>
   OFFER_OF[key] === null || !services.offered || services.offered.includes(OFFER_OF[key]);
@@ -69,8 +79,8 @@ export default function AdminBranchOperationsPanel({ hasDrivers }: { hasDrivers:
   return (
     <section className={s.card} aria-labelledby="services-title">
       <div className={s.cardHead}>
-        <h2 id="services-title" className={s.cardTitle}>Servicios de la sucursal</h2>
-        <p className={s.help}>Pausado deja de recibir pedidos nuevos y termina los que ya están en curso. Apaga un servicio cuando ya no tenga pendientes.</p>
+        <h2 id="services-title" className={s.cardTitle}>Servicios</h2>
+        <p className={s.help}>Pausado deja de recibir pedidos nuevos y termina los que ya están en curso.</p>
       </div>
       {!services || !draft ? (
         error ? <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p> : <p role="status" className={s.help}>Cargando servicios…</p>
@@ -80,7 +90,7 @@ export default function AdminBranchOperationsPanel({ hasDrivers }: { hasDrivers:
             <div key={key} className={s.service} role="group" aria-labelledby={`service-${key}`}>
               <div>
                 <p id={`service-${key}`} className={s.itemName}>{services.labels[key]}</p>
-                {services.active[key] > 0 && <p className={s.help}>{services.active[key]} pendientes{key === 'DINE_IN' ? ' entre pedidos, reservas y mesas' : ''}.</p>}
+                <p className={s.help}>{HELP[key]}{services.active[key] > 0 && ` ${services.active[key] === 1 ? '1 pendiente' : `${services.active[key]} pendientes`}${key === 'DINE_IN' ? ' entre pedidos, reservas y mesas' : ''}.`}</p>
               </div>
               <div className={s.segmented}>
                 {STATES.map(([state, label]) => {
@@ -89,7 +99,7 @@ export default function AdminBranchOperationsPanel({ hasDrivers }: { hasDrivers:
                   return (
                     <button key={state} type="button" aria-pressed={on} disabled={busy || uncertain || (locked && !on)}
                       title={locked && !on ? 'Primero pausa el servicio y espera a que no queden pendientes.' : undefined}
-                      className={`${s.seg} ${on ? (state === 'ENABLED' ? s.segOn : s.segPause) : ''}`}
+                      className={`${s.seg} ${on ? (state === 'ENABLED' ? s.segOn : s.segRest) : ''}`}
                       onClick={() => { setDraft({ ...draft, [key]: state }); setNotice(''); }}>
                       {label}
                     </button>
@@ -106,13 +116,13 @@ export default function AdminBranchOperationsPanel({ hasDrivers }: { hasDrivers:
           {hasDrivers && <label className={s.row} style={{ alignItems: 'flex-start' }}>
             <span className={s.grow}>
               <span className={s.itemName} style={{ display: 'block' }}>Efectivo al recibir</span>
-              <span className={s.help} style={{ display: 'block' }}>En delivery, el cliente puede pagar en efectivo. El repartidor cobra y rinde en Caja. Los pedidos ya creados conservan su forma de pago.</span>
+              <span className={s.help} style={{ display: 'block' }}>En delivery, el cliente puede pagar en efectivo. El repartidor cobra y rinde en Caja.</span>
             </span>
             <input type="checkbox" role="switch" className="sr-only" checked={cod} disabled={busy || uncertain || !services.deliveryConfigured} onChange={(e) => { setCod(e.target.checked); setNotice(''); }} />
             <span className={`${s.switch} ${cod ? s.switchOn : ''}`} aria-hidden="true" style={{ marginTop: 9 }} />
           </label>}
           <label className={s.label}>Motivo del cambio
-            <input className={s.input} minLength={5} maxLength={200} disabled={busy || uncertain} placeholder="Ej.: cierre temporal de cocina" value={reason} onChange={(e) => setReason(e.target.value)} />
+            <input className={s.input} minLength={5} maxLength={200} disabled={busy || uncertain} placeholder="Ej.: cerramos por inventario" value={reason} onChange={(e) => setReason(e.target.value)} />
           </label>
           {error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
           {notice && <p role="status" className={`${s.notice} ${s.ok}`}>{notice}</p>}

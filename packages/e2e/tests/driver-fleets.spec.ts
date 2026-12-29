@@ -65,7 +65,7 @@ test('driver fleets: invite by phone, SMS sign-in, two fleets, one at a time', a
     // The store sees the invitation, resends it.
     await context.addCookies([{ name: STAFF_SESSION_COOKIE, value: token, url: env.baseUrl, httpOnly: true, sameSite: 'Lax' }]);
     await page.goto('/admin?section=team&team=drivers');
-    await expect(page.getByRole('form', { name: 'Invitar repartidor' })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('button', { name: 'Invitar repartidor', exact: true })).toBeVisible({ timeout: 20_000 });
     const row = page.getByRole('row', { name: new RegExp(`Luis ${last}`) });
     await expect(row.getByText('Invitado')).toBeVisible({ timeout: 15_000 });
     await expect(row.getByText(`+591 ${phone[0]} ${phone.slice(1, 4)} ${phone.slice(4)}`)).toBeVisible();

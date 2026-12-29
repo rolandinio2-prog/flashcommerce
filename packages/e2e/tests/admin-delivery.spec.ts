@@ -18,11 +18,11 @@ test('admin delivery: create, validate, edit and delete a zone', async ({ page, 
     page.on('dialog', (d) => void d.accept());
 
     await page.goto('/admin?section=delivery');
-    await expect(page.getByRole('heading', { name: 'Delivery a domicilio' })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('heading', { name: 'Zonas de envío' })).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole('switch', { name: /Hacer envíos a domicilio/ })).toBeVisible();
 
     // Zones left by an earlier failed run go first.
-    const leftovers = page.getByRole('row', { name: /^E2E / });
+    const leftovers = page.getByRole('listitem').filter({ has: page.getByRole('button', { name: /^Más acciones de la zona E2E / }) });
     for (let n = await leftovers.count(); n > 0; n--) {
       await leftovers.first().getByRole('button', { name: /^Más acciones de la zona E2E / }).click();
       await page.getByRole('menuitem', { name: 'Eliminar' }).click();
@@ -30,7 +30,8 @@ test('admin delivery: create, validate, edit and delete a zone', async ({ page, 
     }
 
     const name = `E2E ${Date.now().toString(36)}`;
-    const form = page.getByRole('form', { name: 'Nueva zona' });
+    await page.getByRole('button', { name: 'Nueva zona' }).click();
+    const form = page.getByRole('dialog', { name: 'Nueva zona' });
     await form.getByLabel('Nombre').fill(name);
     await form.getByLabel('Radio (km)').fill('1,5');
     await form.getByLabel('Tarifa (Bs)').fill('7');
@@ -44,10 +45,10 @@ test('admin delivery: create, validate, edit and delete a zone', async ({ page, 
 
     await form.getByLabel('Hasta (min)').fill('40');
     await form.getByRole('button', { name: 'Guardar zona' }).click();
-    const row = page.getByRole('row', { name: new RegExp(name) });
-    await expect(row).toContainText('1,5 km', { timeout: 15_000 });
+    const row = page.getByRole('listitem').filter({ hasText: name });
+    await expect(row).toContainText('Hasta 1.5 km', { timeout: 15_000 });
     await expect(row).toContainText('Bs 7');
-    await expect(row).toContainText('20–40 min');
+    await expect(row).toContainText('20 a 40 min');
 
     // New zones start active: switch it off right away so checkout quotes elsewhere never use it.
     await row.getByRole('switch', { name: `Zona ${name}: activa` }).click();
@@ -55,7 +56,7 @@ test('admin delivery: create, validate, edit and delete a zone', async ({ page, 
 
     await row.getByRole('button', { name: `Más acciones de la zona ${name}` }).click();
     await page.getByRole('menuitem', { name: 'Editar' }).click();
-    const edit = page.getByRole('form', { name: `Editar ${name}` });
+    const edit = page.getByRole('dialog', { name: `Editar ${name}` });
     await edit.getByLabel('Tarifa (Bs)').fill('8.50');
     await edit.getByRole('button', { name: 'Guardar zona' }).click();
     await expect(row).toContainText('Bs 8.50', { timeout: 15_000 });

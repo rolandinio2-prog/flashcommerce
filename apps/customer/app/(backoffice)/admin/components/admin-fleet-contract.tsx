@@ -39,7 +39,7 @@ function TariffTable({ zones, previous }: { zones: TariffZone[]; previous?: Tari
             <tr key={z.code}>
               <th scope="row">{z.name}</th>
               <td className={changed ? s.changed : ""}>{bs(z.fee)}</td>
-              <td>{z.etaMin}–{z.etaMax} min</td>
+              <td>{z.etaMin} a {z.etaMax} min</td>
             </tr>
           );
         })}
@@ -52,7 +52,7 @@ function TariffTable({ zones, previous }: { zones: TariffZone[]; previous?: Tari
  * E4 store side of «¿Quién lleva tus pedidos?» (Pencil fastpay-web V6: NPuR9 elegir empresa, PNv3f solicitud
  * enviada, E4Zot empresa contratada). One contract per branch; the store's own drivers get each delivery first.
  */
-export default function AdminFleetContract({ branchName }: { branchName: string }) {
+export default function AdminFleetContract({ branchName, directory, onContract }: { branchName: string; directory: boolean; onContract: (has: boolean) => void }) {
   const [contract, setContract] = useState<Contract | null | undefined>(undefined);
   const [fleets, setFleets] = useState<Fleet[] | null>(null);
   const [picked, setPicked] = useState<string>("");
@@ -67,6 +67,7 @@ export default function AdminFleetContract({ branchName }: { branchName: string 
       (r) => {
         if (!alive) return;
         setContract(r.contract);
+        onContract(!!r.contract);
         if (!r.contract)
           apiRequest<{ fleets: Fleet[] }>(`${BASE}/directory`).then(
             (d) => { if (alive) { setFleets(d.fleets); setPicked((p) => p || d.fleets[0]?.id || ""); } },
@@ -76,7 +77,7 @@ export default function AdminFleetContract({ branchName }: { branchName: string 
       (e: unknown) => { if (alive) { setError(message(e)); setContract(null); } },
     );
     return () => { alive = false; };
-  }, [revision]);
+  }, [revision, onContract]);
 
   async function act(path: string, body: unknown, done: string) {
     if (busy) return;
@@ -93,7 +94,7 @@ export default function AdminFleetContract({ branchName }: { branchName: string 
     }
   }
 
-  if (contract === undefined) return <p role="status" className={s.muted}>Cargando…</p>;
+  if (contract === undefined) return directory ? <p role="status" className={s.muted}>Cargando…</p> : null;
 
   const feedback = (
     <>
@@ -162,6 +163,8 @@ export default function AdminFleetContract({ branchName }: { branchName: string 
     );
   }
 
+  // Closed: only what just happened with the contract is worth showing.
+  if (!directory) return error || notice ? feedback : null;
   const fleet = fleets?.find((f) => f.id === picked) ?? null;
   return (
     <div className={s.grid}>

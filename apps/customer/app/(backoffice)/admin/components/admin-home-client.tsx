@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   getAdminDevQrPaymentStatus,
@@ -10,7 +10,7 @@ import {
   type OperationsCapabilities,
   type StaffSessionUser,
 } from "../../../../lib/flash-api";
-import OpsStrip from "../../ops/components/ops-strip";
+import OpsStrip, { offers } from "../../ops/components/ops-strip";
 import w2 from "../../ops/components/ops-w2.module.css";
 import AdminBranchLocationPanel from "./admin-branch-location-panel";
 import AdminBranchOperationsPanel from "./admin-branch-operations-panel";
@@ -18,9 +18,7 @@ import AdminDeliveryZones from "./admin-delivery-zones";
 import AdminFleetClients from "./admin-fleet-clients";
 import AdminShipping from "./admin-shipping";
 import AdminSettlements from "./admin-settlements";
-import { offers } from "../../ops/components/ops-strip";
 import AdminCatalogSetup from "./admin-catalog-setup";
-import AdminSizeGuides from "./admin-size-guides";
 import AdminDevQrPaymentClient from "./admin-dev-qr-payment-client";
 import AdminProductsSection from "./admin-products-section";
 import AdminStoreDesign from "./admin-store-design";
@@ -32,26 +30,9 @@ import AdminTeam, { type TeamTab } from "./admin-team";
 import AdminContacts from "./admin-contacts";
 import AdminPromotions from "./admin-promotions";
 import { useStorePromotions } from "@/lib/store-promotions";
+import { AdminColumn, AdminHead, AdminIndex, AdminShellContext, AdminViews, SECTIONS, usePhone, type Section } from "./admin-shell";
+import a from "./admin-shell.module.css";
 import s from "./admin.module.css";
-
-type Section = "catalog" | "products" | "store" | "branch" | "receipt" | "delivery" | "fleet" | "team" | "contacts" | "promotions" | "payouts" | "plan" | "settlements" | "tests";
-
-const SECTIONS: { id: Section; label: string; adminOnly: boolean }[] = [
-  { id: "catalog", label: "Catálogo", adminOnly: true },
-  { id: "products", label: "Productos y precios", adminOnly: true },
-  { id: "store", label: "Tienda", adminOnly: true },
-  { id: "branch", label: "Sucursal", adminOnly: true },
-  { id: "receipt", label: "Comprobante", adminOnly: true },
-  { id: "delivery", label: "Envíos", adminOnly: true },
-  { id: "fleet", label: "Clientes", adminOnly: true },
-  { id: "team", label: "Equipo", adminOnly: false },
-  { id: "contacts", label: "Contactos", adminOnly: false },
-  { id: "promotions", label: "Promociones", adminOnly: false },
-  { id: "payouts", label: "Cobros", adminOnly: true },
-  { id: "plan", label: "Mi plan", adminOnly: true },
-  { id: "settlements", label: "Liquidaciones", adminOnly: true },
-  { id: "tests", label: "Pagos de prueba", adminOnly: true },
-];
 
 function readSection(): Section | null {
   if (typeof window === "undefined") return null;
@@ -59,7 +40,9 @@ function readSection(): Section | null {
   return SECTIONS.some((x) => x.id === value) ? (value as Section) : null;
 }
 
-/** W4: Administración split into sections, inside the shared Ops side strip. */
+const readProduct = () => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("product") || null);
+
+/** T8: Administración in grouped sections (yK52D, YCSEI) and as a list on a phone (E337Cd). W4: split into sections, inside the shared Ops side strip. */
 export default function AdminHomeClient() {
   const [user, setUser] = useState<StaffSessionUser | null>(null);
   const [capabilities, setCapabilities] = useState<OperationsCapabilities | null>(null);
@@ -71,6 +54,12 @@ export default function AdminHomeClient() {
   const [error, setError] = useState<string | null>(null);
   const promotionsOn = useStorePromotions().enabled;
   const [section, setSection] = useState<Section | null>(readSection);
+  const [product, setProduct] = useState<string | null>(readProduct);
+  const [shipTab, setShipTab] = useState<"city" | "national">("city");
+  const phone = usePhone();
+  // The open form says here whether it may be left without saving.
+  const guardRef = useRef<(() => boolean) | null>(null);
+  const address = useRef("");
   const [team, setTeam] = useState<TeamTab | null>(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("team") === "drivers" ? "drivers" : null));
 
   useEffect(() => {
@@ -102,13 +91,49 @@ export default function AdminHomeClient() {
     return () => { cancelled = true; };
   }, []);
 
+  useEffect(() => {
+    address.current = window.location.href;
+    const back = () => {
+      if (guardRef.current && !guardRef.current()) {
+        window.history.pushState(null, "", address.current);
+        return;
+      }
+      address.current = window.location.href;
+      setSection(readSection());
+      setProduct(readProduct());
+    };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, []);
+
+  const nav = useMemo(() => {
+    const open = (section: Section | null, product: string | null) => {
+      if (guardRef.current && !guardRef.current()) return false;
+      const url = new URL(window.location.href);
+      if (section) url.searchParams.set("section", section); else url.searchParams.delete("section");
+      if (product) url.searchParams.set("product", product); else url.searchParams.delete("product");
+      if (url.href !== window.location.href) window.history.pushState(null, "", url);
+      address.current = url.href;
+      setSection(section);
+      setProduct(product);
+      window.scrollTo(0, 0);
+      return true;
+    };
+    return {
+      go: (next: Section) => { if (open(next, null) && next !== "plan") setPlanDrivers(false); },
+      toIndex: () => { open(null, null); },
+      openProduct: (id: string | null) => { open("products", id); },
+    };
+  }, []);
+  const { go } = nav;
+
   async function handleLogout() {
     try { await logoutStaff(); } catch { /* an expired session is already closed */ }
     window.location.href = "/ops";
   }
 
   if (loading) {
-    return <main className={w2.shell}><div className={w2.content}><p className={w2.subtitle}>Cargando administración…</p></div></main>;
+    return <main className={w2.shell}><div className={w2.content}><p role="status" className={w2.subtitle}>Cargando administración…</p></div></main>;
   }
 
   const isAdmin = user?.role === "ADMIN";
@@ -166,66 +191,57 @@ export default function AdminHomeClient() {
   const teamTab: TeamTab = !isAdmin ? "drivers" : hasDrivers ? team ?? "operators" : "operators";
   const storeHref = `/tienda/${encodeURIComponent(user.tenantCode)}/${encodeURIComponent(user.branchCode)}`;
 
-  function go(next: Section) {
-    if (next !== "plan") setPlanDrivers(false);
-    setSection(next);
-    const url = new URL(window.location.href);
-    url.searchParams.set("section", next);
-    window.history.replaceState(null, "", url);
-  }
+  const info = SECTIONS.find((x) => x.id === current)!;
+  // On a phone the page opens on the list; with a single section there is nothing to choose.
+  const index = phone && sections.length > 1 && !(section && current === section);
+  const steps = isAdmin && sells && <AdminFirstSteps key={"first-steps:" + user.tenantCode} go={go} firstName={user.firstName} storeHref={storeHref} />;
+  const national = offers(capabilities, "SHIPPING");
+  const ownHead: Section[] = ["products", "catalog", "team", "settlements"];
 
   return (
-    <div className={w2.shell}>
-      <OpsStrip tenantCode={user.tenantCode} branchCode={user.branchCode} operator={user} capabilities={capabilities} ordersCount={0} active="ADMIN" onLogout={() => void handleLogout()} />
-      <main className={w2.content}>
-        <header className={w2.head} style={{ marginBottom: 16 }}>
-          <div>
-            <h1 className={w2.title}>Administración</h1>
-            <p className={w2.subtitle}>{isAdmin ? "Lo que ven tus compradores y cómo trabaja tu sucursal. Los cambios se guardan por sección." : "Como encargado puedes gestionar a los repartidores y los contactos. Lo demás lo cambia quien administra la tienda."}</p>
-          </div>
-        </header>
-
-        {isAdmin && current !== "payouts" && current !== "plan" && current !== "store" && <AdminFirstSteps key={"first-steps:" + user.tenantCode} go={go} firstName={user.firstName} storeHref={storeHref} />}
-
-        {sections.length > 1 && (
-          <nav className={s.sections} aria-label="Secciones de Administración">
-            {sections.map((x) => (
-              <button key={x.id} type="button" className={s.section} aria-current={current === x.id ? "page" : undefined} ref={current === x.id ? (el) => el?.scrollIntoView({ block: "nearest", inline: "nearest" }) : undefined} onClick={() => go(x.id)}>{x.label}</button>
-            ))}
-          </nav>
-        )}
-
-        {current === "catalog" && <AdminCatalogSetup key={"catalog:" + user.tenantCode} />}
-        {current === "catalog" && <AdminSizeGuides key={"size-guides:" + user.tenantCode} />}
-        {current === "store" && <AdminStoreDesign key={"store:" + user.tenantCode} storeHref={storeHref} />}
-        {current === "products" && <AdminProductsSection key={"products:" + user.tenantCode} />}
-        {current === "branch" && (
-          <div className={`${s.grid} ${s.gridBranch}`}>
-            <AdminBranchOperationsPanel hasDrivers={hasDrivers} key={user.tenantCode + ":" + user.branchCode} />
-            <AdminBranchLocationPanel hasDrivers={hasDrivers} tenantCode={user.tenantCode} branchCode={user.branchCode} />
-          </div>
-        )}
-        {current === "receipt" && <AdminReceipt key={"receipt:" + user.tenantCode + ":" + user.branchCode} onOpenBranch={() => go("branch")} />}
-        {current === "fleet" && <AdminFleetClients key={"fleet:" + user.tenantCode} onEditZones={() => go("delivery")} />}
-        {current === "delivery" && <><AdminDeliveryZones key={"delivery:" + user.tenantCode + ":" + user.branchCode} onOpenLocation={() => go("branch")} onOpenPlan={() => { setPlanDrivers(true); go("plan"); }} />{offers(capabilities, "SHIPPING") && <AdminShipping key={"shipping:" + user.tenantCode + ":" + user.branchCode} />}</>}
-        {current === "team" && (
-          <div>
-            {isAdmin && hasDrivers && (
-              <div className={s.filters} role="group" aria-label="Equipo" style={{ width: "fit-content", marginBottom: 16 }}>
-                <button type="button" className={s.filter} aria-pressed={teamTab === "operators"} onClick={() => setTeam("operators")}>Operadores</button>
-                <button type="button" className={s.filter} aria-pressed={teamTab === "drivers"} onClick={() => setTeam("drivers")}>Repartidores</button>
-              </div>
+    <AdminShellContext.Provider value={{ sections, current, go, toIndex: nav.toIndex }}>
+      <div className={w2.shell}>
+        <OpsStrip tenantCode={user.tenantCode} branchCode={user.branchCode} operator={user} capabilities={capabilities} ordersCount={0} active="ADMIN" onLogout={() => void handleLogout()} />
+        <main className={a.body}>
+          {sections.length > 1 && <AdminColumn />}
+          <div className={a.content}>
+            {index ? (
+              <AdminIndex store={capabilities?.store} tenantCode={user.tenantCode} branchCode={user.branchCode} hasDrivers={hasDrivers}>{steps}</AdminIndex>
+            ) : (
+              <>
+                {!phone && current === sections[0].id && !product && steps}
+                {!ownHead.includes(current) && <AdminHead title={info.label} detail={info.detail} phone={info.phone} />}
+                {current === "products" && <AdminProductsSection key={"products:" + user.tenantCode} storeHref={storeHref} open={product} onOpen={nav.openProduct} guardRef={guardRef} />}
+                {current === "catalog" && <AdminCatalogSetup key={"catalog:" + user.tenantCode} guardRef={guardRef} />}
+                {current === "store" && <AdminStoreDesign key={"store:" + user.tenantCode} storeHref={storeHref} />}
+                {current === "branch" && (
+                  <div className={`${s.grid} ${s.gridBranch}`}>
+                    <AdminBranchOperationsPanel hasDrivers={hasDrivers} key={user.tenantCode + ":" + user.branchCode} />
+                    <AdminBranchLocationPanel tenantCode={user.tenantCode} branchCode={user.branchCode} />
+                  </div>
+                )}
+                {current === "receipt" && <AdminReceipt key={"receipt:" + user.tenantCode + ":" + user.branchCode} onOpenBranch={() => go("branch")} />}
+                {current === "fleet" && <AdminFleetClients key={"fleet:" + user.tenantCode} onEditZones={() => go("delivery")} />}
+                {current === "delivery" && (
+                  <div className={a.stack}>
+                    {national && <AdminViews label="Envíos" value={shipTab} onChange={setShipTab} options={[{ value: "city", label: "En tu ciudad" }, { value: "national", label: "A otras ciudades" }]} />}
+                    {national && shipTab === "national"
+                      ? <AdminShipping key={"shipping:" + user.tenantCode + ":" + user.branchCode} />
+                      : <AdminDeliveryZones key={"delivery:" + user.tenantCode + ":" + user.branchCode} onOpenLocation={() => go("branch")} onOpenPlan={() => { setPlanDrivers(true); go("plan"); }} />}
+                  </div>
+                )}
+                {current === "team" && <AdminTeam key={teamTab} tab={teamTab} onTab={setTeam} isAdmin={isAdmin} hasDrivers={hasDrivers} dineIn={offers(capabilities, "DINE_IN")} currentUserId={user.userId} onPlan={isAdmin ? () => go("plan") : undefined} />}
+                {current === "contacts" && <AdminContacts key={"contacts:" + user.tenantCode} />}
+                {current === "promotions" && <AdminPromotions key={"promotions:" + user.tenantCode} onPlan={isAdmin ? () => go("plan") : undefined} />}
+                {current === "plan" && <AdminPlan key={"plan:" + user.tenantCode} openDrivers={planDrivers} titled={false} />}
+                {current === "payouts" && <AdminPayouts key={"payouts:" + user.tenantCode} />}
+                {current === "settlements" && <AdminSettlements key={"settlements:" + user.tenantCode} />}
+                {current === "tests" && <AdminDevQrPaymentClient />}
+              </>
             )}
-            <AdminTeam key={teamTab} tab={teamTab} isAdmin={isAdmin} currentUserId={user.userId} onPlan={isAdmin ? () => go("plan") : undefined} />
           </div>
-        )}
-        {current === "contacts" && <AdminContacts key={"contacts:" + user.tenantCode} />}
-        {current === "promotions" && <AdminPromotions key={"promotions:" + user.tenantCode} onPlan={isAdmin ? () => go("plan") : undefined} />}
-        {current === "plan" && <AdminPlan key={"plan:" + user.tenantCode} openDrivers={planDrivers} />}
-        {current === "payouts" && <AdminPayouts key={"payouts:" + user.tenantCode} />}
-        {current === "settlements" && <AdminSettlements key={"settlements:" + user.tenantCode} />}
-        {current === "tests" && <AdminDevQrPaymentClient />}
-      </main>
-    </div>
+        </main>
+      </div>
+    </AdminShellContext.Provider>
   );
 }

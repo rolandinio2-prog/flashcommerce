@@ -1,0 +1,28 @@
+/* T8 «Equipo» (fastpay-web.pen WeCE8, GsKGy). */
+.tableCard { border: 1px solid var(--linea); border-radius: 20px; background: var(--blanco); overflow: hidden; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th { padding: 14px 12px; background: var(--fondo); color: var(--piedra); font-size: 12px; font-weight: 500; text-align: left; }
+.table td { height: 76px; padding: 12px; border-top: 1px solid var(--linea); vertical-align: middle; }
+.table th:first-child, .table td:first-child { padding-left: 20px; }
+.table th:last-child, .table td:last-child { padding-right: 20px; }
+.person { display: flex; align-items: center; gap: 12px; }
+.person p { overflow-wrap: anywhere; }
+.person p:first-child { font-size: 15px; }
+.avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--fondo); display: grid; place-items: center; font-size: 13px; font-weight: 600; }
+.narrow { display: none; }
+@media (max-width: 767px) {
+  .wide, .wideAction { display: none; }
+  .narrow { display: block; }
+  .tableCard { border-radius: 14px; }
+  .table, .table tbody { display: block; }
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 76px; padding: 10px 14px; border-top: 1px solid var(--linea); }
+  .table tr:first-child { border-top: 0; }
+  .table td, .table td:first-child, .table td:last-child { height: auto; padding: 0; border: 0; }
+  .table td:first-child { flex: 1; min-width: 0; }
+  .table td[data-role], .table td[data-on] { display: none; }
+  .table[data-drivers] td:first-child { flex: 1 0 100%; }
+  .table[data-drivers] td[data-label] { flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; padding-left: 52px; text-align: right; font-size: 13px; }
+  .table td[data-label]::before { content: attr(data-label); color: var(--piedra); }
+  .table[data-drivers] td:last-child { margin-left: auto; }
+}

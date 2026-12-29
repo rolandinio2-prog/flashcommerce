@@ -154,23 +154,28 @@ export class ClothingCatalogService {
     }));
   }
 
+  /** Photos of a product; one that only has the old single photo shows it as its first photo. */
+  async photosOf(c: PoolClient, tenantId: string, root: string) {
+    const photos = await this.photoList(c, tenantId, root);
+    if (!photos.length) {
+      const old = await c.query<{ image_url: string | null }>(
+        'select image_url from public.products where tenant_id=$1::uuid and id=$2::uuid',
+        [tenantId, root],
+      );
+      const m = /\/api\/v1\/catalog\/images\/([0-9a-f-]{36})$/i.exec(
+        old.rows[0]?.image_url ?? '',
+      );
+      if (m) photos.push({ imageId: m[1], url: imageUrl(m[1]), color: null });
+    }
+    return photos;
+  }
+
   async getPhotos(p: StaffSessionPrincipal, productId: string) {
     return this.db.withTransaction(async (c) => {
       await this.operations.authorize(c, p);
       const q = c;
       const { root } = await this.root(q, p.tenantId, productId);
-      const photos = await this.photoList(q, p.tenantId, root);
-      // Products that only have the old single photo show it as their first photo.
-      if (!photos.length) {
-        const old = await c.query<{ image_url: string | null }>(
-          'select image_url from public.products where tenant_id=$1::uuid and id=$2::uuid',
-          [p.tenantId, root],
-        );
-        const m = /\/api\/v1\/catalog\/images\/([0-9a-f-]{36})$/i.exec(
-          old.rows[0]?.image_url ?? '',
-        );
-        if (m) photos.push({ imageId: m[1], url: imageUrl(m[1]), color: null });
-      }
+      const photos = await this.photosOf(q, p.tenantId, root);
       return {
         productId: root,
         photos,
@@ -187,52 +192,60 @@ export class ClothingCatalogService {
   ) {
     return this.db.withTransaction(async (c) => {
       await this.operations.authorize(c, p, true);
-      const q = c;
-      const { root } = await this.root(q, p.tenantId, productId);
-      const colors = (await this.colors(q, p.tenantId, root)).map(
-        (x) => x.name,
-      );
-      const photos = photosInput(input, colors);
-      if (photos.length) {
-        const own = await c.query(
-          'select 1 from public.catalog_images where tenant_id=$1::uuid and id = any($2::uuid[])',
-          [p.tenantId, photos.map((x) => x.imageId)],
-        );
-        if (own.rowCount !== photos.length)
-          throw new NotFoundException('Imagen no encontrada.');
-      }
-      const before = await this.photoList(q, p.tenantId, root);
-      await c.query(
-        'delete from public.product_photos where tenant_id=$1::uuid and product_id=$2::uuid',
-        [p.tenantId, root],
-      );
-      for (const [i, ph] of photos.entries())
-        await c.query(
-          `insert into public.product_photos (tenant_id, product_id, image_id, sort_order, variant_color)
-           values ($1::uuid,$2::uuid,$3::uuid,$4,$5)`,
-          [p.tenantId, root, ph.imageId, i, ph.color],
-        );
-      // The cover is the product's photo everywhere else (cards, cart, Ops).
-      const cover = photos[0] ? imageUrl(photos[0].imageId) : null;
-      await c.query(
-        'update public.products set image_url=$3, updated_at=now() where tenant_id=$1::uuid and (id=$2::uuid or presentation_parent_id=$2::uuid)',
-        [p.tenantId, root, cover],
-      );
-      await this.operations.audit(
-        c,
-        p,
-        'PRODUCT_PHOTOS_SAVED',
-        root,
-        'Configuración del catálogo',
-        { photos: before.map(({ imageId, color }) => ({ imageId, color })) },
-        { photos },
-      );
-      return {
-        productId: root,
-        photos: await this.photoList(q, p.tenantId, root),
-        coverUrl: cover,
-      };
+      const { root } = await this.root(c, p.tenantId, productId);
+      return this.applyPhotos(c, p, root, input);
     });
+  }
+
+  /** Replaces the photos of a product inside the caller's transaction. */
+  async applyPhotos(
+    c: PoolClient,
+    p: StaffSessionPrincipal,
+    root: string,
+    input: unknown,
+  ) {
+    const q = c;
+    const colors = (await this.colors(q, p.tenantId, root)).map((x) => x.name);
+    const photos = photosInput(input, colors);
+    if (photos.length) {
+      const own = await c.query(
+        'select 1 from public.catalog_images where tenant_id=$1::uuid and id = any($2::uuid[])',
+        [p.tenantId, photos.map((x) => x.imageId)],
+      );
+      if (own.rowCount !== photos.length)
+        throw new NotFoundException('Imagen no encontrada.');
+    }
+    const before = await this.photoList(q, p.tenantId, root);
+    await c.query(
+      'delete from public.product_photos where tenant_id=$1::uuid and product_id=$2::uuid',
+      [p.tenantId, root],
+    );
+    for (const [i, ph] of photos.entries())
+      await c.query(
+        `insert into public.product_photos (tenant_id, product_id, image_id, sort_order, variant_color)
+           values ($1::uuid,$2::uuid,$3::uuid,$4,$5)`,
+        [p.tenantId, root, ph.imageId, i, ph.color],
+      );
+    // The cover is the product's photo everywhere else (cards, cart, Ops).
+    const cover = photos[0] ? imageUrl(photos[0].imageId) : null;
+    await c.query(
+      'update public.products set image_url=$3, updated_at=now() where tenant_id=$1::uuid and (id=$2::uuid or presentation_parent_id=$2::uuid)',
+      [p.tenantId, root, cover],
+    );
+    await this.operations.audit(
+      c,
+      p,
+      'PRODUCT_PHOTOS_SAVED',
+      root,
+      'Configuración del catálogo',
+      { photos: before.map(({ imageId, color }) => ({ imageId, color })) },
+      { photos },
+    );
+    return {
+      productId: root,
+      photos: await this.photoList(q, p.tenantId, root),
+      coverUrl: cover,
+    };
   }
 
   /** The guide of a category plus the sizes its garments use, so the form can offer them. */

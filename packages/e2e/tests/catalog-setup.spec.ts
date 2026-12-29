@@ -184,19 +184,19 @@ test('store design: draft, contrast check, publish and discard', async ({ reques
   });
 });
 
-test('store design: Admin «Tienda» uploads a logo, fixes the color and publishes', async ({ page, context, request }) => {
+test('store design: Admin «Diseño de la tienda» uploads a logo, fixes the color and publishes', async ({ page, context, request }) => {
   await withOperator(async ({ email, password }) => {
     const platform = await platformLogin(request, email, password);
     const { code, token } = await newBusiness(request, platform);
     await context.addCookies([{ name: STAFF_SESSION_COOKIE, value: token, url: env.baseUrl, httpOnly: true, sameSite: 'Lax' }]);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('/admin');
+    await page.goto('/admin?section=catalog');
     await page.getByLabel('Nueva categoría').fill('Pantalones');
     await page.getByRole('button', { name: 'Agregar', exact: true }).click();
-    await expect(page.getByText('Pantalones')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('switch', { name: 'Pantalones visible en la tienda' })).toBeChecked({ timeout: 20_000 });
 
-    await page.getByRole('button', { name: 'Tienda', exact: true }).click();
+    await page.getByRole('button', { name: 'Diseño de la tienda', exact: true }).click();
     await expect(page.getByText('Tu tienda está al día')).toBeVisible({ timeout: 20_000 });
     await page.getByLabel('Subir logo').setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: png([16, 185, 129]) });
     await expect(page.getByRole('img', { name: 'Logo del negocio' })).toBeVisible({ timeout: 15_000 });
@@ -258,5 +258,96 @@ test('inventory: initial stock, adjustments and movements', async ({ request }) 
 
     expect(await (await adjust({ kind: 'UNTRACK' })).json()).toEqual({ stock: null, changed: true });
     expect((await list()).find((p) => p.id === id)?.stock).toBeNull();
+  });
+});
+
+type Sheet = {
+  revision: string; name: string; price: string; categoryId: string; available: boolean; stock: number | null;
+  variants: { revision: string; colors: { name: string; hex: string | null }[]; sizes: string[]; cells: { color: string | null; size: string; stock: number; price: string | null }[] };
+};
+
+/** T8: one page per product. Everything is saved together, or nothing is. */
+test('product page: one save for name, category and sizes; an old copy is refused', async ({ request }) => {
+  await withOperator(async ({ email, password }) => {
+    const platform = await platformLogin(request, email, password);
+    const { admin } = await newBusiness(request, platform);
+    const { admin: other } = await newBusiness(request, platform);
+    const cfg = (path: string) => api(`/ops/branch-configuration${path}`);
+    const category = async (name: string) => ((await (await request.post(cfg('/categories'), { headers: admin, data: { name } })).json()) as { id: string }).id;
+    const blusas = await category('Blusas');
+    const poleras = await category('Poleras');
+    const created = await request.post(cfg('/products'), {
+      headers: admin,
+      data: { requestId: randomUUID(), name: 'Blusa', description: '', categoryId: blusas, price: '30.00', available: true, presentations: [], reason: 'Alta del catálogo' },
+    });
+    const { id } = (await created.json()) as { id: string };
+    const read = async () => {
+      const response = await request.get(cfg(`/products/${id}/sheet`), { headers: admin });
+      expect(response.status(), await response.text()).toBe(200);
+      return (await response.json()) as Sheet;
+    };
+    const save = (data: unknown, headers = admin) => request.patch(cfg(`/products/${id}/sheet`), { headers, data });
+
+    const first = await read();
+    const sizes = { revision: first.variants.revision, colors: [], sizes: ['S', 'M'], cells: [{ color: null, size: 'S', stock: 4, price: null }, { color: null, size: 'M', stock: 2, price: '32.00' }] };
+    const all = await save({ revision: first.revision, reason: 'Llegó mercadería', name: 'Blusa de lino', categoryId: poleras, variants: sizes });
+    expect(all.status(), await all.text()).toBe(200);
+    const second = await read();
+    expect(second).toMatchObject({ name: 'Blusa de lino', categoryId: poleras });
+    expect(second.variants.cells.map((c) => [c.size, c.stock])).toEqual([['S', 4], ['M', 2]]);
+
+    // The copy read before that save no longer counts, and nothing of it stays.
+    const old = await save({ revision: first.revision, reason: 'Copia vieja', name: 'Otro nombre' });
+    expect(old.status()).toBe(409);
+    expect((await read()).name).toBe('Blusa de lino');
+    // Without a reason nothing is saved either.
+    expect((await save({ revision: second.revision, reason: 'x', name: 'Otro nombre' })).status()).toBe(400);
+    // One wrong part refuses the whole change.
+    expect((await save({ revision: second.revision, reason: 'Precio mal escrito', name: 'Otro nombre', price: '-1' })).status()).toBe(400);
+    expect((await read()).name).toBe('Blusa de lino');
+    // Another store neither reads nor changes it.
+    expect((await request.get(cfg(`/products/${id}/sheet`), { headers: other })).status()).toBe(404);
+    expect((await save({ revision: second.revision, reason: 'Otra tienda', name: 'Ajena' }, other)).status()).toBe(404);
+
+    // Switched off, it keeps its stock.
+    expect((await save({ revision: second.revision, reason: 'Fuera de temporada', available: false })).status()).toBe(200);
+    const off = await read();
+    expect(off.available).toBe(false);
+    expect(off.variants.cells.map((c) => c.stock)).toEqual([4, 2]);
+  });
+});
+
+test('product page: Admin renames a product, is warned before leaving and finds it in the list', async ({ page, context, request }) => {
+  await withOperator(async ({ email, password }) => {
+    const platform = await platformLogin(request, email, password);
+    const { admin, token } = await newBusiness(request, platform);
+    const cfg = (path: string) => api(`/ops/branch-configuration${path}`);
+    const cat = (await (await request.post(cfg('/categories'), { headers: admin, data: { name: 'Bolsos' } })).json()) as { id: string };
+    await request.post(cfg('/products'), { headers: admin, data: { requestId: randomUUID(), name: 'Bolso', description: '', categoryId: cat.id, price: '60.00', available: true, presentations: [], reason: 'Alta del catálogo', stock: 3 } });
+    await context.addCookies([{ name: STAFF_SESSION_COOKIE, value: token, url: env.baseUrl, httpOnly: true, sameSite: 'Lax' }]);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+
+    await page.goto('/admin?section=products');
+    await page.getByRole('button', { name: 'Editar Bolso' }).click();
+    await expect(page.getByRole('heading', { name: 'Bolso', level: 1 })).toBeVisible({ timeout: 20_000 });
+    await expect(page).toHaveURL(/product=/);
+    await page.getByLabel('Nombre', { exact: true }).fill('Bolso tejido');
+
+    // Leaving with changes asks first; staying keeps what was written.
+    page.once('dialog', (d) => void d.dismiss());
+    await page.getByRole('button', { name: 'Productos y precios' }).first().click();
+    await expect(page.getByLabel('Nombre', { exact: true })).toHaveValue('Bolso tejido');
+
+    await page.getByRole('button', { name: 'Guardar cambios' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'Escribe el motivo del cambio' })).toBeVisible();
+    await page.getByLabel('Motivo del cambio').fill('Nombre más claro');
+    await page.getByRole('button', { name: 'Guardar cambios' }).click();
+    await expect(page.getByText('Guardamos los cambios de Bolso tejido.')).toBeVisible({ timeout: 15_000 });
+
+    await page.goBack();
+    const row = page.getByRole('row', { name: /Bolso tejido/ });
+    await expect(row.getByText('3 unidades')).toBeVisible({ timeout: 15_000 });
+    expect(errors).toEqual([]);
   });
 });

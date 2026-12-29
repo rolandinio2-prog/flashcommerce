@@ -29,7 +29,7 @@ const AUTH_BRANCH = `select b.id::text,b.delivery_enabled,b.cash_on_delivery_ena
  and s.revoked_at is null and s.expires_at>now()`;
 const PRODUCTS = `select bp.product_id::text,p.name,c.name as category,c.slug as category_slug,
  bp.price::text,bp.currency,bp.is_available,bp.updated_at::text as updated,
- p.image_url,p.presentation_parent_id::text as parent_id,p.variant_size is not null as is_variant,bp.available_quantity as stock
+ p.image_url,p.presentation_parent_id::text as parent_id,p.variant_size is not null as is_variant,p.variant_size as size,p.variant_color as color,bp.available_quantity as stock
  from public.branch_products bp join public.products p on p.tenant_id=bp.tenant_id and p.id=bp.product_id
  join public.product_categories c on c.tenant_id=p.tenant_id and c.id=p.category_id
  where bp.tenant_id=$1::uuid and bp.branch_id=$2::uuid and p.active=true and c.active=true`;
@@ -46,6 +46,8 @@ type ProductRow = {
   parent_id?: string | null;
   is_variant?: boolean;
   stock?: number | null;
+  size?: string | null;
+  color?: string | null;
 };
 export function objectInput(input: unknown, keys: string[]) {
   if (!input || typeof input !== 'object' || Array.isArray(input))
@@ -331,6 +333,8 @@ export class BranchOperationsService {
           imageUrl: row.image_url ?? null,
           parentId: row.parent_id ?? null,
           variant: row.is_variant ?? false,
+          size: row.size ?? null,
+          color: row.color ?? null,
           stock: row.stock ?? null,
         })),
       };

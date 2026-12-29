@@ -3,22 +3,24 @@ import { useResetOnChange } from '../../../../lib/use-reset-on-change';
 import {useEffect,useRef,useState} from 'react';
 import {FlashApiError,getStaffBranchLocation,saveStaffBranchLocation,type StaffBranchLocation} from '../../../../lib/flash-api';
 import AdminBranchMap from '../../../_shared/admin-branch-map';
-import styles from '../../../_shared/admin-branch-location.module.css';
+import a from './admin-shell.module.css';
+import s from './admin.module.css';
 
 function parsePoint(latitude:string,longitude:string){
   if(!latitude.trim()||!longitude.trim())return null;
   const lat=Number(latitude),lng=Number(longitude);
   return Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180?{latitude:lat,longitude:lng}:null;
 }
-export default function AdminBranchLocationPanel({tenantCode,branchCode,hasDrivers}:{tenantCode:string;branchCode:string;hasDrivers:boolean}){
+/** T8 «Sucursal» (gkqL6): the point every shipping cost is measured from. */
+export default function AdminBranchLocationPanel({tenantCode,branchCode}:{tenantCode:string;branchCode:string}){
   const [saved,setSaved]=useState<StaffBranchLocation|null>(null),[address,setAddress]=useState(''),[latitude,setLatitude]=useState(''),[longitude,setLongitude]=useState('');
-  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[mapOpen,setMapOpen]=useState(false),[reloadRequired,setReloadRequired]=useState(false),[loadVersion,setLoadVersion]=useState(0);
+  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[reloadRequired,setReloadRequired]=useState(false),[loadVersion,setLoadVersion]=useState(0);
   const oneFlight=useRef(false),alive=useRef(false),generation=useRef(0);
   const point=parsePoint(latitude,longitude),cleanAddress=address.trim().replace(/\s+/g,' ');
   const dirty=!!saved&&(cleanAddress!==saved.address||(point?.latitude??null)!==saved.latitude||(point?.longitude??null)!==saved.longitude);
   const valid=cleanAddress.length>=8&&cleanAddress.length<=400&&!!point;
   function populate(value:StaffBranchLocation){setSaved(value);setAddress(value.address);setLatitude(value.latitude===null?'':String(value.latitude));setLongitude(value.longitude===null?'':String(value.longitude));}
-  useResetOnChange([tenantCode,branchCode,loadVersion],()=>{setLoading(true);setSaved(null);setError('');setNotice('');setMapOpen(false);setReloadRequired(false);});
+  useResetOnChange([tenantCode,branchCode,loadVersion],()=>{setLoading(true);setSaved(null);setError('');setNotice('');setReloadRequired(false);});
   useEffect(()=>{
     alive.current=true;const id=++generation.current;const controller=new AbortController();
     getStaffBranchLocation(controller.signal).then(value=>{if(!alive.current||generation.current!==id)return;if(value.tenantCode!==tenantCode||value.branchCode!==branchCode)throw Error('scope');populate(value);}).catch(()=>{if(alive.current&&generation.current===id&&!controller.signal.aborted)setError('No pudimos cargar la sucursal. Verifica tu sesión de administrador y vuelve a cargar.');}).finally(()=>{if(alive.current&&generation.current===id)setLoading(false);});
@@ -37,16 +39,19 @@ export default function AdminBranchLocationPanel({tenantCode,branchCode,hasDrive
   }
   function reload(){if(busy)return;if(dirty&&!window.confirm('¿Recargar los datos guardados y descartar lo que editaste aquí?'))return;setLoadVersion(v=>v+1);}
   function changed(){setNotice('');}
-  return <section className={styles.panel} aria-labelledby="branch-location-title"><header className={styles.header}><div><h2 id="branch-location-title" className={styles.title}>Ubicación de la sucursal</h2><p className={styles.hint}>Desde este punto calculamos el costo y el tiempo de cada envío. Marca la puerta por donde salen los pedidos.</p></div><span className={styles.badge}>{saved?.branchName??branchCode}</span></header>
-    {loading?<div className={styles.body}><p role="status">Cargando datos de la sucursal…</p></div>:!saved?<div className={styles.body}><div><p role="alert" className={`${styles.notice} ${styles.error}`}>{error}</p><button className={styles.secondary} type="button" onClick={reload}>Volver a cargar</button></div></div>:<form onSubmit={e=>{e.preventDefault();void save();}}>
-    <div className={styles.body}><div><div className={styles.field}><label htmlFor="branch-full-address" className={styles.label}>Dirección completa</label><textarea id="branch-full-address" className={styles.input} rows={3} required minLength={8} maxLength={400} disabled={busy||reloadRequired} placeholder="Calle o avenida, número, zona y ciudad" value={address} onChange={e=>{setAddress(e.target.value);changed();}}/></div>
-    <div className={styles.coordinates}><div className={styles.field}><label className={styles.label} htmlFor="branch-latitude">Latitud</label><input className={styles.input} id="branch-latitude" type="number" step="any" min="-90" max="90" required disabled={busy||reloadRequired} value={latitude} onChange={e=>{setLatitude(e.target.value);changed();}}/></div><div className={styles.field}><label className={styles.label} htmlFor="branch-longitude">Longitud</label><input className={styles.input} id="branch-longitude" type="number" step="any" min="-180" max="180" required disabled={busy||reloadRequired} value={longitude} onChange={e=>{setLongitude(e.target.value);changed();}}/></div></div>
-    <p className={styles.hint}>Puedes elegir el punto en el mapa o ingresar sus coordenadas. Debe corresponder a la puerta de salida del local.</p>
-    {!saved.deliveryEnabled&&<p className={styles.notice}>El delivery está apagado. Después de guardar la ubicación, enciéndelo en Administración, pestaña Delivery.</p>}
-    {error&&<p role="alert" className={`${styles.notice} ${styles.error}`}>{error}</p>}{notice&&<p role="status" className={`${styles.notice} ${styles.success}`}>{notice}</p>}
-    <div className={styles.notice}>Esta ubicación se usa en nuevas cotizaciones. Los clientes con una cotización anterior tendrán que recalcular el envío si cambias el punto de salida.</div>
-    <div className={styles.actions}><button className={styles.primary} type="submit" disabled={!valid||!dirty||busy||reloadRequired}>{busy?'Guardando…':'Guardar ubicación'}</button><button className={styles.secondary} type="button" disabled={busy} onClick={reload}>Recargar datos</button></div>{dirty&&!busy&&!notice&&<p className={styles.hint}>Tienes cambios sin guardar.</p>}</div>
-    <div><label className={styles.label}>Ubicación de la sucursal</label>{mapOpen?<><AdminBranchMap point={point} onChange={p=>{if(!busy&&!reloadRequired){setLatitude(p.latitude.toFixed(6));setLongitude(p.longitude.toFixed(6));changed();}}} disabled={busy||reloadRequired}/><button type="button" className={styles.secondary} disabled={busy} onClick={()=>setMapOpen(false)}>Cerrar mapa</button></>:<div className={styles.mapShell}><div className={styles.mapPlaceholder}><span aria-hidden="true"><span style={{fontSize:34}}>📍</span></span><strong>{point?'Ubicación registrada':'Selecciona el punto de salida'}</strong><p className={styles.hint}>Revisa el lugar exacto de la sucursal antes de guardar.</p><button className={styles.secondary} type="button" disabled={busy||reloadRequired} onClick={()=>setMapOpen(true)}>Elegir ubicación en el mapa</button></div></div>}</div></div>
-    <div className={styles.foot}><p className={styles.hint}>Solo un administrador puede modificar estos datos.{hasDrivers?' El avance y la entrega seguirán dependiendo del GPS real del repartidor.':''}</p></div></form>}
+  return <section className={s.card} aria-labelledby="branch-location-title">
+    <div className={s.cardHead}><h2 id="branch-location-title" className={s.cardTitle}>Ubicación</h2><p className={s.help}>Desde este punto calculamos el costo y el tiempo de cada envío. Marca la puerta por donde salen los pedidos.</p></div>
+    {loading?<p role="status" className={s.help}>Cargando datos de la sucursal…</p>:!saved?<><p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p><div><button className={a.button} type="button" onClick={reload}>Volver a cargar</button></div></>:<form className={a.stack} onSubmit={e=>{e.preventDefault();void save();}}>
+      <div><AdminBranchMap point={point} onChange={p=>{if(!busy&&!reloadRequired){setLatitude(p.latitude.toFixed(6));setLongitude(p.longitude.toFixed(6));changed();}}} disabled={busy||reloadRequired}/></div>
+      <label className={s.label}>Dirección completa<textarea className={s.input} rows={2} required minLength={8} maxLength={400} disabled={busy||reloadRequired} placeholder="Calle o avenida, número, zona y ciudad" value={address} onChange={e=>{setAddress(e.target.value);changed();}}/></label>
+      <div className={s.formRow2}>
+        <label className={s.label}>Latitud<input className={s.input} type="number" step="any" min="-90" max="90" required disabled={busy||reloadRequired} value={latitude} onChange={e=>{setLatitude(e.target.value);changed();}}/></label>
+        <label className={s.label}>Longitud<input className={s.input} type="number" step="any" min="-180" max="180" required disabled={busy||reloadRequired} value={longitude} onChange={e=>{setLongitude(e.target.value);changed();}}/></label>
+      </div>
+      {!saved.deliveryEnabled&&<p className={s.help}>Los envíos a domicilio están apagados. Después de guardar la ubicación, enciéndelos en «Envíos».</p>}
+      {dirty&&!busy&&!error&&<p className={s.help}>Tienes cambios sin guardar. Quien ya cotizó su envío tendrá que calcularlo otra vez.</p>}
+      {error&&<p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}{notice&&<p role="status" className={`${s.notice} ${s.ok}`}>{notice}</p>}
+      <div className={s.end}>{(dirty||reloadRequired)&&<button className={a.button} type="button" disabled={busy} onClick={reload}>Recargar datos</button>}<button className={a.dark} type="submit" disabled={!valid||!dirty||busy||reloadRequired} aria-busy={busy}>{busy?'Guardando…':'Guardar ubicación'}</button></div>
+    </form>}
   </section>;
 }

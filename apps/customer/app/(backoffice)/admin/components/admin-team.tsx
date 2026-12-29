@@ -24,17 +24,22 @@ import {
   type StaffUserSummary,
 } from "../../../../lib/flash-api";
 import { RowMenu } from "./admin-catalog-setup";
+import { NavIcon } from "../../ops/components/ops-strip";
+import { AdminHead, AdminPanel, AdminViews } from "./admin-shell";
+import a from "./admin-shell.module.css";
+import m from "./admin-team.module.css";
 import s from "./admin.module.css";
 import { formatMoney } from "@/lib/money";
 
 export type TeamTab = "operators" | "drivers";
 
-const ROLES: { value: StaffRole; label: string }[] = [
-  { value: "ADMIN", label: "Administrador" },
-  { value: "MANAGER", label: "Encargado" },
-  { value: "CASHIER", label: "Caja" },
-  { value: "KITCHEN", label: "Cocina" },
-  { value: "WAITER", label: "Mesero" },
+/** `dineIn`: only a store that serves at its tables has a kitchen and waiters. */
+const ROLES: { value: StaffRole; label: string; detail: string; dineIn?: boolean }[] = [
+  { value: "CASHIER", label: "Caja", detail: "Cobra y entrega pedidos." },
+  { value: "MANAGER", label: "Encargado", detail: "También repartidores, contactos y promociones." },
+  { value: "ADMIN", label: "Administración", detail: "Ve y cambia todo, también el dinero." },
+  { value: "KITCHEN", label: "Cocina", detail: "Solo ve el tablero de preparación.", dineIn: true },
+  { value: "WAITER", label: "Mesero", detail: "Atiende las mesas.", dineIn: true },
 ];
 const roleLabel = (r: StaffRole) => ROLES.find((x) => x.value === r)?.label ?? r;
 const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
@@ -84,8 +89,8 @@ function payRule(d: { payMode?: string; payValue?: number }) {
   return "Sin regla de pago";
 }
 
-/** W4 «Equipo»: operators and drivers as a table, with the create/edit form beside it. */
-export default function AdminTeam({ tab, isAdmin, currentUserId, onPlan }: { tab: TeamTab; isAdmin: boolean; currentUserId: string; onPlan?: () => void }) {
+/** T8 «Equipo» (WeCE8, zthgU, GsKGy): people and drivers as a table, with the forms in the side panel. */
+export default function AdminTeam({ tab, onTab, isAdmin, hasDrivers, dineIn, currentUserId, onPlan }: { tab: TeamTab; onTab: (tab: TeamTab) => void; isAdmin: boolean; hasDrivers: boolean; dineIn: boolean; currentUserId: string; onPlan?: () => void }) {
   const [users, setUsers] = useState<StaffUserSummary[] | null>(null);
   const [drivers, setDrivers] = useState<DeliveryAdminDriverSummary[] | null>(null);
   const [invites, setInvites] = useState<DeliveryDriverInvitation[]>([]);
@@ -95,6 +100,7 @@ export default function AdminTeam({ tab, isAdmin, currentUserId, onPlan }: { tab
   // FastPay Envíos E1 (design zdUnk): with the phone sign-in on, drivers are invited by phone, not given a password.
   const [phoneSignIn, setPhoneSignIn] = useState(false);
   const [form, setForm] = useState<Form>(EMPTY);
+  const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<DeliveryAdminDriverSummary | null>(null);
   const [credentials, setCredentials] = useState<Credentials | null>(null);
   const [busy, setBusy] = useState(false);
@@ -102,10 +108,10 @@ export default function AdminTeam({ tab, isAdmin, currentUserId, onPlan }: { tab
   const [notice, setNotice] = useState<string | null>(null);
   const operators = tab === "operators" && isAdmin;
 
-  const load = useCallback(() => (operators
-    ? getStaffUsers().then((r) => setUsers(r.users))
-    : getDeliveryAdminDrivers().then((r) => { setDrivers(r.drivers); setInvites(r.invitations ?? []); setLimit(r.limit ?? null); })
-  ).catch((e: unknown) => setError(fail(e, "No pudimos cargar el equipo. Verifica tu sesión y recarga la página."))), [operators]);
+  const load = useCallback(() => Promise.all([
+    isAdmin ? getStaffUsers().then((r) => setUsers(r.users)) : null,
+    hasDrivers ? getDeliveryAdminDrivers().then((r) => { setDrivers(r.drivers); setInvites(r.invitations ?? []); setLimit(r.limit ?? null); }) : null,
+  ]).catch((e: unknown) => setError(fail(e, "No pudimos cargar el equipo. Verifica tu sesión y recarga la página."))), [isAdmin, hasDrivers]);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { void getDriverPhoneSignIn().then(setPhoneSignIn); }, []);
   const inviting = !operators && !editing && phoneSignIn;
@@ -123,7 +129,8 @@ export default function AdminTeam({ tab, isAdmin, currentUserId, onPlan }: { tab
   }, [full, isAdmin, limit]);
 
   const set = (key: keyof Form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }));
-  const reset = () => { setForm(EMPTY); setEditing(null); };
+  const reset = () => { setForm(EMPTY); setEditing(null); setOpen(false); };
+  const start = () => { setForm(EMPTY); setEditing(null); setCredentials(null); setError(null); setNotice(null); setOpen(true); };
 
   async function run(action: () => Promise<void>) {
     setBusy(true); setError(null); setNotice(null);
@@ -180,24 +187,42 @@ export default function AdminTeam({ tab, isAdmin, currentUserId, onPlan }: { tab
     const [first = "", ...rest] = d.displayName.trim().split(/\s+/);
     setEditing(d);
     setForm({ ...EMPTY, firstName: d.firstName ?? first, lastName: d.lastName ?? rest.join(" "), identityDocument: d.identityDocument ?? "", phone: d.phone ?? "", email: d.email ?? "", vehiclePlate: d.vehiclePlate ?? "", payMode: d.payMode === "PERCENT_OF_FEE" || d.payMode === "NONE" ? d.payMode : "FIXED_PER_DELIVERY", payValue: d.payMode === "FIXED_PER_DELIVERY" || d.payMode === "PERCENT_OF_FEE" ? String(d.payValue ?? "") : "" });
-    setCredentials(null); setError(null); setNotice(null);
+    setCredentials(null); setError(null); setNotice(null); setOpen(true);
   }
 
   const list = operators ? users : drivers;
+  function newUserKey(u: StaffUserSummary) {
+    if (!window.confirm(`¿Generar una clave nueva para ${u.displayName}? La anterior deja de servir.`)) return;
+    void run(async () => { const r = await resetStaffCredentials(u.id); setCredentials({ name: u.displayName, code: r.credentials.userCode, password: r.credentials.temporaryPassword }); });
+  }
+  const adding = operators ? "Agregar persona" : phoneSignIn ? "Invitar repartidor" : "Agregar repartidor";
+  const people = list === null ? "Personas y accesos" : operators ? `${list.length} ${list.length === 1 ? "persona" : "personas"}` : `${list.length} ${list.length === 1 ? "repartidor" : "repartidores"}`;
+  const roles = ROLES.filter((r) => !r.dineIn || dineIn);
+  const failure = error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>;
 
   return (
-    <div className={`${s.grid} ${s.gridTeam}`}>
-      <div style={{ display: "flex", flexDirection: "column", gap: 16, minWidth: 0 }}>
+    <>
+      <AdminHead title="Equipo" detail="Quién entra a FastPay en tu tienda y qué puede hacer." phone={people}
+        actions={!full && <button type="button" className={a.dark} aria-label={adding} onClick={start}><NavIcon name="plus" size={18} /><span className={a.long}>{adding}</span><span className={a.short}>{operators || !phoneSignIn ? "Agregar" : "Invitar"}</span></button>} />
+      <div className={a.stack}>
+        {isAdmin && hasDrivers && <AdminViews label="Equipo" value={tab} onChange={(next) => { reset(); setError(null); setNotice(null); onTab(next); }} options={[{ value: "operators", label: `En la tienda${users ? `, ${users.length}` : ""}` }, { value: "drivers", label: `Repartidores${drivers ? `, ${drivers.length}` : ""}` }]} />}
         {credentials && <CredentialsCard value={credentials} onClose={() => setCredentials(null)} />}
-        {error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
+        {!open && failure}
         {notice && <p role="status" className={`${s.notice} ${s.ok}`}>{notice}</p>}
-        {list === null ? <p role="status" className={s.help}>Cargando equipo…</p> : list.length === 0 && (operators || invites.length === 0) ? (
-          <div className={s.card}><p className={s.help}>{operators ? "Todavía no hay operadores. Crea el primero con el formulario." : phoneSignIn ? "Todavía no hay repartidores. Invita al primero con el formulario." : "Todavía no hay repartidores. Registra el primero con el formulario."}</p></div>
+        {full && limit && (
+          <section className={`${s.card} ${s.limitCard}`} aria-labelledby="team-limit-title">
+            <h2 id="team-limit-title" className={s.cardTitle}>Llegaste al límite de tu plan</h2>
+            <p className={s.help}>Tu plan {limit.planName} permite hasta {limit.max} repartidores y ya tienes {limit.used}, contando las invitaciones. Los que trabajan hoy siguen trabajando. {isAdmin && !bigger ? "Ya tienes el plan más grande: escríbenos para sumar más repartidores." : "Para invitar a otro, cambia a un plan más grande."}</p>
+            {isAdmin && onPlan ? (bigger && <div><button type="button" className={a.dark} onClick={onPlan}>{`Cambiar a ${bigger.name}, ${formatMoney(bigger.monthlyPrice)} al mes`}</button></div>) : <p className={s.help}>Pide a un administrador que cambie el plan.</p>}
+          </section>
+        )}
+        {list === null ? !error && <p role="status" className={s.help}>Cargando equipo…</p> : list.length === 0 && (operators || invites.length === 0) ? (
+          <div className={s.card}><p className={s.help}>{operators ? "Todavía no hay nadie más. Agrega a la primera persona." : `Todavía no hay repartidores. Empieza con «${adding}».`}</p></div>
         ) : (
-          <div className={s.tableWrap}>
-            <table className={s.table}>
+          <div className={m.tableCard}>
+            <table className={m.table} data-drivers={!operators || undefined}>
               <thead>
-                <tr><th>Persona</th><th>{operators ? "Rol" : "Pago por envío"}</th>{!operators && <th>Cuenta para depósitos</th>}<th>Estado</th><th><span className="sr-only">Acciones</span></th></tr>
+                <tr><th scope="col">Persona</th><th scope="col">{operators ? "Rol" : "Pago por envío"}</th>{!operators && <th scope="col">Cuenta para depósitos</th>}<th scope="col">Estado</th><th scope="col"><span className="sr-only">Acciones</span></th></tr>
               </thead>
               <tbody>
                 {operators ? users!.map((u) => {
@@ -205,27 +230,26 @@ export default function AdminTeam({ tab, isAdmin, currentUserId, onPlan }: { tab
                   return (
                     <tr key={u.id}>
                       <td>
-                        <div className={s.row} style={{ flexWrap: "nowrap" }}>
-                          <span className={s.avatar} aria-hidden="true">{initials(u.displayName)}</span>
+                        <div className={m.person}>
+                          <span className={m.avatar} aria-hidden="true">{initials(u.displayName)}</span>
                           <div>
                             <p className={`${s.itemName} ${u.status === "ACTIVE" ? "" : s.itemMuted}`}>{u.displayName}</p>
-                            <p className={s.help}>{[u.userCode, me ? "es tu cuenta" : u.phone].filter(Boolean).join(", ")}</p>
+                            <p className={`${s.help} ${m.wide}`}>{[u.userCode, me ? "es tu cuenta" : u.phone].filter(Boolean).join(", ")}</p>
+                            <p className={`${s.help} ${m.narrow}`}>{[roleLabel(u.role), u.userCode, me ? "tu cuenta" : ""].filter(Boolean).join(", ")}</p>
                           </div>
                         </div>
                       </td>
-                      <td>{roleLabel(u.role)}</td>
-                      <td>
-                        <span className={`${s.chip} ${u.status === "ACTIVE" ? s.chipOk : s.chipMuted}`}>{u.status === "ACTIVE" ? "Activo" : "Inactivo"}</span>
+                      <td data-role>{roleLabel(u.role)}</td>
+                      <td data-state data-on={u.status === "ACTIVE" && !u.passwordChangeRequired || undefined}>
+                        <span className={`${s.chip} ${u.status === "ACTIVE" ? s.chipOk : s.chipMuted}`}>{u.status === "ACTIVE" ? "Con acceso" : "Sin acceso"}</span>
                         {u.passwordChangeRequired && <span className={`${s.chip} ${s.chipMuted}`} style={{ marginLeft: 6 }}>Clave temporal</span>}
                       </td>
                       <td>
                         {!me && (
                           <div className={s.rowActions}>
-                            <button type="button" className={s.btn} disabled={busy} aria-label={`Nueva clave para ${u.displayName}`} onClick={() => {
-                              if (!window.confirm(`¿Generar una clave nueva para ${u.displayName}? La anterior deja de servir.`)) return;
-                              void run(async () => { const r = await resetStaffCredentials(u.id); setCredentials({ name: u.displayName, code: r.credentials.userCode, password: r.credentials.temporaryPassword }); });
-                            }}>Nueva clave</button>
+                            <button type="button" className={`${a.button} ${m.wideAction}`} disabled={busy} aria-label={`Nueva clave para ${u.displayName}`} onClick={() => newUserKey(u)}>Nueva clave</button>
                             <RowMenu label={`Más acciones de ${u.displayName}`} items={[
+                              { label: "Nueva clave", icon: "history", disabled: busy, onSelect: () => newUserKey(u) },
                               { label: u.status === "ACTIVE" ? "Desactivar" : "Activar", icon: u.status === "ACTIVE" ? "eyeOff" : "eye", danger: u.status === "ACTIVE", disabled: busy, onSelect: () => void run(async () => { await updateStaffUserStatus(u.id, u.status === "ACTIVE" ? "INACTIVE" : "ACTIVE"); }) },
                             ]} />
                           </div>
@@ -236,30 +260,30 @@ export default function AdminTeam({ tab, isAdmin, currentUserId, onPlan }: { tab
                 }) : drivers!.map((d) => (
                   <tr key={d.id}>
                     <td>
-                      <div className={s.row} style={{ flexWrap: "nowrap" }}>
-                        <span className={s.avatar} aria-hidden="true">{initials(d.displayName)}</span>
+                      <div className={m.person}>
+                        <span className={m.avatar} aria-hidden="true">{initials(d.displayName)}</span>
                         <div>
                           <p className={`${s.itemName} ${d.status === "ACTIVE" ? "" : s.itemMuted}`}>{d.displayName}</p>
                           <p className={s.help}>{phoneSignIn ? phoneText(d.phone) : [d.code, d.phone, d.vehiclePlate ? `placa ${d.vehiclePlate}` : ""].filter(Boolean).join(", ")}</p>
                         </div>
                       </div>
                     </td>
-                    <td>{payRule(d)}</td>
-                    <td>
+                    <td data-label="Pago">{payRule(d)}</td>
+                    <td data-label="Cuenta">
                       <span className={`${s.chip} ${d.depositAccount === "CONFIRMED" ? s.chipOk : s.chipMuted}`}>
                         {d.depositAccount === "CONFIRMED" ? "Verificada" : d.depositAccount === "PENDING" ? "En revisión" : d.depositAccount === "CORRECTION" ? "Por corregir" : "Sin registrar"}
                       </span>
                     </td>
-                    <td>
+                    <td data-label="Estado">
                       <span className={`${s.chip} ${d.status !== "ACTIVE" ? s.chipMuted : d.activeAssignments > 0 ? s.chipBusy : s.chipOk}`}>
-                        {d.status !== "ACTIVE" ? "Inactivo" : d.activeAssignments > 0 ? "En entrega" : "Disponible"}
+                        {d.status !== "ACTIVE" ? "Sin acceso" : d.activeAssignments > 0 ? "En entrega" : "Disponible"}
                       </span>
                       {d.passwordChangeRequired && <span className={`${s.chip} ${s.chipMuted}`} style={{ marginLeft: 6 }}>Clave temporal</span>}
                     </td>
                     <td>
                       {phoneSignIn ? (
                         <div className={s.rowActions}>
-                          <button type="button" className={s.btn} disabled={busy || (d.status === "ACTIVE" && d.activeAssignments > 0)} aria-label={`${d.status === "ACTIVE" ? "Retirar de la flota a" : "Volver a activar a"} ${d.displayName}`} onClick={() => {
+                          <button type="button" className={a.button} disabled={busy || (d.status === "ACTIVE" && d.activeAssignments > 0)} aria-label={`${d.status === "ACTIVE" ? "Retirar de la flota a" : "Volver a activar a"} ${d.displayName}`} onClick={() => {
                             if (d.status === "ACTIVE" && !window.confirm(`¿Retirar a ${d.displayName} de tu flota? Deja de recibir tus envíos; puede seguir con otras flotas.`)) return;
                             void run(async () => { await updateDeliveryAdminDriverStatus(d.id, d.status === "ACTIVE" ? "INACTIVE" : "ACTIVE"); });
                           }}>{d.status === "ACTIVE" ? "Retirar" : "Activar"}</button>
@@ -273,7 +297,7 @@ export default function AdminTeam({ tab, isAdmin, currentUserId, onPlan }: { tab
                         </div>
                       ) : (
                       <div className={s.rowActions}>
-                        <button type="button" className={s.btn} disabled={busy} aria-label={`Nueva clave para ${d.displayName}`} onClick={() => {
+                        <button type="button" className={a.button} disabled={busy} aria-label={`Nueva clave para ${d.displayName}`} onClick={() => {
                           if (!window.confirm(`¿Generar una clave nueva para ${d.displayName}? Su sesión en el celular se cierra.`)) return;
                           void run(async () => { const r = await resetDeliveryAdminDriverCredentials(d.id); setCredentials({ name: d.displayName, code: r.credentials.driverCode, password: r.credentials.temporaryPassword }); });
                         }}>Nueva clave</button>
@@ -289,20 +313,20 @@ export default function AdminTeam({ tab, isAdmin, currentUserId, onPlan }: { tab
                 {!operators && invites.map((i) => (
                   <tr key={`invite-${i.id}`}>
                     <td>
-                      <div className={s.row} style={{ flexWrap: "nowrap" }}>
-                        <span className={s.avatar} aria-hidden="true">{initials(i.displayName)}</span>
+                      <div className={m.person}>
+                        <span className={m.avatar} aria-hidden="true">{initials(i.displayName)}</span>
                         <div>
                           <p className={s.itemName}>{i.displayName}</p>
                           <p className={s.help}>{phoneText(i.phone)}</p>
                         </div>
                       </div>
                     </td>
-                    <td>{payRule(i)}</td>
-                    <td><span className={`${s.chip} ${s.chipMuted}`}>Sin registrar</span></td>
-                    <td><span className={`${s.chip} ${s.chipMuted}`}>Invitado</span></td>
+                    <td data-label="Pago">{payRule(i)}</td>
+                    <td data-label="Cuenta"><span className={`${s.chip} ${s.chipMuted}`}>Sin registrar</span></td>
+                    <td data-label="Estado"><span className={`${s.chip} ${s.chipMuted}`}>Invitado</span></td>
                     <td>
                       <div className={s.rowActions}>
-                        <button type="button" className={s.btn} disabled={busy} aria-label={`Reenviar la invitación a ${i.displayName}`} onClick={() => void run(async () => { await resendDriverInvitation(i.id); setNotice(`Reenviamos la invitación a ${i.displayName}.`); })}>Reenviar</button>
+                        <button type="button" className={a.button} disabled={busy} aria-label={`Reenviar la invitación a ${i.displayName}`} onClick={() => void run(async () => { await resendDriverInvitation(i.id); setNotice(`Reenviamos la invitación a ${i.displayName}.`); })}>Reenviar</button>
                         <RowMenu label={`Más acciones de la invitación a ${i.displayName}`} items={[
                           { label: "Cancelar invitación", icon: "eyeOff", danger: true, disabled: busy, onSelect: () => { if (!window.confirm(`¿Cancelar la invitación a ${i.displayName}? Ya no podrá aceptarla.`)) return; void run(async () => { await cancelDriverInvitation(i.id); }); } },
                         ]} />
@@ -314,43 +338,39 @@ export default function AdminTeam({ tab, isAdmin, currentUserId, onPlan }: { tab
             </table>
           </div>
         )}
+        {(operators || !phoneSignIn) && <p className={s.help}><span className={m.wide}>Nueva clave genera una clave temporal y la anterior deja de servir.</span><span className={m.narrow}>En los tres puntos de cada persona puedes darle una clave nueva o desactivarla.</span></p>}
       </div>
 
-      {full && limit ? (
-        <section className={`${s.card} ${s.limitCard}`} aria-labelledby="team-limit-title">
-          <h2 id="team-limit-title" className={s.cardTitle}>Llegaste al límite de tu plan</h2>
-          <p className={s.help}>Tu plan {limit.planName} permite hasta {limit.max} repartidores y ya tienes {limit.used}, contando las invitaciones. Los que trabajan hoy siguen trabajando. {isAdmin && !bigger ? "Ya tienes el plan más grande: escríbenos para sumar más repartidores." : "Para invitar a otro, cambia a un plan más grande."}</p>
-          {isAdmin && onPlan ? (bigger && (
-            <button type="button" className={`${s.btnPrimary} ${s.limitButton}`} onClick={onPlan}>
-              {`Cambiar a ${bigger.name}, ${formatMoney(bigger.monthlyPrice)} al mes`}
-            </button>
-          )) : <p className={s.help}>Pide a un administrador que cambie el plan.</p>}
-        </section>
-      ) : (
-      <form className={s.card} aria-labelledby="team-form-title" onSubmit={(e) => void submit(e)} style={{ gap: 12 }}>
-        <div className={s.cardHead}>
-          <h2 id="team-form-title" className={s.cardTitle}>{operators ? "Nuevo operador" : editing ? `Editar ${editing.displayName}` : inviting ? "Invitar repartidor" : "Nuevo repartidor"}</h2>
-          <p className={s.help}>{operators ? "Le damos un usuario y una clave temporal. La cambia al entrar por primera vez." : editing ? "Actualiza sus datos y su vehículo." : inviting ? "Le llega una invitación en la app de repartidor. Ingresa con su celular y un código por SMS, sin contraseña. Puede trabajar también con otras flotas, con un envío a la vez." : "Entra a la app de repartidor con su código y una clave temporal. Registra su cuenta para depósitos desde la app."}</p>
-        </div>
-        <fieldset disabled={busy} style={{ border: 0, margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 12 }}>
-          {inviting && <label className={s.label}>Celular<input className={s.input} required inputMode="tel" autoComplete="off" placeholder="Ej.: 70012345" value={form.phone} onChange={set("phone")} /></label>}
-          <label className={s.label}>Nombre<input className={s.input} required autoComplete="off" value={form.firstName} onChange={set("firstName")} /></label>
-          <label className={s.label}>Apellido<input className={s.input} required autoComplete="off" value={form.lastName} onChange={set("lastName")} /></label>
-          {!inviting && <>
-          <label className={s.label}>Carnet de identidad{operators ? " (opcional)" : ""}<input className={s.input} required={!operators} placeholder="Ej.: 7654321" value={form.identityDocument} onChange={set("identityDocument")} /></label>
-          <label className={s.label}>Teléfono{operators ? " (opcional)" : ""}<input className={s.input} required={!operators} inputMode="tel" placeholder="Ej.: 70012345" value={form.phone} onChange={set("phone")} /></label>
-          <label className={s.label}>Correo (opcional)<input className={s.input} type="email" placeholder="nombre@correo.com" value={form.email} onChange={set("email")} /></label>
-          </>}
-          {operators ? (
-            <>
-              <label className={s.label}>Rol
-                <select className={s.input} value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value as StaffRole }))}>
-                  {ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-                </select>
-              </label>
-              <p className={s.help}>Caja cobra y entrega pedidos. Cocina solo ve el tablero de preparación.</p>
-            </>
-          ) : (
+      {open && (
+        <AdminPanel title={editing ? `Editar ${editing.displayName}` : adding} busy={busy} onClose={reset}
+          detail={operators ? "Le damos un usuario y una clave temporal. La cambia al entrar por primera vez." : editing ? "Actualiza sus datos y su vehículo." : inviting ? "Le llega una invitación en la app de repartidor. Ingresa con su celular y un código por SMS, sin contraseña. Puede trabajar también con otras flotas, con un envío a la vez." : "Entra a la app de repartidor con su código y una clave temporal. Registra su cuenta para depósitos desde la app."}
+          actions={<>
+            <button type="button" className={a.button} disabled={busy} onClick={reset}>Cancelar</button>
+            <button type="submit" form="team-form" className={a.dark} disabled={busy} aria-busy={busy}>{busy ? "Guardando…" : operators ? "Crear usuario" : editing ? "Guardar datos" : inviting ? "Enviar invitación" : "Crear repartidor"}</button>
+          </>}>
+          <form id="team-form" className={a.stack} onSubmit={(e) => void submit(e)}>
+            <fieldset disabled={busy} className={a.roles} style={{ gap: 16 }}>
+              {inviting && <label className={s.label}>Celular<input className={s.input} data-first required inputMode="tel" autoComplete="off" placeholder="Ej.: 70012345" value={form.phone} onChange={set("phone")} /></label>}
+              <div className={a.pair}>
+                <label className={s.label}>Nombre<input className={s.input} data-first={inviting ? undefined : ""} required autoComplete="off" value={form.firstName} onChange={set("firstName")} /></label>
+                <label className={s.label}>Apellido<input className={s.input} required autoComplete="off" value={form.lastName} onChange={set("lastName")} /></label>
+              </div>
+              {operators && (
+                <fieldset className={a.roles}>
+                  <legend>Qué va a hacer</legend>
+                  {roles.map((r) => (
+                    <label key={r.value} className={a.role}><input type="radio" name="role" value={r.value} checked={form.role === r.value} onChange={() => setForm((f) => ({ ...f, role: r.value }))} /><span><strong>{r.label}</strong><small>{r.detail}</small></span></label>
+                  ))}
+                </fieldset>
+              )}
+              {!inviting && <>
+                <div className={a.pair}>
+                  <label className={s.label}>Teléfono{operators ? " (opcional)" : ""}<input className={s.input} required={!operators} inputMode="tel" placeholder="Ej.: 70012345" value={form.phone} onChange={set("phone")} /></label>
+                  <label className={s.label}>Carnet{operators ? " (opcional)" : ""}<input className={s.input} required={!operators} placeholder="Ej.: 7654321" value={form.identityDocument} onChange={set("identityDocument")} /></label>
+                </div>
+                <label className={s.label}>Correo (opcional)<input className={s.input} type="email" placeholder="nombre@correo.com" value={form.email} onChange={set("email")} /></label>
+              </>}
+              {!operators && (
             <>
               {!inviting && <label className={s.label}>Placa del vehículo<input className={s.input} required placeholder="Ej.: 2345-ABC" value={form.vehiclePlate} onChange={set("vehiclePlate")} /></label>}
               <label className={s.label}>Pago por envío
@@ -365,16 +385,12 @@ export default function AdminTeam({ tab, isAdmin, currentUserId, onPlan }: { tab
               )}
               <p className={s.help}>FastPay le deposita esto cada día por los envíos entregados de pedidos con QR. Sale de tu saldo.</p>
             </>
-          )}
-        </fieldset>
-        <div className={s.end}>
-          {editing && <button type="button" className={s.btn} disabled={busy} onClick={reset}>Cancelar</button>}
-          <button type="submit" className={s.btnPrimary} disabled={busy} style={editing ? undefined : { width: "100%" }}>
-            {busy ? "Guardando…" : operators ? "Crear operador" : editing ? "Guardar datos" : inviting ? "Enviar invitación" : "Crear repartidor"}
-          </button>
-        </div>
-      </form>
+              )}
+            </fieldset>
+            {failure}
+          </form>
+        </AdminPanel>
       )}
-    </div>
+    </>
   );
 }
