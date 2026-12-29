@@ -310,26 +310,11 @@ export class DeliveryOpsService {
                 and db.status = 'ENABLED'
                 and drv.status = 'ACTIVE'
 
-                and not exists (
-                  select 1
-
-                  from public.delivery_assignments busy
-
-                  where busy.tenant_id = db.tenant_id
-                    and busy.branch_id = db.branch_id
-                    and busy.driver_id = drv.id
-                    and busy.delivery_id <> $4::uuid
-                    and busy.status in (
-                      'ASSIGNED',
-                      'ACCEPTED'
-                    )
-                )
-
               limit 1
 
               for update of db
             `,
-        [branch.tenant_id, branch.branch_id, driverId, delivery.id],
+        [branch.tenant_id, branch.branch_id, driverId],
       );
 
       const driver = driverResult.rows[0];
@@ -339,6 +324,25 @@ export class DeliveryOpsService {
           'Driver is not active and enabled for this branch',
         );
       }
+
+      // One delivery at a time, in any branch. The person is locked first (as the trigger on
+      // delivery_assignments does) and asked after, so that an assignment made meanwhile is seen.
+      await client.query(
+        `select 1 from public.delivery_driver_people p
+           join public.delivery_drivers drv on drv.person_id = p.id
+          where drv.id = $1::uuid for update of p`,
+        [driver.id],
+      );
+      const busy = await client.query(
+        `select 1 from public.delivery_assignments
+          where tenant_id = $1::uuid and driver_id = $2::uuid and delivery_id <> $3::uuid
+            and status in ('ASSIGNED', 'ACCEPTED') limit 1`,
+        [branch.tenant_id, driver.id, delivery.id],
+      );
+      if (busy.rowCount)
+        throw new ConflictException(
+          'Este repartidor ya lleva otro pedido. Elige otro o espera a que termine.',
+        );
 
       // ----------------------------------------------------
       // Calculate next immutable history number while the
