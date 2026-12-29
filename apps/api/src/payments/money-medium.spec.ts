@@ -259,3 +259,48 @@ describe('review of a deposit account', () => {
     },
   );
 });
+
+describe('saving the QR the bank created', () => {
+  it('locks the order before the payment, as the callback and the cash do', async () => {
+    const now = new Date(Date.now() + 600_000);
+    const d = database((sql) => {
+      if (sql.includes('for update of o')) return [order];
+      if (sql.includes("'VERIFIED' as ok")) return [{ ok: true }];
+      if (sql.includes('as bank_busy'))
+        return [
+          {
+            id: 'qr',
+            method: 'QR',
+            provider: 'BCP_QR',
+            status: 'CREATED',
+            provider_payment_id: null,
+            expires_at: now,
+            amount: '60.00',
+            bank_busy: false,
+          },
+        ];
+      if (sql.includes('provider_payment_id = $2'))
+        return [{ id: 'qr', status: 'AWAITING_CONFIRMATION' }];
+      return [];
+    });
+    const bank = {
+      name: 'BCP_QR',
+      createQrPayment: () =>
+        Promise.resolve({ providerPaymentId: '9', expiresAt: now }),
+    };
+    const service = new PaymentsService(
+      d.db,
+      { get: () => 'BCP_QR' } as unknown as ConfigService,
+      {} as never,
+      bank as unknown as BcpQrProvider,
+      {} as never,
+      {} as never,
+      {} as never,
+    );
+    await service.createQrPayment(ID);
+    const at = (part: string) => d.calls.findIndex((c) => c.sql.includes(part));
+    const locked = at('select 1 from public.orders where id = $1::uuid for up');
+    expect(locked).toBeGreaterThan(-1);
+    expect(locked).toBeLessThan(at('provider_payment_id = $2'));
+  });
+});
