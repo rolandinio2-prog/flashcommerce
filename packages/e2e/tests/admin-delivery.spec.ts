@@ -45,7 +45,8 @@ test('admin delivery: create, validate, edit and delete a zone', async ({ page, 
 
     await form.getByLabel('Hasta (min)').fill('40');
     await form.getByRole('button', { name: 'Guardar zona' }).click();
-    const row = page.getByRole('listitem').filter({ hasText: name });
+    // The map legend also lists the zone, so the row is the one with its actions.
+    const row = page.getByRole('listitem').filter({ has: page.getByRole('button', { name: `Más acciones de la zona ${name}` }) });
     await expect(row).toContainText('Hasta 1.5 km', { timeout: 15_000 });
     await expect(row).toContainText('Bs 7');
     await expect(row).toContainText('20 a 40 min');
