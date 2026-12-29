@@ -136,7 +136,7 @@ export function OpsStoreDeliveryNotice({ order }: { order: Order }) {
 }
 
 /** The two actions of an order on the way with the store's delivery (S0bhFh). */
-export function OpsStoreDeliveryActions({ order, canAct, onEdit, onDelivered }: { order: Order; canAct: boolean; onEdit: () => void; onDelivered: () => void }) {
+export function OpsStoreDeliveryActions({ order, canAct, compact, onEdit, onDelivered }: { order: Order; canAct: boolean; /** Only «Marcar como entregado», for the card. */ compact?: boolean; onEdit: () => void; onDelivered: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const delivered = async () => {
@@ -148,8 +148,8 @@ export function OpsStoreDeliveryActions({ order, canAct, onEdit, onDelivered }: 
   return (
     <>
       {error && <p role="alert" className={s.error}>{error}</p>}
-      <div className={s.actions}>
-        <button type="button" className={s.secondary} disabled={busy || !canAct} onClick={onEdit}>Cambiar datos del envío</button>
+      <div className={compact ? s.single : s.actions}>
+        {!compact && <button type="button" className={s.secondary} disabled={busy || !canAct} onClick={onEdit}>Cambiar datos del envío</button>}
         <button type="button" className={s.primary} disabled={busy || !canAct} onClick={() => void delivered()}>{busy ? "Guardando…" : "Marcar como entregado"}</button>
       </div>
     </>

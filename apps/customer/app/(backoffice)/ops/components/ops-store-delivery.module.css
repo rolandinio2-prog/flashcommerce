@@ -16,6 +16,7 @@
 .onTheWayTitle { font-size: 15px; font-weight: 600; color: var(--ok); }
 .onTheWay a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--tinta); }
 .actions { margin-top: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.single { display: grid; }
 .secondary, .primary { min-height: 52px; padding: 0 8px; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .secondary { border: 1px solid var(--linea); background: var(--blanco); color: var(--tinta); }
 .primary { border: 0; background: var(--primario); color: var(--blanco); }

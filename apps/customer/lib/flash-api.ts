@@ -1434,6 +1434,9 @@ export interface OperationalOrderItem {
   quantity: number;
   unitPrice: number;
   lineTotal: number;
+  /** T7: photo and size («Talla M») of the product today; missing on an older API. */
+  imageUrl?: string | null;
+  variant?: string | null;
 }
 
 export interface OperationalTableSession {
@@ -1458,6 +1461,8 @@ export interface OperationalOrder {
   orderOrigin: OrderOrigin;
   currency: string;
   total: number;
+  deliveryFee?: number;
+  discountTotal?: number;
 
   fulfillment: FlashOrderFulfillment;
 
@@ -2273,6 +2278,8 @@ export interface OperationsCapabilities {
   version: 'operations.access.v1';
   tenantCode: string;
   branchCode: string;
+  /** T7: names, logo and colour of the business; missing on an older API. */
+  store?: { name: string; branchName: string; logoUrl: string | null; brandColor: string | null } | null;
   permissions: string[];
   orderStatuses: string[];
   /** Contracted products (COMMERCE, DELIVERY); missing on an older API. */
