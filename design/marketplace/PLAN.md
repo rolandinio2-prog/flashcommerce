@@ -283,3 +283,35 @@ Fotos (`design/marketplace/santa-cruz/`), todas de Parallelepiped09 en Wikimedia
 - `marketplace-home.tsx`, `marketplace-shared.tsx`, `public/images/santa-cruz` (WebP). El celular carga solo su foto de portada.
 - La barra de computadora (marca con ícono, «Comprando en Santa Cruz») queda igual en todas las páginas del marketplace.
 - Desvío: «Créditos de las fotos» es un desplegable del pie, no una página aparte.
+
+## Lote M7 Cada tienda en su dirección (2026-12-29), aprobado por el usuario
+Pedido del usuario: desde la portada se entra a la dirección propia de la tienda, y los pedidos pertenecen a cada tienda, no al marketplace. Reemplaza la decisión del 2026-12-14 («Ingresar» pasa a ser «Mis pedidos», lote M3).
+
+| Pantalla | Archivo | Computadora | Celular |
+|---|---|---|---|
+| Inicio sin «Mis pedidos» | `fastpay-marketplace.pen` | b4s4J | wbCXi |
+| Tienda con «Volver a FastPay» | `fastpay-web.pen`, página «T4 Tienda y prenda» | Uthhx | G1dtl |
+
+Reglas:
+- **Enlaces a la tienda:** tarjetas, búsqueda y productos abren el subdominio de la tienda. Sin subdominio, el enlace actual.
+- **Sin «Mis pedidos» en el marketplace:** se quita de la barra en todas las páginas, de la barra del celular (queda Inicio, Buscar, En vivo) y de «Mi cuenta». `/tiendas/pedidos` lleva al inicio. alsdC, JrvCQ, z0oWK y cL6rA quedan retiradas.
+- **La tienda conserva «Mis pedidos»** y la recuperación con número y código.
+- **«Volver a FastPay»** se muestra en el subdominio y en la ruta actual. No se muestra al pedir con el QR de una mesa ni en el dominio propio de un negocio.
+- **Chat de la portada:** responde sobre FastPay; para un pedido, indica buscarlo en la tienda donde se compró.
+- **Cada subdominio muestra solo su tienda;** los enlaces a otros negocios o a la lista van a FastPay.
+- **La app instalada** conserva la dirección actual, porque los avisos solo funcionan ahí.
+- Los QR y enlaces `/tienda/...` ya compartidos siguen funcionando.
+- Efecto conocido: el navegador guarda pedidos y carrito por dirección. Los anteriores se ven con el enlace de seguimiento, el enlace antiguo de la tienda o el código de recuperación.
+
+### Notas de validación M7 (2026-12-29): APROBADO CON OBSERVACIONES
+- Corregido: «Mis pedidos» quitado de la barra de TBrxg y mcas7; pantallas retiradas marcadas; este plan.
+- Decisión del usuario: el pie de la portada dice «Tus pedidos están en la tienda donde compraste.» (vzIb3, ZnvOk).
+
+### Paso a código M7 (rama feat/store-own-address)
+- `store-host.ts` (`storeOrigin`, `fastPayOrigin`), `store-address.ts` y `tiendas/layout.tsx`: en la dirección de una tienda, `/tiendas` y las rutas de otra tienda continúan en FastPay.
+- `marketplace-shared.tsx` (`storeHref`, `resultHref`): con varias sucursales el enlace lleva `?branch=`; un producto lleva `?producto=`.
+- «Volver a FastPay» también reemplaza la flecha en los otros estilos de tienda (Vitrina, Mostrador, Libreta).
+- En el celular, «Volver a FastPay» no queda fija: al bajar solo se queda el buscador.
+- Pendiente: los vivos y las subastas del marketplace siguen en la dirección de FastPay (`/live/...`), igual que los enlaces y QR de Ops.
+- Validador sobre el código: RECHAZADO y corregido. Había 8 px libres entre el buscador fijo y las categorías en el celular; la frase del pie medía 15 px en computadora (ahora 14) y la flecha no era la del diseño. Medido después en 360, 390, 800, 1024 y 1440: sin hueco.
+- Sin revisar en pantalla: estilos Mostrador y Libreta, QR de mesa, dominio propio y app instalada.

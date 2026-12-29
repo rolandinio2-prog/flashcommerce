@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { storePath } from "../../../lib/store-wording";
 
 import {
   getMarketplaceStores,
@@ -13,29 +12,20 @@ import {
 import { formatMoney } from '../../../lib/money';
 import { Icon as FpIcon, type IconName } from './fp-icons';
 import MarketplaceHome from './marketplace-home';
-import { orderLabel, isFinished, useSavedOrders, type SavedOrder } from './saved-orders';
+import { resultHref, storeHref } from './marketplace-shared';
 import s from './store-directory.module.css';
 
-/* Design v3 (design/app/fastpay-app.pen): Inicio EV2df, Buscar vz2My, Mis pedidos t1cYg. */
+/* Design v3 (design/app/fastpay-app.pen): Inicio EV2df, Buscar vz2My. */
 
 const CATEGORY_LABELS: Record<BusinessCategory, string> = {
   COMIDA: 'Comida', MERCADO: 'Mercado', FARMACIA: 'Farmacia', ROPA: 'Ropa',
   TECNOLOGIA: 'Tecnología', HOGAR: 'Hogar', BELLEZA: 'Belleza', OTROS: 'Otros',
 };
 
-type View = 'inicio' | 'buscar' | 'vivo' | 'pedidos';
+type View = 'inicio' | 'buscar' | 'vivo';
 type ResultKind = 'todo' | 'tiendas' | 'productos';
 
 const money = formatMoney;
-
-/** Where a store opens: its only branch's catalog, or the branch picker. */
-function storeHref(store: MarketplaceStore) {
-  const open = store.branches.filter((b) => b.open);
-  const pool = open.length ? open : store.branches;
-  return pool.length === 1
-    ? storePath(store.category, store.code, pool[0].code)
-    : storePath(store.category, store.code);
-}
 
 /** Store row facts from its open branches: best delivery time, cheapest delivery, smallest minimum. */
 function storeFacts(store: MarketplaceStore) {
@@ -60,8 +50,8 @@ function Icon({ name, className = s.icon }: { name: IconName; className?: string
   return <FpIcon name={name} className={className} />;
 }
 
-function Fact({ icon, children, tone }: { icon: IconName; children: ReactNode; tone?: 'ok' }) {
-  return <span className={`${s.fact} ${tone === 'ok' ? s.factOk : ''}`}><Icon name={icon} className={s.factIcon} />{children}</span>;
+function Fact({ icon, children }: { icon: IconName; children: ReactNode }) {
+  return <span className={s.fact}><Icon name={icon} className={s.factIcon} />{children}</span>;
 }
 
 /** "Mr. Pollo" → "MP", "Boutique Lisbeth" → "BL", "Fénix" → "FE". */
@@ -70,10 +60,9 @@ function initials(name: string) {
   return (words.length > 1 ? words[0][0] + words[1][0] : words[0]?.slice(0, 2) ?? '').toUpperCase();
 }
 
-function StoreMark({ name, logoUrl, small }: { name: string; logoUrl: string | null; small?: boolean }) {
-  const cls = small ? s.logoSmall : s.logo;
+function StoreMark({ name, logoUrl }: { name: string; logoUrl: string | null }) {
   // eslint-disable-next-line @next/next/no-img-element -- business logo served by the API
-  return logoUrl ? <img src={logoUrl} alt="" width={56} height={56} className={cls} /> : <span aria-hidden="true" className={`${cls} ${s.logoText}`}>{initials(name)}</span>;
+  return logoUrl ? <img src={logoUrl} alt="" width={56} height={56} className={s.logo} /> : <span aria-hidden="true" className={`${s.logo} ${s.logoText}`}>{initials(name)}</span>;
 }
 
 function StoreRow({ store }: { store: MarketplaceStore }) {
@@ -96,19 +85,6 @@ function StoreRow({ store }: { store: MarketplaceStore }) {
   );
 }
 
-/** The order in progress, only in «Pedidos»: the home is public and never shows an order. */
-function CurrentOrder({ order, store }: { order: SavedOrder; store: string }) {
-  const href = `/track/${encodeURIComponent(order.trackingToken)}`;
-  return (
-    <section className={s.bandCompact} aria-label="Pedido en curso">
-      <p className={s.bandMeta}>Pedido #{order.orderNumber} de {store}</p>
-      <p className={s.bandStatusSmall}>{orderLabel(order)}</p>
-      <p className={s.bandLine}>Total {money(order.total, order.currency)}</p>
-      <a className={s.bandButton} href={href}>Ver seguimiento<Icon name="chevron" className={s.factIcon} /></a>
-    </section>
-  );
-}
-
 export default function StoreDirectory() {
   const [view, setView] = useState<View>('inicio');
   const [stores, setStores] = useState<MarketplaceStore[] | null>(null);
@@ -119,8 +95,6 @@ export default function StoreDirectory() {
   const [results, setResults] = useState<MarketplaceSearch | null>(null);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState('');
-  const { orders: saved, failed: ordersFailed, checkedAt, retry: retryOrders } = useSavedOrders({ onlyOpen: true });
-  const orders = saved ?? [];
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -148,12 +122,7 @@ export default function StoreDirectory() {
 
   const byCode = useMemo(() => new Map((stores ?? []).map((st) => [st.code, st])), [stores]);
   const live = stores?.filter((st) => st.liveNow) ?? [];
-  // An order placed in the last 12 hours that is not finished yet.
-  const current = orders.find((o) => !o.missing && !isFinished(o) && checkedAt - Date.parse(o.createdAt) < 12 * 3600_000);
-  const past = orders.filter((o) => o !== current);
   const showingSearch = term.length >= 2;
-  const storeName = (order: SavedOrder) => byCode.get(order.tenant)?.name ?? order.tenantName ?? order.tenant;
-
   function go(next: View) {
     setView(next);
     window.scrollTo({ top: 0 });
@@ -184,7 +153,7 @@ export default function StoreDirectory() {
 
   const nav = (
     <nav className={s.nav} aria-label="Navegación principal">
-      {([['inicio', 'Inicio', 'home'], ['buscar', 'Buscar', 'search'], ['vivo', 'En vivo', 'live'], ['pedidos', 'Pedidos', 'orders']] as const).map(([v, label, icon]) => (
+      {([['inicio', 'Inicio', 'home'], ['buscar', 'Buscar', 'search'], ['vivo', 'En vivo', 'live']] as const).map(([v, label, icon]) => (
         <button key={v} type="button" className={s.navBtn} aria-current={view === v ? 'page' : undefined} onClick={() => go(v)}>
           <Icon name={icon} className={s.navIcon} />
           {label}
@@ -208,7 +177,7 @@ export default function StoreDirectory() {
   }
 
   return (
-    <div className={`${s.app} ${view === 'pedidos' ? s.appGray : ''}`}>
+    <div className={s.app}>
       <div className={s.wrap}>
         {searching_ ? (
           <header className={s.top}>
@@ -217,62 +186,11 @@ export default function StoreDirectory() {
           </header>
         ) : (
           <header className={s.top}>
-            <h1 className={s.title}>{view === 'pedidos' ? 'Mis pedidos' : 'En vivo ahora'}</h1>
+            <h1 className={s.title}>En vivo ahora</h1>
           </header>
         )}
 
-        {view === 'pedidos' ? (
-          <>
-            {current && (
-              <section className={s.section} aria-labelledby="current-title">
-                <h2 id="current-title" className={s.sectionTitle}>En curso</h2>
-                <CurrentOrder order={current} store={storeName(current)} />
-              </section>
-            )}
-            <section className={s.section} aria-labelledby="orders-title">
-              <h2 id="orders-title" className={s.sectionTitle}>{current ? 'Anteriores' : 'Tus pedidos'}</h2>
-              {ordersFailed && orders.length > 0 && (
-                <div role="alert" className={s.error}>
-                  <p>No pudimos actualizar el estado de tus pedidos. Revisa tu conexión y vuelve a intentarlo.</p>
-                  <button type="button" className={s.emptyAction} onClick={retryOrders}>Reintentar</button>
-                </div>
-              )}
-              {saved && !orders.length && (
-                <div className={s.empty}>
-                  <p className={s.rowSub}>Todavía no hiciste pedidos desde este teléfono.</p>
-                  <button type="button" className={s.emptyAction} onClick={() => go('inicio')}>Ver tiendas</button>
-                </div>
-              )}
-              {past.length > 0 && (
-                <ul className={s.box}>
-                  {past.map((o) => {
-                    const st = byCode.get(o.tenant);
-                    const cancelled = o.missing || o.status === 'CANCELLED';
-                    const name = storeName(o);
-                    return (
-                      <li key={o.trackingToken}>
-                        {/* Without href it is plain text: the order no longer exists. */}
-                        <a className={s.pastOrder} href={o.missing ? undefined : `/track/${encodeURIComponent(o.trackingToken)}`}>
-                          <span className={s.pastHead}>
-                            <StoreMark name={name} logoUrl={st?.logoUrl ?? null} small />
-                            <span className={s.rowBody}>
-                              <span className={s.rowTitle}>{name}</span>
-                              <span className={s.rowSub}>Pedido #{o.orderNumber}, {new Date(o.createdAt).toLocaleDateString('es-BO', { day: 'numeric', month: 'long' })}</span>
-                            </span>
-                            <span className={`${s.total} ${cancelled ? s.totalMuted : ''}`}>{money(o.total, o.currency)}</span>
-                          </span>
-                          <Fact icon={cancelled ? 'cancel' : o.status === 'COMPLETED' ? 'check' : 'timer'} tone={!o.missing && o.status === 'COMPLETED' ? 'ok' : undefined}>
-                            {orderLabel(o)}
-                          </Fact>
-                        </a>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </section>
-          </>
-        ) : searching_ ? (
+        {searching_ ? (
           <section className={s.results} aria-live="polite" aria-busy={searching}>
             {showingSearch && (
               <div className={s.chips} role="group" aria-label="Tipo de resultado">
@@ -295,7 +213,7 @@ export default function StoreDirectory() {
                         return (
                           <li key={st.code}>
                             {full ? <StoreRow store={full} /> : (
-                              <a className={s.row} href={storePath(null, st.code, st.branchCode)}>
+                              <a className={s.row} href={resultHref(undefined, st.code, st.branchCode)}>
                                 <StoreMark name={st.name} logoUrl={st.logoUrl} />
                                 <span className={s.rowBody}><span className={s.rowTitle}>{st.name}</span></span>
                               </a>
@@ -312,7 +230,7 @@ export default function StoreDirectory() {
                     <ul className={s.list}>
                       {results.products.map((p) => (
                         <li key={`${p.tenantCode}-${p.branchCode}-${p.productId}`}>
-                          <a className={s.row} href={storePath(byCode.get(p.tenantCode)?.category, p.tenantCode, p.branchCode)}>
+                          <a className={s.row} href={resultHref(byCode.get(p.tenantCode), p.tenantCode, p.branchCode, p.productId)}>
                             <span className={s.rowBody}>
                               <span className={s.rowTitle}>{p.name}</span>
                               <span className={s.rowSub}>{p.tenantName}</span>

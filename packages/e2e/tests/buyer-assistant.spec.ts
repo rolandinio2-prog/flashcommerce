@@ -94,6 +94,11 @@ test('FastPay help: the hand-off reaches «Ayuda» in the console and the usage 
     // FastPay help: asking for a person hands the chat to the FastPay team.
     const c = (await (await request.post(api('/assistant/conversations'), { headers: origin, data: {} })).json()) as { id: string; token: string };
     const buyer = { ...origin, 'X-Chat-Token': c.token };
+    // M7: orders belong to each store; the help only tells where they are.
+    const where = await request.post(api(`/assistant/conversations/${c.id}/messages`), { headers: buyer, data: { text: '¿Dónde está mi pedido?', orders: [] } });
+    const told = ((await where.json()) as State).messages.find((m) => m.author === 'ASSISTANT')!;
+    expect(told.body).toContain('en la tienda donde compraste');
+    expect(told.cards).toEqual([]);
     const r = await request.post(api(`/assistant/conversations/${c.id}/messages`), { headers: buyer, data: { text: 'quiero hablar con una persona', orders: [] } });
     expect(((await r.json()) as State).status).toBe('HANDOFF');
 

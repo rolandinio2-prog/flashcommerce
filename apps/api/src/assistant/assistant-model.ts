@@ -206,7 +206,9 @@ function simulatedTurn(request: ModelRequest): ModelTurn {
     });
   if (!request.tools.some((t) => t.name === 'search_products'))
     return say(
-      'Con FastPay pagas con QR desde la app de tu banco o en efectivo al recibir. ¿Te ayudo con algún pedido?',
+      userText.includes('pedido')
+        ? 'Tu pedido está en la tienda donde compraste. Ábrela y entra a «Mis pedidos».'
+        : 'Con FastPay pagas con QR desde la app de tu banco o en efectivo al recibir. ¿Te ayudo con algo más?',
     );
   if (userText.includes('pedido')) return use('list_my_orders', {});
   return use('search_products', {

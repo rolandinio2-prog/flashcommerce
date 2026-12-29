@@ -4,19 +4,21 @@ import { useSyncExternalStore } from "react";
 
 import { Icon } from "./fp-icons";
 import type { Catalog } from "./flash-menu-client";
-import { insideFastPay, noSubscribe } from "./store-header";
+import { BackToFastPay, noSubscribe, partOfFastPay } from "./store-header";
 import { BarOrdersButton } from "./store-extras";
 import s from "./store-page.module.css";
 
-/** V7 Tarjetas: back, search and «Mis pedidos». It stays pinned; the current order has its own bar at the bottom. */
+/** V7 Tarjetas: back (on a phone its own row, which scrolls away), search and «Mis pedidos». It stays pinned; the current order has its own bar at the bottom. */
 export function StoreCardsBar({ atTable, search, onSearch, onOpenOrders }: {
   atTable: boolean; search: string; onSearch: (value: string) => void; onOpenOrders: () => void;
 }) {
-  const showBack = useSyncExternalStore(noSubscribe, insideFastPay, () => false) && !atTable;
+  const showBack = useSyncExternalStore(noSubscribe, partOfFastPay, () => false) && !atTable;
   return (
+    <>
+    {showBack && <div className={s.cardsBackRow}><BackToFastPay className={s.cardsBackPhone} /></div>}
     <div className={s.cardsSticky}>
       <div className={s.cardsBar}>
-        {showBack && <a href="/tiendas" className={s.cardsIcon} aria-label="Volver a tiendas" title="Volver a tiendas"><Icon name="back" size={20} /></a>}
+        {showBack && <BackToFastPay className={s.cardsBack} />}
         <label className={s.cardsSearch}>
           <Icon name="search" size={18} />
           <input type="search" value={search} onChange={(event) => onSearch(event.target.value)} placeholder="Buscar en la tienda" aria-label="Buscar en la tienda" autoComplete="off" enterKeyHint="search" />
@@ -24,6 +26,7 @@ export function StoreCardsBar({ atTable, search, onSearch, onOpenOrders }: {
         <BarOrdersButton onOpen={onOpenOrders} />
       </div>
     </div>
+    </>
   );
 }
 

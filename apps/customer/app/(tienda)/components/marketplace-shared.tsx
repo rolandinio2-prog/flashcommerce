@@ -9,6 +9,7 @@ import { COMPANY, LEGAL } from '../../../lib/legal';
 import { formatMoney } from '../../../lib/money';
 import { RUBROS } from './marketplace-rubros';
 export { RUBROS, rubroFromSlug } from './marketplace-rubros';
+import { storeOrigin } from '../../../lib/store-host';
 import { storePath } from '../../../lib/store-wording';
 import AccountLink from './account-link';
 import { Icon, type IconName } from './fp-icons';
@@ -44,11 +45,27 @@ export function StoreLogo({ name, logoUrl, color, size = 48 }: { name: string; l
   );
 }
 
-/** Where a store opens: its only (open) branch's catalog, or the branch picker. */
+/** M7: the store's own address. The installed app stays in FastPay's: notices only work there. */
+function ownAddress(store: MarketplaceStore | undefined, query: Record<string, string>) {
+  if (!store?.subdomain || typeof window === 'undefined') return null;
+  if ((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()) return null;
+  const origin = storeOrigin(store.subdomain, window.location.host);
+  const params = new URLSearchParams(query);
+  return origin && `${origin}/${params.size ? `?${params}` : ''}`;
+}
+
+/** Where a store opens: its own address or, without one, its path; on its only (open) branch or the branch picker. */
 export function storeHref(store: MarketplaceStore) {
   const open = store.branches.filter((b) => b.open);
   const pool = open.length ? open : store.branches;
-  return pool.length === 1 ? storePath(store.category, store.code, pool[0].code) : storePath(store.category, store.code);
+  const only = pool.length === 1 ? pool[0].code : undefined;
+  return ownAddress(store, only && store.branches.length > 1 ? { branch: only } : {}) ?? storePath(store.category, store.code, only);
+}
+
+/** A search result opens the branch that has it, and the product. `store` is unknown until the list of stores loads. */
+export function resultHref(store: MarketplaceStore | undefined, code: string, branch: string, product?: string) {
+  const own = ownAddress(store, { ...(product || (store?.branches.length ?? 0) > 1 ? { branch } : {}), ...(product ? { producto: product } : {}) });
+  return own ?? `${storePath(store?.category, code, branch)}${product ? `?producto=${encodeURIComponent(product)}` : ''}`;
 }
 
 export function liveHref(tenant: string, branch: string) {
@@ -97,7 +114,6 @@ export function MarketBar({ search, back }: { search?: React.ReactNode; back?: s
         <a href="/tiendas" className={`${s.brand} ${back ? s.brandWide : ''}`}><span className={s.brandMark} aria-hidden="true"><MpIcon name="bolt" /></span>FastPay</a>
         <p className={s.place}><MpIcon name="pin" /><span><small>Comprando en</small>Santa Cruz</span></p>
         {search ?? <span className={s.barSpacer} />}
-        <a href="/tiendas/pedidos" className={s.ordersLink}><MpIcon name="orders" className={s.barIcon} />Mis pedidos</a>
         <a href={SELL_URL} className={s.sellButton}><MpIcon name="store" className={s.barIcon} />Crear mi tienda</a>
         <AccountLink className={s.accountLink} />
       </div>
@@ -114,8 +130,8 @@ const PHOTO_SOURCES = [
 ];
 
 /** Who runs FastPay is always shown; Términos and Privacidad once their texts are in force; «Ayuda» has no page yet.
-    `photos`: the page shows the Santa Cruz photos, whose license (CC BY-SA 4.0) requires this credit. */
-export function MarketFooter({ photos }: { photos?: boolean }) {
+    `home`: tells where the orders are (M7) and credits the Santa Cruz photos, as their license (CC BY-SA 4.0) requires. */
+export function MarketFooter({ home }: { home?: boolean }) {
   return (
     <>
     {/* FastPay help chat (design/chat/PLAN.md, Asistente FastPay G8GzO) on every marketplace page. */}
@@ -124,8 +140,9 @@ export function MarketFooter({ photos }: { photos?: boolean }) {
       <div className={s.footerInner}>
         <div className={s.footerText}>
           <p>FastPay, Santa Cruz de la Sierra</p>
+          {home && <p className={s.footerHint}>Tus pedidos están en la tienda donde compraste.</p>}
           <small>Un servicio de {COMPANY.name}, NIT {COMPANY.taxId}, {COMPANY.address}.</small>
-          {photos && (
+          {home && (
             <>
               <small>Fotos de Santa Cruz: Parallelepiped09 en Wikimedia Commons, licencia CC BY-SA 4.0, recortadas.</small>
               <details className={s.photoCredit}>

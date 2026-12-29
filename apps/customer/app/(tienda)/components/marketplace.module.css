@@ -36,7 +36,7 @@
 @media (max-width: 899.98px) {
   .barBack { flex-wrap: nowrap; gap: 8px; padding: 12px 16px; }
   .barBack .barSearch { order: 0; flex: 1; flex-basis: auto; min-width: 0; }
-  .barBack .ordersLink, .barBack .sellButton, .barBack .accountLink { display: none; }
+  .barBack .sellButton, .barBack .accountLink { display: none; }
 }
 .searchField { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--fondo); color: var(--piedra); }
 .searchField input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: inherit; font-size: 16px; color: var(--tinta); min-height: 44px; }
@@ -181,6 +181,7 @@
 .footerInner { max-width: 1440px; margin: 0 auto; padding: 24px var(--pad); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
 .footerInner p { margin: 0; font-weight: 600; font-size: 14px; }
 .footerText { display: flex; flex-direction: column; gap: 4px; }
+.footerInner .footerText .footerHint { font-size: 14px; font-weight: 400; }
 .footerText small { color: #D5D8DE; font-size: 13px; line-height: 1.45; }
 .photoCredit summary { width: fit-content; min-height: 44px; display: flex; align-items: center; color: #D5D8DE; font-size: 13px; text-decoration: underline; cursor: pointer; }
 .photoCredit ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; column-gap: 24px; }
@@ -239,10 +240,6 @@
 
 /* M3 inner pages: all lives, all stores, my orders */
 .pageInner { padding-bottom: 0; }
-.ordersLink + .sellButton { margin-left: 0; }
-/* On a phone the tabs below already have Pedidos: the account takes that place. */
-@media (max-width: 899.98px) { .bar:has(.accountLink) .ordersLink { display: none !important; } .bar:has(.accountLink) .sellButton { margin-left: auto; } }
-.ordersLink { margin-left: auto; min-height: 44px; padding: 0 8px; display: flex; align-items: center; font-weight: 600; font-size: 14px; text-decoration: none; }
 .seeAll { flex-shrink: 0; min-height: 44px; display: flex; align-items: center; white-space: pre; font-weight: 600; font-size: 14px; text-decoration: none; }
 .seeAllWide, .seeAllIcon { display: none; }
 .pageSection { padding-bottom: 28px; }
@@ -261,25 +258,6 @@
 .emptyBox { background: var(--blanco); border-radius: 14px; padding: 32px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; margin-bottom: 32px; }
 .emptyTitle { margin: 0; font-size: 18px; font-weight: 600; }
 .emptyCta { margin-top: 8px; min-height: 48px; padding: 0 20px; border-radius: 12px; background: var(--primario); color: var(--blanco) !important; font-weight: 600; text-decoration: none; display: flex; align-items: center; }
-.orderList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-/* On the phone the state and the button share the second row without sizing the total's column. */
-.orderRow { background: var(--blanco); border-radius: 14px; padding: 16px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
-.orderRow > :first-child { width: 44px !important; height: 44px !important; }
-.orderText { min-width: 0; display: flex; flex-direction: column; }
-.orderTotal { font-weight: 600; font-variant-numeric: tabular-nums; }
-.orderStatus { grid-area: 2 / 1 / 3 / 3; justify-self: start; }
-.orderButton { grid-area: 2 / 2 / 3 / 4; justify-self: end; min-height: 44px; padding: 0 16px; border: 1px solid var(--linea); border-radius: 12px; font-weight: 600; font-size: 14px; text-decoration: none; display: flex; align-items: center; }
-.orderNote { margin: 12px 0 32px; color: var(--piedra); font-size: 13px; }
-/* alsdC / JrvCQ: logo radius 12, neutral and delivered status tones; empty state z0oWK / cL6rA. */
-/* An order that no longer exists keeps the column, so totals and states line up. */
-.orderNoButton { visibility: hidden; }
-.orderRow > :first-child { border-radius: 12px; font-size: 18px !important; }
-.orderToneNeutral { background: var(--fondo); color: var(--tinta); }
-.orderToneDone { background: var(--fondo); color: var(--ok); }
-.ordersEmpty { padding: 32px; gap: 12px; }
-.ordersEmpty .emptyCta { margin-top: 0; font-size: 15px; }
-.ordersEmptyIcon { color: var(--piedra); }
-.ordersError { margin-bottom: 12px; }
 
 @media (min-width: 900px) {
   .page { --gap-section: 96px; --pad: 40px; padding-bottom: 0; }
@@ -287,7 +265,6 @@
   .onPhone { display: none; }
   .onComputer { display: block; }
   .page:has(.heroSearch) .bar { border-bottom: 1px solid var(--linea); }
-  .ordersLink { padding: 0 12px; font-size: 15px; }
   .brandWide { display: flex; }
   /* M6 (GfNvP): brand with its mark, the city, and icons on the two links. */
   .brand { gap: 10px; color: var(--tinta) !important; }
@@ -296,7 +273,7 @@
   .place .icon { width: 18px; height: 18px; color: var(--piedra); }
   .place small { display: block; font-size: 12px; font-weight: 400; color: var(--piedra); }
   .barIcon { display: block; width: 18px; height: 18px; flex-shrink: 0; }
-  .ordersLink, .sellButton { gap: 8px; }
+  .sellButton { gap: 8px; }
   .barSearch { order: 0; flex: 1; flex-basis: auto; }
   .searchField { min-height: 48px; }
   .sellButton { padding: 0 16px; font-size: 15px; }
@@ -411,19 +388,6 @@
   .chipButton { padding: 0 16px; }
   .moreButton { width: auto; padding: 0 24px; margin: -64px auto 96px; display: block; }
   .emptyBox { max-width: 880px; padding: 40px; margin-bottom: 96px; }
-  .orderList { max-width: 880px; }
-  .orderRow { padding: 20px; gap: 16px; grid-template-columns: auto minmax(0, 1fr) auto 96px auto; }
-  .orderStatus { grid-area: 1 / 3; }
-  .orderTotal { grid-area: 1 / 4; }
-  .orderButton { grid-area: 1 / 5; }
-  .orderRow > :first-child { width: 48px !important; height: 48px !important; }
-  .orderTotal { text-align: right; font-size: 16px; }
-  .orderRow > :first-child { font-size: 20px !important; }
-  .orderText .storeName { font-size: 16px; }
-  .orderText .storeRubro { font-size: 14px; }
-  .ordersEmpty { padding: 32px; }
-  .ordersError { max-width: 880px; }
-  .orderNote { max-width: 880px; margin-bottom: 96px; }
 }
 
 /* M3 «Todos los vivos» (oIQ5U) and M1 home (Xt6TO), phone reels: title first, then the store;
@@ -438,7 +402,6 @@
   /* M1 home (Xt6TO): compact store card, logo and name, plus the state only when closed; the bar fits in one row from 360 px. */
   .brand { font-size: 20px; }
   .sellTitle { text-wrap: balance; }
-  .ordersLink { padding: 0; }
   .footerInner { flex-direction: column; align-items: flex-start; }
   .storeRow .storeCover { height: 96px; }
   .storeRow .storeBody { padding: 12px; }
@@ -466,7 +429,7 @@
   .reelData { color: #E4E6EB; }
 }
 /* M6: with «Volver» and the search box, the city and the icons only fit from 1200 px. */
-@media (min-width: 900px) { .ordersLink, .sellButton { white-space: nowrap; } }
+@media (min-width: 900px) { .sellButton { white-space: nowrap; } }
 @media (min-width: 900px) and (max-width: 1199.98px) { .barBack .place, .barBack .barIcon { display: none; } }
 
 /* T6 «Búsqueda, en vivo y subastas» (design/web/fastpay-web.pen: fEaAa, qFCK0, Q3cOd, B0LjpW, A5jGo, f0bA6). */

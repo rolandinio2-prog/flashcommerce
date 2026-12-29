@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import {
   getMarketplaceLive, getMarketplaceStores,
-  type BusinessCategory, type FlashOrderStatus, type MarketplaceLive, type MarketplaceStore,
+  type BusinessCategory, type MarketplaceLive, type MarketplaceStore,
 } from '../../../lib/flash-api';
 import { canNotify } from '../../../lib/customer-push';
 import { formatMoney } from '../../../lib/money';
@@ -13,11 +13,10 @@ import {
 } from './marketplace-shared';
 import { Icon } from './fp-icons';
 import { RemindButton } from './live-follow';
-import { orderLabel, useSavedOrders } from './saved-orders';
 import s from './marketplace.module.css';
 
 /* M3 «Enlaces pendientes» (design/marketplace/fastpay-marketplace.pen):
-   Todas las tiendas mcas7 / CzXbP, Mis pedidos alsdC / JrvCQ (vacío z0oWK / cL6rA). */
+   Todas las tiendas mcas7 / CzXbP. */
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
@@ -187,90 +186,6 @@ export function MarketplaceStores() {
       </ul>
       {list.length > shown && (
         <button type="button" className={s.moreButton} onClick={() => setShown((n) => n + PAGE)}>Ver más tiendas</button>
-      )}
-    </Shell>
-  );
-}
-
-/* Tones as in alsdC / JrvCQ: neutral «En camino» (fondo + tinta), «Preparando» (primario-suave),
-   «Entregado» (fondo + ok). «Cancelado» has no design: neutral in piedra. */
-const STATUS_TONE: Record<FlashOrderStatus, string> = {
-  PENDING: s.orderToneNeutral,
-  CONFIRMED: s.statusLive,
-  PREPARING: s.statusLive,
-  READY: s.orderToneNeutral,
-  COMPLETED: s.orderToneDone,
-  CANCELLED: s.statusClosed,
-};
-
-/** «hoy, 10:15», «ayer, 18:40» or «12 de diciembre». */
-function when(iso: string) {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  const day = (x: Date) => x.toDateString();
-  const now = new Date();
-  const yesterday = new Date(now.getTime() - 86_400_000);
-  const time = d.toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit', hour12: false });
-  if (day(d) === day(now)) return `hoy, ${time}`;
-  if (day(d) === day(yesterday)) return `ayer, ${time}`;
-  return d.toLocaleDateString('es-BO', { day: 'numeric', month: 'long', ...(d.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) });
-}
-
-/** M3 «Mis pedidos» (design: alsdC, JrvCQ; sin pedidos z0oWK, cL6rA): the orders saved in this browser
-    across every store, with their current status. */
-export function MarketplaceOrders() {
-  const { orders, failed, retry } = useSavedOrders();
-  const [stores, setStores] = useState<MarketplaceStore[]>([]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    getMarketplaceStores(controller.signal).then((r) => setStores(r.stores)).catch(() => { /* names fall back to the order */ });
-    return () => controller.abort();
-  }, []);
-
-  const byCode = useMemo(() => new Map(stores.map((st) => [st.code, st])), [stores]);
-
-  return (
-    <Shell>
-      <PageHead crumb="Mis pedidos" title="Mis pedidos" summary="Los pedidos que hiciste desde este navegador, en todas las tiendas." />
-      {!orders && <p className={s.sectionText} role="status">Cargando tus pedidos…</p>}
-      {orders && !orders.length && (
-        <div className={`${s.emptyBox} ${s.ordersEmpty}`}>
-          <Icon name="bag" size={32} className={s.ordersEmptyIcon} />
-          <p className={s.emptyTitle}>Todavía no hiciste pedidos desde este navegador</p>
-          <p className={s.sectionText}>Cuando compres en una tienda, tu pedido aparecerá aquí para que veas cómo va.</p>
-          <a href="/tiendas/todas" className={s.emptyCta}>Ver tiendas</a>
-        </div>
-      )}
-      {orders && orders.length > 0 && (
-        <>
-          {failed && (
-            <div role="alert" className={`${s.error} ${s.ordersError}`}>
-              <p>No pudimos actualizar el estado de tus pedidos. Revisa tu conexión y vuelve a intentarlo.</p>
-              <button type="button" className={s.emptyAction} onClick={retry}>Reintentar</button>
-            </div>
-          )}
-          <ul className={s.orderList}>
-            {orders.map((o) => {
-              const store = byCode.get(o.tenant);
-              const name = store?.name ?? o.tenantName ?? o.tenant;
-              const tone = (!o.missing && STATUS_TONE[o.status as FlashOrderStatus]) || s.statusClosed;
-              return (
-                <li key={o.trackingToken} className={s.orderRow}>
-                  <StoreLogo name={name} logoUrl={store?.logoUrl ?? null} color={store?.brandColor} />
-                  <span className={s.orderText}>
-                    <span className={s.storeName}>{name}</span>
-                    <span className={s.storeRubro}>Pedido #{o.orderNumber}, {when(o.createdAt)}</span>
-                  </span>
-                  <span className={s.orderTotal}>{formatMoney(o.total, o.currency)}</span>
-                  <span className={`${s.status} ${tone} ${s.orderStatus}`}>{orderLabel(o)}</span>
-                  {o.missing ? <span aria-hidden="true" className={`${s.orderButton} ${s.orderNoButton}`}>Ver pedido</span> : <a href={`/track/${encodeURIComponent(o.trackingToken)}`} className={s.orderButton}>Ver pedido<span className={s.sr}> #{o.orderNumber} de {name}</span></a>}
-                </li>
-              );
-            })}
-          </ul>
-          <p className={s.orderNote}>Se guardan en este navegador. Si borras los datos del navegador o entras desde otro equipo, no los verás aquí.</p>
-        </>
       )}
     </Shell>
   );

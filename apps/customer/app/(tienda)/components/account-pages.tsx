@@ -100,7 +100,6 @@ export function AccountPage() {
             <div className={s.head}><h1>{data.me.firstName} {data.me.lastName}</h1><p>+591 {showPhone(data.me.phone)}</p></div>
             <ul className={s.rows}>
               <LinkRow href="/cuenta/seguridad" icon="shield" title="Ingreso y seguridad" detail={`${methods(data.me.identities?.map((item) => PROVIDER_NAME[item.provider]))}, ${data.sessions.length === 1 ? "1 dispositivo" : `${data.sessions.length} dispositivos`}`} />
-              <LinkRow href="/tiendas/pedidos" icon="orders" title="Mis pedidos" detail="Los guardados en este celular" />
               {promotions.enabled && <LinkRow href="/cuenta/promociones" icon="chat" title="Promociones" detail="Las tiendas que pueden escribirte por WhatsApp" />}
               <LinkRow href="/privacidad" icon="file" title="Términos y privacidad" detail="Qué datos guardamos y para qué" />
             </ul>

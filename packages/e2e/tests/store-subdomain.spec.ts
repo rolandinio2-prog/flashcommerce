@@ -48,6 +48,21 @@ test('store subdomain: assign, validate and open the store by host', async ({ re
     const staging = await request.get(`${env.baseUrl}/`, { headers: { Host: `${sub}-staging.fastpay.com.bo` } });
     expect(await staging.text()).toContain(`Moda ${code}`);
 
+    // M7: a store's address shows only that store; the list and other stores continue in FastPay.
+    const at = (path: string, host: string) => request.get(`${env.baseUrl}${path}`, { headers: { Host: host }, maxRedirects: 0 });
+    for (const [host, fastpay] of [[`${sub}.fastpay.com.bo`, 'https://app.fastpay.com.bo'], [`${sub}-staging.fastpay.com.bo`, 'https://staging.fastpay.com.bo']]) {
+      for (const path of ['/tiendas', '/tiendas/todas']) {
+        const list = await at(path, host);
+        expect([list.status(), list.headers().location]).toEqual([307, `${fastpay}/tiendas`]);
+      }
+      for (const path of [`/tienda/${code}X/CENTRAL?producto=1`, `/menu/${code}X`, `/live/${code}X/CENTRAL`, `/videos/${code}X/CENTRAL`]) {
+        const foreign = await at(path, host);
+        expect([foreign.status(), foreign.headers().location]).toEqual([307, `${fastpay}${path}`]);
+      }
+      expect((await at(`/live/${code}/CENTRAL`, host)).status()).toBe(200);
+    }
+    expect((await at('/tiendas', 'app.fastpay.com.bo')).status()).toBe(200);
+
     // Removing the address frees it.
     expect(await (await set(null)).json()).toMatchObject({ storeSubdomain: null });
     expect((await request.get(api(`/catalog/storefront?subdomain=${sub}`))).status()).toBe(404);

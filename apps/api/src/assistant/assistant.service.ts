@@ -415,7 +415,12 @@ export class AssistantService
       },
       { type: 'text' as const, text: storeContext(store) },
     ];
-    const tools = c.tenant_id ? [...STORE_TOOLS, ...ORDER_TOOLS] : ORDER_TOOLS;
+    // FastPay help sees no orders: each one belongs to its store.
+    const tools = c.tenant_id
+      ? [...STORE_TOOLS, ...ORDER_TOOLS]
+      : ORDER_TOOLS.filter(
+          (t) => t.name !== 'list_my_orders' && t.name !== 'show_order',
+        );
     const messages = await this.history(c.id);
     const cards: AssistantCard[] = [];
     let handoff: { kind: string; reason: string; order: string | null } | null =

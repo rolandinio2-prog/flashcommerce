@@ -31,3 +31,26 @@ export function customStoreHost(host: string | null | undefined): string | null 
 export function isWebHomeHost(host: string | null | undefined): boolean {
   return (host ?? '').split(':')[0].trim().toLowerCase() === `www.${BASE}`;
 }
+
+const isStaging = (h: string) => h === `staging.${BASE}` || h.endsWith(`-staging.${BASE}`);
+
+/**
+ * M7: the address of a store that has a subdomain, in the same environment as `host`.
+ * Null outside the platform domain (local development, tests): there the store opens by its path.
+ */
+export function storeOrigin(subdomain: string | null | undefined, host: string | null | undefined): string | null {
+  const h = (host ?? '').split(':')[0].trim().toLowerCase();
+  if (!subdomain || !FORMAT.test(subdomain) || (h !== BASE && !h.endsWith(`.${BASE}`))) return null;
+  return `https://${subdomain}${isStaging(h) ? '-staging' : ''}.${BASE}`;
+}
+
+/** M7: FastPay itself (every store), seen from a store's own address. */
+export function fastPayOrigin(host: string | null | undefined): string {
+  const h = (host ?? '').split(':')[0].trim().toLowerCase();
+  return `https://${isStaging(h) ? 'staging' : 'app'}.${BASE}`;
+}
+
+/** The host belongs to one store: its subdomain or its own domain. */
+export function isStoreHost(host: string | null | undefined): boolean {
+  return Boolean(storeSubdomainFromHost(host) || customStoreHost(host));
+}

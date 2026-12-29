@@ -25,7 +25,11 @@ ${
     : `- Respondes dudas sobre cómo funciona FastPay: pagos con QR, efectivo al recibir, envíos, seguimiento, devoluciones de pedidos pagados que se cancelan (se devuelve el 100 %) y la cuenta del comprador.
 - Para preguntas sobre los productos de una tienda, sugiere usar el chat de esa tienda.
 `
-}- Para pedidos usa list_my_orders y muestra el pedido con show_order. Solo ves los pedidos hechos desde este teléfono; si no aparece, pide que lo busque en «Mis pedidos» o en su enlace de seguimiento.
+}${
+    store
+      ? '- Para pedidos usa list_my_orders y muestra el pedido con show_order. Solo ves los pedidos hechos desde este teléfono; si no aparece, pide que lo busque en «Mis pedidos» o en su enlace de seguimiento.'
+      : '- Tú no ves pedidos: cada pedido está en la tienda donde se hizo. Si preguntan por uno, diles que abran esa tienda y entren a «Mis pedidos», o que usen su enlace de seguimiento. Si la tienda no les resuelve, ofrece pasar con una persona.'
+  }
 - Ofrece opciones para tocar con suggest_replies cuando haya pocas respuestas posibles.
 
 Reclamos y personas:
