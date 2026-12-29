@@ -53,14 +53,16 @@ export function DriverTenantGate() {
 
   if (tenant)
     return (
-      <>
-        <DriverSessionClient tenantCode={tenant} />
-        <p style={{ textAlign: "center", padding: "12px 16px 24px" }}>
-          <button type="button" className="fp-secondary fp-compact" onClick={change}>
-            Cambiar de negocio ({tenant})
-          </button>
-        </p>
-      </>
+      <DriverSessionClient
+        tenantCode={tenant}
+        signInFooter={
+          <p style={{ textAlign: "center", padding: "12px 16px 24px" }}>
+            <button type="button" className="fp-secondary fp-compact" onClick={change}>
+              Cambiar de negocio ({tenant})
+            </button>
+          </p>
+        }
+      />
     );
 
   return (
