@@ -29,6 +29,7 @@ import {
   getOrderPayment,
   getOrderTracking,
   getPublicBranchServices,
+  isPaymentInReview,
   type CreatedOrder,
   type FlashOrderType,
   type PublicDeliveryLocation,
@@ -72,6 +73,10 @@ export interface Category {
   name: string;
   slug: string;
   sortOrder: number;
+  /** Its products are sold with white or chaufa rice. */
+  requiresRice?: boolean;
+  /** Two sauces included and the rest at a fixed price: only then it uses the sauce counter. */
+  saucePromotion?: boolean;
   /** V2 clothing: size guide of the category, shown on its garments. */
   sizeGuide?: SizeGuide;
   products: Product[];
@@ -1172,7 +1177,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     0,
   );
 
-  const sauceProducts = visibleCategories.filter(category => category.slug === 'salsas').flatMap(category => category.products);
+  const sauceProducts = visibleCategories.filter(category => category.saucePromotion).flatMap(category => category.products);
   const sauceSummary: SauceSummary = cartItems.length && serverSauces ? serverSauces : {
     selected: 0, includedLimit: catalog.tenant.code === 'POLLO001' && catalog.branch.code === 'SUC001' ? 2 : 0, included: 0, extra: 0, extraTotal: 0, missing: 0, discountTotal: 0,
   };
@@ -1281,6 +1286,9 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     // eslint-disable-next-line react-hooks/purity -- existing behavior: compares with the current time (pickup minimum / QR expiry)
     paymentExpirationTime !== null && paymentExpirationTime <= Date.now();
 
+  // eslint-disable-next-line react-hooks/purity -- same as above: compares with the current time
+  const paymentInReview = isPaymentInReview(orderPayment, Date.now());
+
   const paymentPaid = Boolean(
     completedOrder?.paymentStatus === "PAID" || orderPayment?.status === "PAID",
   );
@@ -1291,7 +1299,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
     !paymentExpired,
   );
 
-  const retryablePayment = Boolean(
+  const retryablePayment = !paymentInReview && Boolean(
     !orderPayment ||
     orderPayment.status === "CREATED" ||
     orderPayment.status === "FAILED" ||

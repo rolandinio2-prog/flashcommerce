@@ -5,6 +5,7 @@ import {
   parseCsv,
   parseDate,
   readStatement,
+  unappliedLines,
   validateFormat,
   type StatementFormat,
 } from './reconciliation-rules';
@@ -22,6 +23,50 @@ const CSV = [
   '10/12/2026;09:05;"TRANSF ACH BNB; BOUTIQUE LISBETH";90112;902.40;;11577.80',
   ';;Saldo final;;;;9686.20',
 ].join('\r\n');
+
+describe('unappliedLines', () => {
+  const line = (id: string, gloss: string, over = {}) => ({
+    id,
+    direction: 'IN' as const,
+    amount: 60,
+    date: '2026-12-29',
+    time: null,
+    gloss,
+    reference: null,
+    ...over,
+  });
+  const second = {
+    id: 'u1',
+    amount: 60,
+    hints: ['OP-9'],
+    date: '2026-12-29',
+  };
+
+  it('points to the line that names the payment', () => {
+    const found = unappliedLines(
+      [line('a', 'PAGO QR'), line('b', 'PAGO QR OP-9')],
+      [second],
+    );
+    expect([...found.keys()]).toEqual(['b']);
+    expect(found.get('b')?.sure).toBe(true);
+  });
+
+  it('without a name, only suggests one of the same day and amount', () => {
+    expect(
+      unappliedLines([line('a', 'PAGO QR')], [second]).get('a')?.sure,
+    ).toBe(false);
+    expect(
+      unappliedLines(
+        [
+          line('a', 'PAGO QR', { amount: 61 }),
+          line('b', 'PAGO QR', { date: '2026-12-28' }),
+          line('c', 'PAGO QR', { direction: 'OUT' }),
+        ],
+        [second],
+      ).size,
+    ).toBe(0);
+  });
+});
 
 describe('reconciliation rules', () => {
   it('parses CSV with quotes and detects the separator', () => {

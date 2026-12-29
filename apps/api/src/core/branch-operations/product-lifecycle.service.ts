@@ -6,6 +6,10 @@ import {
 } from '@nestjs/common';
 import { createHash, randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
+import {
+  isPromotionCategory,
+  PROMOTION_SAUCE_PRICE,
+} from '../../commerce/cart/sauce-pricing';
 import { DatabaseService } from '../database/database.service';
 import type { StaffSessionPrincipal } from '../staff/staff.types';
 import {
@@ -112,11 +116,26 @@ export class ProductLifecycleService {
   async options(p: StaffSessionPrincipal) {
     return this.db.withTransaction(async (c) => {
       await this.operations.authorize(c, p);
-      const r = await c.query(
-        'select id::text,name,slug from public.product_categories where tenant_id=$1::uuid and active order by sort_order,name',
+      const r = await c.query<{
+        id: string;
+        name: string;
+        slug: string;
+        requires_rice: boolean;
+      }>(
+        'select id::text,name,slug,requires_rice from public.product_categories where tenant_id=$1::uuid and active order by sort_order,name',
         [p.tenantId],
       );
-      return { categories: r.rows };
+      return {
+        categories: r.rows.map((x) => ({
+          id: x.id,
+          name: x.name,
+          slug: x.slug,
+          requiresSizes: x.requires_rice,
+          fixedPrice: isPromotionCategory(p, x.slug)
+            ? PROMOTION_SAUCE_PRICE
+            : null,
+        })),
+      };
     });
   }
   private async previous(
@@ -172,27 +191,30 @@ export class ProductLifecycleService {
       await this.operations.authorize(c, p, true);
       const prior = await this.previous(c, p, v.requestId, fingerprint);
       if (prior) return prior;
-      const categories = await c.query<{ slug: string }>(
-        'select slug from public.product_categories where tenant_id=$1::uuid and id=$2::uuid and active for share',
+      const categories = await c.query<{
+        slug: string;
+        requires_rice: boolean;
+      }>(
+        'select slug,requires_rice from public.product_categories where tenant_id=$1::uuid and id=$2::uuid and active for share',
         [p.tenantId, v.categoryId],
       );
       const category = categories.rows[0];
       if (!category) throw new BadRequestException('Categoría no disponible.');
-      if (category.slug === 'pollos' && !v.presentations.length)
+      const promotion = isPromotionCategory(p, category.slug);
+      if (category.requires_rice && !v.presentations.length)
         throw new BadRequestException(
-          'Un pollo debe tener al menos un tamaño con su precio.',
+          'En esta categoría el producto necesita al menos un tamaño con su precio.',
         );
       if (
-        category.slug === 'salsas' &&
-        (v.presentations.length || v.price !== '7.00')
+        promotion &&
+        (v.presentations.length || v.price !== PROMOTION_SAUCE_PRICE)
       )
         throw new BadRequestException(
           'Las salsas conservan Bs 7 por adicional y no usan presentaciones.',
         );
       const id = randomUUID(),
         sku =
-          (category.slug === 'salsas' ? 'SALSA-' : 'PRD-') +
-          id.replace(/-/g, '').toUpperCase();
+          (promotion ? 'SALSA-' : 'PRD-') + id.replace(/-/g, '').toUpperCase();
       const createOne = async (
         productId: string,
         productName: string,

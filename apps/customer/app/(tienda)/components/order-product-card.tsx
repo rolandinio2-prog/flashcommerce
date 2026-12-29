@@ -136,12 +136,12 @@ export function OrderProductCard({ product, quantity, ready, busy, pendingAction
       {configurable&&!compact&&<fieldset className={styles.sizeCard}>
         <legend className={styles.sizeLegend}>
         <button type="button" className={styles.sizeToggle} aria-expanded={sizesExpanded} aria-controls={`${groupId}-sizes`} onClick={()=>setSizesExpanded(open=>!open)} disabled={!ready||busy}>
-          <span>Tamaño del pollo: {selected ? selected.label : "Elige una opción"}</span>
+          <span>Tamaño: {selected ? selected.label : "Elige una opción"}</span>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" className={sizesExpanded ? styles.chevronOpen : undefined}><path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
         </legend>
         <div id={`${groupId}-sizes`} hidden={!sizesExpanded}>
-        <fieldset className={styles.sizes} aria-label="Tamaño del pollo (Obligatorio)" disabled={!ready||busy}>
+        <fieldset className={styles.sizes} aria-label="Tamaño (Obligatorio)" disabled={!ready||busy}>
         {presentations.map(option=><label key={option.product.id} className={selectedId===option.product.id?styles.sizeSelected:styles.sizeOption}>
           <input type="radio" name={groupId} value={option.product.id} checked={selectedId===option.product.id} disabled={cannotIncrease(option.product,0)} onChange={()=>setSelectedId(option.product.id)}/>
           <span>{option.label}{!option.product.available?' (no disponible)':''}</span><strong>{orderMoney(option.product.price,option.product.currency)}</strong>
@@ -151,7 +151,7 @@ export function OrderProductCard({ product, quantity, ready, busy, pendingAction
       </fieldset>}
       {requiresRice && selected && sizesExpanded && <fieldset className={styles.riceChoices} disabled={!ready || busy}>
         <legend>Elige tu arroz <span>(Obligatorio)</span></legend>
-        <p className={styles.caption}>Incluido en tu pollo, sin costo adicional</p>
+        <p className={styles.caption}>Incluido, sin costo adicional</p>
         <div className={styles.riceOptions}>
           {([['WHITE','Blanco'],['CHAUFA','Chaufa']] as const).map(([value,label]) => <label key={value} className={rice === value ? styles.riceOptionSelected : styles.riceOption}>
             <input type="radio" name={groupId+'-rice'} value={value} aria-label={value === 'WHITE' ? 'Arroz blanco' : 'Arroz chaufa'} checked={rice===value} onChange={()=>setRice(value)} />

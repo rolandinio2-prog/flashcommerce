@@ -197,6 +197,7 @@ export default function AdminCatalogSetup({ guardRef }: { guardRef: LeaveGuard }
   }
   const detail = (c: CatalogCategory) => [
     c.productCount ? `${c.productCount} ${c.productCount === 1 ? "producto" : "productos"}` : "Sin productos",
+    c.requiresRice ? "pide arroz" : "",
     c.active ? (c.id in guides ? (guides[c.id] ? "con guía" : "sin guía") : "") : "oculta",
   ].filter(Boolean).join(", ");
 
@@ -228,6 +229,7 @@ export default function AdminCatalogSetup({ guardRef }: { guardRef: LeaveGuard }
                         { label: "Renombrar", icon: "pencil", onSelect: () => setEditing({ id: c.id, name: c.name }) },
                         { label: "Subir", icon: "up", disabled: busy || i === 0, onSelect: () => void run(() => updateCatalogCategory(c.id, { move: "up" })) },
                         { label: "Bajar", icon: "down", disabled: busy || i === list.length - 1, onSelect: () => void run(() => updateCatalogCategory(c.id, { move: "down" })) },
+                        ...(c.canRequireRice ? [{ label: c.requiresRice ? "Dejar de pedir el arroz" : "Pedir arroz blanco o chaufa", icon: "list" as const, disabled: busy, onSelect: () => void run(() => updateCatalogCategory(c.id, { requiresRice: !c.requiresRice })) }] : []),
                       ]} />
                     </>
                   )}

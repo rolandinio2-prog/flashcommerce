@@ -2,7 +2,7 @@
 
 import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
-import { type ShippingCity, chooseHoldShipping, getShippingOptions } from "../../../lib/flash-api";
+import { type ShippingCity, chooseHoldShipping, getOrderPayment, getShipment, getShippingOptions, isPaymentInReview } from "../../../lib/flash-api";
 import { validShipDocument } from "../../../lib/ship-choice";
 import { type LiveHold, type LiveProduct, type LiveVariant, livePublic } from "../../../lib/live-api";
 import { formatMoney } from "../../../lib/money";
@@ -50,15 +50,24 @@ const RESULT_MS = 120_000;
 const garments = (n: number) => (n === 1 ? "1 prenda" : `${n} prendas`);
 const unique = (xs: (string | null)[]) => [...new Set(xs.filter((x): x is string => Boolean(x)))];
 
+/** For who paid just when the time ended: another payment would be a second charge. */
+const paidAnyway = (orderNumber: number) => `Se venció el tiempo de tu apartado. Si ya pagaste, no pagues otra vez: escríbele a la tienda con tu pedido #${orderNumber}.`;
+
 /**
  * Pays the hold order with the same QR flow as the store checkout. Design V5 `En vivo, pagar apartado con
  * envío` (R8Lon): when the store ships to other cities the customer first chooses pickup or shipping.
  */
-function HoldPayment({ token, orderNumber, subtotal, count, onPaid, tenant, branch, store }: { token: string; orderNumber: number; subtotal: number; count: number; onPaid: () => void; tenant: string; branch: string; store: string }) {
+function HoldPayment({ token, orderNumber, subtotal, count, onPaid, tenant, branch, store, over }: { over: boolean; token: string; orderNumber: number; subtotal: number; count: number; onPaid: () => void; tenant: string; branch: string; store: string }) {
   const [cities, setCities] = useState<ShippingCity[]>([]);
   const [mode, setMode] = useState<"PICKUP" | "SHIP">("PICKUP");
   // Once there is a QR for a total, the delivery no longer changes.
   const [locked, setLocked] = useState(false);
+  // What the order already carries when the page is opened again after its QR was made.
+  const [reviewing, setReviewing] = useState(false);
+  const [kept, setKept] = useState(false);
+  const [shipped, setShipped] = useState<{ name: string; price: number; eta: string } | null>(null);
+  const [load, setLoad] = useState<"LOADING" | "READY" | "FAILED">("LOADING");
+  const [attempt, setAttempt] = useState(0);
   const [city, setCity] = useState("");
   // The ID card from the last shipped hold on this device, so a repeat buyer does not type it again.
   // This panel only opens after a hold in the browser, never in the server render.
@@ -66,21 +75,45 @@ function HoldPayment({ token, orderNumber, subtotal, count, onPaid, tenant, bran
   const [remembered, setRemembered] = useState(() => savedCi() !== "");
   useEffect(() => {
     const c = new AbortController();
-    getShippingOptions(tenant, branch, c.signal).then((r) => setCities(r.cities), () => setCities([]));
+    Promise.all([getShippingOptions(tenant, branch, c.signal), getOrderPayment(token), getShipment(token, c.signal)]).then(([options, paid, sent]) => {
+      if (c.signal.aborted) return;
+      setCities(options.cities);
+      setReviewing(isPaymentInReview(paid.payment));
+      // Same rule as the API: a QR that never reached the buyer does not fix the delivery.
+      if (paid.payment && (paid.payment.providerPaymentId || ["CREATED", "AWAITING_CONFIRMATION", "REVIEW_REQUIRED", "PAID"].includes(paid.payment.status))) {
+        setLocked(true);
+        setKept(true);
+        if (sent.shipment) setShipped({ name: sent.shipment.city.name, price: sent.shipment.price, eta: sent.shipment.eta });
+      }
+      setLoad("READY");
+    }, () => { if (!c.signal.aborted) setLoad("FAILED"); });
     return () => c.abort();
-  }, [tenant, branch]);
+  }, [tenant, branch, token, attempt]);
   const shipCity = mode === "SHIP" ? cities.find((c) => c.code === city) ?? null : null;
-  const total = subtotal + (shipCity?.price ?? 0);
-  const ready = mode === "PICKUP" || Boolean(shipCity && validShipDocument(document));
+  const total = subtotal + (shipped?.price ?? shipCity?.price ?? 0);
+  const ready = locked || mode === "PICKUP" || Boolean(shipCity && validShipDocument(document));
   const chooseDelivery = async () => {
     if (!cities.length || locked) return;
     const ci = document.trim().toUpperCase().replace(/\s+/g, " ");
     await chooseHoldShipping(token, mode === "SHIP" ? { mode, city, document: ci } : { mode: "PICKUP" });
     if (mode === "SHIP") try { window.localStorage.setItem(SAVED_CI_KEY, ci); } catch { /* storage blocked */ }
   };
+  if (load === "LOADING") return <p className={styles.holdNote} role="status">Preparando el pago…</p>;
+  if (load === "FAILED") return (
+    <>
+      <p role="alert" className={styles.auctionError}>No pudimos cargar cómo recibes tu pedido. Revisa tu conexión e intenta de nuevo.</p>
+      <div className={styles.payBar}><button type="button" className={styles.bid} onClick={() => { setLoad("LOADING"); setAttempt((n) => n + 1); }}>Reintentar</button></div>
+    </>
+  );
   return (
     <>
-      {cities.length > 0 && (
+      {shipped && (
+        <p className={styles.holdShipSummary}>{garments(count)} {count === 1 ? "apartada" : "apartadas"}, {formatMoney(subtotal)}. Envío a {shipped.name}, {formatMoney(shipped.price)}. Llega en {shipped.eta}.</p>
+      )}
+      {kept && !shipped && cities.length > 0 && (
+        <p className={styles.holdShipSummary}>{garments(count)} {count === 1 ? "apartada" : "apartadas"}, {formatMoney(subtotal)}. Retiro en la tienda.</p>
+      )}
+      {!kept && cities.length > 0 && (
         <fieldset className={styles.holdShip} disabled={locked}>
           <legend>¿Cómo lo recibes?</legend>
           <p className={styles.holdShipSummary}>{garments(count)} {count === 1 ? "apartada" : "apartadas"}, {formatMoney(subtotal)}</p>
@@ -121,7 +154,8 @@ function HoldPayment({ token, orderNumber, subtotal, count, onPaid, tenant, bran
           )}
         </fieldset>
       )}
-      <LiveQrPayment token={token} orderNumber={orderNumber} store={store} amount={total} disabled={!ready} prepare={chooseDelivery} onQr={() => setLocked(true)} onPaid={onPaid} />
+      <LiveQrPayment token={token} orderNumber={orderNumber} store={store} amount={total} disabled={!ready} prepare={chooseDelivery} onQr={() => setLocked(true)} onPaid={onPaid}
+        over={over ? paidAnyway(orderNumber) : null} reviewing={reviewing} />
     </>
   );
 }
@@ -417,7 +451,7 @@ export default function LiveHoldBox({ sessionId, pinned, tenant, branch, store, 
         {rest.length > 0 && (
           <p className={styles.holdMore}>También apartaste: {rest.map((i) => `${i.name}, ${formatMoney(i.price)}`).join("; ")}</p>
         )}
-        {hold.trackingToken && <HoldPayment token={hold.trackingToken} orderNumber={hold.orderNumber} subtotal={hold.items.reduce((n, i) => n + i.price, 0)} count={hold.items.length} onPaid={onPaid} tenant={tenant} branch={branch} store={store} />}
+        {hold.trackingToken && <HoldPayment key={hold.trackingToken} token={hold.trackingToken} orderNumber={hold.orderNumber} over={left <= 0} subtotal={hold.items.reduce((n, i) => n + i.price, 0)} count={hold.items.length} onPaid={onPaid} tenant={tenant} branch={branch} store={store} />}
       </>
     );
   } else if (paid || hold?.status === "PAID" || hold?.status === "CONFIRMED") {
@@ -439,7 +473,7 @@ export default function LiveHoldBox({ sessionId, pinned, tenant, branch, store, 
           </div>
           <p className={styles.timer}><b>Vencido</b></p>
         </div>
-        <p className={styles.holdMore}>{canHold ? "La prenda volvió a estar disponible: puedes apartarla otra vez." : "La prenda ya se agotó."}</p>
+        <p className={styles.holdMore}>{canHold ? "La prenda volvió a estar disponible: puedes apartarla otra vez." : "La prenda ya se agotó."} Si ya pagaste, no pagues otra vez: escríbele a la tienda con tu pedido #{hold.orderNumber}.</p>
         {canHold && <button type="button" className={styles.bid} onClick={() => setSheet({ size: pinned.variants?.find((v) => v.id === first?.productId)?.size ?? null })}>Apartar otra vez</button>}
       </>
     );

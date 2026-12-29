@@ -6,16 +6,19 @@ import {
 } from '@nestjs/common';
 
 import { DatabaseService } from '../core/database/database.service';
+import { UNAPPLIED_PAYMENT_EVENT } from '../payments/payment-shared';
 import type { Query } from '../payments/settlements/settlement-ledger';
 import {
   matchRecords,
   parseCsv,
   readStatement,
   recordDirection,
+  unappliedLines,
   validateFormat,
   type MatchLine,
   type RecordItem,
   type StatementFormat,
+  type UnappliedPayment,
 } from '../payments/settlements/reconciliation-rules';
 import { addDays, todayLaPaz } from '../payments/settlements/settlement-rules';
 import type { PlatformPrincipal } from './platform-auth.service';
@@ -47,6 +50,8 @@ export interface Difference {
     by: string;
     at: string;
   } | null;
+  /** The line is, or may be, a payment to give back to a buyer. */
+  refund?: boolean;
   candidates: { id: string; title: string; detail: string; amount: number }[];
 }
 
@@ -159,6 +164,32 @@ export class PlatformReconciliationService {
     ];
   }
 
+  /** Confirmed QR payments that no order could take: a second payment, or one after the total changed. */
+  private async unapplied(c: Query, date: string) {
+    const r = await c.query<Row>(
+      `select e.id::text, p.amount::text, coalesce(p.provider_transaction_id, '') as tx,
+              coalesce(p.external_reference, '') as ref, o.order_number::text, t.name,
+              e.payload->>'reason' as reason,
+              ((e.received_at at time zone 'America/La_Paz')::date)::text as day
+         from public.payment_events e
+         join public.order_payments p on p.id=e.payment_id
+         join public.orders o on o.id=p.order_id
+         join public.tenants t on t.id=p.tenant_id
+        where e.event_type=$2 and not t.payment_test
+          and (e.received_at at time zone 'America/La_Paz')::date between $1::date - 1 and $1::date + 1
+        order by e.received_at`,
+      [date, UNAPPLIED_PAYMENT_EVENT],
+    );
+    return r.rows.map((x) => ({
+      id: String(x.id),
+      amount: n(x.amount),
+      hints: [String(x.tx), String(x.ref)].filter(Boolean),
+      date: String(x.day),
+      order: `pedido ${x.order_number} de ${x.name}`,
+      paid: x.reason === 'ORDER_ALREADY_PAID',
+    })) satisfies UnappliedPayment[];
+  }
+
   /** Everything the «Conciliación» tab shows for one day, and whether its cut is blocked. */
   async day(dateInput: string | undefined, client?: unknown) {
     const today = todayLaPaz();
@@ -168,6 +199,7 @@ export class PlatformReconciliationService {
         : addDays(today, -1);
     const c = this.q(client);
     const recs = await this.records(c, date);
+    const unapplied = await this.unapplied(c, date);
     const st = await c.query<Row>(
       `select s.id::text, s.file_name, s.line_count, s.uploaded_at::text, f.name as format_name, u.display_name
          from public.bank_statements s
@@ -228,12 +260,22 @@ export class PlatformReconciliationService {
     const m = matchRecords(recs, lines, links);
     const openLines = m.unmatchedLines.filter((l) => !explained.has(l.id));
     const openRecs = m.unmatchedRecords.filter((r) => !explained.has(r.id));
+    const owed = unappliedLines(m.unmatchedLines, unapplied);
     const lineTitle = (l: MatchLine) =>
-      l.direction === 'IN'
-        ? 'Ingreso sin pago registrado'
-        : 'Egreso sin depósito';
-    const lineDetail = (l: MatchLine) =>
-      `Extracto${l.time ? `, ${l.time.slice(0, 5)}` : ''}. Glosa «${l.gloss}».`;
+      owed.has(l.id)
+        ? `${owed.get(l.id)!.sure ? 'Pago' : 'Posible pago'} para devolver`
+        : l.direction === 'IN'
+          ? 'Ingreso sin pago registrado'
+          : 'Egreso sin depósito';
+    const lineDetail = (l: MatchLine) => {
+      const base = `Extracto${l.time ? `, ${l.time.slice(0, 5)}` : ''}. Glosa «${l.gloss}».`;
+      const o = owed.get(l.id);
+      if (!o) return base;
+      const u = o.payment;
+      if (!o.sure)
+        return `${base} Coincide en día y monto con un pago que el ${u.order} no pudo recibir. Compruébalo con el banco antes de devolverlo.`;
+      return `${base} El ${u.order} ${u.paid ? 'ya estaba pagado cuando llegó otro pago' : 'no pudo recibir este pago'}: devuélvelo a su comprador.`;
+    };
     const differences: Difference[] = [
       ...m.unmatchedRecords.map((r) => ({
         kind: r.kind,
@@ -263,6 +305,7 @@ export class PlatformReconciliationService {
         id: l.id,
         title: lineTitle(l),
         detail: lineDetail(l),
+        refund: owed.has(l.id),
         amount: l.amount,
         state: explained.has(l.id)
           ? ('EXPLAINED' as const)
@@ -298,7 +341,7 @@ export class PlatformReconciliationService {
       };
     };
     const blockReason =
-      recs.length && !statement
+      (recs.length || unapplied.some((u) => u.date === date)) && !statement
         ? 'NO_STATEMENT'
         : unresolved
           ? 'DIFFERENCES'

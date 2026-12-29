@@ -150,7 +150,7 @@ export class CartService {
         select p.name,p.sku,bp.price::text,bp.currency,bp.available_quantity,
           (p.garnish_parent_id is not null) as legacy_combination,
           exists(select 1 from public.products child join public.branch_products cb on cb.tenant_id=child.tenant_id and cb.product_id=child.id and cb.branch_id=bp.branch_id where child.tenant_id=p.tenant_id and child.presentation_parent_id=p.id) as selection_required,
-          exists(select 1 from public.product_categories rc where rc.tenant_id=p.tenant_id and rc.id=p.category_id and rc.slug='pollos') as requires_rice
+          exists(select 1 from public.product_categories rc where rc.tenant_id=p.tenant_id and rc.id=p.category_id and rc.requires_rice) as requires_rice
         from public.products p join public.branch_products bp on bp.tenant_id=p.tenant_id and bp.product_id=p.id
         where p.tenant_id=$1::uuid and bp.branch_id=$2::uuid and p.id=$3::uuid and p.active and bp.is_available
       `,
@@ -160,7 +160,7 @@ export class CartService {
       if (!product) throw new NotFoundException('Available product not found');
       if (product.legacy_combination)
         throw new BadRequestException(
-          'Esta combinación ya no se ofrece. Elige el tamaño y el arroz del pollo.',
+          'Esta combinación ya no se ofrece. Elige el tamaño y el arroz.',
         );
       if (product.selection_required)
         throw new BadRequestException(
@@ -331,7 +331,7 @@ export class CartService {
     }>(
       `
       select
-        exists(select 1 from public.product_categories rc where rc.tenant_id=p.tenant_id and rc.id=p.category_id and rc.slug='pollos') as requires_rice,
+        exists(select 1 from public.product_categories rc where rc.tenant_id=p.tenant_id and rc.id=p.category_id and rc.requires_rice) as requires_rice,
         ci.product_id::text,
         ci.rice_choice,
         p.sku,

@@ -1204,3 +1204,15 @@ En la rama `feat/admin-redesign`. No hay migración.
 - Desvío: en la guía, una talla que ya no tiene ninguna prenda se puede quitar con «×». Las demás no llevan ese botón.
 
 Validación del código (2026-12-29): `design-validator`, RECHAZADO en la primera revisión (10 puntos) y APROBADO CON OBSERVACIONES en la segunda. Después se corrigieron sus dos observaciones: la guía sin tallas conserva «Quitar guía», y la fecha de una promoción programada va junto a su etiqueta en el celular. Sin verificar: el mapa de Google, la barra fija de Mi plan en el celular (usa la misma regla que Cobros) y el guardado contra la API real, que se prueba en staging.
+
+## Arreglos de la revisión de pantallas
+
+En la rama `fix/screen-high-findings`. Migración `20261231003500_screen_review_fixes_v1.sql`.
+
+- «Paga con QR», QR vencido: ya no dice «No se cobró nada», porque el banco puede avisar tarde. Pide a quien ya pagó que no pague otra vez.
+- «Paga con QR», pago en revisión: gana al vencimiento, también en el vivo. No ofrece otro QR.
+- Un QR anterior pagado tarde cuenta para el pedido y cierra el nuevo. Si el pedido ya no puede recibirlo (otro pago, otro total), queda como `PAYMENT_UNAPPLIED` y la Conciliación lo muestra como «Pago para devolver»; el corte espera hasta que alguien lo resuelva.
+- Desvío: en el vivo, un apartado con QR ya generado muestra la entrega elegida en una línea, sin las opciones de R8Lon y KcN78, porque ya no se puede cambiar. Mientras carga dice «Preparando el pago…» y, si falla, ofrece «Reintentar».
+- En el vivo, cuando se acaba el tiempo del apartado no se ofrece otro QR: se pide a quien ya pagó que escriba a la tienda con su número de pedido.
+- Desvío: el menú de cada categoría suma «Pedir arroz blanco o chaufa» en negocios de Comida (lo decide la API, `canRequireRice`). Reemplaza la regla que dependía del nombre «Pollos». Un producto nuevo empieza sin precios sugeridos.
+- El precio fijo de las salsas vale solo en la sucursal con las dos salsas incluidas, no en toda categoría «Salsas». En los demás negocios esa categoría se muestra como cualquier otra (`saucePromotion` del catálogo).

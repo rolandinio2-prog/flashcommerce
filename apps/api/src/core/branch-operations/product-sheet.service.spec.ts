@@ -52,7 +52,12 @@ it('renames only the part of a size that is the product name', () => {
 
 /** One garment with a size, kept in memory: the queries that write are recorded. */
 function setup(
-  over: { slug?: string; nextSlug?: string; size?: Partial<Child> } = {},
+  over: {
+    slug?: string;
+    nextSlug?: string;
+    nextRice?: boolean;
+    size?: Partial<Child>;
+  } = {},
 ) {
   const writes: { sql: string; values: unknown[] }[] = [];
   const root = {
@@ -92,7 +97,14 @@ function setup(
     if (sql.includes('variant_color as color'))
       return Promise.resolve({ rows: [size] });
     if (sql.startsWith('select slug'))
-      return Promise.resolve({ rows: [{ slug: over.nextSlug ?? 'jeans' }] });
+      return Promise.resolve({
+        rows: [
+          {
+            slug: over.nextSlug ?? 'jeans',
+            requires_rice: over.nextRice ?? false,
+          },
+        ],
+      });
     return Promise.resolve({ rows: [] });
   };
   const db = {
@@ -122,6 +134,12 @@ const staff = {
   userId: 'u',
   role: 'ADMIN',
 } as StaffSessionPrincipal;
+/** The only branch with the two included sauces. */
+const promo = {
+  ...staff,
+  tenantCode: 'POLLO001',
+  branchCode: 'SUC001',
+};
 const reason = 'Corrijo el nombre';
 
 describe('ProductSheetService.save', () => {
@@ -207,11 +225,39 @@ describe('ProductSheetService.save', () => {
   it('does not move a product into or out of the sauces', async () => {
     for (const over of [{ slug: 'salsas' }, { nextSlug: 'salsas' }]) {
       const { service, writes } = setup(over);
-      const { revision } = await service.get(staff, ID);
+      const { revision } = await service.get(promo, ID);
       await expect(
-        service.save(staff, ID, { revision, reason, categoryId: OTHER }),
+        service.save(promo, ID, { revision, reason, categoryId: OTHER }),
       ).rejects.toThrow(/salsas/);
       expect(writes).toEqual([]);
     }
+  });
+
+  it('treats a «Salsas» category of any other business like the rest', async () => {
+    const { service, writes } = setup({ slug: 'salsas' });
+    const sheet = await service.get(staff, ID);
+    expect(sheet.priceLocked).toBe(false);
+    await service.save(staff, ID, {
+      revision: sheet.revision,
+      reason,
+      categoryId: OTHER,
+    });
+    expect(writes.length).toBeGreaterThan(0);
+  });
+
+  it('asks for a size only where the category sells with rice, whatever its name', async () => {
+    const rice = setup({ nextSlug: 'platos', nextRice: true });
+    const { revision } = await rice.service.get(staff, ID);
+    await expect(
+      rice.service.save(staff, ID, { revision, reason, categoryId: OTHER }),
+    ).rejects.toThrow(/tamaño/);
+    const named = setup({ nextSlug: 'pollos' });
+    const again = await named.service.get(staff, ID);
+    await named.service.save(staff, ID, {
+      revision: again.revision,
+      reason,
+      categoryId: OTHER,
+    });
+    expect(named.writes.length).toBeGreaterThan(0);
   });
 });

@@ -98,9 +98,12 @@ export class CatalogSetupService {
         slug: string;
         sort_order: number;
         active: boolean;
+        requires_rice: boolean;
+        offers_rice: boolean;
         products: number;
       }>(
-        `select c.id::text, c.name, c.slug, c.sort_order, c.active,
+        `select c.id::text, c.name, c.slug, c.sort_order, c.active, c.requires_rice,
+                exists(select 1 from public.tenants t where t.id=c.tenant_id and t.business_category='COMIDA') as offers_rice,
                 (select count(*)::int from public.products p where p.tenant_id=c.tenant_id and p.category_id=c.id and p.active and p.presentation_parent_id is null) as products
            from public.product_categories c where c.tenant_id=$1::uuid order by c.sort_order, c.name`,
         [p.tenantId],
@@ -113,6 +116,9 @@ export class CatalogSetupService {
           sortOrder: x.sort_order,
           active: x.active,
           productCount: x.products,
+          requiresRice: x.requires_rice,
+          // The server decides who may turn it on; whoever has it on can always turn it off.
+          canRequireRice: x.offers_rice || x.requires_rice,
         })),
       };
     });
@@ -157,9 +163,11 @@ export class CatalogSetupService {
 
   /** Rename, (de)activate or move a category one place up/down. */
   async updateCategory(p: StaffSessionPrincipal, id: string, input: unknown) {
-    const v = objectInput(input, ['name', 'active', 'move']);
+    const v = objectInput(input, ['name', 'active', 'move', 'requiresRice']);
     if (v.active !== undefined && typeof v.active !== 'boolean')
       throw new BadRequestException('active no es válido.');
+    if (v.requiresRice !== undefined && typeof v.requiresRice !== 'boolean')
+      throw new BadRequestException('requiresRice no es válido.');
     if (v.move !== undefined && v.move !== 'up' && v.move !== 'down')
       throw new BadRequestException('move no es válido.');
     const name = v.name === undefined ? undefined : categoryName(v.name);
@@ -169,9 +177,10 @@ export class CatalogSetupService {
         id: string;
         name: string;
         active: boolean;
+        requires_rice: boolean;
         sort_order: number;
       }>(
-        'select id::text, name, active, sort_order from public.product_categories where tenant_id=$1::uuid order by sort_order, name for update',
+        'select id::text, name, active, requires_rice, sort_order from public.product_categories where tenant_id=$1::uuid order by sort_order, name for update',
         [p.tenantId],
       );
       const i = all.rows.findIndex((r) => r.id === id);
@@ -184,10 +193,22 @@ export class CatalogSetupService {
         )
       )
         throw new ConflictException('Ya existe una categoría con ese nombre.');
-      if (name !== undefined || v.active !== undefined)
+      if (v.requiresRice === true && !before.requires_rice)
+        await this.assertCanRequireRice(c, p.tenantId, id);
+      if (
+        name !== undefined ||
+        v.active !== undefined ||
+        v.requiresRice !== undefined
+      )
         await c.query(
-          'update public.product_categories set name=coalesce($3,name), active=coalesce($4,active), updated_at=now() where tenant_id=$1::uuid and id=$2::uuid',
-          [p.tenantId, id, name ?? null, v.active ?? null],
+          'update public.product_categories set name=coalesce($3,name), active=coalesce($4,active), requires_rice=coalesce($5,requires_rice), updated_at=now() where tenant_id=$1::uuid and id=$2::uuid',
+          [
+            p.tenantId,
+            id,
+            name ?? null,
+            v.active ?? null,
+            v.requiresRice ?? null,
+          ],
         );
       if (v.move) {
         const order = all.rows.map((r) => r.id);
@@ -207,15 +228,46 @@ export class CatalogSetupService {
         'CATEGORY_UPDATED',
         id,
         'Configuración del catálogo',
-        { name: before.name, active: before.active },
+        {
+          name: before.name,
+          active: before.active,
+          requiresRice: before.requires_rice,
+        },
         {
           name: name ?? before.name,
           active: v.active ?? before.active,
+          requiresRice: v.requiresRice ?? before.requires_rice,
           move: v.move ?? null,
         },
       );
       return { updated: true };
     });
+  }
+
+  /** Only food businesses, and the rice is chosen after the size: every product needs one. */
+  private async assertCanRequireRice(
+    c: { query: DatabaseService['query'] },
+    tenantId: string,
+    categoryId: string,
+  ) {
+    const r = await c.query<{ food: boolean; without_size: string | null }>(
+      `select t.business_category='COMIDA' as food,
+              (select r.name from public.products r
+                where r.tenant_id=t.id and r.category_id=$2::uuid and r.active and r.presentation_parent_id is null
+                  and not exists (select 1 from public.products k
+                                   where k.tenant_id=r.tenant_id and k.presentation_parent_id=r.id and k.active)
+                order by r.name limit 1) as without_size
+         from public.tenants t where t.id=$1::uuid`,
+      [tenantId, categoryId],
+    );
+    if (!r.rows[0]?.food)
+      throw new ConflictException(
+        'Elegir el arroz es solo para negocios de comida.',
+      );
+    if (r.rows[0].without_size)
+      throw new ConflictException(
+        `Para pedir el arroz, cada producto necesita al menos un tamaño con su precio. Falta en ${r.rows[0].without_size}.`,
+      );
   }
 
   /** Stores an image already resized by the browser. Returns its public URL. */

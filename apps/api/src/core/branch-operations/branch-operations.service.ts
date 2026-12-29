@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import type { PoolClient } from 'pg';
+import { isPromotionCategory } from '../../commerce/cart/sauce-pricing';
 import { DatabaseService } from '../database/database.service';
 import type { StaffSessionPrincipal } from '../staff/staff.types';
 import {
@@ -328,7 +329,7 @@ export class BranchOperationsService {
           price: row.price,
           currency: row.currency,
           available: row.is_available,
-          priceLocked: row.category_slug === 'salsas',
+          priceLocked: isPromotionCategory(p, row.category_slug),
           revision: productRevision(row),
           imageUrl: row.image_url ?? null,
           parentId: row.parent_id ?? null,
@@ -368,7 +369,10 @@ export class BranchOperationsService {
         throw new ConflictException(
           'El producto cambió. Recarga el catálogo antes de guardar.',
         );
-      if (row.category_slug === 'salsas' && Number(price) !== Number(row.price))
+      if (
+        isPromotionCategory(p, row.category_slug) &&
+        Number(price) !== Number(row.price)
+      )
         throw new ConflictException(
           'El precio adicional de salsas pertenece a la regla de dos incluidas y Bs 7 por adicional.',
         );

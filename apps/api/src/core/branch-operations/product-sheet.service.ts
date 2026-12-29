@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import type { PoolClient } from 'pg';
+import { isPromotionCategory } from '../../commerce/cart/sauce-pricing';
 import { DatabaseService } from '../database/database.service';
 import type { StaffSessionPrincipal } from '../staff/staff.types';
 import {
@@ -210,7 +211,7 @@ export class ProductSheetService {
         categoryId: root.category_id,
         price: root.price,
         currency: root.currency,
-        priceLocked: root.category_slug === 'salsas',
+        priceLocked: isPromotionCategory(p, root.category_slug),
         available,
         stock: root.stock,
         photos,
@@ -254,7 +255,7 @@ export class ProductSheetService {
       let available = v.available ?? now.available;
 
       if (
-        root.category_slug === 'salsas' &&
+        isPromotionCategory(p, root.category_slug) &&
         Number(price) !== Number(root.price)
       )
         throw new ConflictException(
@@ -389,19 +390,22 @@ export class ProductSheetService {
     categoryId: string,
     hasPresentations: boolean,
   ) {
-    const r = await c.query<{ slug: string }>(
-      'select slug from public.product_categories where tenant_id=$1::uuid and id=$2::uuid and active for share',
+    const r = await c.query<{ slug: string; requires_rice: boolean }>(
+      'select slug,requires_rice from public.product_categories where tenant_id=$1::uuid and id=$2::uuid and active for share',
       [p.tenantId, categoryId],
     );
     const next = r.rows[0];
     if (!next) throw new BadRequestException('Categoría no disponible.');
-    if (root.category_slug === 'salsas' || next.slug === 'salsas')
+    if (
+      isPromotionCategory(p, root.category_slug) ||
+      isPromotionCategory(p, next.slug)
+    )
       throw new ConflictException(
         'Las salsas tienen su propia regla de precio: no se pueden cambiar de categoría.',
       );
-    if (next.slug === 'pollos' && !hasPresentations)
+    if (next.requires_rice && !hasPresentations)
       throw new ConflictException(
-        'Un pollo debe tener al menos un tamaño con su precio. Créalo como producto nuevo.',
+        'En esa categoría cada producto necesita al menos un tamaño con su precio. Créalo como producto nuevo.',
       );
   }
 }

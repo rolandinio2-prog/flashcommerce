@@ -1,6 +1,6 @@
 import { apiRequest,type FlashCart,type CreatedOrder,type OrderPaymentResponse,type CreateQrPaymentResponse } from './flash-api';
 export interface PosProduct {id:string;name:string;sku:string|null;price:number;currency:string;imageUrl:string|null;available:boolean;availableQuantity:number|null;hasPresentations:boolean;presentationParentId:string|null;presentationLabel:string|null;garnishParentId:string|null;}
-export interface PosCatalog {categories:{id:string;name:string;slug:string;products:PosProduct[]}[];}
+export interface PosCatalog {categories:{id:string;name:string;slug:string;requiresRice?:boolean;products:PosProduct[]}[];}
 const base='/api/v1/ops/pos';
 export const posCatalog=()=>apiRequest<PosCatalog>(base+'/catalog',{cache:'no-store'});
 export const posCurrent=()=>apiRequest<{cart:FlashCart|null;order:CreatedOrder|null}>(base+'/current',{cache:'no-store'});

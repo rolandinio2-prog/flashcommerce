@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { isPromotionCategory } from '../cart/sauce-pricing';
 import { DatabaseService } from '../../core/database/database.service';
 import {
   type VideoProviderName,
@@ -19,6 +20,7 @@ interface CatalogRow {
   category_id: string;
   category_name: string;
   category_slug: string;
+  category_requires_rice: boolean;
   sort_order: number;
   has_presentations: boolean;
   presentation_parent_id: string | null;
@@ -161,6 +163,7 @@ export class CatalogService {
           c.id::text as category_id,
           c.name as category_name,
           c.slug as category_slug,
+          c.requires_rice as category_requires_rice,
           c.sort_order,
 
           p.id::text as product_id,
@@ -235,6 +238,10 @@ export class CatalogService {
         name: string;
         slug: string;
         sortOrder: number;
+        /** Its products are sold with white or chaufa rice. */
+        requiresRice: boolean;
+        /** The branch's promotion: two sauces included and the rest at a fixed price. */
+        saucePromotion: boolean;
         sizeGuide?: {
           measures: string[];
           rows: { size: string; values: (number | null)[] }[];
@@ -281,6 +288,11 @@ export class CatalogService {
           name: row.category_name,
           slug: row.category_slug,
           sortOrder: row.sort_order,
+          requiresRice: row.category_requires_rice,
+          saucePromotion: isPromotionCategory(
+            { tenantCode, branchCode },
+            row.category_slug,
+          ),
           products: [],
         });
       }

@@ -649,6 +649,7 @@ export class PaymentsService {
                 o.id
 
             order by
+              (op.status = 'PAID') desc,
               op.attempt_number desc
 
             limit 1
@@ -1106,6 +1107,18 @@ export class PaymentsService {
 
   private async expirePaymentIfNeeded(trackingToken: string): Promise<void> {
     await this.databaseService.withTransaction(async (client) => {
+      // The order before its payments, like the bank's callback and `createQrPayment`.
+      const due = await client.query(
+        `select 1 from public.orders o
+          where o.tracking_token = $1::uuid
+            and exists (select 1 from public.order_payments p
+                         where p.order_id = o.id and p.expires_at <= now()
+                           and p.status in ('CREATED', 'AWAITING_CONFIRMATION', 'REVIEW_REQUIRED'))
+          for update of o`,
+        [trackingToken],
+      );
+      if (!due.rowCount) return;
+
       const result = await client.query<
         PaymentAttemptRow & {
           order_payment_status: OrderPaymentStatus;

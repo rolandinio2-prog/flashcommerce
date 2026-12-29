@@ -15,12 +15,14 @@ import styles from './qr-payment.module.css';
  * saved and uploaded to the bank app, because a phone cannot scan its own screen.
  * Same states as before: generating, active QR, expired or not generated yet, waiting for review, error.
  */
-export default function QrPaymentPanel({ payment, amount, currency, busy, active, expired, canGenerate, needsPhone, phone, onPhone, onGenerate, cashAvailable, onCash, needsReview, error, onExpire }: {
+export default function QrPaymentPanel({ payment, amount, currency, busy, active, expired, canGenerate, needsPhone, phone, onPhone, onGenerate, cashAvailable, onCash, needsReview, error, onExpire, over = null }: {
   payment: PaymentAttempt | null; amount: number; currency: string;
   busy: boolean; active: boolean; expired: boolean; canGenerate: boolean;
   needsPhone: boolean; phone: string; onPhone: (value: string) => void;
   onGenerate: () => void; cashAvailable: boolean; onCash: () => void;
   needsReview: boolean; error: string | null; onExpire: () => void;
+  /** The order can no longer be paid (a hold whose time ended): what to do, instead of another QR. */
+  over?: string | null;
 }) {
   const qrBox = useRef<HTMLDivElement>(null);
   const expiredAt = payment?.expiresAt ? new Date(payment.expiresAt).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit', hour12: false }) : null;
@@ -84,8 +86,8 @@ export default function QrPaymentPanel({ payment, amount, currency, busy, active
             <p role="status" className={failed ? styles.saveFailed : styles.saveNotice}>{notice}</p>
           </div>
         </>
-        : <div className={`${styles.qrBox} ${styles.qrMuted}`}><Icon name={expired ? 'timer' : needsReview ? 'info' : 'qr'} size={28} />
-          <span className={styles.qrMessage}>{expired ? 'Este QR venció' : needsReview ? 'Pago en revisión' : 'Todavía no hay un QR'}</span></div>}
+        : <div className={`${styles.qrBox} ${styles.qrMuted}`}><Icon name={needsReview ? 'info' : expired ? 'timer' : 'qr'} size={28} />
+          <span className={styles.qrMessage}>{needsReview ? 'Pago en revisión' : expired ? 'Este QR venció' : 'Todavía no hay un QR'}</span></div>}
     </div>
 
     <div className={styles.how}>
@@ -107,10 +109,10 @@ export default function QrPaymentPanel({ payment, amount, currency, busy, active
       {payment?.externalReference && <p className={styles.reference}>Referencia {payment.externalReference}</p>}
     </>}
 
-    {canGenerate && <>
+    {canGenerate && !over && <>
       {expired ? <>
         {expiredAt && <p className={styles.expiredAt}><Icon name="timer" size={18} />Venció a las {expiredAt}</p>}
-        <p className={styles.explain}>No se cobró nada. Genera un QR nuevo{cashAvailable ? ' o paga en efectivo cuando llegue tu pedido' : ''}.</p>
+        <p className={styles.explain}>Si ya pagaste, no pagues otra vez: espera aquí unos minutos a que el banco nos avise. Si no pagaste, genera un QR nuevo{cashAvailable ? ' o paga en efectivo cuando llegue tu pedido' : ''}.</p>
       </> : <p className={styles.explain}>Genera el código QR para pagar tu pedido.</p>}
       {needsPhone && <label className={styles.phone}>
         <span>Celular para el pago QR</span>
@@ -123,7 +125,8 @@ export default function QrPaymentPanel({ payment, amount, currency, busy, active
       </div>
     </>}
 
-    {needsReview && <p className={styles.notice}>La sucursal está revisando el pago antes de que el pedido avance.</p>}
+    {over && !needsReview && !showQr && !busy && <p className={styles.notice} role="status">{over}</p>}
+    {needsReview && <p className={styles.notice}>La sucursal está revisando el pago antes de que el pedido avance. No pagues otra vez.</p>}
     {error && <p className={styles.error} role="alert">{error}</p>}
     </div>
   </div>;

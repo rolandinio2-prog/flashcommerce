@@ -13,6 +13,15 @@ const SAUCE_SKUS = new Set([
 // An arbitrary SALSA prefix is not sufficient.
 const isPromotionSauceSku = (sku: string | null) =>
   SAUCE_SKUS.has(sku ?? '') || /^SALSA-[0-9A-F]{32}$/.test(sku ?? '');
+/** Only this branch gives two sauces with the order and charges the rest at a fixed price. */
+export const hasSaucePromotion = (tenant: string, branch: string) =>
+  tenant === 'POLLO001' && branch === 'SUC001';
+/** The sauces of that promotion have a fixed price; a «Salsas» category anywhere else is like any other. */
+export const isPromotionCategory = (
+  p: { tenantCode: string; branchCode: string },
+  slug: string,
+) => slug === 'salsas' && hasSaucePromotion(p.tenantCode, p.branchCode);
+export const PROMOTION_SAUCE_PRICE = '7.00';
 export interface SaucePricingItem {
   sauce_included_quantity?: number | null;
   sku: string | null;
@@ -28,7 +37,7 @@ export function saucePricing(
   items: SaucePricingItem[],
   validateSelection = false,
 ) {
-  const active = tenant === 'POLLO001' && branch === 'SUC001';
+  const active = hasSaucePromotion(tenant, branch);
   const sauces = active
     ? items.filter((item) => isPromotionSauceSku(item.sku))
     : [];
@@ -76,9 +85,7 @@ export function priceSauceLines<T extends SaucePricingItem>(
 ) {
   const summary = saucePricing(tenant, branch, items, validateSelection);
   const eligible = (item: T) =>
-    tenant === 'POLLO001' &&
-    branch === 'SUC001' &&
-    isPromotionSauceSku(item.sku);
+    hasSaucePromotion(tenant, branch) && isPromotionSauceSku(item.sku);
   let remaining = summary.included;
   // Preserve each flavor's saved allowance before allocating any unclaimed portions.
   // NULL is a legacy cart or a newly inserted line, initialized on its next mutation.

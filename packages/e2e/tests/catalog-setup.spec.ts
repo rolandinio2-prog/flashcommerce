@@ -94,6 +94,14 @@ test('catalog setup: categories, product photo and logo for a new business', asy
     const logo = (await (await request.post(cfg('/images'), { headers: { ...admin, 'Content-Type': 'image/png' }, data: png([37, 99, 235]) })).json()) as { id: string };
     expect(await (await request.patch(cfg('/branding/logo'), { headers: admin, data: { imageId: logo.id } })).json()).toMatchObject({ logoUrl: `/api/v1/catalog/images/${logo.id}` });
 
+    // The name «Pollos» carries no rules: this store sells no food, so it cannot ask for rice either.
+    const pollos = (await (await request.post(cfg('/categories'), { headers: admin, data: { name: 'Pollos' } })).json()) as { id: string };
+    expect((await request.post(cfg('/products'), {
+      headers: admin,
+      data: { requestId: randomUUID(), name: 'Pollo de peluche', description: '', categoryId: pollos.id, price: '25.00', available: true, presentations: [], reason: 'Alta del catálogo' },
+    })).status()).toBe(201);
+    expect((await request.patch(cfg(`/categories/${pollos.id}`), { headers: admin, data: { requiresRice: true } })).status()).toBe(409);
+
     // The public store catalog shows the category, the product with its photo and the logo.
     const catalog = (await (await request.get(api(`/catalog?tenant=${code}&branch=CENTRAL`))).json()) as {
       tenant: { logoUrl: string | null };

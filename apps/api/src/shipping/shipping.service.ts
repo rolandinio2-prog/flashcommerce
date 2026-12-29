@@ -311,7 +311,8 @@ export class ShippingService {
 
   /**
    * A live hold (V3) chooses to be shipped before paying: adds the shipping price to the pending order.
-   * Choosing pickup again removes it. Only while the order waits for payment.
+   * Choosing pickup again removes it. Once a QR was made for that total the delivery no longer changes;
+   * asking for the same delivery again (the page was reloaded) is accepted and changes nothing.
    */
   async chooseForPendingOrder(trackingToken: string, body: unknown) {
     if (!UUID.test(trackingToken)) throw new NotFoundException();
@@ -326,12 +327,18 @@ export class ShippingService {
         customer_phone: string | null;
         subtotal: string;
         discount_total: string;
+        delivery_fee: string;
+        total: string;
+        shipped_to: string | null;
+        shipped_document: string | null;
       }>(
         `select o.id::text, o.tenant_id::text, o.branch_id::text, o.customer_name, o.customer_phone,
-                o.subtotal::text, o.discount_total::text
+                o.subtotal::text, o.discount_total::text, o.delivery_fee::text, o.total::text,
+                (select s.city_code from public.order_shipments s where s.order_id=o.id) as shipped_to,
+                (select s.recipient_document from public.order_shipments s where s.order_id=o.id) as shipped_document
            from public.orders o
           where o.tracking_token=$1::uuid and o.order_type='TAKEAWAY'
-            and o.status='PENDING' and o.payment_status='PENDING'
+            and o.status='PENDING' and o.payment_status in ('PENDING','AWAITING_CONFIRMATION','REVIEW_REQUIRED','EXPIRED','FAILED','CANCELLED')
           for update`,
         [trackingToken],
       );
@@ -339,13 +346,27 @@ export class ShippingService {
       if (!order)
         throw new ConflictException('Este pedido ya no se puede cambiar.');
       const active = await c.query(
-        `select 1 from public.order_payments where order_id=$1::uuid and status in ('PENDING','AWAITING_CONFIRMATION','PAID') limit 1`,
+        `select 1 from public.order_payments
+          where order_id=$1::uuid
+            and (status in ('CREATED','AWAITING_CONFIRMATION','REVIEW_REQUIRED','PAID') or provider_payment_id is not null)
+          limit 1`,
         [order.id],
       );
-      if (active.rowCount)
-        throw new ConflictException(
-          'Ya generaste un QR para este pedido. Págalo o espera a que venza.',
-        );
+      if (active.rowCount) {
+        const same = ship
+          ? order.shipped_to === shippingCity(b.city) &&
+            order.shipped_document === shippingDocument(b.document)
+          : !order.shipped_to;
+        if (!same)
+          throw new ConflictException(
+            'Ya generaste un QR para este pedido, así que la entrega no se puede cambiar.',
+          );
+        return {
+          deliveryFee: Number(order.delivery_fee),
+          total: Number(order.total),
+          shipping: null,
+        };
+      }
       await c.query(
         'delete from public.order_shipments where order_id=$1::uuid',
         [order.id],

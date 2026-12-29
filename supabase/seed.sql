@@ -80,17 +80,20 @@ insert into public.product_categories (
     tenant_id,
     name,
     slug,
-    sort_order
+    sort_order,
+    requires_rice
 )
 values (
     v_tenant,
     'Pollos',
     'pollos',
-    1
+    1,
+    true
 )
 on conflict (tenant_id, slug)
 do update set
     name = excluded.name,
+    requires_rice = excluded.requires_rice,
     sort_order = excluded.sort_order
 returning id into v_cat_pollos;
 

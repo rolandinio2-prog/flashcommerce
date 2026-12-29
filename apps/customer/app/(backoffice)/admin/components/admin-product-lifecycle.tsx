@@ -3,6 +3,7 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 
 import { createBranchProduct, deleteBranchProduct, getProductCreationOptions, getProductDeletion, type ProductCategoryOption, type ProductCreation, type ProductDeletion } from "../../../../lib/flash-api";
+import { formatMoney } from "../../../../lib/money";
 import { NavIcon } from "../../ops/components/ops-strip";
 import { AdminHead, AdminPanel } from "./admin-shell";
 import a from "./admin-shell.module.css";
@@ -44,12 +45,13 @@ export function AdminProductCreate({ guardRef, onBack, onCreated }: { guardRef: 
     return () => { guardRef.current = null; window.removeEventListener("beforeunload", warn); };
   }, [dirty, guardRef]);
 
-  const slug = categories?.find((c) => c.id === categoryId)?.slug;
+  const category = categories?.find((c) => c.id === categoryId);
   function chooseCategory(id: string) {
     setCategoryId(id);
-    const next = categories?.find((c) => c.id === id)?.slug;
-    if (next === "salsas") setPrice("7.00");
-    setPresentations(next === "pollos" ? [{ label: "Económico", price: "21.00" }, { label: "Cuarto", price: "30.00" }, { label: "Medio", price: "55.00" }, { label: "Entero", price: "110.00" }] : []);
+    const next = categories?.find((c) => c.id === id);
+    if (next?.fixedPrice) setPrice(next.fixedPrice);
+    else if (category?.fixedPrice) setPrice("");
+    setPresentations(next?.requiresSizes ? [{ label: "", price: "" }] : []);
   }
   const editPresentation = (i: number, change: Partial<{ label: string; price: string }>) => setPresentations((all) => all.map((x, n) => (n === i ? { ...x, ...change } : x)));
 
@@ -81,21 +83,21 @@ export function AdminProductCreate({ guardRef, onBack, onCreated }: { guardRef: 
                 {categories?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </label>
-            {!presentations.length && <label className={p.field}>Precio (Bs)<input required inputMode="decimal" readOnly={slug === "salsas"} className={p.input} value={price} onChange={(e) => setPrice(money(e.target.value))} /></label>}
+            {!presentations.length && <label className={p.field}>Precio (Bs)<input required inputMode="decimal" readOnly={Boolean(category?.fixedPrice)} className={p.input} value={price} onChange={(e) => setPrice(money(e.target.value))} /></label>}
           </div>
           {categories?.length === 0 && <p className={p.muted}>Todavía no tienes categorías. Crea la primera en «Categorías y tallas».</p>}
-          {slug === "salsas" && <p className={p.muted}>Salsas: dos incluidas y Bs 7 por cada adicional.</p>}
+          {category?.fixedPrice && <p className={p.muted}>Salsas: dos incluidas y {formatMoney(Number(category.fixedPrice))} por cada adicional.</p>}
           <label className={p.field}>Descripción (opcional)<textarea maxLength={1000} className={p.input} value={description} onChange={(e) => setDescription(e.target.value.replace(/[\r\n]+/g, " "))} /></label>
           <label className={p.checkRow}><input type="checkbox" checked={available} onChange={(e) => setAvailable(e.target.checked)} /><span><strong>Disponible</strong><br /><span className={p.muted}>Tus clientes pueden pedirlo desde ahora. Si falta la foto o el stock, enciéndelo después.</span></span></label>
         </section>
-        {categoryId && slug !== "salsas" && (
+        {category && !category.fixedPrice && (
           <section className={p.card} aria-labelledby="new-presentations">
-            <div><h2 id="new-presentations">Tamaños con su precio</h2><p className={p.muted}>Para lo que se vende en más de un tamaño, como mediano y grande. Las tallas de ropa van después, en su página.</p></div>
+            <div><h2 id="new-presentations">Tamaños con su precio</h2><p className={p.muted}>Para lo que se vende en más de un tamaño, como mediano y grande. Las tallas de ropa van después, en su página.</p>{category.requiresSizes && <p className={p.muted}>En esta categoría se elige el arroz, así que cada producto necesita al menos un tamaño.</p>}</div>
             {presentations.map((x, i) => (
               <div key={i} className={p.offer}>
                 <label className={p.field}>Tamaño<input required maxLength={60} className={p.input} value={x.label} onChange={(e) => editPresentation(i, { label: e.target.value })} /></label>
                 <label className={p.field}>Precio (Bs)<input required inputMode="decimal" className={p.input} value={x.price} onChange={(e) => editPresentation(i, { price: money(e.target.value) })} /></label>
-                <button type="button" className={a.button} aria-label={`Quitar el tamaño ${x.label || i + 1}`} disabled={slug === "pollos" && presentations.length === 1} onClick={() => setPresentations((all) => all.filter((_, n) => n !== i))}>Quitar</button>
+                <button type="button" className={a.button} aria-label={`Quitar el tamaño ${x.label || i + 1}`} disabled={category.requiresSizes && presentations.length === 1} onClick={() => setPresentations((all) => all.filter((_, n) => n !== i))}>Quitar</button>
               </div>
             ))}
             <div><button type="button" className={a.button} disabled={presentations.length >= 12} onClick={() => setPresentations((all) => [...all, { label: "", price: "" }])}><NavIcon name="plus" size={18} />Agregar tamaño</button></div>
