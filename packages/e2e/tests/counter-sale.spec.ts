@@ -83,7 +83,7 @@ test('a counter sale is collected in cash only when the money covers it', async 
     const short = await page.request.post(api(`/ops/payments/orders/${id}/cash`), { headers: { ...headers, 'Idempotency-Key': crypto.randomUUID() }, data: { cashReceivedAmount: '39.99', terminalReference: 'CAJA-01' } });
     expect(short.status(), await short.text()).toBe(400);
     expect((await db.query('select payment_status from public.orders where id=$1', [id])).rows[0].payment_status).not.toBe('PAID');
-    await page.reload();
+    await page.goto(`/ops?tenantCode=${c.tenantCode}&branchCode=${c.branchCode}&tab=CASH`);
     await page.getByRole('tab', { name: 'Por cobrar, 1' }).click();
     await page.getByRole('button', { name: /^#\d+/ }).click();
     await expect(page.getByRole('button', { name: 'Cobrar Bs 40 en efectivo' })).toBeVisible();
