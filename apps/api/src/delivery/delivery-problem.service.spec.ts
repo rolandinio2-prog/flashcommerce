@@ -95,6 +95,34 @@ describe('DeliveryProblemService', () => {
     expect(calls[0].params.slice(0, 2)).toEqual([TENANT, BRANCH]);
   });
 
+  it('includes a locked code nobody reported, and offers recovery only to who carries the delivery', async () => {
+    const row = {
+      id: DELIVERY,
+      reason: 'CODE_LOCKED',
+      order_number: '7',
+      delivery_fee: '5',
+      discount_total: '0',
+      total: '60',
+      code_locked: true,
+      shared_with: ['8'],
+      cash_to_collect: null,
+      items: [],
+    };
+    const { service, calls } = setup([
+      { ...row, delivery_id: DELIVERY },
+      { ...row, delivery_id: null, fleet_name: 'Flota' },
+    ]);
+    const { problems } = await service.listOpen(staff);
+    expect(problems[0]).toMatchObject({
+      reason: 'CODE_LOCKED',
+      deliveryId: DELIVERY,
+      codeLocked: true,
+      sharedWith: ['8'],
+    });
+    expect(problems[1].deliveryId).toBeNull();
+    expect(calls[0].sql).toContain("pd.carrier <> 'FLEET'");
+  });
+
   it('does not resolve a notice of another branch', async () => {
     const { service, calls } = setup([]);
     await expect(service.resolve(staff, PROBLEM)).rejects.toBeInstanceOf(

@@ -1736,8 +1736,14 @@ export function getOrderHistory(orderId: string, signal?: AbortSignal) {
 /** T7b: a driver reported a problem with an order already picked up, which is no longer on the board. */
 export interface DeliveryProblem {
   id: string;
-  reason: "NO_ANSWER" | "ADDRESS" | "REFUSED" | "INCIDENT";
+  /** CODE_LOCKED: nobody reported it, the driver typed the delivery code wrong five times. */
+  reason: "NO_ANSWER" | "ADDRESS" | "REFUSED" | "INCIDENT" | "CODE_LOCKED";
   reportedAt: string;
+  /** Only when this branch can recover the delivery; an older API does not send these three. */
+  deliveryId?: string | null;
+  codeLocked?: boolean;
+  /** Other orders of the same delivery. */
+  sharedWith?: string[];
   order: Pick<OperationalOrder, "id" | "orderNumber" | "orderOrigin" | "status" | "paymentStatus" | "currency" | "total" | "createdAt" | "items"> & {
     deliveryFee: number;
     discountTotal: number;
@@ -1754,6 +1760,14 @@ export function getDeliveryProblems(signal?: AbortSignal) {
 }
 export function resolveDeliveryProblem(id: string) {
   return apiRequest<{ resolved: true; changed: boolean }>(`/api/v1/ops/delivery-problems/${encodeURIComponent(id)}/resolve`, { method: "POST" });
+}
+/** The driver can type the delivery code again, five more times. */
+export function unlockDeliveryCode(deliveryId: string) {
+  return apiRequest<{ changed: boolean }>(`/api/v1/ops/deliveries/${encodeURIComponent(deliveryId)}/unlock-code`, { method: "POST" });
+}
+/** The order came back to the store: the delivery ends and its orders are cancelled. */
+export function returnDelivery(deliveryId: string) {
+  return apiRequest<{ changed: boolean }>(`/api/v1/ops/deliveries/${encodeURIComponent(deliveryId)}/returned`, { method: "POST" });
 }
 
 // LQ5 «Registrar devolución» (Pencil hbQQN / EN8v4 / aJ6AY).

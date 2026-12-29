@@ -31,8 +31,11 @@ type ProblemItem = {
 
 type OpenProblemRow = {
   id: string;
-  reason: DeliveryProblemReason;
+  reason: DeliveryProblemReason | 'CODE_LOCKED';
   reported_at: Date;
+  delivery_id: string | null;
+  code_locked: boolean;
+  shared_with: string[];
   order_id: string;
   order_number: string;
   order_origin: string;
@@ -125,6 +128,8 @@ export class DeliveryProblemService {
 
   /**
    * Open notices of this branch, oldest first, each with its order: a picked up order is no longer on the board.
+   * A locked delivery code is a notice too (CODE_LOCKED): nobody reports it, and the delivery cannot end without the store.
+   * `deliveryId` comes only when this branch can unlock the code or close the delivery as returned.
    * With an outside fleet both the fleet and the store see it, each with its own order; the store gets no driver phone.
    */
   async listOpen(staff: StaffSessionPrincipal) {
@@ -133,6 +138,14 @@ export class DeliveryProblemService {
               o.id::text as order_id, o.order_number::text, o.order_origin, o.status as order_status,
               o.payment_status, o.currency, o.delivery_fee::text, o.discount_total::text, o.total::text, o.created_at,
               pd.status as delivery_status,
+              case when d.id = pd.id and pd.carrier <> 'FLEET' then pd.id::text end as delivery_id,
+              exists (select 1 from public.delivery_pod_challenges c
+                       where c.tenant_id = pd.tenant_id and c.delivery_id = pd.id and c.status = 'LOCKED') as code_locked,
+              coalesce((select array_agg(mo.order_number::text order by mo.order_number)
+                 from public.delivery_order_memberships m
+                 join public.orders mo on mo.tenant_id = m.tenant_id and mo.id = m.order_id
+                where m.tenant_id = d.tenant_id and m.delivery_id = d.id
+                  and m.membership_status = 'ACTIVE' and m.order_id <> o.id), '{}') as shared_with,
               d.recipient_name, d.recipient_phone, d.address_text, d.address_reference, d.package_description,
               drv.display_name as driver_name,
               case when d.id = pd.id then drv.phone end as driver_phone,
@@ -151,15 +164,25 @@ export class DeliveryProblemService {
                   left join public.products parent
                     on parent.tenant_id = op.tenant_id and parent.id = op.presentation_parent_id
                  where oi.tenant_id = o.tenant_id and oi.order_id = o.id), '[]'::jsonb) as items
-         from public.delivery_problems p
+         from (
+           select id, tenant_id, delivery_id, driver_id, reason, reported_at
+             from public.delivery_problems where resolved_at is null
+           union all
+           select c.delivery_id, c.tenant_id, c.delivery_id, a.driver_id, 'CODE_LOCKED', coalesce(c.locked_at, c.updated_at)
+             from public.delivery_pod_challenges c
+             join public.delivery_assignments a
+               on a.tenant_id = c.tenant_id and a.delivery_id = c.delivery_id and a.status = 'ACCEPTED'
+            where c.status = 'LOCKED'
+              and not exists (select 1 from public.delivery_problems open
+                               where open.delivery_id = c.delivery_id and open.resolved_at is null)
+         ) p
          join public.deliveries pd on pd.tenant_id = p.tenant_id and pd.id = p.delivery_id
          join public.deliveries d on d.id in (pd.id, pd.source_delivery_id)
           and (d.id = pd.id or d.fleet_delivery_id = pd.id)
          join public.orders o on o.tenant_id = d.tenant_id and o.branch_id = d.branch_id and o.id = d.order_id
          join public.delivery_drivers drv on drv.tenant_id = p.tenant_id and drv.id = p.driver_id
          join public.tenants ft on ft.id = p.tenant_id
-        where p.resolved_at is null
-          and pd.status = any($3::text[])
+        where pd.status = any($3::text[])
           and d.tenant_id = $1::uuid and d.branch_id = $2::uuid
         order by p.reported_at, p.id`,
       [staff.tenantId, staff.branchId, CARRYING],
@@ -182,6 +205,9 @@ export class DeliveryProblemService {
           createdAt: row.created_at,
           items: row.items,
         },
+        deliveryId: row.delivery_id,
+        codeLocked: row.code_locked,
+        sharedWith: row.shared_with,
         deliveryStatus: row.delivery_status,
         packageDescription: row.package_description,
         customer: {
