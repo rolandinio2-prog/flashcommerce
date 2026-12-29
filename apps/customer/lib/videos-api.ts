@@ -34,6 +34,34 @@ interface UploadTicket {
   upload: { provider: "SIMULATED" | "CLOUDFLARE"; url: string; method: "POST"; format: "raw" | "form" };
 }
 
+/** R5c: a product video as the catalog and the feed return it. */
+export interface ProductVideo {
+  id: string;
+  kind: "file" | "iframe";
+  src: string;
+  posterUrl: string | null;
+  durationSeconds: number | null;
+}
+export interface FeedVideo extends ProductVideo {
+  title: string | null;
+  product: { id: string; name: string; imageUrl: string | null; price: number; currency: string; available: boolean };
+}
+
+const STORE = "/api/v1/catalog/videos";
+
+/** The videos of a store that are ready to play. */
+export async function getVideosFeed(tenant: string, branch: string, signal?: AbortSignal): Promise<FeedVideo[]> {
+  const { videos } = await apiRequest<{ videos: (Omit<FeedVideo, "kind" | "src" | "posterUrl"> & { playback: Pick<ProductVideo, "kind" | "src" | "posterUrl"> | null })[] }>(
+    `${STORE}?tenant=${encodeURIComponent(tenant)}&branch=${encodeURIComponent(branch)}`, { cache: "no-store", signal });
+  return videos.flatMap((v) => (v.playback ? [{ ...v, ...v.playback }] : []));
+}
+
+/** Counts a view or an add from the store. Only a statistic: it never blocks the shopper, even when it fails. */
+export function trackVideo(id: string, type: "view" | "add") {
+  // `keepalive`: it is sent even when the tap leaves the page.
+  void apiRequest(`${STORE}/${encodeURIComponent(id)}/events`, { method: "POST", body: JSON.stringify({ type }), keepalive: true }).catch(() => undefined);
+}
+
 const BASE = "/api/v1/ops/videos";
 
 export const videosOps = {

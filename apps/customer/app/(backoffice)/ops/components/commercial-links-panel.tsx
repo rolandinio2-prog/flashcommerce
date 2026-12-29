@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from 'react';
 import QRCode from 'react-qr-code';
+import { apiRequest, errorText, FlashApiError } from '../../../../lib/flash-api';
 import { downloadCommercialAsset, qrPng, qrSvgDocument } from '../../../../lib/commercial-qr-export';
 import styles from './commercial-links.module.css';
 
@@ -12,12 +13,10 @@ export default function CommercialLinksPanel() {
   async function load() {
     setOpen(true);setLoading(true);setError('');setMessage('');setData(null);
     try {
-      const response=await fetch('/api/v1/staff/commercial-links',{credentials:'same-origin',cache:'no-store'});
-      if(!response.ok) throw new Error(response.status===401||response.status===403?'Tu sesión no permite acceder a este panel. Vuelve a iniciar sesión con un administrador o encargado.':'No se pudieron obtener los enlaces. Revisa la configuración del comercio con el administrador.');
-      const value=await response.json() as Links;
-      for(const link of [value.commerceUrl,value.branchUrl]) { const url=new URL(link); if(url.protocol!=='https:'||url.search||url.hash||url.username||url.password)throw new Error('La dirección pública no es válida.'); }
+      const value=await apiRequest<Links>('/api/v1/staff/commercial-links',{cache:'no-store'});
+      for(const link of [value.commerceUrl,value.branchUrl]) { const url=URL.canParse(link)?new URL(link):null; if(!url||url.protocol!=='https:'||url.search||url.hash||url.username||url.password)throw new Error('La dirección pública no es válida.'); }
       setData(value);
-    } catch(e){setError(e instanceof Error?e.message:'No se pudieron obtener los enlaces.');}
+    } catch(e){setError(e instanceof FlashApiError&&(e.status===401||e.status===403)?'Tu sesión no permite acceder a este panel. Vuelve a iniciar sesión con un administrador o encargado.':errorText(e,'No se pudieron obtener los enlaces. Revisa la configuración del comercio con el administrador.'));}
     finally{setLoading(false);}
   }
   const url=data?(mode==='branch'?data.branchUrl:data.commerceUrl):'';

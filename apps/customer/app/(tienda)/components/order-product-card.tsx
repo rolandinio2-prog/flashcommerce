@@ -5,7 +5,8 @@ import { isCartActionPending, type PendingCartAction } from "./cart-action-queue
 import { useEffect, useId, useState, type ReactNode, type ButtonHTMLAttributes } from "react";
 import styles from "./order-design.module.css";
 import { formatMoney } from "../../../lib/money";
-import { type ProductVideo, ProductVideoPlayer, trackVideo, videoLength } from "./product-video";
+import { type ProductVideo, trackVideo } from "../../../lib/videos-api";
+import { ProductVideoPlayer, videoLength } from "./product-video";
 
 
 // Called only by horizontal scrolling, never by initial rendering or vertical page scroll.
