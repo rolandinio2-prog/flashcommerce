@@ -108,6 +108,15 @@ test('driver fleets: invite by phone, SMS sign-in, two fleets, one at a time', a
     expect(view.fleets).toHaveLength(2);
     const [a, b] = view.fleets;
 
+    // A fleet cannot set a password for them: it would open the bank account they share with the other fleet.
+    const mine = await db.query<{ id: string }>(
+      `select d.id::text from public.delivery_drivers d join public.delivery_driver_people p on p.id = d.person_id
+        where p.phone_normalized = $1 and d.tenant_id <> $2::uuid`,
+      [phone, other.rows[0].tenant_id],
+    );
+    const reset = await request.post(url(`/staff/drivers/${mine.rows[0].id}/reset-credentials`), { headers: staff });
+    expect(reset.status(), await reset.text()).toBe(409);
+
     // 4. One fleet at a time: starting the second ends the first one's session.
     const startA = await request.post(url(`/driver/fleets/${a.driverId}/start`), { headers: bearer(person) });
     expect(startA.status(), await startA.text()).toBe(201);

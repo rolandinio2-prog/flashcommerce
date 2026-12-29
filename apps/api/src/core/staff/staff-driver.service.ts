@@ -500,13 +500,17 @@ export class StaffDriverService {
           id: string;
           code: string;
           display_name: string;
+          signs_in_by_phone: boolean;
         }>(
           `
           select
             drv.id::text,
             drv.code,
-            drv.display_name
+            drv.display_name,
+            person.phone_normalized is not null as signs_in_by_phone
           from public.delivery_drivers drv
+          inner join public.delivery_driver_people person
+            on person.id = drv.person_id
           inner join public.delivery_driver_branches db
             on db.tenant_id = drv.tenant_id
            and db.driver_id = drv.id
@@ -523,6 +527,13 @@ export class StaffDriverService {
         if (!row) {
           throw new NotFoundException(
             'Delivery driver not found in this branch',
+          );
+        }
+
+        // They may work for other fleets: a password set here would open their account to this one.
+        if (row.signs_in_by_phone) {
+          throw new ConflictException(
+            'Este repartidor ingresa con su celular y un código por SMS. No usa contraseña.',
           );
         }
 

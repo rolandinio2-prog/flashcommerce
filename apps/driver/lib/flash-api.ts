@@ -240,7 +240,9 @@ export async function loginDriver(
       response.status,
       response.status === 401
         ? "El código o la contraseña no coinciden. Revísalos e intenta otra vez."
-        : "No pudimos iniciar sesión. Inténtalo otra vez en un momento.",
+        : response.status === 429
+          ? "Demasiados intentos. Espera unos minutos y vuelve a ingresar."
+          : "No pudimos iniciar sesión. Inténtalo otra vez en un momento.",
     );
   }
 
