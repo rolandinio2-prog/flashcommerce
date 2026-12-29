@@ -48,6 +48,15 @@ export interface CreateTenantInput {
 const str = (v: unknown) =>
   typeof v === 'string' && v.trim() ? v.trim() : undefined;
 
+/** Two requests at once pass the check together: the unique index stops the second, which hears the same reason. */
+function takenAs(message: string) {
+  return (error: unknown): never => {
+    if ((error as { code?: string } | null)?.code === '23505')
+      throw new ConflictException(message);
+    throw error;
+  };
+}
+
 /** Businesses (tenants) as seen by the FlashCommerce Cloud platform console. */
 @Injectable()
 export class PlatformTenantsService {
@@ -262,13 +271,13 @@ export class PlatformTenantsService {
         'Nombre y apellido del administrador son obligatorios.',
       );
 
-    const tenantId = await this.db.withTransaction(async (client) => {
+    const taken = 'Ya existe un negocio con ese código.';
+    const create = this.db.withTransaction(async (client) => {
       const exists = await client.query(
         'select 1 from public.tenants where upper(code)=$1 or slug=$2',
         [code, code.toLowerCase()],
       );
-      if (exists.rowCount)
-        throw new ConflictException('Ya existe un negocio con ese código.');
+      if (exists.rowCount) throw new ConflictException(taken);
       const t = await client.query<{ id: string }>(
         'insert into public.tenants (code, name, slug) values ($1,$2,$3) returning id::text',
         [code, name, code.toLowerCase()],
@@ -291,6 +300,7 @@ export class PlatformTenantsService {
       });
       return id;
     });
+    const tenantId = await create.catch(takenAs(taken));
     // The business is already created: an admin failure is reported, not thrown,
     // so the console can say so and offer to add the admin from the detail.
     let admin: Awaited<
@@ -359,12 +369,20 @@ export class PlatformTenantsService {
     if (status !== 'ACTIVE' && !reason)
       throw new BadRequestException('Indica el motivo.');
     await this.db.withTransaction(async (client) => {
-      const r = await client.query<{ status: string }>(
-        'select status from public.tenants where id=$1::uuid for update',
+      const r = await client.query<{ status: string; last: string | null }>(
+        `select t.status, (select e.action from public.platform_audit_events e
+                            where e.tenant_id=t.id and e.action in ('TENANT_STATUS_CHANGED','TENANT_AUTO_SUSPENDED')
+                            order by e.created_at desc limit 1) as last
+           from public.tenants t where t.id=$1::uuid for update of t`,
         [id],
       );
       if (!r.rowCount) throw new NotFoundException('Negocio no encontrado.');
-      if (r.rows[0].status === status) return;
+      // Suspending what billing already closed is a new decision: from then on a payment does not lift it.
+      if (
+        r.rows[0].status === status &&
+        (status !== 'SUSPENDED' || r.rows[0].last !== 'TENANT_AUTO_SUSPENDED')
+      )
+        return;
       await client.query(
         'update public.tenants set status=$2, updated_at=now() where id=$1::uuid',
         [id, status],
@@ -403,7 +421,8 @@ export class PlatformTenantsService {
       const problem = subdomainProblem(subdomain);
       if (problem) throw new BadRequestException(problem);
     }
-    await this.db.withTransaction(async (client) => {
+    const inUse = 'Ese subdominio ya lo usa otro negocio.';
+    const save = this.db.withTransaction(async (client) => {
       const r = await client.query<{ store_subdomain: string | null }>(
         'select store_subdomain from public.tenants where id=$1::uuid for update',
         [id],
@@ -415,8 +434,7 @@ export class PlatformTenantsService {
           'select 1 from public.tenants where store_subdomain=$1 and id<>$2::uuid',
           [subdomain, id],
         );
-        if (taken.rowCount)
-          throw new ConflictException('Ese subdominio ya lo usa otro negocio.');
+        if (taken.rowCount) throw new ConflictException(inUse);
       }
       await client.query(
         'update public.tenants set store_subdomain=$2, updated_at=now() where id=$1::uuid',
@@ -427,6 +445,7 @@ export class PlatformTenantsService {
         to: subdomain,
       });
     });
+    await save.catch(takenAs(inUse));
     return this.get(id);
   }
 
