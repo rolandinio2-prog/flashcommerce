@@ -8,6 +8,7 @@ import {
 import type { PoolClient } from 'pg';
 
 import { lockBranchAdmission } from '../../core/branch-operations/service-policy';
+import { OPERATIONS_POLICY } from '../../core/operations/operations-policy';
 import { DatabaseService } from '../../core/database/database.service';
 import type { StaffSessionPrincipal } from '../../core/staff/staff.types';
 import { DeliveryCheckoutService } from '../delivery-checkout.service';
@@ -536,7 +537,10 @@ export class CourierService {
     return { ...q, zone: { code: q.zone.code, name: q.zone.name } };
   }
 
-  async createRequest(staff: Staff, input: CourierRequestInput) {
+  async createRequest(
+    staff: Staff & Pick<StaffSessionPrincipal, 'role'>,
+    input: CourierRequestInput,
+  ) {
     const body = input ?? {};
     const requestKey = optionalId(body.requestKey, 'requestKey');
     const clientId = optionalId(body.courierClientId, 'courierClientId');
@@ -565,6 +569,14 @@ export class CourierService {
       body.feeOverride === ''
         ? null
         : money(body.feeOverride, 'feeOverride');
+    // The fee is what the client is billed: only who sets the rates can write another one.
+    if (
+      feeOverride !== null &&
+      !OPERATIONS_POLICY['courier.manage'].roles.includes(staff.role)
+    )
+      throw new ForbiddenException(
+        'Solo un encargado o administrador puede poner una tarifa manual.',
+      );
     const packageDescription = text(
       body.packageDescription,
       'packageDescription',

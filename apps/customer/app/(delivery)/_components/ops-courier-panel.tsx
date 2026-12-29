@@ -99,7 +99,7 @@ export default function OpsCourierPanel({
         ))}
       </nav>
       {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">{error}</p>}
-      {section === "NEW" && <NewRequest origin={origin} clients={clients.filter((c) => c.status === "ACTIVE")} />}
+      {section === "NEW" && <NewRequest canSetFee={canManage} origin={origin} clients={clients.filter((c) => c.status === "ACTIVE")} />}
       {section === "LIST" && canSeeShifts && <OpsCourierShifts canAssign={canAssign} />}
       {section === "LIST" && <RequestList />}
       {section === "CASH" && <CashRemittances />}
@@ -113,7 +113,7 @@ export default function OpsCourierPanel({
 
 // ------------------------------------------------------------------ new request
 
-function NewRequest({ origin, clients }: { origin: BranchPoint | null; clients: CourierClient[] }) {
+function NewRequest({ canSetFee, origin, clients }: { canSetFee: boolean; origin: BranchPoint | null; clients: CourierClient[] }) {
   const [clientId, setClientId] = useState("");
   const [pickupName, setPickupName] = useState("");
   const [pickupPhone, setPickupPhone] = useState("");
@@ -283,7 +283,7 @@ function NewRequest({ origin, clients }: { origin: BranchPoint | null; clients: 
             <button type="button" className={secondary} disabled={!destination || busy} onClick={() => void runQuote()}>Calcular tarifa</button>
           </div>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <Field title="Tarifa manual (opcional)"><input className={input} type="number" min={0} step="0.5" value={feeOverride} onChange={(e) => setFeeOverride(e.target.value)} placeholder={quote ? quote.fee.toFixed(2) : ""} /></Field>
+            {canSetFee && <Field title="Tarifa manual (opcional)"><input className={input} type="number" min={0} step="0.5" value={feeOverride} onChange={(e) => setFeeOverride(e.target.value)} placeholder={quote ? quote.fee.toFixed(2) : ""} /></Field>}
             <Field title="Cobrar en la entrega (Bs)">
               <input className={input} type="number" min={0} step="0.5" aria-label="Monto a cobrar en la entrega" value={collectAmount} onChange={(e) => setCollectAmount(e.target.value)} placeholder="0.00" />
             </Field>
