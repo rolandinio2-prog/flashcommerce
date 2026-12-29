@@ -100,13 +100,45 @@ test('live auctions: the live page shows the running auction with quick bids', a
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(`/live/${b.code}/CENTRAL`);
     const box = page.getByRole('region', { name: 'Subasta' });
-    // T3 (design/marketplace v0GVD): quick bids and one «Pujar» button with the chosen amount, and the time left.
+    // T6 (design/web tQYyZ): three quick bids, «Otro» and one «Pujar» button with the chosen amount, and the time left.
     await expect(box.getByRole('button', { name: 'Pujar Bs 80' })).toBeVisible({ timeout: 20_000 });
-    await expect(box.getByRole('group', { name: 'Elige tu puja' }).getByRole('button')).toHaveCount(3);
+    await expect(box.getByRole('group', { name: 'Elige tu puja' }).getByRole('button')).toHaveCount(4);
     await expect(box.getByLabel(/^Quedan \d+ segundos$/)).toBeVisible();
     await box.getByRole('button', { name: 'Pujar Bs 80' }).click();
     // Not signed in: «Ingresar» over the live, or the link to Mis pedidos while the FastPay account is off.
     await expect(box.getByRole('button', { name: 'Ingresar' }).or(box.getByRole('link', { name: 'Mis pedidos' }))).toBeVisible();
     expect(errors).toEqual([]);
+  });
+});
+
+/** T6: the buyer who pays a hold while an auction runs still sees that the order is confirmed. */
+test('live holds: a hold paid during an auction shows its confirmation', async ({ page, request }) => {
+  await withOperator(async ({ email, password, db }) => {
+    const platform = await platformLogin(request, email, password);
+    const b = await liveBusiness(request, platform);
+    const ops = (p: string) => api(`/ops/live${p}`);
+    const s = (await (await request.post(ops('/sessions'), { headers: b.admin, data: { title: 'Apartado y subasta', videoUrl: 'https://youtu.be/dQw4w9WgXcQ' } })).json()) as { id: string };
+    await request.patch(ops(`/sessions/${s.id}`), { headers: b.admin, data: { productIds: [b.productId], pinnedProductId: b.productId } });
+    await request.post(ops(`/sessions/${s.id}/start`), { headers: b.admin, data: {} });
+
+    await page.goto(`/live/${b.code}/CENTRAL`);
+    await page.getByRole('button', { name: 'Lo quiero' }).click({ timeout: 20_000 });
+    await page.getByLabel('Nombre').fill('Ana Prueba');
+    await page.getByLabel('Celular').fill('70123456');
+    await page.getByRole('button', { name: /^Apartar por/ }).click();
+    await expect(page.getByText('Apartada para ti')).toBeVisible();
+
+    const a = (await (await request.post(ops(`/sessions/${s.id}/auctions`), { headers: b.admin, data: { productId: b.productId, startPrice: 80, minIncrement: 10, durationSeconds: 300, paymentMinutes: 30 } })).json()) as { id: string };
+    expect((await request.post(ops(`/auctions/${a.id}/start`), { headers: b.admin, data: {} })).status()).toBe(201);
+    await expect(page.getByRole('region', { name: 'Subasta' })).toBeVisible({ timeout: 20_000 });
+    // The hold waiting for payment stays next to the auction, and so does its confirmation.
+    await expect(page.getByText('Apartada para ti')).toBeVisible();
+    await db.query(
+      `update public.orders o set payment_status='PAID' from public.live_hold_orders h
+        where h.session_id=$1::uuid and o.tenant_id=h.tenant_id and o.id=h.order_id`,
+      [s.id],
+    );
+    await expect(page.getByText(/Tu pedido #\d+ está confirmado/)).toBeVisible({ timeout: 45_000 });
+    await expect(page.getByRole('region', { name: 'Subasta' })).toBeVisible();
   });
 });

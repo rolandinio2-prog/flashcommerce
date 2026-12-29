@@ -41,6 +41,7 @@
 .searchField { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--fondo); color: var(--piedra); }
 .searchField input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: inherit; font-size: 16px; color: var(--tinta); min-height: 44px; }
 .searchField input::placeholder { color: var(--piedra); font-size: 14px; }
+.searchField input { text-overflow: ellipsis; }
 .searchField:focus-within { outline: 2px solid var(--primario); outline-offset: 0; }
 
 .mobileChips { display: flex; gap: 8px; overflow-x: auto; padding: 0 var(--pad) 12px; background: var(--blanco); }
@@ -106,6 +107,8 @@
 .empty p { margin: 0; }
 .error { margin: 0; background: var(--blanco); border: 1px solid var(--primario); border-radius: 12px; padding: 12px 14px; }
 .error p { margin: 0; }
+.retry { display: block; min-height: 44px; margin-top: 8px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--primario-suave); color: var(--primario-texto); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.retry:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
 .emptyAction { margin-top: 12px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--tinta); color: var(--blanco); font: inherit; font-weight: 600; cursor: pointer; }
 
 /* Reels */
@@ -465,3 +468,112 @@
 /* M6: with «Volver» and the search box, the city and the icons only fit from 1200 px. */
 @media (min-width: 900px) { .ordersLink, .sellButton { white-space: nowrap; } }
 @media (min-width: 900px) and (max-width: 1199.98px) { .barBack .place, .barBack .barIcon { display: none; } }
+
+/* T6 «Búsqueda, en vivo y subastas» (design/web/fastpay-web.pen: fEaAa, qFCK0, Q3cOd, B0LjpW, A5jGo, f0bA6). */
+.browse { padding-bottom: 40px; }
+.hits, .rowList, .auctionRows, .upcoming { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.hits { margin-bottom: 16px; }
+.hit { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: var(--blanco); }
+.hitStore { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-decoration: none; border-radius: 8px; }
+.hitText { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.hitName { font-size: 15px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.hitLive { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.hitLive .tagLive { align-self: center; flex-shrink: 0; }
+.hitTitle { display: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--piedra); }
+.hitSee, .hitEnter { flex-shrink: 0; display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 14px; font-weight: 600; text-decoration: none; }
+.hitSee { background: var(--fondo); }
+.hitSeeWide, .hitEnterMore { display: none; }
+.hitEnterMore { white-space: pre; }
+.hitEnter { background: var(--primario); color: var(--blanco) !important; }
+.filterButton { border: 1px solid var(--linea); background: var(--blanco); color: var(--tinta); }
+.sortField select { border: 1px solid var(--linea); }
+.mobileFilters { justify-content: flex-start; padding-bottom: 16px; }
+.filterBar { display: none; }
+.filterChip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); color: var(--tinta); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.filterChipOn { background: var(--tinta); border-color: var(--tinta); color: var(--blanco); }
+.chipClose, .menuArrow { width: 16px; height: 16px; flex-shrink: 0; }
+.menuArrow { transform: rotate(90deg); }
+.filterMenu { position: relative; }
+.filterMenu summary { list-style: none; }
+.filterMenu summary::-webkit-details-marker { display: none; }
+.filterMenu summary:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
+.menuPanel { position: absolute; z-index: 5; top: calc(100% + 8px); left: 0; min-width: 240px; margin: 0; padding: 8px 16px; border: 1px solid var(--linea); border-radius: 14px; background: var(--blanco); }
+.browse .product { border: 1px solid var(--linea); }
+.browse .productStore { font-size: 13px; overflow-wrap: anywhere; }
+.browse .productDelivery { color: var(--piedra); font-size: 13px; }
+.browse .productPrice { margin-top: 4px; }
+.wayOut { display: grid; gap: 32px; max-width: 880px; padding-bottom: 40px; }
+.rowList { gap: 8px; margin: 12px 0; }
+.rowLink { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 12px 16px; border-radius: 14px; background: var(--blanco); font-size: 15px; font-weight: 600; text-decoration: none; }
+.rowLink .storeText { flex: 1; font-weight: 400; }
+.rowIcon { width: 22px; height: 22px; flex-shrink: 0; color: var(--primario); }
+.rowArrow { width: 18px; height: 18px; flex-shrink: 0; margin-left: auto; color: var(--piedra); }
+.softCta { display: grid; place-items: center; min-height: 48px; border-radius: 14px; background: var(--primario-suave); color: var(--primario-texto) !important; font-size: 15px; font-weight: 600; text-decoration: none; }
+
+.feature { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-height: 420px; margin-top: 12px; padding: 14px; border-radius: 20px; overflow: hidden; background: var(--tinta) center / cover no-repeat; color: var(--blanco) !important; text-decoration: none; }
+.feature::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, #141820F5, #141820B3 35%, #14182000 65%); }
+.featureTags { display: flex; gap: 8px; }
+.feature .tagLive, .featureViewers { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.feature .tagLive::before { display: block; width: 8px; height: 8px; }
+.featureViewers { background: #141820B3; font-weight: 500; font-variant-numeric: tabular-nums; }
+.eyeIcon { width: 16px; height: 16px; }
+.featureFoot, .featureText { display: grid; gap: 14px; min-width: 0; }
+.featureText { gap: 2px; }
+.featureStore { font-size: 14px; }
+.featureTitle { font-size: 20px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.featureButton { display: grid; place-items: center; min-height: 48px; padding: 0 20px; border-radius: 14px; background: var(--primario); font-size: 15px; font-weight: 600; }
+.auctionRows { margin: 12px 0; grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 379.98px) { .auctionRow .auctionPhoto { flex-basis: 68px; } .auctionRow .auctionFoot { gap: 8px; } }
+.auctionRow { display: flex; gap: 12px; padding: 12px; border-radius: 14px; background: var(--blanco); text-decoration: none; }
+.auctionPhoto { flex: 0 0 84px; min-height: 104px; border-radius: 12px; background: var(--fondo) center / cover no-repeat; display: grid; place-items: center; color: var(--piedra); }
+.auctionBody { flex: 1; min-width: 0; display: grid; gap: 2px; align-content: center; }
+.auctionName { font-size: 15px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.auctionFoot { display: flex; align-items: flex-end; gap: 12px; margin-top: 6px; }
+.auctionFigure { flex: 1; min-width: 0; display: grid; }
+.auctionFigure small { font-size: 12px; color: var(--piedra); white-space: nowrap; }
+.auctionFigure b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.auctionTime b { color: var(--primario-texto); }
+.auctionGo { flex-shrink: 0; display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--primario-suave); color: var(--primario-texto); font-size: 14px; font-weight: 600; }
+.auctionHow { padding: 20px; border-radius: 14px; background: var(--blanco); }
+.auctionHowTitle { margin: 0 0 12px; font-size: 15px; font-weight: 600; }
+.auctionHow ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.auctionHow li { display: flex; gap: 12px; font-size: 14px; line-height: 1.5; }
+.auctionHow li > span { flex-shrink: 0; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--primario-suave); color: var(--primario-texto); font-size: 12px; font-weight: 600; }
+.upcoming { margin-top: 12px; }
+.upcomingCard { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: var(--blanco); }
+.upcomingLink { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.upcomingText { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.upcomingWhen { font-size: 13px; font-weight: 600; color: var(--primario-texto); font-variant-numeric: tabular-nums; }
+.upcomingTitle { font-size: 15px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.upcomingButton { flex-shrink: 0; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--fondo); color: var(--tinta); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.upcomingCard > [role='status'] { flex-basis: 100%; }
+.upcomingCard > [role='status']:empty { display: none; }
+@media (max-width: 899.98px) { .pageSection > .sectionText { display: block; } }
+@media (min-width: 900px) {
+  .browse { padding-bottom: 72px; }
+  .hits { margin-bottom: 28px; }
+  .hit { padding: 20px; border-radius: 20px; }
+  .hitName { font-size: 18px; }
+  .hitTitle { display: block; }
+  .hitSeeWide { display: flex; }
+  .hitEnterMore { display: inline; }
+  .hitSee, .hitEnter { min-height: 48px; padding: 0 20px; border-radius: 14px; font-size: 15px; }
+  .filterBar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  .filterBar .sortField { margin-left: auto; }
+  .browse .productGrid { gap: 20px; }
+  .browse .productPhoto { aspect-ratio: 1; }
+  .browse .product { border-radius: 14px; }
+  .livesNowTwo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 480px); gap: 32px; }
+  .livesNowTwo .reelGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .livesNow .pageSection { padding-bottom: 48px; }
+  .feature { min-height: 508px; padding: 20px; margin-top: 20px; }
+  .livesNow:not(.livesNowTwo) .feature { max-width: 960px; }
+  .featureFoot { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .featureStore { font-size: 15px; }
+  .featureTitle { font-size: 26px; }
+  .featureButton { flex-shrink: 0; }
+  .auctionRows { margin: 20px 0 16px; gap: 16px; }
+  .auctionPhoto { flex-basis: 104px; min-height: 112px; }
+  .upcoming { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 16px; }
+  .upcomingCard { padding: 16px; }
+}

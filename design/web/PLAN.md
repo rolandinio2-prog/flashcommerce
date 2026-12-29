@@ -978,3 +978,58 @@ Reglas:
 - En comida con envío, el campo se llama «Referencia o indicaciones (opcional)»: es el único lugar para pedir algo a la cocina.
 - Validador sobre el código (2026-12-28): APROBADO CON OBSERVACIONES. Corregidos después, sin volver a pasarlo: los 4 FAIL (fotos cortadas, envío gratis a otra ciudad mostrado como retiro, aviso de dirección cuando faltan nombre o celular, nombres distintos) y las observaciones de dinero, tildes, pasos a 360 px, aviso del QR y consulta del pago en efectivo.
 - Se dejan: «¿Cómo pagas?» queda más abajo a 1440 × 900 (el botón dice con qué se paga) y el ícono de volver de Confirmar.
+
+## T6. Búsqueda, en vivo y subastas, aprobado por el usuario el 2026-12-28
+Lote 4 del trabajo de UX/UI. Página «T6 Búsqueda, en vivo y subastas» (X6oFy) de `fastpay-web.pen`:
+
+| Pantalla | Nodo |
+|---|---|
+| Buscar (computadora / celular) | fEaAa / qFCK0 |
+| Buscar, sin resultados (celular) | Q3cOd |
+| En vivo y subastas (computadora / celular) | B0LjpW / A5jGo |
+| En vivo, sin vivos ahora (celular) | f0bA6 |
+| En vivo, Lo quiero (computadora / celular) | H545Uz / yYaJN |
+| Subasta, vas ganando (computadora) | tQYyZ |
+| Subasta, te superaron (celular) | oSzo5 |
+| Subasta ganada (celular) | S57o2K |
+
+Problemas de hoy: la búsqueda no muestra las tiendas encontradas, y tocar un producto abre la tienda y no el producto; sin resultados no hay por dónde seguir. «En vivo y subastas» queda en blanco si no hay vivos. En el vivo del celular, la subasta, la prenda, el chat y los productos se apilan y tapan el video. Nada avisa a quien fue superado en una subasta.
+
+Reglas:
+- **Buscar:** muestra las tiendas y los vivos que coinciden, y los productos. Un producto abre la tienda con ese producto (`?producto=`). Mismos nombres de entrega que en T5. «Desde Bs» solo si el producto tiene varios precios.
+- **Sin resultados:** rubros con tiendas y las tiendas de FastPay.
+- **En vivo y subastas:** un vivo ocupa el lugar grande; con varios, van en cuadrícula. Las secciones vacías no se muestran. «Avisarme» solo aparece donde el teléfono permite avisos; donde no, «Ver el vivo» abre la página del vivo programado, que es donde aparece el video; el texto «te mandamos un aviso» se oculta también. Una subasta en curso siempre es de una tienda que está al aire.
+- **Durante el vivo:** una sola tarjeta a la vez. Una subasta en curso, o ganada sin pagar, va antes que la prenda en pantalla; la prenda sigue en «Productos». Un apartado sin pagar se ve siempre, con su tiempo.
+- En el celular, los productos se abren con el botón «N productos», junto al mensaje. En computadora van en una fila bajo el video.
+- **Lo quiero:** la talla se elige en la tarjeta. Los datos se piden después, solo la primera vez. Si hay color, se elige en la misma ventana que hoy. Los minutos del apartado son los que puso la tienda. «Quedan N» es de la talla elegida; sin talla, del modelo. Una talla agotada lo dice con texto y en su nombre accesible, no solo con el gris.
+- **Subasta:** precio y tiempo grandes, tres montos y «Otro», que abre el campo para escribir el monto. Los montos salen de la puja mínima y del incremento. Quien va ganando ve un botón suave, para no pujar contra sí mismo sin querer. Con montos de cinco cifras a 360 px, los botones van en dos filas de dos. Las pujas muestran solo el primer nombre, como hoy.
+- **Pantallas bajas o con el teclado abierto:** primero se oculta el chat, después el producto de la tarjeta se reduce a una línea y al final la tarjeta se desplaza. El precio, el tiempo y el botón quedan siempre a la vista.
+- El título del vivo no se ve en el celular; se conserva para lectores de pantalla.
+- «Te superaron» aparece cuando la puja más alta deja de ser la propia. Se anuncia a lectores de pantalla. Es un aviso en pantalla, no una notificación.
+- **Subasta ganada:** la fecha límite sale de `paymentDeadline`. El botón abre la pantalla del QR de T5.
+- Se conserva lo que no está dibujado: vivo programado y terminado, TikTok, chat cerrado, ingresar para pujar o comentar, mensajes nuevos, apartados (vencido, pagado, varias prendas, envío a otra ciudad), subasta sin pujas, perdida, pagada o con el plazo vencido, y las últimas pujas en el celular.
+- Datos de ejemplo: precios, tallas, personas mirando, pujas, el pedido #91 y las tiendas marcadas «(ejemplo)».
+- Colores fuera de los tokens: velos #141820 sobre el video.
+
+Necesita la API:
+- los próximos vivos en `/api/v1/live/marketplace` (hoy solo devuelve los que están al aire);
+- saber si un producto tiene varios precios en la búsqueda;
+- saber si la puja más alta es de la persona (hoy solo lo recuerda la pestaña que pujó).
+
+### Notas de validación
+- Validador (2026-12-28): APROBADO CON OBSERVACIONES. Corregidos después, sin volver a pasarlo: los 4 FAIL (subastas de tiendas que no están al aire, «Próximos vivos» llevaba a un lugar sin video, contraste del encabezado sobre el video, productos con nombre o precio distinto entre pantallas) y las observaciones, en el dibujo o en estas reglas.
+- Sin dibujar: varios vivos en cuadrícula, «Otro» abierto, filtros abiertos y apartado con tiempo.
+
+### Paso a código (2026-12-28)
+- Código en `apps/customer/app/(tienda)/components`: `marketplace-browse`, `marketplace-pages`, `marketplace-shared`, `live-client`, `live-auction`, `live-hold` y `live-qr-payment`.
+- API: `upcoming` en `/live/marketplace` y `priceFrom` en `/catalog/search`. Sin migraciones.
+- Desvío: la API no dice si la puja más alta es de la persona. El navegador recuerda la última puja propia, así que en otro teléfono no salen «Vas ganando» ni «Te superaron». El ganador lo decide siempre el servidor.
+- Desvío: «Últimas pujas» va plegada en el celular y no sale en computadoras de menos de 820 px de alto.
+- Desvío: quien ya dio sus datos aparta con un toque. La ventana solo se abre si faltan los datos o hay que elegir color.
+- Desvío: el chat dice «Pregunta algo» también en computadora.
+- Desvío: entre 1024 y 1239 px la fila bajo el video muestra dos productos.
+- Los montos de puja van en dos filas de dos cuando no entran en una: cinco cifras o centavos, en cualquier ancho.
+- El apartado propio, pagado o vencido durante una subasta, se ve 2 minutos.
+- Validador sobre el código: APROBADO CON OBSERVACIONES, 5 FAIL corregidos después y comprobados en el navegador, sin volver a pasarlo: confirmación del apartado pagado durante una subasta, fila de la subasta a 360 px, fotos cortadas en los productos del vivo, botón de pagar siempre a la vista y montos de cinco cifras. También «Reintentar» en la búsqueda y la frase de entrega del apartado.
+- Probado con la API simulada a 360, 390, 1024, 1440 y 1920 px. Las dos consultas se corrieron en la base de staging, solo leyendo.
+- Sin probar: e2e (necesitan staging), pago QR real, video real detrás del encabezado y «Avisarme» dentro de la app.

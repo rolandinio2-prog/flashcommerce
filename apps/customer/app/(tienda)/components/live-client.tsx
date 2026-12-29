@@ -3,11 +3,11 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 
 import { FlashApiError } from "../../../lib/flash-api";
-import { type LiveChatMessage, type LiveProduct, type PublicLive, liveDate, liveDay, livePublic, watching } from "../../../lib/live-api";
+import { type LiveChatMessage, type LiveProduct, type PublicLive, liveDate, liveDay, livePublic } from "../../../lib/live-api";
 import { formatMoney } from "../../../lib/money";
 import { Icon } from "./fp-icons";
 import LiveSignIn from "./live-sign-in";
-import LiveAuctionBox from "./live-auction";
+import LiveAuctionBox, { type AuctionView, BidList } from "./live-auction";
 import LiveHoldBox from "./live-hold";
 import { RemindButton } from "./live-follow";
 import { canNotify } from "../../../lib/customer-push";
@@ -17,11 +17,11 @@ import styles from "./live.module.css";
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]!.toUpperCase()).join("");
 
 /** Design v3 "Product Card Live" (AeA89): photo, name, price and "+" that opens the store at the product. */
-function ProductCard({ p, href, pinned = false }: { p: LiveProduct; href: string; pinned?: boolean }) {
+function ProductCard({ p, href, pinned }: { p: LiveProduct; href: string; /** «En pantalla ahora» while live, «Ahora en el vivo» no longer applies before or after. */ pinned?: string }) {
   // Opens the store at this product (?producto=) and keeps the live tag (?live=).
   const productHref = `${href}${href.includes("?") ? "&" : "?"}producto=${encodeURIComponent(p.id)}`;
   return (
-    <a href={p.available ? productHref : href} target="_blank" rel="noreferrer" className={`${styles.product} ${pinned ? styles.productPinned : ""}`}
+    <a href={p.available ? productHref : href} target="_blank" rel="noreferrer" className={styles.product}
       aria-label={`${p.name}${p.price != null ? `, ${formatMoney(p.price, p.currency)}` : ""}${p.available ? ", comprar" : ", no disponible"}`}>
       <span className={styles.productPhoto}>
         {p.imageUrl ? (
@@ -30,7 +30,7 @@ function ProductCard({ p, href, pinned = false }: { p: LiveProduct; href: string
         ) : <span>Sin foto</span>}
       </span>
       <span className={styles.productText}>
-        {pinned && <small>Ahora en el vivo</small>}
+        {pinned && <small>{pinned}</small>}
         <strong>{p.name}</strong>
         <b>{p.available ? (p.price != null ? formatMoney(p.price, p.currency) : "") : "No disponible"}</b>
       </span>
@@ -106,6 +106,8 @@ function useWatching(sessionId: string | null, initial = 0) {
   return count;
 }
 
+const people = (n: number) => (n === 1 ? "1 persona mirando" : `${n} personas mirando`);
+const garments = (n: number) => (n === 1 ? "1 producto" : `${n} productos`);
 const newMessages = (n: number) => (n === 1 ? "1 mensaje nuevo" : `${n} mensajes nuevos`);
 
 function daysLeft(iso: string) {
@@ -114,11 +116,15 @@ function daysLeft(iso: string) {
 }
 const longDay = (iso: string) => new Date(iso).toLocaleDateString("es-BO", { weekday: "long", day: "numeric", month: "long" }).replace(",", "");
 
-/** R5a + design v3 En vivo (AeA89): full-screen video with chat, auction and products on top. */
+const NO_AUCTION: AuctionView = { first: false, bids: [], leading: false };
+
+/** T6 (H545Uz, yYaJN, tQYyZ, oSzo5): the video, one card at a time, the chat, and the products behind a button on a phone. */
 export default function LiveClient({ tenant, branch }: { tenant: string; branch: string }) {
   const [data, setData] = useState<PublicLive | null | undefined>(undefined);
   const [text, setText] = useState("");
   const box = useRef<HTMLUListElement>(null);
+  const sheet = useRef<HTMLDialogElement>(null);
+  const [auction, setAuction] = useState<AuctionView>(NO_AUCTION);
   const load = useCallback(() => {
     livePublic.current(tenant, branch).then(setData, () => setData(null));
   }, [tenant, branch]);
@@ -167,8 +173,10 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
   if (data === null) return <main className={styles.plain}><p>Este negocio no tiene vivos disponibles.</p><a className={styles.plainButton} href="/tiendas">Ver tiendas</a></main>;
 
   const pinned = s?.pinnedProductId ? data.products.find((p) => p.id === s.pinnedProductId) : undefined;
-  // V3: while live, the pinned garment is in the «Lo quiero» card, not in the row.
-  const others = data.products.filter((p) => p.id !== pinned?.id);
+  // While its card is on screen the garment is not repeated in the row; the sheet always has them all.
+  const inCard = s?.status === "LIVE" && !auction.first ? pinned?.id : undefined;
+  const all = pinned ? [pinned, ...data.products.filter((p) => p.id !== pinned.id)] : data.products;
+  const row = all.filter((p) => p.id !== inCard);
   const live = s?.status === "LIVE";
   const scheduled = s?.status === "SCHEDULED";
   const ended = s?.status === "ENDED";
@@ -181,7 +189,7 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
   }
 
   return (
-    <main className={styles.screen}>
+    <main className={`${styles.screen} ${live ? styles.screenLive : ""}`}>
       <div className={styles.video}>
         {live && s?.embedUrl ? (
           <iframe src={s.embedUrl} title={s.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
@@ -204,9 +212,8 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
             : <span aria-hidden="true">{initials(data.tenant.name)}</span>}
           <div>
             <h1>{data.tenant.name}</h1>
-            {live && viewers > 0 ? (
-              <p className={styles.viewers}><Icon name="eye" size={14} />{watching(viewers)}<span className={styles.sr}>: {s!.title}</span></p>
-            ) : <p>{s ? s.title : data.branch.name}</p>}
+            <p className={live && viewers > 0 ? styles.liveName : undefined}>{s ? s.title : data.branch.name}</p>
+            {live && viewers > 0 && <p className={styles.viewers}><Icon name="eye" size={16} />{people(viewers)}</p>}
           </div>
         </div>
         {live ? <span className={styles.tag}>En vivo</span> : s && <span className={styles.tagLight}>{scheduled ? "Programado" : "Terminado"}</span>}
@@ -235,16 +242,19 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
             <a className={styles.cardButton} href={menuHref}>Ver la tienda</a>
           </section>
         )}
-        {live && <h2 className={styles.chatTitle}>Chat</h2>}
-        {live && chat.messages.length > 0 && (
-          <ul ref={box} className={styles.chat} aria-live="polite" aria-label="Chat del vivo" onScroll={onChatScroll}>
-            {chat.messages.slice(-30).map((m) => <li key={m.id}><b>{m.author}</b> {m.body}</li>)}
-          </ul>
-        )}
-        {live && unread > 0 && (
-          <button type="button" className={styles.newMessages} onClick={toEnd} aria-label={`Ver ${newMessages(unread)}`}>
-            <Icon name="arrowDown" size={18} />{newMessages(unread)}
-          </button>
+        {live && (
+          <section className={styles.chatBox} aria-label="Chat">
+            {auction.bids.length > 0 && <div className={styles.historyWide}><h2 className={styles.chatTitle}>Últimas pujas</h2><BidList bids={auction.bids} leading={auction.leading} /></div>}
+            <h2 className={styles.chatTitle}>Chat</h2>
+            <ul ref={box} className={styles.chat} aria-live="polite" aria-label="Chat del vivo" onScroll={onChatScroll}>
+              {chat.messages.slice(-30).map((m) => <li key={m.id}><b>{m.author}</b> {m.body}</li>)}
+            </ul>
+            {unread > 0 && (
+              <button type="button" className={styles.newMessages} onClick={toEnd} aria-label={`Ver ${newMessages(unread)}`}>
+                <Icon name="arrowDown" size={18} />{newMessages(unread)}
+              </button>
+            )}
+          </section>
         )}
         {!s && (data.upcoming?.length ?? 0) > 0 && (
           <section className={styles.card} aria-labelledby="upcoming-title">
@@ -254,36 +264,57 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
             </ul>
           </section>
         )}
-        {live && s && <LiveAuctionBox tenant={tenant} sessionId={s.id} menuHref={menuHref} />}
-        {live && s && <LiveHoldBox sessionId={s.id} pinned={pinned} tenant={tenant} branch={branch} store={data.tenant.name} />}
-        </div>
-        {(scheduled || ended || live) && (pinned || others.length > 0) && (
-          <p className={`${styles.productsLabel} ${live ? styles.productsLabelLive : ""}`}>{scheduled ? "Lo que vas a ver" : ended ? "Se mostraron en el vivo" : "Productos del vivo"}</p>
-        )}
-        {((pinned && !live) || others.length > 0) ? (
-          <div className={styles.products} role="list" aria-label="Productos del vivo">
-            {pinned && !live && <div role="listitem"><ProductCard p={pinned} href={buyHref} pinned /></div>}
-            {others.map((p) => <div role="listitem" key={p.id}><ProductCard p={p} href={buyHref} /></div>)}
-            <div role="listitem"><a className={styles.storeLink} href={buyHref} target="_blank" rel="noreferrer">Ver toda la tienda</a></div>
+        {live && s && (
+          <div className={styles.offers}>
+            <LiveAuctionBox tenant={tenant} sessionId={s.id} menuHref={menuHref} store={data.tenant.name} onView={setAuction} />
+            <LiveHoldBox sessionId={s.id} pinned={pinned} tenant={tenant} branch={branch} store={data.tenant.name} auctionFirst={auction.first} />
           </div>
-        ) : !scheduled && !ended && (
+        )}
+        {live && s && <div className={styles.inputBar}>
+          <div className={styles.inputRow}>
+            {!chatOpen ? <p>El chat está cerrado.</p> : chat.needLogin ? (
+              <LiveSignIn action="comentar" menuHref={menuHref} onDone={chat.signedIn} />
+            ) : (
+              <form onSubmit={submit}>
+                <input data-after-sign-in="comentar" aria-label="Escribe una pregunta" autoComplete="off" maxLength={280} required value={text} onChange={(e) => setText(e.target.value)} placeholder="Pregunta algo" />
+                <button type="submit" aria-label="Enviar"><Icon name="send" size={20} /></button>
+              </form>
+            )}
+            {all.length > 0
+              ? <button type="button" className={styles.bagButton} onClick={() => sheet.current?.showModal()}><Icon name="bag" size={20} />{garments(all.length)}</button>
+              : <a className={styles.bagButton} href={buyHref} target="_blank" rel="noreferrer"><Icon name="store" size={20} />Ver la tienda</a>}
+          </div>
+          {chat.notice && <p role="alert" className={styles.alert}>{chat.notice}</p>}
+        </div>}
+        </div>
+        {row.length > 0 ? (
+          <section className={styles.productsBlock} aria-label={scheduled ? "Lo que vas a ver" : "Productos del vivo"}>
+            <div className={styles.productsHead}>
+              <h2>{scheduled ? "Lo que vas a ver" : ended ? "Se mostraron en el vivo" : "Productos del vivo"}</h2>
+              {live && all.length > 1 && <button type="button" onClick={() => sheet.current?.showModal()}>Ver los {garments(all.length)}</button>}
+            </div>
+            <div className={styles.products} role="list">
+              {(live ? row.slice(0, 3) : row).map((p) => <div role="listitem" key={p.id}><ProductCard p={p} href={buyHref} pinned={live && p.id === pinned?.id ? "En pantalla ahora" : undefined} /></div>)}
+              {!live && <div role="listitem"><a className={styles.storeLink} href={buyHref} target="_blank" rel="noreferrer">Ver toda la tienda</a></div>}
+            </div>
+          </section>
+        ) : !live && !scheduled && !ended && (
           <a className={styles.storeButton} href={buyHref} target="_blank" rel="noreferrer">Ver la tienda y comprar</a>
         )}
       </div>
 
-      {live && s && <div className={styles.inputBar}>
-        {chatOpen ? (
-          chat.needLogin ? (
-            <LiveSignIn action="comentar" menuHref={menuHref} onDone={chat.signedIn} />
-          ) : (
-            <form onSubmit={submit}>
-              <input data-after-sign-in="comentar" aria-label="Escribe una pregunta" autoComplete="off" maxLength={280} required value={text} onChange={(e) => setText(e.target.value)} placeholder="Escribe una pregunta" />
-              <button type="submit" aria-label="Enviar"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" /></svg></button>
-            </form>
-          )
-        ) : <p>El chat está cerrado.</p>}
-        {chat.notice && <p role="alert" className={styles.alert}>{chat.notice}</p>}
-      </div>}
+      {live && (
+        <dialog ref={sheet} className={styles.bagSheet} aria-labelledby="bag-title" onClick={(e) => { if (e.target === sheet.current) sheet.current?.close(); }}>
+          <div className={styles.bagHead}>
+            <h2 id="bag-title">Productos del vivo</h2>
+            <button type="button" className={styles.holdClose} aria-label="Cerrar" onClick={() => sheet.current?.close()}><Icon name="close" size={20} /></button>
+          </div>
+          <ul className={styles.bagList}>
+            {all.map((p) => <li key={p.id}><ProductCard p={p} href={buyHref} pinned={p.id === pinned?.id ? "En pantalla ahora" : undefined} /></li>)}
+          </ul>
+          <a className={styles.cardButtonLine} href={buyHref} target="_blank" rel="noreferrer">Ver toda la tienda</a>
+        </dialog>
+      )}
     </main>
   );
 }

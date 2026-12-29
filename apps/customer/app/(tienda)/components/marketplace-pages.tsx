@@ -6,16 +6,18 @@ import {
   getMarketplaceLive, getMarketplaceStores,
   type BusinessCategory, type FlashOrderStatus, type MarketplaceLive, type MarketplaceStore,
 } from '../../../lib/flash-api';
+import { canNotify } from '../../../lib/customer-push';
 import { formatMoney } from '../../../lib/money';
 import {
-  AuctionReel, LiveReel, MarketBar, MarketFooter, PageHead, RUBROS, SearchForm, StoreCard, StoreLogo,
+  AuctionHow, AuctionRow, LiveFeature, LiveReel, MarketBar, MarketFooter, PageHead, RUBROS, SearchForm, StoreCard, StoreLogo, StoreRows, liveHref,
 } from './marketplace-shared';
 import { Icon } from './fp-icons';
+import { RemindButton } from './live-follow';
 import { orderLabel, useSavedOrders } from './saved-orders';
 import s from './marketplace.module.css';
 
 /* M3 «Enlaces pendientes» (design/marketplace/fastpay-marketplace.pen):
-   Todos los vivos TBrxg / oIQ5U, Todas las tiendas mcas7 / CzXbP, Mis pedidos alsdC / JrvCQ (vacío z0oWK / cL6rA). */
+   Todas las tiendas mcas7 / CzXbP, Mis pedidos alsdC / JrvCQ (vacío z0oWK / cL6rA). */
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
@@ -29,7 +31,45 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` : `${n} ${many}`);
 
-/** M3 «Todos los vivos» (design TBrxg computadora, oIQ5U celular): every live on air and every running auction. */
+/** «Hoy, 19:00», «Mañana, 19:00» or «Miércoles 30 dic, 20:00». */
+function startsAt(iso: string) {
+  const d = new Date(iso);
+  const days = Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86_400_000);
+  const time = d.toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit', hour12: false });
+  if (days === 0) return `Hoy, ${time}`;
+  if (days === 1) return `Mañana, ${time}`;
+  const weekday = d.toLocaleDateString('es-BO', { weekday: 'long' });
+  const month = d.toLocaleDateString('es-BO', { month: 'short' }).replace('.', '');
+  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${d.getDate()} ${month}, ${time}`;
+}
+
+/** «Avisarme» only where the phone can notify; elsewhere the page of the scheduled live, where the video appears. */
+function UpcomingLives({ lives }: { lives: NonNullable<MarketplaceLive['upcoming']> }) {
+  const notify = canNotify();
+  return (
+    <section className={s.pageSection} aria-labelledby="upcoming">
+      <h2 id="upcoming" className={s.pageSectionTitle}>Próximos vivos</h2>
+      <p className={s.sectionText}>{notify ? 'Toca «Avisarme» y te mandamos un aviso cuando empiece.' : 'Abre el vivo a esa hora: el video aparece solo cuando la tienda empieza.'}</p>
+      <ul className={s.upcoming}>
+        {lives.map((u) => {
+          const href = liveHref(u.store.code, u.store.branchCode);
+          return (
+            <li key={u.id} className={s.upcomingCard}>
+              <a className={s.upcomingLink} href={href}>
+                <StoreLogo name={u.store.name} logoUrl={u.store.logoUrl} color={u.store.brandColor} />
+                <span className={s.upcomingText}><span className={s.upcomingWhen}>{startsAt(u.scheduledFor)}</span><span className={s.upcomingTitle}>{u.title}</span><span className={s.storeRubro}>{u.store.name}</span></span>
+                {!notify && <span className={s.upcomingButton}>Ver el vivo</span>}
+              </a>
+              {notify && <RemindButton tenant={u.store.code} sessionId={u.id} className={s.upcomingButton} label="Avisarme" about={u.title} />}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** T6 «En vivo y subastas» (design/web: B0LjpW computadora, A5jGo celular, f0bA6 sin vivos). */
 export function MarketplaceLives() {
   const [feed, setFeed] = useState<MarketplaceLive | null>(null);
   const [failed, setFailed] = useState(false);
@@ -50,7 +90,16 @@ export function MarketplaceLives() {
 
   const lives = feed?.lives ?? [];
   const auctions = feed?.auctions ?? [];
-  const summary = [
+  const upcoming = feed?.upcoming ?? [];
+  const quiet = Boolean(feed && !lives.length && !auctions.length);
+  const [stores, setStores] = useState<MarketplaceStore[]>([]);
+  useEffect(() => {
+    if (!quiet) return;
+    const controller = new AbortController();
+    getMarketplaceStores(controller.signal).then((r) => setStores(r.stores)).catch(() => { /* the link to every store stays in the bar */ });
+    return () => controller.abort();
+  }, [quiet]);
+  const summary = quiet ? `Ahora no hay vivos ni subastas.${upcoming.length ? ' Estos son los próximos.' : ''}` : [
     lives.length ? plural(lives.length, 'vivo al aire', 'vivos al aire') : '',
     auctions.length ? plural(auctions.length, 'subasta en curso', 'subastas en curso') : '',
   ].filter(Boolean).join(' y ') || null;
@@ -65,27 +114,27 @@ export function MarketplaceLives() {
         </div>
       )}
       {!feed && !failed && <p className={s.sectionText} role="status">Cargando vivos…</p>}
-      {feed && !lives.length && !auctions.length && (
-        <div className={s.emptyBox}>
-          <p className={s.emptyTitle}>Ahora no hay ningún vivo</p>
-          <p className={s.sectionText}>Las tiendas transmiten durante el día. Mientras tanto, mira sus productos.</p>
-          <a href="/tiendas/todas" className={s.emptyCta}>Ver tiendas</a>
+      {(lives.length > 0 || auctions.length > 0) && (
+        <div className={`${s.livesNow} ${lives.length > 0 && auctions.length > 0 ? s.livesNowTwo : ''}`}>
+          {lives.length > 0 && (
+            <section className={s.pageSection} aria-labelledby="on-air">
+              <h2 id="on-air" className={s.pageSectionTitle}>Al aire ahora</h2>
+              <p className={s.sectionText}>Entra al vivo y pide con «Lo quiero».</p>
+              {lives.length === 1 ? <LiveFeature live={lives[0]} /> : <ul className={s.reelGrid}>{lives.map((l) => <li key={l.id}><LiveReel live={l} /></li>)}</ul>}
+            </section>
+          )}
+          {auctions.length > 0 && (
+            <section className={s.pageSection} aria-labelledby="auctions">
+              <h2 id="auctions" className={s.pageSectionTitle}>Subastas en curso</h2>
+              <p className={s.sectionText}>Puja antes de que termine el tiempo.</p>
+              <ul className={s.auctionRows}>{auctions.map((a) => <li key={a.id}><AuctionRow auction={a} onEnd={reload} /></li>)}</ul>
+              <AuctionHow />
+            </section>
+          )}
         </div>
       )}
-      {lives.length > 0 && (
-        <section className={s.pageSection} aria-labelledby="on-air">
-          <h2 id="on-air" className={s.pageSectionTitle}>Al aire ahora</h2>
-          <p className={s.sectionText}>Entra al vivo y pide con «Lo quiero».</p>
-          <ul className={s.reelGrid}>{lives.map((l) => <li key={l.id}><LiveReel live={l} /></li>)}</ul>
-        </section>
-      )}
-      {auctions.length > 0 && (
-        <section className={s.pageSection} aria-labelledby="auctions">
-          <h2 id="auctions" className={s.pageSectionTitle}>Subastas en curso</h2>
-          <p className={s.sectionText}>Puja antes de que termine el tiempo. Si ganas, pagas con QR.</p>
-          <ul className={s.reelGrid}>{auctions.map((a) => <li key={a.id}><AuctionReel auction={a} onEnd={reload} /></li>)}</ul>
-        </section>
-      )}
+      {upcoming.length > 0 && <UpcomingLives lives={upcoming} />}
+      {quiet && <div className={s.wayOut}><StoreRows title="Mientras tanto, mira las tiendas" stores={stores} /></div>}
     </Shell>
   );
 }

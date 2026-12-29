@@ -72,13 +72,13 @@ export function useSecondsLeft(endsAt: string, onEnd?: () => void) {
   return left;
 }
 
-/** "04:12" until the auction ends. */
+/** "4:12" until the auction ends, like the clock inside the live. */
 export function Countdown({ left }: { left: number }) {
   const h = Math.floor(left / 3600);
   const m = Math.floor((left % 3600) / 60);
   const sec = left % 60;
   const pad = (n: number) => String(n).padStart(2, '0');
-  return <>{h ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`}</>;
+  return <>{h ? `${h}:${pad(m)}:${pad(sec)}` : `${m}:${pad(sec)}`}</>;
 }
 
 export function MpIcon({ name, className }: { name: IconName; className?: string }) {
@@ -159,6 +159,73 @@ export function SearchForm({ big, defaultValue }: { big?: boolean; defaultValue?
       </label>
       {big && <button type="submit" className={s.searchButton}>Buscar</button>}
     </form>
+  );
+}
+
+/** T6 (f0bA6, Q3cOd): a few stores and the way to all of them, where there is nothing else to show. */
+export function StoreRows({ title, stores }: { title: string; stores: MarketplaceStore[] }) {
+  if (!stores.length) return null;
+  return (
+    <section aria-label={title}>
+      <h2 className={s.pageSectionTitle}>{title}</h2>
+      <ul className={s.rowList}>
+        {stores.slice(0, 3).map((st) => (
+          <li key={st.code}>
+            <a className={s.rowLink} href={storeHref(st)}>
+              <StoreLogo name={st.name} logoUrl={st.logoUrl} color={st.brandColor} size={52} />
+              <span className={s.storeText}><span className={s.storeName}>{st.name}</span><span className={s.storeRubro}>{RUBROS[st.category].label}</span></span>
+              <MpIcon name="chevron" className={s.rowArrow} />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a href="/tiendas/todas" className={s.softCta}>Ver todas las tiendas</a>
+    </section>
+  );
+}
+
+/** T6 (B0LjpW, A5jGo): the only live on air takes the big place. */
+export function LiveFeature({ live }: { live: MarketplaceLiveItem }) {
+  return (
+    <a className={s.feature} href={liveHref(live.store.code, live.store.branchCode)} style={live.thumbnailUrl ? { backgroundImage: `url(${live.thumbnailUrl})` } : undefined}>
+      <span className={s.featureTags}>
+        <span className={s.tagLive}>En vivo</span>
+        {live.viewers > 0 && <span className={s.featureViewers}><MpIcon name="eye" className={s.eyeIcon} />{live.viewers} mirando</span>}
+      </span>
+      <span className={s.featureFoot}>
+        <span className={s.featureText}><span className={s.featureStore}>{live.store.name}</span><span className={s.featureTitle}>{live.title}</span></span>
+        <span className={s.featureButton}>Entrar al vivo</span>
+      </span>
+    </a>
+  );
+}
+
+/** T6: a running auction as a row. At zero it offers the live, not a bid; the list is read again and drops or extends it. */
+export function AuctionRow({ auction, onEnd }: { auction: MarketplaceAuction; onEnd?: () => void }) {
+  const left = useSecondsLeft(auction.endsAt, onEnd);
+  return (
+    <a className={s.auctionRow} href={liveHref(auction.store.code, auction.store.branchCode)}>
+      <span className={s.auctionPhoto} style={auction.imageUrl ? { backgroundImage: `url(${auction.imageUrl})` } : undefined}>{!auction.imageUrl && <MpIcon name="gavel" />}</span>
+      <span className={s.auctionBody}>
+        <span className={s.auctionName}>{auction.productName}</span>
+        <span className={s.storeRubro}>{auction.store.name}</span>
+        <span className={s.auctionFoot}>
+          <span className={s.auctionFigure}><small>{auction.bidCount ? 'Puja actual' : 'Precio base'}</small><b>{formatMoney(auction.price)}</b></span>
+          <span className={`${s.auctionFigure} ${s.auctionTime}`}><small>{left ? 'Termina en' : 'Subasta'}</small><b>{left ? <Countdown left={left} /> : 'Terminada'}</b></span>
+          <span className={s.auctionGo}>{left ? 'Pujar' : 'Entrar'}</span>
+        </span>
+      </span>
+    </a>
+  );
+}
+
+const AUCTION_RULES = ['Ingresas con tu cuenta y eliges cuánto pujar', 'Si alguien puja al final, el tiempo se alarga un poco', 'Si ganas, pagas con QR antes del plazo y recoges en la tienda o coordinas la entrega'];
+export function AuctionHow() {
+  return (
+    <div className={s.auctionHow}>
+      <h3 className={s.auctionHowTitle}>Así funciona una subasta</h3>
+      <ol>{AUCTION_RULES.map((text, i) => <li key={text}><span aria-hidden="true">{i + 1}</span>{text}</li>)}</ol>
+    </div>
   );
 }
 

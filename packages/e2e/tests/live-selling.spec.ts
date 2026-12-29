@@ -110,7 +110,7 @@ test('live selling: store page shows the live and Ops shows the En vivo tab', as
     await expect(page.locator('iframe[title="Gran remate"]')).toHaveCount(1, { timeout: 20_000 });
     await expect(page.getByText('En vivo', { exact: true })).toBeVisible();
     // L2: this tab is counted.
-    await expect(page.getByText('1 mirando')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('1 persona mirando')).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('iframe[src*="youtube-nocookie.com/embed/dQw4w9WgXcQ"]')).toHaveCount(1);
     // V3: while live, the pinned garment is the «Lo quiero» card.
     await expect(page.getByRole('button', { name: 'Lo quiero' })).toBeVisible({ timeout: 15_000 });
