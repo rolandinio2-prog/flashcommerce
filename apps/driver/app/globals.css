@@ -266,7 +266,7 @@ button.fp-map-pill::after{content:"";position:absolute;inset:-5px 0}
 .fp-home .fp-list-bar{display:grid;gap:10px;margin-top:auto}
 .fp-home .fp-new-card .fp-accept{flex:1.5;padding:0 8px}
 /* The step or shift bar rests on the tab bar, however short the page is. */
-@media(max-width:767px){.driver-shell,.driver-card{display:flex;flex-direction:column}.driver-card{flex:1;width:100%}.fp-workspace{flex:1}.fp-workspace:has(>.fp-home .fp-list-bar){display:flex;flex-direction:column;padding-bottom:calc(73px + env(safe-area-inset-bottom))}.fp-home{flex:1}}
+@media(max-width:767px){.driver-shell,.driver-card{display:flex;flex-direction:column}.driver-card{flex:1;width:100%}.fp-workspace{flex:1}.fp-workspace:has(>.fp-home .fp-list-bar){display:flex;flex-direction:column;padding-bottom:calc(73px + env(safe-area-inset-bottom))}.fp-home{flex:1}.fp-auth:not(:last-child){flex:1;width:100%;min-height:0}}
 .fp-home.waiting{flex:1}.fp-home.waiting .fp-empty-state{flex:1;align-content:center;gap:12px;padding:16px 0}
 .fp-empty-state .fp-refresh{width:100%}
 @media(max-height:680px){.fp-empty-state[role=alert] .fp-empty-icon{display:none}}
