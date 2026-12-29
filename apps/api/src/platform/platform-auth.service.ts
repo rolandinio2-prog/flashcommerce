@@ -9,6 +9,7 @@ import { ConfigService } from '@nestjs/config';
 import type { IncomingHttpHeaders } from 'node:http';
 
 import { DatabaseService } from '../core/database/database.service';
+import { countPasswordAttempt } from '../core/http/password-attempts';
 import {
   hashPassword,
   hashToken,
@@ -101,6 +102,7 @@ export class PlatformAuthService {
   async login(input: { email?: unknown; password?: unknown }) {
     const email = this.email(input?.email);
     const password = typeof input?.password === 'string' ? input.password : '';
+    const signedIn = await countPasswordAttempt(this.db, 'PLATFORM', email);
     const r = await this.db.query<UserRow>(
       'select id::text, email, display_name, password_hash, status, password_change_required from public.platform_users where lower(email)=$1',
       [email],
@@ -113,6 +115,7 @@ export class PlatformAuthService {
     );
     if (!user || !ok || user.status !== 'ACTIVE')
       throw new UnauthorizedException('Correo o contraseña incorrectos.');
+    await signedIn();
     const token = newSessionToken();
     const expiresAt = new Date(Date.now() + SESSION_MS);
     const s = await this.db.query<{ id: string }>(

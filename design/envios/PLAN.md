@@ -274,6 +274,10 @@ El área tiene su propio documento en `design/web/fastpay-web.pen` y en `design/
   - Hallazgo: la migración unía filas por un celular sin verificar.
   - Corrección: ahora cada fila antigua recibe su propia persona.
   - Consecuencia: si la tienda invita a un repartidor antiguo, se crea una fila nueva en su flota. La tienda retira la anterior.
+- Revisión de accesos (2026-12-29), migración `20261231003200_access_review_fixes_v1.sql`:
+  - Hallazgo: una flota podía poner una contraseña a un repartidor con celular probado, entrar como él y ver o cambiar la cuenta para depósitos que comparte con sus otras flotas.
+  - Corrección: quien probó su celular ingresa solo con él. `reset-credentials` responde 409 y el ingreso con contraseña no lo encuentra, también con el SMS apagado.
+  - Pendiente: un repartidor que solo tiene contraseña pertenece a una sola flota, y esa flota todavía puede restablecerla y ver su cuenta. Termina cuando pasa al ingreso con celular.
 
 ### E2 en código (2026-12-23, rama `feat/envios-e2`)
 

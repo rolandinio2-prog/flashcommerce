@@ -11,6 +11,7 @@ import {
 } from 'node:crypto';
 
 import { DatabaseService } from '../core/database/database.service';
+import { countPasswordAttempt } from '../core/http/password-attempts';
 import type { AuthenticatedDriverContext } from './driver-access.guard';
 
 const DRIVER_SESSION_DURATION_MS = 12 * 60 * 60 * 1000;
@@ -33,6 +34,12 @@ export class DriverAuthService {
     const tenantCode = this.requireCode(input.tenantCode, 'tenantCode');
     const driverCode = this.requireCode(input.driverCode, 'driverCode');
     const password = this.requirePassword(input.password);
+    const signedIn = await countPasswordAttempt(
+      this.databaseService,
+      'DRIVER',
+      tenantCode,
+      driverCode,
+    );
 
     const accessToken = randomBytes(32).toString('hex');
     const tokenHash = this.hashToken(accessToken);
@@ -63,6 +70,10 @@ export class DriverAuthService {
           from public.delivery_drivers drv
           inner join public.tenants t
             on t.id = drv.tenant_id
+          -- Who proved their phone signs in only with it: their account is shared by all their fleets.
+          inner join public.delivery_driver_people person
+            on person.id = drv.person_id
+           and person.phone_normalized is null
           where t.code = $1
             and drv.code = $2
             and t.status = 'ACTIVE'
@@ -137,6 +148,7 @@ export class DriverAuthService {
         return row;
       },
     );
+    await signedIn();
 
     return {
       authenticated: true,

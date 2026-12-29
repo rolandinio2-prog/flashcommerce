@@ -15,6 +15,7 @@ import {
 } from 'node:crypto';
 
 import { DatabaseService } from '../database/database.service';
+import { countPasswordAttempt } from '../http/password-attempts';
 import { StaffRole, StaffSessionPrincipal } from './staff.types';
 
 const SESSION_COOKIE_NAME = 'flash_staff_session';
@@ -189,6 +190,13 @@ export class StaffService {
     const branchCode = this.requireCode(input.branchCode, 'branchCode');
     const userCode = this.requireUserCode(input.userCode);
     const password = this.requirePassword(input.password);
+    // Without the branch: the password is the same in all of them.
+    const signedIn = await countPasswordAttempt(
+      this.databaseService,
+      'STAFF',
+      tenantCode,
+      userCode,
+    );
 
     const result = await this.databaseService.query<StaffUserRow>(
       `
@@ -242,6 +250,8 @@ export class StaffService {
         'Usuario o contraseña incorrectos, o el negocio no está activo.',
       );
     }
+
+    await signedIn();
 
     const rawToken = randomBytes(32).toString('base64url');
     const tokenHash = this.hashToken(rawToken);
