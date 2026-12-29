@@ -2,6 +2,7 @@ import { posCartRevision } from '../order/pos-cart-revision';
 import type { StaffSessionPrincipal } from '../../core/staff/staff.types';
 import { assertPosCartAccess } from '../order/pos-cart-access';
 import { saucePricing, priceSauceLines } from './sauce-pricing';
+import { roundMoney } from '../../delivery/delivery-helpers';
 import {
   BadRequestException,
   Injectable,
@@ -385,7 +386,9 @@ export class CartService {
       cart.branch_code,
       itemsResult.rows.map((item) => ({ ...item, price: item.unit_price })),
     );
-    const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
+    const subtotal = roundMoney(
+      items.reduce((sum, item) => sum + item.lineTotal, 0),
+    );
 
     if (queryClient === this.databaseService)
       await assertPosCartAccess(queryClient, cart.id, staff);

@@ -1,5 +1,7 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
+import { roundMoney } from '../../delivery/delivery-helpers';
+
 // This menu promotion belongs only to the configured restaurant/branch.
 const SAUCE_SKUS = new Set([
   'SALSA-APIO',
@@ -109,7 +111,9 @@ export function priceSauceLines<T extends SaucePricingItem>(
     return {
       ...item,
       includedQuantity,
-      lineTotal: (item.quantity - includedQuantity) * Number(item.price),
+      lineTotal: roundMoney(
+        (item.quantity - includedQuantity) * Number(item.price),
+      ),
     };
   });
 }

@@ -35,6 +35,33 @@ export const WAITING_DELIVERY_CANDIDATES_SQL = `
   for update of d skip locked
 `;
 
+/** How long a paid order that is ready waits for another one to the same door that nobody has paid. */
+export const UNPAID_ADDITIONAL_MINUTES = 10;
+
+// The first order leaves without it. If it is paid later, it gets its own delivery (trigger on orders).
+// Skip locked: a payment in progress holds its row, and it is not an unpaid order any more.
+export const RELEASE_UNPAID_ADDITIONAL_SQL = `
+  with late as (
+    select m.id
+      from public.delivery_order_memberships m
+      join public.deliveries d on d.tenant_id=m.tenant_id and d.branch_id=m.branch_id and d.id=m.delivery_id
+     where m.role='ADDITIONAL' and m.membership_status='PENDING'
+       and m.joined_at < now() - make_interval(mins => ${UNPAID_ADDITIONAL_MINUTES})
+       and d.status in ('CREATED','WAITING_ASSIGNMENT')
+       and not exists (
+         select 1 from public.delivery_order_memberships paid
+         join public.orders o on o.id=paid.order_id
+         where paid.delivery_id=d.id and paid.membership_status='ACTIVE' and o.status<>'READY'
+       )
+     order by m.joined_at
+     limit 20
+     for update of d, m skip locked
+  )
+  update public.delivery_order_memberships m
+     set membership_status='RELEASED', released_at=now(), release_reason='PAYMENT_NOT_MADE', updated_at=now()
+    from late where m.id=late.id
+`;
+
 type WaitingDelivery = {
   id: string;
   tenant_id: string;
@@ -97,6 +124,7 @@ export class DeliveryDispatchQueueService
         "select pg_try_advisory_xact_lock(hashtext('flashdelivery_waiting_queue_v1')) as acquired",
       );
       if (!lock.rows[0]?.acquired || this.stopped) return;
+      await client.query(RELEASE_UNPAID_ADDITIONAL_SQL);
       const candidates = await client.query<WaitingDelivery>(
         WAITING_DELIVERY_CANDIDATES_SQL,
       );
