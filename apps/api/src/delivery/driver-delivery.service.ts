@@ -130,6 +130,9 @@ export class DriverDeliveryService {
 
       eta_min_minutes: number | null;
       eta_max_minutes: number | null;
+
+      problem_reason: string | null;
+      problem_reported_at: string | Date | null;
     }>(
       `
           select
@@ -147,6 +150,9 @@ export class DriverDeliveryService {
 
             o.payment_status
               as order_payment_status,
+
+            open_problem.reason as problem_reason,
+            open_problem.reported_at as problem_reported_at,
 
             coalesce(
               (
@@ -307,6 +313,13 @@ export class DriverDeliveryService {
              'PAID'
            )
 
+          -- At most one open notice per delivery.
+          left join public.delivery_problems open_problem
+            on open_problem.tenant_id = d.tenant_id
+           and open_problem.delivery_id = d.id
+           and open_problem.driver_id = a.driver_id
+           and open_problem.resolved_at is null
+
           -- Steps of this assignment only: a previous driver's pickup does not count.
           left join lateral (
             select
@@ -428,6 +441,15 @@ export class DriverDeliveryService {
         },
 
         branchOrigin: trackingBranchOrigin(row),
+
+        // «Problema»: what this driver reported and the store has not resolved yet.
+        problem:
+          row.problem_reason && row.problem_reported_at
+            ? {
+                reason: row.problem_reason,
+                reportedAt: row.problem_reported_at,
+              }
+            : null,
 
         // Courier requests: who/where to pick up and what to carry (null for store orders).
         pickup:

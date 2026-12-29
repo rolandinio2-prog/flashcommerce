@@ -77,7 +77,7 @@ Las urgencias se muestran como `alertdialog` a pantalla completa (patrón «Nuev
 | `account` | `kRwl1` | lote 7 |
 | Ingreso incorrecto | `FeMV6` | lote 7 |
 | `deposit` (`driver-payout-account.tsx`) | `jqH7F`, `DJ4dq` | PR #147 |
-| «Problema» | `GSrHU`, `vEpg4`, `PBd0X` | pendiente: falta el aviso en Ops |
+| «Problema» | `GSrHU`, `vEpg4`, `PBd0X` | hecho (`driver-problem.tsx`); el aviso en Ops está en `design/web/PLAN.md`, T7b |
 
 No existen en Pencil: «Primeros pasos» del repartidor, recuperar contraseña ni los estados de carga y varias entregas en curso. Sin diseño aprobado no se programa una pantalla nueva.
 

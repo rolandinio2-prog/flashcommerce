@@ -200,7 +200,7 @@ export function OpsOrderPanel({ order, ops, shared, onClose, cancel }: {
 }
 
 /** The products with photo, size and amount; used by the order panel and by Caja. */
-export function OrderLines({ order }: { order: OperationalOrder }) {
+export function OrderLines({ order }: { order: Pick<OperationalOrder, "items" | "currency"> }) {
   if (!order.items.length) return <p role="alert" className={s.notice} data-tone="alert"><span>No se pudo obtener el detalle. Actualiza el pedido antes de cobrar.</span></p>;
   return <ul className={s.lines} aria-label="Productos del pedido">
     {order.items.map((item, index) => {

@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState,type ReactNode} from 'react';
-import {getDriverEarnings,type DriverActiveDelivery,type DriverEarnings,type DriverNotice,type DriverSession,type JourneyPoint} from '../../lib/flash-api';
+import {getDriverEarnings,type DriverActiveDelivery,type DriverEarnings,type DriverNotice,type DriverProblemReason,type DriverSession,type JourneyPoint} from '../../lib/flash-api';
 import {pickupName,placeName,stepTime} from '../../lib/delivery-labels';
 import {bankName,firstName,fixedPay,kmFromStore,next,ofWhom,ruleText,step,type LifecycleAction} from '../../lib/delivery-steps';
 import {formatMoney} from '../../lib/money';
@@ -20,7 +20,7 @@ type View='list'|'detail'|'account'|'cash'|'pod'|'done'|'notices'|'deposit'|'ear
 export type DriverWorkspaceProps={
   session:DriverSession;items:Item[];loading:boolean;busyId:string|null;needsRefresh:boolean;loadFailed:false|'signal'|'session';message:string;notice:string;
   selectedId:string|null;gps:DriverGps;gpsMessage:string;location:JourneyPoint|null;route:RouteLeft;renderMap:(item:Item)=>ReactNode;
-  onRefresh:()=>Promise<unknown>;onAction:(item:Item,action:LifecycleAction)=>Promise<boolean>;onCash:(item:Item,amount:string)=>Promise<StepResult>;onDeliver:(item:Item,pod:string)=>Promise<StepResult>;
+  onRefresh:()=>Promise<unknown>;onAction:(item:Item,action:LifecycleAction)=>Promise<boolean>;onCash:(item:Item,amount:string)=>Promise<StepResult>;onDeliver:(item:Item,pod:string)=>Promise<StepResult>;onReport:(item:Item,reason:DriverProblemReason)=>Promise<true|string>;
   onSelect:(id:string)=>void;onLogout:()=>Promise<unknown>;openRequest?:{id:string;seq:number}|null;loadNotices?:()=>Promise<DriverNotice[]>;
   incoming?:{deliveryId:string|null;title:string;body:string}|null;onIncoming?:(open:boolean)=>void;apiToken?:string;header?:ReactNode;fleets?:DriverFleetLink;shift?:DriverShiftControls;
 };
@@ -119,7 +119,7 @@ export default function DriverWorkspace(p:DriverWorkspaceProps){
  if(it)return <div ref={incomingRef} className="fp-incoming full" role="alertdialog" aria-modal="true" aria-labelledby="fp-incoming-title"><div className="fp-incoming-screen">{offer(it,()=>p.onIncoming?.(false),'fp-incoming-title')}</div></div>;
  return <div ref={incomingRef} className="fp-incoming" role="alertdialog" aria-modal="true" aria-live="assertive" aria-labelledby="fp-incoming-title"><div className="fp-incoming-card"><span className="fp-incoming-icon" aria-hidden="true"><Icon name="bell"/></span><h2 id="fp-incoming-title">{p.incoming.title||'Nuevo envío asignado'}</h2>{p.incoming.body&&<p>{p.incoming.body}</p>}{p.incoming.deliveryId&&<button type="button" className="fp-primary" onClick={()=>p.onIncoming?.(true)}>Ver envío</button>}<button type="button" className="fp-secondary" onClick={()=>p.onIncoming?.(false)}>{p.incoming.deliveryId?'Más tarde':'Entendido'}</button></div></div>;})()}
  {live&&(live.delivery.status==='ASSIGNED'?offer(live,()=>changeView('list'))
-  :<DeliveryScreen key={live.delivery.id} item={live} business={business} map={p.renderMap(live)} route={p.selectedId===live.delivery.id?p.route:null} location={p.location} online={online} gps={p.gps} now={now} blocked={blocked} working={p.busyId===live.delivery.id} alert={<>{alert}{gpsNote}</>} heading={heading} onAct={()=>void act(live)} onBack={p.items.length>1?()=>changeView('list'):undefined}/>)}
+  :<DeliveryScreen key={live.delivery.id} item={live} business={business} map={p.renderMap(live)} route={p.selectedId===live.delivery.id?p.route:null} location={p.location} online={online} gps={p.gps} now={now} blocked={blocked} working={p.busyId===live.delivery.id} alert={<>{alert}{gpsNote}</>} heading={heading} onAct={()=>void act(live)} onReport={reason=>p.onReport(live,reason)} onBack={p.items.length>1?()=>changeView('list'):undefined}/>)}
  {view==='cash'&&item&&<CashStep key={item.delivery.id} {...shared} item={item} onBack={()=>changeView('detail')} onCash={amount=>p.onCash(item,amount)}/>}
  {view==='pod'&&item&&<CodeStep key={item.delivery.id} {...shared} item={item} onBack={()=>changeView('detail')} onDeliver={code=>deliver(item,code)}/>}
  {view==='done'&&done&&<DeliveredScreen done={done} earn={earn} business={business} more={p.items.length>0} heading={heading} ending={!!p.shift?.busy} endShift={shiftOn&&!p.items.length&&!p.loadFailed?()=>{void p.shift?.end().then(()=>{setDone(null);setView('list');});}:null} onContinue={()=>{setDone(null);setView('list');}}/>}

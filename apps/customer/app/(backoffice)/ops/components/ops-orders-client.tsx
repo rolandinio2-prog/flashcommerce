@@ -9,6 +9,7 @@ import {
   confirmOperationalCashPayment,
   getOperationalOrders,
   getOperationsCapabilities,
+  type DeliveryProblem,
   type OperationsCapabilities,
   handoffOperationalDelivery,
   updateOperationalOrderStatus,
@@ -25,6 +26,7 @@ import { canReceiveCashPayment, cashOrderFingerprint } from './ops-cash-eligibil
 import OpsTablesPanel from "./ops-tables-panel";
 import OpsReservationsPanel from "./ops-reservations-panel";
 import OpsCourierPanel from "../../../(delivery)/_components/ops-courier-panel";
+import { DeliveryProblemBand, DeliveryProblemPanel, useDeliveryProblems } from "./ops-delivery-problems";
 import OpsFleetPanel from "../../../(delivery)/_components/ops-fleet-panel";
 import OpsLivePanel from "./ops-live-panel";
 import OpsMessagesPanel from "./ops-messages-panel";
@@ -150,6 +152,28 @@ export default function OpsOrdersClient({
 
   const [loading, setLoading] = useState(true);
   const [capabilities, setCapabilities] = useState<OperationsCapabilities | null>(null);
+
+  // T7b: what a driver reported with an order already picked up; it shows in every section.
+  const { problems, failed: problemsFailed, remove: removeProblem } = useDeliveryProblems(capabilities?.permissions.includes("delivery.read") ?? false);
+  const [openedProblem, setOpenedProblem] = useState<DeliveryProblem | null>(null);
+  // Closed meanwhile by someone else or by the delivery: the panel stays, with the phones, until it is closed.
+  const liveProblem = problems.find((p) => p.id === openedProblem?.id);
+  const openProblem = liveProblem ?? openedProblem;
+  const [resolved, setResolved] = useState<string | null>(null);
+  const resolvedRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (resolved) resolvedRef.current?.focus(); }, [resolved]);
+  function closeProblem() {
+    setOpenedProblem(null);
+    const opener = panelOpener.current;
+    panelOpener.current = null;
+    window.setTimeout(() => opener?.focus(), 0);
+  }
+  function problemResolved(p: DeliveryProblem) {
+    panelOpener.current = null;
+    setOpenedProblem(null);
+    removeProblem(p.id);
+    setResolved(`Marcaste como resuelto el problema del pedido #${p.order.orderNumber}.${p.deliveryStatus === "ARRIVED" ? "" : " El pedido sigue en camino."}`);
+  }
 
   const [error, setError] = useState<string | null>(null);
 
@@ -422,6 +446,17 @@ export default function OpsOrdersClient({
   // 8. INTERFAZ KDS
   // =======================================================
 
+  // T7b: below the page title in Pedidos (FOR2n, VKXcd); above the section everywhere else.
+  const driverNotices = <>
+      {problemsFailed && !error && <p role="alert" className={s.message} data-tone="alert">No pudimos revisar los avisos de los repartidores. Seguimos intentando.</p>}
+      {resolved && <div className={s.message} data-tone="ok">
+      <NavIcon name="check" size={20} />
+        <p ref={resolvedRef} role="status" tabIndex={-1}>{resolved}</p>
+        <button type="button" onClick={() => setResolved(null)} className={s.secondaryButton}>Cerrar</button>
+      </div>}
+      <DeliveryProblemBand problems={problems} now={now} onOpen={(id, opener) => { panelOpener.current = opener; setSelectedOrderId(null); setResolved(null); setOpenedProblem(problems.find((p) => p.id === id) ?? null); }} />
+  </>;
+
   return (
     <main className={s.shell}>
       <OpsStrip tenantCode={tenantCode} branchCode={branchCode} operator={operator} capabilities={capabilities} ordersCount={orders.length} active={activeTab} onSelect={setActiveTab} onLogout={onLogout} />
@@ -435,6 +470,8 @@ export default function OpsOrdersClient({
         <p ref={receiptRef} role="status" tabIndex={-1}>Cobraste {formatMoney(cashReceipt.total, cashReceipt.currency)} del pedido #{cashReceipt.orderNumber}. Cambio: {formatMoney(cashReceipt.change, cashReceipt.currency)}.</p>
         <button type="button" onClick={() => setCashReceipt(null)} className={s.secondaryButton}>Cerrar</button>
       </div>}
+
+      {activeTab !== "ORDERS" && driverNotices}
 
       <div>
         {activeTab === "CASH" && capabilities?.permissions.includes("payments.read") ? (
@@ -516,6 +553,7 @@ export default function OpsOrdersClient({
               </div>
             </div>
           </div>
+          {activeTab === "ORDERS" && driverNotices}
           {cancelled && <p ref={cancelledRef} role="status" tabIndex={-1} className={cancelStyles.done}>{cancelled}</p>}
           {typeFilter === "REFUNDS" ? (
             <OpsRefunds />
@@ -603,6 +641,8 @@ export default function OpsOrdersClient({
           </section>
         </div>
       )}
+      {openProblem && <DeliveryProblemPanel key={openProblem.id} problem={openProblem} closed={!liveProblem} now={now} onClose={closeProblem} onResolved={problemResolved}
+        canSeeMap={capabilities?.permissions.includes("delivery.monitor") ?? false} canResolve={capabilities?.permissions.includes("delivery.assign") ?? false} />}
       {cashOrder && <OpsCashDialog key={cashOrder.id} cashier={operator.displayName} total={cashOrder.total} currency={cashOrder.currency}
         subtitle={`Pedido #${cashOrder.orderNumber}${cashOrder.fulfillment?.customerName ? `, ${cashOrder.fulfillment.customerName}` : ""}.`}
         note={cashOrder.paymentStatus === "AWAITING_CONFIRMATION" ? "Hay un QR pendiente. Al cobrar en efectivo, ese QR se anula." : undefined}

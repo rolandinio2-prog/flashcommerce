@@ -18,7 +18,12 @@ export interface OrderHistoryEvent {
     | 'EN_ROUTE'
     | 'ARRIVED'
     | 'DELIVERED'
-    | 'SHIPPED';
+    | 'SHIPPED'
+    // What the driver reported with «Problema».
+    | 'PROBLEM_NO_ANSWER'
+    | 'PROBLEM_ADDRESS'
+    | 'PROBLEM_REFUSED'
+    | 'PROBLEM_INCIDENT';
   /** Store's own delivery or courier company. */
   company: string | null;
   /** Who carries it. */
