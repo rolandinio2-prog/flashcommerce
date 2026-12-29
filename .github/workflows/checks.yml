@@ -122,3 +122,14 @@ jobs:
           open=$(query "select coalesce(string_agg(relname, ' '), '') from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r', 'p') and not relrowsecurity")
           echo "Migrations: $applied of $files. Tables without RLS: ${open:-none}"
           test "$applied" -eq "$files" && test -z "$open"
+      # Its own lockfile, like the API job and the Dockerfile.
+      - name: Install the API
+        if: ${{ !cancelled() }}
+        working-directory: apps/api
+        run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Money tests against the real database
+        if: ${{ !cancelled() }}
+        working-directory: apps/api
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: pnpm test:db

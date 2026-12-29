@@ -83,4 +83,6 @@ node .claude/skills/fastpay-pencil/scripts/check-css-tokens.mjs
 
 GitHub corre estas mismas comprobaciones en cada PR (`.github/workflows/checks.yml`), menos las e2e.
 
+`pnpm --dir apps/api test:db` prueba el efectivo y las liquidaciones de repartidores contra un Postgres local con todas las migraciones (`TEST_DATABASE_URL`). Crea sus propios negocios y los borra; GitHub también las corre.
+
 `pnpm --dir apps/api lint` corrige archivos por su cuenta (`--fix`): revisa el diff después. Las pruebas e2e necesitan el entorno local o staging; si no las corriste, dilo.
