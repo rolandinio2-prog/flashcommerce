@@ -149,6 +149,57 @@ export async function createStore(db: DatabaseService) {
     );
   };
 
+  /** An order paid by QR and finished: the payment trigger writes its sale and commission in the ledger. */
+  const sale = async (input: {
+    lines: { name: string; quantity: number; total: number }[];
+    discount?: number;
+    fee?: number;
+    status?: 'COMPLETED' | 'CANCELLED' | 'READY';
+    /** Days since it was completed or cancelled. */
+    daysAgo?: number;
+    at?: typeof main;
+  }) => {
+    const at = input.at ?? main;
+    const subtotal = input.lines.reduce((sum, l) => sum + l.total, 0);
+    const total = subtotal - (input.discount ?? 0) + (input.fee ?? 0);
+    const id = await one(
+      `insert into public.orders (tenant_id, branch_id, order_type, subtotal, discount_total, delivery_fee, total)
+       values ($1::uuid, $2::uuid, 'TAKEAWAY', $3::numeric, $4::numeric, $5::numeric, $6::numeric)`,
+      [tenantId, at.id, subtotal, input.discount ?? 0, input.fee ?? 0, total],
+    );
+    const items: string[] = [];
+    for (const l of input.lines) {
+      const productId = await one(
+        'insert into public.products (tenant_id, name) values ($1::uuid, $2)',
+        [tenantId, l.name],
+      );
+      items.push(
+        await one(
+          `insert into public.order_items (tenant_id, order_id, product_id, name_snapshot, quantity, unit_price, line_total)
+           values ($1::uuid, $2::uuid, $3::uuid, $4, $5::int, $6::numeric / $5::int, $6::numeric)`,
+          [tenantId, id, productId, l.name, l.quantity, l.total],
+        ),
+      );
+    }
+    await db.query(
+      `insert into public.order_payments
+         (tenant_id, branch_id, order_id, attempt_number, method, provider, status, amount, paid_at, verified_at)
+       values ($1::uuid, $2::uuid, $3::uuid, 1, 'QR', 'BCP_QR', 'PAID', $4::numeric, now(), now())`,
+      [tenantId, at.id, id, total],
+    );
+    const status = input.status ?? 'COMPLETED';
+    await db.query(
+      `update public.orders set status = $2, payment_status = 'PAID' where id = $1::uuid`,
+      [id, status],
+    );
+    await db.query(
+      `update public.order_status_history set changed_at = now() - make_interval(days => $3::int)
+        where order_id = $1::uuid and status = $2`,
+      [id, status, input.daysAgo ?? 0],
+    );
+    return { id, items };
+  };
+
   /** Cash and settlement rows do not cascade from the business on purpose: they go first. */
   const remove = async () => {
     for (const table of [
@@ -179,6 +230,7 @@ export async function createStore(db: DatabaseService) {
     order,
     arrive,
     deliver,
+    sale,
     remove,
   };
 }
