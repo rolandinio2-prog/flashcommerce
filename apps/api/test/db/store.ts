@@ -106,6 +106,27 @@ export async function createStore(db: DatabaseService) {
   };
   type Order = Awaited<ReturnType<typeof order>>;
 
+  /** Paid by QR (unless the customer already chose cash) and ready to go out. */
+  const ready = async (o: Order) => {
+    await db.query(
+      `insert into public.order_payments
+         (tenant_id, branch_id, order_id, attempt_number, method, provider, status, amount, paid_at, verified_at)
+       select tenant_id, branch_id, id, 1, 'QR', 'BCP_QR', 'PAID', total, now(), now()
+         from public.orders where id = $1::uuid and payment_status <> 'AWAITING_CONFIRMATION'`,
+      [o.id],
+    );
+    await db.query(
+      `update public.orders set status = 'CONFIRMED',
+              payment_status = case when payment_status = 'AWAITING_CONFIRMATION' then payment_status else 'PAID' end
+        where id = $1::uuid`,
+      [o.id],
+    );
+    await db.query(
+      `update public.orders set status = 'READY' where id = $1::uuid`,
+      [o.id],
+    );
+  };
+
   /** The driver is at the door: what `collectDriverCodCash` receives. */
   const arrive = async (o: Order, driverId: string) => {
     // Only a ready order that is paid, or that chose cash, can go out.
@@ -228,6 +249,7 @@ export async function createStore(db: DatabaseService) {
     driver,
     client,
     order,
+    ready,
     arrive,
     deliver,
     sale,

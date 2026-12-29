@@ -3312,6 +3312,13 @@ export class DriverDeliveryService {
           );
         }
 
+        // Delivering ends the order: cash that was not recorded before could not be recorded after.
+        if (delivery.payment_status === 'AWAITING_CONFIRMATION') {
+          throw new ConflictException(
+            'Registra el cobro en efectivo antes de entregar el pedido.',
+          );
+        }
+
         // --------------------------------------------------
         // LOCKED is terminal.
         // Return rather than throw inside the transaction.
