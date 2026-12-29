@@ -184,6 +184,7 @@ export class StaffService {
       email: input.email,
       role: 'ADMIN',
       createdByUserId: null,
+      onlyFirst: true,
     });
   }
 
@@ -871,6 +872,7 @@ export class StaffService {
       email: input.email,
       role: 'ADMIN',
       createdByUserId: null,
+      onlyFirst: true,
     });
   }
 
@@ -884,6 +886,8 @@ export class StaffService {
     email?: string;
     role: StaffRole;
     createdByUserId: string | null;
+    /** Only while the branch has nobody: two requests at once must not create two administrators. */
+    onlyFirst?: boolean;
   }) {
     const firstName = this.requireText(input.firstName, 'firstName', 80);
     const lastName = this.requireText(input.lastName, 'lastName', 80);
@@ -927,6 +931,21 @@ export class StaffService {
 
             if (!scope) {
               throw new NotFoundException('Tenant or branch not found');
+            }
+
+            if (input.onlyFirst) {
+              await client.query(
+                'select 1 from public.branches where id = $1::uuid for update',
+                [scope.branch_id],
+              );
+              const someone = await client.query(
+                'select 1 from public.staff_user_branches where branch_id = $1::uuid limit 1',
+                [scope.branch_id],
+              );
+              if (someone.rowCount)
+                throw new ConflictException(
+                  'Staff administration has already been initialized for this branch',
+                );
             }
 
             const userResult = await client.query<{

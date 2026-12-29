@@ -1,0 +1,287 @@
+import type { ConfigService } from '@nestjs/config';
+import { randomUUID } from 'crypto';
+
+import type { DatabaseService } from '../../src/core/database/database.service';
+import { StaffService } from '../../src/core/staff/staff.service';
+import { addDays, todayIn } from '../../src/platform/billing-rules';
+import type { PlatformPrincipal } from '../../src/platform/platform-auth.service';
+import { PlatformBillingService } from '../../src/platform/platform-billing.service';
+import { PlatformCommissionsService } from '../../src/platform/platform-commissions.service';
+import { PlatformTenantsService } from '../../src/platform/platform-tenants.service';
+import { testDatabase } from './store';
+
+let db: DatabaseService;
+let staff: StaffService;
+let tenants: PlatformTenantsService;
+let billing: PlatformBillingService;
+let actor: PlatformPrincipal;
+let codes: string[];
+
+beforeAll(() => {
+  db = testDatabase();
+  staff = new StaffService(db, {
+    get: () => undefined,
+  } as unknown as ConfigService);
+  tenants = new PlatformTenantsService(db, staff);
+  billing = new PlatformBillingService(db, new PlatformCommissionsService(db));
+});
+beforeEach(async () => {
+  codes = [];
+  const r = await db.query<{ id: string }>(
+    `insert into public.platform_users (email, display_name, password_hash)
+     values ($1, 'Operador', 'x') returning id::text`,
+    [`${randomUUID()}@example.test`],
+  );
+  actor = { userId: r.rows[0].id } as PlatformPrincipal;
+});
+afterEach(async () => {
+  for (const sql of [
+    'delete from public.platform_audit_events where tenant_id in (select id from public.tenants where code = any($1::text[]))',
+    'delete from public.tenants where code = any($1::text[])',
+  ])
+    await db.query(sql, [codes]);
+  await db.query('delete from public.platform_users where id = $1::uuid', [
+    actor.userId,
+  ]);
+});
+afterAll(() => db.onModuleDestroy());
+
+const newCode = () => {
+  const code = `T${randomUUID().slice(0, 8).toUpperCase()}`;
+  codes.push(code);
+  return code;
+};
+const make = (code = newCode(), more: object = {}) =>
+  tenants.create(actor, {
+    code,
+    name: `Negocio ${code}`,
+    products: ['COMMERCE'],
+    admin: { firstName: 'Ana', lastName: 'Paz' },
+    ...more,
+  });
+type Made = Awaited<ReturnType<typeof make>>;
+
+const signIn = (t: Made) =>
+  staff.login({
+    tenantCode: t.code,
+    branchCode: 'CENTRAL',
+    userCode: t.initialAdmin!.userCode,
+    password: t.initialAdmin!.temporaryPassword,
+  });
+const status = async (t: Made) => (await tenants.get(t.id)).status;
+const actions = async (t: Made) =>
+  (await tenants.get(t.id)).audit.map((e) => e.action);
+
+/** One of the two gets it; the other is told so, never a server error. */
+const expectOneWins = (results: PromiseSettledResult<unknown>[]) => {
+  expect(results.map((r) => r.status).sort()).toEqual([
+    'fulfilled',
+    'rejected',
+  ]);
+  expect(results.find((r) => r.status === 'rejected')).toMatchObject({
+    reason: { status: 409 },
+  });
+};
+
+describe('creating a business', () => {
+  it('leaves it ready: branch, products and an administrator who can sign in', async () => {
+    const t = await make();
+    expect(t).toMatchObject({
+      status: 'ACTIVE',
+      products: { COMMERCE: true, DELIVERY: false, LIVE: false },
+      branches: [{ code: 'CENTRAL', timezone: 'America/La_Paz' }],
+      adminError: null,
+    });
+    const { principal } = await signIn(t);
+    expect(principal).toMatchObject({
+      tenantId: t.id,
+      role: 'ADMIN',
+      passwordChangeRequired: true,
+    });
+    // The temporary password is shown once and never written down.
+    const written = await db.query<{ row: string }>(
+      `select to_jsonb(e)::text as row from public.platform_audit_events e where tenant_id = $1::uuid
+       union all select to_jsonb(u)::text from public.staff_users u where tenant_id = $1::uuid`,
+      [t.id],
+    );
+    for (const { row } of written.rows)
+      expect(row).not.toContain(t.initialAdmin!.temporaryPassword);
+  });
+
+  it('is done once when the button is pressed twice', async () => {
+    const code = newCode();
+    expectOneWins(await Promise.allSettled([make(code), make(code)]));
+    await expect(make(code.toLowerCase())).rejects.toMatchObject({
+      status: 409,
+    });
+  });
+
+  it('writes nothing when a field is wrong', async () => {
+    const code = newCode();
+    for (const more of [
+      { products: [] },
+      { products: ['OTRO'] },
+      { admin: { firstName: 'Ana' } },
+      { branchCode: 'a b' },
+      { timezone: 'La Paz' },
+    ])
+      await expect(make(code, more)).rejects.toMatchObject({ status: 400 });
+    const r = await db.query('select 1 from public.tenants where code = $1', [
+      code,
+    ]);
+    expect(r.rowCount).toBe(0);
+  });
+
+  it('keeps the business when only the administrator fails, and adds one later', async () => {
+    const t = await make(undefined, {
+      admin: { firstName: 'Ana', lastName: 'Paz', email: 'no es correo' },
+    });
+    expect(t.initialAdmin).toBeNull();
+    expect(t.adminError).toBeTruthy();
+    const person = { firstName: 'Ana', lastName: 'Paz' };
+    expectOneWins(
+      await Promise.allSettled([
+        tenants.createInitialAdmin(actor, t.id, person),
+        tenants.createInitialAdmin(actor, t.id, person),
+      ]),
+    );
+    const users = await db.query(
+      'select 1 from public.staff_users where tenant_id = $1::uuid',
+      [t.id],
+    );
+    expect(users.rowCount).toBe(1);
+  });
+});
+
+describe('suspending a business', () => {
+  const suspend = (t: Made, reason?: string) =>
+    tenants.setStatus(actor, t.id, { status: 'SUSPENDED', reason });
+  const subscribe = async (t: Made, days: number) => {
+    await billing.assign(actor, t.id, { paidUntil: addDays(todayIn(), days) });
+    await db.query(
+      `update public.tenant_subscriptions set plan_code = 'TIENDA' where tenant_id = $1::uuid`,
+      [t.id],
+    );
+  };
+  const pay = (t: Made) =>
+    billing.recordPayment(actor, t.id, {
+      months: 12,
+      amount: 100,
+      method: 'CASH',
+    });
+
+  it('needs a reason, ends the open sessions and refuses the sign-in until it is active again', async () => {
+    const t = await make();
+    const neighbour = await make();
+    const [session, other] = [await signIn(t), await signIn(neighbour)];
+    await expect(suspend(t)).rejects.toMatchObject({ status: 400 });
+    await suspend(t, 'Fraude');
+    expect(await staff.resolveSession(session.token)).toBeNull();
+    await expect(signIn(t)).rejects.toMatchObject({ status: 401 });
+    expect(await staff.resolveSession(other.token)).not.toBeNull();
+    await tenants.setStatus(actor, t.id, { status: 'ACTIVE' });
+    expect(await staff.resolveSession(session.token)).toBeNull();
+    await expect(signIn(t)).resolves.toMatchObject({
+      principal: { billingOnly: false },
+    });
+  });
+
+  it('for lack of payment lets the administrator in only to pay, and the payment lifts it', async () => {
+    const t = await make();
+    await subscribe(t, -60);
+    await billing.suspendOverdue();
+    expect(await status(t)).toBe('SUSPENDED');
+    await expect(signIn(t)).resolves.toMatchObject({
+      principal: { billingOnly: true },
+    });
+    await pay(t);
+    expect(await status(t)).toBe('ACTIVE');
+  });
+
+  it('by an operator is not lifted by a payment', async () => {
+    const t = await make();
+    await subscribe(t, 10);
+    await suspend(t, 'Fraude');
+    await pay(t);
+    expect(await status(t)).toBe('SUSPENDED');
+  });
+
+  it('by an operator counts even if it was already closed for lack of payment', async () => {
+    const t = await make();
+    await subscribe(t, -60);
+    await billing.suspendOverdue();
+    const session = await signIn(t);
+    await suspend(t, 'Fraude');
+    await suspend(t, 'Fraude');
+    expect(
+      (await actions(t)).filter((a) => a === 'TENANT_STATUS_CHANGED'),
+    ).toHaveLength(1);
+    expect(await staff.resolveSession(session.token)).toBeNull();
+    await expect(signIn(t)).rejects.toMatchObject({ status: 401 });
+    await pay(t);
+    expect(await status(t)).toBe('SUSPENDED');
+  });
+});
+
+describe('the settings of a business', () => {
+  it('gives a subdomain to one business', async () => {
+    const [a, b] = [await make(), await make()];
+    const name = `t-${randomUUID().slice(0, 8)}`;
+    const take = (t: Made, subdomain: string | null) =>
+      tenants.setSubdomain(actor, t.id, { subdomain });
+    expectOneWins(
+      await Promise.allSettled([take(a, name), take(b, name.toUpperCase())]),
+    );
+    const owner =
+      (await tenants.get(a.id)).storeSubdomain === name ? [a, b] : [b, a];
+    await take(owner[0], null);
+    await expect(take(owner[1], name)).resolves.toMatchObject({
+      storeSubdomain: name,
+    });
+    await expect(take(a, 'www')).rejects.toMatchObject({ status: 400 });
+  });
+
+  it('offers tables only to a restaurant, and takes them away with the category', async () => {
+    const t = await make();
+    const offer = (services: string[]) =>
+      tenants.setServices(actor, t.id, { services });
+    const as = (category: string) =>
+      tenants.setCategory(actor, t.id, { category });
+    await as('ROPA');
+    await expect(offer(['TAKEAWAY', 'DINE_IN'])).rejects.toMatchObject({
+      status: 400,
+    });
+    await as('COMIDA');
+    await expect(offer(['TAKEAWAY', 'DINE_IN'])).resolves.toMatchObject({
+      services: ['TAKEAWAY', 'DINE_IN'],
+    });
+    await expect(as('ROPA')).resolves.toMatchObject({ services: ['TAKEAWAY'] });
+    await expect(as('OTRO')).rejects.toMatchObject({ status: 400 });
+  });
+
+  it('changes only that business and writes who did it, once', async () => {
+    const [t, neighbour] = [await make(), await make()];
+    await tenants.setProducts(actor, t.id, { products: ['DELIVERY', 'LIVE'] });
+    await tenants.setCategory(actor, t.id, { category: 'ROPA' });
+    await tenants.setCategory(actor, t.id, { category: 'ROPA' });
+    const saved = await tenants.get(t.id);
+    expect(saved.products).toEqual({
+      COMMERCE: false,
+      DELIVERY: true,
+      LIVE: true,
+    });
+    expect(saved.audit.map((e) => [e.action, e.actor]).sort()).toEqual([
+      ['BUSINESS_CATEGORY_CHANGED', 'Operador'],
+      ['INITIAL_ADMIN_CREATED', 'Operador'],
+      ['TENANT_CREATED', 'Operador'],
+      ['TENANT_PRODUCTS_CHANGED', 'Operador'],
+    ]);
+    expect(await tenants.get(neighbour.id)).toMatchObject({
+      products: { COMMERCE: true, DELIVERY: false, LIVE: false },
+      businessCategory: 'OTROS',
+    });
+    await expect(
+      tenants.setProducts(actor, randomUUID(), { products: ['LIVE'] }),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+});
