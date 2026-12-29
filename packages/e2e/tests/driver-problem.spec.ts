@@ -7,13 +7,14 @@ import { env } from '../support/env';
 import { STAFF_SESSION_COOKIE, StaffFixture } from '../support/staff-fixture';
 
 type Problem = {
-  id: string; reason: string; order: { id: string; orderNumber: string };
+  id: string; reason: string; deliveryId: string | null; codeLocked: boolean; order: { id: string; orderNumber: string };
   customer: { name: string; address: string }; driver: { name: string; phone: string | null; company: string | null };
 };
 
 /**
  * T7b «Problema»: the driver reports a problem with an order already picked up, Ops sees it with the
  * order (which is no longer on the board) and marks it as resolved. The order never changes.
+ * Then the delivery code gets locked: management unlocks it, and closes the delivery as returned.
  */
 test('driver problem: reported after the pickup, seen in Ops and resolved', async ({ page, request }) => {
   test.setTimeout(90_000);
@@ -171,7 +172,40 @@ test('driver problem: reported after the pickup, seen in Ops and resolved', asyn
     // A new one closes by itself when the delivery ends.
     expect((await report(driver.headers, 'INCIDENT')).status()).toBe(201);
     expect(await inOps()).toHaveLength(1);
-    await setStatus('CANCELLED');
+
+    // A locked code shows too. The cashier cannot recover the delivery; management can.
+    await setStatus('ARRIVED');
+    await db.query(
+      `insert into public.delivery_pod_challenges (tenant_id, branch_id, delivery_id) values ($1, $2, $3) on conflict do nothing`,
+      [tenantId, branchId, deliveryId],
+    );
+    for (let failed = 1; failed <= 5; failed += 1)
+      await db.query(
+        `update public.delivery_pod_challenges
+            set failed_attempts = $2::int, status = case when $2::int = 5 then 'LOCKED' else 'ACTIVE' end,
+                locked_at = case when $2::int = 5 then now() end
+          where delivery_id = $1`,
+        [deliveryId, failed],
+      );
+    const cashier = await fixture.createManagerSession('PROBCASH', 'CASHIER');
+    const recover = (action: string, token = session.token) =>
+      request.post(api(`/ops/deliveries/${deliveryId}/${action}`), {
+        headers: { Cookie: `${STAFF_SESSION_COOKIE}=${token}`, Origin: env.baseUrl }, data: {},
+      });
+    expect((await inOps())[0]).toMatchObject({ reason: 'INCIDENT', deliveryId, codeLocked: true });
+    await resolve((await inOps())[0].id);
+    expect((await inOps())[0]).toMatchObject({ reason: 'CODE_LOCKED', deliveryId, codeLocked: true });
+    expect((await recover('unlock-code', cashier.token)).status()).toBe(403);
+    expect((await recover('returned', cashier.token)).status()).toBe(403);
+    expect(await (await recover('unlock-code')).json()).toEqual({ changed: true });
+    expect(await inOps()).toHaveLength(0);
+
+    // Returned to the store: the open notice closes by itself and the order is cancelled.
+    expect((await report(driver.headers, 'REFUSED')).status()).toBe(201);
+    expect(await (await recover('returned')).json()).toEqual({ changed: true });
+    expect(await (await recover('returned')).json()).toEqual({ changed: false });
+    const ended = await db.query<{ status: string }>(`select status from public.orders where id = $1`, [problem.order.id]);
+    expect(ended.rows[0].status).toBe('CANCELLED');
     const open = await db.query(`select 1 from public.delivery_problems where delivery_id = $1 and resolved_at is null`, [deliveryId]);
     expect(open.rows).toHaveLength(0);
   } finally {
@@ -182,7 +216,7 @@ test('driver problem: reported after the pickup, seen in Ops and resolved', asyn
           where delivery_id = $1 and status in ('ASSIGNED', 'ACCEPTED')`,
         [deliveryId],
       );
-      await db.query(`update public.deliveries set status = 'CANCELLED' where id = $1 and status <> 'CANCELLED'`, [deliveryId]);
+      await db.query(`update public.deliveries set status = 'CANCELLED' where id = $1 and status not in ('CANCELLED', 'FAILED')`, [deliveryId]);
     }
     if (driverIds.length) {
       // A delivery of another test that auto-dispatch gave to these drivers goes back to the queue.

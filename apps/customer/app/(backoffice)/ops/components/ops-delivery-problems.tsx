@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { FlashApiError, getDeliveryProblems, resolveDeliveryProblem, type DeliveryProblem } from "../../../../lib/flash-api";
 import { formatMoney } from "../../../../lib/money";
+import OpsDeliveryRecovery from "./ops-delivery-recovery";
 import { OrderLines } from "./ops-order-card";
 import OpsOrderHistory from "./ops-order-history";
 import { formatBoliviaTime, formatWait } from "./ops-order-view";
@@ -24,7 +25,7 @@ const since = (iso: string, now: number) => {
 };
 
 /** What happened and what to do (design/web/PLAN.md T7b). */
-function words(p: DeliveryProblem) {
+function words(p: DeliveryProblem, canUnlock = false) {
   const driver = first(p.driver.name, "el repartidor"), who = first(p.customer.name, "el cliente");
   const caller = p.driver.company ?? driver;
   const text: Record<DeliveryProblem["reason"], [string, string]> = {
@@ -32,11 +33,14 @@ function words(p: DeliveryProblem) {
     NO_ANSWER: [`${who} no le contesta ${to(driver)}`, `Llama tú también ${to(who)} y dile ${to(caller)} qué hacer.`],
     REFUSED: [`${who} ya no quiere el pedido`, `Llama ${to(who)} para confirmarlo y dile ${to(caller)} qué hacer con el pedido.`],
     INCIDENT: [`${driver} tuvo un percance en el camino`, `Llama ${to(caller)} y avísale ${to(who)} si el pedido va a demorar.`],
+    CODE_LOCKED: [`Se bloqueó el código de entrega`, p.driver.company
+      ? `${driver} lo escribió mal 5 veces. Llama a ${p.driver.company}: esa empresa lo desbloquea.`
+      : `${driver} lo escribió mal 5 veces. ${canUnlock ? "Desbloquéalo" : "Pide a administración o gerencia que lo desbloquee"} y ${who} lo vuelve a ver en su pedido.`],
   };
   const [title, advice] = text[p.reason] ?? [`${driver} tiene un problema con el pedido`, `Llama ${to(caller)} para saber qué pasó.`];
   // «…la dirección del pedido #105», «… con el pedido #105»: the band names the order once.
   const n = p.order.orderNumber;
-  const band = p.reason === "ADDRESS" ? `${title} del pedido #${n}` : p.reason === "REFUSED" ? `${who} ya no quiere el pedido #${n}` : `${title}, pedido #${n}`;
+  const band = p.reason === "ADDRESS" || p.reason === "CODE_LOCKED" ? `${title} del pedido #${n}` : p.reason === "REFUSED" ? `${who} ya no quiere el pedido #${n}` : `${title}, pedido #${n}`;
   return { driver, who, title: capital(title), advice, band: capital(band) };
 }
 
@@ -87,7 +91,7 @@ export function DeliveryProblemBand({ problems, now, onOpen }: { problems: Deliv
       <NavIcon name="warning" size={24} />
       <div className={s.text}>
         <p className={s.title}>{text.band}</p>
-        <p className={s.sub}>Avisó {since(p.reportedAt, now)}. Es para {p.customer.name.trim() || "el cliente"}<span className={s.where}>, en {p.customer.address}</span>.{problems.length > 1 ? ` Hay ${problems.length} pedidos con problemas.` : ""}</p>
+        <p className={s.sub}>{p.reason === "CODE_LOCKED" ? "Pasó" : "Avisó"} {since(p.reportedAt, now)}. Es para {p.customer.name.trim() || "el cliente"}<span className={s.where}>, en {p.customer.address}</span>.{problems.length > 1 ? ` Hay ${problems.length} pedidos con problemas.` : ""}</p>
       </div>
       <button type="button" className={s.open} aria-label={`Ver el problema del pedido #${p.order.orderNumber}`} onClick={(event) => onOpen(p.id, event.currentTarget)}><span>Ver el problema</span><NavIcon name="chevron" size={20} /></button>
     </div>}
@@ -95,15 +99,20 @@ export function DeliveryProblemBand({ problems, now, onOpen }: { problems: Deliv
 }
 
 /** «Ops, problema abierto» (XSxVV, pnFIJ, oJ5Kz): who to call first, then the order. */
-export function DeliveryProblemPanel({ problem: p, closed, now, canSeeMap, canResolve, onClose, onResolved }: {
-  problem: DeliveryProblem; /** It was closed while the panel was open. */ closed: boolean; now: number; canSeeMap: boolean; canResolve: boolean; onClose: () => void; onResolved: (p: DeliveryProblem) => void;
+export function DeliveryProblemPanel({ problem: p, closed, now, canSeeMap, canResolve, canRecover, onClose, onResolved, onRecovered }: {
+  problem: DeliveryProblem; /** It was closed while the panel was open. */ closed: boolean; now: number; canSeeMap: boolean; canResolve: boolean; canRecover: boolean; onClose: () => void; onResolved: (p: DeliveryProblem) => void;
+  /** The code was unlocked or the delivery closed as returned; the message says which. */ onRecovered: (p: DeliveryProblem, message: string) => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Disabled while saving, the button loses the keyboard: a failure gives it back.
   const action = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (error && !busy) action.current?.focus(); }, [error, busy]);
-  const { driver, who, title, advice } = words(p);
+  const { driver, who, title, advice } = words(p, canRecover && Boolean(p.deliveryId));
+  // Closed by someone else while it asked: the question goes away with the focus inside, and the panel must keep it.
+  const dialog = useRef<HTMLElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => { if (closed && !dialog.current?.contains(document.activeElement)) closeButton.current?.focus(); }, [closed]);
   const { order } = p;
   const dial = (phone: string) => phone.replace(/[^\d+]/g, "");
 
@@ -135,17 +144,17 @@ export function DeliveryProblemPanel({ problem: p, closed, now, canSeeMap, canRe
         else if (!event.shiftKey && document.activeElement === end) { event.preventDefault(); start.focus(); }
       }}
     >
-      <section className={w2.panel} role="dialog" aria-modal="true" aria-label={`Problema del pedido #${order.orderNumber}`}>
+      <section ref={dialog} className={w2.panel} role="dialog" aria-modal="true" aria-label={`Problema del pedido #${order.orderNumber}`}>
         <div className={board.panelHead}>
           <div>
             <h2 className={board.panelTitle}>Pedido #{order.orderNumber}</h2>
             <p className={board.panelSub}>{p.deliveryStatus === "ARRIVED" ? "En el destino" : "En camino"}. Pedido a las {formatBoliviaTime(order.createdAt)}, {since(order.createdAt, now)}.</p>
           </div>
-          <button type="button" className={board.close} onClick={onClose} aria-label="Cerrar el pedido" autoFocus><NavIcon name="x" /></button>
+          <button ref={closeButton} type="button" className={board.close} onClick={onClose} aria-label="Cerrar el pedido" autoFocus><NavIcon name="x" /></button>
         </div>
         <div className={s.notice}>
           <NavIcon name="warning" size={20} />
-          <div><p className={s.noticeTitle}>{title}</p><p>Avisó a las {formatBoliviaTime(p.reportedAt)}. {advice}</p></div>
+          <div><p className={s.noticeTitle}>{title}</p><p>{p.reason === "CODE_LOCKED" ? "Pasó" : "Avisó"} a las {formatBoliviaTime(p.reportedAt)}. {advice}{p.codeLocked && p.reason !== "CODE_LOCKED" ? " Además, el código de entrega está bloqueado." : ""}</p></div>
         </div>
 
         <p role="status" className={closed && !busy ? s.closed : s.spoken}>{closed && !busy ? "Este aviso ya se cerró: alguien lo resolvió o el envío terminó." : ""}</p>
@@ -180,8 +189,11 @@ export function DeliveryProblemPanel({ problem: p, closed, now, canSeeMap, canRe
         <OpsOrderHistory order={order} revision={`${p.deliveryStatus}|${p.reason}|${p.reportedAt}`} />
         <div className={`${board.panelActions} ${s.actions}`}>
           {error && <p role="alert" className={board.notice} data-tone="alert"><NavIcon name="alert" size={20} /><span>{error}</span></p>}
+          <OpsDeliveryRecovery problem={p} driver={driver} enabled={canRecover && !closed} disabled={busy} onDone={(message) => onRecovered(p, message)}>{(saving) => <>
           {canSeeMap && <a className={s.map} href="/tracking">Ver en el mapa</a>}
-          {canResolve && <button ref={action} type="button" className={board.main} disabled={busy} aria-busy={busy} onClick={() => closed ? onClose() : void resolve()}>{busy ? "Guardando…" : closed ? "Cerrar" : "Ya lo resolví"}</button>}
+          {/* A locked code is not something to mark as solved: it is unlocked. */}
+          {canResolve && (closed || p.reason !== "CODE_LOCKED") && <button ref={action} type="button" className={p.codeLocked && canRecover && p.deliveryId && !closed ? board.outline : board.main} disabled={busy || saving} aria-busy={busy} onClick={() => closed ? onClose() : void resolve()}>{busy ? "Guardando…" : closed ? "Cerrar" : "Ya lo resolví"}</button>}
+          </>}</OpsDeliveryRecovery>
         </div>
       </section>
     </div>

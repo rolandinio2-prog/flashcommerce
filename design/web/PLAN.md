@@ -615,7 +615,7 @@ Desvíos:
 - **Subasta:** al iniciar aparta una unidad. Pasa al pedido del ganador hasta el plazo de pago; sin pujas o cancelada, vuelve al stock. Sin control de stock funciona como antes.
 - **Dos pedidos en un envío:** la entrega completa los dos. Si se cancela uno antes de que salga, el otro sigue con el mismo envío.
 - **Envío que no se pudo entregar:** administración y gerencia pueden desbloquear el código (`POST ops/deliveries/:id/unlock-code`, hasta 3 veces) o cerrarlo como devuelto (`POST ops/deliveries/:id/returned`). Al cerrarlo se libera al repartidor, se cancelan los pedidos del envío y vuelven las unidades. Permiso nuevo: `delivery.recover`.
-- Pendiente: los botones de esas dos acciones en Ops.
+- Los botones de esas dos acciones están en el panel del aviso de «Problema» (T7b, «Recuperar un envío»).
 
 ## V6. Delivery externo en el plan Tienda, 2026-12-14
 - Pedido del usuario: una tienda con el plan Tienda vende con envío a domicilio usando su propio delivery externo (Yango, PedidosYa, motos propias u otro). Si después quiere los repartidores de FastPay, se pasa a Tienda + Envíos pagando la diferencia.
@@ -1133,6 +1133,13 @@ Reglas para lo que no se dibujó:
 - Desvío: si fallan dos lecturas seguidas, Ops dice «No pudimos revisar los avisos de los repartidores. Seguimos intentando.».
 - Si otra persona cierra el aviso con el panel abierto, el panel se queda, con los teléfonos, y dice «Este aviso ya se cerró: alguien lo resolvió o el envío terminó.». El botón pasa a «Cerrar».
 - Si el repartidor ya llegó, el mensaje de resuelto omite «El pedido sigue en camino.».
+
+### Recuperar un envío (2026-12-29), rama feat/ops-delivery-recovery
+- Desvío: sin pantalla propia en Pencil. Son variantes de XSxVV y pnFIJ, y la pregunta usa el patrón de «Cancelar pedido».
+- El código bloqueado sale solo como aviso («Se bloqueó el código de entrega del pedido #N»), sin que el repartidor lo reporte. No lleva «Ya lo resolví»: se cierra al desbloquearlo.
+- «Desbloquear código» aparece solo con el código bloqueado. «Cerrar como devuelto» aparece en todo aviso, porque el pedido ya salió, y pide confirmar: dice qué pedidos se cancelan y si hay que devolver dinero.
+- Las dos piden `delivery.recover` (administración y gerencia). Si el envío lo lleva una flota externa, la tienda no las ve: las tiene la flota.
+- Con una API anterior no aparecen.
 - Desvío: el error del panel y el botón «Avisar a la tienda» usan las piezas comunes de cada app (14 px con ícono de 20, y 19 px con ícono de 24).
 - Límite: una flota no tiene teléfono de contacto para otras tiendas; el consejo dice que la llamen, sin botón.
 - Validador del código, 2026-12-29: APROBADO CON OBSERVACIONES, 5 fallos menores. Corregidos: el ícono del mensaje de resuelto, la ayuda que contradecía el error y el nombre corto en el historial. Los otros dos son el desvío anterior. No se volvió a pasar.

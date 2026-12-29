@@ -175,6 +175,14 @@ export default function OpsOrdersClient({
     setResolved(`Marcaste como resuelto el problema del pedido #${p.order.orderNumber}.${p.deliveryStatus === "ARRIVED" ? "" : " El pedido sigue en camino."}`);
   }
 
+  function problemRecovered(p: DeliveryProblem, message: string) {
+    panelOpener.current = null;
+    setOpenedProblem(null);
+    // Unlocking the code does not solve what the driver reported: that notice stays.
+    if (p.reason === "CODE_LOCKED") removeProblem(p.id);
+    setResolved(message);
+  }
+
   const [error, setError] = useState<string | null>(null);
 
   const [busyOrderId, setBusyOrderId] = useState<string | null>(null);
@@ -642,7 +650,8 @@ export default function OpsOrdersClient({
         </div>
       )}
       {openProblem && <DeliveryProblemPanel key={openProblem.id} problem={openProblem} closed={!liveProblem} now={now} onClose={closeProblem} onResolved={problemResolved}
-        canSeeMap={capabilities?.permissions.includes("delivery.monitor") ?? false} canResolve={capabilities?.permissions.includes("delivery.assign") ?? false} />}
+        canSeeMap={capabilities?.permissions.includes("delivery.monitor") ?? false} canResolve={capabilities?.permissions.includes("delivery.assign") ?? false}
+        canRecover={capabilities?.permissions.includes("delivery.recover") ?? false} onRecovered={problemRecovered} />}
       {cashOrder && <OpsCashDialog key={cashOrder.id} cashier={operator.displayName} total={cashOrder.total} currency={cashOrder.currency}
         subtitle={`Pedido #${cashOrder.orderNumber}${cashOrder.fulfillment?.customerName ? `, ${cashOrder.fulfillment.customerName}` : ""}.`}
         note={cashOrder.paymentStatus === "AWAITING_CONFIRMATION" ? "Hay un QR pendiente. Al cobrar en efectivo, ese QR se anula." : undefined}
