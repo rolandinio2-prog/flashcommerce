@@ -704,6 +704,7 @@ const YOUTUBE_RESULT: Record<string, string> = {
   connected: "Listo, tu canal de YouTube quedó conectado.",
   denied: "No se conectó: en Google hay que permitir que FastPay vea tu canal.",
   nochannel: "Esa cuenta de Google no tiene un canal de YouTube. Elige la cuenta del canal de tu tienda.",
+  session: "No se pudo conectar YouTube. Ingresa a tu tienda en este mismo navegador y vuelve a conectar el canal.",
   error: "No se pudo conectar YouTube. Vuelve a intentarlo.",
 };
 

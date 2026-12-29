@@ -84,12 +84,12 @@ test('fleet contract: listed, request, accept, tariff change and roles', async (
 
     // Manager and cashier cannot answer or manage.
     for (const role of ['MANAGER', 'CASHIER'] as const) {
-      const denied = await request.post(`${base}/fleet/${contractId}/accept`, { headers: await session(role) });
+      const denied = await request.post(`${base}/fleet/${contractId}/accept`, { headers: await session(role), data: {} });
       expect(denied.status()).toBe(403);
     }
 
     // Accept: the contract is active and the store is a courier client of the fleet.
-    const accepted = await request.post(`${base}/fleet/${contractId}/accept`, { headers: admin });
+    const accepted = await request.post(`${base}/fleet/${contractId}/accept`, { headers: admin, data: {} });
     expect(accepted.status(), await accepted.text()).toBe(201);
     const row = await db.query<{ status: string; courier_client_id: string | null }>(
       'select status, courier_client_id::text from public.delivery_fleet_contracts where id = $1',
@@ -101,7 +101,7 @@ test('fleet contract: listed, request, accept, tariff change and roles', async (
     expect(fleet.clients.find((c) => c.id === contractId)?.tariffAccepted).toBe(true);
 
     // A second answer finds nothing pending.
-    expect((await request.post(`${base}/fleet/${contractId}/reject`, { headers: admin })).status()).toBe(404);
+    expect((await request.post(`${base}/fleet/${contractId}/reject`, { headers: admin, data: {} })).status()).toBe(404);
 
     // Changing a zone fee is a new tariff: the store must accept it again.
     await db.query('update public.delivery_zones set delivery_fee = delivery_fee + 1 where id = $1', [zone.id]);

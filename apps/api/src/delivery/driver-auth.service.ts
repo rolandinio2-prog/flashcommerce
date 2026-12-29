@@ -23,6 +23,7 @@ interface DriverLoginInput {
 }
 
 interface DriverPasswordInput {
+  currentPassword?: unknown;
   newPassword?: unknown;
 }
 
@@ -168,31 +169,60 @@ export class DriverAuthService {
     };
   }
 
+  /** Asks for the current password, except to replace a temporary one: they just signed in with it. */
   async changePassword(
     principal: AuthenticatedDriverContext,
     input: DriverPasswordInput,
   ) {
-    const newPassword = this.requirePersonalPassword(input.newPassword);
+    const newPassword = this.requirePersonalPassword(input?.newPassword);
     const passwordHash = this.hashPassword(newPassword);
 
-    const result = await this.databaseService.query<{ id: string }>(
-      `
-        update public.delivery_drivers
-        set
-          password_hash = $3,
-          password_change_required = false,
-          password_changed_at = now(),
-          updated_at = now()
-        where tenant_id = $1::uuid
-          and id = $2::uuid
-        returning id::text
-      `,
-      [principal.tenantId, principal.driverId, passwordHash],
-    );
+    const current =
+      typeof input?.currentPassword === 'string'
+        ? input.currentPassword.slice(0, 200)
+        : '';
+    // Same count as the sign-in: an open session must not be a way to guess the password.
+    const matched = principal.passwordChangeRequired
+      ? null
+      : await countPasswordAttempt(
+          this.databaseService,
+          'DRIVER',
+          principal.tenantCode,
+          principal.driverCode,
+        );
 
-    if (!result.rows[0]) {
-      throw this.invalidCredentials();
-    }
+    await this.databaseService.withTransaction(async (client) => {
+      const stored = await client.query<{
+        password_hash: string | null;
+        password_change_required: boolean;
+      }>(
+        `select password_hash, password_change_required from public.delivery_drivers
+          where tenant_id = $1::uuid and id = $2::uuid for update`,
+        [principal.tenantId, principal.driverId],
+      );
+      const driver = stored.rows[0];
+      if (!driver) throw this.invalidCredentials();
+      if (
+        !driver.password_change_required &&
+        !this.verifyPassword(current, driver.password_hash ?? '')
+      )
+        throw new BadRequestException('La contraseña actual no es correcta.');
+
+      await client.query(
+        `
+          update public.delivery_drivers
+          set
+            password_hash = $3,
+            password_change_required = false,
+            password_changed_at = now(),
+            updated_at = now()
+          where tenant_id = $1::uuid
+            and id = $2::uuid
+        `,
+        [principal.tenantId, principal.driverId, passwordHash],
+      );
+    });
+    await matched?.();
 
     return {
       changed: true,

@@ -17,6 +17,11 @@ import {
 import { Reflector } from '@nestjs/core';
 import { createHash, randomUUID } from 'node:crypto';
 import { tap } from 'rxjs/operators';
+import {
+  isRead,
+  isTrustedStaffWrite,
+  UNTRUSTED_ORIGIN,
+} from '../http/staff-write';
 import { SUSPENDED_MESSAGE } from '../staff/staff-session.guard';
 import { billingOnlyPathAllowed, StaffService } from '../staff/staff.service';
 import type { StaffAuthenticatedRequest } from '../staff/staff.types';
@@ -132,27 +137,10 @@ export class OperationsGuard implements CanActivate {
           }
         }
       }
-      if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method)) {
-        const header = (name: string) =>
-          typeof request.headers[name] === 'string'
-            ? request.headers[name]
-            : '';
-        const origin = header('origin');
-        const allowed = new Set(
-          [
-            ...(process.env.FLASH_ALLOWED_ORIGINS || '').split(','),
-            process.env.FLASH_CUSTOMER_URL || '',
-            ...(process.env.NODE_ENV !== 'production'
-              ? ['http://localhost:3000']
-              : []),
-          ]
-            .map((value) => value.trim())
-            .filter(Boolean),
-        );
+      if (!isRead(request.method)) {
         // Cookies require trusted Origin. Bearer clients still pass identical
         // session, role and scope checks; a shared key cannot bypass them.
-        const bearer = header('authorization').startsWith('Bearer ');
-        const contentType = header('content-type')
+        const contentType = String(request.headers['content-type'] ?? '')
           .split(';')[0]
           .trim()
           .toLowerCase();
@@ -171,15 +159,8 @@ export class OperationsGuard implements CanActivate {
         const videoUpload =
           VIDEO_UPLOAD_TYPES.has(contentType) &&
           /\/ops\/videos\/[0-9a-f-]{36}\/file$/i.test(request.path ?? '');
-        if (
-          (contentType !== 'application/json' &&
-            !imageUpload &&
-            !videoUpload) ||
-          header('sec-fetch-site') === 'cross-site' ||
-          (origin ? !allowed.has(origin) : !bearer)
-        ) {
-          throw new ForbiddenException('Origen de solicitud no permitido.');
-        }
+        if (!isTrustedStaffWrite(request.headers, imageUpload || videoUpload))
+          throw new ForbiddenException(UNTRUSTED_ORIGIN);
       }
       if (action === 'orders.status') {
         const status = request.body?.status;

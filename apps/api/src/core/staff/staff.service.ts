@@ -15,6 +15,8 @@ import {
 } from 'node:crypto';
 
 import { DatabaseService } from '../database/database.service';
+import type { PoolClient } from 'pg';
+
 import { countPasswordAttempt } from '../http/password-attempts';
 import { StaffRole, StaffSessionPrincipal } from './staff.types';
 
@@ -472,12 +474,45 @@ export class StaffService {
     return { userCode: created.credentials.userCode };
   }
 
-  async changePassword(principal: StaffSessionPrincipal, rawPassword?: string) {
-    const password = this.requirePersonalPassword(rawPassword);
+  /** Asks for the current password, except to replace a temporary one: they just signed in with it. */
+  async changePassword(
+    principal: StaffSessionPrincipal,
+    input: { currentPassword?: unknown; newPassword?: string },
+  ) {
+    const password = this.requirePersonalPassword(input?.newPassword);
     const passwordHash = this.hashPassword(password);
+    const current =
+      typeof input?.currentPassword === 'string'
+        ? input.currentPassword.slice(0, 200)
+        : '';
+    // Same count as the sign-in: an open session must not be a way to guess the password.
+    const matched = principal.passwordChangeRequired
+      ? null
+      : await countPasswordAttempt(
+          this.databaseService,
+          'STAFF',
+          principal.tenantCode,
+          principal.userCode,
+        );
 
     await this.databaseService.withTransaction(async (client) => {
-      const updated = await client.query<{ id: string }>(
+      const stored = await client.query<{
+        password_hash: string;
+        password_change_required: boolean;
+      }>(
+        `select password_hash, password_change_required from public.staff_users
+          where tenant_id = $1::uuid and id = $2::uuid for update`,
+        [principal.tenantId, principal.userId],
+      );
+      const user = stored.rows[0];
+      if (!user) throw new NotFoundException('Staff user not found');
+      if (
+        !user.password_change_required &&
+        !this.verifyPassword(current, user.password_hash)
+      )
+        throw new BadRequestException('La contraseña actual no es correcta.');
+
+      await client.query(
         `
           update public.staff_users
           set
@@ -487,33 +522,18 @@ export class StaffService {
             updated_at = now()
           where tenant_id = $1::uuid
             and id = $2::uuid
-          returning id::text
         `,
         [principal.tenantId, principal.userId, passwordHash],
       );
 
-      if (!updated.rows[0]) {
-        throw new NotFoundException('Staff user not found');
-      }
-
-      await client.query(
-        `
-          update public.staff_sessions
-          set revoked_at = coalesce(revoked_at, now())
-          where tenant_id = $1::uuid
-            and branch_id = $2::uuid
-            and user_id = $3::uuid
-            and id <> $4::uuid
-            and revoked_at is null
-        `,
-        [
-          principal.tenantId,
-          principal.branchId,
-          principal.userId,
-          principal.sessionId,
-        ],
+      await this.closeSessions(
+        client,
+        principal.tenantId,
+        principal.userId,
+        principal.sessionId,
       );
     });
+    await matched?.();
 
     return {
       changed: true,
@@ -522,6 +542,21 @@ export class StaffService {
         passwordChangeRequired: false,
       },
     };
+  }
+
+  /** In every branch: the password and the status belong to the person, not to one branch. */
+  private async closeSessions(
+    client: PoolClient,
+    tenantId: string,
+    userId: string,
+    exceptSessionId: string | null = null,
+  ) {
+    await client.query(
+      `update public.staff_sessions set revoked_at = now()
+        where tenant_id = $1::uuid and user_id = $2::uuid and revoked_at is null
+          and ($3::uuid is null or id <> $3::uuid)`,
+      [tenantId, userId, exceptSessionId],
+    );
   }
 
   async recoverAdminAccess(input: RecoverAdminInput) {
@@ -592,17 +627,7 @@ export class StaffService {
           [user.tenant_id, user.id, passwordHash],
         );
 
-        await client.query(
-          `
-            update public.staff_sessions
-            set revoked_at = coalesce(revoked_at, now())
-            where tenant_id = $1::uuid
-              and branch_id = $2::uuid
-              and user_id = $3::uuid
-              and revoked_at is null
-          `,
-          [user.tenant_id, user.branch_id, user.id],
-        );
+        await this.closeSessions(client, user.tenant_id, user.id);
 
         return user;
       },
@@ -727,17 +752,7 @@ export class StaffService {
           throw new NotFoundException('Staff user not found in this branch');
         }
 
-        await client.query(
-          `
-          update public.staff_sessions
-          set revoked_at = coalesce(revoked_at, now())
-          where tenant_id = $1::uuid
-            and branch_id = $2::uuid
-            and user_id = $3::uuid
-            and revoked_at is null
-        `,
-          [principal.tenantId, principal.branchId, userId],
-        );
+        await this.closeSessions(client, principal.tenantId, userId);
 
         return user;
       },
@@ -817,17 +832,7 @@ export class StaffService {
       );
 
       if (status === 'INACTIVE') {
-        await client.query(
-          `
-            update public.staff_sessions
-            set revoked_at = coalesce(revoked_at, now())
-            where tenant_id = $1::uuid
-              and branch_id = $2::uuid
-              and user_id = $3::uuid
-              and revoked_at is null
-          `,
-          [principal.tenantId, principal.branchId, userId],
-        );
+        await this.closeSessions(client, principal.tenantId, userId);
       }
 
       return {

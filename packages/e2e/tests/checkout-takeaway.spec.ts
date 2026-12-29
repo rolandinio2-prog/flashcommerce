@@ -95,7 +95,7 @@ test('checkout: take-away order with simulated QR payment', async ({ page, reque
     test.skip(!status.ok() || (await status.json()).enabled === false, 'QR simulator disabled in this environment');
     const simulated = await request.post(
       `${env.baseUrl}/api/v1/staff/admin/dev-payments/orders/${orderNumber}/simulate-qr-paid`,
-      { headers: { cookie } },
+      { headers: { cookie, Origin: env.baseUrl }, data: {} },
     );
     expect(simulated.status(), await simulated.text()).toBeLessThan(300);
 

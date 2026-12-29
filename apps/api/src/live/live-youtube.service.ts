@@ -12,7 +12,10 @@ import { DatabaseService } from '../core/database/database.service';
 import type { StaffSessionPrincipal } from '../core/staff/staff.types';
 import { LiveFollowsService } from './live-follows.service';
 
-type Staff = Pick<StaffSessionPrincipal, 'tenantId' | 'branchId' | 'userId'>;
+type Staff = Pick<
+  StaffSessionPrincipal,
+  'tenantId' | 'branchId' | 'userId' | 'sessionId'
+>;
 
 const SCOPE = 'https://www.googleapis.com/auth/youtube.readonly';
 const STATE_TTL_SECONDS = 10 * 60;
@@ -50,6 +53,10 @@ interface StatePayload {
   n: string;
 }
 
+/** The staff session signs too, without travelling in the state: only the browser that asked can finish. */
+const stateMac = (key: Buffer, body: string, sessionId: string) =>
+  createHmac('sha256', key).update(`yt-state.${body}.${sessionId}`).digest();
+
 /** Signed OAuth state: who asked to connect, valid for 10 minutes. */
 export function signState(key: Buffer, staff: Staff, now = Date.now()): string {
   const payload: StatePayload = {
@@ -60,30 +67,33 @@ export function signState(key: Buffer, staff: Staff, now = Date.now()): string {
     n: randomBytes(8).toString('base64url'),
   };
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  const sig = createHmac('sha256', key)
-    .update(`yt-state.${body}`)
-    .digest('base64url');
-  return `${body}.${sig}`;
+  return `${body}.${stateMac(key, body, staff.sessionId).toString('base64url')}`;
 }
 
 export function verifyState(
   key: Buffer,
   state: string,
+  staff: Staff,
   now = Date.now(),
-): Staff | null {
+): boolean {
   const [body, sig] = (state ?? '').split('.');
-  if (!body || !sig) return null;
-  const want = createHmac('sha256', key).update(`yt-state.${body}`).digest();
+  if (!body || !sig) return false;
+  const want = stateMac(key, body, staff.sessionId);
   const got = Buffer.from(sig, 'base64url');
-  if (got.length !== want.length || !timingSafeEqual(got, want)) return null;
+  if (got.length !== want.length || !timingSafeEqual(got, want)) return false;
   try {
     const p = JSON.parse(
       Buffer.from(body, 'base64url').toString('utf8'),
     ) as StatePayload;
-    if (typeof p.e !== 'number' || p.e < Math.floor(now / 1000)) return null;
-    return { tenantId: p.t, branchId: p.b, userId: p.u };
+    return (
+      typeof p.e === 'number' &&
+      p.e >= Math.floor(now / 1000) &&
+      p.t === staff.tenantId &&
+      p.b === staff.branchId &&
+      p.u === staff.userId
+    );
   } catch {
-    return null;
+    return false;
   }
 }
 
@@ -323,13 +333,22 @@ export class LiveYoutubeService
     return { url: api.authUrl(signState(cfg.key, staff)) };
   }
 
-  /** Google sends the browser back here. Returns the Ops page to open with the outcome. */
-  async callback(q: { code?: unknown; state?: unknown; error?: unknown }) {
+  /**
+   * Google sends the browser back here. Returns the Ops page to open with the outcome. `staff` is the session
+   * of that browser: a link made by someone else must not connect this person's channel to another store.
+   */
+  async callback(
+    q: { code?: unknown; state?: unknown; error?: unknown },
+    staff: Staff | null,
+  ) {
     const done = (result: string) => `/ops?tab=LIVE&youtube=${result}`;
     if (!this.cfg || !this.api) return done('error');
-    const staff =
-      typeof q.state === 'string' ? verifyState(this.cfg.key, q.state) : null;
-    if (!staff) return done('error');
+    if (!staff) return done('session');
+    if (
+      typeof q.state !== 'string' ||
+      !verifyState(this.cfg.key, q.state, staff)
+    )
+      return done('session');
     if (q.error !== undefined || typeof q.code !== 'string' || !q.code)
       return done('denied');
     try {

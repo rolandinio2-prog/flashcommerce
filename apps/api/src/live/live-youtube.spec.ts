@@ -14,6 +14,7 @@ const staff = {
   tenantId: '11111111-1111-1111-1111-111111111111',
   branchId: '22222222-2222-2222-2222-222222222222',
   userId: '33333333-3333-3333-3333-333333333333',
+  sessionId: '44444444-4444-4444-4444-444444444444',
 };
 
 describe('V4 YouTube helpers', () => {
@@ -43,18 +44,30 @@ describe('V4 YouTube helpers', () => {
   it('accepts only its own unexpired state', () => {
     const now = Date.now();
     const s = signState(key, staff, now);
-    expect(verifyState(key, s, now)).toEqual(staff);
-    expect(verifyState(randomBytes(32), s, now)).toBeNull();
-    expect(verifyState(key, s, now + 11 * 60_000)).toBeNull();
+    expect(verifyState(key, s, staff, now)).toBe(true);
+    expect(verifyState(randomBytes(32), s, staff, now)).toBe(false);
+    expect(verifyState(key, s, staff, now + 11 * 60_000)).toBe(false);
     expect(
       verifyState(
         key,
         // The first signature character always carries signature bits; the last one may not.
         s.replace(/\.(.)/, (_m, c: string) => '.' + (c === 'A' ? 'B' : 'A')),
+        staff,
         now,
       ),
-    ).toBeNull();
-    expect(verifyState(key, 'garbage', now)).toBeNull();
+    ).toBe(false);
+    expect(verifyState(key, 'garbage', staff, now)).toBe(false);
+  });
+
+  it('refuses a state made in another session, user, branch or store', () => {
+    const s = signState(key, staff);
+    for (const field of ['sessionId', 'userId', 'branchId', 'tenantId'])
+      expect(
+        verifyState(key, s, {
+          ...staff,
+          [field]: '99999999-9999-9999-9999-999999999999',
+        }),
+      ).toBe(false);
   });
 });
 

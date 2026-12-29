@@ -1238,3 +1238,12 @@ En la rama `fix/money-medium-findings`. Migración `20261231003700_money_medium_
 - La comisión mensual cuenta la venta en el mes en que se pagó, no en el que se pidió.
 - La liquidación con el repartidor usa el mismo bloqueo que el corte (`CUT_LOCK`): una entrega no se paga por los dos lados.
 - «Simular pago» del plan solo existe para tiendas de prueba (`tenants.payment_test`), igual que en los pedidos.
+
+## Arreglos medios de la revisión de accesos
+
+En la rama `fix/access-medium-findings`. Sin migración ni pantallas nuevas.
+
+- Toda escritura del personal exige JSON y un origen propio. La regla vive en `StaffSessionGuard` y es la misma de Operaciones (`core/http/staff-write.ts`): una ruta nueva queda cubierta sola.
+- Conectar YouTube solo termina en la misma sesión que lo pidió. Si no coincide, Ops lo dice y pide volver a conectar.
+- Cambiar la contraseña (personal y repartidores) pide la actual, salvo al reemplazar una temporal, que es lo único que ofrecen las pantallas hoy. Los intentos fallidos cuentan junto con los del ingreso.
+- Restablecer o cambiar la contraseña, recuperar al administrador y desactivar a una persona cierran sus sesiones en todas las sucursales.

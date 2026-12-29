@@ -20,6 +20,8 @@ import {
   OperationPermission,
   OperationsAccess,
 } from '../core/operations/operations-access';
+import { OPERATIONS_POLICY } from '../core/operations/operations-policy';
+import { StaffService } from '../core/staff/staff.service';
 import type { StaffAuthenticatedRequest } from '../core/staff/staff.types';
 import { LiveAuctionsService } from './live-auctions.service';
 import { LiveFollowsService } from './live-follows.service';
@@ -30,18 +32,33 @@ import { LiveYoutubeService } from './live-youtube.service';
 /** V4: Google sends the browser back here after the store allows (or refuses) YouTube access. */
 @Controller('ops/live/youtube/callback')
 export class YoutubeCallbackController {
-  constructor(private readonly youtube: LiveYoutubeService) {}
+  constructor(
+    private readonly youtube: LiveYoutubeService,
+    private readonly staff: StaffService,
+  ) {}
 
   @Get()
   @Redirect()
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   async callback(
+    @Headers('cookie') cookie?: string,
     @Query('code') code?: string,
     @Query('state') state?: string,
     @Query('error') error?: string,
   ) {
+    // Not a guard: this is a page the browser opens, so a missing session goes back to Ops with a message.
+    const token = this.staff.readSessionToken({ cookie });
+    const who = token ? await this.staff.resolveSession(token) : null;
+    const allowed =
+      who &&
+      !who.billingOnly &&
+      !who.passwordChangeRequired &&
+      OPERATIONS_POLICY['live.manage'].roles.includes(who.role);
     return {
-      url: await this.youtube.callback({ code, state, error }),
+      url: await this.youtube.callback(
+        { code, state, error },
+        allowed ? who : null,
+      ),
       statusCode: 302,
     };
   }

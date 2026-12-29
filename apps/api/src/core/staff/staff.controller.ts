@@ -39,6 +39,7 @@ interface StaffLoginBody {
 }
 
 interface ChangeStaffPasswordBody {
+  currentPassword?: unknown;
   newPassword?: string;
 }
 
@@ -162,7 +163,7 @@ export class StaffController {
     @Req() request: StaffAuthenticatedRequest,
     @Body() body: ChangeStaffPasswordBody,
   ) {
-    return this.staffService.changePassword(request.staff, body?.newPassword);
+    return this.staffService.changePassword(request.staff, body);
   }
 
   @UseGuards(StaffSessionGuard)
