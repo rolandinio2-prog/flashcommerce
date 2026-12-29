@@ -212,11 +212,7 @@ export class ShippingService {
             city.enabled,
           ],
         );
-      return this.readSettings(
-        c as unknown as Pick<DatabaseService, 'query'>,
-        staff.tenantId,
-        staff.branchId,
-      );
+      return this.readSettings(c, staff.tenantId, staff.branchId);
     });
   }
 

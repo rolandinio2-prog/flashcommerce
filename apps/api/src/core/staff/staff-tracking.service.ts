@@ -7,7 +7,9 @@ type TrackingDeliveryStatus =
   'ASSIGNED' | 'ACCEPTED' | 'PICKED_UP' | 'EN_ROUTE' | 'ARRIVED' | 'DELIVERED';
 
 const coord = (lat: string | null, lng: string | null) =>
-  lat !== null && lng !== null ? { latitude: Number(lat), longitude: Number(lng) } : null;
+  lat !== null && lng !== null
+    ? { latitude: Number(lat), longitude: Number(lng) }
+    : null;
 
 interface TrackingDeliveryRow {
   delivery_id: string;
@@ -103,7 +105,10 @@ export class StaffTrackingService {
   }
 
   private async branchOrigin(staff: StaffSessionPrincipal) {
-    const result = await this.databaseService.query<{ lat: string | null; lng: string | null }>(
+    const result = await this.databaseService.query<{
+      lat: string | null;
+      lng: string | null;
+    }>(
       `select delivery_origin_latitude::text as lat, delivery_origin_longitude::text as lng
          from public.branches where tenant_id = $1::uuid and id = $2::uuid`,
       [staff.tenantId, staff.branchId],
@@ -359,7 +364,8 @@ export class StaffTrackingService {
 
       podVerified:
         row.carrier !== 'STORE' &&
-        row.delivery_status === 'DELIVERED' && row.delivered_at !== null,
+        row.delivery_status === 'DELIVERED' &&
+        row.delivered_at !== null,
 
       createdAt: row.delivery_created_at,
       updatedAt: row.delivery_updated_at,

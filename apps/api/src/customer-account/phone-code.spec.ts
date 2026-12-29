@@ -269,10 +269,10 @@ describe('code provider', () => {
     const sender = new PhoneCodeSender(new Mailer());
     expect(await sender.send('SMS', '71234567', '004211')).toBe(true);
     const [url, init] = fetchMock.mock.calls[0];
-    expect(String(url)).toContain(
+    expect(url as string).toContain(
       `/Accounts/AC${'0'.repeat(32)}/Messages.json`,
     );
-    const form = new URLSearchParams(String(init?.body));
+    const form = new URLSearchParams(init?.body as string);
     expect(form.get('To')).toBe('+59171234567');
     expect(form.get('MessagingServiceSid')).toBe(
       twilio.TWILIO_MESSAGING_SERVICE_SID,
