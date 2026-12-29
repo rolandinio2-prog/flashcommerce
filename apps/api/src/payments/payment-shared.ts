@@ -194,6 +194,8 @@ export interface PreparedQrPayment {
   order: PaymentOrderRow;
   payment: PaymentAttemptRow;
   shouldGenerate: boolean;
+  /** Another request is already asking the bank for this QR. */
+  waiting?: boolean;
 }
 
 export interface BcpQrCallbackInput {
@@ -525,6 +527,13 @@ export function isUnseenExpiredQr(
     new Date(p.expires_at) <= now
   );
 }
+
+/**
+ * True while another request is asking the bank about the attempt: longer than BCP_QR_REQUEST_TIMEOUT_MS can
+ * be, so only a request that died leaves it behind.
+ */
+export const BANK_BUSY_SQL =
+  "coalesce(provider_call_at > now() - interval '75 seconds', false)";
 
 /** A QR payment the bank confirmed that no order could take. The money is owed to the buyer. */
 export const UNAPPLIED_PAYMENT_EVENT = 'PAYMENT_UNAPPLIED';

@@ -21,6 +21,9 @@ import {
 import {
   settlementOverview,
   type Query,
+  ACCOUNT_CHANGED,
+  CUT_LOCK,
+  reviewedVersion,
 } from '../payments/settlements/settlement-ledger';
 import {
   addDays,
@@ -56,8 +59,6 @@ export interface CutRow {
 }
 
 const n = (v: unknown) => Number(v ?? 0);
-/** One lock for every cut: a cut takes all earlier days too, so two dates also compete for the same entries. */
-const CUT_LOCK = "select pg_advisory_xact_lock(hashtext('payout_cut'))";
 const accountLabel = (bank: string | null, num: string | null) =>
   bank && num ? `${bank}, terminada en ${lastDigits(num)}` : null;
 
@@ -423,7 +424,7 @@ export class PlatformPayoutsService {
   async reviewAccount(
     actor: PlatformPrincipal,
     tenantId: string,
-    input: { decision?: unknown; reason?: unknown },
+    input: { decision?: unknown; reason?: unknown; updatedAt?: unknown },
   ) {
     if (!UUID.test(tenantId)) throw new BadRequestException('id no es válido.');
     const confirm = input?.decision === 'CONFIRM';
@@ -435,19 +436,20 @@ export class PlatformPayoutsService {
       throw new BadRequestException('Elige confirmar o rechazar.');
     if (!confirm && reason.length < 5)
       throw new BadRequestException('Escribe el motivo para el negocio.');
+    const version = reviewedVersion(input?.updatedAt);
     const c = this.q();
     const r = await c.query(
       `update public.tenant_bank_accounts set status=$2, reject_reason=$3, reviewed_by_platform_user_id=$4::uuid, reviewed_at=now()
-        where tenant_id=$1::uuid and status='PENDING'`,
+        where tenant_id=$1::uuid and status='PENDING' and updated_at=$5::timestamptz`,
       [
         tenantId,
         confirm ? 'CONFIRMED' : 'REJECTED',
         confirm ? null : reason,
         actor.userId,
+        version,
       ],
     );
-    if (!r.rowCount)
-      throw new ConflictException('La cuenta ya fue revisada o cambió.');
+    if (!r.rowCount) throw new ConflictException(ACCOUNT_CHANGED);
     await this.audit(
       c,
       actor,

@@ -1227,3 +1227,14 @@ En la rama `fix/screen-medium-findings`. Migración `20261231003600_subscription
 - «Registrar pago» de la consola manda el mismo `requestId` mientras el panel está abierto: repetirlo tras perder la respuesta no suma otro mes.
 - En el vivo, «Dar 5 min más», «Confirmar sin pago» y el tiempo para pagar se bloquean mientras se guarda.
 - Desvío: si no cargan los productos en En vivo o en Videos, sale el error con «Reintentar»; antes la lista quedaba vacía sin aviso.
+
+## Arreglos medios de la revisión de dinero
+
+En la rama `fix/money-medium-findings`. Migración `20261231003700_money_medium_fixes_v1.sql`.
+
+- Dos pedidos simultáneos del mismo QR hacen una sola solicitud al banco: el segundo espera el resultado del primero (`provider_call_at`).
+- El cobro en efectivo cancela el QR del BCP fuera de la transacción: revisa y marca, pregunta al banco y vuelve a revisar antes de registrar el efectivo.
+- Al revisar una cuenta para depósitos (negocio, repartidor o «Por verificar»), la aprobación vale solo para la versión que el operador tiene en pantalla. Si cambió, responde 409.
+- La comisión mensual cuenta la venta en el mes en que se pagó, no en el que se pidió.
+- La liquidación con el repartidor usa el mismo bloqueo que el corte (`CUT_LOCK`): una entrega no se paga por los dos lados.
+- «Simular pago» del plan solo existe para tiendas de prueba (`tenants.payment_test`), igual que en los pedidos.

@@ -8,6 +8,7 @@ import {
 
 import { DatabaseService } from '../../core/database/database.service';
 import type { StaffSessionPrincipal } from '../../core/staff/staff.types';
+import { CUT_LOCK } from '../../payments/settlements/settlement-ledger';
 import {
   DRIVER_PAY_MODES,
   driverPay,
@@ -517,6 +518,8 @@ export class CourierSettlementService {
     const notes = shortText(input?.notes, 'notes', 500);
     return this.databaseService.withTransaction(async (db) => {
       await this.assertDeliveryProduct(db, staff);
+      // The daily cut may be recording these same deliveries as earnings: wait for it, then read.
+      await db.query(CUT_LOCK);
       const rule = await this.driverRule(db, staff, driverId, true);
       if (rule.mode === 'NONE')
         throw new ConflictException(

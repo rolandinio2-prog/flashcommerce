@@ -73,7 +73,7 @@ test('driver payout account: send, correction, resend and confirmation', async (
     await withOperator(async ({ email, password }) => {
       const op = await platformLogin(request, email, password);
       const overview = await (await request.get(platformApi('/platform/payouts'), { headers: op })).json();
-      const row = (overview.driverAccountsToReview as { driverId: string; accountNumber: string }[]).find((a) => a.driverId === driverId);
+      const row = (overview.driverAccountsToReview as { driverId: string; accountNumber: string; submittedAt: string }[]).find((a) => a.driverId === driverId);
       expect(row?.accountNumber).toBe('100045210482');
       const img = await request.get(platformApi(`/platform/drivers/${driverId}/documents/${front}`), { headers: op });
       expect(img.status()).toBe(200);
@@ -81,7 +81,7 @@ test('driver payout account: send, correction, resend and confirmation', async (
 
       const fix = await request.post(platformApi(`/platform/drivers/${driverId}/bank-account/review`), {
         headers: op,
-        data: { decision: 'CORRECTION', field: 'BANK_ACCOUNT', reason: 'Al número le falta un dígito.' },
+        data: { submittedAt: row?.submittedAt, decision: 'CORRECTION', field: 'BANK_ACCOUNT', reason: 'Al número le falta un dígito.' },
       });
       expect(fix.status(), await fix.text()).toBe(200);
       const seen = (await (await request.get(api(''), { headers: driver })).json()).account;
@@ -90,9 +90,17 @@ test('driver payout account: send, correction, resend and confirmation', async (
 
       const resent = await request.put(api(''), { headers: driver, data: { ...form, accountNumber: '1000452104821' } });
       expect(resent.status(), await resent.text()).toBe(200);
+      // What was on screen before the driver sent it again no longer counts.
+      const stale = await request.post(platformApi(`/platform/drivers/${driverId}/bank-account/review`), {
+        headers: op,
+        data: { submittedAt: row?.submittedAt, decision: 'CONFIRM' },
+      });
+      expect(stale.status()).toBe(409);
+      const again = await (await request.get(platformApi('/platform/payouts'), { headers: op })).json();
+      const current = (again.driverAccountsToReview as { driverId: string; submittedAt: string }[]).find((a) => a.driverId === driverId);
       const ok = await request.post(platformApi(`/platform/drivers/${driverId}/bank-account/review`), {
         headers: op,
-        data: { decision: 'CONFIRM' },
+        data: { submittedAt: current?.submittedAt, decision: 'CONFIRM' },
       });
       expect(ok.status()).toBe(200);
       const done = (await (await request.get(api(''), { headers: driver })).json()).account;

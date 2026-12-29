@@ -1,3 +1,5 @@
+import { ConflictException } from '@nestjs/common';
+
 import { lastDigits } from './settlement-rules';
 
 export type Query = {
@@ -47,6 +49,27 @@ export interface SettlementOrder {
 }
 
 const n = (v: unknown) => Number(v ?? 0);
+
+/**
+ * The version of an account the operator has on screen, as the API sent it. The review only counts for that
+ * one: without it, or if the account changed meanwhile, nobody has seen what would be approved.
+ */
+export function reviewedVersion(value: unknown): string {
+  if (
+    typeof value !== 'string' ||
+    !/^\d{4}-\d\d-\d\d[ T][\d:.]+(Z|[+-]\d\d(:?\d\d)?)$/.test(value)
+  )
+    throw new ConflictException(ACCOUNT_CHANGED);
+  return value;
+}
+export const ACCOUNT_CHANGED =
+  'La cuenta cambió desde que la abriste. Recarga la página y revisa los datos nuevos.';
+
+/**
+ * One cut at a time: a cut takes all earlier days too, so two dates also compete for the same entries. Whoever settles deliveries with a driver outside the cut takes it too, so the same
+ * delivery is never paid by both.
+ */
+export const CUT_LOCK = "select pg_advisory_xact_lock(hashtext('payout_cut'))";
 
 export async function bankAccount(
   client: Query,

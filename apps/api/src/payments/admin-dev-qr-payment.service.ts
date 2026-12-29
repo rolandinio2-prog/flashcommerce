@@ -30,6 +30,26 @@ interface DevQrCandidateRow {
   expires_at: string | Date | null;
 }
 
+/** Whether a payment of this store may be simulated (see assertTestStore). */
+export async function isPaymentTestStore(
+  db: Pick<DatabaseService, 'query'>,
+  config: Pick<ConfigService, 'get'>,
+  tenantId: string,
+): Promise<boolean> {
+  const all = config.get<string>('PAYMENT_DEV_TOOLS_ALL_TENANTS');
+  if (
+    String(all ?? '')
+      .trim()
+      .toLowerCase() === 'true'
+  )
+    return true;
+  const result = await db.query<{ payment_test: boolean }>(
+    'select payment_test from public.tenants where id = $1::uuid',
+    [tenantId],
+  );
+  return result.rows[0]?.payment_test === true;
+}
+
 @Injectable()
 export class AdminDevQrPaymentService {
   constructor(
@@ -304,12 +324,13 @@ export class AdminDevQrPaymentService {
    * store is a test). Same 404 as a disabled simulator, so other stores do not learn it exists.
    */
   private async assertTestStore(staff: StaffSessionPrincipal) {
-    if (this.readConfig('PAYMENT_DEV_TOOLS_ALL_TENANTS').toLowerCase() === 'true') return;
-    const result = await this.databaseService.query<{ payment_test: boolean }>(
-      'select payment_test from public.tenants where id = $1::uuid',
-      [staff.tenantId],
-    );
-    if (result.rows[0]?.payment_test !== true) {
+    if (
+      !(await isPaymentTestStore(
+        this.databaseService,
+        this.configService,
+        staff.tenantId,
+      ))
+    ) {
       throw new NotFoundException('Development payment tools are unavailable');
     }
   }

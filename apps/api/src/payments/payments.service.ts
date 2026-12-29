@@ -21,6 +21,7 @@ import {
   type PaymentAttemptRow,
   type PaymentTrackingRow,
   type PreparedQrPayment,
+  BANK_BUSY_SQL,
   loadOrderForPayment,
   assertOrderCanReceivePayment,
   isUnseenExpiredQr,
@@ -39,6 +40,12 @@ export type {
   BcpQrCallbackInput,
   DriverCodCashCollectionInput,
 } from './payment-shared';
+
+/** How long a second request waits for the QR the first one is already asking for. */
+const QR_WAIT_MS = 20_000;
+const QR_WAIT_STEP_MS = 700;
+const QR_FAILED =
+  'No pudimos generar el QR. Inténtalo de nuevo en unos minutos o elige otra forma de pago.';
 
 @Injectable()
 export class PaymentsService {
@@ -103,7 +110,10 @@ export class PaymentsService {
     return this.cashPayment.confirmCashPayment(...args);
   }
 
-  async createQrPayment(trackingToken: string, customerPhoneInput?: unknown) {
+  async createQrPayment(
+    trackingToken: string,
+    customerPhoneInput?: unknown,
+  ): Promise<ReturnType<typeof mapPaymentResponse>> {
     const configuredProvider = this.getPaymentProvider();
 
     let expiresAt = new Date(Date.now() + this.getQrTtlSeconds() * 1000);
@@ -156,7 +166,9 @@ export class PaymentsService {
           }
         };
 
-        const activeResult = await client.query<PaymentAttemptRow>(
+        const activeResult = await client.query<
+          PaymentAttemptRow & { bank_busy: boolean }
+        >(
           `
                 select
                   id::text,
@@ -179,7 +191,8 @@ export class PaymentsService {
                   paid_at,
                   verified_at,
                   created_at,
-                  updated_at
+                  updated_at,
+                  ${BANK_BUSY_SQL} as bank_busy
 
                 from public.order_payments
 
@@ -201,7 +214,7 @@ export class PaymentsService {
           [order.tenant_id, order.branch_id, order.id],
         );
 
-        let activePayment: PaymentAttemptRow | null =
+        let activePayment: (PaymentAttemptRow & { bank_busy: boolean }) | null =
           activeResult.rows[0] ?? null;
 
         if (
@@ -242,19 +255,25 @@ export class PaymentsService {
         }
 
         if (activePayment) {
-          if (
+          const unsent =
             activePayment.status === 'CREATED' &&
-            !activePayment.provider_payment_id
-          ) {
+            !activePayment.provider_payment_id;
+          if (unsent && activePayment.bank_busy)
+            return {
+              order,
+              payment: activePayment,
+              shouldGenerate: false,
+              waiting: true,
+            };
+          if (unsent) {
+            // The request that made it died before the bank answered: this one takes over.
             await prepareContact(activePayment.provider);
+            await client.query(
+              'update public.order_payments set provider_call_at = now() where id = $1::uuid',
+              [activePayment.id],
+            );
           }
-          return {
-            order,
-            payment: activePayment,
-            shouldGenerate:
-              activePayment.status === 'CREATED' &&
-              !activePayment.provider_payment_id,
-          };
+          return { order, payment: activePayment, shouldGenerate: unsent };
         }
 
         await prepareContact(configuredProvider.name);
@@ -309,7 +328,8 @@ export class PaymentsService {
                   amount,
                   currency,
                   external_reference,
-                  expires_at
+                  expires_at,
+                  provider_call_at
                 )
                 values (
                   $1::uuid,
@@ -322,7 +342,8 @@ export class PaymentsService {
                   $6::numeric,
                   $7,
                   $8,
-                  $9::timestamptz
+                  $9::timestamptz,
+                  now()
                 )
                 returning
                   id::text,
@@ -380,6 +401,11 @@ export class PaymentsService {
       },
     );
 
+    if (prepared.waiting) {
+      await this.waitForQr(prepared.payment.id);
+      return this.createQrPayment(trackingToken, customerPhoneInput);
+    }
+
     if (!prepared.shouldGenerate) {
       return mapPaymentResponse(prepared.order, prepared.payment, true);
     }
@@ -415,7 +441,8 @@ export class PaymentsService {
                     qr_content_type = $4,
                     qr_mime_type = $5,
                     expires_at =
-                      $6::timestamptz
+                      $6::timestamptz,
+                    provider_call_at = null
                   where id = $1::uuid
                     and status = 'CREATED'
                   returning
@@ -515,25 +542,32 @@ export class PaymentsService {
         : 'FAILED';
 
       await this.databaseService.withTransaction(async (client) => {
+        // The order before its payments, like every other path.
         await client.query(
+          'select 1 from public.orders where id = $1::uuid for update',
+          [prepared.order.id],
+        );
+        const failed = await client.query(
           `
               update public.order_payments
-              set status = $2
+              set status = $2, provider_call_at = null
               where id = $1::uuid
                 and status = 'CREATED'
             `,
           [prepared.payment.id, failureStatus],
         );
 
-        await client.query(
-          `
+        // An attempt that already moved on (paid in cash, expired) is not this failure's to change.
+        if (failed.rowCount)
+          await client.query(
+            `
               update public.orders
               set payment_status = $2
               where id = $1::uuid
                 and payment_status <> 'PAID'
             `,
-          [prepared.order.id, orderFailureStatus],
-        );
+            [prepared.order.id, orderFailureStatus],
+          );
 
         await insertPaymentEvent(client, {
           tenantId: prepared.payment.tenant_id,
@@ -562,10 +596,27 @@ export class PaymentsService {
         );
       }
 
-      throw new ServiceUnavailableException(
-        'No pudimos generar el QR. Inténtalo de nuevo en unos minutos o elige otra forma de pago.',
-      );
+      throw new ServiceUnavailableException(QR_FAILED);
     }
+  }
+
+  /** Returns when the other request got its QR; otherwise says why there is none. */
+  private async waitForQr(paymentId: string): Promise<void> {
+    const until = Date.now() + QR_WAIT_MS;
+    while (Date.now() < until) {
+      await new Promise((resolve) => setTimeout(resolve, QR_WAIT_STEP_MS));
+      const r = await this.databaseService.query<{ status: string }>(
+        'select status from public.order_payments where id = $1::uuid',
+        [paymentId],
+      );
+      const status = r.rows[0]?.status;
+      if (status === 'CREATED') continue;
+      if (status === 'FAILED') throw new ServiceUnavailableException(QR_FAILED);
+      return;
+    }
+    throw new ConflictException(
+      'Estamos generando tu QR. Espera unos segundos y vuelve a intentarlo.',
+    );
   }
 
   async getOrderPayment(trackingToken: string) {

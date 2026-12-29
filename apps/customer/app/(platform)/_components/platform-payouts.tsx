@@ -186,7 +186,7 @@ function CutTab({ operator, onReconcile }: { operator: PlatformOperator; onRecon
                 <p className={s.help} style={{ fontSize: 14 }}>{a.bank}, {typeName(a.accountType)} {a.accountNumber}, a nombre de {a.holderName}, CI o NIT {a.holderDocument}. Registrada {a.updatedAt.slice(0, 10) === data.today ? "hoy" : `el ${longDate(a.updatedAt)}`} a las {hhmm(a.updatedAt)}.</p>
               </div>
               <button type="button" className={`${s.btn} ${s.btnOutline}`} disabled={busy} onClick={() => setRejecting(a)}>Pedir corrección</button>
-              <button type="button" className={s.btnPrimary} disabled={busy} onClick={() => void act(async () => { await platformApi.reviewBankAccount(a.tenantId, "CONFIRM"); })}>Confirmar cuenta</button>
+              <button type="button" className={s.btnPrimary} disabled={busy} onClick={() => void act(async () => { await platformApi.reviewBankAccount(a.tenantId, a.updatedAt, "CONFIRM"); })}>Confirmar cuenta</button>
             </div>
           ))}
           {data.driverAccountsToReview?.map((a) => (
@@ -197,7 +197,7 @@ function CutTab({ operator, onReconcile }: { operator: PlatformOperator; onRecon
               </div>
               <button type="button" className={`${s.btn} ${s.btnOutline}`} aria-expanded={photosOf === a.driverId} onClick={() => setPhotosOf((v) => (v === a.driverId ? null : a.driverId))}>{photosOf === a.driverId ? "Ocultar fotos" : "Ver fotos del carnet"}</button>
               <button type="button" className={`${s.btn} ${s.btnOutline}`} disabled={busy} onClick={() => setFixing(a)}>Pedir corrección</button>
-              <button type="button" className={s.btnPrimary} disabled={busy} onClick={() => void act(async () => { await platformApi.reviewDriverAccount(a.driverId, "CONFIRM"); })}>Confirmar cuenta</button>
+              <button type="button" className={s.btnPrimary} disabled={busy} onClick={() => void act(async () => { await platformApi.reviewDriverAccount(a.driverId, a.submittedAt, "CONFIRM"); })}>Confirmar cuenta</button>
               {photosOf === a.driverId && (
                 <div style={{ flexBasis: "100%", display: "flex", gap: 12, flexWrap: "wrap" }}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- private photo from the API */}
@@ -303,7 +303,7 @@ function CutTab({ operator, onReconcile }: { operator: PlatformOperator; onRecon
           action="Pedir corrección"
           danger
           onClose={() => setRejecting(null)}
-          onConfirm={async (reason) => { await platformApi.reviewBankAccount(rejecting.tenantId, "REJECT", reason); setRejecting(null); setData(await platformApi.getPayouts(data.cutDate)); }}
+          onConfirm={async (reason) => { await platformApi.reviewBankAccount(rejecting.tenantId, rejecting.updatedAt, "REJECT", reason); setRejecting(null); setData(await platformApi.getPayouts(data.cutDate)); }}
         />
       )}
       {fixing && (
@@ -313,7 +313,7 @@ function CutTab({ operator, onReconcile }: { operator: PlatformOperator; onRecon
           action="Pedir corrección"
           fields={DRIVER_FIELDS}
           onClose={() => setFixing(null)}
-          onConfirm={async (reason, field) => { await platformApi.reviewDriverAccount(fixing.driverId, "CORRECTION", field, reason); setFixing(null); setData(await platformApi.getPayouts(data.cutDate)); }}
+          onConfirm={async (reason, field) => { await platformApi.reviewDriverAccount(fixing.driverId, fixing.submittedAt, "CORRECTION", field, reason); setFixing(null); setData(await platformApi.getPayouts(data.cutDate)); }}
         />
       )}
     </div>
