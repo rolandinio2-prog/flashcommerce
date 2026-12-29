@@ -17,6 +17,7 @@ import { Throttle } from '@nestjs/throttler';
 import { PushService } from '../core/push/push.service';
 import { DriverDeliveryService } from './driver-delivery.service';
 import { DriverAccessGuard } from './driver-access.guard';
+import { DeliveryProblemService } from './delivery-problem.service';
 import { DriverShiftService } from './driver-shift.service';
 import type { DriverAuthenticatedRequest } from './driver-access.guard';
 
@@ -27,7 +28,25 @@ export class DriverController {
     private readonly driverDeliveries: DriverDeliveryService,
     private readonly push: PushService,
     private readonly shifts: DriverShiftService,
+    private readonly problems: DeliveryProblemService,
   ) {}
+
+  /** «Problema»: tells the store what happened with an order the driver already carries. */
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('deliveries/:deliveryId/problem')
+  reportProblem(
+    @Param('deliveryId') deliveryId: string,
+    @Body() body: { reason?: unknown } | undefined,
+    @Req() request: DriverAuthenticatedRequest,
+  ) {
+    const identity = this.requireOperationalIdentity(request);
+    return this.problems.report(
+      identity.tenantId,
+      identity.driverId,
+      deliveryId,
+      body?.reason,
+    );
+  }
 
   // E2 (design/envios/PLAN.md «E2, turnos»): the shift with the fleet of this credential.
   @Get('shift')

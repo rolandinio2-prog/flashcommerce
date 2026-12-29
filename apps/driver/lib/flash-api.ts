@@ -42,7 +42,12 @@ export type DriverLoginResult = {
     phone: string;
   };
 };
+/** Why the driver cannot go on as usual (the API's reasons). */
+export type DriverProblemReason = "NO_ANSWER" | "ADDRESS" | "REFUSED" | "INCIDENT";
+
 export type DriverActiveDelivery = {
+  /** What this driver reported and the store has not resolved; absent with an older API, which has no «Problema». */
+  problem?: {reason: string; reportedAt: string} | null;
   branchOrigin?: {name: string; latitude: number; longitude: number} | null;
   /** Courier requests: pickup contact/address and package (null for store orders). */
   pickup?: {phone: string | null; address: string | null; reference: string | null; packageDescription: string | null} | null;
@@ -1051,6 +1056,12 @@ export const verifyDriverCode = (phone: string, code: string) =>
     method: "POST",
     body: { phone, code },
   });
+
+export const reportDriverProblem = (token: string, deliveryId: string, reason: DriverProblemReason) =>
+  driverJson<{ problem: { id: string; reason: string; reportedAt: string } }>(
+    `/driver/deliveries/${encodeURIComponent(deliveryId)}/problem`,
+    { method: "POST", token, body: { reason } },
+  );
 
 export const getDriverFleets = (token: string) => driverJson<DriverFleets>("/driver/fleets", { token });
 

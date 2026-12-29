@@ -12,9 +12,12 @@ const RECEIVED: Partial<Record<string, string>> = {
   OPS_STAFF: "Pedido registrado en caja",
 };
 
-function text(e: OrderHistoryEvent, order: OperationalOrder) {
+type HistoryOrder = Pick<OperationalOrder, "id" | "orderOrigin" | "status" | "paymentStatus"> & Partial<Pick<OperationalOrder, "delivery">>;
+
+function text(e: OrderHistoryEvent, order: HistoryOrder) {
   // The driver field may carry the phone: «Marco, +591 7 654 3210».
   const driver = e.driver?.split(",")[0].trim() || null;
+  const reporter = driver?.split(/\s+/)[0] ?? "El repartidor";
   switch (e.type) {
     case "RECEIVED": return RECEIVED[order.orderOrigin] ?? "Pedido recibido";
     case "QR_CREATED": return "QR generado";
@@ -28,13 +31,17 @@ function text(e: OrderHistoryEvent, order: OperationalOrder) {
     case "CANCELLED": return "Cancelado";
     case "ASSIGNED": return driver ? `Asignado a ${driver}` : "Repartidor asignado";
     case "ACCEPTED": return driver ? `${driver} aceptó el envío` : "El repartidor aceptó el envío";
-    case "PICKED_UP": return driver ? `${driver} recogió el pedido` : "El repartidor recogió el pedido";
+    case "PICKED_UP": return `${reporter} recogió el pedido`;
     case "EN_ROUTE":
       if (e.company) return `En camino con ${e.company}${driver ? `, conductor ${driver}` : ""}`;
       return driver ? `En camino con ${driver}` : "En camino";
     case "ARRIVED": return driver ? `${driver} llegó al destino` : "El repartidor llegó al destino";
     case "DELIVERED": return driver ? `Entregado por ${driver}` : "Entregado";
     case "SHIPPED": return e.company ? `Enviado por ${e.company}` : "Encomienda enviada";
+    case "PROBLEM_ADDRESS": return `${reporter} avisó: no encuentra la dirección`;
+    case "PROBLEM_NO_ANSWER": return `${reporter} avisó: el cliente no contesta`;
+    case "PROBLEM_REFUSED": return `${reporter} avisó: el cliente ya no quiere el pedido`;
+    case "PROBLEM_INCIDENT": return `${reporter} avisó: tuvo un percance en el camino`;
     default: return null;
   }
 }
@@ -50,13 +57,13 @@ function when(iso: string) {
 }
 
 /** «Historial» of the order panel (Pencil S0bhFh): read again whenever the order, its payment or its delivery changes. */
-export default function OpsOrderHistory({ order }: { order: OperationalOrder }) {
+export default function OpsOrderHistory({ order, revision }: { order: HistoryOrder; /** Changes when something outside the order does. */ revision?: string }) {
   const [events, setEvents] = useState<OrderHistoryEvent[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const title = useRef<HTMLHeadingElement>(null);
   const d = order.delivery;
-  const version = [order.status, order.paymentStatus, d?.status, d?.assignment?.status, d?.store?.company, d?.store?.driver].join("|");
+  const version = [order.status, order.paymentStatus, d?.status, d?.assignment?.status, d?.store?.company, d?.store?.driver, revision].join("|");
 
   useEffect(() => {
     const controller = new AbortController();

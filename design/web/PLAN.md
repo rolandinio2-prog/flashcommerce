@@ -1076,6 +1076,58 @@ Reglas para lo que no se dibujó:
 - 2026-12-28: APROBADO CON OBSERVACIONES, con 7 fallos corregidos y sin volver a pasar el validador: «Cerrar caja» y la venta en el celular, la barra de la cajera sin «En vivo», «Agotado» legible, y tiempos, pagos QR y contadores que no coincidían. También: categorías en el celular, «Cancelar pedido» con menos peso, «Por confirmar pago» en las fichas y el pedido más antiguo primero en «Por cobrar».
 - 2026-12-28, código: APROBADO CON OBSERVACIONES. Se corrigieron los 5 fallos: fotos cortadas, foco detrás de la venta y del detalle en el celular, foco en el aviso del cambio, etiqueta de atraso a 1280 px y tamaños de la venta en el celular. También el foco al buscar y el borde de los campos. Medido otra vez en el navegador, sin volver a pasar el validador.
 
+## T7b. Aviso de «Problema» del repartidor en Ops, aprobado por el usuario el 2026-12-29
+
+Lado de la tienda del botón «Problema» de la App Repartidor (GSrHU, vEpg4 y PBd0X en `fastpay-app.pen`). En `fastpay-web.pen`, página «T7 Ops y Caja» (z2lzdR), tercera fila:
+
+- `Ops, pedidos con un problema` FOR2n, `Ops, problema abierto` XSxVV y `Ops, pedidos con un problema, 1024` uIZmL.
+- `Ops, pedidos con un problema, celular` VKXcd, `Ops, problema abierto, celular` pnFIJ, `Ops, problema abierto, sin conexión, celular` oJ5Kz y `Ops, problema resuelto, celular` YKk81.
+
+Por qué es así: cuando el repartidor recoge el pedido, este sale del tablero, y la tienda ya no puede reasignarlo ni cancelarlo. El aviso trae el pedido consigo y ofrece solo lo que se puede hacer: llamar a las dos personas, ver el mapa y marcarlo como resuelto.
+
+Título y consejo de cada motivo:
+
+| Motivo | Título | Consejo |
+|---|---|---|
+| No encuentro la dirección | Rolando no encuentra la dirección | Llama a Ana, confirma la dirección y pásasela a Rolando. |
+| Ana no contesta | Ana no le contesta a Rolando | Llámala tú también y dile a Rolando qué hacer. |
+| Ana ya no quiere el pedido | Ana ya no quiere el pedido | Llama a Ana para confirmarlo y dile a Rolando qué hacer con el pedido. |
+| Tuve un percance en el camino | Rolando tuvo un percance en el camino | Llama a Rolando y avísale a Ana si el pedido va a demorar. |
+
+Reglas para lo que no se dibujó:
+- El aviso se ve en todas las secciones de Ops, no solo en Pedidos. No tiene sonido.
+- Con varios problemas se muestra el más antiguo y «Hay N pedidos con problemas». Al resolverlo aparece el siguiente.
+- El número de «Pedidos» en la franja sigue contando solo el tablero.
+- «Ver en el mapa» abre Seguimiento y se oculta sin ese permiso; «Ya lo resolví» ocupa entonces todo el ancho.
+- «Ya lo resolví» quita el aviso en Ops y la línea verde en la app del repartidor. No cambia el pedido. Mientras guarda dice «Guardando…» y queda desactivado.
+- El aviso también se cierra solo cuando el pedido se entrega.
+- La confirmación y el error son iguales en computadora.
+- En código, los botones se leen «Llamar a Ana» y «Llamar a Rolando».
+- Cliente y Repartidor van antes que Productos, porque lo primero es llamar.
+
+### Notas de validación
+- 2026-12-29: APROBADO CON OBSERVACIONES. Corregidos: el botón y su confirmación usan la misma palabra, el error dice qué falló, la dirección es idéntica a la que ve el repartidor y las reglas quedaron escritas aquí. No se volvió a pasar el validador. Sin verificar: 360 px y foco de teclado (se miden en código).
+
+### Paso a código (2026-12-29)
+- Datos: tabla `delivery_problems` (migración `20261231003000`). Cada entrega tiene como máximo un aviso abierto. Avisar otra vez actualiza el mismo; si el motivo no cambia, conserva la primera hora. Un disparador lo cierra cuando la entrega termina.
+- API: `POST driver/deliveries/:id/problem`, `GET ops/delivery-problems` y `POST ops/delivery-problems/:id/resolve`.
+- Permisos, sin ninguno nuevo: `delivery.read` para ver, `delivery.assign` para resolver y `delivery.monitor` para «Ver en el mapa».
+- El repartidor puede avisar solo después de recoger (recogido, en camino o en la puerta).
+- Con una flota externa, la flota y la tienda ven el aviso, cada una con su pedido, y cualquiera lo resuelve. La tienda ve el nombre del repartidor y «Trabaja con <flota>», sin su teléfono, y el consejo dice que llame a la flota.
+- Un envío de courier muestra la descripción del paquete en lugar de los productos.
+- Con una API anterior no aparece el aviso ni el botón «Problema».
+- Desvío: la banda va debajo del título solo en Pedidos, como en FOR2n y VKXcd. En las demás secciones, que no se dibujaron, va encima.
+- Desvío: el consejo dice «Llama tú también a Ana» en lugar de «Llámala tú también», para no suponer el género.
+- Desvío: en «no contesta» y «percance» la banda termina en «, pedido #N»; en «ya no quiere», «… ya no quiere el pedido #N».
+- Desvío: el mensaje de resuelto lleva el botón «Cerrar».
+- Desvío: si fallan dos lecturas seguidas, Ops dice «No pudimos revisar los avisos de los repartidores. Seguimos intentando.».
+- Si otra persona cierra el aviso con el panel abierto, el panel se queda, con los teléfonos, y dice «Este aviso ya se cerró: alguien lo resolvió o el envío terminó.». El botón pasa a «Cerrar».
+- Si el repartidor ya llegó, el mensaje de resuelto omite «El pedido sigue en camino.».
+- Desvío: el error del panel y el botón «Avisar a la tienda» usan las piezas comunes de cada app (14 px con ícono de 20, y 19 px con ícono de 24).
+- Límite: una flota no tiene teléfono de contacto para otras tiendas; el consejo dice que la llamen, sin botón.
+- Validador del código, 2026-12-29: APROBADO CON OBSERVACIONES, 5 fallos menores. Corregidos: el ícono del mensaje de resuelto, la ayuda que contradecía el error y el nombre corto en el historial. Los otros dos son el desvío anterior. No se volvió a pasar.
+- Límite que ya existía: un pedido recogido no se puede cancelar ni reasignar. Va en otro cambio.
+
 ## T8. Administración, aprobado el 2026-12-29
 
 Lote 6 del rediseño. En `fastpay-web.pen`, página «T8 Administración» (shcQw).

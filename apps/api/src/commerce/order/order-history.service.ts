@@ -18,7 +18,7 @@ export class OrderHistoryService {
           where id=$1::uuid and tenant_id=$2::uuid and branch_id=$3::uuid
        ),
        d as (
-         select distinct dl.id, dl.carrier, dl.store_carrier_name, dl.store_driver
+         select distinct dl.id, dl.carrier, dl.store_carrier_name, dl.store_driver, dl.fleet_delivery_id
            from o
            join public.deliveries dl on dl.tenant_id=o.tenant_id
             and (dl.order_id=o.id or exists (
@@ -58,6 +58,11 @@ export class OrderHistoryService {
          select s.shipped_at, 'SHIPPED', s.carrier, null, 6
            from o join public.order_shipments s on s.tenant_id=o.tenant_id and s.order_id=o.id
           where s.shipped_at is not null
+         union all
+         -- With an outside fleet the notice is on the fleet's copy of the delivery.
+         select p.reported_at, 'PROBLEM_' || p.reason, null, dr.display_name, 7
+           from d join public.delivery_problems p on p.delivery_id in (d.id, d.fleet_delivery_id)
+           join public.delivery_drivers dr on dr.tenant_id=p.tenant_id and dr.id=p.driver_id
        ) steps order by at, step`,
       [orderId, staff.tenantId, staff.branchId],
     );

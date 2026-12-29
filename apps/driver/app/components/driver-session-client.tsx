@@ -11,6 +11,7 @@ import {
 import {
   DriverActiveDelivery,
   DriverMapRoute,
+  type DriverProblemReason,
   DriverSession,
   acceptDriverDelivery,
   changeDriverPassword,
@@ -25,6 +26,7 @@ import {
   logoutDriver,
   pickupDriverDelivery,
   postDriverLocation,
+  reportDriverProblem,
   setDriverPushDevice,
   getDriverNotices,
   startDriverDelivery,
@@ -1244,6 +1246,24 @@ export function DriverSessionClient({
     }
   }
 
+  /** «Problema»: true when the store has it, or why it does not. The sheet stays open to try again. */
+  async function reportProblem(item: DriverActiveDelivery, reason: DriverProblemReason): Promise<true | string> {
+    const candidate = token.trim();
+    const failed = "No pudimos avisar a la tienda. Revisa tu señal e intenta otra vez.";
+    if (!candidate || mutationRef.current) return failed;
+    mutationRef.current = true;
+    try {
+      const { problem } = await reportDriverProblem(candidate, item.delivery.id, reason);
+      setActiveDeliveries((list) => list.map((d) => (d.delivery.id === item.delivery.id ? { ...d, problem } : d)));
+      return true;
+    } catch (error) {
+      if (error instanceof FlashApiError && error.status === 429) return "Ya avisaste varias veces. Espera un minuto e intenta otra vez.";
+      return error instanceof FlashApiError && [401, 403, 404, 409].includes(error.status) ? deliveryError(error, failed) : failed;
+    } finally {
+      mutationRef.current = false;
+    }
+  }
+
   async function completeDeliveryWithPod(
     item: DriverActiveDelivery, enteredPod: string,
   ) {
@@ -1448,6 +1468,6 @@ export function DriverSessionClient({
   return <main className="driver-shell"><section className="driver-card">
     {!authenticated ? fleet ? null : <div className="fp-auth"><div className="fp-auth-brand"><strong>FastPay</strong><span>Repartidor</span></div><h1>Hola, ingresa para ver tus entregas</h1><form onSubmit={validateAccess}><div><label htmlFor="driver-code">Código de repartidor</label><input id="driver-code" value={driverCode} onChange={e=>setDriverCode(e.target.value.toUpperCase())} autoComplete="username" autoCapitalize="characters" autoCorrect="off" spellCheck={false} disabled={loading} aria-invalid={!!message} aria-describedby={message?'login-error':undefined}/></div><div><label htmlFor="driver-password">Contraseña</label><div className="fp-password"><input id="driver-password" type={passwordVisible?'text':'password'} autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} disabled={loading} aria-invalid={!!message} aria-describedby={message?'login-error':undefined}/><button type="button" disabled={loading} aria-label={passwordVisible?'Ocultar contraseña':'Ver contraseña'} onClick={()=>setPasswordVisible(v=>!v)}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>{passwordVisible?'Ocultar':'Ver'}</button></div></div>{message&&<p className="fp-error" role="alert" id="login-error"><Icon name="alert" size={20}/>{message}</p>}<div className="fp-auth-footer"><button className="fp-primary" disabled={loading} aria-busy={loading}>{loading?'Ingresando…':'Iniciar sesión'}</button><p className="fp-auth-help">¿Olvidaste tu contraseña o no tienes código? Pídelos a la tienda donde trabajas.</p></div></form></div>
     : session.driver.passwordChangeRequired ? <div className="fp-auth"><div className="fp-auth-brand"><strong>FastPay</strong><span>Repartidor</span></div><h1>Crea tu contraseña</h1><p className="fp-auth-note">La contraseña que te dio la tienda es temporal. Crea una que solo tú conozcas.</p><form onSubmit={savePersonalPassword}><div><label htmlFor="driver-new-password">Nueva contraseña</label><div className="fp-password"><input id="driver-new-password" type={newPasswordVisible?'text':'password'} autoComplete="new-password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} disabled={loading} aria-describedby="driver-password-rules"/><button type="button" disabled={loading} aria-label={newPasswordVisible?'Ocultar contraseñas':'Ver contraseñas'} onClick={()=>setNewPasswordVisible(v=>!v)}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>{newPasswordVisible?'Ocultar':'Ver'}</button></div></div><div><label htmlFor="driver-confirm-password">Repite la contraseña</label><input id="driver-confirm-password" type={newPasswordVisible?'text':'password'} autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} disabled={loading}/></div><ul className="fp-rules" id="driver-password-rules" aria-label="Tu contraseña necesita">{([['Al menos 10 caracteres',newPassword.length>=10],['Una letra',/[A-Za-z]/.test(newPassword)],['Un número',/\d/.test(newPassword)]] as const).map(([t,ok])=><li key={t} className={ok?'ok':undefined}><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/>{ok&&<path d="m8 12 3 3 5-6"/>}</svg>{t}<span className="sr-only">{ok?': cumple':': falta'}</span></li>)}</ul>{message&&<p className="fp-info" role="alert">{message}</p>}<div className="fp-auth-footer"><button className="fp-primary" disabled={loading} aria-busy={loading}>{loading?'Guardando…':'Guardar mi contraseña'}</button><button type="button" className="fp-secondary" disabled={loading} onClick={()=>void closeSession()}>Cerrar sesión</button></div></form></div>
-    : <DriverWorkspace session={session} items={activeDeliveries} loading={deliveriesLoading||loading} busyId={deliveryActionBusyId} needsRefresh={actionNeedsRefresh} loadFailed={loadFailed} message={deliveriesMessage} notice={message} selectedId={selectedDeliveryId} gps={{on:trackingActive,denied:gpsDenied,start:startTracking}} gpsMessage={trackingMessage||driverMapMessage} location={visibleDriverLocation} route={routeLeft} renderMap={renderMap} onRefresh={()=>loadActiveDeliveries(token)} onAction={runDeliveryLifecycleAction} onCash={collectDeliveryCash} onDeliver={completeDeliveryWithPod} onSelect={selectDeliveryForTracking} onLogout={closeSession} fleets={fleet} openRequest={openRequest} loadNotices={()=>getDriverNotices(token)} apiToken={token} shift={shiftControls} incoming={incoming} header={appHeader} onIncoming={(open)=>{const id=incoming?.deliveryId;setIncoming(null);if(open&&id)setOpenRequest((r)=>({id,seq:(r?.seq??0)+1}));}}/> }
+    : <DriverWorkspace session={session} items={activeDeliveries} loading={deliveriesLoading||loading} busyId={deliveryActionBusyId} needsRefresh={actionNeedsRefresh} loadFailed={loadFailed} message={deliveriesMessage} notice={message} selectedId={selectedDeliveryId} gps={{on:trackingActive,denied:gpsDenied,start:startTracking}} gpsMessage={trackingMessage||driverMapMessage} location={visibleDriverLocation} route={routeLeft} renderMap={renderMap} onRefresh={()=>loadActiveDeliveries(token)} onAction={runDeliveryLifecycleAction} onCash={collectDeliveryCash} onDeliver={completeDeliveryWithPod} onReport={reportProblem} onSelect={selectDeliveryForTracking} onLogout={closeSession} fleets={fleet} openRequest={openRequest} loadNotices={()=>getDriverNotices(token)} apiToken={token} shift={shiftControls} incoming={incoming} header={appHeader} onIncoming={(open)=>{const id=incoming?.deliveryId;setIncoming(null);if(open&&id)setOpenRequest((r)=>({id,seq:(r?.seq??0)+1}));}}/> }
   {!authenticated && restored && signInFooter}</section></main>;
 }

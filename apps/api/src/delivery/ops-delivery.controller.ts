@@ -10,11 +10,13 @@ import {
   Get,
   Param,
   Patch,
+  Post,
   Query,
 } from '@nestjs/common';
 
 import { DeliveryOpsService } from './delivery-ops.service';
 import { DeliveryFleetService } from './delivery-fleet.service';
+import { DeliveryProblemService } from './delivery-problem.service';
 
 @Controller('ops')
 @OperationsAccess()
@@ -22,7 +24,24 @@ export class OpsDeliveryController {
   constructor(
     private readonly deliveryOps: DeliveryOpsService,
     private readonly fleet: DeliveryFleetService,
+    private readonly problems: DeliveryProblemService,
   ) {}
+
+  // T7b: what a driver reported with «Problema», with the order it is about.
+  @Get('delivery-problems')
+  @OperationPermission('delivery.read')
+  getProblems(@Req() request: StaffAuthenticatedRequest) {
+    return this.problems.listOpen(request.staff);
+  }
+
+  @Post('delivery-problems/:problemId/resolve')
+  @OperationPermission('delivery.assign')
+  resolveProblem(
+    @Req() request: StaffAuthenticatedRequest,
+    @Param('problemId') problemId: string,
+  ) {
+    return this.problems.resolve(request.staff, problemId);
+  }
 
   // E3 «Consola de flota»: admin sees every base, a manager only their branch.
   @Get('fleet')

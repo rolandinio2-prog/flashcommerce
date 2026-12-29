@@ -1,11 +1,12 @@
 "use client";
-import type {ReactNode,Ref} from 'react';
-import type {DriverActiveDelivery} from '../../lib/flash-api';
+import {useEffect,useRef,useState,type ReactNode,type Ref} from 'react';
+import type {DriverActiveDelivery,DriverProblemReason} from '../../lib/flash-api';
 import {ago,pickupName,stepTime} from '../../lib/delivery-labels';
 import {directionsUrl,distanceText,kmFromStore,next,preparing,step,straightMeters,target,toWhom,whatsappUrl,type NextAction} from '../../lib/delivery-steps';
 import type {JourneyPoint} from '../../lib/flash-api';
 import {formatMoney} from '../../lib/money';
 import {Icon,type IconName} from './driver-icons';
+import {ProblemSheet} from './driver-problem';
 
 type Item=DriverActiveDelivery;
 export type DriverGps={on:boolean;denied:boolean;start:()=>void};
@@ -22,13 +23,14 @@ export function Progress({item}:{item:Item}){
 }
 
 /** «Llamar» and «WhatsApp» to one phone. WhatsApp needs a connection; a call does not. */
-export function Contact({phone,who,online,stacked}:{phone:string|null|undefined;who:string;online:boolean;stacked?:boolean}){
-  if(!phone)return null;
+export function Contact({phone,who,online,stacked,children}:{phone:string|null|undefined;who:string;online:boolean;stacked?:boolean;children?:ReactNode}){
+  if(!phone)return children?<div className="fp-contact stacked">{children}</div>:null;
   const chat=whatsappUrl(phone);
   return <div className={'fp-contact'+(stacked?' stacked':'')}>
     <a className="fp-chip-button" href={`tel:${phone}`} aria-label={`Llamar ${toWhom(who)}`}><Icon name="phone" size={20}/>{stacked||who.length>12?'Llamar':`Llamar ${toWhom(who)}`}</a>
     {chat&&(online?<a className="fp-chip-button" href={chat} target="_blank" rel="noreferrer noopener" aria-label={`Escribir ${toWhom(who)} por WhatsApp`}><Icon name="chat" size={20}/>WhatsApp</a>
       :<button type="button" className="fp-chip-button" disabled><Icon name="chat" size={20}/>WhatsApp</button>)}
+    {children}
   </div>;
 }
 
@@ -52,9 +54,9 @@ function MapTop({item,online,gps,onBack}:{item:Item;online:boolean;gps:DriverGps
 }
 
 /** A delivery in progress: the map and the next step on one screen (Pencil HoyJI, WJ8cs, m9df9, U16YSu, vhzhs). */
-export function DeliveryScreen({item,business,map,route,location,online,gps,now,blocked,working,alert,heading,onAct,onBack}:{
+export function DeliveryScreen({item,business,map,route,location,online,gps,now,blocked,working,alert,heading,onAct,onReport,onBack}:{
   item:Item;business?:string|null;map:ReactNode;route:RouteLeft;location:JourneyPoint|null;online:boolean;gps:DriverGps;now:number;
-  blocked:boolean;working:boolean;alert:ReactNode;heading:Ref<HTMLHeadingElement>;onAct:()=>void;onBack?:()=>void;
+  blocked:boolean;working:boolean;alert:ReactNode;heading:Ref<HTMLHeadingElement>;onAct:()=>void;onReport:(reason:DriverProblemReason)=>Promise<true|string>;onBack?:()=>void;
 }){
   const status=item.delivery.status,toStore=status==='ACCEPTED',to=target(item,business);
   const toPickup=toStore?straightMeters(location,to.point):null;
@@ -62,11 +64,16 @@ export function DeliveryScreen({item,business,map,route,location,online,gps,now,
     :status==='ARRIVED'?null
     :route?`Unos ${Math.max(1,Math.ceil(route.durationSeconds/60))} min, ${distanceText(route.distanceMeters)}`:kmFromStore(item);
   const who=item.recipient.name.trim().split(/\s+/)[0]||'el cliente';
+  // «Problema» (GSrHU, vEpg4): only with the order in hand; an older API does not send `problem`.
+  const [asking,setAsking]=useState(false),[justSent,setJustSent]=useState(false),sent=useRef<HTMLParagraphElement>(null);
+  const reportable=item.problem!==undefined&&!toStore,reported=reportable&&!!item.problem;
+  useEffect(()=>{if(justSent&&!asking&&reported){sent.current?.focus();}},[justSent,asking,reported]);
   return <section className="fp-live" aria-label={`Envío del pedido #${item.order.number}`}>
     <div className="fp-live-map">{map}<MapTop item={item} online={online} gps={status==='ARRIVED'?null:gps} onBack={onBack}/>
       <a className="fp-directions" href={directionsUrl(to)} target="_blank" rel="noreferrer noopener"><Icon name="nav" size={20}/>Cómo llegar</a></div>
     <div className="fp-sheet">
       {alert}
+      {reported&&<p ref={sent} tabIndex={-1} className="fp-sent" role="status"><Icon name="checkCircle" size={20}/>Avisaste del problema a la tienda.</p>}
       <div className="fp-sheet-top"><strong>{left??`Pedido #${item.order.number}`}</strong><span>{stepTime(item,now)}</span></div>
       <h1 ref={heading} tabIndex={-1}>{step(item,business)?.title}</h1>
       <div><p className="fp-sheet-address">{to.address}</p>
@@ -74,10 +81,11 @@ export function DeliveryScreen({item,business,map,route,location,online,gps,now,
         {toStore&&<p className="fp-sheet-note" role="status">{preparing(item)?'Están preparando el pedido':'Listo para recoger'}</p>}
         {item.pickup?.packageDescription&&<p className="fp-sheet-note">Lleva: {item.pickup.packageDescription}</p>}</div>
       <CashBox item={item} label={toStore?`Después cobras ${toWhom(who)}`:'Cobrar en efectivo'}/>
-      {toStore?<Contact phone={item.pickup?.phone} who={item.branchOrigin?.name??'el local'} online={online} stacked/>:<Contact phone={item.recipient.phone} who={who} online={online} stacked/>}
+      {toStore?<Contact phone={item.pickup?.phone} who={item.branchOrigin?.name??'el local'} online={online} stacked/>:<Contact phone={item.recipient.phone} who={who} online={online} stacked>{reportable&&<button type="button" className="fp-chip-button" disabled={!online||blocked} aria-haspopup="dialog" onClick={()=>{setJustSent(false);setAsking(true);}}><Icon name="help" size={20}/>Problema</button>}</Contact>}
       {item.delivery.isShared&&<details><summary>Son {item.delivery.memberCount} pedidos juntos</summary><ul>{item.delivery.memberOrders.map(o=><li key={o.number}>Pedido #{o.number}</li>)}</ul></details>}
     </div>
     <div className="fp-live-bar"><Progress item={item}/><StepButton item={item} online={online} blocked={blocked} working={working} onAct={onAct}/></div>
+    {asking&&<ProblemSheet item={item} onReport={onReport} onClose={ok=>{setAsking(false);setJustSent(ok);}}/>}
   </section>;
 }
 

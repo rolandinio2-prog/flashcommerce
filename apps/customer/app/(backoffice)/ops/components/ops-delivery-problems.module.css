@@ -1,0 +1,32 @@
+/* T7b «Problema» (FOR2n, XSxVV, uIZmL, VKXcd, pnFIJ, oJ5Kz, YKk81). Tokens come from the Ops shell (ops-w2.module.css). */
+.spoken { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.band { position: relative; margin: 0 0 16px; display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 16px; border: 1.5px solid var(--primario); border-radius: 14px; background: var(--primario-suave); color: var(--primario-texto); font-variant-numeric: tabular-nums; }
+.band > svg { flex: none; }
+.band p, .notice p { margin: 0; }
+.text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.title { font-size: 16px; font-weight: 600; line-height: 1.4; }
+.sub { font-size: 13px; line-height: 1.4; color: var(--tinta); }
+.text .sub { margin-top: 2px; }
+.open { flex: none; min-height: 44px; padding: 0 18px; border: 0; border-radius: 14px; background: var(--tinta); color: var(--blanco); font-size: 14px; font-weight: 600; cursor: pointer; }
+.open svg { display: none; }
+
+.notice { display: flex; gap: 10px; padding: 12px 16px; border-radius: 14px; background: var(--primario-suave); color: var(--tinta); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.notice > svg { flex: none; margin-top: 1px; color: var(--primario-texto); }
+.notice .noticeTitle { margin-bottom: 2px; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--primario-texto); }
+.closed { margin: 12px 0 0; font-size: 14px; font-weight: 600; line-height: 1.5; color: var(--tinta); }
+.actions > .map { flex: 0 1 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 15px; border: 1px solid var(--linea); border-radius: 14px; background: var(--blanco); color: var(--tinta); font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.actions > button { flex: 1 1 140px; }
+
+@media (max-width: 767px) {
+  .band { margin-top: 16px; }
+  .band > svg { width: 20px; height: 20px; }
+  .title { font-size: 14px; }
+  .where { display: none; }
+  /* The whole band is the button (VKXcd). */
+  .open { padding: 0; background: none; color: inherit; }
+  .open::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+  .open:focus-visible { outline: none; }
+  .open:focus-visible::after { outline: 2px solid var(--tinta); outline-offset: 2px; }
+  .open span { display: none; }
+  .open svg { display: block; }
+}

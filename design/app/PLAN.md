@@ -286,7 +286,7 @@ El repartidor ve el mapa, a dónde va, cuánto cobra y un solo botón: el siguie
 ### Paso a código (2026-12-29, rama `feat/driver-redesign-v2`)
 - La API agrega `pickupAddress` a `/driver/deliveries/active`: la dirección de la sucursal. En un pedido de courier va `null`, porque se recoge en el cliente.
 - Sin señal, el envío sigue a la vista y el botón espera. Un código incorrecto ya no obliga a revisar el estado de la entrega.
-- Desvío: «Problema» (GSrHU, vEpg4, PBd0X) no está. Va en otro PR, con su registro en el servidor y el aviso en Ops, que primero se dibuja y se aprueba.
+- «Problema» (GSrHU, vEpg4, PBd0X), en código desde el 2026-12-29 (`driver-problem.tsx`). El botón aparece solo después de recoger, y «Avisar a la tienda» se activa al elegir un motivo. Las vistas de cobro y de código no lo muestran: se vuelve a la entrega. El lado de Ops está en `design/web/PLAN.md`, T7b.
 - Desvío: hasta la tienda se muestra la distancia en línea recta («A 700 m de ti»), sin minutos: la API solo calcula la ruta hacia el comprador.
 - Desvío: en el envío nuevo, la distancia sale solo si el teléfono ya tiene ubicación, y la ruta no se dibuja antes de aceptar.
 - Desvío: «Ganas por este envío» sale solo con pago fijo por envío. Con porcentaje, la app no conoce el monto y no lo muestra.

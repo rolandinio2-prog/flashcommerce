@@ -1723,13 +1723,37 @@ export function getOperationalOrders(
 export interface OrderHistoryEvent {
   at: string;
   type: "RECEIVED" | "QR_CREATED" | "QR_EXPIRED" | "PAID_QR" | "PAID_CASH" | "CONFIRMED" | "PREPARING" | "READY" | "COMPLETED" | "CANCELLED"
-    | "ASSIGNED" | "ACCEPTED" | "PICKED_UP" | "EN_ROUTE" | "ARRIVED" | "DELIVERED" | "SHIPPED";
+    | "ASSIGNED" | "ACCEPTED" | "PICKED_UP" | "EN_ROUTE" | "ARRIVED" | "DELIVERED" | "SHIPPED"
+    | "PROBLEM_NO_ANSWER" | "PROBLEM_ADDRESS" | "PROBLEM_REFUSED" | "PROBLEM_INCIDENT";
   company: string | null;
   driver: string | null;
 }
 /** «Historial» of the Ops order panel: only stored times. */
 export function getOrderHistory(orderId: string, signal?: AbortSignal) {
   return apiRequest<{ events: OrderHistoryEvent[] }>(`/api/v1/ops/orders/${orderId}/history`, { cache: "no-store", signal });
+}
+
+/** T7b: a driver reported a problem with an order already picked up, which is no longer on the board. */
+export interface DeliveryProblem {
+  id: string;
+  reason: "NO_ANSWER" | "ADDRESS" | "REFUSED" | "INCIDENT";
+  reportedAt: string;
+  order: Pick<OperationalOrder, "id" | "orderNumber" | "orderOrigin" | "status" | "paymentStatus" | "currency" | "total" | "createdAt" | "items"> & {
+    deliveryFee: number;
+    discountTotal: number;
+  };
+  deliveryStatus: "PICKED_UP" | "EN_ROUTE" | "ARRIVED";
+  packageDescription: string | null;
+  customer: { name: string; phone: string; address: string; reference: string | null };
+  /** `company` when the driver is of an outside fleet: then there is no phone. */
+  driver: { name: string; phone: string | null; company: string | null };
+  cashToCollect: number | null;
+}
+export function getDeliveryProblems(signal?: AbortSignal) {
+  return apiRequest<{ problems: DeliveryProblem[] }>("/api/v1/ops/delivery-problems", { cache: "no-store", signal });
+}
+export function resolveDeliveryProblem(id: string) {
+  return apiRequest<{ resolved: true; changed: boolean }>(`/api/v1/ops/delivery-problems/${encodeURIComponent(id)}/resolve`, { method: "POST" });
 }
 
 // LQ5 «Registrar devolución» (Pencil hbQQN / EN8v4 / aJ6AY).
