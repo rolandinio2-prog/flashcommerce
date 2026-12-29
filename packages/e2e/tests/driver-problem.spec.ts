@@ -159,7 +159,7 @@ test('driver problem: reported after the pickup, seen in Ops and resolved', asyn
     }
 
     // Resolved (twice is fine): it leaves Ops and the app, and the order is where it was.
-    const resolve = (id: string, headers = staffHeaders) => request.post(api(`/ops/delivery-problems/${id}/resolve`), { headers });
+    const resolve = (id: string, headers = staffHeaders) => request.post(api(`/ops/delivery-problems/${id}/resolve`), { headers, data: {} });
     expect((await resolve('00000000-0000-4000-8000-000000000000')).status()).toBe(404);
     expect((await resolve(problem.id)).status()).toBe(201);
     expect((await resolve(problem.id)).status()).toBe(201);
