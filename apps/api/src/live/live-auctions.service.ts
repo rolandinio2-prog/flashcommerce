@@ -250,8 +250,12 @@ export class LiveAuctionsService
   async start(staff: Staff, auctionId: string) {
     const id = uuid(auctionId, 'id');
     return this.db.withTransaction(async (c) => {
-      const a = await c.query<{ session_id: string; status: string }>(
-        'select session_id::text, status from public.live_auctions where tenant_id=$1::uuid and branch_id=$2::uuid and id=$3::uuid for update',
+      const a = await c.query<{
+        session_id: string;
+        product_id: string;
+        status: string;
+      }>(
+        'select session_id::text, product_id::text, status from public.live_auctions where tenant_id=$1::uuid and branch_id=$2::uuid and id=$3::uuid for update',
         [staff.tenantId, staff.branchId, id],
       );
       if (!a.rowCount) throw new NotFoundException('Subasta no encontrada.');
@@ -268,26 +272,67 @@ export class LiveAuctionsService
         throw new ConflictException(
           'Ya hay una subasta en curso en este vivo.',
         );
+      const held = await this.takeUnit(c, staff, a.rows[0].product_id);
       await c.query(
-        `update public.live_auctions set status='RUNNING', started_at=clock_timestamp(),
+        `update public.live_auctions set status='RUNNING', started_at=clock_timestamp(), stock_held=$2,
            ends_at=clock_timestamp() + make_interval(secs => duration_seconds), updated_at=now() where id=$1::uuid`,
-        [id],
+        [id, held],
       );
       return this.view(await this.one(c, staff.tenantId, id));
     });
   }
 
+  /** The garment on auction leaves the store's stock while the auction runs. False: its stock is not tracked. */
+  private async takeUnit(c: PoolClient, staff: Staff, productId: string) {
+    const scope = [staff.tenantId, staff.branchId, productId];
+    const taken = await c.query(
+      `update public.branch_products set available_quantity=available_quantity-1
+        where tenant_id=$1::uuid and branch_id=$2::uuid and product_id=$3::uuid and available_quantity >= 1`,
+      scope,
+    );
+    if (taken.rowCount) return true;
+    const tracked = await c.query(
+      `select 1 from public.branch_products
+        where tenant_id=$1::uuid and branch_id=$2::uuid and product_id=$3::uuid and available_quantity is not null`,
+      scope,
+    );
+    if (tracked.rowCount)
+      throw new ConflictException(
+        'Ya no quedan unidades de este producto para subastar.',
+      );
+    return false;
+  }
+
+  /** The auction ended without a winner: its unit goes back on sale. */
+  private async returnUnit(c: PoolClient, auctionId: string) {
+    const held = await c.query(
+      'update public.live_auctions set stock_held=false where id=$1::uuid and stock_held',
+      [auctionId],
+    );
+    if (!held.rowCount) return;
+    await c.query(
+      `update public.branch_products bp set available_quantity=bp.available_quantity+1
+         from public.live_auctions a
+        where a.id=$1::uuid and bp.tenant_id=a.tenant_id and bp.branch_id=a.branch_id and bp.product_id=a.product_id
+          and bp.available_quantity is not null`,
+      [auctionId],
+    );
+  }
+
   async cancel(staff: Staff, auctionId: string) {
     const id = uuid(auctionId, 'id');
-    const r = await this.db.query(
-      "update public.live_auctions set status='CANCELLED', closed_at=clock_timestamp(), updated_at=now() where tenant_id=$1::uuid and branch_id=$2::uuid and id=$3::uuid and status in ('DRAFT','RUNNING')",
-      [staff.tenantId, staff.branchId, id],
-    );
-    if (!r.rowCount)
-      throw new ConflictException(
-        'Solo se puede cancelar una subasta sin cerrar.',
+    return this.db.withTransaction(async (c) => {
+      const r = await c.query(
+        "update public.live_auctions set status='CANCELLED', closed_at=clock_timestamp(), updated_at=now() where tenant_id=$1::uuid and branch_id=$2::uuid and id=$3::uuid and status in ('DRAFT','RUNNING')",
+        [staff.tenantId, staff.branchId, id],
       );
-    return this.view(await this.one(this.db, staff.tenantId, id));
+      if (!r.rowCount)
+        throw new ConflictException(
+          'Solo se puede cancelar una subasta sin cerrar.',
+        );
+      await this.returnUnit(c, id);
+      return this.view(await this.one(c, staff.tenantId, id));
+    });
   }
 
   // ----------------------------------------------------------------- public
@@ -457,6 +502,7 @@ export class LiveAuctionsService
             "update public.live_auctions set status='CLOSED', outcome='NO_BIDS', closed_at=clock_timestamp(), updated_at=now() where id=$1::uuid",
             [a.id],
           );
+          await this.returnUnit(c, a.id);
           continue;
         }
         const w = top.rows[0];
@@ -503,6 +549,17 @@ export class LiveAuctionsService
              payment_deadline=clock_timestamp() + make_interval(mins => payment_minutes), updated_at=now() where id=$1::uuid`,
           [a.id, w.id, w.customer_account_id, order.rows[0].id, w.amount],
         );
+        // The unit held by the auction passes to the winner's order until the payment deadline.
+        await c.query(
+          `insert into public.stock_reservations (tenant_id, branch_id, order_id, product_id, quantity, status, expires_at)
+           select tenant_id, branch_id, order_id, product_id, 1, 'HELD', payment_deadline
+             from public.live_auctions where id=$1::uuid and stock_held`,
+          [a.id],
+        );
+        await c.query(
+          'update public.live_auctions set stock_held=false where id=$1::uuid',
+          [a.id],
+        );
         this.logger.log(
           `LIVE_AUCTION_CLOSED auction=${a.id} winner_bid=${w.id}`,
         );
@@ -514,7 +571,7 @@ export class LiveAuctionsService
   private async settlePayments() {
     await this.db.query(
       `update public.live_auctions a set outcome='PAID', updated_at=now() from public.orders o
-        where a.outcome in ('PENDING_PAYMENT','UNPAID') and o.tenant_id=a.tenant_id and o.id=a.order_id and o.payment_status='PAID'`,
+        where a.outcome in ('PENDING_PAYMENT','UNPAID') and o.tenant_id=a.tenant_id and o.id=a.order_id and o.payment_status='PAID' and o.status<>'CANCELLED'`,
     );
     await this.db.query(
       "update public.live_auctions set outcome='UNPAID', updated_at=now() where outcome='PENDING_PAYMENT' and payment_deadline < clock_timestamp()",

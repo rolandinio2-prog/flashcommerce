@@ -17,6 +17,7 @@ import {
 import { DeliveryOpsService } from './delivery-ops.service';
 import { DeliveryFleetService } from './delivery-fleet.service';
 import { DeliveryProblemService } from './delivery-problem.service';
+import { DeliveryRecoveryService } from './delivery-recovery.service';
 
 @Controller('ops')
 @OperationsAccess()
@@ -25,6 +26,7 @@ export class OpsDeliveryController {
     private readonly deliveryOps: DeliveryOpsService,
     private readonly fleet: DeliveryFleetService,
     private readonly problems: DeliveryProblemService,
+    private readonly recovery: DeliveryRecoveryService,
   ) {}
 
   // T7b: what a driver reported with «Problema», with the order it is about.
@@ -41,6 +43,25 @@ export class OpsDeliveryController {
     @Param('problemId') problemId: string,
   ) {
     return this.problems.resolve(request.staff, problemId);
+  }
+
+  // A delivery that left the store and cannot end by itself.
+  @Post('deliveries/:deliveryId/unlock-code')
+  @OperationPermission('delivery.recover')
+  unlockCode(
+    @Req() request: StaffAuthenticatedRequest,
+    @Param('deliveryId') deliveryId: string,
+  ) {
+    return this.recovery.unlockCode(request.staff, deliveryId);
+  }
+
+  @Post('deliveries/:deliveryId/returned')
+  @OperationPermission('delivery.recover')
+  markReturned(
+    @Req() request: StaffAuthenticatedRequest,
+    @Param('deliveryId') deliveryId: string,
+  ) {
+    return this.recovery.markReturned(request.staff, deliveryId);
   }
 
   // E3 «Consola de flota»: admin sees every base, a manager only their branch.

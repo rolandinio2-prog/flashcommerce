@@ -29,7 +29,14 @@ test('live auctions: bids, anti-sniping, winner order and payment outcome', asyn
     // Needs the live on air.
     expect((await request.post(ops(`/auctions/${auction.id}/start`), { headers: b.admin, data: {} })).status()).toBe(409);
     await request.post(ops(`/sessions/${s.id}/start`), { headers: b.admin, data: {} });
+    // The auction holds one unit from the start; without units it does not start.
+    const setUnits = (n: number) => db.query('update public.branch_products set available_quantity=$3 where tenant_id=$1::uuid and product_id=$2::uuid', [b.tenantId, b.productId, n]);
+    const units = async () => (await db.query<{ n: number }>('select available_quantity as n from public.branch_products where tenant_id=$1::uuid and product_id=$2::uuid', [b.tenantId, b.productId])).rows[0].n;
+    await setUnits(0);
+    expect((await request.post(ops(`/auctions/${auction.id}/start`), { headers: b.admin, data: {} })).status()).toBe(409);
+    await setUnits(2);
     expect((await request.post(ops(`/auctions/${auction.id}/start`), { headers: b.admin, data: {} })).status()).toBe(201);
+    expect(await units()).toBe(1);
 
     const state = async () => (await (await request.get(api(`/live/sessions/${s.id}/auction`))).json()) as State;
     const bid = (cookie: string, amount: number) => request.post(api(`/live/auctions/${auction.id}/bids`), { headers: { ...origin, Cookie: cookie }, data: { amount } });
@@ -72,6 +79,7 @@ test('live auctions: bids, anti-sniping, winner order and payment outcome', asyn
     // Paid -> PAID.
     await db.query("update public.orders set payment_status='PAID' where tenant_id=$1::uuid and order_number=$2", [b.tenantId, closed.orderNumber]);
     expect((await state()).auction).toMatchObject({ outcome: 'PAID' });
+    expect(await units()).toBe(1);
 
     // A second auction nobody pays in time ends UNPAID (the business decides; no automatic second offer).
     const second = (await (await request.post(ops(`/sessions/${s.id}/auctions`), { headers: b.admin, data: { productId: b.productId, startPrice: 10, minIncrement: 1, durationSeconds: 60, paymentMinutes: 5 } })).json()) as { id: string };

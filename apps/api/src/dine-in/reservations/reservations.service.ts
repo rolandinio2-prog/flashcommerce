@@ -11,6 +11,7 @@ import { randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
 
 import { DatabaseService } from '../../core/database/database.service';
+import { assertNoOpenQr } from '../../payments/open-qr';
 
 export type ReservationStatus =
   'PENDING' | 'CONFIRMED' | 'SEATED' | 'COMPLETED' | 'CANCELLED' | 'NO_SHOW';
@@ -831,6 +832,13 @@ export class ReservationsService {
           `Reservation cannot be ${targetStatus.toLowerCase()} because its advance order is ${preorder.status}`,
         );
       }
+
+      // The advance order is cancelled with the reservation.
+      if (
+        (targetStatus === 'CANCELLED' || targetStatus === 'NO_SHOW') &&
+        preorder?.status === 'PENDING'
+      )
+        await assertNoOpenQr(client, preorder.id);
 
       await client.query(
         `

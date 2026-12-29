@@ -341,12 +341,6 @@ export class BcpQrCallbackService {
         );
       }
 
-      if (order.status === 'CANCELLED') {
-        throw new ConflictException(
-          'El banco confirma el pago, pero el pedido está cancelado. El dinero se devuelve a mano: avisa a FastPay.',
-        );
-      }
-
       const transactionOwner = await client.query<{ id: string }>(
         `
           select id::text
@@ -630,7 +624,8 @@ export class BcpQrCallbackService {
       }
 
       if (
-        payment.order_status === 'CANCELLED' ||
+        // A cancelled order does take the payment: the money is in the bank and goes back to the
+        // customer through «Devoluciones». The order stays cancelled.
         payment.order_status === 'COMPLETED' ||
         payment.order_payment_status === 'NOT_REQUIRED' ||
         payment.order_payment_status === 'REFUND_PENDING' ||
@@ -847,10 +842,7 @@ export class BcpQrCallbackService {
                 end,
                 updated_at = now()
               where id = $1::uuid
-                and status not in (
-                  'CANCELLED',
-                  'COMPLETED'
-                )
+                and status <> 'COMPLETED'
                 and payment_status not in (
                   'NOT_REQUIRED',
                   'REFUND_PENDING',

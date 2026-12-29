@@ -123,11 +123,20 @@ describe('reconcileReviewRequiredByOrderNumber', () => {
     ]);
   });
 
-  it.each([
-    ['the order is cancelled', { orderStatus: 'CANCELLED' }],
-    ['the bank transaction paid another order', { owner: true }],
-  ])('changes nothing when %s', async (_, opts) => {
-    const { service, updates } = setup(opts);
+  it('takes the money of a cancelled order, so it can be returned', async () => {
+    const { service, updates } = setup({ orderStatus: 'CANCELLED' });
+    await expect(
+      service.reconcileReviewRequiredByOrderNumber('10', principal),
+    ).resolves.toMatchObject({ paymentStatus: 'PAID' });
+    expect(updates()[0].sql).toContain("status = 'PAID'");
+    // Only a pending order is confirmed: a cancelled one stays cancelled.
+    expect(updates()[1].sql).toContain(
+      "when status = 'PENDING' and $2::boolean then 'CONFIRMED' else status",
+    );
+  });
+
+  it('changes nothing when the bank transaction paid another order', async () => {
+    const { service, updates } = setup({ owner: true });
     await expect(
       service.reconcileReviewRequiredByOrderNumber('10', principal),
     ).rejects.toBeInstanceOf(ConflictException);

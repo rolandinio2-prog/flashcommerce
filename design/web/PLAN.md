@@ -607,7 +607,15 @@ Desvíos:
 - Sin pantalla propia en Pencil: son variantes de S0bhFh, hbQQN, EN8v4, aJ6AY y FeB1t.
 - Validador (2026-12-18): APROBADO CON OBSERVACIONES, sin comparar con Pencil porque los archivos estaban cerrados. Corregido: acciones ocultas mientras se confirma, aviso y foco al cancelar, montos sin partir, fila en dos líneas en el celular y textos para el comprador. No volvió a revisar.
 - Decisión del usuario (2026-12-18): administración y gerencia también cancelan un pedido en preparación; caja no. Solo si está pagado con QR, y nunca cuando ya está listo. Las unidades vuelven al stock solas: si ya se usaron, hay que corregirlo a mano.
-- Queda fuera: cancelar un pedido listo, un pedido cobrado en efectivo, o uno con QR sin pagar. Si un cliente paga un QR después de cancelado el pedido, el banco recibe el dinero y la API lo deja para conciliar a mano.
+- Queda fuera: cancelar un pedido listo, un pedido cobrado en efectivo, o uno con QR sin pagar. Un pago que llega después de cancelar entra a «Devoluciones» (ver la revisión de pedidos, 2026-12-29).
+
+### Revisión de pedidos (2026-12-29), rama fix/order-high-findings
+- **QR abierto:** un pedido pendiente no se cancela mientras su QR se pueda pagar (vencimiento más 2 minutos) o su pago esté en revisión. Vale para Ops, los apartados del vivo y las reservas con pedido anticipado. El QR de un apartado vence con el apartado.
+- **Pago tardío:** si el banco confirma el pago de un pedido ya cancelado, el pago queda `PAID`, el pedido sigue cancelado y sale en «Devoluciones» con «Falta devolver».
+- **Subasta:** al iniciar aparta una unidad. Pasa al pedido del ganador hasta el plazo de pago; sin pujas o cancelada, vuelve al stock. Sin control de stock funciona como antes.
+- **Dos pedidos en un envío:** la entrega completa los dos. Si se cancela uno antes de que salga, el otro sigue con el mismo envío.
+- **Envío que no se pudo entregar:** administración y gerencia pueden desbloquear el código (`POST ops/deliveries/:id/unlock-code`, hasta 3 veces) o cerrarlo como devuelto (`POST ops/deliveries/:id/returned`). Al cerrarlo se libera al repartidor, se cancelan los pedidos del envío y vuelven las unidades. Permiso nuevo: `delivery.recover`.
+- Pendiente: los botones de esas dos acciones en Ops.
 
 ## V6. Delivery externo en el plan Tienda, 2026-12-14
 - Pedido del usuario: una tienda con el plan Tienda vende con envío a domicilio usando su propio delivery externo (Yango, PedidosYa, motos propias u otro). Si después quiere los repartidores de FastPay, se pasa a Tienda + Envíos pagando la diferencia.

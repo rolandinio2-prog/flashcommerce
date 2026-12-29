@@ -1,4 +1,5 @@
 import { assertDeliveryQrPaid } from '../../payments/delivery-payment-policy';
+import { assertNoOpenQr } from '../../payments/open-qr';
 import { type StaffSessionPrincipal } from '../../core/staff/staff.types';
 import {
   BadRequestException,
@@ -126,6 +127,9 @@ export class OrderLifecycleService {
           `Invalid order status transition: ${currentStatus} -> ${nextStatus}`,
         );
       }
+
+      if (currentStatus === 'PENDING' && nextStatus === 'CANCELLED')
+        await assertNoOpenQr(client, order.id);
 
       // In preparation only administration and management cancel, and only an order paid by QR:
       // its money has a way back to the customer («Devoluciones»).
