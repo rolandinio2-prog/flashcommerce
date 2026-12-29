@@ -3,6 +3,7 @@
 import { type FormEvent, useState } from "react";
 
 import { simulateAdminDevQrPayment } from "../../../../lib/flash-api";
+import { askConfirm } from "../../../_shared/confirm-dialog";
 import s from "./admin.module.css";
 
 /**
@@ -21,7 +22,7 @@ export default function AdminDevQrPaymentClient() {
       setResult({ ok: false, text: "Escribe solo el número del pedido, por ejemplo 74." });
       return;
     }
-    if (!window.confirm(`¿Marcar como pagado el pedido #${normalized}? Es un pago de prueba, no mueve dinero.`)) return;
+    if (!(await askConfirm({ title: `¿Marcar como pagado el pedido #${normalized}?`, body: "Es un pago de prueba, no mueve dinero.", ok: "Marcar como pagado", cancel: "Volver" }))) return;
     setBusy(true);
     setResult(null);
     try {

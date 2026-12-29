@@ -100,12 +100,6 @@
 .segment[aria-pressed="true"] { background: var(--tinta); color: var(--blanco); }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 
-/* Confirmation dialog */
-.dialog { border: 1px solid var(--linea); border-radius: 20px; padding: 24px; width: min(400px, calc(100vw - 32px)); color: var(--tinta); background: var(--blanco); font-family: inherit; }
-.dialog::backdrop { background: rgb(20 24 32 / 0.45); }
-.dialogTitle { font-size: 18px; font-weight: 600; margin: 0 0 8px; }
-.dialog .actions { margin-top: 20px; }
-
 @media (prefers-reduced-motion: no-preference) { .tagLive::before { animation: pulse 1.6s ease-in-out infinite; } }
 @keyframes pulse { 50% { opacity: 0.35; } }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

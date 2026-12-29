@@ -3,6 +3,7 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 
 import { errorText, getStoreProducts, type StoreProduct } from "../../../../lib/flash-api";
+import { askConfirm } from "../../../_shared/confirm-dialog";
 import { type OpsVideo, type OpsVideoList, readDuration, videosOps } from "../../../../lib/videos-api";
 
 const input = "w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm";
@@ -167,7 +168,7 @@ export default function OpsVideosPanel({ tenantCode, branchCode }: { tenantCode:
                   <div className="flex flex-wrap gap-1 pt-1">
                     {v.status === "READY" && <button type="button" className={secondary} disabled={busy} onClick={() => void run(() => videosOps.update(v.id, { published: !v.published }))}>{v.published ? "Ocultar" : "Publicar"}</button>}
                     <button type="button" className={secondary} disabled={busy || i === 0} aria-label="Subir en el orden" onClick={() => void run(async () => { const prev = data.videos[i - 1]; await videosOps.update(v.id, { sortOrder: prev.sortOrder }); await videosOps.update(prev.id, { sortOrder: v.sortOrder === prev.sortOrder ? prev.sortOrder + 1 : v.sortOrder }); })}>↑</button>
-                    <button type="button" className={secondary} disabled={busy} onClick={() => { if (window.confirm("¿Borrar este video?")) void run(() => videosOps.remove(v.id)); }}>Borrar</button>
+                    <button type="button" className={secondary} disabled={busy} onClick={async () => { if (await askConfirm({ title: "¿Borrar este video?", ok: "Borrar video", cancel: "Volver", danger: true })) void run(() => videosOps.remove(v.id)); }}>Borrar</button>
                   </div>
                 </div>
               </li>

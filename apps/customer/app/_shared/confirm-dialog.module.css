@@ -1,0 +1,17 @@
+/* It lives in the root layout, outside every shell, so it brings its own tokens. */
+.dialog {
+  --primario: #D62828; --tinta: #141820; --piedra: #5B6170; --linea: #E2E4E9; --blanco: #FFFFFF;
+  width: min(400px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 24px; overflow-y: auto;
+  border: 2px solid var(--tinta); border-radius: 20px; background: var(--blanco); color: var(--tinta);
+}
+.dialog::backdrop { background: rgb(20 24 32 / 0.45); }
+.title { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.body { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--piedra); white-space: pre-line; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.actions button { min-height: 44px; padding: 0 16px; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.actions button:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.cancel { border: 1px solid var(--linea); background: var(--blanco); color: var(--tinta); }
+.primary { border: 0; background: var(--tinta); color: var(--blanco); }
+.danger { border: 0; background: var(--primario); color: var(--blanco); }
+@media (max-width: 400px) { .actions button { flex: 1 1 auto; } }
+@media print { .dialog { display: none; } }

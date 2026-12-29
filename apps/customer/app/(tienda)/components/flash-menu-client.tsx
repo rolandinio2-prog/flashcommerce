@@ -6,6 +6,7 @@ import RemoteDraftCard from './remote-draft-card';
 import { AssistantLauncher } from "./assistant-chat";
 import { resumeCheckout } from '../../../lib/account-api';
 import { clearCheckoutDraft } from '../../../lib/checkout-draft';
+import { askConfirm } from '../../_shared/confirm-dialog';
 import CustomerPageZoomGuard from '../../_shared/customer-page-zoom-guard';
 import { useDeliveryQuote } from './use-delivery-quote';
 import vaultStyles from "./orders-history.module.css";
@@ -484,10 +485,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
         return;
       }
 
-      window.prompt(
-        "Copia este enlace para recuperar el pedido:",
-        accessUrl,
-      );
+      setOrderAccessMessage(`Copia este enlace para recuperar el pedido: ${accessUrl}`);
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") {
         return;
@@ -991,7 +989,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   // Sólo enviamos al backend los campos que corresponden.
   // =========================================================
 
-  function beginAdditionalOrder() {
+  async function beginAdditionalOrder() {
     if (
       !completedOrder ||
       (
@@ -1033,25 +1031,24 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
       completedOrder.fulfillment.deliveryAddress ??
       "";
 
-    const accepted = window.confirm(
-      isDelivery
-        ? "Realizar pedido adicional\n\n" +
-            "Este será un nuevo pedido y tendrá su propio pago.\n\n" +
+    const accepted = await askConfirm({
+      title: "¿Hacer un pedido adicional?",
+      ok: "Hacer pedido",
+      cancel: "Volver",
+      body: isDelivery
+        ? "Este será un nuevo pedido y tendrá su propio pago.\n\n" +
             (storeDelivery
               ? "La tienda lo envía con su propio delivery, en una entrega separada y con su propio costo de envío.\n\n" +
-                "La dirección actual se reutilizará por defecto; puedes cambiarla.\n\n"
+                "La dirección actual se reutilizará por defecto; puedes cambiarla."
               : storeDelivery === null
-                ? "Puede salir en una entrega separada, con su propio costo de envío. Lo verás antes de confirmar.\n\n"
+                ? "Puede salir en una entrega separada, con su propio costo de envío. Lo verás antes de confirmar."
               : "Tu nuevo pedido intentará enviarse junto con tu pedido anterior mientras la entrega todavía no haya iniciado.\n\n" +
                 "Todos los productos de una entrega conjunta esperarán a estar listos antes de enviar al repartidor.\n\n" +
-                "La dirección actual se reutilizará por defecto. Si la cambias y seleccionas una nueva ubicación, el nuevo pedido se enviará en una entrega separada.\n\n") +
-            "¿Deseas continuar?"
-        : "Realizar pedido adicional\n\n" +
-            "Este será un nuevo pedido y tendrá su propio pago.\n\n" +
+                "La dirección actual se reutilizará por defecto. Si la cambias y seleccionas una nueva ubicación, el nuevo pedido se enviará en una entrega separada.")
+        : "Este será un nuevo pedido y tendrá su propio pago.\n\n" +
             "Los productos adicionales pueden estar listos en un momento diferente al pedido anterior.\n\n" +
-            `Se mantendrán asociados a tu consumo en la Mesa ${sourceTableCode}.\n\n` +
-            "¿Deseas continuar?",
-    );
+            `Se mantendrán asociados a tu consumo en la Mesa ${sourceTableCode}.`,
+    });
 
     if (!accepted) {
       return;

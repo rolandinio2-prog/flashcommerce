@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { type CatalogCategory, deleteSizeGuide, getSizeGuide, saveSizeGuide } from "../../../../lib/flash-api";
+import { askConfirm } from "../../../_shared/confirm-dialog";
 import { NavIcon } from "../../ops/components/ops-strip";
 import v from "./admin-catalog.module.css";
 import type { LeaveGuard } from "./admin-product-lifecycle";
@@ -43,7 +44,7 @@ export default function AdminSizeGuide({ category, guardRef, onGuide }: { catego
 
   const dirty = !!guide && JSON.stringify(guide) !== JSON.stringify(saved);
   useEffect(() => {
-    guardRef.current = () => !dirty || window.confirm(`¿Salir sin guardar la guía de ${name}? Perderás las medidas que escribiste.`);
+    guardRef.current = () => !dirty || askConfirm({ title: `¿Salir sin guardar la guía de ${name}?`, body: "Perderás las medidas que escribiste.", ok: "Salir sin guardar", cancel: "Seguir editando", danger: true });
     const warn = (e: BeforeUnloadEvent) => { if (dirty) e.preventDefault(); };
     window.addEventListener("beforeunload", warn);
     return () => { guardRef.current = null; window.removeEventListener("beforeunload", warn); };
@@ -99,7 +100,7 @@ export default function AdminSizeGuide({ category, guardRef, onGuide }: { catego
           {notice && <p role="status" className={`${s.notice} ${s.ok}`}>{notice}</p>}
           {error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
           <div className={s.end}>
-            {has && <button type="button" className={`${a.button} ${a.danger}`} disabled={busy} onClick={() => { if (window.confirm(`¿Quitar la guía de ${name}? Tus clientes dejan de verla.`)) void run(() => deleteSizeGuide(id), false, "La guía se quitó: la tienda ya no la muestra en esta categoría."); }}>Quitar guía</button>}
+            {has && <button type="button" className={`${a.button} ${a.danger}`} disabled={busy} onClick={async () => { if (await askConfirm({ title: `¿Quitar la guía de ${name}?`, body: "Tus clientes dejan de verla.", ok: "Quitar guía", cancel: "Volver", danger: true })) void run(() => deleteSizeGuide(id), false, "La guía se quitó: la tienda ya no la muestra en esta categoría."); }}>Quitar guía</button>}
             <button type="submit" className={a.dark} disabled={busy || !guide.rows.length || guide.measures.some((m) => !m.trim())} aria-busy={busy}>{busy ? "Guardando…" : "Guardar guía"}</button>
           </div>
         </form>

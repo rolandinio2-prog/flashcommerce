@@ -3,6 +3,7 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 
 import { createBranchProduct, deleteBranchProduct, getProductCreationOptions, getProductDeletion, type ProductCategoryOption, type ProductCreation, type ProductDeletion } from "../../../../lib/flash-api";
+import { askConfirm } from "../../../_shared/confirm-dialog";
 import { formatMoney } from "../../../../lib/money";
 import { NavIcon } from "../../ops/components/ops-strip";
 import { AdminHead, AdminPanel } from "./admin-shell";
@@ -12,7 +13,8 @@ import s from "./admin.module.css";
 
 const problem = (cause: unknown) => `${cause instanceof Error ? cause.message : "No pudimos confirmar el resultado."} Puedes revisar la lista de productos o repetir esta misma solicitud; no se duplicará.`;
 const money = (v: string) => v.replace(",", ".").replace(/[^\d.]/g, "").slice(0, 9);
-export type LeaveGuard = RefObject<(() => boolean) | null>;
+/** `true` when the open form may be left now; a promise when the person is being asked. */
+export type LeaveGuard = RefObject<(() => true | Promise<boolean>) | null>;
 
 /** T8: a new product on its own page. Photos, sizes and colours are added in its sheet, which opens next. */
 export function AdminProductCreate({ guardRef, onBack, onCreated }: { guardRef: LeaveGuard; onBack: () => void; onCreated: (id: string, message: string) => void }) {
@@ -39,7 +41,7 @@ export function AdminProductCreate({ guardRef, onBack, onCreated }: { guardRef: 
   }, []);
   const dirty = !!(name || description || categoryId || price || reason || retry);
   useEffect(() => {
-    guardRef.current = () => !dirty || window.confirm("¿Salir sin crear el producto? Perderás lo que escribiste.");
+    guardRef.current = () => !dirty || askConfirm({ title: "¿Salir sin crear el producto?", body: "Perderás lo que escribiste.", ok: "Salir sin crear", cancel: "Seguir editando", danger: true });
     const warn = (e: BeforeUnloadEvent) => { if (dirty) e.preventDefault(); };
     window.addEventListener("beforeunload", warn);
     return () => { guardRef.current = null; window.removeEventListener("beforeunload", warn); };

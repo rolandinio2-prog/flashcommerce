@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { confirmOperationalCashPayment, type CreatedOrder, type FlashCart, type FlashCartItem, type OrderPaymentResponse } from "../../../../lib/flash-api";
+import { askConfirm } from "../../../_shared/confirm-dialog";
 import { formatMoney } from "../../../../lib/money";
 import { posCatalog, posCheckout, posCurrent, posItem, posNew, posPayment, posQr, type PosCatalog, type PosProduct } from "../../../../lib/ops-pos-api";
 import OpsCashDialog from "./ops-cash-dialog";
@@ -141,8 +142,8 @@ export default function OpsPosCheckout({ onComplete, cashier, dineIn = false, ca
     if (!cart) return;
     setCart(await posItem(cart.token, quantity < 1 ? "remove" : "set", { productId: line.product.id, quantity, riceChoice: line.riceChoice }));
   });
-  function empty() {
-    if (!window.confirm("¿Quitar todos los productos de esta venta?")) return;
+  async function empty() {
+    if (!(await askConfirm({ title: "¿Quitar todos los productos de esta venta?", ok: "Quitar todos", cancel: "Volver", danger: true }))) return;
     void run(async () => { setCart(await newDraft()); setCartOpen(false); });
   }
 

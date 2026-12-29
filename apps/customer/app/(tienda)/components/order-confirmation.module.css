@@ -54,7 +54,7 @@
 .payment img,.payment canvas,.payment svg { max-width:100%; }.payment input { font-size:16px; }
 .attention { margin:12px 0; }.attention>div { margin-top:0!important; }
 .access { display:flex; align-items:flex-start; gap:12px; background:#f4f7f5; padding:14px; border-radius:12px; margin:16px 0; }
-.access>svg { color:#24773b; margin-top:2px; }.access>div { min-width:0; flex:1; }.access h3 { font-size:13px; margin:0 0 5px; }.access p { font-size:12px; line-height:1.4; color:#606761; margin:0 0 10px; }
+.access>svg { color:#24773b; margin-top:2px; }.access>div { min-width:0; flex:1; }.access h3 { font-size:13px; margin:0 0 5px; }.access p { overflow-wrap:anywhere; font-size:12px; line-height:1.4; color:#606761; margin:0 0 10px; }
 .access button { width:100%; min-height:44px; padding:8px; font-size:12px; font-weight:650; color:#237438; border:1px solid #71ae7a; border-radius:8px; background:white; }
 .home { background:white; color:#555; border:1px solid #ddd; }
 @media(max-width:639px) { .dialog { width:100%; height:100dvh; max-height:100dvh; border-radius:0; padding:env(safe-area-inset-top,0px) 20px max(20px,env(safe-area-inset-bottom,0px)); } }

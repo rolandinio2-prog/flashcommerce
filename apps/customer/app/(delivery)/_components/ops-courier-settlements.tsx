@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 
+import { askConfirm } from "../../_shared/confirm-dialog";
 import {
   courierApi,
   PAY_MODE_LABEL,
@@ -145,7 +146,7 @@ function SettlementActions({
             type="button"
             className={secondary}
             disabled={busy}
-            onClick={() => window.confirm("¿Anular esta liquidación? Sus entregas quedarán libres para liquidarse de nuevo.") && void run(onVoid)}
+            onClick={async () => { if (await askConfirm({ title: "¿Anular esta liquidación?", body: "Sus entregas quedarán libres para liquidarse de nuevo.", ok: "Anular", cancel: "Volver", danger: true })) void run(onVoid); }}
           >
             Anular
           </button>

@@ -6,6 +6,7 @@ import { errorText, getStoreProducts, type StoreProduct } from "../../../../lib/
 import { formatMoney } from "../../../../lib/money";
 import { type LiveAuction, type LiveChatMessage, type LiveHold, type LiveSession, liveOps, type YoutubeStatus } from "../../../../lib/live-api";
 import { useLiveChanges } from "../../../../lib/live-realtime";
+import { askConfirm } from "../../../_shared/confirm-dialog";
 import s from "./ops-live.module.css";
 
 /* W6 «En vivo» (design/web/fastpay-web.pen, page «W6 En vivo»): the Ops control room for live selling. */
@@ -50,38 +51,6 @@ const IChat = <Icon size={24} d={<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8
 const IChatOff = <Icon d={<><path d="M3 3l18 18" /><path d="M8.5 4.6A8 8 0 0 1 20 15.5M18 18a8 8 0 0 1-8.6 1.1L4 20l1-4.6A8 8 0 0 1 6 6" /></>} />;
 const IUsers = <Icon d={<><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" /></>} />;
 const IInfo = <Icon d={<><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>} />;
-
-/** One confirmation dialog for the whole panel: `ask` resolves true when the action button is pressed. */
-type Confirm = { title: string; body: string; ok: string; cancel: string };
-function useConfirm() {
-  const ref = useRef<HTMLDialogElement>(null);
-  const [state, setState] = useState<(Confirm & { done: (v: boolean) => void }) | null>(null);
-  useEffect(() => {
-    if (state && ref.current && !ref.current.open) ref.current.showModal();
-  }, [state]);
-  const close = (v: boolean) => {
-    ref.current?.close();
-    state?.done(v);
-    setState(null);
-  };
-  const ask = useCallback((c: Confirm) => new Promise<boolean>((done) => setState({ ...c, done })), []);
-  const node = (
-    <dialog ref={ref} className={s.dialog} aria-labelledby="live-confirm-title" onCancel={(e) => { e.preventDefault(); close(false); }}>
-      {state && (
-        <>
-          <h2 id="live-confirm-title" className={s.dialogTitle}>{state.title}</h2>
-          <p className={s.help}>{state.body}</p>
-          <div className={s.actions}>
-            <button type="button" className={s.btn} autoFocus onClick={() => close(false)}>{state.cancel}</button>
-            <button type="button" className={s.btnDanger} onClick={() => close(true)}>{state.ok}</button>
-          </div>
-        </>
-      )}
-    </dialog>
-  );
-  return { ask, node };
-}
-type Ask = ReturnType<typeof useConfirm>["ask"];
 
 function Switch({ on, label, text, disabled, onChange }: { on: boolean; label?: string; text?: string; disabled?: boolean; onChange: () => void }) {
   return (
@@ -225,7 +194,7 @@ function MessageMenu({ m, onHide, onBlock }: { m: LiveChatMessage; onHide: () =>
   );
 }
 
-function Chat({ session, ask }: { session: LiveSession; ask: Ask }) {
+function Chat({ session }: { session: LiveSession }) {
   const [messages, setMessages] = useState<LiveChatMessage[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
@@ -265,7 +234,7 @@ function Chat({ session, ask }: { session: LiveSession; ask: Ask }) {
               <MessageMenu
                 m={m}
                 onHide={() => act(() => liveOps.hide(session.id, m.id))}
-                onBlock={() => void ask({ title: `¿Bloquear a ${m.author}?`, body: "No podrá escribir en tus vivos y se ocultan sus mensajes.", ok: "Bloquear", cancel: "Volver" }).then((ok) => { if (ok) act(() => liveOps.block(session.id, m.customerId!)); })}
+                onBlock={() => void askConfirm({ title: `¿Bloquear a ${m.author}?`, body: "No podrá escribir en tus vivos y se ocultan sus mensajes.", ok: "Bloquear", cancel: "Volver", danger: true }).then((ok) => { if (ok) act(() => liveOps.block(session.id, m.customerId!)); })}
               />
             </li>
           ))}
@@ -383,13 +352,13 @@ function AuctionForm({ session, onCreate, onCancel }: { session: LiveSession; on
   );
 }
 
-function Auctions({ session, ask }: { session: LiveSession; ask: Ask }) {
+function Auctions({ session }: { session: LiveSession }) {
   const { list, offset, error, act } = useAuctions(session.id);
   const [preparing, setPreparing] = useState(false);
   const running = list.find((a) => a.status === "RUNNING");
   const rest = list.filter((a) => a !== running);
   const cancel = (a: LiveAuction) =>
-    void ask({ title: "¿Cancelar la subasta?", body: "No habrá ganador y las ofertas de esta subasta se descartan.", ok: "Cancelar subasta", cancel: "Volver" }).then((ok) => { if (ok) void act(() => liveOps.cancelAuction(a.id)); });
+    void askConfirm({ title: "¿Cancelar la subasta?", body: "No habrá ganador y las ofertas de esta subasta se descartan.", ok: "Cancelar subasta", cancel: "Volver", danger: true }).then((ok) => { if (ok) void act(() => liveOps.cancelAuction(a.id)); });
   const open = session.status !== "ENDED";
   if (!open && list.length === 0) return null;
   return (
@@ -460,7 +429,7 @@ function holdState(h: LiveHold, now: number): [string, string] {
   return [`${Math.floor(left / 60_000)} min para pagar`, ""];
 }
 
-function Holds({ session, ask }: { session: LiveSession; ask: Ask }) {
+function Holds({ session }: { session: LiveSession }) {
   const [holds, setHolds] = useState<LiveHold[]>([]);
   const [mins, setMins] = useState(10);
   const [error, setError] = useState<string | null>(null);
@@ -501,7 +470,7 @@ function Holds({ session, ask }: { session: LiveSession; ask: Ask }) {
   const paid = holds.filter((h) => h.status === "PAID" || h.status === "CONFIRMED").length;
   const rows = holds.flatMap((h) => h.items.map((i, k) => ({ h, i, first: k === 0 })));
   const confirm = (h: LiveHold) =>
-    void ask({ title: `¿Confirmar el pedido de ${h.customerName}?`, body: "La prenda queda separada para ella aunque todavía no pagó. Cobra por tu cuenta, por ejemplo al entregar.", ok: "Confirmar sin pago", cancel: "Volver" })
+    void askConfirm({ title: `¿Confirmar el pedido de ${h.customerName}?`, body: "La prenda queda separada para ella aunque todavía no pagó. Cobra por tu cuenta, por ejemplo al entregar.", ok: "Confirmar sin pago", cancel: "Volver" })
       .then((ok) => { if (ok) void act(h.orderId, () => liveOps.confirmHold(h.orderId)); });
   return (
     <section className={s.card} aria-labelledby="holds-title">
@@ -548,7 +517,7 @@ function Holds({ session, ask }: { session: LiveSession; ask: Ask }) {
 
 /* ---------- Selected live ---------- */
 
-function SessionView({ id, tenantCode, branchCode, ask, onChanged, onEdit }: { id: string; tenantCode: string; branchCode: string; ask: Ask; onChanged: () => void; onEdit: (v: LiveSession) => void }) {
+function SessionView({ id, tenantCode, branchCode, onChanged, onEdit }: { id: string; tenantCode: string; branchCode: string; onChanged: () => void; onEdit: (v: LiveSession) => void }) {
   const [v, setV] = useState<LiveSession | null>(null);
   const [catalog, setCatalog] = useState<StoreProduct[] | null>(null);
   const [catalogError, setCatalogError] = useState<string | null>(null);
@@ -593,7 +562,7 @@ function SessionView({ id, tenantCode, branchCode, ask, onChanged, onEdit }: { i
   const pin = (pid: string | null) => run(() => liveOps.update(v.id, { pinnedProductId: pid }));
   const publicUrl = typeof window === "undefined" ? "" : `${window.location.origin.replace("//ops.", "//app.").replace("//admin.", "//app.")}/live/${tenantCode}/${branchCode}`;
   const provider = PROVIDER[v.videoProvider];
-  const end = () => void ask({ title: "¿Terminar el vivo?", body: `Tu tienda deja de mostrarlo y el chat se cierra. Recuerda cortar también la transmisión en ${provider}.`, ok: "Terminar vivo", cancel: "Seguir en vivo" }).then((ok) => { if (ok) void run(() => liveOps.end(v.id)); });
+  const end = () => void askConfirm({ title: "¿Terminar el vivo?", body: `Tu tienda deja de mostrarlo y el chat se cierra. Recuerda cortar también la transmisión en ${provider}.`, ok: "Terminar vivo", cancel: "Seguir en vivo", danger: true }).then((ok) => { if (ok) void run(() => liveOps.end(v.id)); });
   const copy = () => void navigator.clipboard.writeText(publicUrl).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }, () => setError("No se pudo copiar. Copia el enlace a mano: " + publicUrl));
   const meta =
     v.status === "LIVE" ? `En ${provider}. ${v.startedAt ? `Empezó a las ${hour(v.startedAt)}, hace ${length(now - Date.parse(v.startedAt))}.` : ""}`
@@ -682,9 +651,9 @@ function SessionView({ id, tenantCode, branchCode, ask, onChanged, onEdit }: { i
         </section>
       </div>
       <div className={`${s.col} ${s.side}`}>
-        <Holds session={v} ask={ask} />
-        <Auctions session={v} ask={ask} />
-        {v.status !== "SCHEDULED" && <Chat session={v} ask={ask} />}
+        <Holds session={v} />
+        <Auctions session={v} />
+        {v.status !== "SCHEDULED" && <Chat session={v} />}
       </div>
     </>
   );
@@ -713,7 +682,7 @@ function startedAt(iso: string | null) {
   return new Date(iso).toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit", hour12: false });
 }
 
-function YoutubeCard({ ask, onPasteLink, onOpenLive, revision }: { ask: Ask; onPasteLink: () => void; onOpenLive: (id: string) => void; revision: number }) {
+function YoutubeCard({ onPasteLink, onOpenLive, revision }: { onPasteLink: () => void; onOpenLive: (id: string) => void; revision: number }) {
   const [st, setSt] = useState<YoutubeStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(() => {
@@ -749,7 +718,7 @@ function YoutubeCard({ ask, onPasteLink, onOpenLive, revision }: { ask: Ask; onP
     }
   };
   const disconnect = async () => {
-    if (!(await ask({ title: "¿Desconectar YouTube?", body: "Tu tienda ya no mostrará tus vivos sola. Podrás pegar el enlace o conectar de nuevo.", ok: "Desconectar", cancel: "Cancelar" }))) return;
+    if (!(await askConfirm({ title: "¿Desconectar YouTube?", body: "Tu tienda ya no mostrará tus vivos sola. Podrás pegar el enlace o conectar de nuevo.", ok: "Desconectar", cancel: "Cancelar", danger: true }))) return;
     setBusy(true);
     try {
       await liveOps.youtubeDisconnect();
@@ -849,7 +818,6 @@ export default function OpsLivePanel({ tenantCode, branchCode }: { tenantCode: s
   const [error, setError] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
   const [saved, setSaved] = useState(0);
-  const { ask, node: dialog } = useConfirm();
   useEffect(() => {
     let alive = true;
     liveOps.list().then(
@@ -885,7 +853,6 @@ export default function OpsLivePanel({ tenantCode, branchCode }: { tenantCode: s
       </div>
       {error && <p role="alert" className={s.alert}>{error}</p>}
       <YoutubeCard
-        ask={ask}
         revision={revision}
         onPasteLink={() => setForm({ editing: null })}
         onOpenLive={(id) => { setForm(null); setSelected(id); setRevision((r) => r + 1); }}
@@ -922,12 +889,11 @@ export default function OpsLivePanel({ tenantCode, branchCode }: { tenantCode: s
               </div>
             ))}
           </nav>
-          {formView ?? (selected && <SessionView key={`${selected}:${saved}`} id={selected} tenantCode={tenantCode} branchCode={branchCode} ask={ask} onChanged={() => setRevision((r) => r + 1)} onEdit={(v) => setForm({ editing: v })} />)}
+          {formView ?? (selected && <SessionView key={`${selected}:${saved}`} id={selected} tenantCode={tenantCode} branchCode={branchCode} onChanged={() => setRevision((r) => r + 1)} onEdit={(v) => setForm({ editing: v })} />)}
         </div>
       ) : (
         <p className={s.help}>Cargando…</p>
       )}
-      {dialog}
     </div>
   );
 }

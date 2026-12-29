@@ -11,6 +11,7 @@ import { orderMoney } from "./order-product-card";
 import { storeInitials, getCustomerOrderStatusLabel, getCustomerPaymentStatusLabel } from "./customer-order-labels";
 import { useOrdersVault } from "./orders-vault-context";
 import AppVersionLabel from "../../_shared/app-version-label";
+import { askConfirm } from "../../_shared/confirm-dialog";
 
 /** Mis pedidos: the order in progress, earlier orders and customer recovery. Moved unchanged out of FlashMenuClient (composition phase 6c). */
 export default function OrdersVaultDialog() {
@@ -101,7 +102,7 @@ export default function OrdersVaultDialog() {
                   <span className={vaultStyles.rowActions}>
                     <button type="button" disabled={orderVaultBusy} onClick={() => void openOrderVaultEntry(entry)} className={vaultStyles.secondary}>Ver pedido</button>
                     <button type="button" disabled={orderVaultBusy} aria-label={`Quitar el pedido #${entry.orderNumber} de Mis pedidos`} className={vaultStyles.remove}
-                      onClick={() => { if (window.confirm(`¿Quitar el pedido #${entry.orderNumber} de Mis pedidos?\n\nEl pedido no se borra del restaurante.`)) removeOrderVaultEntry(entry.trackingToken); }}>Quitar</button>
+                      onClick={async () => { if (await askConfirm({ title: `¿Quitar el pedido #${entry.orderNumber} de Mis pedidos?`, body: "La tienda conserva el pedido.", ok: "Quitar", cancel: "Volver", danger: true })) removeOrderVaultEntry(entry.trackingToken); }}>Quitar</button>
                   </span>
                 </div>
               </li>)}
