@@ -26,3 +26,11 @@ Todos los roles con LOGIN (37) usaban `postgres`. `production/rotate-db-password
 aleatorias (solo en el servidor: `/var/backups/fastpay/PROD_DB_PASSWORD_ROTATION_20261121_V1/new-role-passwords.private.json`,
 root 600) y actualizó API (`fastpay-api-prod-s5-v4`) y Realtime (`fastpay-realtime-prod-v4`, incluida la conexión
 CDC cifrada del tenant). El respaldo diario usa el socket local y no depende de estas contraseñas.
+
+## Crear la base desde cero
+
+`supabase db start` (o `supabase db reset` en local, que **borra** la base local) aplica todas las migraciones sobre una base vacía. GitHub lo comprueba en cada PR.
+
+- `20260926000500` y `20260926040500` solo sirven para una base nueva: crean y borran el catálogo que piden las cuatro migraciones del 26 de septiembre. **No hace falta aplicarlas en producción ni en staging**; si se aplican, no cambian nada.
+- En una base local que ya existía, `supabase migration up` pide `--include-all` por su fecha. También ahí es inofensivo.
+- Esto crea el esquema, no los datos. Para recuperar producción se usa la copia de seguridad diaria.
