@@ -1033,3 +1033,45 @@ Necesita la API:
 - Validador sobre el código: APROBADO CON OBSERVACIONES, 5 FAIL corregidos después y comprobados en el navegador, sin volver a pasarlo: confirmación del apartado pagado durante una subasta, fila de la subasta a 360 px, fotos cortadas en los productos del vivo, botón de pagar siempre a la vista y montos de cinco cifras. También «Reintentar» en la búsqueda y la frase de entrega del apartado.
 - Probado con la API simulada a 360, 390, 1024, 1440 y 1920 px. Las dos consultas se corrieron en la base de staging, solo leyendo.
 - Sin probar: e2e (necesitan staging), pago QR real, video real detrás del encabezado y «Avisarme» dentro de la app.
+
+## T7. Ops y Caja, aprobado por el usuario el 2026-12-28
+
+Lote 5 del rediseño. En `fastpay-web.pen`, página «T7 Ops y Caja» (z2lzdR).
+
+- Pedidos: `Ops, pedidos` Y7mCX, `Ops, pedido abierto` zMWzf, `Ops, pedidos, 1024` ou2VD, `Ops, pedidos, celular` JJXML, `Ops, pedido abierto, celular` yxhrX y `Ops, sin pedidos, celular` FjF8e.
+- Caja: `Caja, por cobrar` r1cMe, `Caja, nueva venta` BjLxS, `Caja, elegir talla` u03Yo, `Caja, cobrar en efectivo` EEBA5, `Caja, cobrar con QR` yDd0C, `Caja, nueva venta, celular` F8HSo, `Caja, venta, celular` LJQzT y `Caja, cobrar en efectivo, celular` L9xpR.
+
+Qué cambia:
+- La tarjeta del pedido vuelve a lo dibujado en W2 (número, espera, pago en una etiqueta y un botón) y suma la foto y la talla de cada prenda.
+- Por debajo de 1280 px se ve un estado a la vez, con contadores y un aviso del pedido más atrasado.
+- En el celular, las secciones van en una barra inferior.
+- «Nueva venta» cobra directo desde la venta: ya no pasa por «Revisar pedido» y «Crear pedido». La talla se elige con botones que dicen cuántas quedan.
+- El efectivo se confirma en un paso, con el cambio a la vista y montos rápidos. La misma ventana sirve para «Por cobrar» y «Nueva venta».
+- Las cifras del día se ven en «Por cobrar» y no en «Nueva venta».
+
+Reglas para lo que no se dibujó:
+- La barra del celular sale de los permisos: caben tres secciones y el resto va en «Más». «Mensajes» se conserva en la franja y en «Más» cuando el asistente está activo.
+- En «Nueva venta», la modalidad se muestra solo si la tienda atiende en el local, y el teléfono para el QR solo si el proveedor lo pide.
+- El QR en el celular es la misma ventana a pantalla completa. La X hace lo mismo que «Dejar por cobrar». Si el QR vence o falla, la ventana lo dice y ofrece «Generar otro QR» y «Cobrar en efectivo».
+- «Confirmar» queda desactivado hasta que el efectivo cubra el total, y el aviso dice cuánto falta.
+- El aviso de atraso está siempre visible por debajo de 1280 px. Con varios atrasados muestra el más antiguo y cuántos hay.
+- «Por cobrar» ordena del más antiguo al más nuevo. En el celular, la lista abre el detalle a pantalla completa.
+- Caja a 1024 px: productos en dos columnas y la venta fija a la derecha.
+- Una tarjeta muestra hasta tres productos y luego «Y N productos más». Una ficha sin pedidos dice «Sin pedidos».
+
+### Paso a código (2026-12-28)
+- API: cada producto de un pedido de Ops trae su foto y su talla; el pedido trae envío y descuento; `/ops/access` trae nombre, sucursal y logo de la tienda. Sin migraciones.
+- La ventana de efectivo (`ops-cash-dialog.tsx`) es la misma en «Por cobrar» y «Nueva venta». Cada pedido usa una sola clave de cobro: reintentar no cobra dos veces ni crea otro pedido.
+- Una venta que se deja sin pagar pasa a «Por cobrar» y la caja queda libre para la siguiente.
+- Un corte de red breve ya no borra la pantalla ni saca a la cajera de una venta a medias.
+- La barra del celular también se usa en Administración y Seguimiento, porque comparten la franja.
+- Prueba e2e nueva: `counter-sale.spec.ts`.
+- Desvío: «Compartir mi tienda» abre «Enlaces y QR» y solo sale a administración y encargados, que son quienes pueden abrirlo.
+- Desvío: «Por cobrar» cobra solo en efectivo, como antes. El QR se genera desde «Nueva venta».
+- Desvío: en el celular el título mide 20 px (18 en el diseño), y los íconos de Caja, Envíos y Seguimiento son los que ya usaba la franja.
+- Desvío: en «Más», «Cerrar sesión» va arriba, junto al nombre, para que un doble toque en «Más» no cierre la sesión.
+- Desvío: a 360 px, «Cancelar pedido» va encima de «Iniciar preparación», porque no caben juntos.
+
+### Notas de validación
+- 2026-12-28: APROBADO CON OBSERVACIONES, con 7 fallos corregidos y sin volver a pasar el validador: «Cerrar caja» y la venta en el celular, la barra de la cajera sin «En vivo», «Agotado» legible, y tiempos, pagos QR y contadores que no coincidían. También: categorías en el celular, «Cancelar pedido» con menos peso, «Por confirmar pago» en las fichas y el pedido más antiguo primero en «Por cobrar».
+- 2026-12-28, código: APROBADO CON OBSERVACIONES. Se corrigieron los 5 fallos: fotos cortadas, foco detrás de la venta y del detalle en el celular, foco en el aviso del cambio, etiqueta de atraso a 1280 px y tamaños de la venta en el celular. También el foco al buscar y el borde de los campos. Medido otra vez en el navegador, sin volver a pasar el validador.

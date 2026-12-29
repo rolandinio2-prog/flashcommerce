@@ -227,6 +227,8 @@ export interface OpsOrderRow {
   order_origin: OrderOrigin;
   currency: string;
   total: string;
+  delivery_fee: string;
+  discount_total: string;
 
   // =======================================================
   // FULFILLMENT PARA KDS

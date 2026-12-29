@@ -50,6 +50,8 @@ export class OpsOrderQueryService {
           o.order_origin,
           o.currency,
           o.total::text,
+          o.delivery_fee::text,
+          o.discount_total::text,
 
           -- ===============================================
           -- FULFILLMENT
@@ -140,7 +142,14 @@ export class OpsOrderQueryService {
                 oi.unit_price,
 
                 'lineTotal',
-                oi.line_total
+                oi.line_total,
+
+                -- T7: the photo and the size, to find the right garment.
+                'imageUrl',
+                coalesce(op.image_url, parent.image_url),
+
+                'variant',
+                op.presentation_label
               )
               order by oi.created_at
             )
@@ -172,6 +181,14 @@ export class OpsOrderQueryService {
         left join public.order_items oi
           on oi.tenant_id = o.tenant_id
          and oi.order_id = o.id
+
+        left join public.products op
+          on op.tenant_id = oi.tenant_id
+         and op.id = oi.product_id
+
+        left join public.products parent
+          on parent.tenant_id = op.tenant_id
+         and parent.id = op.presentation_parent_id
 
         left join lateral (
           select
@@ -288,6 +305,8 @@ export class OpsOrderQueryService {
           o.order_origin,
           o.currency,
           o.total,
+          o.delivery_fee,
+          o.discount_total,
 
           o.scheduled_for,
           o.customer_name,
@@ -349,6 +368,8 @@ export class OpsOrderQueryService {
         currency: order.currency,
 
         total: Number(order.total),
+        deliveryFee: Number(order.delivery_fee),
+        discountTotal: Number(order.discount_total),
 
         // ===================================================
         // FULFILLMENT PARA KDS

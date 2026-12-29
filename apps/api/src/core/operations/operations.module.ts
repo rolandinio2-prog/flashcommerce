@@ -35,12 +35,37 @@ export class OperationsCapabilitiesController {
       'select paid_until::text from public.tenant_subscriptions where tenant_id=$1::uuid',
       [request.staff.tenantId],
     );
+    // T7: how the business and the branch are called, for the header of Ops.
+    const names = await this.db.query<{
+      name: string;
+      branch_name: string;
+      logo_image_id: string | null;
+      brand_color: string | null;
+    }>(
+      `select t.name, b.name as branch_name, tb.logo_image_id::text, tb.brand_color
+         from public.tenants t
+         join public.branches b on b.tenant_id = t.id and b.id = $2::uuid
+         left join public.tenant_branding tb on tb.tenant_id = t.id
+        where t.id = $1::uuid`,
+      [request.staff.tenantId, request.staff.branchId],
+    );
+    const store = names.rows[0];
     const paidUntil = sub.rows[0]?.paid_until;
     const status = paidUntil ? subscriptionState(paidUntil, todayIn()) : null;
     return {
       version: 'operations.access.v1',
       tenantCode: request.staff.tenantCode,
       branchCode: request.staff.branchCode,
+      store: store
+        ? {
+            name: store.name,
+            branchName: store.branch_name,
+            logoUrl: store.logo_image_id
+              ? `/api/v1/catalog/images/${store.logo_image_id}`
+              : null,
+            brandColor: store.brand_color,
+          }
+        : null,
       ...getOperationsCapabilities(request.staff.role),
       products: products.rows.map((r) => r.product),
       // P5: services the business offers, so Ops hides Mesas and Reservas for shops.

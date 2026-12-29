@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { apiRequest, getCashSummary, reconcileCashSummaryOrder, type CashSummary } from '../../../../lib/flash-api';
 import { formatMoney } from '../../../../lib/money';
 import OpsCajaCloseDialog, { type ClosingPreview } from './ops-caja-close-dialog';
+import { NavIcon } from './ops-strip';
 import s from './ops-w2.module.css';
 
 /** Bolivia's calendar day, the one the cash summary and the daily closing use. */
@@ -25,7 +26,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
  * R1: the tabs stay under the title in the three sections; «Ventas» has its own figures.
  * Desvío: no change fund or movement list; the API does not keep them (design/web/PLAN.md, W2b).
  */
-export default function OpsCajaSummary({ tabs, showFigures, revision, canReconcile, onChanged }: { tabs: ReactNode; showFigures: boolean; revision: number; canReconcile: boolean; onChanged: () => void }) {
+export default function OpsCajaSummary({ title, tabs, showFigures, revision, canReconcile, onChanged }: { /** The title of the page, with the day under it. */ title: (detail: string) => ReactNode; tabs: ReactNode; showFigures: boolean; revision: number; canReconcile: boolean; onChanged: () => void }) {
   const [date] = useState(cajaToday);
   const [summary, setSummary] = useState<CashSummary | null>(null);
   const [closing, setClosing] = useState<ClosingPreview | null>(null);
@@ -69,8 +70,7 @@ export default function OpsCajaSummary({ tabs, showFigures, revision, canReconci
   return <>
     <div className={s.cajaHead}>
       <div>
-        <h1 className={s.title}>Caja</h1>
-        <p className={s.subtitle}>Hoy, {longDate()}.</p>
+        {title(`Hoy, ${longDate()}.`)}
         {closed && <p className={s.closedNote}>Cerraste la caja a las {closedAt}.</p>}
       </div>
       {closing && !closed && <button type="button" className={s.secondaryButton} disabled={!closing.canClose} onClick={() => setCloseOpen(true)}>Cerrar caja</button>}
@@ -82,7 +82,7 @@ export default function OpsCajaSummary({ tabs, showFigures, revision, canReconci
       <div className={s.figure}>
         <span className={s.figureLabel}>Efectivo esperado</span>
         <strong className={s.figureAmount}>{formatMoney(Number(closing?.expectedCash ?? cash.amount), 'BOB')}</strong>
-        <span className={s.figureDetail}>Cobros en efectivo de hoy</span>
+        <span className={s.figureDetail}>{plural(cash.count, 'venta', 'ventas')}</span>
       </div>
       <div className={s.figure}>
         <span className={s.figureLabel}>Cobrado con QR</span>
@@ -97,7 +97,7 @@ export default function OpsCajaSummary({ tabs, showFigures, revision, canReconci
       {review > 0 && <button type="button" className={s.figure} data-warn="true" aria-expanded={showReview} onClick={() => setShowReview(value => !value)}>
         <span className={s.figureLabel}>Por revisar</span>
         <strong className={s.figureAmount}>{review}</strong>
-        <span className={s.figureDetail}>{review === 1 ? 'Un QR sin confirmar' : `${review} QR sin confirmar`}</span>
+        <span className={s.figureDetail}>{review === 1 ? 'Un QR sin confirmar' : `${review} QR sin confirmar`}<NavIcon name="chevron" size={14} /></span>
       </button>}
     </div>}
     {message && <p role="status" className={s.subtitle}>{message}</p>}

@@ -1,7 +1,7 @@
 "use client";
 
 import type { OfferedService, OperationsCapabilities, StaffSessionUser } from "../../../../lib/flash-api";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { assistantAvailable, messagesOps } from "../../../../lib/assistant-api";
 import s from "./ops-w2.module.css";
@@ -34,6 +34,22 @@ const NAV_ICON_PATHS: Record<string, string[]> = {
   qr: ["M3 3h7v7H3z", "M14 3h7v7h-7z", "M3 14h7v7H3z", "M14 14h3v3h-3z", "M20 14v.01", "M14 20h.01", "M20 20h1v1"],
   clock: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M12 6v6l4 2"],
   chat: ["M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.8A8.5 8.5 0 1 1 21 11.5z"],
+  timer: ["M10 2h4", "M12 14l3-3", "M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"],
+  bag: ["M4 6h16a1 1 0 0 1 1 1v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a1 1 0 0 1 1-1z", "M3 9l3-6h12l3 6", "M16 12a4 4 0 0 1-8 0"],
+  bike: ["M18.5 21a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z", "M5.5 21a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z", "M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2z", "M12 17.5V14l-3-3 4-3 2 3h2"],
+  package: ["M21 8v8a2 2 0 0 1-1 1.7l-7 4a2 2 0 0 1-2 0l-7-4A2 2 0 0 1 3 16V8a2 2 0 0 1 1-1.7l7-4a2 2 0 0 1 2 0l7 4A2 2 0 0 1 21 8z", "M3.3 7L12 12l8.7-5", "M12 22V12", "M7.5 4.3l9 5.1"],
+  phone: ["M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"],
+  check: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M9 12l2 2 4-4"],
+  alert: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M12 8v4", "M12 16h.01"],
+  chevron: ["M9 18l6-6-6-6"],
+  back: ["M12 19l-7-7 7-7", "M19 12H5"],
+  filter: ["M21 4h-7", "M10 4H3", "M21 12h-9", "M8 12H3", "M21 20h-5", "M12 20H3", "M14 2v4", "M8 10v4", "M16 18v4"],
+  menu: ["M4 6h16", "M4 12h16", "M4 18h16"],
+  plus: ["M5 12h14", "M12 5v14"],
+  minus: ["M5 12h14"],
+  x: ["M18 6 6 18", "M6 6l12 12"],
+  loader: ["M21 12a9 9 0 1 1-6.2-8.6"],
+  logout: ["M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", "M16 17l5-5-5-5", "M21 12H9"],
   search: ["M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z", "M21 21l-4.3-4.3"],
 };
 
@@ -47,6 +63,24 @@ export function NavIcon({ name, size = 20 }: { name: string; size?: number }) {
 
 function initials(text: string) {
   return text.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ ]/g, " ").trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "FP";
+}
+
+/** The logo of the business, or its initials on its colour. */
+export function StoreMark({ store, tenantCode }: { store: OperationsCapabilities["store"]; tenantCode: string }) {
+  // eslint-disable-next-line @next/next/no-img-element -- served by the API with its own size and cache
+  if (store?.logoUrl) return <img className={s.logo} src={store.logoUrl} alt="" />;
+  return <span className={s.logo} style={store?.brandColor ? { background: store.brandColor } : undefined} aria-hidden="true">{initials(store?.name ?? tenantCode)}</span>;
+}
+
+/** Title of a page of Ops; on a phone it is a bar with the logo and the name of the store. */
+export function PageTitle({ title, detail, store, tenantCode, branchCode }: { title: string; detail: string; store: OperationsCapabilities["store"]; tenantCode: string; branchCode: string }) {
+  return <div className={s.pageTitle}>
+    <span className={s.phoneOnly}><StoreMark store={store} tenantCode={tenantCode} /></span>
+    <div>
+      <h1 className={s.title}>{title}</h1>
+      <p className={s.subtitle}><span className={s.wideOnly}>{detail}</span><span className={s.phoneOnly}>{store?.name ?? tenantCode}, {store?.branchName ?? branchCode}</span></p>
+    </div>
+  </div>;
 }
 
 /**
@@ -68,6 +102,9 @@ export default function OpsStrip({ tenantCode, branchCode, operator, capabilitie
   const canReply = capabilities?.permissions.includes("messages.reply") ?? false;
   const [chatOn, setChatOn] = useState(false);
   const [unreadMessages, setUnreadMessages] = useState(0);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const more = useRef<HTMLDialogElement>(null);
+  useEffect(() => { if (moreOpen) more.current?.showModal(); }, [moreOpen]);
   useEffect(() => {
     if (!canReply) return;
     const ctrl = new AbortController();
@@ -76,68 +113,53 @@ export default function OpsStrip({ tenantCode, branchCode, operator, capabilitie
     const t = window.setInterval(() => void poll(), 20_000);
     return () => { ctrl.abort(); window.clearInterval(t); };
   }, [canReply]);
+  const store = capabilities?.store;
+  const sections = [
+    { tab: "ORDERS" as const, label: "Pedidos", icon: "orders", show: true, count: ordersCount },
+    { tab: "CASH" as const, label: "Caja", icon: "cash", show: capabilities?.permissions.includes("payments.read") ?? false },
+    { tab: "TABLES" as const, label: "Mesas", icon: "tables", show: (capabilities?.permissions.includes("tables.read") ?? false) && offers(capabilities, "DINE_IN") },
+    { tab: "RESERVATIONS" as const, label: "Reservas", icon: "calendar", show: (capabilities?.permissions.includes("reservations.read") ?? false) && offers(capabilities, "RESERVATIONS") },
+    { tab: "COURIER" as const, label: "Envíos", icon: "truck", show: (capabilities?.permissions.includes("courier.read") ?? false) && (capabilities?.products?.includes("DELIVERY") ?? true) },
+    { tab: "FLEET" as const, label: "Flota", icon: "radar", show: (operator.role === "ADMIN" || operator.role === "MANAGER") && (capabilities?.permissions.includes("delivery.read") ?? false) && (capabilities?.products?.includes("DELIVERY") ?? false) },
+    { tab: "LIVE" as const, label: "En vivo", icon: "live", show: (capabilities?.permissions.includes("live.manage") ?? false) && (capabilities?.products?.includes("LIVE") ?? false) },
+    { tab: "MESSAGES" as const, label: "Mensajes", icon: "chat", show: chatOn && (capabilities?.permissions.includes("messages.reply") ?? false), count: unreadMessages },
+    { tab: "VIDEOS" as const, label: "Videos", icon: "video", show: (capabilities?.permissions.includes("videos.manage") ?? false) && (capabilities?.products?.includes("COMMERCE") ?? true) },
+  ].filter((item) => item.show);
+  // The phone bar holds three sections: selling live comes before the shipments of the store.
+  const third = sections.find((item) => item.tab === "LIVE") ?? sections.find((item) => item.tab !== "ORDERS" && item.tab !== "CASH");
+  const bar = sections.filter((item) => item.tab === "ORDERS" || item.tab === "CASH" || item === third);
+  const rest = sections.filter((item) => !bar.includes(item));
+  const showTracking = (operator.role === "ADMIN" || operator.role === "MANAGER" || operator.role === "CASHIER") && (hasDrivers || offers(capabilities, "DELIVERY"));
+  // A MANAGER only handles FastPay drivers in Administración.
+  const showAdmin = operator.role === "ADMIN" || (operator.role === "MANAGER" && hasDrivers);
+  const showLinks = operator.role === "ADMIN" || operator.role === "MANAGER";
+  const restUnread = rest.some((item) => item.tab === "MESSAGES" && item.count);
+  const go = (tab: OpsTab, className: string, label: string, inner: ReactNode) => onSelect
+    ? <button key={tab} type="button" aria-label={label} aria-current={active === tab ? "page" : undefined} onClick={() => { setMoreOpen(false); onSelect(tab); }} className={className}>{inner}</button>
+    : <a key={tab} href={tab === "ORDERS" ? "/ops" : `/ops?tab=${tab}`} aria-label={label} className={className}>{inner}</a>;
+  const spoken = (item: (typeof sections)[number]) => item.count ? `${item.label}, ${item.count} activos` : item.label;
+  const row = (icon: string, label: string, count?: number) => <><span className={s.navIcon}><NavIcon name={icon} />{label}</span>{count ? <span className={s.count} aria-hidden="true">{count}</span> : null}</>;
   return (
+    <>
     <aside className={s.franja} aria-label="Operaciones">
       <div className={s.brand}>
-        <span className={s.logo} aria-hidden="true">{initials(tenantCode)}</span>
+        <StoreMark store={store} tenantCode={tenantCode} />
         <div>
-          <p className={s.brandName}>{tenantCode}</p>
-          <p className={s.brandBranch}>Sucursal {branchCode}</p>
+          <p className={s.brandName}>{store?.branchName ?? branchCode}</p>
+          <p className={s.brandBranch}>{store?.name ?? tenantCode}</p>
         </div>
       </div>
 
       <nav className={s.nav} aria-label="Secciones">
-        {[
-          { tab: "ORDERS" as const, label: "Pedidos", icon: "orders", show: true, count: ordersCount },
-          { tab: "CASH" as const, label: "Caja", icon: "cash", show: capabilities?.permissions.includes("payments.read") ?? false },
-          { tab: "TABLES" as const, label: "Mesas", icon: "tables", show: (capabilities?.permissions.includes("tables.read") ?? false) && offers(capabilities, "DINE_IN") },
-          { tab: "RESERVATIONS" as const, label: "Reservas", icon: "calendar", show: (capabilities?.permissions.includes("reservations.read") ?? false) && offers(capabilities, "RESERVATIONS") },
-          { tab: "COURIER" as const, label: "Envíos", icon: "truck", show: (capabilities?.permissions.includes("courier.read") ?? false) && (capabilities?.products?.includes("DELIVERY") ?? true) },
-          { tab: "FLEET" as const, label: "Flota", icon: "radar", show: (operator.role === "ADMIN" || operator.role === "MANAGER") && (capabilities?.permissions.includes("delivery.read") ?? false) && (capabilities?.products?.includes("DELIVERY") ?? false) },
-          { tab: "LIVE" as const, label: "En vivo", icon: "live", show: (capabilities?.permissions.includes("live.manage") ?? false) && (capabilities?.products?.includes("LIVE") ?? false) },
-          { tab: "MESSAGES" as const, label: "Mensajes", icon: "chat", show: chatOn && (capabilities?.permissions.includes("messages.reply") ?? false), count: unreadMessages },
-          { tab: "VIDEOS" as const, label: "Videos", icon: "video", show: (capabilities?.permissions.includes("videos.manage") ?? false) && (capabilities?.products?.includes("COMMERCE") ?? true) },
-        ].filter((item) => item.show).map((item) => {
-          const inner = (
-            <>
-              <span className={s.navIcon}><NavIcon name={item.icon} />{item.label}</span>
-              {item.count ? <span className={s.count} aria-hidden="true">{item.count}</span> : null}
-            </>
-          );
-          const label = item.count ? `${item.label}, ${item.count} activos` : item.label;
-          return onSelect ? (
-            <button key={item.tab} type="button" aria-label={label} aria-current={active === item.tab ? "page" : undefined} onClick={() => onSelect(item.tab)} className={s.navItem}>
-              {inner}
-            </button>
-          ) : (
-            <a key={item.tab} href={item.tab === "ORDERS" ? "/ops" : `/ops?tab=${item.tab}`} aria-label={label} className={s.navItem}>
-              {inner}
-            </a>
-          );
-        })}
+        {sections.map((item) => go(item.tab, s.navItem, spoken(item), row(item.icon, item.label, item.count)))}
       </nav>
 
       <nav className={s.navSecondary} aria-label="Otras páginas">
-        {(operator.role === "ADMIN" || operator.role === "MANAGER" || operator.role === "CASHIER") && (hasDrivers || offers(capabilities, "DELIVERY")) && (
-          <a href="/tracking" aria-current={active === "TRACKING" ? "page" : undefined} className={s.navItem}><span className={s.navIcon}><NavIcon name="map" />Seguimiento</span></a>
-        )}
-        {/* A MANAGER only handles FastPay drivers in Administración. */}
-        {(operator.role === "ADMIN" || (operator.role === "MANAGER" && hasDrivers)) && (
-          <a href="/admin" aria-current={active === "ADMIN" ? "page" : undefined} className={s.navItem}><span className={s.navIcon}><NavIcon name="settings" />Administración</span></a>
-        )}
+        {showTracking && <a href="/tracking" aria-current={active === "TRACKING" ? "page" : undefined} className={s.navItem}>{row("map", "Seguimiento")}</a>}
+        {showAdmin && <a href="/admin" aria-current={active === "ADMIN" ? "page" : undefined} className={s.navItem}>{row("settings", "Administración")}</a>}
       </nav>
 
-      {(operator.role === "ADMIN" || operator.role === "MANAGER") && (
-        <div className={s.navFoot}>
-          {onSelect ? (
-            <button type="button" aria-current={active === "LINKS" ? "page" : undefined} onClick={() => onSelect("LINKS")} className={s.navItem}>
-              <span className={s.navIcon}><NavIcon name="qr" />Enlaces y QR</span>
-            </button>
-          ) : (
-            <a href="/ops?tab=LINKS" className={s.navItem}><span className={s.navIcon}><NavIcon name="qr" />Enlaces y QR</span></a>
-          )}
-        </div>
-      )}
+      {showLinks && <div className={s.navFoot}>{go("LINKS", s.navItem, "Enlaces y QR", row("qr", "Enlaces y QR"))}</div>}
 
       <div className={s.user}>
         <div>
@@ -145,9 +167,26 @@ export default function OpsStrip({ tenantCode, branchCode, operator, capabilitie
           <p className={s.userRole}>{ROLE_LABELS[operator.role] ?? operator.role}</p>
         </div>
         <button type="button" onClick={onLogout} className={s.logout} aria-label="Cerrar sesión" title="Cerrar sesión">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+          <NavIcon name="logout" />
         </button>
       </div>
     </aside>
+    {/* T7: on a phone, the three sections of every day and «Más» for the rest. */}
+    <nav className={s.bar} aria-label="Secciones">
+      {bar.map((item) => go(item.tab, s.barItem, spoken(item), <><NavIcon name={item.icon} size={22} /><span>{item.label}{item.count ? `, ${item.count}` : ""}</span></>))}
+      <button type="button" className={s.barItem} aria-haspopup="dialog" aria-expanded={moreOpen} data-current={active !== "ORDERS" && !bar.some((item) => item.tab === active) || undefined} onClick={() => setMoreOpen(true)}>
+        <NavIcon name="menu" size={22} /><span>Más{restUnread ? `, ${unreadMessages}` : ""}</span>
+      </button>
+    </nav>
+    {moreOpen && <dialog ref={more} className={s.moreSheet} aria-label="Más secciones" onClose={() => setMoreOpen(false)} onMouseDown={(event) => { if (event.target === event.currentTarget) more.current?.close(); }}>
+      <div className={s.moreHead}><div><p className={s.userName}>{operator.displayName}</p><p className={s.userRole}>{ROLE_LABELS[operator.role] ?? operator.role}</p></div>
+        <button type="button" className={s.moreLogout} onClick={onLogout}>Cerrar sesión</button>
+        <button type="button" className={s.panelClose} aria-label="Cerrar" onClick={() => more.current?.close()}><NavIcon name="x" /></button></div>
+      {rest.map((item) => go(item.tab, s.navItem, spoken(item), row(item.icon, item.label, item.count)))}
+      {showTracking && <a href="/tracking" className={s.navItem} aria-current={active === "TRACKING" ? "page" : undefined}>{row("map", "Seguimiento")}</a>}
+      {showAdmin && <a href="/admin" className={s.navItem} aria-current={active === "ADMIN" ? "page" : undefined}>{row("settings", "Administración")}</a>}
+      {showLinks && go("LINKS", s.navItem, "Enlaces y QR", row("qr", "Enlaces y QR"))}
+    </dialog>}
+    </>
   );
 }

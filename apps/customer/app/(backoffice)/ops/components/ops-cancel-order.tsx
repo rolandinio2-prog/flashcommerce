@@ -40,7 +40,7 @@ export default function OpsCancelOrder({ order, canRefund, disabled, onCancelled
     }
   }
 
-  if (!asking) return <>{children}<button ref={open} type="button" className={s.open} disabled={disabled} onClick={() => setAsking(true)}>Cancelar pedido</button></>;
+  if (!asking) return <><button ref={open} type="button" className={s.open} disabled={disabled} onClick={() => setAsking(true)}>Cancelar pedido</button>{children}</>;
   return (
     <div className={s.confirm} role="group" aria-labelledby="cancel-order-title" aria-describedby="cancel-order-text">
       <p id="cancel-order-title" className={s.title}>¿Cancelar el pedido #{order.orderNumber}?</p>
