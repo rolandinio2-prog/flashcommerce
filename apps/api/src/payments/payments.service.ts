@@ -106,7 +106,7 @@ export class PaymentsService {
   async createQrPayment(trackingToken: string, customerPhoneInput?: unknown) {
     const configuredProvider = this.getPaymentProvider();
 
-    const expiresAt = new Date(Date.now() + this.getQrTtlSeconds() * 1000);
+    let expiresAt = new Date(Date.now() + this.getQrTtlSeconds() * 1000);
 
     const prepared = await this.databaseService.withTransaction(
       async (client): Promise<PreparedQrPayment> => {
@@ -258,6 +258,20 @@ export class PaymentsService {
         }
 
         await prepareContact(configuredProvider.name);
+
+        // The QR of a live hold never outlives the hold: after its deadline the order is cancelled.
+        const hold = await client.query<{ deadline: Date }>(
+          "select deadline from public.live_hold_orders where order_id = $1::uuid and status = 'HELD'",
+          [order.id],
+        );
+        if (hold.rows[0]) {
+          const deadline = new Date(hold.rows[0].deadline);
+          if (deadline.getTime() <= Date.now())
+            throw new ConflictException(
+              'Se venció el tiempo de tu apartado. Vuelve a apartar la prenda.',
+            );
+          if (deadline < expiresAt) expiresAt = deadline;
+        }
 
         const attemptResult = await client.query<{
           attempt_number: number;

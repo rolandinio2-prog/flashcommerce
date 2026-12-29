@@ -13,6 +13,7 @@ import type { PoolClient } from 'pg';
 import { reserveOrderStock } from '../commerce/order/stock-reservation';
 import { DatabaseService } from '../core/database/database.service';
 import type { StaffSessionPrincipal } from '../core/staff/staff.types';
+import { hasOpenQr } from '../payments/open-qr';
 
 type Staff = Pick<StaffSessionPrincipal, 'tenantId' | 'branchId' | 'userId'>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -105,7 +106,7 @@ export class LiveHoldsService
     await this.running;
   }
 
-  /** Marks paid holds and cancels unpaid ones past their deadline. Idempotent. */
+  /** Marks paid holds and cancels unpaid ones past their deadline, once their QR can no longer be paid. Idempotent. */
   tick() {
     if (this.stopped) return Promise.resolve();
     if (this.running) return this.running;
@@ -123,7 +124,7 @@ export class LiveHoldsService
   private async settle() {
     await this.db.query(
       `update public.live_hold_orders h set status='PAID', updated_at=now() from public.orders o
-        where h.status in ('HELD','EXPIRED') and o.tenant_id=h.tenant_id and o.id=h.order_id and o.payment_status='PAID'`,
+        where h.status in ('HELD','EXPIRED') and o.tenant_id=h.tenant_id and o.id=h.order_id and o.payment_status='PAID' and o.status<>'CANCELLED'`,
     );
     await this.db.withTransaction(async (c) => {
       const due = await c.query<{ order_id: string; tenant_id: string }>(
@@ -131,6 +132,20 @@ export class LiveHoldsService
           where status='HELD' and deadline <= clock_timestamp() order by deadline limit 50 for update skip locked`,
       );
       for (const h of due.rows) {
+        // `createQrPayment` locks the order too, so no QR appears between the check and the cancellation.
+        await c.query(
+          'select 1 from public.orders where tenant_id=$1::uuid and id=$2::uuid for update',
+          [h.tenant_id, h.order_id],
+        );
+        if (await hasOpenQr(c, h.order_id)) {
+          // Someone may be paying right now: the units wait with the order.
+          await c.query(
+            `update public.stock_reservations set expires_at=greatest(expires_at, now() + interval '2 minutes')
+              where tenant_id=$1::uuid and order_id=$2::uuid and status='HELD'`,
+            [h.tenant_id, h.order_id],
+          );
+          continue;
+        }
         const o = await c.query(
           `update public.orders set status='CANCELLED', updated_at=now()
             where tenant_id=$1::uuid and id=$2::uuid and status='PENDING' and payment_status is distinct from 'PAID'`,

@@ -37,6 +37,11 @@ export const OPERATIONS_POLICY = {
   'delivery.read': { module: 'delivery', roles: CASH },
   'delivery.assign': { module: 'delivery', roles: CASH },
   'delivery.monitor': { module: 'delivery', roles: CASH },
+  // Unlock a delivery code and close a delivery as returned (it cancels its orders).
+  'delivery.recover': {
+    module: 'delivery',
+    roles: ['ADMIN', 'MANAGER'] as readonly StaffRole[],
+  },
   'courier.read': { module: 'delivery', roles: CASH },
   'courier.create': { module: 'delivery', roles: CASH },
   'courier.cash': { module: 'delivery', roles: CASH },

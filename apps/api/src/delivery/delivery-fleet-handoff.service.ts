@@ -35,6 +35,11 @@ export const FLEET_HANDOFF_CANDIDATES_SQL = `
    where d.status in ('CREATED', 'WAITING_ASSIGNMENT') and d.carrier in ('FASTPAY', 'STORE') and d.store_sent_at is null
      and d.fleet_delivery_id is null and d.source_delivery_id is null and d.fleet_handoff_error is null
      and o.order_type = 'DELIVERY' and o.status = 'READY'
+     -- Every order of the delivery leaves together.
+     and not exists (select 1 from public.delivery_order_memberships m
+                       join public.orders mo on mo.tenant_id = m.tenant_id and mo.id = m.order_id
+                      where m.tenant_id = d.tenant_id and m.delivery_id = d.id
+                        and (m.membership_status = 'PENDING' or (m.membership_status = 'ACTIVE' and mo.status <> 'READY')))
      -- Paid with QR, or cash on delivery that the fleet's driver collects (E5).
      and ((d.collect_amount = 0 and o.payment_status = 'PAID')
           or (d.collect_amount > 0 and o.payment_status = 'AWAITING_CONFIRMATION'
