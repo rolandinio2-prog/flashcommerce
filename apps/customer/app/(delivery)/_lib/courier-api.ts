@@ -228,7 +228,7 @@ export const courierApi = {
   cashSummary: () => apiRequest<{ currency: string; drivers: DriverCash[] }>(`${BASE}/cash`),
   driverCash: (driverId: string) => apiRequest<DriverCashPending>(`${BASE}/cash/drivers/${encodeURIComponent(driverId)}`),
   listRemittances: () => apiRequest<{ remittances: CashRemittance[] }>(`${BASE}/cash/remittances`),
-  remit: (input: { driverId: string; receivedAmount: number; notes?: string }) =>
+  remit: (input: { driverId: string; expectedAmount: number; receivedAmount: number; notes?: string }) =>
     apiRequest<{ id: string; expectedAmount: number; receivedAmount: number; differenceAmount: number }>(
       `${BASE}/cash/remittances`,
       json("POST", input),

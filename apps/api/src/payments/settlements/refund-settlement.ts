@@ -44,7 +44,10 @@ export async function refundOpenRows(
   cutDate: string,
 ): Promise<RefundCutRow[]> {
   const r = await c.query<Record<string, string>>(
-    `${SELECT} where f.payout_item_id is null and f.refund_date <= $1::date order by t.name, o.order_number`,
+    `${SELECT} where f.payout_item_id is null and f.refund_date <= $1::date
+       -- A return practised while the store was in test mode never moves money, even if the store is real now.
+       and exists (select 1 from public.tenant_ledger_entries e where e.order_id=f.order_id and e.kind='SALE')
+      order by t.name, o.order_number`,
     [cutDate],
   );
   return r.rows.map((x) => map(x, 'READY'));

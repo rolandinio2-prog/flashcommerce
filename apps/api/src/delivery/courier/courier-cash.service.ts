@@ -20,6 +20,8 @@ const cents = (n: number) => Math.round(n * 100) / 100;
 export interface CashRemittanceInput {
   driverId?: unknown;
   receivedAmount?: unknown;
+  /** What the cashier saw as expected; only compared, never saved. */
+  expectedAmount?: unknown;
   notes?: unknown;
 }
 
@@ -144,6 +146,11 @@ export class CourierCashService {
     )
       throw new BadRequestException('receivedAmount no es válido.');
     const received = cents(raw);
+    const seen = input?.expectedAmount;
+    if (typeof seen !== 'number' || !Number.isFinite(seen))
+      throw new BadRequestException(
+        'Recarga la página para recibir el efectivo.',
+      );
     const notes =
       typeof input?.notes === 'string' && input.notes.trim()
         ? input.notes.trim().slice(0, 500)
@@ -163,6 +170,11 @@ export class CourierCashService {
           'El conductor no tiene efectivo pendiente de rendir.',
         );
       const expected = cents(rows.reduce((s, r) => s + Number(r.amount), 0));
+      // The driver collected again (or handed cash in) while the cashier was counting.
+      if (expected !== cents(seen))
+        throw new ConflictException(
+          'El efectivo de este conductor cambió mientras lo contabas. Revisa el nuevo total y registra otra vez.',
+        );
       const settlement = await db.query<{ id: string; settled_at: string }>(
         `insert into public.delivery_cash_settlements (tenant_id, branch_id, driver_id, status, currency, expected_amount,
                 received_amount, difference_amount, idempotency_key, settled_at, notes, settled_by_staff_user_id)

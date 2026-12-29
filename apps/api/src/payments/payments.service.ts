@@ -430,6 +430,12 @@ export class PaymentsService {
 
       const completed = await this.databaseService.withTransaction(
         async (client) => {
+          // Order first, then payment: the same order as the callback, cash and expiry, so they never deadlock.
+          await client.query(
+            'select 1 from public.orders where id = $1::uuid for update',
+            [prepared.order.id],
+          );
+
           const paymentResult = await client.query<PaymentAttemptRow>(
             `
                   update public.order_payments

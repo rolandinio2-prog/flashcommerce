@@ -23,6 +23,12 @@ import {
 
 type Row = Record<string, unknown>;
 const n = (v: unknown) => Number(v ?? 0);
+/**
+ * Only money FastPay really holds: the order's sale is in the ledger. A test store (simulated payments) may
+ * still practise the return, but nothing of it enters the ledger or is ever transferred.
+ */
+const REFUNDABLE = `(exists (select 1 from public.tenant_ledger_entries e where e.order_id=o.id and e.kind='SALE')
+                 or exists (select 1 from public.tenants t where t.id=o.tenant_id and t.payment_test))`;
 const str = (v: unknown, max: number) =>
   typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, max) : '';
 
@@ -51,14 +57,13 @@ export class OrderRefundService {
            from public.orders o
           where o.tenant_id=$1::uuid and o.branch_id=$2::uuid and ($3::uuid is null or o.id=$3::uuid)
             and o.status <> 'CANCELLED'
+            and ${REFUNDABLE}
          union all
          select o.id, true, coalesce((select max(h.changed_at) from public.order_status_history h where h.order_id=o.id and h.status='CANCELLED'), o.updated_at)
            from public.orders o
           where o.tenant_id=$1::uuid and o.branch_id=$2::uuid and ($3::uuid is null or o.id=$3::uuid)
             and o.status = 'CANCELLED'
-            -- Only money FastPay really holds (a test store never enters the ledger).
-            and (exists (select 1 from public.tenant_ledger_entries e where e.order_id=o.id and e.kind='SALE')
-                 or exists (select 1 from public.tenants t where t.id=o.tenant_id and t.payment_test)))
+            and ${REFUNDABLE})
        select o.id::text, o.order_number::text, o.order_type, o.customer_name, o.customer_phone, o.delivery_address,
               o.subtotal::text, o.discount_total::text, o.delivery_fee::text, o.total::text, o.currency,
               d.done_at::text, ((d.done_at at time zone 'America/La_Paz')::date)::text as done_date,
@@ -234,10 +239,12 @@ export class OrderRefundService {
           staff.displayName,
         ],
       );
+      // No sale in the ledger (simulated payment), no return either: it would leave a real debt.
       await c.query(
         `insert into public.tenant_ledger_entries (tenant_id, order_id, kind, amount, sale_date, refund_id)
-         values ($1::uuid,$2::uuid,'REFUND',$3::numeric,$5::date,$6::uuid),
-                ($1::uuid,$2::uuid,'REFUND_FEE',$4::numeric,$5::date,$6::uuid)`,
+         select $1::uuid,$2::uuid,x.kind,x.amount,$5::date,$6::uuid
+           from (values ('REFUND',$3::numeric),('REFUND_FEE',$4::numeric)) x(kind,amount)
+          where exists (select 1 from public.tenant_ledger_entries e where e.order_id=$2::uuid and e.kind='SALE')`,
         [
           staff.tenantId,
           orderId,

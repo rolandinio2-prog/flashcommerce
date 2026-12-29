@@ -59,7 +59,7 @@ export function CashRemittances() {
     setBusy(true);
     setError(null);
     try {
-      const r = await courierApi.remit({ driverId: selected.driverId, receivedAmount: Number(received), notes: notes || undefined });
+      const r = await courierApi.remit({ driverId: selected.driverId, expectedAmount: selected.expectedAmount, receivedAmount: Number(received), notes: notes || undefined });
       setNotice(
         r.differenceAmount === 0
           ? `Rendición registrada: ${money(r.receivedAmount)}.`
@@ -69,6 +69,14 @@ export function CashRemittances() {
       setRevision((v) => v + 1);
     } catch (e) {
       setError(message(e));
+      // The driver may have collected again meanwhile: show the new total and keep what the cashier counted.
+      try {
+        const pending = await courierApi.driverCash(selected.driverId);
+        setSelected(pending.collections.length ? pending : null);
+        setRevision((v) => v + 1);
+      } catch {
+        // The first error is already on screen; the form stays as it was.
+      }
     } finally {
       setBusy(false);
     }

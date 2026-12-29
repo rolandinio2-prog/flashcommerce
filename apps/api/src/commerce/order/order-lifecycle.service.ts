@@ -128,7 +128,12 @@ export class OrderLifecycleService {
         );
       }
 
-      if (currentStatus === 'PENDING' && nextStatus === 'CANCELLED')
+      // CONFIRMED too: a live hold confirmed without payment can still have its QR open.
+      if (
+        nextStatus === 'CANCELLED' &&
+        (currentStatus === 'PENDING' ||
+          (currentStatus === 'CONFIRMED' && order.payment_status !== 'PAID'))
+      )
         await assertNoOpenQr(client, order.id);
 
       // In preparation only administration and management cancel, and only an order paid by QR:

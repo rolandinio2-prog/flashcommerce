@@ -134,10 +134,12 @@ test('courier COD: collection, driver remittance and netted client statement', a
     expect(summary.drivers.find((d) => d.driverId === driverId)).toMatchObject({ amount: 150, collections: 1 });
     const pending = (await (await request.get(api(`/cash/drivers/${driverId}`), { headers })).json()) as { expectedAmount: number };
     expect(pending.expectedAmount).toBe(150);
-    const remit = await request.post(api('/cash/remittances'), { headers, data: { driverId, receivedAmount: 140, notes: 'faltan 10' } });
+    // The total the cashier saw is no longer the driver's: nothing is recorded
+    expect((await request.post(api('/cash/remittances'), { headers, data: { driverId, expectedAmount: 100, receivedAmount: 100 } })).status()).toBe(409);
+    const remit = await request.post(api('/cash/remittances'), { headers, data: { driverId, expectedAmount: 150, receivedAmount: 140, notes: 'faltan 10' } });
     expect(remit.status(), await remit.text()).toBe(201);
     expect(await remit.json()).toMatchObject({ expectedAmount: 150, receivedAmount: 140, differenceAmount: -10, collections: 1 });
-    expect((await request.post(api('/cash/remittances'), { headers, data: { driverId, receivedAmount: 0 } })).status()).toBe(409); // nothing left
+    expect((await request.post(api('/cash/remittances'), { headers, data: { driverId, expectedAmount: 0, receivedAmount: 0 } })).status()).toBe(409); // nothing left
 
     // Netted client statement: collected 150 - fee 10 = 140 owed to the client
     const period = { from: boDate(-1), to: boDate(1) };

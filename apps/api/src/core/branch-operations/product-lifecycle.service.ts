@@ -317,7 +317,7 @@ export class ProductLifecycleService {
       `select
    (select count(distinct order_id)::int from public.order_items where tenant_id=$1::uuid and product_id=any($2::uuid[])) as orders,
    (select count(distinct cart_id)::int from public.cart_items where tenant_id=$1::uuid and product_id=any($2::uuid[])) as carts,
-   exists(select 1 from public.branch_products where tenant_id=$1::uuid and product_id=any($2::uuid[]) and branch_id<>$3::uuid) as other_branches`,
+   exists(select 1 from public.branch_products where tenant_id=$1::uuid and product_id=any($2::uuid[]) and branch_id<>$3::uuid and removed_at is null) as other_branches`,
       [p.tenantId, ids, p.branchId],
     );
     const references = refs.rows[0],
@@ -398,7 +398,8 @@ export class ProductLifecycleService {
         const ids = check.family.map((x) => x.id);
         // Restrictive foreign keys also protect against references committed after the check.
         await c.query(
-          'delete from public.branch_products where tenant_id=$1::uuid and branch_id=$2::uuid and product_id=any($3::uuid[])',
+          // Other branches only keep rows they already removed; those go too or the product could not be deleted.
+          'delete from public.branch_products where tenant_id=$1::uuid and (branch_id=$2::uuid or removed_at is not null) and product_id=any($3::uuid[])',
           [p.tenantId, p.branchId, ids],
         );
         await c.query(

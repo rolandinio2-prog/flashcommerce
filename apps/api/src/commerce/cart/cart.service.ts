@@ -149,7 +149,7 @@ export class CartService {
         `
         select p.name,p.sku,bp.price::text,bp.currency,bp.available_quantity,
           (p.garnish_parent_id is not null) as legacy_combination,
-          exists(select 1 from public.products child join public.branch_products cb on cb.tenant_id=child.tenant_id and cb.product_id=child.id and cb.branch_id=bp.branch_id where child.tenant_id=p.tenant_id and child.presentation_parent_id=p.id) as selection_required,
+          exists(select 1 from public.products child join public.branch_products cb on cb.tenant_id=child.tenant_id and cb.product_id=child.id and cb.branch_id=bp.branch_id and cb.removed_at is null where child.tenant_id=p.tenant_id and child.presentation_parent_id=p.id and child.active) as selection_required,
           exists(select 1 from public.product_categories rc where rc.tenant_id=p.tenant_id and rc.id=p.category_id and rc.requires_rice) as requires_rice
         from public.products p join public.branch_products bp on bp.tenant_id=p.tenant_id and bp.product_id=p.id
         where p.tenant_id=$1::uuid and bp.branch_id=$2::uuid and p.id=$3::uuid and p.active and bp.is_available

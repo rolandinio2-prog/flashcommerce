@@ -140,6 +140,8 @@ export class ProductStockService {
     }>(
       `select p.name, bp.available_quantity as stock,
               (select count(*)::int from public.products x
+                 join public.branch_products xb on xb.tenant_id=x.tenant_id and xb.product_id=x.id
+                  and xb.branch_id=bp.branch_id and xb.removed_at is null
                 where x.tenant_id=p.tenant_id and x.presentation_parent_id=p.id and x.active) as children
          from public.branch_products bp
          join public.products p on p.tenant_id=bp.tenant_id and p.id=bp.product_id
@@ -210,7 +212,7 @@ export class ProductStockService {
             ).rows.map((x) => x.id)
           : [id];
       const stock = await c.query<{ stock: number | null }>(
-        'select case when count(available_quantity)=0 then null else sum(available_quantity)::int end as stock from public.branch_products where tenant_id=$1::uuid and branch_id=$2::uuid and product_id=any($3::uuid[])',
+        'select case when count(available_quantity)=0 then null else sum(available_quantity)::int end as stock from public.branch_products where tenant_id=$1::uuid and branch_id=$2::uuid and product_id=any($3::uuid[]) and removed_at is null',
         [p.tenantId, p.branchId, ids],
       );
       const r = await c.query<MovementRow>(
