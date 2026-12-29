@@ -199,6 +199,7 @@ export class ProductVariantsService {
               bp.price::text,bp.available_quantity as stock,bp.is_available as available,bp.updated_at::text as updated
          from public.products p
          left join public.branch_products bp on bp.tenant_id=p.tenant_id and bp.product_id=p.id and bp.branch_id=$2::uuid
+                and bp.removed_at is null
         where p.tenant_id=$1::uuid and p.presentation_parent_id=$3::uuid
         order by p.presentation_sort_order, p.id`,
       [p.tenantId, p.branchId, id],
@@ -362,7 +363,7 @@ export class ProductVariantsService {
         `insert into public.branch_products(tenant_id,branch_id,product_id,price,currency,is_available,available_quantity)
            values($1::uuid,$2::uuid,$3::uuid,$4::numeric,$5,$7,$6)
            on conflict (tenant_id,branch_id,product_id) do update
-             set price=excluded.price,is_available=excluded.is_available,available_quantity=excluded.available_quantity,updated_at=clock_timestamp()`,
+             set price=excluded.price,is_available=excluded.is_available,available_quantity=excluded.available_quantity,removed_at=null,updated_at=clock_timestamp()`,
         [
           p.tenantId,
           p.branchId,
@@ -389,16 +390,23 @@ export class ProductVariantsService {
         );
       kept.add(childId);
     }
-    // Combinations left out disappear from the store; the product row stays for order history.
-    for (const x of all.filter((y) => y.size && y.active && !kept.has(y.id))) {
+    // Combinations left out disappear from this branch; the rows stay for order history. One that this branch
+    // never had (`available` null) belongs to another branch and is not touched.
+    for (const x of all.filter(
+      (y) => y.size && y.active && y.available !== null && !kept.has(y.id),
+    )) {
       await c.query(
-        `update public.products set active=false,updated_at=clock_timestamp() where tenant_id=$1::uuid and id=$2::uuid`,
-        [p.tenantId, x.id],
-      );
-      await c.query(
-        `update public.branch_products set is_available=false,available_quantity=0,updated_at=clock_timestamp()
+        `update public.branch_products set is_available=false,available_quantity=0,removed_at=clock_timestamp(),updated_at=clock_timestamp()
             where tenant_id=$1::uuid and branch_id=$2::uuid and product_id=$3::uuid`,
         [p.tenantId, p.branchId, x.id],
+      );
+      // The garment row is locked, so two branches cannot both think the other one still has it.
+      await c.query(
+        `update public.products set active=false,updated_at=clock_timestamp()
+          where tenant_id=$1::uuid and id=$2::uuid
+            and not exists (select 1 from public.branch_products bp
+                             where bp.tenant_id=$1::uuid and bp.product_id=$2::uuid and bp.removed_at is null)`,
+        [p.tenantId, x.id],
       );
     }
     await this.operations.audit(

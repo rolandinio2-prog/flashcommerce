@@ -347,7 +347,11 @@ export default function OrderTrackingModal() {
               ) : null}
             </div>
           )}</>}
-      attention={completedOrder.orderType==='DELIVERY' && deliveryLocation?.delivery.status==='ARRIVED' && (deliveryPod?.pod.status==='ACTIVE'||deliveryPodError) ? <>{completedOrder.orderType === "DELIVERY" &&
+      attention={completedOrder.replayed === "CHANGED" || completedOrder.orderType==='DELIVERY' && deliveryLocation?.delivery.status==='ARRIVED' && (deliveryPod?.pod.status==='ACTIVE'||deliveryPodError) ? <>{completedOrder.replayed === "CHANGED" && (
+            <p role="status" className={orderStyles.paymentNote}>
+              <strong>Este pedido ya se había creado.</strong> Tiene los datos de tu primer intento, no los últimos cambios. Revísalos en «Ver resumen» y, si algo no está bien, escribe a la tienda.
+            </p>
+          )}{completedOrder.orderType === "DELIVERY" &&
             deliveryLocation?.delivery.status === "ARRIVED" &&
             deliveryPod?.pod.status === "ACTIVE" && (
               <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4">

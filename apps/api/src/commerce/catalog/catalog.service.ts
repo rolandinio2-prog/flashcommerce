@@ -170,7 +170,7 @@ export class CatalogService {
           p.sku,
           false as has_garnishes,
           p.garnish_parent_id::text,p.garnish_label,p.garnish_image_url,p.garnish_sort_order,
-          exists(select 1 from public.products child join public.branch_products child_bp on child_bp.tenant_id=child.tenant_id and child_bp.product_id=child.id and child_bp.branch_id=bp.branch_id where child.tenant_id=p.tenant_id and child.presentation_parent_id=p.id and child.active) as has_presentations,
+          exists(select 1 from public.products child join public.branch_products child_bp on child_bp.tenant_id=child.tenant_id and child_bp.product_id=child.id and child_bp.branch_id=bp.branch_id and child_bp.removed_at is null where child.tenant_id=p.tenant_id and child.presentation_parent_id=p.id and child.active) as has_presentations,
           p.presentation_parent_id::text,
           p.presentation_label,
           p.presentation_sort_order,
@@ -220,6 +220,7 @@ export class CatalogService {
               and code = $2
             limit 1
           )
+          and bp.removed_at is null
           and p.active = true
           and c.active = true
 

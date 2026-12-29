@@ -264,7 +264,7 @@ export default function OpsTablesPanel({
         orders.filter(
           (order) =>
             order.orderType === 'DINE_IN' &&
-            !order.fulfillment.tableCode &&
+            !order.reservation &&
             !order.tableSession,
         ),
       [orders],
@@ -290,6 +290,12 @@ export default function OpsTablesPanel({
 
       return Array.from(groups.entries());
     }, [tables]);
+
+  // The table picked for the order or, until then, the one the customer asked for on the web.
+  const tableFor = (order: OperationalOrder) =>
+    selectedTableByOrder[order.id] ??
+    tables.find((table) => table.code === order.fulfillment.tableCode)?.id ??
+    '';
 
   async function refreshAll() {
     await Promise.all([
@@ -563,8 +569,7 @@ export default function OpsTablesPanel({
   function requestAssignOrder(
     order: OperationalOrder,
   ) {
-    const tableId =
-      selectedTableByOrder[order.id];
+    const tableId = tableFor(order);
 
     if (!tableId) {
       setError(
@@ -708,7 +713,7 @@ export default function OpsTablesPanel({
               Pedidos sin mesa
             </h2>
             <p className="mt-1 text-sm text-zinc-500">
-              Asigna aquí los pedidos de consumo en local que continuaron sin seleccionar mesa.
+              Asigna una mesa a los pedidos para comer en el local. Si el cliente pidió una, ya sale elegida.
             </p>
           </div>
 
@@ -736,14 +741,12 @@ export default function OpsTablesPanel({
                     <p className="text-sm text-zinc-500">
                       {getStatusLabel(order.status)} · {order.currency} {order.total.toFixed(2)}
                     </p>
+                    {order.fulfillment.tableCode && <p className="text-sm text-zinc-500">El cliente pidió la mesa {order.fulfillment.tableCode}.</p>}
                   </div>
 
                   <select
-                    value={
-                      selectedTableByOrder[
-                        order.id
-                      ] ?? ''
-                    }
+                    aria-label={`Mesa del pedido #${order.orderNumber}`}
+                    value={tableFor(order)}
                     onChange={(event) =>
                       setSelectedTableByOrder(
                         (current) => ({
@@ -775,9 +778,7 @@ export default function OpsTablesPanel({
                     type="button"
                     disabled={
                       busyAction !== null ||
-                      !selectedTableByOrder[
-                        order.id
-                      ]
+                      !tableFor(order)
                     }
                     onClick={() =>
                       requestAssignOrder(order)

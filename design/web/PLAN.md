@@ -1247,3 +1247,13 @@ En la rama `fix/access-medium-findings`. Sin migración ni pantallas nuevas.
 - Conectar YouTube solo termina en la misma sesión que lo pidió. Si no coincide, Ops lo dice y pide volver a conectar.
 - Cambiar la contraseña (personal y repartidores) pide la actual, salvo al reemplazar una temporal, que es lo único que ofrecen las pantallas hoy. Los intentos fallidos cuentan junto con los del ingreso.
 - Restablecer o cambiar la contraseña, recuperar al administrador y desactivar a una persona cierran sus sesiones en todas las sucursales.
+
+## Arreglos medios de la revisión de pedidos
+
+En la rama `fix/order-medium-findings`. Migración `20261231003800_branch_product_removed_v1.sql`.
+
+- Un pedido confirmado dos veces con el mismo carrito (respuesta perdida, doble toque) devuelve el pedido que ya se creó, durante 15 minutos. Desvío: si los datos cambiaron, la confirmación avisa «Este pedido ya se había creado.». Guardar el permiso de promociones ya no puede hacer fallar el pedido.
+- En el vivo no se suma otra prenda a un apartado que ya tiene un QR abierto: cambiaría el total de un QR que se puede estar pagando.
+- Una mesa elegida en la web es una preferencia: no la ocupa. Se ocupa al escanear su QR o cuando el personal la asigna en «Mesas», donde sale ya elegida. Desvío: «Mesa opcional» lo explica y el pedido sin asignar dice «El cliente pidió la mesa …»; en Pedidos se lee «pidió la mesa …» hasta que se asigna.
+- Quitar una talla o un color vale solo en esa sucursal (`branch_products.removed_at`). El producto se desactiva cuando ninguna sucursal lo tiene.
+- Desvío: Pedidos muestra «No alcanza el stock: …» en la tarjeta y en el pedido abierto, hasta que está «Listo», cuando la reserva venció antes del pago y ya no había unidades.

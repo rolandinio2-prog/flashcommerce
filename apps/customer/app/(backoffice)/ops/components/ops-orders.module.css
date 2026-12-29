@@ -50,6 +50,9 @@
 .close { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 12px; background: var(--fondo); color: var(--tinta); cursor: pointer; }
 .notice { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 14px; background: var(--fondo); font-size: 14px; font-weight: 600; line-height: 1.5; }
 .notice svg { flex: none; }
+.notice span { min-width: 0; overflow-wrap: anywhere; }
+.notice + .notice { margin-top: 12px; }
+.card .notice { margin-top: 0; }
 .box { margin-top: 12px; display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; border-radius: 14px; background: var(--fondo); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .section { margin-top: 20px; display: flex; flex-direction: column; gap: 8px; }
 .section .box { margin-top: 4px; }
