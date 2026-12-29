@@ -109,11 +109,15 @@ test('payout verification: send, correction, resend and approval', async ({ page
     const queue = (await (await request.get(api('/platform/verifications'), { headers })).json()) as { items: { tenantId: string; name: string }[] };
     const item = queue.items.find((x) => x.name === name)!;
     expect(item).toBeTruthy();
-    const detail = (await (await request.get(api(`/platform/verifications/${item.tenantId}`), { headers })).json()) as { account: { accountNumber: string }; frontDocumentId: string };
+    const detail = (await (await request.get(api(`/platform/verifications/${item.tenantId}`), { headers })).json()) as { account: { accountNumber: string; updatedAt: string }; frontDocumentId: string };
     expect(detail.account.accountNumber).toBe('701-5048213-3-99');
     expect((await request.get(api(`/platform/verifications/${item.tenantId}/documents/${detail.frontDocumentId}`), { headers })).headers()['content-type']).toContain('image/');
-    expect((await request.post(api(`/platform/verifications/${item.tenantId}/approve`), { headers })).status()).toBe(200);
-    expect((await request.post(api(`/platform/verifications/${item.tenantId}/approve`), { headers })).status()).toBe(409);
+    const approve = (data: object) => request.post(api(`/platform/verifications/${item.tenantId}/approve`), { headers, data });
+    // Only the account the operator saw can be approved, and once.
+    expect((await approve({})).status()).toBe(409);
+    expect((await approve({ accountUpdatedAt: '2020-01-01 00:00:00+00' })).status()).toBe(409);
+    expect((await approve({ accountUpdatedAt: detail.account.updatedAt })).status()).toBe(200);
+    expect((await approve({ accountUpdatedAt: detail.account.updatedAt })).status()).toBe(409);
   });
   // ID photos are never public.
   expect((await request.get(api('/ops/payout-verification'))).status()).toBe(401);

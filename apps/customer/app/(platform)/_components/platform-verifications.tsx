@@ -165,7 +165,7 @@ function Detail({ tenantId, onDone, onError }: { tenantId: string; onDone: (msg:
           </ul>
           <div className={v.actions}>
             <button type="button" className={`${s.btn} ${s.btnOutline}`} disabled={busy} onClick={() => setCorrecting(true)}>Pedir corrección</button>
-            <button type="button" className={`${s.btn} ${s.btnPrimary}`} disabled={busy} onClick={() => void act(() => platformApi.approveVerification(d.tenantId), `Cobros activos para ${d.name}. Le avisamos por correo.`)}>Aprobar cobros</button>
+            <button type="button" className={`${s.btn} ${s.btnPrimary}`} disabled={busy} onClick={() => void act(() => platformApi.approveVerification(d.tenantId, d.account?.updatedAt ?? null), `Cobros activos para ${d.name}. Le avisamos por correo.`)}>Aprobar cobros</button>
           </div>
         </>
       ) : (

@@ -64,7 +64,7 @@ export interface VerificationDetail {
   tenantId: string; name: string; subdomain: string | null; status: string; planName: string | null; paidUntil: string | null; emailConfirmed: boolean;
   holderKind: "PERSON" | "COMPANY"; holderName: string; documentNumber: string; documentIssuedIn: string | null; legalRepName: string | null;
   frontDocumentId: string; backDocumentId: string; submittedAt: string;
-  account: { bank: string; accountType: "SAVINGS" | "CHECKING"; accountNumber: string; holderName: string; holderDocument: string } | null;
+  account: { bank: string; accountType: "SAVINGS" | "CHECKING"; accountNumber: string; holderName: string; holderDocument: string; updatedAt: string } | null;
   holderMatches: boolean;
 }
 
@@ -133,8 +133,9 @@ export const platformApi = {
   approvePayout: (cutDate: string) => apiRequest<PayoutOverview>(`${BASE}/payouts/approve`, json("POST", { cutDate })),
   markPayoutPaid: (cutDate: string) => apiRequest<PayoutOverview>(`${BASE}/payouts/paid`, json("POST", { cutDate })),
   payoutFileUrl: (cutDate: string) => `${getApiUrl()}${BASE}/payouts/${cutDate}/file`,
-  reviewBankAccount: (id: string, decision: "CONFIRM" | "REJECT", reason?: string) =>
-    apiRequest<{ ok: true }>(`${BASE}/tenants/${id}/bank-account/review`, json("POST", { decision, reason })),
+  /** `updatedAt` is the version on screen: if the store changed the account meanwhile, the API refuses. */
+  reviewBankAccount: (id: string, updatedAt: string, decision: "CONFIRM" | "REJECT", reason?: string) =>
+    apiRequest<{ ok: true }>(`${BASE}/tenants/${id}/bank-account/review`, json("POST", { updatedAt, decision, reason })),
 
   // LQ3 reconciliation with the BCP statement
   getReconciliation: (date?: string) => apiRequest<ReconciliationDay>(`${BASE}/reconciliation${date ? `?date=${date}` : ""}`),
@@ -152,11 +153,12 @@ export const platformApi = {
   // A3 «Por verificar»
   getVerifications: () => apiRequest<{ items: VerificationItem[] }>(`${BASE}/verifications`),
   getVerification: (tenantId: string) => apiRequest<VerificationDetail>(`${BASE}/verifications/${tenantId}`),
-  reviewDriverAccount: (driverId: string, decision: "CONFIRM" | "CORRECTION", field?: string, reason?: string) =>
-    apiRequest<{ ok: true }>(`${BASE}/drivers/${driverId}/bank-account/review`, json("POST", { decision, field, reason })),
+  reviewDriverAccount: (driverId: string, submittedAt: string, decision: "CONFIRM" | "CORRECTION", field?: string, reason?: string) =>
+    apiRequest<{ ok: true }>(`${BASE}/drivers/${driverId}/bank-account/review`, json("POST", { submittedAt, decision, field, reason })),
   driverDocumentUrl: (driverId: string, id: string) => `${getApiUrl()}${BASE}/drivers/${driverId}/documents/${id}`,
   verificationDocumentUrl: (tenantId: string, id: string) => `${getApiUrl()}${BASE}/verifications/${tenantId}/documents/${id}`,
-  approveVerification: (tenantId: string) => apiRequest<{ ok: true }>(`${BASE}/verifications/${tenantId}/approve`, json("POST", {})),
+  approveVerification: (tenantId: string, accountUpdatedAt: string | null) =>
+    apiRequest<{ ok: true }>(`${BASE}/verifications/${tenantId}/approve`, json("POST", { accountUpdatedAt })),
   requestCorrection: (tenantId: string, field: CorrectionField, reason: string) =>
     apiRequest<{ ok: true }>(`${BASE}/verifications/${tenantId}/correction`, json("POST", { field, reason })),
   // R4b billing

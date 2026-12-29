@@ -48,7 +48,13 @@ export class PlatformPayoutsController {
   reviewDriver(
     @Req() req: PlatformRequest,
     @Param('driverId') driverId: string,
-    @Body() body: { decision?: unknown; field?: unknown; reason?: unknown },
+    @Body()
+    body: {
+      decision?: unknown;
+      field?: unknown;
+      reason?: unknown;
+      submittedAt?: unknown;
+    },
   ) {
     return this.driverAccounts.review(req.platform!, driverId, body);
   }
@@ -160,7 +166,8 @@ export class PlatformPayoutsController {
   review(
     @Req() req: PlatformRequest,
     @Param('id') id: string,
-    @Body() body: { decision?: unknown; reason?: unknown },
+    @Body()
+    body: { decision?: unknown; reason?: unknown; updatedAt?: unknown },
   ) {
     return this.payouts.reviewAccount(req.platform!, id, body);
   }
@@ -201,8 +208,12 @@ export class PlatformVerificationsController {
 
   @Post(':tenantId/approve')
   @HttpCode(200)
-  approve(@Req() req: PlatformRequest, @Param('tenantId') tenantId: string) {
-    return this.verification.approve(req.platform!, tenantId);
+  approve(
+    @Req() req: PlatformRequest,
+    @Param('tenantId') tenantId: string,
+    @Body() body: { accountUpdatedAt?: unknown },
+  ) {
+    return this.verification.approve(req.platform!, tenantId, body);
   }
 
   @Post(':tenantId/correction')

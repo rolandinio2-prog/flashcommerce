@@ -26,7 +26,16 @@ import {
   mapOrder,
   mapPayment,
   providerByName,
+  BANK_BUSY_SQL,
 } from './payment-shared';
+
+/** The open QR a cash payment replaces, and what the bank said when it was asked to cancel it. */
+interface QrToClose {
+  paymentId: string;
+  provider: string;
+  providerPaymentId: string;
+}
+type ClosedQr = QrToClose & { error: string | null };
 
 /** Cash payment confirmed by a cashier at the counter. */
 @Injectable()
@@ -66,8 +75,10 @@ export class CashPaymentService {
 
     const idempotencyToken = requireIdempotencyToken(input.idempotencyKey);
 
-    const cashResult = await this.databaseService.withTransaction(
-      async (client) => {
+    // The bank is asked outside the transaction: the first pass checks everything and marks the QR, then the
+    // bank cancels it, and the second pass checks again and records the cash.
+    const settle = (closed: ClosedQr | null) =>
+      this.databaseService.withTransaction(async (client) => {
         const orderResult = await client.query<PaymentOrderRow>(
           `
               select
@@ -246,6 +257,7 @@ export class CashPaymentService {
           provider: string;
           provider_payment_id: string | null;
           status: PaymentAttemptStatus;
+          bank_busy: boolean;
         }>(
           `
               select
@@ -255,7 +267,8 @@ export class CashPaymentService {
                 method,
                 provider,
                 provider_payment_id,
-                status
+                status,
+                ${BANK_BUSY_SQL} as bank_busy
 
               from public.order_payments
 
@@ -352,7 +365,7 @@ export class CashPaymentService {
           await client.query(
             `
               update public.order_payments
-              set status = 'REVIEW_REQUIRED'
+              set status = 'REVIEW_REQUIRED', provider_call_at = null
               where id = $1::uuid
                 and status in (
                   'CREATED',
@@ -413,36 +426,30 @@ export class CashPaymentService {
               );
             }
 
-            try {
-              const provider = providerByName(
-                this.mockQrProvider,
-                this.bcpQrProvider,
-                activePayment.provider,
-              );
-
-              const cancellation = await provider.cancelQrPayment({
-                providerPaymentId: activePayment.provider_payment_id,
-                reason: 'CASH_PAYMENT_REPLACED_ACTIVE_ATTEMPT',
-              });
-
-              if (
-                cancellation.status !== 'CANCELLED' ||
-                cancellation.providerPaymentId !==
-                  activePayment.provider_payment_id
-              ) {
-                return markCancellationReviewRequired(
-                  activePayment,
-                  'BCP QR cancellation confirmation was inconsistent',
+            if (closed?.paymentId !== activePayment.id) {
+              // Another cashier is on it, or a new QR appeared while the bank cancelled the previous one.
+              if (closed || activePayment.bank_busy)
+                throw new ConflictException(
+                  'Estamos cancelando el QR de este pedido con el banco. Espera un minuto y vuelve a cobrar.',
                 );
-              }
-            } catch (error) {
-              const message =
-                error instanceof Error
-                  ? error.message
-                  : 'BCP QR cancellation outcome is unknown';
-
-              return markCancellationReviewRequired(activePayment, message);
+              await client.query(
+                'update public.order_payments set provider_call_at = now() where id = $1::uuid',
+                [activePayment.id],
+              );
+              return {
+                qrToClose: {
+                  paymentId: activePayment.id,
+                  provider: activePayment.provider,
+                  providerPaymentId: activePayment.provider_payment_id,
+                },
+              };
             }
+
+            if (closed.error)
+              return markCancellationReviewRequired(
+                activePayment,
+                closed.error,
+              );
           }
 
           if (
@@ -459,7 +466,7 @@ export class CashPaymentService {
           await client.query(
             `
               update public.order_payments
-              set status = 'CANCELLED'
+              set status = 'CANCELLED', provider_call_at = null
               where id = $1::uuid
                 and status in (
                   'CREATED',
@@ -697,15 +704,50 @@ export class CashPaymentService {
 
           payment: mapPayment(payment),
         };
-      },
-    );
+      });
 
-    if ('reconciliationRequired' in cashResult) {
+    let cashResult = await settle(null);
+    const open = 'qrToClose' in cashResult ? cashResult.qrToClose : undefined;
+    if (open) cashResult = await settle(await this.closeAtBank(open));
+
+    if (!('payment' in cashResult)) {
       throw new ServiceUnavailableException(
         'Estamos confirmando con el banco el QR anterior. Espera unos minutos antes de pagar en efectivo.',
       );
     }
 
     return cashResult;
+  }
+
+  /** Never throws: an unclear answer is recorded by the second pass, which leaves the payment in review. */
+  private async closeAtBank(qr: QrToClose): Promise<ClosedQr> {
+    try {
+      const provider = providerByName(
+        this.mockQrProvider,
+        this.bcpQrProvider,
+        qr.provider,
+      );
+      const cancellation = await provider.cancelQrPayment({
+        providerPaymentId: qr.providerPaymentId,
+        reason: 'CASH_PAYMENT_REPLACED_ACTIVE_ATTEMPT',
+      });
+      const confirmed =
+        cancellation.status === 'CANCELLED' &&
+        cancellation.providerPaymentId === qr.providerPaymentId;
+      return {
+        ...qr,
+        error: confirmed
+          ? null
+          : 'BCP QR cancellation confirmation was inconsistent',
+      };
+    } catch (error) {
+      return {
+        ...qr,
+        error:
+          error instanceof Error && error.message
+            ? error.message
+            : 'BCP QR cancellation outcome is unknown',
+      };
+    }
   }
 }

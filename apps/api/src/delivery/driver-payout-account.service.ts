@@ -18,7 +18,11 @@ import {
   type CorrectionField,
 } from '../payments/settlements/payout-verification.service';
 import { driverEarnings } from '../payments/settlements/driver-settlement';
-import type { Query } from '../payments/settlements/settlement-ledger';
+import {
+  ACCOUNT_CHANGED,
+  type Query,
+  reviewedVersion,
+} from '../payments/settlements/settlement-ledger';
 import {
   BANKS,
   lastDigits,
@@ -224,7 +228,12 @@ export class DriverPayoutAccountService {
   async review(
     actor: PlatformPrincipal,
     driverId: string,
-    input: { decision?: unknown; field?: unknown; reason?: unknown },
+    input: {
+      decision?: unknown;
+      field?: unknown;
+      reason?: unknown;
+      submittedAt?: unknown;
+    },
   ) {
     if (!UUID.test(driverId)) throw new BadRequestException('id no es válido.');
     const confirm = input?.decision === 'CONFIRM';
@@ -236,22 +245,23 @@ export class DriverPayoutAccountService {
       throw new BadRequestException('Elige qué dato debe corregir.');
     if (!confirm && reason.length < 5)
       throw new BadRequestException('Escribe el motivo para el repartidor.');
+    const version = reviewedVersion(input?.submittedAt);
     await this.db.withTransaction(async (client) => {
       const c = this.q(client);
       const r = await c.query<Row>(
         `update public.driver_bank_accounts set status=$2, correction_field=$3, correction_reason=$4,
            reviewed_by_platform_user_id=$5::uuid, reviewed_at=now(), updated_at=now()
-          where driver_id=$1::uuid and status='PENDING' returning tenant_id::text`,
+          where driver_id=$1::uuid and status='PENDING' and submitted_at=$6::timestamptz returning tenant_id::text`,
         [
           driverId,
           confirm ? 'CONFIRMED' : 'CORRECTION',
           confirm ? null : field,
           confirm ? null : reason,
           actor.userId,
+          version,
         ],
       );
-      if (!r.rowCount)
-        throw new ConflictException('La cuenta ya fue revisada o cambió.');
+      if (!r.rowCount) throw new ConflictException(ACCOUNT_CHANGED);
       await c.query(
         'insert into public.platform_audit_events (actor_user_id, action, tenant_id, details) values ($1::uuid,$2,$3::uuid,$4::jsonb)',
         [

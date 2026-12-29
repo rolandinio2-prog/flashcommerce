@@ -21,6 +21,7 @@ import {
   todayIn,
 } from '../../platform/billing-rules';
 import { Mailer } from '../../signup/mailer';
+import { isPaymentTestStore } from '../admin-dev-qr-payment.service';
 import { BcpQrProvider } from '../bcp-qr.provider';
 import { MockQrProvider } from '../mock-qr.provider';
 import type { PaymentProvider } from '../payment-provider';
@@ -266,7 +267,7 @@ export class SellerPlanService {
       trial: !s.paid,
       state: tenant.rows[0]?.status === 'SUSPENDED' ? 'SUSPENDED' : state,
       nextPeriod: this.period(s.paid_until, today),
-      canSimulatePayment: this.devTools(),
+      canSimulatePayment: await this.devTools(staff.tenantId),
       payments: payments.rows.map((p) => ({
         amount: Number(p.amount),
         paidAt: p.paid_at,
@@ -614,8 +615,8 @@ export class SellerPlanService {
     return this.view(await this.loadPayment(staff.tenantId, id));
   }
 
-  /** Staging/local only: the sandbox never pays, so the dev tools mark the QR as paid. */
-  private devTools() {
+  /** The sandbox never pays, so the dev tools mark the QR as paid: only for test stores, like the orders' ones. */
+  private async devTools(tenantId: string) {
     const env = String(this.config.get<string>('BCP_QR_ENVIRONMENT') ?? '')
       .trim()
       .toLowerCase();
@@ -623,11 +624,15 @@ export class SellerPlanService {
       String(this.config.get<string>('PAYMENT_DEV_TOOLS_ENABLED') ?? '')
         .trim()
         .toLowerCase() === 'true';
-    return tools && env === 'sandbox';
+    return (
+      tools &&
+      env === 'sandbox' &&
+      (await isPaymentTestStore(this.db, this.config, tenantId))
+    );
   }
 
   async simulatePaid(staff: StaffSessionPrincipal, id: string) {
-    if (!this.devTools())
+    if (!(await this.devTools(staff.tenantId)))
       throw new NotFoundException('Development payment tools are unavailable');
     const row = await this.loadPayment(staff.tenantId, id);
     if (row.status === 'CREATED') await this.markPaid(id, new Date());

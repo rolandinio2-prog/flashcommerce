@@ -91,7 +91,10 @@ export class PlatformCommissionsService {
     };
   }
 
-  /** Paid online sales of one month (product amounts net of discounts, without delivery fees). */
+  /**
+   * Online sales paid in one month, whenever they were ordered: a month is closed right after it ends, so a
+   * sale paid later belongs to the month it was paid (product amounts net of discounts, without delivery fees).
+   */
   async sales(client: Query, tenantId: string, period: string) {
     const r = await client.query<{ n: number; store: string; live: string }>(
       `select count(*)::int as n,
@@ -102,8 +105,10 @@ export class PlatformCommissionsService {
           and o.order_origin = any($3::text[])
           -- LQ1: QR sales already paid their commission in the settlement ledger.
           and not exists (select 1 from public.tenant_ledger_entries e where e.order_id = o.id and e.kind = 'COMMISSION')
-          and o.created_at >= ($2::date)::timestamp at time zone $4
-          and o.created_at < (($2::date + interval '1 month'))::timestamp at time zone $4`,
+          and exists (select 1 from public.order_payments p
+                       where p.tenant_id = o.tenant_id and p.order_id = o.id and p.status = 'PAID'
+                         and p.paid_at >= ($2::date)::timestamp at time zone $4
+                         and p.paid_at < (($2::date + interval '1 month'))::timestamp at time zone $4)`,
       [tenantId, period, COMMISSIONED_ORIGINS, BILLING_TIMEZONE],
     );
     const row = r.rows[0];

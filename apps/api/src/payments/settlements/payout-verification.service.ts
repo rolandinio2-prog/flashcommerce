@@ -15,7 +15,12 @@ import {
 import type { StaffSessionPrincipal } from '../../core/staff/staff.types';
 import type { PlatformPrincipal } from '../../platform/platform-auth.service';
 import { Mailer } from '../../signup/mailer';
-import { bankAccount, type Query } from './settlement-ledger';
+import {
+  ACCOUNT_CHANGED,
+  bankAccount,
+  type Query,
+  reviewedVersion,
+} from './settlement-ledger';
 import { BANKS, parseBankAccount } from './settlement-rules';
 
 export const ISSUED_IN = [
@@ -365,8 +370,13 @@ export class PayoutVerificationService {
     return r.rows[0];
   }
 
-  async approve(actor: PlatformPrincipal, tenantId: string) {
+  async approve(
+    actor: PlatformPrincipal,
+    tenantId: string,
+    input: { accountUpdatedAt?: unknown },
+  ) {
     if (!UUID.test(tenantId)) throw new BadRequestException('id no es válido.');
+    const version = reviewedVersion(input?.accountUpdatedAt);
     const email = await this.db.withTransaction(async (client) => {
       const c = this.q(client);
       const t = await c.query<Record<string, unknown>>(
@@ -381,11 +391,14 @@ export class PayoutVerificationService {
            correction_field=null, correction_reason=null where tenant_id=$1::uuid`,
         [tenantId, actor.userId],
       );
-      await c.query(
+      // The store may change the account from Liquidaciones while its data waits for review.
+      const account = await c.query(
         `update public.tenant_bank_accounts set status='CONFIRMED', reject_reason=null,
-           reviewed_by_platform_user_id=$2::uuid, reviewed_at=now() where tenant_id=$1::uuid`,
-        [tenantId, actor.userId],
+           reviewed_by_platform_user_id=$2::uuid, reviewed_at=now()
+          where tenant_id=$1::uuid and updated_at=$3::timestamptz`,
+        [tenantId, actor.userId, version],
       );
+      if (!account.rowCount) throw new ConflictException(ACCOUNT_CHANGED);
       await this.audit(c, actor, 'PAYOUTS_VERIFIED', tenantId, {});
       return this.sellerEmail(c, tenantId, String(t.rows[0].name));
     });
