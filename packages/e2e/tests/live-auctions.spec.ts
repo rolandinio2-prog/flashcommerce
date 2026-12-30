@@ -150,3 +150,31 @@ test('live holds: a hold paid during an auction shows its confirmation', async (
     await expect(page.getByRole('region', { name: 'Subasta' })).toBeVisible();
   });
 });
+
+/** A signal sent before the page listens is lost: the page reads again when it connects, not 30 s later. */
+test('live auctions: an auction that starts while the page connects shows at once', async ({ page, request }) => {
+  await withOperator(async ({ email, password }) => {
+    const platform = await platformLogin(request, email, password);
+    const b = await liveBusiness(request, platform);
+    const ops = (p: string) => api(`/ops/live${p}`);
+    const s = (await (await request.post(ops('/sessions'), { headers: b.admin, data: { title: 'Subasta al conectar', videoUrl: 'https://youtu.be/dQw4w9WgXcQ' } })).json()) as { id: string };
+    await request.patch(ops(`/sessions/${s.id}`), { headers: b.admin, data: { productIds: [b.productId] } });
+    await request.post(ops(`/sessions/${s.id}/start`), { headers: b.admin, data: {} });
+    const a = (await (await request.post(ops(`/sessions/${s.id}/auctions`), { headers: b.admin, data: { productId: b.productId, startPrice: 80, minIncrement: 10, durationSeconds: 300, paymentMinutes: 30 } })).json()) as { id: string };
+
+    // The auction starts after the page read its data and before it joins the channel.
+    let listening = false;
+    page.on('websocket', (ws) => ws.on('framereceived', ({ payload }) => {
+      if (payload.toString().includes('phx_reply') && payload.toString().includes(s.id)) listening = true;
+    }));
+    const firstRead = page.waitForResponse((r) => r.url().includes(`/live/sessions/${s.id}/auction`));
+    await page.route(`**/live/sessions/${s.id}/realtime`, async (route) => {
+      await firstRead;
+      expect((await request.post(ops(`/auctions/${a.id}/start`), { headers: b.admin, data: {} })).status()).toBe(201);
+      await route.continue();
+    });
+    await page.goto(`/live/${b.code}/CENTRAL`);
+    await expect.poll(() => listening, { message: 'the page joins the live channel', timeout: 20_000 }).toBe(true);
+    await expect(page.getByRole('region', { name: 'Subasta' })).toBeVisible({ timeout: 5_000 });
+  });
+});

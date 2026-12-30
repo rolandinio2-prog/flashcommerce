@@ -80,7 +80,8 @@ test('self signup: plan, business, account, email confirmation and first login',
   // A2: Administración opens with the first steps and the trial; nothing is done yet.
   await page.goto(`/admin`);
   await expect(page.getByRole('heading', { name: 'Hola, Lisbeth' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Ver mi tienda/ })).toHaveAttribute('href', `/tienda/${tenantCode}/CENTRAL`);
+  // The store's own address when the API runs on the platform domain (staging); its path anywhere else.
+  await expect(page.getByRole('link', { name: /Ver mi tienda/ })).toHaveAttribute('href', new RegExp(`^(https://${subdomain}(-staging)?\\.fastpay\\.com\\.bo)?/tienda/${tenantCode}/CENTRAL$`));
   await expect(page.getByText('0 de 4 pasos listos para abrir tu tienda.')).toBeVisible();
   await expect(page.getByText(/Te quedan \d+ días de prueba gratis/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Activar cobros' })).toBeVisible();

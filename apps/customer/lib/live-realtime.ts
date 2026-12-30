@@ -18,7 +18,6 @@ type Listener = { on: (what: LiveChange) => void; status: (connected: boolean) =
 type Topic = {
   listeners: Set<Listener>;
   connected: boolean;
-  everConnected: boolean;
   closed: boolean;
   client?: RealtimeClient;
   channel?: RealtimeChannel;
@@ -37,10 +36,9 @@ function setConnected(t: Topic, connected: boolean) {
   if (connected === t.connected) return;
   t.connected = connected;
   for (const l of t.listeners) l.status(connected);
-  // After a reconnection the page may have missed signals: read everything once. The first
-  // connection needs nothing, each part already read its data when it mounted.
-  if (connected && t.everConnected) for (const l of t.listeners) (["chat", "session", "auction"] as const).forEach((w) => l.on(w));
-  if (connected) t.everConnected = true;
+  // A signal sent before the page was listening never arrives, neither after a reconnection nor between the
+  // first read and the first connection: read everything once on every connection.
+  if (connected) for (const l of t.listeners) (["chat", "session", "auction"] as const).forEach((w) => l.on(w));
 }
 
 /** Gets a pass, then joins the topic; renews the pass before it ends. Retries quietly on errors. */
@@ -87,7 +85,7 @@ function listen(sessionId: string, listener: Listener) {
   const topic = `live:${sessionId}`;
   let entry = topics.get(topic);
   if (!entry) {
-    const created: Topic = { listeners: new Set<Listener>(), connected: false, everConnected: false, closed: false };
+    const created: Topic = { listeners: new Set<Listener>(), connected: false, closed: false };
     entry = created;
     topics.set(topic, created);
     void connect(sessionId, created, cfg);
