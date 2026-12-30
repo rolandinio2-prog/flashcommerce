@@ -31,7 +31,7 @@ const FEATURES: Record<SignupPlanCode, string[]> = {
   FLOTA_GRANDE: ["Todo lo de Flota chica"],
 };
 const DEFAULT_PLAN: Record<SignupKind, SignupPlanCode> = { STORE: "TIENDA_ENVIOS", FLEET: "FLOTA_MEDIANA" };
-const RUBRO_ORDER: BusinessCategory[] = ["COMIDA", "ROPA", "TECNOLOGIA", "BELLEZA", "HOGAR", "FARMACIA", "MERCADO", "OTROS"];
+const RUBRO_ORDER: BusinessCategory[] = ["COMIDA", "ROPA", "TECNOLOGIA", "ELECTRODOMESTICOS", "BELLEZA", "HOGAR", "FARMACIA", "MERCADO", "OTROS"];
 const CITIES = ["Santa Cruz de la Sierra", "La Paz", "El Alto", "Cochabamba", "Sucre", "Tarija", "Oruro", "Potosí", "Trinidad", "Cobija"];
 const DOMAIN = ".fastpay.com.bo";
 const bs = (n: number) => `Bs ${Number.isInteger(n) ? n : n.toFixed(2)}`;

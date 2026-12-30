@@ -25,7 +25,7 @@ export const PRODUCT_HELP: Record<PlatformProduct, string> = {
 };
 export const CATEGORY_LABEL: Record<string, string> = {
   COMIDA: "Comida", MERCADO: "Mercado", FARMACIA: "Farmacia", ROPA: "Ropa",
-  TECNOLOGIA: "Tecnología", HOGAR: "Hogar", BELLEZA: "Belleza", OTROS: "Otros",
+  TECNOLOGIA: "Tecnología", ELECTRODOMESTICOS: "Electrodomésticos", HOGAR: "Hogar", BELLEZA: "Belleza", OTROS: "Otros",
 };
 
 /** The state a business shows in the list (P1): subscription first, then setup. */

@@ -19,7 +19,7 @@ import s from './store-directory.module.css';
 
 const CATEGORY_LABELS: Record<BusinessCategory, string> = {
   COMIDA: 'Comida', MERCADO: 'Mercado', FARMACIA: 'Farmacia', ROPA: 'Ropa',
-  TECNOLOGIA: 'Tecnología', HOGAR: 'Hogar', BELLEZA: 'Belleza', OTROS: 'Otros',
+  TECNOLOGIA: 'Tecnología', ELECTRODOMESTICOS: 'Electrodomésticos', HOGAR: 'Hogar', BELLEZA: 'Belleza', OTROS: 'Otros',
 };
 
 type View = 'inicio' | 'buscar' | 'vivo';

@@ -158,7 +158,7 @@ export default function MarketplaceHome({ stores, loadError, onRetry }: {
                   <a className={s.rubro} href={`/tiendas/buscar?rubro=${RUBROS[c].slug}`}>
                     <span className={s.rubroIcon}><MpIcon name={RUBROS[c].icon} /></span>
                     <span className={s.rubroText}>
-                      <span className={s.rubroName}>{RUBROS[c].label}</span>
+                      <span className={s.rubroName}>{RUBROS[c].cardLabel ?? RUBROS[c].label}</span>
                       <span className={s.rubroDetail}>{RUBROS[c].detail}</span>
                     </span>
                   </a>

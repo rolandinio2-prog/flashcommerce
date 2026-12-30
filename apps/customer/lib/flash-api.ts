@@ -2527,7 +2527,7 @@ export function reconcileCashSummaryOrder(orderNumber: string): Promise<unknown>
 // ETAPA 3 · MERCADO DE TIENDAS
 // =========================================================
 
-export type BusinessCategory = 'COMIDA' | 'MERCADO' | 'FARMACIA' | 'ROPA' | 'TECNOLOGIA' | 'HOGAR' | 'BELLEZA' | 'OTROS';
+export type BusinessCategory = 'COMIDA' | 'MERCADO' | 'FARMACIA' | 'ROPA' | 'TECNOLOGIA' | 'ELECTRODOMESTICOS' | 'HOGAR' | 'BELLEZA' | 'OTROS';
 export interface MarketplaceStore {
   code: string;
   name: string;
