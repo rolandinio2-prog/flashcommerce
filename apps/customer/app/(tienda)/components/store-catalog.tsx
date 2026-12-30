@@ -35,9 +35,6 @@ export default function StoreCatalog({ onOpenOrders }: { onOpenOrders: () => voi
     categoryFilter,
     setCategoryFilter,
     sauceProducts,
-    sauceRevealRequest,
-    sauceSummary,
-    cartItems,
     cartReady,
     draftRestoring,
     cartUncertain,
@@ -135,14 +132,28 @@ export default function StoreCatalog({ onOpenOrders }: { onOpenOrders: () => voi
             <h2 className="mb-4 text-xl font-bold">Bebidas y jugos</h2>
             {visibleCategories.filter(category => ['bebidas','jugos'].includes(category.slug)).map(category => renderCategory(category, false))}
           </div>}
-          {sauceProducts.length > 0 && <div id="menu-sauces" tabIndex={-1} className={orderStyles.catalogAnchor}>
-            <CatalogSection title="Salsas" revealRequest={sauceRevealRequest || (normalizedSearch ? 1 : 0)} summary={<SauceCounter summary={sauceSummary} />}>
-              <SauceSelector includedQuantities={Object.fromEntries(cartItems.map(item => [item.product.baseProductId ?? item.product.id, item.includedQuantity ?? 0]))} products={sauceProducts} summary={sauceSummary} quantities={Object.fromEntries(cartItems.map(item => [item.product.baseProductId ?? item.product.id,item.quantity]))}
-                ready={cartReady && !draftRestoring && !cartUncertain} busy={cartLoading} pendingActions={pendingCartActions} onAdd={product => { const original = findCatalogProduct(product.id); if (original) void addProduct(original); }} onDecrease={id => void decreaseProduct(id)} />
-            </CatalogSection>
-          </div>}
+          <StoreSauces />
         </div>
       </div>
     </>
+  );
+}
+
+/** The sauces of a promotion, folded, with their counter. */
+export function StoreSauces() {
+  const {
+    normalizedSearch, sauceProducts, sauceRevealRequest, sauceSummary, cartItems, cartReady, draftRestoring, cartUncertain,
+    cartLoading, pendingCartActions, findCatalogProduct, addProduct, decreaseProduct,
+  } = useCatalog();
+  if (!sauceProducts.length) return null;
+  const byProduct = (value: (item: (typeof cartItems)[number]) => number) => Object.fromEntries(cartItems.map((item) => [item.product.baseProductId ?? item.product.id, value(item)]));
+  return (
+    <div id="menu-sauces" tabIndex={-1} className={orderStyles.catalogAnchor}>
+      <CatalogSection title="Salsas" revealRequest={sauceRevealRequest || (normalizedSearch ? 1 : 0)} summary={<SauceCounter summary={sauceSummary} />}>
+        <SauceSelector includedQuantities={byProduct((item) => item.includedQuantity ?? 0)} products={sauceProducts} summary={sauceSummary} quantities={byProduct((item) => item.quantity)}
+          ready={cartReady && !draftRestoring && !cartUncertain} busy={cartLoading} pendingActions={pendingCartActions}
+          onAdd={(product) => { const original = findCatalogProduct(product.id); if (original) void addProduct(original); }} onDecrease={(id) => void decreaseProduct(id)} />
+      </CatalogSection>
+    </div>
   );
 }

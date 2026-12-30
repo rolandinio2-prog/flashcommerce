@@ -41,6 +41,9 @@ export interface CartItem {
   quantity: number;
 }
 
+/** The last add that failed: `soldOut` when the API refused it because of the stock. */
+export type AddFailure = { id: string; soldOut: boolean };
+
 /** V2 clothing catalog. */
 export type GarmentPhoto = { url: string; color: string | null };
 export type SizeGuide = { measures: string[]; rows: { size: string; values: (number | null)[] }[] };

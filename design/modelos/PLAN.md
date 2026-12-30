@@ -118,9 +118,31 @@ Reglas de las pantallas nuevas:
 - El título de los platos no lleva subtítulo.
 - Con el teclado, en celular se pasa por los platos antes que por las categorías, aunque se vean al revés.
 
+### Colección (rama `feat/store-model-coleccion`)
+
+- Migración `20261231004700_store_model_coleccion_v1.sql`: `COLECCION`, productos elegidos (hasta 8), categorías con foto y frase (hasta 3), sus títulos y la pieza destacada. Todo pasa por el mismo borrador.
+- El servidor ofrece Colección a todos los rubros y decide sus palabras (`collectionWords` en `store-models.ts`): «Talla» o «Tamaño», los títulos y si la carta lleva «+».
+- Tienda: `store-coleccion.tsx`. Panel del dueño: `ColeccionPreview` y `ColeccionCards` en `admin-store-models.tsx`.
+- Si otra persona compra la última unidad, la tarjeta dice «Se agotó la talla M. Elige otra.» «Reintentar» primero lee el pedido y agrega solo si no había entrado.
+- Al elegir Colección, el borrador empieza con hasta 4 productos y 3 categorías que ya tengan foto.
+- Fotos de ejemplo propias y sin marcas en `public/models/coleccion`. Solo las usa la vista previa del dueño.
+
+Desvíos de Colección:
+
+- Portada, título y mensaje siguen en tarjetas separadas, como en Fogón.
+- «Agregar otro producto» y «Agregar otra categoría» son listas para elegir, no botones.
+- La vista previa del dueño no muestra precios: son de cada sucursal.
+- La vista previa muestra una foto de ejemplo si falta la portada; la tienda publicada usa el color del negocio.
+- El color publicado siempre se lee con letras blancas (4.5 a 1), así que la portada sin foto nunca necesita texto oscuro.
+- La pieza destacada solo abre WhatsApp. «Reservar mesa» sigue al final de la página.
+- En computadora, la barra de arriba queda fija y reemplaza a la barra «Ver mi pedido».
+- El nombre y la foto de cada producto abren su ficha, para ver la descripción y la guía de tallas.
+- En computadora no hay botón para compartir la tienda, como en el diseño; cada producto sí se comparte desde su ficha.
+- La descripción del modelo y los ejemplos de los campos no hablan de ropa, porque sirven para cualquier rubro.
+
 ### Pendiente
 
-- El rubro «Electrodomésticos» se crea en la rama `feat/category-appliances` (migración `20261231004600`).
+- «Reservar una mesa» y el ícono de «Mis pedidos» usan el rojo de FastPay en vez del color del negocio, en todos los modelos.
 - Pestañas por rubro: cuando haya modelos terminados de otros rubros.
 
 ## Notas de validación
@@ -179,6 +201,10 @@ Decisión: sobre una foto, los botones son blancos, para que se lean con cualqui
 Antes de pasar a código:
 - el velo de la portada debe seguir el ancho del texto a 1024 px, y el de las categorías, un título de dos líneas;
 - cambiar las fotos de ejemplo por fotos propias. En el diseño ya no se ve la batidora de marca ni se repiten fotos entre categoría y producto en electrodomésticos.
+
+### Colección en código (2026-12-30): APROBADO CON OBSERVACIONES
+
+Corregido después y sin volver a pasar el validador: radio 14 en las categorías, tamaños de letra del diseño, «Agotado» también en la ficha y foto más alta de la pieza destacada en tableta.
 
 ### Colección, segunda pasada (2026-12-30): APROBADO CON OBSERVACIONES
 

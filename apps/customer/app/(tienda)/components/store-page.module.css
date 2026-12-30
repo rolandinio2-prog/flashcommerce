@@ -278,3 +278,7 @@ main.tarjetas [id^='menu-category-'], main.tarjetas #menu-sauces { scroll-margin
   .fogon .tabsInner { flex: 0 1 auto; margin-left: auto; padding: 4px 0; }
   main.fogon [id^='menu-category-'], main.fogon [id='menu-sauces'] { scroll-margin-top: 96px; }
 }
+
+/* Colección (design/modelos/PLAN.md): everything it draws is in store-coleccion.module.css. */
+.coleccion .fact { font-size: 15px; }
+.coleccion .headerInner:not(:has(button, a, section, div > p, .text-sm)) { display: none; }

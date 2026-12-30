@@ -44,7 +44,7 @@ export function useBranchInfo(tenant: string, branch: string) {
 /**
  * What the customer needs to know before choosing products (design v3 "Store Header"): whether the store
  * takes orders, delivery and pickup times, delivery fee and minimum, and how to pay.
- * `brief` (Fogón) keeps the first three and shows the rest with «Ver más».
+ * `brief` (Fogón, Colección) keeps the first three and shows the rest with «Ver más».
  * `cards` is the T4 wording (d69kxx, xgr63): the time says what it is for and both payments share one line.
  */
 export default function StoreInfoBar({ tenant, branch, cards = false, brief = false }: { tenant: string; branch: string; cards?: boolean; brief?: boolean }) {

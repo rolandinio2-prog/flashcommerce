@@ -134,7 +134,7 @@ export function ProductRow(props: CardProps & { variant?: "row" | "tile" | "card
 }
 
 /** Bottom sheet (full screen on small phones) to choose a size, rice or presentation. */
-function ProductSheet({ title, onClose, shareId, returnTo, children }: { title: string; onClose: () => void; shareId?: string; returnTo?: RefObject<HTMLButtonElement | null>; children: React.ReactNode }) {
+export function ProductSheet({ title, onClose, shareId, returnTo, children }: { title: string; onClose: () => void; shareId?: string; returnTo?: RefObject<HTMLButtonElement | null>; children: React.ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
