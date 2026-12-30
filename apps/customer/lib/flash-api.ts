@@ -2370,7 +2370,7 @@ export interface OperationsCapabilities {
   tenantCode: string;
   branchCode: string;
   /** T7: names, logo and colour of the business; missing on an older API. */
-  store?: { name: string; branchName: string; logoUrl: string | null; brandColor: string | null } | null;
+  store?: { name: string; branchName: string; logoUrl: string | null; brandColor: string | null; /** Where its customers enter (https://<sub>.fastpay.com.bo or its own domain); null when it opens by its path. */ origin?: string | null } | null;
   permissions: string[];
   orderStatuses: string[];
   /** Contracted products (COMMERCE, DELIVERY); missing on an older API. */

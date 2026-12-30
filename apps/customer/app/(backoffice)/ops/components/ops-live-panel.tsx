@@ -517,7 +517,7 @@ function Holds({ session }: { session: LiveSession }) {
 
 /* ---------- Selected live ---------- */
 
-function SessionView({ id, tenantCode, branchCode, onChanged, onEdit }: { id: string; tenantCode: string; branchCode: string; onChanged: () => void; onEdit: (v: LiveSession) => void }) {
+function SessionView({ id, tenantCode, branchCode, storeOrigin, onChanged, onEdit }: { id: string; tenantCode: string; branchCode: string; storeOrigin?: string | null; onChanged: () => void; onEdit: (v: LiveSession) => void }) {
   const [v, setV] = useState<LiveSession | null>(null);
   const [catalog, setCatalog] = useState<StoreProduct[] | null>(null);
   const [catalogError, setCatalogError] = useState<string | null>(null);
@@ -560,7 +560,7 @@ function SessionView({ id, tenantCode, branchCode, onChanged, onEdit }: { id: st
   const featured = (v.products ?? []).map((p) => p.id);
   const toggle = (pid: string) => run(() => liveOps.update(v.id, { productIds: featured.includes(pid) ? featured.filter((x) => x !== pid) : [...featured, pid] }));
   const pin = (pid: string | null) => run(() => liveOps.update(v.id, { pinnedProductId: pid }));
-  const publicUrl = typeof window === "undefined" ? "" : `${window.location.origin.replace("//ops.", "//app.").replace("//admin.", "//app.")}/live/${tenantCode}/${branchCode}`;
+  const publicUrl = typeof window === "undefined" ? "" : `${storeOrigin ?? window.location.origin.replace("//ops.", "//app.").replace("//admin.", "//app.")}/live/${tenantCode}/${branchCode}`;
   const provider = PROVIDER[v.videoProvider];
   const end = () => void askConfirm({ title: "¿Terminar el vivo?", body: `Tu tienda deja de mostrarlo y el chat se cierra. Recuerda cortar también la transmisión en ${provider}.`, ok: "Terminar vivo", cancel: "Seguir en vivo", danger: true }).then((ok) => { if (ok) void run(() => liveOps.end(v.id)); });
   const copy = () => void navigator.clipboard.writeText(publicUrl).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }, () => setError("No se pudo copiar. Copia el enlace a mano: " + publicUrl));
@@ -810,7 +810,7 @@ function YoutubeCard({ onPasteLink, onOpenLive, revision }: { onPasteLink: () =>
 /* ---------- Panel ---------- */
 
 /** R5a: live selling from Ops (ADMIN and MANAGER). */
-export default function OpsLivePanel({ tenantCode, branchCode }: { tenantCode: string; branchCode: string }) {
+export default function OpsLivePanel({ tenantCode, branchCode, storeOrigin }: { tenantCode: string; branchCode: string; storeOrigin?: string | null }) {
   const [sessions, setSessions] = useState<LiveSession[] | null>(null);
   const [followers, setFollowers] = useState<number | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -889,7 +889,7 @@ export default function OpsLivePanel({ tenantCode, branchCode }: { tenantCode: s
               </div>
             ))}
           </nav>
-          {formView ?? (selected && <SessionView key={`${selected}:${saved}`} id={selected} tenantCode={tenantCode} branchCode={branchCode} onChanged={() => setRevision((r) => r + 1)} onEdit={(v) => setForm({ editing: v })} />)}
+          {formView ?? (selected && <SessionView key={`${selected}:${saved}`} id={selected} tenantCode={tenantCode} branchCode={branchCode} storeOrigin={storeOrigin} onChanged={() => setRevision((r) => r + 1)} onEdit={(v) => setForm({ editing: v })} />)}
         </div>
       ) : (
         <p className={s.help}>Cargando…</p>

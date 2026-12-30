@@ -20,7 +20,7 @@ const STATUS: Record<OpsVideo["status"], [string, string]> = {
 const length = (s: number | null) => (s == null ? "" : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`);
 
 /** R5c: the business uploads short product videos that the store shows on the product and in a feed. */
-export default function OpsVideosPanel({ tenantCode, branchCode }: { tenantCode: string; branchCode: string }) {
+export default function OpsVideosPanel({ tenantCode, branchCode, storeOrigin }: { tenantCode: string; branchCode: string; storeOrigin?: string | null }) {
   const [data, setData] = useState<OpsVideoList | null>(null);
   const [catalog, setCatalog] = useState<StoreProduct[] | null>(null);
   const [catalogError, setCatalogError] = useState<string | null>(null);
@@ -94,7 +94,7 @@ export default function OpsVideosPanel({ tenantCode, branchCode }: { tenantCode:
   if (!data.provider) return <div className={card}>Los videos de productos todavía no están disponibles en la plataforma.</div>;
   if (!data.enabled) return <div className={card}>Los videos no están activos para tu negocio. Pídelo a FlashCommerce.</div>;
   const full = data.used >= data.limit;
-  const storeHref = `/videos/${encodeURIComponent(tenantCode)}/${encodeURIComponent(branchCode)}`;
+  const storeHref = `${storeOrigin ?? ""}/videos/${encodeURIComponent(tenantCode)}/${encodeURIComponent(branchCode)}`;
 
   return (
     <div className="space-y-4">

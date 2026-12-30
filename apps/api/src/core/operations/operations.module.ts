@@ -14,6 +14,11 @@ import {
   OperationsAuditInterceptor,
   OperationPermission,
 } from './operations-access';
+import {
+  STORE_ADDRESS_COLUMNS,
+  storeOrigin,
+  type StoreAddress,
+} from '../../platform/store-domains';
 import { getOperationsCapabilities } from './operations-policy';
 import { loadOffered } from '../branch-operations/service-policy';
 
@@ -36,13 +41,16 @@ export class OperationsCapabilitiesController {
       [request.staff.tenantId],
     );
     // T7: how the business and the branch are called, for the header of Ops.
-    const names = await this.db.query<{
-      name: string;
-      branch_name: string;
-      logo_image_id: string | null;
-      brand_color: string | null;
-    }>(
-      `select t.name, b.name as branch_name, tb.logo_image_id::text, tb.brand_color
+    const names = await this.db.query<
+      StoreAddress & {
+        name: string;
+        branch_name: string;
+        logo_image_id: string | null;
+        brand_color: string | null;
+      }
+    >(
+      `select t.name, b.name as branch_name, tb.logo_image_id::text, tb.brand_color,
+              ${STORE_ADDRESS_COLUMNS}
          from public.tenants t
          join public.branches b on b.tenant_id = t.id and b.id = $2::uuid
          left join public.tenant_branding tb on tb.tenant_id = t.id
@@ -64,6 +72,8 @@ export class OperationsCapabilitiesController {
               ? `/api/v1/catalog/images/${store.logo_image_id}`
               : null,
             brandColor: store.brand_color,
+            // Where its customers enter; null when it opens by its path (local).
+            origin: storeOrigin(process.env.FLASH_CUSTOMER_URL, store),
           }
         : null,
       ...getOperationsCapabilities(request.staff.role),

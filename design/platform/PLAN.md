@@ -123,7 +123,7 @@ Cada lote sigue el flujo de siempre: diseño, validador, aprobación del usuario
   - ayuda del código (2 a 30 letras o números, con guion) y del subdominio (minúsculas, números y guion);
   - la nota de la revisión explica el orden real de guardado.
 - Reglas para el código:
-  - orden de llamadas: `create()` (negocio, sucursal, productos, administrador); después subdominio, rubro y cobro (mes de prueba = pagado hasta hoy + 1 mes − 1 día; exento = sin suscripción). Si un paso falla, la pantalla de éxito lo dice y enlaza al detalle (P2) para terminarlo;
+  - orden de llamadas: `create()` (negocio con su subdominio, sucursal, productos, administrador); después rubro y cobro (mes de prueba = pagado hasta hoy + 1 mes − 1 día; exento = sin suscripción). Si un paso falla, la pantalla de éxito lo dice y enlaza al detalle (P2) para terminarlo;
   - si falla el administrador, el éxito no muestra credenciales y ofrece «Agregar administrador» en el detalle;
   - con «Registrar el primer pago ahora», después de «Listo, ya la entregué» se abre el panel «Registrar pago» de P2 (dCM5B);
   - el negocio nuevo aparece en la lista como «Sin terminar» mientras no tenga productos o administrador.
@@ -183,3 +183,10 @@ Cada lote sigue el flujo de siempre: diseño, validador, aprobación del usuario
 - Staging v91: prueba P5 (tienda de ropa sin Mesas ni Reservas, 400 al pedir Reservas para una tienda) y suite completa 36/36.
 - Validador (sección G): APROBADO CON OBSERVACIONES. Corregido: ayuda de Delivery completa, nota del paso 2 con el texto del diseño, ayudas cortas en la tarjeta Servicios, filtro «En el local» oculto en Ops cuando no se ofrece.
 - Decisión del usuario (2026-12-10): «Efectivo al recibir» se mantiene para todas las tiendas, también las que no son de Comida, porque algunas venden en el local y cobran en efectivo. Manda sobre la pantalla t4d0ak, que lo ocultaba.
+
+## Subdominio obligatorio (2026-12-29)
+
+- Toda tienda (producto COMMERCE) tiene subdominio, también con dominio propio. Una flota sin tienda puede no tenerlo. Lo exige la base (migración `20261231004200`), la API y la consola.
+- Se cambia, no se quita. El anterior queda reservado para esa tienda (`store_retired_subdomains`) y redirige al actual.
+- Los enlaces que genera el sistema (comerciales y QR, promociones, mesas, vivos, videos, «Ver mi tienda») usan `storeOrigin()`: dominio propio activo o, si no hay, el subdominio.
+- Pendiente: redirigir los enlaces viejos de `app.fastpay.com.bo/menu/…` y que la app móvil abra los subdominios.

@@ -1,6 +1,7 @@
 import type { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 
+import { CatalogService } from '../../src/commerce/catalog/catalog.service';
 import type { DatabaseService } from '../../src/core/database/database.service';
 import { StaffService } from '../../src/core/staff/staff.service';
 import { addDays, todayIn } from '../../src/platform/billing-rules';
@@ -56,6 +57,7 @@ const make = (code = newCode(), more: object = {}) =>
     code,
     name: `Negocio ${code}`,
     products: ['COMMERCE'],
+    subdomain: code.toLowerCase(),
     admin: { firstName: 'Ana', lastName: 'Paz' },
     ...more,
   });
@@ -227,18 +229,85 @@ describe('the settings of a business', () => {
   it('gives a subdomain to one business', async () => {
     const [a, b] = [await make(), await make()];
     const name = `t-${randomUUID().slice(0, 8)}`;
-    const take = (t: Made, subdomain: string | null) =>
+    const take = (t: Made, subdomain: string) =>
       tenants.setSubdomain(actor, t.id, { subdomain });
     expectOneWins(
       await Promise.allSettled([take(a, name), take(b, name.toUpperCase())]),
     );
-    const owner =
-      (await tenants.get(a.id)).storeSubdomain === name ? [a, b] : [b, a];
-    await take(owner[0], null);
-    await expect(take(owner[1], name)).resolves.toMatchObject({
-      storeSubdomain: name,
-    });
     await expect(take(a, 'www')).rejects.toMatchObject({ status: 400 });
+  });
+
+  it('keeps the address a store leaves for that store, which it still finds', async () => {
+    const [a, b] = [await make(), await make()];
+    const [first, second] = [a, b].map(() => `t-${randomUUID().slice(0, 8)}`);
+    const take = (t: Made, subdomain: string) =>
+      tenants.setSubdomain(actor, t.id, { subdomain });
+    await take(a, first);
+    await take(a, second);
+    await expect(take(b, first)).rejects.toMatchObject({ status: 409 });
+    await expect(make(newCode(), { subdomain: first })).rejects.toMatchObject({
+      status: 409,
+    });
+    const catalog = new CatalogService(db);
+    await expect(catalog.getStorefront(first)).resolves.toMatchObject({
+      tenantCode: a.code,
+      subdomain: second,
+    });
+    await expect(take(a, first)).resolves.toMatchObject({
+      storeSubdomain: first,
+    });
+    await expect(catalog.getStorefront(second)).resolves.toMatchObject({
+      subdomain: first,
+    });
+  });
+
+  it('never gives away an address while its store is leaving it', async () => {
+    const [a, b] = [await make(), await make()];
+    const left = a.storeSubdomain!;
+    await Promise.allSettled([
+      tenants.setSubdomain(actor, a.id, {
+        subdomain: `t-${randomUUID().slice(0, 8)}`,
+      }),
+      db.query(
+        'update public.tenants set store_subdomain=$2 where id=$1::uuid',
+        [b.id, left],
+      ),
+    ]);
+    expect((await tenants.get(b.id)).storeSubdomain).toBe(b.storeSubdomain);
+  });
+
+  it('is never a store without an address', async () => {
+    for (const subdomain of [undefined, null, ''])
+      await expect(make(newCode(), { subdomain })).rejects.toMatchObject({
+        status: 400,
+      });
+    const t = await make();
+    await expect(
+      tenants.setSubdomain(actor, t.id, { subdomain: null }),
+    ).rejects.toMatchObject({ status: 400 });
+    await expect(
+      db.query(
+        'update public.tenants set store_subdomain=null where id=$1::uuid',
+        [t.id],
+      ),
+    ).rejects.toMatchObject({ code: '23514' });
+    // A delivery company has no store; it needs the address before it starts to sell.
+    const fleet = await make(newCode(), {
+      products: ['DELIVERY'],
+      subdomain: undefined,
+    });
+    expect(fleet.storeSubdomain).toBeNull();
+    const sell = () =>
+      tenants.setProducts(actor, fleet.id, {
+        products: ['COMMERCE', 'DELIVERY'],
+      });
+    await expect(sell()).rejects.toMatchObject({ status: 400 });
+    await tenants.setSubdomain(actor, fleet.id, {
+      subdomain: fleet.code.toLowerCase(),
+    });
+    await expect(sell()).resolves.toMatchObject({
+      storeSubdomain: fleet.code.toLowerCase(),
+    });
   });
 
   it('offers tables only to a restaurant, and takes them away with the category', async () => {

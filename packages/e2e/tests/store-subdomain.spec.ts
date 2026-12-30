@@ -15,16 +15,16 @@ test('store subdomain: assign, validate and open the store by host', async ({ re
     const code = `E2ED${randomBytes(3).toString('hex').toUpperCase()}`;
     const created = await request.post(api('/platform/tenants'), {
       headers,
-      data: { code, name: `Moda ${code}`, products: ['COMMERCE'], admin: { firstName: 'Sol', lastName: 'Dominio' } },
+      data: { code, subdomain: code.toLowerCase(), name: `Moda ${code}`, products: ['COMMERCE'], admin: { firstName: 'Sol', lastName: 'Dominio' } },
     });
     expect(created.status(), await created.text()).toBe(201);
     const { id } = (await created.json()) as { id: string };
-    const set = (subdomain: string | null) => request.patch(api(`/platform/tenants/${id}/subdomain`), { headers, data: { subdomain } });
+    const set = (subdomain: string) => request.patch(api(`/platform/tenants/${id}/subdomain`), { headers, data: { subdomain } });
 
     expect((await set('admin')).status()).toBe(400); // reserved
     expect((await set('-moda')).status()).toBe(400); // format
     expect((await set('moda-staging')).status()).toBe(400);
-    const sub = code.toLowerCase();
+    const sub = `${code.toLowerCase()}-tienda`;
     const ok = await set(sub);
     expect(ok.status(), await ok.text()).toBe(200);
     expect(await ok.json()).toMatchObject({ storeSubdomain: sub });
@@ -32,7 +32,7 @@ test('store subdomain: assign, validate and open the store by host', async ({ re
     // Another business cannot take it.
     const other = await request.post(api('/platform/tenants'), {
       headers,
-      data: { code: `${code}X`, name: 'Otra', products: ['COMMERCE'], admin: { firstName: 'Ana', lastName: 'Otra' } },
+      data: { code: `${code}X`, subdomain: `${code}x`.toLowerCase(), name: 'Otra', products: ['COMMERCE'], admin: { firstName: 'Ana', lastName: 'Otra' } },
     });
     const otherId = ((await other.json()) as { id: string }).id;
     expect((await request.patch(api(`/platform/tenants/${otherId}/subdomain`), { headers, data: { subdomain: sub } })).status()).toBe(409);
@@ -63,8 +63,14 @@ test('store subdomain: assign, validate and open the store by host', async ({ re
     }
     expect((await at('/tiendas', 'app.fastpay.com.bo')).status()).toBe(200);
 
-    // Removing the address frees it.
-    expect(await (await set(null)).json()).toMatchObject({ storeSubdomain: null });
-    expect((await request.get(api(`/catalog/storefront?subdomain=${sub}`))).status()).toBe(404);
+    // The address it had first (code) moves to the current one, keeping what was opened.
+    const first = code.toLowerCase();
+    for (const path of ['/', '/?utm=qr', `/live/${code}/CENTRAL`]) {
+      const moved = await at(path, `${first}.fastpay.com.bo`);
+      expect([moved.status(), moved.headers().location]).toEqual([307, `https://${sub}.fastpay.com.bo${path}`]);
+    }
+    // It stays reserved for this store, and a store never stays without an address.
+    expect((await request.patch(api(`/platform/tenants/${otherId}/subdomain`), { headers, data: { subdomain: first } })).status()).toBe(409);
+    expect((await set('')).status()).toBe(400);
   });
 });

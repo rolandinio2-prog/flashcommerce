@@ -44,7 +44,7 @@ async function newBusiness(request: APIRequestContext, platform: Record<string, 
   const code = `E2EC${randomBytes(3).toString('hex').toUpperCase()}`;
   const created = await request.post(api('/platform/tenants'), {
     headers: platform,
-    data: { code, name: `Tienda ${code}`, products: ['COMMERCE'], admin: { firstName: 'Lia', lastName: 'Catálogo' } },
+    data: { code, subdomain: code.toLowerCase(), name: `Tienda ${code}`, products: ['COMMERCE'], admin: { firstName: 'Lia', lastName: 'Catálogo' } },
   });
   expect(created.status(), await created.text()).toBe(201);
   const t = (await created.json()) as { initialAdmin: { userCode: string; temporaryPassword: string } };

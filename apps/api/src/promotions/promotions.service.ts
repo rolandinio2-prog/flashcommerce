@@ -8,6 +8,10 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { commercialLinks } from '../core/staff/staff-commercial-links.service';
+import {
+  STORE_ADDRESS_COLUMNS,
+  type StoreAddress,
+} from '../platform/store-domains';
 import { DatabaseService } from '../core/database/database.service';
 import type { PoolClient } from 'pg';
 import type { StaffSessionPrincipal } from '../core/staff/staff.types';
@@ -305,17 +309,15 @@ export class PromotionsService {
         where c.tenant_id = $1::uuid group by c.id order by coalesce(c.sent_at, c.scheduled_for, c.created_at) desc limit 50`,
       [tenant],
     );
-    const { rows: store } = await this.database.query<{
-      name: string;
-      code: string;
-      category: string | null;
-    }>(
-      `select t.name, t.code, t.business_category as category from public.tenants t where t.id = $1::uuid`,
+    const { rows: store } = await this.database.query<
+      StoreAddress & { name: string; code: string; category: string | null }
+    >(
+      `select t.name, t.code, t.business_category as category, ${STORE_ADDRESS_COLUMNS} from public.tenants t where t.id = $1::uuid`,
       [tenant],
     );
     return {
       store: store[0]?.name ?? '',
-      link: store[0] ? this.storeLink(store[0].code, store[0].category) : '',
+      link: store[0] ? this.storeLink(store[0]) : '',
       state: plan.state,
       plan: plan.planName,
       quota: plan.quota,
@@ -482,22 +484,24 @@ export class PromotionsService {
     const tenant = this.tenant(principal);
     if (!/^[0-9a-f-]{36}$/i.test(id))
       throw new NotFoundException('Promotion not found');
-    const { rows } = await this.database.query<{
-      template: PromoTemplate;
-      body: string | null;
-      audience: string;
-      audience_tag: string | null;
-      status: string;
-      scheduled_for: Date | null;
-      sent_at: Date | null;
-      created_at: Date;
-      recipients: number;
-      store: string;
-      code: string;
-      category: string | null;
-    }>(
+    const { rows } = await this.database.query<
+      StoreAddress & {
+        template: PromoTemplate;
+        body: string | null;
+        audience: string;
+        audience_tag: string | null;
+        status: string;
+        scheduled_for: Date | null;
+        sent_at: Date | null;
+        created_at: Date;
+        recipients: number;
+        store: string;
+        code: string;
+        category: string | null;
+      }
+    >(
       `select c.template, c.body, c.audience, c.audience_tag, c.status, c.scheduled_for, c.sent_at, c.created_at, c.recipients,
-              t.name as store, t.code, t.business_category as category
+              t.name as store, t.code, t.business_category as category, ${STORE_ADDRESS_COLUMNS}
          from public.fastpay_promo_campaigns c join public.tenants t on t.id = c.tenant_id
         where c.id = $1::uuid and c.tenant_id = $2::uuid`,
       [id, tenant],
@@ -525,7 +529,7 @@ export class PromotionsService {
         where m.campaign_id = $1::uuid order by m.id`,
       [id],
     );
-    const link = this.storeLink(c.code, c.category);
+    const link = this.storeLink(c);
     return {
       id,
       template: c.template,
@@ -563,13 +567,16 @@ export class PromotionsService {
   }
 
   /** The store page the message links to. Never a free URL. */
-  storeLink(code: string, category: string | null): string {
+  storeLink(
+    store: StoreAddress & { code: string; category: string | null },
+  ): string {
     try {
       return commercialLinks(
         process.env.FLASH_CUSTOMER_URL,
-        code,
+        store.code,
         'x',
-        category,
+        store.category,
+        store,
       ).commerceUrl.replace(/^https:\/\//, '');
     } catch {
       throw new ServiceUnavailableException(
@@ -589,18 +596,20 @@ export class PromotionsService {
     );
     let sent = 0;
     for (const { id } of due) {
-      const { rows: batch } = await this.database.query<{
-        mid: string;
-        phone: string;
-        template: PromoTemplate;
-        body: string | null;
-        store: string;
-        code: string;
-        category: string | null;
-        consented: boolean;
-        first: string | null;
-      }>(
-        `select m.id::text as mid, m.phone, c.template, c.body, t.name as store, t.code, t.business_category as category,
+      const { rows: batch } = await this.database.query<
+        StoreAddress & {
+          mid: string;
+          phone: string;
+          template: PromoTemplate;
+          body: string | null;
+          store: string;
+          code: string;
+          category: string | null;
+          consented: boolean;
+          first: string | null;
+        }
+      >(
+        `select m.id::text as mid, m.phone, c.template, c.body, t.name as store, t.code, t.business_category as category, ${STORE_ADDRESS_COLUMNS},
                 exists (select 1 from public.fastpay_promo_consents k where k.tenant_id = m.tenant_id and k.phone = m.phone and k.revoked_at is null) as consented,
                 coalesce(s.first_name, split_part((select o.customer_name from public.orders o where o.tenant_id = m.tenant_id and o.customer_phone is not null
                    and right(regexp_replace(o.customer_phone, '\\D', '', 'g'), 8) = m.phone order by o.created_at desc limit 1), ' ', 1)) as first
@@ -627,7 +636,7 @@ export class PromotionsService {
             m.template === 'TEXT_PROMO'
               ? (m.body ?? '')
               : m.first?.trim() || 'de nuevo',
-          link: this.storeLink(m.code, m.category),
+          link: this.storeLink(m),
         });
         const simulated = this.sender.mode === 'simulated';
         await this.database.query(

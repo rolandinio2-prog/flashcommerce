@@ -408,6 +408,17 @@ describe('the tables of the room', () => {
     );
     const printed = qr.permanentUrl.split('/').pop()!;
     const { menuUrl } = await tables.resolvePermanentTableQr(printed);
+    const customerUrl = process.env.FLASH_CUSTOMER_URL;
+    process.env.FLASH_CUSTOMER_URL = 'https://app.fastpay.com.bo';
+    try {
+      const own = await tables.resolvePermanentTableQr(printed);
+      expect(new URL(own.menuUrl).origin).toBe(
+        `https://${store.code.toLowerCase()}.fastpay.com.bo`,
+      );
+    } finally {
+      if (customerUrl === undefined) delete process.env.FLASH_CUSTOMER_URL;
+      else process.env.FLASH_CUSTOMER_URL = customerUrl;
+    }
     await expect(
       tables.resolveTableContext(
         new URL(menuUrl).searchParams.get('tableContext')!,

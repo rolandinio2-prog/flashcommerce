@@ -28,7 +28,7 @@ export async function createStore(db: DatabaseService) {
 
   const code = `T${randomUUID().slice(0, 8).toUpperCase()}`;
   const tenantId = await one(
-    'insert into public.tenants (code, name, slug) values ($1::text, $1::text, lower($1::text))',
+    'insert into public.tenants (code, name, slug, store_subdomain) values ($1::text, $1::text, lower($1::text), lower($1::text))',
     [code],
   );
   await db.query(

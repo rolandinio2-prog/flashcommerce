@@ -418,11 +418,22 @@ export class CatalogService {
     const subdomain = (subdomainInput ?? '').trim().toLowerCase();
     if (!/^[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?$/.test(subdomain))
       throw new NotFoundException('Tienda no encontrada.');
-    const r = await this.databaseService.query<{ code: string; name: string }>(
-      "select code, name from public.tenants where store_subdomain=$1 and status='ACTIVE'",
+    // An address the store left still finds it: `subdomain` is the current one, where the web redirects.
+    const r = await this.databaseService.query<{
+      code: string;
+      name: string;
+      store_subdomain: string | null;
+    }>(
+      `select code, name, store_subdomain from public.tenants
+        where status='ACTIVE' and (store_subdomain=$1
+          or id=(select tenant_id from public.store_retired_subdomains where subdomain=$1))`,
       [subdomain],
     );
     if (!r.rowCount) throw new NotFoundException('Tienda no encontrada.');
-    return { tenantCode: r.rows[0].code, tenantName: r.rows[0].name };
+    return {
+      tenantCode: r.rows[0].code,
+      tenantName: r.rows[0].name,
+      subdomain: r.rows[0].store_subdomain,
+    };
   }
 }

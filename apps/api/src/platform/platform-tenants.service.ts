@@ -5,6 +5,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type { PoolClient } from 'pg';
 
 import {
   assertCanStopOffering,
@@ -43,17 +44,28 @@ export interface CreateTenantInput {
   branchName?: unknown;
   timezone?: unknown;
   products?: unknown;
+  /** The store address; required with COMMERCE. */
+  subdomain?: unknown;
   admin?: AdminPersonInput;
 }
 
 const str = (v: unknown) =>
   typeof v === 'string' && v.trim() ? v.trim() : undefined;
 
+const SUBDOMAIN_IN_USE = 'Ese subdominio ya lo usa o lo usó otro negocio.';
+const SUBDOMAIN_REQUIRED =
+  'Toda tienda necesita un subdominio. Escribe uno para continuar.';
+
 /** Two requests at once pass the check together: the unique index stops the second, which hears the same reason. */
 function takenAs(message: string) {
   return (error: unknown): never => {
-    if ((error as { code?: string } | null)?.code === '23505')
-      throw new ConflictException(message);
+    const e = error as { code?: string; constraint?: string } | null;
+    if (e?.code === '23505')
+      throw new ConflictException(
+        e.constraint === 'uq_tenants_store_subdomain'
+          ? SUBDOMAIN_IN_USE
+          : message,
+      );
     throw error;
   };
 }
@@ -266,6 +278,9 @@ export class PlatformTenantsService {
     if (!/^[A-Za-z_]+\/[A-Za-z_]+(\/[A-Za-z_]+)?$/.test(timezone))
       throw new BadRequestException('Zona horaria no válida.');
     const products = this.products(input?.products);
+    const subdomain = this.subdomain(input?.subdomain);
+    if (!subdomain && products.includes('COMMERCE'))
+      throw new BadRequestException(SUBDOMAIN_REQUIRED);
     // Validate the admin before writing anything, so a typo does not leave a business without admin.
     if (!str(input?.admin?.firstName) || !str(input?.admin?.lastName))
       throw new BadRequestException(
@@ -279,9 +294,10 @@ export class PlatformTenantsService {
         [code, code.toLowerCase()],
       );
       if (exists.rowCount) throw new ConflictException(taken);
+      if (subdomain) await this.subdomainFree(client, subdomain, null);
       const t = await client.query<{ id: string }>(
-        'insert into public.tenants (code, name, slug) values ($1,$2,$3) returning id::text',
-        [code, name, code.toLowerCase()],
+        'insert into public.tenants (code, name, slug, store_subdomain) values ($1,$2,$3,$4) returning id::text',
+        [code, name, code.toLowerCase(), subdomain],
       );
       const id = t.rows[0].id;
       await client.query(
@@ -298,6 +314,7 @@ export class PlatformTenantsService {
         name,
         branchCode,
         products,
+        subdomain,
       });
       return id;
     });
@@ -402,27 +419,52 @@ export class PlatformTenantsService {
     return this.get(id);
   }
 
-  /** R4d: the business store address <subdomain>.fastpay.com.bo; null removes it. */
+  /** Whether the business has a store (a delivery company does not). */
+  private async sells(client: PoolClient, tenantId: string) {
+    const r = await client.query(
+      "select 1 from public.tenant_products where tenant_id=$1::uuid and product='COMMERCE' and status='ACTIVE'",
+      [tenantId],
+    );
+    return !!r.rowCount;
+  }
+
+  /** A valid subdomain, or null when it comes empty. */
+  private subdomain(raw: unknown): string | null {
+    if (raw === undefined || raw === null || raw === '') return null;
+    if (typeof raw !== 'string')
+      throw new BadRequestException('Indica el subdominio.');
+    const subdomain = raw.trim().toLowerCase();
+    const problem = subdomainProblem(subdomain);
+    if (problem) throw new BadRequestException(problem);
+    return subdomain;
+  }
+
+  /** Not used by another business, nor kept for one that used it before (its printed QR codes). */
+  private async subdomainFree(
+    client: PoolClient,
+    subdomain: string,
+    tenantId: string | null,
+  ) {
+    const taken = await client.query(
+      `select 1 from public.tenants where store_subdomain=$1 and id is distinct from $2::uuid
+       union all
+       select 1 from public.store_retired_subdomains where subdomain=$1 and tenant_id is distinct from $2::uuid`,
+      [subdomain, tenantId],
+    );
+    if (taken.rowCount) throw new ConflictException(SUBDOMAIN_IN_USE);
+  }
+
+  /**
+   * R4d: the business store address <subdomain>.fastpay.com.bo. A store always has one; the previous one
+   * stays reserved for it and redirects. Only a business without a store may leave it empty.
+   */
   async setSubdomain(
     actor: PlatformPrincipal,
     idInput: string,
     input: { subdomain?: unknown },
   ) {
     const id = this.id(idInput);
-    const raw = input?.subdomain;
-    const subdomain =
-      raw === null || raw === ''
-        ? null
-        : typeof raw === 'string'
-          ? raw.trim().toLowerCase()
-          : undefined;
-    if (subdomain === undefined)
-      throw new BadRequestException('Indica el subdominio.');
-    if (subdomain) {
-      const problem = subdomainProblem(subdomain);
-      if (problem) throw new BadRequestException(problem);
-    }
-    const inUse = 'Ese subdominio ya lo usa otro negocio.';
+    const subdomain = this.subdomain(input?.subdomain);
     const save = this.db.withTransaction(async (client) => {
       const r = await client.query<{ store_subdomain: string | null }>(
         'select store_subdomain from public.tenants where id=$1::uuid for update',
@@ -430,13 +472,9 @@ export class PlatformTenantsService {
       );
       if (!r.rowCount) throw new NotFoundException('Negocio no encontrado.');
       if (r.rows[0].store_subdomain === subdomain) return;
-      if (subdomain) {
-        const taken = await client.query(
-          'select 1 from public.tenants where store_subdomain=$1 and id<>$2::uuid',
-          [subdomain, id],
-        );
-        if (taken.rowCount) throw new ConflictException(inUse);
-      }
+      if (subdomain) await this.subdomainFree(client, subdomain, id);
+      else if (await this.sells(client, id))
+        throw new BadRequestException(SUBDOMAIN_REQUIRED);
       await client.query(
         'update public.tenants set store_subdomain=$2, updated_at=now() where id=$1::uuid',
         [id, subdomain],
@@ -446,7 +484,7 @@ export class PlatformTenantsService {
         to: subdomain,
       });
     });
-    await save.catch(takenAs(inUse));
+    await save.catch(takenAs(SUBDOMAIN_IN_USE));
     return this.get(id);
   }
 
@@ -540,11 +578,15 @@ export class PlatformTenantsService {
     const id = this.id(idInput);
     const products = this.products(input?.products);
     await this.db.withTransaction(async (client) => {
-      const r = await client.query(
-        'select 1 from public.tenants where id=$1::uuid for update',
+      const r = await client.query<{ store_subdomain: string | null }>(
+        'select store_subdomain from public.tenants where id=$1::uuid for update',
         [id],
       );
       if (!r.rowCount) throw new NotFoundException('Negocio no encontrado.');
+      if (products.includes('COMMERCE') && !r.rows[0].store_subdomain)
+        throw new BadRequestException(
+          'Asigna primero el subdominio de la tienda.',
+        );
       for (const p of PRODUCTS)
         await client.query(
           `insert into public.tenant_products (tenant_id, product, status) values ($1::uuid,$2,$3)

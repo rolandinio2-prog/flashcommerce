@@ -4,13 +4,19 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
+import {
+  STORE_ADDRESS_COLUMNS,
+  storeOrigin,
+  type StoreAddress,
+} from '../../platform/store-domains';
 import type { StaffSessionPrincipal } from './staff.types';
 
 export function commercialLinks(
   base: string | undefined,
   tenant: string,
   branch: string,
-  businessCategory?: string | null,
+  businessCategory: string | null,
+  address: StoreAddress,
 ) {
   if (![tenant, branch].every((code) => /^[A-Za-z0-9_-]{1,80}$/.test(code)))
     throw new ServiceUnavailableException('Commercial links unavailable');
@@ -40,10 +46,13 @@ export function commercialLinks(
   // Restaurants open a menu; every other business opens its store (/menu redirects there too).
   const prefix =
     !businessCategory || businessCategory === 'COMIDA' ? 'menu' : 'tienda';
-  const commerceUrl = `${url.origin}/${prefix}/${encodeURIComponent(tenant)}`;
+  const path = `/${prefix}/${encodeURIComponent(tenant)}`;
+  // At its own address the store opens at the root.
+  const own = storeOrigin(base, address);
+  const origin = own ?? url.origin;
   return {
-    commerceUrl,
-    branchUrl: `${commerceUrl}/${encodeURIComponent(branch)}`,
+    commerceUrl: own ?? `${origin}${path}`,
+    branchUrl: `${origin}${path}/${encodeURIComponent(branch)}`,
   };
 }
 @Injectable()
@@ -55,15 +64,18 @@ export class StaffCommercialLinksService {
       principal.passwordChangeRequired
     )
       throw new ForbiddenException('Commercial links access denied');
-    const result = await this.databaseService.query<{
-      tenant_code: string;
-      tenant_name: string;
-      branch_code: string;
-      branch_name: string;
-      business_category: string | null;
-    }>(
+    const result = await this.databaseService.query<
+      StoreAddress & {
+        tenant_code: string;
+        tenant_name: string;
+        branch_code: string;
+        branch_name: string;
+        business_category: string | null;
+      }
+    >(
       `
-      select t.code as tenant_code, t.name as tenant_name, t.business_category, b.code as branch_code, b.name as branch_name
+      select t.code as tenant_code, t.name as tenant_name, t.business_category, b.code as branch_code, b.name as branch_name,
+        ${STORE_ADDRESS_COLUMNS}
       from public.tenants t inner join public.branches b on b.tenant_id = t.id
       where t.id = $1::uuid and b.id = $2::uuid
         and t.status = 'ACTIVE' and b.status = 'ACTIVE'
@@ -86,6 +98,7 @@ export class StaffCommercialLinksService {
         row.tenant_code,
         row.branch_code,
         row.business_category,
+        row,
       ),
     };
   }
