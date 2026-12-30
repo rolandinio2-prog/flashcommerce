@@ -1,6 +1,6 @@
 # Modelos de tienda por rubro
 
-Archivo: `design/modelos/fastpay-modelos.pen`. Estado: **Fogón aprobado por el usuario** (2026-12-30) y pasado a código. Los demás modelos nuevos siguen por diseñar; para Electrodomésticos el usuario enviará otra referencia.
+Archivo: `design/modelos/fastpay-modelos.pen`. Estado: **Fogón aprobado por el usuario** y en código (2026-12-30). **Colección: idea aprobada por el usuario (2026-12-30); las pantallas que faltaban ya están dibujadas y esperan su aprobación antes de pasar a código.** Los demás modelos nuevos siguen por diseñar.
 
 ## Pedido del usuario
 
@@ -47,6 +47,47 @@ Las vistas previas usan capturas de Fogón (`images/m13DS.jpeg` y `images/JzoK0.
 
 Son 18 modelos distintos: Vitrina se cuenta en los tres rubros. Las pantallas muestran el estado final (5, 10 y 5), que es la meta del usuario. En cada entrega, al dueño solo se le muestran los modelos terminados. El número de cada rubro sale de los que existan ese día.
 
+## Colección (aprobada, 2026-12-30)
+
+Pedido del usuario: un modelo inspirado en livelarq.com/es para ropa, electrodomésticos y otros rubros, que también sirva para comida.
+
+- **Idea:** el producto se elige en la misma tarjeta. Se toca el color, cambia la foto; se toca la talla o el tamaño y se agrega, sin abrir otra pantalla. Es lo único llamativo; el resto es tranquilo.
+- **Orden:** portada de campaña, productos nuevos para elegir (hasta 8), entradas por categoría (hasta 3), pieza destacada y catálogo completo con filtros.
+- **De la referencia se tomó:** el orden, los colores en la tarjeta y las entradas por uso. **Se descartó:** cinta de texto en movimiento, fondo degradado, videos, reseñas y precio tachado (la tienda no tiene esos datos). No se usa ninguna foto, texto ni marca de LARQ.
+- **Rubros:** ocupa el lugar de «Temporada» (Ropa), «Por ambiente» (Electrodomésticos) y «Al paso» (Comida) del mapa.
+- **Datos que ya existen:** fotos por color, color con su tono, y tallas con precio y stock propios.
+- **Datos nuevos:** productos elegidos, categorías con foto y frase, y pieza destacada (foto, título, texto).
+- La palabra «Talla» o «Tamaño» no puede depender del rubro en el front: la decide el servidor.
+- Con «Elige tu talla», el botón lleva el foco a las tallas. Sin color ni talla, la tarjeta solo tiene «Agregar».
+- `marca-ropa` y `marca-electro` son los colores de dos tiendas inventadas, Casa Tajibo y Voltio Hogar. No son tokens de FastPay.
+- Las fotos nuevas son de Unsplash y solo sirven de ejemplo en el diseño: hay que cambiarlas antes de pasarlo a código.
+
+| Página | Pantalla | Nodo |
+|---|---|---|
+| Modelo Colección | `Colección, ropa en computadora` (1440) | hzMku |
+| Modelo Colección | `Colección, ropa en celular` (390) | bIwE5 |
+| Modelo Colección | `Colección, electrodomésticos en computadora` (1440) | YLsy9 |
+| Modelo Colección | `Colección, electrodomésticos en celular` (390) | j7fvRP |
+| Modelo Colección | `Colección, comida en celular` (390) | gcRvS |
+| Modelo Colección | `Colección, estados de la tarjeta (fragmento)` | cgOq4 |
+| Modelo Colección | `Colección, más estados de la tarjeta (fragmento)` | n3WI5Z |
+| Modelo Colección | `Colección, con pocas fotos, computadora` (fragmento) | pNvwl |
+| Modelo Colección | `Colección, con pocas fotos, celular` (fragmento) | r2BBXB |
+| Personalizar Colección | `Vista previa de Colección, computadora` (1440) | h4k5L |
+| Personalizar Colección | `Vista previa de Colección, celular` (390) | nInue |
+| Personalizar Colección | `Personaliza tu tienda, Colección, computadora` (1440) | x7rvi |
+| Personalizar Colección | `Personaliza tu tienda, Colección, celular` (390) | C1F593 |
+
+Reglas de las pantallas nuevas:
+
+- Sin foto de portada, la portada es más baja y usa el color del negocio.
+- Un producto sin foto muestra un recuadro gris con un ícono.
+- Una categoría sin foto usa la de su primer producto. La pieza destacada sin foto o sin título no aparece.
+- Con más de cuatro tallas se ven tres y «Más», que abre la ficha del producto con todas. Al volver, la talla elegida ocupa uno de los tres lugares.
+- La tarjeta crece si el nombre es largo o hay un error: nada se encima.
+- Al llegar al stock, «+» se apaga y se avisa: «Ya tienes las 2 que quedan».
+- Mientras agrega, el botón muestra un indicador y los colores y tallas se bloquean.
+
 ## Reglas propuestas
 
 - El dueño entra directo a los modelos de su rubro y puede mirar los demás.
@@ -79,7 +120,7 @@ Son 18 modelos distintos: Vitrina se cuenta en los tres rubros. Las pantallas mu
 
 ### Pendiente
 
-- «Electrodomésticos» no es un rubro: hoy existen Comida, Mercado, Farmacia, Ropa, Tecnología, Hogar, Belleza y Otros.
+- El rubro «Electrodomésticos» se crea en la rama `feat/category-appliances` (migración `20261231004600`).
 - Pestañas por rubro: cuando haya modelos terminados de otros rubros.
 
 ## Notas de validación
@@ -122,3 +163,36 @@ Corregido después y revisado con capturas, también con portada blanca, nombre 
 ### Código, segunda pasada (2026-12-30): APROBADO CON OBSERVACIONES
 
 Corregido después y revisado con capturas: «FastPay» ya no se sale de su botón a 1280 px con un nombre largo.
+
+### Colección, primera pasada (2026-12-30): APROBADO CON OBSERVACIONES
+
+Corregido después, revisado con capturas y sin volver a pasar el validador:
+- el catálogo incluye los productos de arriba y termina en «Ver más»;
+- WhatsApp del pie es un botón de 48;
+- las tallas agotadas llevan una línea diagonal clara detrás de la letra;
+- comida suma descripción en los destacados, tiempo de entrega y «+» en la carta;
+- portada y banda con radio 20 también en celular;
+- «Elige tu tamaño», «Ver parrilla» y «Compra por categoría».
+
+Decisión: sobre una foto, los botones son blancos, para que se lean con cualquier color de negocio.
+
+Antes de pasar a código:
+- el velo de la portada debe seguir el ancho del texto a 1024 px, y el de las categorías, un título de dos líneas;
+- cambiar las fotos de ejemplo por fotos propias. En el diseño ya no se ve la batidora de marca ni se repiten fotos entre categoría y producto en electrodomésticos.
+
+### Colección, segunda pasada (2026-12-30): APROBADO CON OBSERVACIONES
+
+Pantallas de vista previa, personalizar, más estados y pocas fotos. Corregido después, revisado con capturas y sin volver a pasar el validador:
+- «Pantalones» muestra en el panel la misma foto que en la vista previa;
+- «Más» cabe en la tarjeta de celular, con tres tallas;
+- «Agregando…» se lee bien y suma un indicador de carga;
+- la línea del color agotado se ve;
+- «Categorías con foto» en lugar de «Entradas», que en comida se entiende como platos;
+- se dibujó la tienda con pocas fotos en celular.
+
+Para el código:
+- si otra persona compró la última unidad, el error dice «Se agotó la talla M. Elige otra»;
+- sin foto de portada, el texto es oscuro si el color del negocio es claro;
+- cada foto de ejemplo lleva su etiqueta también en la vista previa del modelo;
+- a 360 px, los colores de «Personaliza tu tienda» pasan a dos líneas;
+- quedan logotipos pequeños en las fotos de cocina, tostadora y ventilador: se cambian por fotos propias.
