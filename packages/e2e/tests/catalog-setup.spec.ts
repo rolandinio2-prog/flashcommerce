@@ -308,6 +308,19 @@ test('store models: a restaurant chooses Fogón and buyers order from its dishes
     await add.click();
     await expect(dishes.getByRole('group', { name: 'Cantidad de Punta de S' })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole('button', { name: /^Ver mi pedido\s*, 1 producto/ })).toContainText('Bs 62');
+
+    // «Reservar una mesa» and the icon of «Mis pedidos» use FastPay's red only while the store has no colour of its own.
+    await db.query(`update public.branch_service_settings s set states = s.states || '{"DINE_IN":"ENABLED","RESERVATIONS":"ENABLED"}'::jsonb
+      from public.tenants t where t.id = s.tenant_id and t.code = $1`, [code]);
+    const reserve = page.getByRole('button', { name: 'Reservar una mesa' });
+    for (const [colour, rgb] of [[null, 'rgb(214, 40, 40)'], ['#1F5F4A', 'rgb(31, 95, 74)']] as const) {
+      await db.query('update public.tenant_branding b set brand_color = $2 from public.tenants t where t.id = b.tenant_id and t.code = $1', [code, colour]);
+      await page.goto(`/menu/${code}/CENTRAL`);
+      await expect(reserve).toHaveCSS('background-color', rgb, { timeout: 20_000 });
+      await expect(page.getByRole('button', { name: /^Mis pedidos.+/ }).locator('svg').first()).toHaveCSS('color', rgb);
+    }
+    await reserve.click();
+    await expect(page.getByRole('dialog').getByRole('button', { name: 'Reservar ahora' })).toHaveCSS('background-color', 'rgb(31, 95, 74)');
     expect(errors).toEqual([]);
   });
 });
