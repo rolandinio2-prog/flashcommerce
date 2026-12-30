@@ -644,21 +644,20 @@ function SubdomainPanel({ tenant, onClose, onSaved }: { tenant: TenantDetail; on
   const [value, setValue] = useState(tenant.storeSubdomain ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const save = (sub: string | null) => {
+  const save = (sub: string) => {
     setBusy(true);
     setError(null);
     platformApi.setSubdomain(tenant.id, sub).then(onSaved, (err: unknown) => { setError(platformError(err)); setBusy(false); });
   };
   return (
-    <SidePanel title="Subdominio de la tienda" help="La dirección donde los clientes abren la tienda." onClose={onClose}>
-      <form style={{ display: "flex", flexDirection: "column", gap: 24, flex: 1 }} onSubmit={(e) => { e.preventDefault(); save(value.trim() || null); }}>
+    <SidePanel title="Subdominio de la tienda" help="La dirección donde los clientes abren la tienda. Si la cambias, la anterior queda reservada y lleva a la nueva." onClose={onClose}>
+      <form style={{ display: "flex", flexDirection: "column", gap: 24, flex: 1 }} onSubmit={(e) => { e.preventDefault(); save(value.trim()); }}>
         <Field label="Subdominio" error={error} help={`Minúsculas, números y guion. Quedará ${storeUrl(value || "subdominio")}.`}>
           <input className={s.input} value={value} maxLength={40} aria-invalid={!!error} placeholder={tenant.code.toLowerCase()} onChange={(e) => setValue(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))} />
         </Field>
         <div className={s.panelFoot}>
-          {tenant.storeSubdomain && <button type="button" className={`${s.btnQuiet} ${s.btnDanger}`} disabled={busy} onClick={() => save(null)}>Quitar</button>}
           <button type="button" className={s.btn} onClick={onClose}>Cancelar</button>
-          <button type="submit" className={s.btnDark} disabled={busy || value === (tenant.storeSubdomain ?? "")}>{busy ? "Guardando…" : "Guardar"}</button>
+          <button type="submit" className={s.btnDark} disabled={busy || !value || value === tenant.storeSubdomain}>{busy ? "Guardando…" : "Guardar"}</button>
         </div>
       </form>
     </SidePanel>

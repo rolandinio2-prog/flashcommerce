@@ -199,7 +199,7 @@ export default function AdminHomeClient() {
   const sections = SECTIONS.filter((x) => (sells || !STORE_ONLY.includes(x.id)) && (!x.adminOnly || isAdmin) && (x.id !== "tests" || testsEnabled) && (x.id !== "promotions" || promotionsOn) && (x.id !== "fleet" || hasDrivers));
   const current: Section = section && sections.some((x) => x.id === section) ? section : sections[0].id;
   const teamTab: TeamTab = !isAdmin ? "drivers" : hasDrivers ? team ?? "operators" : "operators";
-  const storeHref = `/tienda/${encodeURIComponent(user.tenantCode)}/${encodeURIComponent(user.branchCode)}`;
+  const storeHref = `${capabilities?.store?.origin ?? ""}/tienda/${encodeURIComponent(user.tenantCode)}/${encodeURIComponent(user.branchCode)}`;
 
   const info = SECTIONS.find((x) => x.id === current)!;
   // On a phone the page opens on the list; with a single section there is nothing to choose.

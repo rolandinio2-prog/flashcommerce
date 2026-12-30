@@ -27,7 +27,7 @@ const PRODUCTS: [PlatformProduct, string][] = [
   ["LIVE", "Transmisiones en vivo y videos de productos"],
 ];
 const CODE = /^[A-Z0-9][A-Z0-9-]{1,29}$/;
-const SUBDOMAIN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+const SUBDOMAIN = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/;
 const DOMAIN = ".fastpay.com.bo";
 
 const trialUntil = () => addDays(addMonths(today(), 1), -1);
@@ -79,7 +79,7 @@ export function NewBusinessWizard({ onCancel, onOpen }: { onCancel: () => void; 
     1: {
       ...(!name.trim() ? { name: "Escribe el nombre del negocio." } : {}),
       ...(!CODE.test(code) ? { code: code ? "De 2 a 30 letras o números; puede llevar guion." : "Escribe el código." } : {}),
-      ...(subdomain && !SUBDOMAIN.test(subdomain) ? { subdomain: "Solo minúsculas, números y guion." } : {}),
+      ...(!SUBDOMAIN.test(subdomain) ? { subdomain: subdomain ? "Solo minúsculas, números y guion." : "Escribe el subdominio." } : {}),
       ...(!category ? { category: "Elige el rubro." } : {}),
     },
     2: products.length ? {} : { products: "Elige al menos un producto." },
@@ -117,7 +117,7 @@ export function NewBusinessWizard({ onCancel, onOpen }: { onCancel: () => void; 
     setError(null);
     try {
       const r = await platformApi.createTenant({
-        code, name: name.trim(), branchCode, branchName: branchName.trim(), timezone: "America/La_Paz", products,
+        code, name: name.trim(), branchCode, branchName: branchName.trim(), timezone: "America/La_Paz", products, subdomain,
         admin: { ...admin, email: admin.email?.trim() || undefined, phone: admin.phone?.trim() || undefined, identityDocument: admin.identityDocument?.trim() || undefined },
       });
       const issues: string[] = [];
@@ -125,7 +125,6 @@ export function NewBusinessWizard({ onCancel, onOpen }: { onCancel: () => void; 
         try { await run(); } catch (e) { issues.push(`${what}: ${platformError(e)}`); }
       };
       let tenant: TenantDetail = r;
-      if (subdomain) await attempt("El subdominio no se guardó", async () => { tenant = await platformApi.setSubdomain(r.id, subdomain); });
       if (category) await attempt("El rubro no se guardó", async () => { tenant = await platformApi.setCategory(r.id, category); });
       await attempt("Los servicios no se guardaron", async () => { tenant = await platformApi.setServices(r.id, services); });
       if (billing !== "EXEMPT")
@@ -259,9 +258,9 @@ export function NewBusinessWizard({ onCancel, onOpen }: { onCancel: () => void; 
               },
             })}
           </Field>
-          <Field label="Subdominio de la tienda" error={err(1, "subdomain")} help="Minúsculas, números y guion.">
+          <Field label="Subdominio de la tienda" error={err(1, "subdomain")} help="La dirección donde sus clientes entran. Minúsculas, números y guion.">
             <span className={s.affix}>
-              {input(1, "subdomain", { maxLength: 63, value: subdomain, autoComplete: "off", onChange: (e) => { setSubTouched(true); setSubdomain(e.target.value.toLowerCase()); } })}
+              {input(1, "subdomain", { maxLength: 40, value: subdomain, autoComplete: "off", onChange: (e) => { setSubTouched(true); setSubdomain(e.target.value.toLowerCase()); } })}
               <span className={s.affixText}>{DOMAIN}</span>
             </span>
           </Field>

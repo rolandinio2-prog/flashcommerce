@@ -18,7 +18,7 @@ test('platform console: create, suspend and reactivate a business', async ({ req
     const code = `E2EP${randomBytes(3).toString('hex').toUpperCase()}`;
     const created = await request.post(api('/platform/tenants'), {
       headers,
-      data: { code, name: `Negocio ${code}`, branchCode: 'CENTRAL', branchName: 'Central', timezone: 'America/La_Paz',
+      data: { code, subdomain: code.toLowerCase(), name: `Negocio ${code}`, branchCode: 'CENTRAL', branchName: 'Central', timezone: 'America/La_Paz',
         products: ['COMMERCE', 'DELIVERY'], admin: { firstName: 'Ana', lastName: 'Prueba', phone: '70000000' } },
     });
     expect(created.status(), await created.text()).toBe(201);
@@ -28,7 +28,7 @@ test('platform console: create, suspend and reactivate a business', async ({ req
     };
     expect(tenant).toMatchObject({ status: 'ACTIVE', products: { COMMERCE: true, DELIVERY: true } });
     expect(tenant.initialAdmin).toMatchObject({ tenantCode: code, branchCode: 'CENTRAL' });
-    expect((await request.post(api('/platform/tenants'), { headers, data: { code, name: 'x', products: ['COMMERCE'], admin: { firstName: 'a', lastName: 'b' } } })).status()).toBe(409);
+    expect((await request.post(api('/platform/tenants'), { headers, data: { code, subdomain: code.toLowerCase(), name: 'x', products: ['COMMERCE'], admin: { firstName: 'a', lastName: 'b' } } })).status()).toBe(409);
     expect((await request.post(api(`/platform/tenants/${tenant.id}/initial-admin`), { headers, data: { firstName: 'Otro', lastName: 'Admin' } })).status()).toBe(409);
 
     // The new ADMIN signs in with the one-time password.

@@ -11,7 +11,7 @@ export async function liveBusiness(request: APIRequestContext, platform: Record<
   const code = `E2EL${randomBytes(3).toString('hex').toUpperCase()}`;
   const created = await request.post(api('/platform/tenants'), {
     headers: platform,
-    data: { code, name: `Vivo ${code}`, products: ['COMMERCE', 'LIVE'], admin: { firstName: 'Vera', lastName: 'Vivo' } },
+    data: { code, subdomain: code.toLowerCase(), name: `Vivo ${code}`, products: ['COMMERCE', 'LIVE'], admin: { firstName: 'Vera', lastName: 'Vivo' } },
   });
   expect(created.status(), await created.text()).toBe(201);
   const t = (await created.json()) as { id: string; initialAdmin: { userCode: string; temporaryPassword: string } };

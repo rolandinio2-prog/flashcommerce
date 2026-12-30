@@ -26,7 +26,7 @@ test('platform billing: prices, overdue suspension, payment and Ops notice', asy
       const code = `E2EB${randomBytes(3).toString('hex').toUpperCase()}`;
       const created = await request.post(api('/platform/tenants'), {
         headers,
-        data: { code, name: `Cobro ${code}`, products: ['COMMERCE', 'DELIVERY'], admin: { firstName: 'Bea', lastName: 'Cobro' } },
+        data: { code, subdomain: code.toLowerCase(), name: `Cobro ${code}`, products: ['COMMERCE', 'DELIVERY'], admin: { firstName: 'Bea', lastName: 'Cobro' } },
       });
       expect(created.status(), await created.text()).toBe(201);
       const tenant = (await created.json()) as { id: string; initialAdmin: { userCode: string; temporaryPassword: string } };

@@ -517,11 +517,11 @@ export default function OpsOrdersClient({
         ) : activeTab === "FLEET" && (operator.role === "ADMIN" || operator.role === "MANAGER") && capabilities?.permissions.includes("delivery.read") && capabilities.products?.includes("DELIVERY") ? (
           <OpsFleetPanel key={`${tenantCode}:${branchCode}`} canAssign={capabilities.permissions.includes("delivery.assign")} />
         ) : activeTab === "LIVE" && capabilities?.permissions.includes("live.manage") && capabilities.products?.includes("LIVE") ? (
-          <OpsLivePanel tenantCode={tenantCode} branchCode={branchCode} />
+          <OpsLivePanel tenantCode={tenantCode} branchCode={branchCode} storeOrigin={capabilities.store?.origin} />
         ) : activeTab === "MESSAGES" && capabilities?.permissions.includes("messages.reply") ? (
           <OpsMessagesPanel key={`${tenantCode}:${branchCode}`} />
         ) : activeTab === "VIDEOS" && capabilities?.permissions.includes("videos.manage") ? (
-          <OpsVideosPanel tenantCode={tenantCode} branchCode={branchCode} />
+          <OpsVideosPanel tenantCode={tenantCode} branchCode={branchCode} storeOrigin={capabilities.store?.origin} />
         ) : activeTab === "RESERVATIONS" && capabilities?.permissions.includes("reservations.read") && offers(capabilities, "RESERVATIONS") ? (
           <OpsReservationsPanel
             tenantCode={tenantCode}

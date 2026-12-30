@@ -1,5 +1,7 @@
+import { commercialLinks } from '../core/staff/staff-commercial-links.service';
 import {
   isStoreOrigin,
+  storeOrigin,
   storeSubdomainFromHost,
   subdomainProblem,
 } from './store-domains';
@@ -41,5 +43,49 @@ describe('store domains (R4d)', () => {
     );
     expect(isStoreOrigin('https://evil-fastpay.com.bo')).toBe(false);
     expect(isStoreOrigin('https://ropa0001.fastpay.com.bo/path')).toBe(false);
+  });
+});
+
+describe('where customers enter a store', () => {
+  const app = 'https://app.fastpay.com.bo';
+  const at = (sub: string | null, custom: string | null = null) => ({
+    store_subdomain: sub,
+    store_custom_host: custom,
+  });
+
+  it('is its own domain, or else its subdomain, in the same environment', () => {
+    expect(storeOrigin(app, at('moda'))).toBe('https://moda.fastpay.com.bo');
+    expect(storeOrigin('https://staging.fastpay.com.bo', at('moda'))).toBe(
+      'https://moda-staging.fastpay.com.bo',
+    );
+    expect(storeOrigin(app, at('moda', 'tienda.moda.com'))).toBe(
+      'https://tienda.moda.com',
+    );
+  });
+
+  it('is unknown without an address or outside the platform domain', () => {
+    expect(storeOrigin(app, at(null))).toBeNull();
+    for (const url of [
+      undefined,
+      '',
+      'http://localhost:3000',
+      'https://fastpay.com.bo.evil.com',
+    ])
+      expect(storeOrigin(url, at('moda', 'tienda.moda.com'))).toBeNull();
+  });
+
+  it('makes the links and QR codes a store shares', () => {
+    expect(commercialLinks(app, 'MODA', 'CENTRAL', 'ROPA', at('moda'))).toEqual(
+      {
+        commerceUrl: 'https://moda.fastpay.com.bo',
+        branchUrl: 'https://moda.fastpay.com.bo/tienda/MODA/CENTRAL',
+      },
+    );
+    expect(commercialLinks(app, 'MODA', 'CENTRAL', 'COMIDA', at(null))).toEqual(
+      {
+        commerceUrl: `${app}/menu/MODA`,
+        branchUrl: `${app}/menu/MODA/CENTRAL`,
+      },
+    );
   });
 });

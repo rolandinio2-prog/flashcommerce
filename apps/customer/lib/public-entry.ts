@@ -27,17 +27,18 @@ async function apiRead<T>(endpoint: string): Promise<T> {
 /**
  * R4d: the business that owns a store subdomain, and its branch when it has only one
  * (so the store opens straight on the catalog). Null when the subdomain is not assigned.
+ * `subdomain` is the current one: an address the store left still finds it.
  */
-export async function resolveStorefront(subdomain: string, by: 'subdomain' | 'host' = 'subdomain'): Promise<{tenant: string; branch?: string} | null | 'temporary'> {
+export async function resolveStorefront(subdomain: string, by: 'subdomain' | 'host' = 'subdomain'): Promise<{tenant: string; branch?: string; subdomain?: string | null} | null | 'temporary'> {
   try {
     // A business's own domain is looked up by host (only verified, active domains answer).
-    const store = await apiRead<{tenantCode: string}>(by === 'host'
+    const store = await apiRead<{tenantCode: string; subdomain?: string | null}>(by === 'host'
       ? `catalog/storefront/host?${new URLSearchParams({host: subdomain})}`
       : `catalog/storefront?${new URLSearchParams({subdomain})}`);
     if (!validEntryCode(store?.tenantCode)) return null;
     const directory = await apiRead<BranchDirectory>(`catalog/branches?${new URLSearchParams({tenant: store.tenantCode})}`);
     const only = Array.isArray(directory?.branches) && directory.branches.length === 1 ? directory.branches[0].code : undefined;
-    return {tenant: store.tenantCode, branch: validEntryCode(only) ? only : undefined};
+    return {tenant: store.tenantCode, branch: validEntryCode(only) ? only : undefined, subdomain: store.subdomain};
   } catch (error) {
     return error instanceof EntryFailure && error.kind !== 'temporary' ? null : 'temporary';
   }

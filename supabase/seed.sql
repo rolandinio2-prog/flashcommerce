@@ -30,13 +30,15 @@ insert into public.tenants (
     code,
     name,
     slug,
-    status
+    status,
+    store_subdomain
 )
 values (
     'POLLO001',
     'Venta de Pollos Piloto',
     'venta-pollos-piloto',
-    'ACTIVE'
+    'ACTIVE',
+    'pollo001'
 )
 on conflict (code)
 do update set

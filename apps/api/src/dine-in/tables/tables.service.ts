@@ -1,5 +1,10 @@
 import { lockBranchAdmission } from '../../core/branch-operations/service-policy';
 import {
+  STORE_ADDRESS_COLUMNS,
+  storeOrigin,
+  type StoreAddress,
+} from '../../platform/store-domains';
+import {
   BadRequestException,
   ConflictException,
   Injectable,
@@ -214,7 +219,16 @@ export interface PermanentTableQrResolutionResponse {
   };
 }
 
-interface PermanentQrDiningTableRow {
+/** The menu of a table, at the store's own address. */
+function tableMenuUrl(store: StoreAddress, token: string): string {
+  const base =
+    process.env.FLASH_CUSTOMER_URL?.trim() || 'http://localhost:3000';
+  const url = new URL('/', storeOrigin(base, store) ?? base);
+  url.searchParams.set('tableContext', token);
+  return url.toString();
+}
+
+interface PermanentQrDiningTableRow extends StoreAddress {
   id: string;
   code: string;
   name: string;
@@ -307,7 +321,7 @@ interface UpdatedOrderTableRow {
   table_session_id: string;
 }
 
-interface TableContextRow {
+interface TableContextRow extends StoreAddress {
   id: string;
   code: string;
   name: string;
@@ -496,6 +510,7 @@ export class TablesService {
             dt.zone,
             dt.public_qr_token::text as public_qr_token,
             ts.id::text as table_session_id,
+            ${STORE_ADDRESS_COLUMNS},
 
             case
               when ts.id is null
@@ -560,14 +575,7 @@ export class TablesService {
       tableSessionId: table.table_session_id ?? undefined,
     });
 
-    const customerUrl = new URL(
-      process.env.FLASH_CUSTOMER_URL?.trim() || 'http://localhost:3000',
-    );
-
-    customerUrl.pathname = '/';
-    customerUrl.search = '';
-    customerUrl.hash = '';
-    customerUrl.searchParams.set('tableContext', context.token);
+    const menuUrl = tableMenuUrl(table, context.token);
 
     const permanentUrl = new URL(
       process.env.FLASH_TABLE_QR_PUBLIC_BASE_URL?.trim() ||
@@ -585,7 +593,7 @@ export class TablesService {
       validOn: context.validOn,
       expiresAt: context.expiresAt,
       contextToken: context.token,
-      menuUrl: customerUrl.toString(),
+      menuUrl,
       permanentUrl: permanentUrl.toString(),
       tableSession:
         table.table_session_id === null
@@ -622,7 +630,8 @@ export class TablesService {
             dt.code,
             dt.name,
             t.code as tenant_code,
-            b.code as branch_code
+            b.code as branch_code,
+            ${STORE_ADDRESS_COLUMNS}
 
           from public.dining_tables dt
 
@@ -661,21 +670,14 @@ export class TablesService {
       tableCode: table.code,
     });
 
-    const customerUrl = new URL(
-      process.env.FLASH_CUSTOMER_URL?.trim() || 'http://localhost:3000',
-    );
-
-    customerUrl.pathname = '/';
-    customerUrl.search = '';
-    customerUrl.hash = '';
-    customerUrl.searchParams.set('tableContext', context.token);
+    const menuUrl = tableMenuUrl(table, context.token);
 
     return {
       tenant: table.tenant_code,
       branch: table.branch_code,
       validOn: context.validOn,
       expiresAt: context.expiresAt,
-      menuUrl: customerUrl.toString(),
+      menuUrl,
       table: {
         id: table.id,
         code: table.code,

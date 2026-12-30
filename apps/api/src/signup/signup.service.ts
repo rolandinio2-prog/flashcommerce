@@ -139,6 +139,8 @@ export class SignupService {
     const r = await this.db.query(
       `select 1 from public.tenants where store_subdomain=$1 or upper(code)=$2 or slug=$3
        union all
+       select 1 from public.store_retired_subdomains where subdomain=$1
+       union all
        select 1 from public.seller_signups where subdomain=$1 and status='PENDING' and expires_at>now()
        limit 1`,
       [subdomain, code, code.toLowerCase()],
@@ -320,7 +322,9 @@ export class SignupService {
         );
       const code = tenantCodeFor(s.subdomain);
       const taken = await client.query(
-        'select 1 from public.tenants where store_subdomain=$1 or upper(code)=$2 or slug=$3',
+        `select 1 from public.tenants where store_subdomain=$1 or upper(code)=$2 or slug=$3
+         union all
+         select 1 from public.store_retired_subdomains where subdomain=$1`,
         [s.subdomain, code, code.toLowerCase()],
       );
       if (taken.rowCount)

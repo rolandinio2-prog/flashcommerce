@@ -112,6 +112,8 @@ export const platformApi = {
     branchName: string;
     timezone: string;
     products: PlatformProduct[];
+    /** Every store has its address. */
+    subdomain: string;
     admin: AdminPerson;
   }) => apiRequest<TenantDetail & { initialAdmin: InitialAdmin | null; adminError: string | null }>(`${BASE}/tenants`, json("POST", body)),
   createInitialAdmin: (id: string, admin: AdminPerson) =>
@@ -122,7 +124,7 @@ export const platformApi = {
     apiRequest<TenantDetail>(`${BASE}/tenants/${id}/category`, json("PATCH", { category })),
   setServices: (id: string, services: OfferedService[]) =>
     apiRequest<TenantDetail>(`${BASE}/tenants/${id}/services`, json("PATCH", { services })),
-  setSubdomain: (id: string, subdomain: string | null) =>
+  setSubdomain: (id: string, subdomain: string) =>
     apiRequest<TenantDetail>(`${BASE}/tenants/${id}/subdomain`, json("PATCH", { subdomain })),
   setProducts: (id: string, products: PlatformProduct[]) =>
     apiRequest<TenantDetail>(`${BASE}/tenants/${id}/products`, json("PUT", { products })),

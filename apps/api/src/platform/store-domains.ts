@@ -147,3 +147,40 @@ export function normalizeHostname(input: unknown): string {
 export function storeUrl(subdomain: string, staging: boolean): string {
   return `https://${subdomain}${staging ? '-staging' : ''}.${STORE_BASE_DOMAIN}`;
 }
+
+/** Where a store lives. Read it with STORE_ADDRESS_COLUMNS. */
+export interface StoreAddress {
+  store_subdomain: string | null;
+  store_custom_host: string | null;
+}
+
+/** For a query with `public.tenants t`. A simulated domain does not open in a browser, so it is no address. */
+export const STORE_ADDRESS_COLUMNS = `t.store_subdomain,
+  (select d.hostname from public.tenant_custom_domains d
+    where d.tenant_id = t.id and d.status = 'ACTIVE' and d.provider = 'CLOUDFLARE'
+    order by d.activated_at, d.hostname limit 1) as store_custom_host`;
+
+/**
+ * The origin customers use to enter a store: its own domain, or else its subdomain, in the environment of
+ * `customerUrl` (FLASH_CUSTOMER_URL). Null when there is none, or outside the platform domain (local, tests):
+ * there the store opens by its path.
+ */
+export function storeOrigin(
+  customerUrl: string | undefined,
+  address: StoreAddress,
+): string | null {
+  let host: string;
+  try {
+    host = new URL(customerUrl?.trim() ?? '').hostname;
+  } catch {
+    return null;
+  }
+  if (host !== STORE_BASE_DOMAIN && !host.endsWith(`.${STORE_BASE_DOMAIN}`))
+    return null;
+  if (address.store_custom_host) return `https://${address.store_custom_host}`;
+  if (!address.store_subdomain) return null;
+  const staging =
+    host === `staging.${STORE_BASE_DOMAIN}` ||
+    host.endsWith(`-staging.${STORE_BASE_DOMAIN}`);
+  return storeUrl(address.store_subdomain, staging);
+}
