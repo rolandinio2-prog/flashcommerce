@@ -129,3 +129,11 @@
   .previewCol { display: none; order: -1; }
   .previewCol.previewOpen { display: flex; }
 }
+
+/* Modelo (design/modelos W92ti, b7cPVr) */
+.model { display: flex; align-items: center; gap: 14px; }
+.model > :first-child { flex: 0 0 96px; height: 72px; }
+.chosen { display: flex; gap: 12px; padding: 16px; border-radius: 14px; background: color-mix(in srgb, var(--ok) 10%, var(--blanco)); color: var(--tinta); font-size: 14px; line-height: 1.45; }
+.chosen svg { flex: none; color: var(--ok); }
+.chosen p { margin: 0; }
+.chosen strong { display: block; font-size: 16px; }

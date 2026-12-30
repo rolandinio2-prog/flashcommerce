@@ -77,6 +77,7 @@ export default function Page() {
   - Todas las tiendas `mcas7` y `CzXbP`;
   - Mis pedidos `alsdC`, `JrvCQ`, `z0oWK` y `cL6rA`.
 - Tienda en computadora: `design/web/fastpay-web.pen`, W1 y W1b (estilos Vitrina, Mostrador y Libreta, que salen de `tenant_branding`).
+- Modelos por rubro (Fogón, para comida): `design/modelos/fastpay-modelos.pen` y su `PLAN.md`. El servidor decide cuáles se ofrecen (`store-models.ts`).
 - Tamaños de revisión: celular a 360 y 390; computadora a 1440, 1280 y 1024.
 
 ## Convenciones

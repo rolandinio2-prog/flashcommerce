@@ -29,7 +29,7 @@ export function CategoryFilter({ options, value, onChange }: { options: Category
  * Design v3 "Category Tabs": underlined tabs pinned at the top while scrolling; the one in view is
  * marked and a tap jumps to it. `action` stays still at the end of the bar while the categories scroll.
  */
-export default function CategoryTabs({ tabs, action }: { tabs: CategoryTab[]; action?: ReactNode }) {
+export default function CategoryTabs({ tabs, action, heading }: { tabs: CategoryTab[]; action?: ReactNode; heading?: ReactNode }) {
   const [active, setActive] = useState<string | null>(tabs[0]?.id ?? null);
   const bar = useRef<HTMLElement>(null);
   const key = tabs.map((t) => t.id).join('|');
@@ -68,11 +68,12 @@ export default function CategoryTabs({ tabs, action }: { tabs: CategoryTab[]; ac
     el.scrollTop += inner.top + inner.height / 2 - (outer.top + outer.height / 2);
   }, [active]);
 
-  if (tabs.length < 2 && !action) return null;
+  if (tabs.length < 2 && !action && !heading) return null;
   return (
     <div className={s.tabs}>
       <style>{`[id^="menu-category-"],#menu-sauces{scroll-margin-top:64px}`}</style>
       <div className={s.tabsRow}>
+        {heading}
         <nav ref={bar} aria-label="Categorías" className={s.tabsInner}>
           {tabs.map((t) => (
             <button

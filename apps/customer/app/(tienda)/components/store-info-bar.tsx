@@ -44,25 +44,33 @@ export function useBranchInfo(tenant: string, branch: string) {
 /**
  * What the customer needs to know before choosing products (design v3 "Store Header"): whether the store
  * takes orders, delivery and pickup times, delivery fee and minimum, and how to pay.
+ * `brief` (Fogón) keeps the first three and shows the rest with «Ver más».
  * `cards` is the T4 wording (d69kxx, xgr63): the time says what it is for and both payments share one line.
  */
-export default function StoreInfoBar({ tenant, branch, cards = false }: { tenant: string; branch: string; cards?: boolean }) {
+export default function StoreInfoBar({ tenant, branch, cards = false, brief = false }: { tenant: string; branch: string; cards?: boolean; brief?: boolean }) {
   const info = useBranchInfo(tenant, branch);
+  const [all, setAll] = useState(false);
   if (!info) return null;
   const { open, pickup, hasDelivery: delivery } = info;
   const cash = delivery && info.cashOnDelivery;
 
+  const facts = [
+      <Fact key="open" icon={open ? 'check' : 'cancel'} tone={open ? 'ok' : 'off'}>{open ? 'Recibiendo pedidos' : 'No recibe pedidos por ahora'}</Fact>,
+      delivery && info.delivery && <Fact key="time" icon="timer">{`${cards ? 'Envío en ' : ''}${info.delivery.etaMin}–${info.delivery.etaMax} min`}</Fact>,
+      delivery && info.delivery && info.delivery.feeFrom !== null && (
+        <Fact key="fee" icon="bike">{info.delivery.feeFrom === 0 ? 'Envío gratis' : `Envío desde ${money(info.delivery.feeFrom)}`}</Fact>
+      ),
+      delivery && info.delivery?.minimumOrder ? <Fact key="min" icon="bag">{`Mínimo ${money(info.delivery.minimumOrder)}`}</Fact> : null,
+      pickup && <Fact key="pickup" icon="store">{info.pickupMinutes ? `Retiro en ${info.pickupMinutes} min` : 'Retiro en la tienda'}</Fact>,
+      open && <Fact key="pay" icon="qr">{cards ? (cash ? 'QR o efectivo al recibir' : 'Pago con QR') : 'Pago QR'}</Fact>,
+      cash && !cards && <Fact key="cash" icon="cash">Efectivo al recibir</Fact>,
+  ].filter(Boolean);
+  const long = brief && facts.length > 3;
+
   return (
     <ul className={s.facts} aria-label="Información de la tienda">
-      <Fact icon={open ? 'check' : 'cancel'} tone={open ? 'ok' : 'off'}>{open ? 'Recibiendo pedidos' : 'No recibe pedidos por ahora'}</Fact>
-      {delivery && info.delivery && <Fact icon="timer">{`${cards ? 'Envío en ' : ''}${info.delivery.etaMin}–${info.delivery.etaMax} min`}</Fact>}
-      {delivery && info.delivery && info.delivery.feeFrom !== null && (
-        <Fact icon="bike">{info.delivery.feeFrom === 0 ? 'Envío gratis' : `Envío desde ${money(info.delivery.feeFrom)}`}</Fact>
-      )}
-      {delivery && info.delivery?.minimumOrder ? <Fact icon="bag">{`Mínimo ${money(info.delivery.minimumOrder)}`}</Fact> : null}
-      {pickup && <Fact icon="store">{info.pickupMinutes ? `Retiro en ${info.pickupMinutes} min` : 'Retiro en la tienda'}</Fact>}
-      {open && <Fact icon="qr">{cards ? (cash ? 'QR o efectivo al recibir' : 'Pago con QR') : 'Pago QR'}</Fact>}
-      {cash && !cards && <Fact icon="cash">Efectivo al recibir</Fact>}
+      {long && !all ? facts.slice(0, 3) : facts}
+      {long && <li><button type="button" className={s.factsMore} aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Ver menos' : 'Ver más'}<Icon name="chevron" size={16} /></button></li>}
     </ul>
   );
 }

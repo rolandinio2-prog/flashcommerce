@@ -8,9 +8,12 @@ import {
   publishStoreDesign,
   saveStoreDesignDraft,
   type StoreDesign,
+  type StoreDesignChange,
   type StoreDesignField,
+  type StoreLayoutValue,
 } from "../../../../lib/flash-api";
-import { FileButton, Preview, STORE_LAYOUTS } from "./admin-catalog-setup";
+import { FileButton, STORE_LAYOUTS } from "./admin-catalog-setup";
+import { FogonCards, FogonPreview, ModelPicker, ModelPreview, ModelThumb } from "./admin-store-models";
 import s from "./admin.module.css";
 import t from "./admin-store-design.module.css";
 
@@ -22,13 +25,15 @@ const message = (e: unknown) => (e instanceof Error ? e.message : "No se pudo gu
 const SWATCHES: [string, string][] = [["#7B2D8E", "Morado"], ["#1F4E9C", "Azul"], ["#0E7C66", "Verde"], ["#C2410C", "Naranja"], ["#141820", "Negro"]];
 const HEX = /^#?[0-9a-fA-F]{6}$/;
 const LABEL: Record<StoreDesignField, string> = {
-  logoImageId: "logo", brandColor: "color", coverImageId: "portada", storeLayout: "estilo",
+  logoImageId: "logo", brandColor: "color", coverImageId: "portada", storeLayout: "modelo",
   welcomeMessage: "mensaje", visibleHours: "horarios", whatsapp: "WhatsApp", instagram: "Instagram", facebook: "Facebook",
   promoText: "promoción", promoEndsAt: "fin de la promoción",
+  coverTitle: "título de la portada", houseDishes: "platos de la casa", storyTitle: "título de la historia", storyText: "historia", storyImageId: "foto de la historia",
 };
-const CARD_FIELDS: Record<string, StoreDesignField[]> = {
+export const CARD_FIELDS: Record<string, StoreDesignField[]> = {
   brand: ["brandColor"], images: ["logoImageId", "coverImageId"], style: ["storeLayout"], message: ["welcomeMessage"],
   contact: ["visibleHours", "whatsapp", "instagram", "facebook"], promo: ["promoText", "promoEndsAt"],
+  coverTitle: ["coverTitle"], dishes: ["houseDishes"], story: ["storyTitle", "storyText", "storyImageId"],
 };
 /** Bolivia has no daylight saving: the store's local time is always UTC-4. */
 const toLocalInput = (iso: string | null) => (iso ? new Date(Date.parse(iso) - 4 * 3600_000).toISOString().slice(0, 16) : "");
@@ -41,6 +46,12 @@ const sentence = (items: string[]) => {
   return list.charAt(0).toUpperCase() + list.slice(1);
 };
 const initialsOf = (name: string) => name.split(/\s+/).filter((w) => /^\p{L}/u.test(w)).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "FP";
+
+const isUnreadable = ({ draft, minContrast }: StoreDesign) => !!draft.contrast && draft.contrast < minContrast;
+const reasonNotToPublish = (design: StoreDesign) =>
+  !design.changed.length ? "No hay cambios para publicar."
+    : isUnreadable(design) ? "Para publicar, elige un color que se lea bien."
+    : !design.draft.promoText !== !design.draft.promoEndsAt ? "Para publicar la promoción, escribe el título y la fecha de fin." : null;
 
 /** Lucide «check» and «upload», as in the .pen. */
 const ICONS = { tick: "M20 6 9 17l-5-5", upload: "M12 15V3M7 8l5-5 5 5M5 21h14" } as const;
@@ -56,7 +67,7 @@ function Pending({ design, card }: { design: StoreDesign; card: string }) {
   return CARD_FIELDS[card].some((f) => design.changed.includes(f)) ? <span className={`${s.chip} ${t.chipDraft}`}>Sin publicar</span> : null;
 }
 
-function CardHead({ id, title, help, wideHelp, design, card }: { id: string; title: string; help?: ReactNode; wideHelp?: boolean; design: StoreDesign; card: string }) {
+export function CardHead({ id, title, help, wideHelp, design, card }: { id: string; title: string; help?: ReactNode; wideHelp?: boolean; design: StoreDesign; card: string }) {
   return (
     <>
       <div className={t.titleRow}>
@@ -88,7 +99,22 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
   const [editing, setEditing] = useState<{ field: StoreDesignField; value: string } | null>(null);
   const [device, setDevice] = useState<"desktop" | "phone">("desktop");
   const [previewOpen, setPreviewOpen] = useState(false);
+  /** Choosing a model takes the whole section: the list, then Fogón with this store's data. */
+  const [view, setView] = useState<"edit" | "models" | "fogon">("edit");
   const hexInput = useRef<HTMLInputElement>(null);
+  const changeModel = useRef<HTMLButtonElement>(null);
+  const chosen = useRef<HTMLDivElement>(null);
+  /** The save in progress: leaving a field by pressing «Publicar cambios» starts one, and publishing waits for it. */
+  const saving = useRef<Promise<StoreDesign | null> | null>(null);
+  const publishing = useRef(false);
+  const lastView = useRef(view);
+  useEffect(() => {
+    // Back from the models: the focus goes to what changed, or to the button that opened them.
+    if (view === "edit" && lastView.current !== "edit") {
+      if (chosen.current) { window.scrollTo({ top: 0 }); chosen.current.focus({ preventScroll: true }); } else changeModel.current?.focus();
+    }
+    lastView.current = view;
+  }, [view]);
 
   const adopt = (d: StoreDesign) => {
     setDesign(d);
@@ -104,24 +130,38 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
 
   async function run(action: () => Promise<StoreDesign>, done?: string) {
     setBusy(true); setError(null); setNotice(null);
-    try { adopt(await action()); if (done) setNotice(done); return true; } catch (e) { setError(message(e)); return false; } finally { setBusy(false); }
+    try { const next = await action(); adopt(next); if (done) setNotice(done); return next; } catch (e) { setError(message(e)); return null; } finally { setBusy(false); }
   }
-  const save = (values: Partial<Record<StoreDesignField, string | null>>) => run(() => saveStoreDesignDraft(values));
+  const save = async (values: StoreDesignChange) => {
+    const request = run(() => saveStoreDesignDraft(values));
+    saving.current = request;
+    const ok = Boolean(await request);
+    if (saving.current === request) saving.current = null;
+    return ok;
+  };
 
   if (!design) return error ? <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p> : <p role="status" className={s.help}>Cargando tu tienda…</p>;
 
   const d = design.draft;
   const n = design.changed.length;
-  const unreadable = !!d.contrast && d.contrast < design.minContrast;
-  const promoIncomplete = !d.promoText !== !d.promoEndsAt;
-  const blockReason = !n ? "No hay cambios para publicar." : unreadable ? "Para publicar, elige un color que se lea bien." : promoIncomplete ? "Para publicar la promoción, escribe el título y la fecha de fin." : null;
+  const unreadable = isUnreadable(design);
+  const blockReason = reasonNotToPublish(design);
   const brand = d.brandColor ?? "#D62828";
   const name = design.businessName;
+  const fogon = d.storeLayout === "FOGON";
+  const model = STORE_LAYOUTS.find((l) => l.value === d.storeLayout) ?? STORE_LAYOUTS[0];
   const customColor = !!d.brandColor && !SWATCHES.some(([c]) => c === d.brandColor);
   const showHex = otherColor || customColor || unreadable;
-  const publish = () => { if (!busy && !blockReason) void run(publishStoreDesign, "Listo, tu tienda ya muestra los cambios."); };
+  const publish = async () => {
+    if (publishing.current || (busy && !saving.current)) return;
+    publishing.current = true;
+    try {
+      const latest = saving.current ? await saving.current : design;
+      if (latest && !reasonNotToPublish(latest)) await run(publishStoreDesign, "Listo, tu tienda ya muestra los cambios.");
+    } finally { publishing.current = false; }
+  };
   const publishButton = (className: string) => (
-    <button type="button" className={className} aria-disabled={busy || !!blockReason} aria-describedby="publish-reason" onClick={publish}>Publicar cambios</button>
+    <button type="button" className={className} aria-disabled={busy || !!blockReason} aria-describedby="publish-reason" onClick={() => void publish()}>Publicar cambios</button>
   );
   const discardButton = (className: string) => (
     <button type="button" className={className} disabled={busy} onClick={() => void run(discardStoreDesignDraft, "Descartaste los cambios. Volvió lo que está publicado.")}>Descartar</button>
@@ -130,6 +170,14 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
     // eslint-disable-next-line @next/next/no-img-element -- served by the API
     <span className={className} style={{ background: brand }}>{d.logoUrl ? <img src={d.logoUrl} alt="" /> : initialsOf(name)}</span>
   );
+
+  const chooseModel = (value: StoreLayoutValue) => {
+    // Fogón starts with two dishes that already have a photo, so the store never opens empty.
+    const first = value === "FOGON" && !d.houseDishes.length ? design.dishes.filter((x) => x.imageUrl).slice(0, 2).map((x) => ({ productId: x.id, fireImageId: null })) : [];
+    void save({ storeLayout: value, ...(first.length ? { houseDishes: first } : {}) }).then((ok) => { if (ok) setView("edit"); });
+  };
+  if (view === "models") return <ModelPicker design={design} brand={brand} busy={busy} error={error} onBack={() => setView("edit")} onUse={chooseModel} onPreview={() => setView("fogon")} />;
+  if (view === "fogon") return <ModelPreview design={design} brand={brand} busy={busy} error={error} onBack={() => setView("models")} onUse={() => chooseModel("FOGON")} />;
 
   return (
     <div className={t.layout} style={{ ["--marca" as string]: brand }}>
@@ -160,6 +208,24 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
 
       <div className={t.columns}>
         <div className={t.stack}>
+          {design.changed.includes("storeLayout") && (
+            <div ref={chosen} tabIndex={-1} className={t.chosen}>
+              <Icon name="tick" size={20} />
+              <p><strong>Elegiste {model.name}</strong>Tus clientes lo verán cuando publiques. Mientras tanto, tu tienda sigue como estaba.</p>
+            </div>
+          )}
+          <section className={t.card} aria-labelledby="style-title">
+            <CardHead id="style-title" title="Modelo" design={design} card="style" />
+            <div className={t.model}>
+              <ModelThumb value={model.value} design={design} brand={brand} />
+              <div className={s.grow}>
+                <p className={s.itemName}>{model.name}</p>
+                <p className={`${t.help} ${t.wideOnly}`}>{model.detail}</p>
+              </div>
+              <button ref={changeModel} type="button" className={t.btnSoft} onClick={() => setView("models")}>Cambiar<span className="sr-only"> modelo</span></button>
+            </div>
+          </section>
+
           <section className={t.card} aria-labelledby="brand-title">
             <CardHead id="brand-title" title="Color de tu marca" help={<>Se usa en botones, pestañas y promociones.<span className={t.wideOnly}>&nbsp;El rojo de FastPay queda para vivos y subastas.</span></>} design={design} card="brand" />
             <div className={t.swatches} role="group" aria-labelledby="brand-title" aria-describedby="color-note">
@@ -226,14 +292,16 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
               <div className={t.imageRow}>
                 <div className={t.imageText}>
                   <p className={s.itemName}>Portada</p>
-                  <p className={t.detail}>1440 × 400 px, hasta 5 MB</p>
+                  <p className={t.detail}>1440 × {fogon ? 760 : 400} px, hasta 5 MB</p>
                 </div>
                 <FileButton className={t.btnSoft} icon={<span className={t.wideOnly}><Icon name="upload" size={16} /></span>} label={d.coverUrl ? "Cambiar portada" : "Subir portada"} disabled={busy} onError={(e) => setError(message(e))} onUploaded={async (id) => { await save({ coverImageId: id }); }} />
                 {d.coverImageId && <button type="button" className={t.btnLink} disabled={busy} aria-label="Quitar portada" onClick={() => void save({ coverImageId: null })}>Quitar</button>}
               </div>
             </div>
-            <p className={`${t.detail} ${t.wideOnly}`}>Portada de 1440 × 400 px. JPG o PNG de hasta 5 MB.</p>
+            <p className={`${t.detail} ${t.wideOnly}`}>Portada de 1440 × {fogon ? 760 : 400} px. JPG o PNG de hasta 5 MB.</p>
           </section>
+
+          {fogon && <FogonCards design={design} busy={busy} save={save} onError={(e) => setError(message(e))} />}
 
           <section className={t.card} aria-labelledby="promo-title">
             <CardHead id="promo-title" title="Promoción" help="Aparece arriba en tu tienda y en el inicio de FastPay." wideHelp design={design} card="promo" />
@@ -267,30 +335,15 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
             </form>
           </section>
 
-          <section className={t.card} aria-labelledby="style-title">
-            <CardHead id="style-title" title="Estilo de la tienda" help="Vitrina, Mostrador y Libreta cambian solo la computadora. Tarjetas cambia también el celular." design={design} card="style" />
-            <fieldset className={s.styles} disabled={busy}>
-              <legend className="sr-only">Estilo de la tienda</legend>
-              {STORE_LAYOUTS.map((l) => (
-                <label key={l.value} className={s.styleOption}>
-                  <input type="radio" name="store-layout" value={l.value} checked={d.storeLayout === l.value} onChange={() => void save({ storeLayout: l.value })} className="sr-only" />
-                  <Preview value={l.value} />
-                  <span className={s.styleName}>{l.name}</span>
-                  <span className={s.help}>{l.detail}</span>
-                </label>
-              ))}
-            </fieldset>
-          </section>
-
           <section className={t.card} aria-labelledby="welcome-title">
-            <CardHead id="welcome-title" title="Mensaje de bienvenida" help="Se muestra debajo del nombre de tu tienda." design={design} card="message" />
+            <CardHead id="welcome-title" title="Mensaje de bienvenida" help={fogon ? "En computadora va debajo del título de la portada. En celular no aparece." : "Se muestra debajo del nombre de tu tienda."} design={design} card="message" />
             <textarea
               className={`${t.field} ${t.textarea}`}
               aria-labelledby="welcome-title"
               aria-describedby="welcome-count"
               maxLength={120}
               rows={3}
-              placeholder="Ropa para mujer y jeans a medida"
+              placeholder={fogon ? "Cortes del día y yuca recién frita" : "Ropa para mujer y jeans a medida"}
               value={welcome}
               onChange={(e) => setWelcome(e.target.value)}
               onBlur={() => { if ((welcome.trim() || null) !== d.welcomeMessage) void save({ welcomeMessage: welcome }); }}
@@ -339,7 +392,8 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
               <button type="button" aria-pressed={device === "phone"} onClick={() => setDevice("phone")}>Celular</button>
             </div>
           </div>
-          <div className={`${t.frame} ${device === "phone" ? t.framePhone : ""}`} aria-hidden="true">
+          {fogon && <p className={t.help}>Las fotos de ejemplo se ven solo aquí. No se publican.</p>}
+          {fogon ? <FogonPreview design={design} brand={brand} phone={device === "phone"} /> : <div className={`${t.frame} ${device === "phone" ? t.framePhone : ""}`} aria-hidden="true">
             {/* eslint-disable-next-line @next/next/no-img-element -- served by the API */}
             {d.coverUrl ? <img src={d.coverUrl} alt="" className={t.frameCover} /> : <span className={`${t.frameCover} ${t.coverEmpty}`} />}
             <div className={t.identity}>
@@ -358,8 +412,8 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
                 </div>
               </div>
             )}
-          </div>
-          <p className={t.help}>{n ? "Así verán tu tienda tus clientes cuando publiques los cambios." : "Así ven hoy tu tienda tus clientes."}</p>
+          </div>}
+          {!fogon && <p className={t.help}>{n ? "Así verán tu tienda tus clientes cuando publiques los cambios." : "Así ven hoy tu tienda tus clientes."}</p>}
         </section>
       </div>
 

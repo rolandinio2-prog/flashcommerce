@@ -7,6 +7,7 @@ import { storeLayoutOf } from "./store-desktop";
 import { isSmallCatalog } from "./store-cards";
 import { BarOrdersButton } from "./store-extras";
 import { SauceCounter, SauceSelector } from "./sauce-selector";
+import fogonStyles from "./store-fogon.module.css";
 import orderStyles from "./order-design.module.css";
 import { cartLineKey } from "./cart-model";
 import type { Category } from "./flash-menu-client";
@@ -47,13 +48,15 @@ export default function StoreCatalog({ onOpenOrders }: { onOpenOrders: () => voi
     decreaseProduct,
   } = useCatalog();
 
-  const cards = storeLayoutOf(catalog.tenant.storeLayout) === "TARJETAS";
+  const layout = storeLayoutOf(catalog.tenant.storeLayout);
+  const cards = layout === "TARJETAS";
+  const fogon = layout === "FOGON";
   const videosHref = `/videos/${encodeURIComponent(catalog.tenant.code)}/${encodeURIComponent(catalog.branch.code)}`;
 
   const store = cards ? { tenant: catalog.tenant.code, branch: catalog.branch.code, name: catalog.tenant.name } : undefined;
 
   function renderProduct(category: Category, product: Category["products"][number]) {
-    const isTile = ["guarniciones", "bebidas", "jugos"].includes(category.name.trim().toLocaleLowerCase("es"));
+    const isTile = !fogon && ["guarniciones", "bebidas", "jugos"].includes(category.name.trim().toLocaleLowerCase("es"));
     return (
       <ProductRow
         store={store}
@@ -82,7 +85,7 @@ export default function StoreCatalog({ onOpenOrders }: { onOpenOrders: () => voi
               {showTitle && <h2 className="mb-4 text-xl font-bold">{category.name.trim().toLocaleLowerCase("es") === "guarniciones" ? "Guarniciones (Extras)" : category.name}{cards && <span className={orderStyles.cardCount}>{countLabel(category, catalog.categories)}</span>}</h2>}
 
               {/* Design v3: rows for main dishes, a two-column grid for sides and drinks; sizes and rice in a sheet. */}
-              <div className={cards ? orderStyles.cardGrid : ["guarniciones", "bebidas", "jugos"].includes(category.name.trim().toLocaleLowerCase("es")) ? orderStyles.tileGrid : orderStyles.rowList} role="region" aria-label={"Productos de " + category.name}>
+              <div className={cards ? orderStyles.cardGrid : !fogon && ["guarniciones", "bebidas", "jugos"].includes(category.name.trim().toLocaleLowerCase("es")) ? orderStyles.tileGrid : orderStyles.rowList} role="region" aria-label={"Productos de " + category.name}>
                 {category.products.map((product) => renderProduct(category, product))}
               </div>
             </section>);
@@ -112,7 +115,7 @@ export default function StoreCatalog({ onOpenOrders }: { onOpenOrders: () => voi
   return (
     <>
       {/* Audit mockup v2: categories pinned while scrolling (same grouping as the sections below). */}
-      <CategoryTabs action={cards ? undefined : <BarOrdersButton onOpen={onOpenOrders} />} tabs={[
+      <CategoryTabs heading={fogon ? <h2 className={fogonStyles.menuTitle}>La carta</h2> : undefined} action={cards || fogon ? undefined : <BarOrdersButton onOpen={onOpenOrders} />} tabs={[
         ...visibleCategories.filter(category => !category.saucePromotion && !['guarniciones','bebidas','jugos'].includes(category.slug)).map(category => ({ id: `menu-category-${category.id}`, label: category.name })),
         ...visibleCategories.filter(category => category.slug === 'guarniciones').slice(0, 1).map(category => ({ id: `menu-category-${category.id}`, label: 'Guarniciones' })),
         ...visibleCategories.filter(category => ['bebidas','jugos'].includes(category.slug)).slice(0, 1).map(category => ({ id: `menu-category-${category.id}`, label: 'Bebidas y jugos' })),

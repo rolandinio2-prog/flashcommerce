@@ -12,27 +12,27 @@ import s from "./store-page.module.css";
 
 /**
  * Web redesign W1/W1b (design/web/fastpay-web.pen): how the store looks on a computer. Each business
- * chooses it in Administración; phones keep the same store, except with Tarjetas (V7).
+ * chooses it in Administración; phones keep the same store, except with Tarjetas (V7) and Fogón (design/modelos).
  */
-export type StoreLayout = "VITRINA" | "MOSTRADOR" | "LIBRETA" | "TARJETAS";
+export type StoreLayout = "VITRINA" | "MOSTRADOR" | "LIBRETA" | "TARJETAS" | "FOGON";
 
 export function storeLayoutOf(value: string | null | undefined): StoreLayout {
-  return value === "MOSTRADOR" || value === "LIBRETA" || value === "TARJETAS" ? value : "VITRINA";
+  return value === "MOSTRADOR" || value === "LIBRETA" || value === "TARJETAS" || value === "FOGON" ? value : "VITRINA";
 }
 
 const SIDE_SLUGS = ["guarniciones", "bebidas", "jugos", "salsas"];
 
 /** The star product: the first main dish with a photo. */
-function starProduct(catalog: Catalog) {
+export function starProduct(catalog: Catalog, except: string[] = []) {
   const products = catalog.categories.filter((c) => !SIDE_SLUGS.includes(c.slug)).flatMap((c) => c.products);
-  const star = products.find((p) => !p.presentationParentId && p.imageUrl && p.available);
+  const star = products.find((p) => !p.presentationParentId && p.imageUrl && p.available && !except.includes(p.id));
   if (!star) return null;
   const prices = catalog.categories.flatMap((c) => c.products).filter((p) => p.presentationParentId === star.id && p.available).map((p) => p.price);
   return { product: star, price: prices.length ? Math.min(...prices) : star.price, from: prices.length > 1 };
 }
 
 /** Opens the same product sheet as the menu row of that product. */
-function openProduct(id: string) {
+export function openProduct(id: string) {
   document.querySelector<HTMLButtonElement>(`[data-product-id="${CSS.escape(id)}"] button`)?.click();
 }
 
@@ -49,7 +49,7 @@ export function brandStyle(color: string | null | undefined): CSSProperties | un
   } as CSSProperties;
 }
 
-const waLink = (n: string) => `https://wa.me/${n.replace(/\D/g, "")}`;
+export const waLink = (n: string) => `https://wa.me/${n.replace(/\D/g, "")}`;
 
 /** P3: welcome message, visible hours and contact links the business published. */
 export function StoreContact({ catalog, layout }: { catalog: Catalog; layout: StoreLayout }) {
@@ -99,7 +99,7 @@ export function StoreCover({ layout, catalog }: { layout: StoreLayout; catalog: 
       </div>
     </section>
   );
-  if (layout === "LIBRETA" || layout === "TARJETAS") return null;
+  if (layout === "LIBRETA" || layout === "TARJETAS" || layout === "FOGON") return null;
   // P3: with a cover photo, Vitrina opens with the business itself instead of the star product.
   if (cover) return (
     <section className={s.coverVitrina} aria-labelledby="store-cover-title">
