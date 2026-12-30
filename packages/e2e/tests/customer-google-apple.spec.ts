@@ -108,11 +108,16 @@ test('Apple with a hidden email joins the account that phone already has', async
   const phone = newPhone();
   await page.goto('/ingresar?next=/cuenta');
   await page.getByLabel('Celular').fill(phone);
-  await page.getByRole('button', { name: 'Enviar código por SMS' }).click();
+  await page.getByRole('button', { name: 'Enviar código', exact: true }).click();
   await typeCode(page);
   await page.getByLabel('Nombre').fill('Ana');
   await page.getByLabel('Apellido').fill('Rojas');
   await page.getByLabel(/Acepto los Términos/).check();
+  // Signing up with the phone also confirms an address.
+  await page.getByLabel('Correo', { exact: true }).fill(newEmail());
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Confirma tu correo' })).toBeVisible();
+  await page.getByLabel('Código de 6 dígitos').fill((await page.getByText('Modo de prueba').locator('b').textContent())!);
   await page.getByRole('button', { name: 'Crear mi cuenta' }).click();
   await expect(page.getByRole('heading', { name: 'Ana Rojas' })).toBeVisible();
   await signOut(page);
