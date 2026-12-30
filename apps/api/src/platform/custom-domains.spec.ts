@@ -3,6 +3,7 @@ import {
   fromCloudflare,
   opensStore,
   providerCheck,
+  providerCreate,
 } from './custom-domains';
 import {
   customDomainProblem,
@@ -95,47 +96,116 @@ describe('custom domains', () => {
     ).toBe('ACTIVE');
   });
 
-  it('asks Cloudflare to look again at a domain it gave up on', async () => {
+  describe('asking Cloudflare', () => {
     const env = { ...process.env };
-    process.env.CF_SAAS_ZONE_ID = 'a'.repeat(32);
-    process.env.CF_SAAS_API_TOKEN = 'test';
-    process.env.FLASH_STORE_CNAME_TARGET = 'tiendas.fastpay.com.bo';
-    const methods: string[] = [];
-    const cloudflare = (_url: string, init: RequestInit) => {
-      methods.push(init.method!);
-      const status = init.method === 'GET' ? 'moved' : 'pending';
-      return Promise.resolve(
-        Response.json({ success: true, result: { id: 'h1', status } }),
-      );
-    };
-    try {
-      await expect(
-        providerCheck('CLOUDFLARE', 'h1', 'tienda.x.com', cloudflare),
-      ).resolves.toMatchObject({ status: 'PENDING' });
-      expect(methods).toEqual(['GET', 'PATCH']);
+    beforeEach(() => {
+      process.env.CF_SAAS_ZONE_ID = 'a'.repeat(32);
+      process.env.CF_SAAS_API_TOKEN = 'test';
+      process.env.FLASH_STORE_CNAME_TARGET = 'tiendas.fastpay.com.bo';
+    });
+    afterEach(() => {
+      process.env = { ...env };
+    });
 
-      // It deleted the domain: it is registered again. Any other failure is told, not hidden.
-      const answering = (status: number) => (_url: string, init: RequestInit) =>
-        Promise.resolve(
-          init.method === 'POST'
-            ? Response.json({
-                success: true,
-                result: { id: 'h2', status: 'pending' },
-              })
-            : Response.json(
-                { success: false, errors: [{ message: 'Not here' }] },
-                { status },
-              ),
+    /** A fake Cloudflare: "GET" is the lookup by id and "FIND" the one by name. A number is an error status. */
+    const cloudflare = (answers: Record<string, object | number>) => {
+      const calls: string[] = [];
+      const fetchImpl = (url: string | URL | Request, init?: RequestInit) => {
+        expect(init?.signal).toBeInstanceOf(AbortSignal);
+        const found = (url as string).includes('?hostname=');
+        const call = found ? 'FIND' : init!.method!;
+        calls.push(call);
+        const answer = answers[call] ?? 500;
+        return Promise.resolve(
+          typeof answer === 'number'
+            ? Response.json(
+                { success: false, errors: [{ message: `${call} failed` }] },
+                { status: answer },
+              )
+            : Response.json({ success: true, result: answer }),
         );
+      };
+      return { calls, fetchImpl };
+    };
+    const check = (
+      cf: ReturnType<typeof cloudflare>,
+      id: string | null = 'h1',
+    ) => providerCheck('CLOUDFLARE', id, 'tienda.x.com', cf.fetchImpl);
+
+    it('asks it to look again at a domain it gave up on', async () => {
+      const cf = cloudflare({
+        GET: { id: 'h1', status: 'moved' },
+        PATCH: { id: 'h1', status: 'pending' },
+      });
+      await expect(check(cf)).resolves.toMatchObject({ status: 'PENDING' });
+      expect(cf.calls).toEqual(['GET', 'PATCH']);
+    });
+
+    it('registers again one that it deleted', async () => {
+      const cf = cloudflare({
+        GET: 404,
+        FIND: [],
+        POST: { id: 'h2', status: 'pending' },
+      });
+      await expect(check(cf)).resolves.toMatchObject({
+        providerId: 'h2',
+        pointsHere: false,
+      });
+      expect(cf.calls).toEqual(['GET', 'FIND', 'POST']);
+    });
+
+    it('takes the record that is already there, and only that of the same domain', async () => {
+      const active = { status: 'active', ssl: { status: 'active' } };
+      const other = { id: 'h8', hostname: 'otra.tienda.x.com', ...active };
+      const own = { id: 'h9', hostname: 'tienda.x.com', ...active };
+      const cf = cloudflare({ GET: 404, FIND: [other, own] });
+      const taken = { providerId: 'h9', status: 'ACTIVE' };
+      await expect(check(cf)).resolves.toMatchObject(taken);
+      await expect(check(cf, null)).resolves.toMatchObject(taken);
       await expect(
-        providerCheck('CLOUDFLARE', 'h1', 'tienda.x.com', answering(404)),
-      ).resolves.toMatchObject({ providerId: 'h2', pointsHere: false });
+        providerCreate('CLOUDFLARE', 'tienda.x.com', cf.fetchImpl),
+      ).resolves.toMatchObject(taken);
+      expect(cf.calls).toEqual(['GET', 'FIND', 'FIND', 'FIND']);
+      const only = cloudflare({
+        FIND: [other],
+        POST: { id: 'h2', status: 'pending' },
+      });
+      await expect(check(only, null)).resolves.toMatchObject({
+        providerId: 'h2',
+      });
+    });
+
+    it('keeps a lost domain lost when it cannot be asked for again', async () => {
+      // Pending, not failed: the next round asks again.
+      const lost = { providerId: 'h1', status: 'PENDING', pointsHere: false };
       await expect(
-        providerCheck('CLOUDFLARE', 'h1', 'tienda.x.com', answering(500)),
-      ).rejects.toThrow('Not here');
-    } finally {
-      process.env = env;
-    }
+        check(cloudflare({ GET: { id: 'h1', status: 'moved' }, PATCH: 500 })),
+      ).resolves.toMatchObject({ ...lost, error: 'PATCH failed' });
+      await expect(
+        check(cloudflare({ GET: 404, FIND: 500 })),
+      ).resolves.toMatchObject({ ...lost, error: 'FIND failed' });
+      await expect(
+        check(cloudflare({ GET: 404, FIND: [], POST: 429 })),
+      ).resolves.toMatchObject({ ...lost, error: 'POST failed' });
+      // An expired certificate says nothing about where the domain points.
+      await expect(
+        check(
+          cloudflare({
+            GET: { id: 'h1', status: 'active', ssl: { status: 'expired' } },
+            PATCH: 500,
+          }),
+        ),
+      ).resolves.toMatchObject({ pointsHere: true, error: 'PATCH failed' });
+    });
+
+    it('tells when it did not say how the domain is', async () => {
+      await expect(check(cloudflare({ GET: 500 }))).rejects.toThrow(
+        'GET failed',
+      );
+      await expect(check(cloudflare({ FIND: 500 }), null)).rejects.toThrow(
+        'FIND failed',
+      );
+    });
   });
 
   it('knows whether a domain opens its store', async () => {

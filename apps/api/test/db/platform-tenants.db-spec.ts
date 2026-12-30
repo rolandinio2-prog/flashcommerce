@@ -326,8 +326,12 @@ describe('the settings of a business', () => {
     await domains.refreshHosts();
     expect([await origin(), trusted()]).toEqual([`https://${host}`, true]);
     await check(false);
-    // Its links leave it, and the API stops trusting it: it may already belong to someone else.
-    expect([await origin(), trusted()]).toEqual([fallback, false]);
+    // Its links leave it. The API still trusts it: the provider says that it points here, so the failure can be ours.
+    expect([await origin(), trusted()]).toEqual([fallback, true]);
+    // Not even when nobody answers.
+    await check(false, new Error('fetch failed'));
+    await domains.refreshHosts();
+    expect(trusted()).toBe(true);
     const since = (await domains.list(t.id)).domains[0].unreachableSince;
     expect(since).not.toBeNull();
     await check(false);
@@ -345,6 +349,7 @@ describe('the settings of a business', () => {
       providerId: 'h2',
       error: 'It does not point here',
     });
+    expect(trusted()).toBe(false);
     expect((await domains.list(t.id)).domains[0].error).toBe(
       'It does not point here',
     );
@@ -356,14 +361,110 @@ describe('the settings of a business', () => {
     // A working domain keeps its links while the provider does not answer.
     for (let i = 0; i < 4; i++) await check(true, new Error('Cloudflare 500'));
     expect(await origin()).toBe(`https://${host}`);
-    // And loses them when the provider says that it points elsewhere, even if something answers there.
-    for (let i = 0; i < 3; i++) await check(true, { pointsHere: false });
-    expect(await origin()).toBe(fallback);
+    // And loses them at once, with the trust, when the provider says that it points elsewhere.
+    await check(true, { pointsHere: false });
+    expect([await origin(), trusted()]).toEqual([fallback, false]);
+    // Pointing here again gives the trust back; the links wait until the store opens.
+    await check(false);
+    expect([await origin(), trusted()]).toEqual([fallback, true]);
     const kept = await db.query(
       'select provider_id from public.tenant_custom_domains where id=$1::uuid',
       [own.rows[0].id],
     );
     expect(kept.rows).toEqual([{ provider_id: 'h1' }]);
+  });
+
+  it('leaves nothing at the provider of a domain removed during a check', async () => {
+    const t = await make();
+    const host = `gone.${t.code}.com`.toLowerCase();
+    const insert = () =>
+      db.query<{ id: string }>(
+        `insert into public.tenant_custom_domains (tenant_id, hostname, provider, provider_id, status)
+         values ($1::uuid, $2, 'CLOUDFLARE', 'h1', 'ACTIVE') returning id::text`,
+        [t.id, host],
+      );
+    const env = { ...process.env };
+    Object.assign(process.env, {
+      CF_SAAS_ZONE_ID: 'a'.repeat(32),
+      CF_SAAS_API_TOKEN: 'test',
+    });
+    const deleted: string[] = [];
+    const fetched = jest
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation((url, init) => {
+        deleted.push(`${init!.method} ${(url as string).split('/').pop()}`);
+        return Promise.resolve(Response.json({ success: true, result: {} }));
+      });
+    try {
+      const domains = new CustomDomainsService(db);
+      // The check registers it again as h2 while the operator removes it (and, the second time, adds it back).
+      const race = async (after: () => Promise<unknown>) => {
+        const id = (await insert()).rows[0].id;
+        await domains.checkActive(
+          id,
+          () => Promise.resolve(false),
+          async () => {
+            await domains.remove(actor, t.id, id);
+            await after();
+            return {
+              providerId: 'h2',
+              status: 'PENDING',
+              pointsHere: false,
+              sslStatus: null,
+              records: [],
+              error: null,
+            };
+          },
+        );
+      };
+      await race(() => Promise.resolve());
+      expect(deleted).toEqual(['DELETE h1', 'DELETE h2']);
+      deleted.length = 0;
+      await race(insert);
+      expect(deleted).toEqual(['DELETE h1']);
+    } finally {
+      fetched.mockRestore();
+      process.env = env;
+    }
+  });
+
+  it('does not let an older read of the trusted domains undo a newer one', async () => {
+    const answers: ((hosts: string[]) => void)[] = [];
+    const domains = new CustomDomainsService({
+      query: () =>
+        new Promise((done) =>
+          answers.push((hosts) =>
+            done({ rows: hosts.map((hostname) => ({ hostname })) }),
+          ),
+        ),
+    } as unknown as DatabaseService);
+    const older = domains.refreshHosts();
+    const newer = domains.refreshHosts();
+    answers[1]([]);
+    await newer;
+    answers[0](['lost.example.com']);
+    await older;
+    expect(isStoreOrigin('https://lost.example.com')).toBe(false);
+  });
+
+  it('does not start a round of checks while another one is running', async () => {
+    const domains = new CustomDomainsService(db);
+    let finish = () => {};
+    const active = jest.spyOn(domains, 'checkActive').mockImplementation(
+      () =>
+        new Promise<void>((done) => {
+          finish = done;
+        }),
+    );
+    const first = domains['checkAll']();
+    await domains['checkAll']();
+    expect(active).toHaveBeenCalledTimes(1);
+    finish();
+    await first;
+    const next = domains['checkAll']();
+    expect(active).toHaveBeenCalledTimes(2);
+    finish();
+    await next;
   });
 
   it('leaves a pending domain that cannot be checked last in line, with the reason', async () => {

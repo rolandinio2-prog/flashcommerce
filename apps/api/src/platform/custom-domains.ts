@@ -61,6 +61,7 @@ const SSL = {
 
 interface CfHostname {
   id: string;
+  hostname?: string;
   status?: string;
   ssl?: {
     status?: string;
@@ -111,6 +112,12 @@ export function fromCloudflare(
   };
 }
 
+export const providerError = (e: unknown) =>
+  (e instanceof Error ? e.message : 'No se pudo consultar al proveedor.').slice(
+    0,
+    300,
+  );
+
 class CloudflareError extends Error {
   constructor(
     message: string,
@@ -137,6 +144,7 @@ async function cf<T>(
         'Content-Type': 'application/json',
       },
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(10_000),
     },
   );
   const json = (await res.json().catch(() => null)) as {
@@ -155,9 +163,58 @@ async function cf<T>(
   return json.result as T;
 }
 
+const idPath = (id: string) => `/${encodeURIComponent(id)}`;
+
+/** Its state; when Cloudflare gave up on it, asks it to look again (it never does on its own). */
+async function current(
+  h: CfHostname,
+  hostname: string,
+  target: string,
+  fetchImpl: typeof fetch,
+): Promise<ProviderState> {
+  const state = fromCloudflare(h, hostname, target);
+  if (
+    h.status !== 'moved' &&
+    !['expired', 'validation_timed_out'].includes(h.ssl?.status ?? '')
+  )
+    return state;
+  try {
+    return fromCloudflare(
+      await cf<CfHostname>('PATCH', idPath(h.id), { ssl: SSL }, fetchImpl),
+      hostname,
+      target,
+    );
+  } catch (e) {
+    // What it already said stands, and the domain stays in line to be asked again.
+    return { ...state, status: 'PENDING', error: providerError(e) };
+  }
+}
+
+/** Registers the domain, or takes the record Cloudflare already has: it does not accept the same one twice. */
+async function register(
+  hostname: string,
+  target: string,
+  fetchImpl: typeof fetch,
+): Promise<ProviderState> {
+  const found = await cf<CfHostname[]>(
+    'GET',
+    `?hostname=${encodeURIComponent(hostname)}`,
+    undefined,
+    fetchImpl,
+  );
+  const own = found.find((h) => h.hostname === hostname);
+  if (own) return current(own, hostname, target, fetchImpl);
+  return fromCloudflare(
+    await cf<CfHostname>('POST', '', { hostname, ssl: SSL }, fetchImpl),
+    hostname,
+    target,
+  );
+}
+
 export async function providerCreate(
   provider: DomainProviderName,
   hostname: string,
+  fetchImpl: typeof fetch = fetch,
 ): Promise<ProviderState> {
   const target = cnameTarget()!;
   if (provider === 'SIMULATED')
@@ -169,10 +226,10 @@ export async function providerCreate(
       records: [routing(hostname, target)],
       error: null,
     };
-  const h = await cf<CfHostname>('POST', '', { hostname, ssl: SSL });
-  return fromCloudflare(h, hostname, target);
+  return register(hostname, target, fetchImpl);
 }
 
+/** Throws only when the provider did not say how the domain is. */
 export async function providerCheck(
   provider: DomainProviderName,
   providerId: string | null,
@@ -189,22 +246,23 @@ export async function providerCheck(
       records: [routing(hostname, target)],
       error: null,
     };
-  const path = `/${encodeURIComponent(providerId ?? '')}`;
+  if (!providerId) return register(hostname, target, fetchImpl);
   let h: CfHostname;
   try {
-    h = await cf<CfHostname>('GET', path, undefined, fetchImpl);
-    // Cloudflare gave up on it: it only looks again when asked.
-    if (
-      h.status === 'moved' ||
-      ['expired', 'validation_timed_out'].includes(h.ssl?.status ?? '')
-    )
-      h = await cf<CfHostname>('PATCH', path, { ssl: SSL }, fetchImpl);
+    h = await cf<CfHostname>('GET', idPath(providerId), undefined, fetchImpl);
   } catch (e) {
-    // It deletes a domain that spent days pointing elsewhere: registered again, it comes back with its DNS.
     if (!(e instanceof CloudflareError) || e.status !== 404) throw e;
-    h = await cf<CfHostname>('POST', '', { hostname, ssl: SSL }, fetchImpl);
+    // It deletes a domain that spent days pointing elsewhere: registered again, it comes back with its DNS.
+    return register(hostname, target, fetchImpl).catch((again: unknown) => ({
+      providerId,
+      status: 'PENDING' as const,
+      pointsHere: false,
+      sslStatus: null,
+      records: [routing(hostname, target)],
+      error: providerError(again),
+    }));
   }
-  return fromCloudflare(h, hostname, target);
+  return current(h, hostname, target, fetchImpl);
 }
 
 /**
@@ -230,12 +288,15 @@ export async function opensStore(
   }
 }
 
+/** Already gone is fine; any other failure is told. */
 export async function providerDelete(
   provider: DomainProviderName,
   providerId: string | null,
 ) {
-  if (provider === 'CLOUDFLARE' && providerId && cloudflareSaas())
-    await cf('DELETE', `/${encodeURIComponent(providerId)}`).catch(
-      () => undefined,
-    );
+  if (provider !== 'CLOUDFLARE' || !providerId || !cloudflareSaas()) return;
+  try {
+    await cf('DELETE', idPath(providerId));
+  } catch (e) {
+    if (!(e instanceof CloudflareError) || e.status !== 404) throw e;
+  }
 }
