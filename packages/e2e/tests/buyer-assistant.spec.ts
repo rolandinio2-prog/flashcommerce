@@ -62,6 +62,30 @@ test('buyer assistant: products, hand-off and the store answers from Mensajes', 
   });
 });
 
+/** Message ids are numbers: the chat keeps its order when they gain a digit (999 to 1000). */
+test('buyer assistant: messages keep their order when their number gains a digit', async ({ request }) => {
+  await withOperator(async ({ email, password, db }) => {
+    const b = await liveBusiness(request, await platformLogin(request, email, password));
+    const c = (await (await request.post(api('/assistant/conversations'), { headers: origin, data: { tenant: b.code, branch: 'CENTRAL' } })).json()) as { id: string; token: string };
+    const buyer = { ...origin, 'X-Chat-Token': c.token };
+    await db.query(
+      `insert into public.assistant_messages (id, conversation_id, author, body) overriding system value values
+         (999999999998, $1::uuid, 'BUYER', 'hola'), (999999999999, $1::uuid, 'ASSISTANT', 'busca un vestido'), (1000000000000, $1::uuid, 'BUYER', 'quiero hablar con una persona')`,
+      [c.id],
+    );
+    const bodies = (m: Msg[]) => m.filter((x) => Number(x.id) >= 999999999998).map((x) => x.body);
+    const inOrder = ['hola', 'busca un vestido', 'quiero hablar con una persona'];
+    const read = (await (await request.get(api(`/assistant/conversations/${c.id}?after=0`), { headers: buyer })).json()) as State;
+    expect(bodies(read.messages)).toEqual(inOrder);
+
+    // The assistant answers the last message, the one asking for a person.
+    const r = await request.post(api(`/assistant/conversations/${c.id}/messages`), { headers: buyer, data: { text: 'busco un vestido', orders: [] } });
+    expect(((await r.json()) as State).status).toBe('HANDOFF');
+    const thread = (await (await request.get(api(`/ops/messages/${c.id}`), { headers: b.admin })).json()) as { messages: Msg[] };
+    expect(bodies(thread.messages)).toEqual(inOrder);
+  });
+});
+
 test('buyer assistant: «Agregar» on a recommended product puts it in the order', async ({ page, request }) => {
   await withOperator(async ({ email, password }) => {
     const b = await liveBusiness(request, await platformLogin(request, email, password));
