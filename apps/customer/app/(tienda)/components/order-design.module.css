@@ -220,7 +220,7 @@
 
 /* Return from checkout to the catalog without resetting the draft. */
 .addMoreProducts { display:flex; align-items:center; justify-content:center; gap:5px; width:100%; min-height:46px; margin:0 0 20px; padding:11px 14px; border:1px solid #d9dce0; border-radius:10px; background:white; color:var(--order-primary); font:inherit; font-size:14px; font-weight:650; cursor:pointer; touch-action:manipulation; }
-.addMoreProducts:disabled { opacity:.5; cursor:wait; }.addMoreProducts:focus-visible { outline:3px solid #D62828; outline-offset:2px; }
+.addMoreProducts:disabled { opacity:.5; cursor:wait; }.addMoreProducts:focus-visible { outline:3px solid var(--primario); outline-offset:2px; }
 .catalogAnchor { scroll-margin-top:16px; }.catalogAnchor:focus { outline:none; }
 
 /* Keep bottles, pitchers and serving glasses fully visible. */
