@@ -186,7 +186,7 @@ export class AssistantService
   private async messagesAfter(id: string, after: number) {
     const r = await this.db.query<MessageRow>(
       `select id::text, author, staff_name, body, cards, created_at from public.assistant_messages
-        where conversation_id = $1::uuid and id > $2 order by id limit 200`,
+        where conversation_id = $1::uuid and id > $2 order by assistant_messages.id limit 200`,
       [id, after],
     );
     return r.rows.map(messageView);
@@ -363,8 +363,8 @@ export class AssistantService
 
   private async history(id: string): Promise<BetaMessageParam[]> {
     const r = await this.db.query<MessageRow>(
-      `select * from (select id::text, author, staff_name, body, cards, created_at from public.assistant_messages
-        where conversation_id = $1::uuid order by id desc limit $2) m order by id`,
+      `select id::text, author, staff_name, body, cards, created_at from (select * from public.assistant_messages
+        where conversation_id = $1::uuid order by id desc limit $2) m order by m.id`,
       [id, HISTORY_MESSAGES],
     );
     const out: BetaMessageParam[] = [];

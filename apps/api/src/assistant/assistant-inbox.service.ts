@@ -87,7 +87,7 @@ export class AssistantInboxService {
     );
     const m = await this.db.query<Parameters<typeof messageView>[0]>(
       `select id::text, author, staff_name, body, cards, created_at from public.assistant_messages
-        where conversation_id = $1::uuid order by id limit 300`,
+        where conversation_id = $1::uuid order by assistant_messages.id limit 300`,
       [id],
     );
     return {

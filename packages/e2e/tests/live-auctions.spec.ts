@@ -94,6 +94,41 @@ test('live auctions: bids, anti-sniping, winner order and payment outcome', asyn
   });
 });
 
+/** Amounts and bid ids are numbers: «100» beats «95», also when one of them gains a digit. */
+test('live auctions: a bid of 100 beats one of 95 and the latest bids keep their order', async ({ request }) => {
+  await withOperator(async ({ email, password, db }) => {
+    const b = await liveBusiness(request, await platformLogin(request, email, password));
+    const ops = (p: string) => api(`/ops/live${p}`);
+    const s = (await (await request.post(ops('/sessions'), { headers: b.admin, data: { title: 'Remate', videoUrl: 'https://youtu.be/dQw4w9WgXcQ' } })).json()) as { id: string };
+    await request.patch(ops(`/sessions/${s.id}`), { headers: b.admin, data: { productIds: [b.productId] } });
+    const auction = (await (await request.post(ops(`/sessions/${s.id}/auctions`), {
+      headers: b.admin, data: { productId: b.productId, startPrice: 90, minIncrement: 5, durationSeconds: 120, paymentMinutes: 30 },
+    })).json()) as { id: string };
+    await request.post(ops(`/sessions/${s.id}/start`), { headers: b.admin, data: {} });
+    expect((await request.post(ops(`/auctions/${auction.id}/start`), { headers: b.admin, data: {} })).status()).toBe(201);
+    for (const [name, amount] of [['Ana', 95], ['Beto', 100]] as const) {
+      const { cookie } = await customerCookie(db, b.tenantId, name);
+      const r = await request.post(api(`/live/auctions/${auction.id}/bids`), { headers: { ...origin, Cookie: cookie }, data: { amount } });
+      expect(r.status(), await r.text()).toBe(201);
+    }
+    // The ids cross from twelve to thirteen digits between both bids.
+    await db.query(
+      `with old as (delete from public.live_auction_bids where auction_id = $1::uuid returning *)
+       insert into public.live_auction_bids (id, tenant_id, auction_id, customer_account_id, bidder_name, amount) overriding system value
+       select case when amount = 95 then 999999999999 else 1000000000000 end, tenant_id, auction_id, customer_account_id, bidder_name, amount from old`,
+      [auction.id],
+    );
+    const state = async () => (await (await request.get(api(`/live/sessions/${s.id}/auction`))).json()) as State;
+    expect((await state()).bids).toMatchObject([{ bidder: 'Beto', amount: 100 }, { bidder: 'Ana', amount: 95 }]);
+
+    await db.query("update public.live_auctions set ends_at = clock_timestamp() - interval '1 second' where id=$1::uuid", [auction.id]);
+    const closed = (await state()).auction!;
+    expect(closed).toMatchObject({ status: 'CLOSED', winnerName: 'Beto', currentPrice: 100 });
+    const order = await db.query<{ total: string }>('select total::text from public.orders where tenant_id=$1::uuid and order_number=$2', [b.tenantId, closed.orderNumber]);
+    expect(order.rows).toEqual([{ total: '100.00' }]);
+  });
+});
+
 test('live auctions: the live page shows the running auction with quick bids', async ({ page, request }) => {
   await withOperator(async ({ email, password }) => {
     const platform = await platformLogin(request, email, password);

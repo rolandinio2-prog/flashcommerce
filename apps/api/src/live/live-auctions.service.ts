@@ -354,7 +354,7 @@ export class LiveAuctionsService
       amount: string;
       created_at: string;
     }>(
-      'select id::text, bidder_name, amount::text, created_at::text from public.live_auction_bids where auction_id=$1::uuid order by id desc limit 5',
+      'select id::text, bidder_name, amount::text, created_at::text from public.live_auction_bids b where auction_id=$1::uuid order by b.id desc limit 5',
       [a.id],
     );
     return {
@@ -494,7 +494,8 @@ export class LiveAuctionsService
           bidder_name: string;
           amount: string;
         }>(
-          'select id::text, customer_account_id::text, bidder_name, amount::text from public.live_auction_bids where auction_id=$1::uuid order by amount desc, id asc limit 1',
+          // b.amount is the number; a bare «amount» would be the text of the select, where 95 beats 100.
+          'select id::text, customer_account_id::text, bidder_name, amount::text from public.live_auction_bids b where auction_id=$1::uuid order by b.amount desc, b.id asc limit 1',
           [a.id],
         );
         if (!top.rowCount) {
