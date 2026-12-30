@@ -357,20 +357,32 @@ export class StoreDesignService {
         if (own.rowCount !== images.length)
           throw new NotFoundException('Imagen no encontrada.');
       }
-      if (dishes.length) {
-        const own = await c.query(
-          `select 1 from public.products where tenant_id=$1::uuid and id=any($2::uuid[])
-             and presentation_parent_id is null and garnish_parent_id is null`,
-          [p.tenantId, dishes.map((d) => d.productId)],
-        );
-        if (own.rowCount !== dishes.length)
-          throw new NotFoundException('Plato no encontrado.');
-      }
       await c.query(
         'insert into public.tenant_branding (tenant_id) values ($1::uuid) on conflict (tenant_id) do nothing',
         [p.tenantId],
       );
       const state = await this.read(c, p.tenantId, true);
+      if (dishes.length) {
+        const own = await c.query<{ id: string }>(
+          `select id::text from public.products where tenant_id=$1::uuid and id=any($2::uuid[])
+             and presentation_parent_id is null and garnish_parent_id is null`,
+          [p.tenantId, dishes.map((d) => d.productId)],
+        );
+        const found = new Set(own.rows.map((r) => r.id));
+        // A dish already in the list whose product was deleted leaves it; any other unknown one is refused.
+        const saved = new Set(
+          [state.published, state.draft].flatMap((d) =>
+            parseDishes(d.houseDishes ?? null).map((x) => x.productId),
+          ),
+        );
+        if (
+          dishes.some((d) => !found.has(d.productId) && !saved.has(d.productId))
+        )
+          throw new NotFoundException('Plato no encontrado.');
+        values.houseDishes = dishesText(
+          dishes.filter((d) => found.has(d.productId)),
+        );
+      }
       const draft = { ...state.draft };
       for (const [k, v] of Object.entries(values) as [
         DesignField,

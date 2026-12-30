@@ -312,6 +312,37 @@ test('store models: a restaurant chooses Fogón and buyers order from its dishes
   });
 });
 
+/** A deleted product cannot leave the owner unable to change the house dishes; an unknown one is still refused. */
+test('store models: house dishes can be changed after deleting their products', async ({ request }) => {
+  await withOperator(async ({ email, password, db }) => {
+    const platform = await platformLogin(request, email, password);
+    const { code, admin } = await newBusiness(request, platform);
+    await db.query("update public.tenants set business_category='COMIDA' where code=$1", [code]);
+    const cfg = (path: string) => api(`/ops/branch-configuration${path}`);
+    const category = (await (await request.post(cfg('/categories'), { headers: admin, data: { name: 'Platos' } })).json()) as { id: string };
+    const ids: string[] = [];
+    for (const name of ['Pacumutu', 'Costilla', 'Punta de S']) {
+      const r = await request.post(cfg('/products'), { headers: admin, data: { requestId: randomUUID(), name, description: '', categoryId: category.id, price: '62.00', available: true, presentations: [], reason: 'Alta del catálogo' } });
+      expect(r.status(), await r.text()).toBe(201);
+      ids.push(((await r.json()) as { id: string }).id);
+    }
+    const [first, second, kept] = ids;
+    const save = (list: string[]) => request.patch(cfg('/store-design/draft'), { headers: admin, data: { houseDishes: list.map((productId) => ({ productId })) } });
+    const dishes = async (r: Awaited<ReturnType<typeof save>>) => {
+      expect(r.status(), await r.text()).toBe(200);
+      return ((await r.json()) as { draft: { houseDishes: { productId: string }[] } }).draft.houseDishes.map((d) => d.productId);
+    };
+    expect(await dishes(await save([first, second]))).toEqual([first, second]);
+    await db.query('delete from public.branch_products where product_id = any($1::uuid[])', [[first, second]]);
+    await db.query('delete from public.products where id = any($1::uuid[])', [[first, second]]);
+
+    expect((await save([first, randomUUID()])).status()).toBe(404);
+    expect(await dishes(await save([first, second, kept]))).toEqual([kept]);
+    // Once out of the list, a deleted product is as unknown as any other.
+    expect((await save([kept, first])).status()).toBe(404);
+  });
+});
+
 /** I1 Inventario: a product created with stock, adjusted three ways, and its movement history. */
 test('inventory: initial stock, adjustments and movements', async ({ request }) => {
   await withOperator(async ({ email, password }) => {
