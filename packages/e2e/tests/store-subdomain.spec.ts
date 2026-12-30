@@ -69,6 +69,14 @@ test('store subdomain: assign, validate and open the store by host', async ({ re
       const moved = await at(path, `${first}.fastpay.com.bo`);
       expect([moved.status(), moved.headers().location]).toEqual([307, `https://${sub}.fastpay.com.bo${path}`]);
     }
+    // The link a store shares carries its path, and with a single branch it opens that branch's products.
+    for (const route of ['menu', 'tienda']) {
+      const only = await at(`/${route}/${code}?utm=qr`, `${sub}.fastpay.com.bo`);
+      expect([only.status(), only.headers().location]).toEqual([307, `/${route}/${code}/CENTRAL?utm=qr`]);
+    }
+    const shared = await request.get(`${env.baseUrl}/menu/${code}`, { headers: { Host: `${sub}.fastpay.com.bo` } });
+    expect(await shared.text()).toContain(`Moda ${code}`);
+
     // Links and printed QR codes from before open in FastPay: they move to the store's address with all they carry.
     const own = [`/menu/${code}`, `/tienda/${code}/CENTRAL?producto=1&utm=qr`, `/live/${code}/CENTRAL?utm=qr`, `/videos/${code}/CENTRAL`, `/?tenant=${code}&branch=CENTRAL`];
     for (const [fastpay, store] of [['app.fastpay.com.bo', `${sub}.fastpay.com.bo`], ['staging.fastpay.com.bo', `${sub}-staging.fastpay.com.bo`]]) {

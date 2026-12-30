@@ -47,11 +47,11 @@ export function commercialLinks(
   const prefix =
     !businessCategory || businessCategory === 'COMIDA' ? 'menu' : 'tienda';
   const path = `/${prefix}/${encodeURIComponent(tenant)}`;
-  // At its own address the store opens at the root.
   const own = storeOrigin(base, address);
   const origin = own ?? url.origin;
   return {
-    commerceUrl: own ?? `${origin}${path}`,
+    // With its path, the link opens the installed app; the app never opens a business's own domain.
+    commerceUrl: address.store_custom_host && own ? own : `${origin}${path}`,
     branchUrl: `${origin}${path}/${encodeURIComponent(branch)}`,
   };
 }

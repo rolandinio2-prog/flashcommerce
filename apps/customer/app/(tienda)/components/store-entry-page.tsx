@@ -18,6 +18,11 @@ export default async function StoreEntryPage({ route, params, searchParams }: {
 }) {
   await keepToThisStore(params.tenant, withQuery(`/${route}/${[params.tenant, params.branch].filter((c) => c !== undefined).map((c) => encodeURIComponent(c)).join('/')}`, searchParams));
   const result = await resolvePublicEntry(searchParams, params);
+  // With a single branch there is nothing to choose, like at the store's bare address.
+  if (result.kind === 'branches' && result.directory.branches.length === 1) {
+    const { tenant, branches } = result.directory;
+    redirect(withQuery(`/${route}/${encodeURIComponent(tenant.code)}/${encodeURIComponent(branches[0].code)}`, searchParams));
+  }
   if (result.kind === 'catalog') {
     const category = (result.catalog.tenant as { businessCategory?: string | null }).businessCategory;
     const own = storePath(category, result.catalog.tenant.code, result.catalog.branch.code);
