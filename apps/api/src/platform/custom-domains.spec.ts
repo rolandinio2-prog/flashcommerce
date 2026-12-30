@@ -113,6 +113,26 @@ describe('custom domains', () => {
         providerCheck('CLOUDFLARE', 'h1', 'tienda.x.com', cloudflare),
       ).resolves.toMatchObject({ status: 'PENDING' });
       expect(methods).toEqual(['GET', 'PATCH']);
+
+      // It deleted the domain: it is registered again. Any other failure is told, not hidden.
+      const answering = (status: number) => (_url: string, init: RequestInit) =>
+        Promise.resolve(
+          init.method === 'POST'
+            ? Response.json({
+                success: true,
+                result: { id: 'h2', status: 'pending' },
+              })
+            : Response.json(
+                { success: false, errors: [{ message: 'Not here' }] },
+                { status },
+              ),
+        );
+      await expect(
+        providerCheck('CLOUDFLARE', 'h1', 'tienda.x.com', answering(404)),
+      ).resolves.toMatchObject({ providerId: 'h2', pointsHere: false });
+      await expect(
+        providerCheck('CLOUDFLARE', 'h1', 'tienda.x.com', answering(500)),
+      ).rejects.toThrow('Not here');
     } finally {
       process.env = env;
     }

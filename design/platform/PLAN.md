@@ -189,5 +189,5 @@ Cada lote sigue el flujo de siempre: diseño, validador, aprobación del usuario
 - Toda tienda (producto COMMERCE) tiene subdominio, también con dominio propio. Una flota sin tienda puede no tenerlo. Lo exige la base (migración `20261231004200`), la API y la consola.
 - Se cambia, no se quita. El anterior queda reservado para esa tienda (`store_retired_subdomains`) y redirige al actual.
 - Los enlaces que genera el sistema (comerciales y QR, promociones, mesas, vivos, videos, «Ver mi tienda») usan `storeOrigin()`: dominio propio activo o, si no hay, el subdominio.
-- Un dominio propio que deja de abrir la tienda (3 comprobaciones seguidas, una cada 5 minutos) se marca «no responde» y los enlaces usan el subdominio hasta que vuelva a responder. No se desactiva.
+- Un dominio propio que deja de abrir la tienda (3 comprobaciones seguidas, una cada 5 minutos) se marca «no responde» y los enlaces usan el subdominio hasta que vuelva a responder. No se desactiva, pero la API deja de confiar en él mientras tanto. Para responder bien, la tienda tiene que abrir ahí y Cloudflare confirmar que el dominio apunta a FastPay; si Cloudflare lo dio por perdido o lo borró, la misma comprobación lo vuelve a pedir.
 - Pendiente: redirigir los enlaces viejos de `app.fastpay.com.bo/menu/…` y que la app móvil abra los subdominios.

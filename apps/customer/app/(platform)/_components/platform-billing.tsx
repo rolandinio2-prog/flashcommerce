@@ -681,14 +681,15 @@ function DomainPanel({ tenantId, data, onClose, onChange }: { tenantId: string; 
       {data.domains.map((d) => (
         <div key={d.id} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <p className={s.rowName}>{d.hostname}</p>
-          <p className={s.help}>{d.status === "ACTIVE" ? (d.unreachableSince ? "El dominio no responde y los enlaces de la tienda usan su subdominio. El negocio debe revisar que esté pagado y que su DNS conserve este registro:" : "Activo: la tienda ya abre en este dominio.") : d.status === "FAILED" ? d.error ?? "Rechazado." : "Esperando el DNS. El negocio debe agregar estos registros:"}</p>
-          {(d.status !== "ACTIVE" || d.unreachableSince) && d.dnsRecords.filter((r) => d.status !== "ACTIVE" || r.purpose === "routing").map((r) => (
+          <p className={s.help}>{d.status === "ACTIVE" ? (d.unreachableSince ? "El dominio no responde y los enlaces de la tienda usan su subdominio. El negocio debe revisar que esté pagado y que su DNS tenga estos registros:" : "Activo: la tienda ya abre en este dominio.") : d.status === "FAILED" ? d.error ?? "Rechazado." : "Esperando el DNS. El negocio debe agregar estos registros:"}</p>
+          {(d.status !== "ACTIVE" || d.unreachableSince) && d.dnsRecords.map((r) => (
             <div key={`${r.type}${r.name}`} className={s.credRow} style={{ flexDirection: "column", alignItems: "stretch", gap: 2 }}>
               <p className={s.label}>{r.type}, {PURPOSE[r.purpose]}</p>
               <p className={s.value}>{r.name}</p>
               <p className={s.value}>{r.value}</p>
             </div>
           ))}
+          {d.error && (d.status === "PENDING" || d.unreachableSince) && <p role="status" className={s.help}>Respuesta de Cloudflare: {d.error}</p>}
           <div className={s.row}>
             {(d.status !== "ACTIVE" || d.unreachableSince) && <button type="button" className={s.btn} disabled={busy} onClick={() => run(() => platformApi.checkDomain(tenantId, d.id))}>Verificar ahora</button>}
             <button type="button" className={`${s.btnQuiet} ${s.btnDanger}`} disabled={busy} onClick={() => setRemoving(d.id)}>Quitar</button>

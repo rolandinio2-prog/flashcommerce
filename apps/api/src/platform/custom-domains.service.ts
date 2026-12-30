@@ -48,6 +48,12 @@ interface DomainRow {
   unreachable_since: string | null;
 }
 
+const providerError = (e: unknown) =>
+  (e instanceof Error ? e.message : 'No se pudo consultar al proveedor.').slice(
+    0,
+    300,
+  );
+
 const COLS = `id::text, hostname, provider, provider_id, status, ssl_status, dns_records, error_message,
   last_checked_at::text, activated_at::text, created_at::text, unreachable_since::text`;
 
@@ -77,11 +83,12 @@ export class CustomDomainsService
     if (this.timer) clearInterval(this.timer);
   }
 
+  /** Origins the API trusts. A domain that stopped opening its store may already belong to someone else. */
   async refreshHosts() {
     try {
       const r = await this.db.query<{ hostname: string }>(
         `select d.hostname from public.tenant_custom_domains d join public.tenants t on t.id=d.tenant_id
-          where d.status='ACTIVE' and t.status='ACTIVE'`,
+          where d.status='ACTIVE' and t.status='ACTIVE' and d.unreachable_since is null`,
       );
       setActiveCustomHosts(r.rows.map((x) => x.hostname));
     } catch (e) {
@@ -218,25 +225,26 @@ export class CustomDomainsService
     const tenantId = this.id(tenantIdInput);
     const d = await this.one(tenantId, this.id(domainIdInput));
     try {
-      await this.save(
-        d.id,
-        await providerCheck(d.provider, d.provider_id, d.hostname),
-      );
-      await this.checkActive(d.id);
-    } catch (e) {
-      await this.db.query(
-        'update public.tenant_custom_domains set error_message=$2, last_checked_at=now() where id=$1::uuid',
-        [
+      // An active one is not taken down here: it is opened, and its links decide where to go.
+      if (d.status === 'ACTIVE') await this.checkActive(d.id);
+      else
+        await this.save(
           d.id,
-          (e instanceof Error
-            ? e.message
-            : 'No se pudo consultar al proveedor.'
-          ).slice(0, 300),
-        ],
-      );
+          await providerCheck(d.provider, d.provider_id, d.hostname),
+        );
+    } catch (e) {
+      await this.checkFailed(d.id, e);
     }
     await this.refreshHosts();
     return this.list(tenantId);
+  }
+
+  /** Leaves the reason, and the domain last in line for the next round. */
+  private async checkFailed(id: string, e: unknown) {
+    await this.db.query(
+      'update public.tenant_custom_domains set error_message=$2, last_checked_at=now() where id=$1::uuid',
+      [id, providerError(e)],
+    );
   }
 
   async remove(
@@ -275,8 +283,7 @@ export class CustomDomainsService
     if (domainProvider() !== 'CLOUDFLARE') return;
     const r = await this.db.query<DomainRow>(
       `select ${COLS} from public.tenant_custom_domains
-        where provider='CLOUDFLARE' and status='PENDING'
-          and (created_at > now() - interval '14 days' or unreachable_since is not null)
+        where provider='CLOUDFLARE' and status='PENDING' and created_at > now() - interval '14 days'
         order by last_checked_at nulls first limit 20`,
     );
     for (const d of r.rows) {
@@ -285,25 +292,33 @@ export class CustomDomainsService
           d.id,
           await providerCheck(d.provider, d.provider_id, d.hostname),
         );
-      } catch {
-        /* retried next round */
+      } catch (e) {
+        await this.checkFailed(d.id, e).catch(() => undefined);
       }
     }
     if (r.rowCount) await this.refreshHosts();
   }
 
   /**
-   * Opens every ACTIVE domain (or one). After several failures in a row the store's links use its subdomain;
-   * one good answer brings them back. A simulated domain is never opened.
+   * Opens every ACTIVE domain (or one) and asks the provider about it, which also makes the provider look again at
+   * one it gave up on. After several failures in a row the store's links use its subdomain and the API stops
+   * trusting the domain; one good answer brings both back. A simulated domain is never opened.
    */
-  async checkActive(domainId?: string, opens = opensStore) {
+  async checkActive(
+    domainId?: string,
+    opens = opensStore,
+    ask: typeof providerCheck = providerCheck,
+  ) {
     try {
       const r = await this.db.query<{
         id: string;
         hostname: string;
+        provider: DomainProviderName;
+        provider_id: string | null;
+        unreachable: boolean;
         code: string;
       }>(
-        `select d.id::text, d.hostname, t.code
+        `select d.id::text, d.hostname, d.provider, d.provider_id, d.unreachable_since is not null as unreachable, t.code
            from public.tenant_custom_domains d join public.tenants t on t.id=d.tenant_id
           where d.provider='CLOUDFLARE' and d.status='ACTIVE' and t.status='ACTIVE'
             and ($1::uuid is null or d.id=$1::uuid)
@@ -313,7 +328,15 @@ export class CustomDomainsService
       for (let i = 0; i < r.rows.length; i += 10)
         await Promise.all(
           r.rows.slice(i, i + 10).map(async (d) => {
-            const ok = await opens(d.hostname, d.code);
+            const [open, state] = await Promise.all([
+              opens(d.hostname, d.code),
+              ask(d.provider, d.provider_id, d.hostname).catch((e: unknown) =>
+                providerError(e),
+              ),
+            ]);
+            // If the provider does not answer, a working domain keeps its links, but a lost one does not get them back.
+            const known = typeof state === 'string' ? null : state;
+            const ok = open && (known ? known.pointsHere : !d.unreachable);
             const saved = await this.db.query<{ changed: boolean }>(
               `with before as (select id, unreachable_since from public.tenant_custom_domains where id=$1::uuid for update)
                update public.tenant_custom_domains d
@@ -321,15 +344,28 @@ export class CustomDomainsService
                       unreachable_since = case when $2::boolean then null
                         when d.failed_checks + 1 >= $3::int then coalesce(d.unreachable_since, now())
                         else d.unreachable_since end,
+                      provider_id = coalesce($4::text, d.provider_id),
+                      ssl_status = coalesce($5::text, d.ssl_status),
+                      dns_records = coalesce($6::jsonb, d.dns_records),
+                      error_message = $7::text,
                       last_checked_at = now(), updated_at = now()
                  from before b where d.id = b.id
                returning (d.unreachable_since is null) <> (b.unreachable_since is null) as changed`,
-              [d.id, ok, UNREACHABLE_AFTER],
+              [
+                d.id,
+                ok,
+                UNREACHABLE_AFTER,
+                known?.providerId ?? null,
+                known?.sslStatus ?? null,
+                known ? JSON.stringify(known.records) : null,
+                typeof state === 'string' ? state : state.error,
+              ],
             );
-            if (saved.rows[0]?.changed)
-              this.logger.warn(
-                `${ok ? 'CUSTOM_DOMAIN_BACK' : 'CUSTOM_DOMAIN_UNREACHABLE'} ${d.hostname}`,
-              );
+            if (!saved.rows[0]?.changed) return;
+            this.logger.warn(
+              `${ok ? 'CUSTOM_DOMAIN_BACK' : 'CUSTOM_DOMAIN_UNREACHABLE'} ${d.hostname}`,
+            );
+            await this.refreshHosts();
           }),
         );
     } catch (e) {
