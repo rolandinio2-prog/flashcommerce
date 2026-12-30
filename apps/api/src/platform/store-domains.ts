@@ -154,10 +154,12 @@ export interface StoreAddress {
   store_custom_host: string | null;
 }
 
-/** For a query with `public.tenants t`. A simulated domain does not open in a browser, so it is no address. */
+/** For a query with `public.tenants t`. A simulated domain does not open in a browser, and one that stopped
+ * answering would lead nowhere: neither is an address. */
 export const STORE_ADDRESS_COLUMNS = `t.store_subdomain,
   (select d.hostname from public.tenant_custom_domains d
     where d.tenant_id = t.id and d.status = 'ACTIVE' and d.provider = 'CLOUDFLARE'
+      and d.unreachable_since is null
     order by d.activated_at, d.hostname limit 1) as store_custom_host`;
 
 /**

@@ -229,6 +229,8 @@ export interface CustomDomain {
   error: string | null;
   lastCheckedAt: string | null;
   activatedAt: string | null;
+  /** Since when it does not open the store; missing on an older API. */
+  unreachableSince?: string | null;
   url: string;
 }
 export interface DomainList {

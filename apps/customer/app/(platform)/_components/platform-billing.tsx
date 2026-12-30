@@ -615,7 +615,7 @@ export function StoreCard({ tenant, onSaved }: { tenant: TenantDetail; onSaved: 
 
   const rows: [string, string, ReactNode][] = [
     ["Subdominio", tenant.storeSubdomain ? storeUrl(tenant.storeSubdomain) : "Sin subdominio", <button key="s" type="button" className={s.btn} onClick={() => setPanel("subdomain")}>{tenant.storeSubdomain ? "Cambiar" : "Agregar"}</button>],
-    ["Dominio propio", domains ? (domain ? `${domain.hostname}, ${DOMAIN_STATE[domain.status]}` : domains.provider ? "Sin dominio propio" : "No disponible en la plataforma") : "Cargando…",
+    ["Dominio propio", domains ? (domain ? `${domain.hostname}, ${domain.status === "ACTIVE" && domain.unreachableSince ? "no responde" : DOMAIN_STATE[domain.status]}` : domains.provider ? "Sin dominio propio" : "No disponible en la plataforma") : "Cargando…",
       domains?.provider ? <button key="d" type="button" className={s.btn} onClick={() => setPanel("domain")}>{domain ? "Revisar" : "Agregar"}</button> : null],
     ["Videos de productos", videos ? (videos.enabled ? `Activados, ${videos.used} de ${videos.limit}` : "Desactivados") : "Cargando…",
       videos ? <button key="v" type="button" className={s.btn} disabled={busy} onClick={() => void toggleVideos(videos)}>{videos.enabled ? "Desactivar" : "Activar"}</button> : null],
@@ -681,8 +681,8 @@ function DomainPanel({ tenantId, data, onClose, onChange }: { tenantId: string; 
       {data.domains.map((d) => (
         <div key={d.id} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <p className={s.rowName}>{d.hostname}</p>
-          <p className={s.help}>{d.status === "ACTIVE" ? "Activo: la tienda ya abre en este dominio." : d.status === "FAILED" ? d.error ?? "Rechazado." : "Esperando el DNS. El negocio debe agregar estos registros:"}</p>
-          {d.status !== "ACTIVE" && d.dnsRecords.map((r) => (
+          <p className={s.help}>{d.status === "ACTIVE" ? (d.unreachableSince ? "El dominio no responde y los enlaces de la tienda usan su subdominio. El negocio debe revisar que esté pagado y que su DNS conserve este registro:" : "Activo: la tienda ya abre en este dominio.") : d.status === "FAILED" ? d.error ?? "Rechazado." : "Esperando el DNS. El negocio debe agregar estos registros:"}</p>
+          {(d.status !== "ACTIVE" || d.unreachableSince) && d.dnsRecords.filter((r) => d.status !== "ACTIVE" || r.purpose === "routing").map((r) => (
             <div key={`${r.type}${r.name}`} className={s.credRow} style={{ flexDirection: "column", alignItems: "stretch", gap: 2 }}>
               <p className={s.label}>{r.type}, {PURPOSE[r.purpose]}</p>
               <p className={s.value}>{r.name}</p>
@@ -690,7 +690,7 @@ function DomainPanel({ tenantId, data, onClose, onChange }: { tenantId: string; 
             </div>
           ))}
           <div className={s.row}>
-            {d.status !== "ACTIVE" && <button type="button" className={s.btn} disabled={busy} onClick={() => run(() => platformApi.checkDomain(tenantId, d.id))}>Verificar ahora</button>}
+            {(d.status !== "ACTIVE" || d.unreachableSince) && <button type="button" className={s.btn} disabled={busy} onClick={() => run(() => platformApi.checkDomain(tenantId, d.id))}>Verificar ahora</button>}
             <button type="button" className={`${s.btnQuiet} ${s.btnDanger}`} disabled={busy} onClick={() => setRemoving(d.id)}>Quitar</button>
           </div>
           {removing === d.id && (

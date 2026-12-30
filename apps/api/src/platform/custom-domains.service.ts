@@ -16,6 +16,7 @@ import {
   type ProviderState,
   cnameTarget,
   domainProvider,
+  opensStore,
   providerCheck,
   providerCreate,
   providerDelete,
@@ -29,6 +30,8 @@ import {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const MAX_DOMAINS_PER_TENANT = 2;
+/** Failed checks in a row (one every 5 minutes) before the links leave the domain. */
+export const UNREACHABLE_AFTER = 3;
 
 interface DomainRow {
   id: string;
@@ -42,10 +45,11 @@ interface DomainRow {
   last_checked_at: string | null;
   activated_at: string | null;
   created_at: string;
+  unreachable_since: string | null;
 }
 
 const COLS = `id::text, hostname, provider, provider_id, status, ssl_status, dns_records, error_message,
-  last_checked_at::text, activated_at::text, created_at::text`;
+  last_checked_at::text, activated_at::text, created_at::text, unreachable_since::text`;
 
 /** Custom domains per business: add, check, remove; and which host opens which store. */
 @Injectable()
@@ -59,10 +63,12 @@ export class CustomDomainsService
 
   onApplicationBootstrap() {
     void this.refreshHosts();
-    // Keeps the API's store origins in step across restarts and other replicas; checks pending domains.
+    // Keeps the API's store origins in step across restarts and other replicas; checks pending domains and
+    // that the active ones still open their store.
     this.timer = setInterval(() => {
       void this.refreshHosts();
       void this.checkPending();
+      void this.checkActive();
     }, 5 * 60_000);
     this.timer.unref();
   }
@@ -96,6 +102,8 @@ export class CustomDomainsService
       error: d.error_message,
       lastCheckedAt: d.last_checked_at,
       activatedAt: d.activated_at,
+      /** Since when it does not open the store; its links use the subdomain meanwhile. */
+      unreachableSince: d.unreachable_since,
       createdAt: d.created_at,
       url: `https://${d.hostname}`,
     };
@@ -214,6 +222,7 @@ export class CustomDomainsService
         d.id,
         await providerCheck(d.provider, d.provider_id, d.hostname),
       );
+      await this.checkActive(d.id);
     } catch (e) {
       await this.db.query(
         'update public.tenant_custom_domains set error_message=$2, last_checked_at=now() where id=$1::uuid',
@@ -266,7 +275,8 @@ export class CustomDomainsService
     if (domainProvider() !== 'CLOUDFLARE') return;
     const r = await this.db.query<DomainRow>(
       `select ${COLS} from public.tenant_custom_domains
-        where provider='CLOUDFLARE' and status='PENDING' and created_at > now() - interval '14 days'
+        where provider='CLOUDFLARE' and status='PENDING'
+          and (created_at > now() - interval '14 days' or unreachable_since is not null)
         order by last_checked_at nulls first limit 20`,
     );
     for (const d of r.rows) {
@@ -280,6 +290,53 @@ export class CustomDomainsService
       }
     }
     if (r.rowCount) await this.refreshHosts();
+  }
+
+  /**
+   * Opens every ACTIVE domain (or one). After several failures in a row the store's links use its subdomain;
+   * one good answer brings them back. A simulated domain is never opened.
+   */
+  async checkActive(domainId?: string, opens = opensStore) {
+    try {
+      const r = await this.db.query<{
+        id: string;
+        hostname: string;
+        code: string;
+      }>(
+        `select d.id::text, d.hostname, t.code
+           from public.tenant_custom_domains d join public.tenants t on t.id=d.tenant_id
+          where d.provider='CLOUDFLARE' and d.status='ACTIVE' and t.status='ACTIVE'
+            and ($1::uuid is null or d.id=$1::uuid)
+          order by d.last_checked_at nulls first limit 100`,
+        [domainId ?? null],
+      );
+      for (let i = 0; i < r.rows.length; i += 10)
+        await Promise.all(
+          r.rows.slice(i, i + 10).map(async (d) => {
+            const ok = await opens(d.hostname, d.code);
+            const saved = await this.db.query<{ changed: boolean }>(
+              `with before as (select id, unreachable_since from public.tenant_custom_domains where id=$1::uuid for update)
+               update public.tenant_custom_domains d
+                  set failed_checks = case when $2::boolean then 0 else least(d.failed_checks + 1, 1000) end,
+                      unreachable_since = case when $2::boolean then null
+                        when d.failed_checks + 1 >= $3::int then coalesce(d.unreachable_since, now())
+                        else d.unreachable_since end,
+                      last_checked_at = now(), updated_at = now()
+                 from before b where d.id = b.id
+               returning (d.unreachable_since is null) <> (b.unreachable_since is null) as changed`,
+              [d.id, ok, UNREACHABLE_AFTER],
+            );
+            if (saved.rows[0]?.changed)
+              this.logger.warn(
+                `${ok ? 'CUSTOM_DOMAIN_BACK' : 'CUSTOM_DOMAIN_UNREACHABLE'} ${d.hostname}`,
+              );
+          }),
+        );
+    } catch (e) {
+      this.logger.error(
+        `CUSTOM_DOMAINS_CHECK_FAILED ${e instanceof Error ? e.message : ''}`,
+      );
+    }
   }
 
   /** Public: which business store a custom host opens (only ACTIVE domains). */

@@ -51,6 +51,12 @@ const routing = (hostname: string, target: string): DnsRecord => ({
   purpose: 'routing',
 });
 
+const SSL = {
+  method: 'txt',
+  type: 'dv',
+  settings: { min_tls_version: '1.2' },
+};
+
 interface CfHostname {
   id: string;
   status?: string;
@@ -86,7 +92,9 @@ export function fromCloudflare(
         value: v.txt_value,
         purpose: 'certificate',
       });
-  const active = h.status === 'active' && h.ssl?.status === 'active';
+  const active =
+    ['active', 'active_redeploying'].includes(h.status ?? '') &&
+    h.ssl?.status === 'active';
   const errors = [
     ...(h.verification_errors ?? []),
     ...(h.ssl?.validation_errors ?? []).map((e) => e.message ?? ''),
@@ -149,7 +157,7 @@ export async function providerCreate(
     };
   const h = await cf<CfHostname>('POST', '', {
     hostname,
-    ssl: { method: 'txt', type: 'dv', settings: { min_tls_version: '1.2' } },
+    ssl: SSL,
   });
   return fromCloudflare(h, hostname, target);
 }
@@ -158,6 +166,7 @@ export async function providerCheck(
   provider: DomainProviderName,
   providerId: string | null,
   hostname: string,
+  fetchImpl: typeof fetch = fetch,
 ): Promise<ProviderState> {
   const target = cnameTarget()!;
   if (provider === 'SIMULATED')
@@ -168,11 +177,34 @@ export async function providerCheck(
       records: [routing(hostname, target)],
       error: null,
     };
-  const h = await cf<CfHostname>(
-    'GET',
-    `/${encodeURIComponent(providerId ?? '')}`,
-  );
+  const path = `/${encodeURIComponent(providerId ?? '')}`;
+  let h = await cf<CfHostname>('GET', path, undefined, fetchImpl);
+  // Cloudflare gave up on a domain that stopped pointing here: it only looks again when asked.
+  if (h.status === 'moved')
+    h = await cf<CfHostname>('PATCH', path, { ssl: SSL }, fetchImpl);
   return fromCloudflare(h, hostname, target);
+}
+
+/**
+ * Whether the domain opens this store right now: it asks, through the domain itself, which business it belongs to.
+ * An expired domain, another server or a broken certificate all fail.
+ */
+export async function opensStore(
+  hostname: string,
+  tenantCode: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<boolean> {
+  try {
+    const res = await fetchImpl(
+      `https://${hostname}/api/v1/catalog/storefront/host?host=${encodeURIComponent(hostname)}`,
+      { redirect: 'error', signal: AbortSignal.timeout(10_000) },
+    );
+    if (!res.ok) return false;
+    const store = (await res.json()) as { tenantCode?: unknown } | null;
+    return store?.tenantCode === tenantCode;
+  } catch {
+    return false;
+  }
 }
 
 export async function providerDelete(

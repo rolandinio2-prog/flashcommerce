@@ -6,9 +6,15 @@ import type { DatabaseService } from '../../src/core/database/database.service';
 import { StaffService } from '../../src/core/staff/staff.service';
 import { addDays, todayIn } from '../../src/platform/billing-rules';
 import type { PlatformPrincipal } from '../../src/platform/platform-auth.service';
+import { CustomDomainsService } from '../../src/platform/custom-domains.service';
 import { PlatformBillingService } from '../../src/platform/platform-billing.service';
 import { PlatformCommissionsService } from '../../src/platform/platform-commissions.service';
 import { PlatformTenantsService } from '../../src/platform/platform-tenants.service';
+import {
+  STORE_ADDRESS_COLUMNS,
+  storeOrigin,
+  type StoreAddress,
+} from '../../src/platform/store-domains';
 import { testDatabase } from './store';
 
 let db: DatabaseService;
@@ -274,6 +280,48 @@ describe('the settings of a business', () => {
       ),
     ]);
     expect((await tenants.get(b.id)).storeSubdomain).toBe(b.storeSubdomain);
+  });
+
+  it('sends customers to the subdomain while its own domain does not answer', async () => {
+    const t = await make();
+    const host = `tienda.${t.code.toLowerCase()}.com`;
+    const own = await db.query<{ id: string }>(
+      `insert into public.tenant_custom_domains (tenant_id, hostname, provider, status, activated_at)
+       values ($1::uuid, $2, 'CLOUDFLARE', 'ACTIVE', now()) returning id::text`,
+      [t.id, host],
+    );
+    const domains = new CustomDomainsService(db);
+    const check = (ok: boolean) =>
+      domains.checkActive(own.rows[0].id, (hostname, code) =>
+        Promise.resolve(ok && hostname === host && code === t.code),
+      );
+    const origin = async () => {
+      const r = await db.query<StoreAddress>(
+        `select ${STORE_ADDRESS_COLUMNS} from public.tenants t where t.id=$1::uuid`,
+        [t.id],
+      );
+      return storeOrigin('https://app.fastpay.com.bo', r.rows[0]);
+    };
+    const fallback = `https://${t.storeSubdomain}.fastpay.com.bo`;
+
+    // Two failures and one answer: nothing moves, and the count starts again.
+    for (const ok of [false, false, true, false, false]) await check(ok);
+    expect(await origin()).toBe(`https://${host}`);
+    await check(false);
+    expect(await origin()).toBe(fallback);
+    const since = (await domains.list(t.id)).domains[0].unreachableSince;
+    expect(since).not.toBeNull();
+    await check(false);
+    expect((await domains.list(t.id)).domains[0]).toMatchObject({
+      status: 'ACTIVE',
+      unreachableSince: since,
+    });
+    // The store still opens there, so one good answer brings the links back.
+    await expect(domains.storefrontByHost(host)).resolves.toMatchObject({
+      tenantCode: t.code,
+    });
+    await check(true);
+    expect(await origin()).toBe(`https://${host}`);
   });
 
   it('is never a store without an address', async () => {
