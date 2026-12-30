@@ -77,10 +77,23 @@ describe('where customers enter a store', () => {
   it('makes the links and QR codes a store shares', () => {
     expect(commercialLinks(app, 'MODA', 'CENTRAL', 'ROPA', at('moda'))).toEqual(
       {
-        commerceUrl: 'https://moda.fastpay.com.bo',
+        commerceUrl: 'https://moda.fastpay.com.bo/tienda/MODA',
         branchUrl: 'https://moda.fastpay.com.bo/tienda/MODA/CENTRAL',
       },
     );
+    // Its own domain stays short: the installed app does not open it.
+    expect(
+      commercialLinks(
+        app,
+        'MODA',
+        'CENTRAL',
+        'ROPA',
+        at('moda', 'tienda.moda.com'),
+      ),
+    ).toEqual({
+      commerceUrl: 'https://tienda.moda.com',
+      branchUrl: 'https://tienda.moda.com/tienda/MODA/CENTRAL',
+    });
     expect(commercialLinks(app, 'MODA', 'CENTRAL', 'COMIDA', at(null))).toEqual(
       {
         commerceUrl: `${app}/menu/MODA`,
