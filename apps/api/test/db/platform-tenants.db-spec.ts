@@ -11,6 +11,7 @@ import { PlatformBillingService } from '../../src/platform/platform-billing.serv
 import { PlatformCommissionsService } from '../../src/platform/platform-commissions.service';
 import { PlatformTenantsService } from '../../src/platform/platform-tenants.service';
 import {
+  isStoreOrigin,
   STORE_ADDRESS_COLUMNS,
   storeOrigin,
   type StoreAddress,
@@ -291,10 +292,26 @@ describe('the settings of a business', () => {
       [t.id, host],
     );
     const domains = new CustomDomainsService(db);
-    const check = (ok: boolean) =>
-      domains.checkActive(own.rows[0].id, (hostname, code) =>
-        Promise.resolve(ok && hostname === host && code === t.code),
+    const answer = (more: object = {}) => ({
+      providerId: 'h1',
+      status: 'ACTIVE' as const,
+      pointsHere: true,
+      sslStatus: 'active',
+      records: [],
+      error: null,
+      ...more,
+    });
+    const check = (ok: boolean, provider: object | Error = {}) =>
+      domains.checkActive(
+        own.rows[0].id,
+        (hostname, code) =>
+          Promise.resolve(ok && hostname === host && code === t.code),
+        () =>
+          provider instanceof Error
+            ? Promise.reject(provider)
+            : Promise.resolve(answer(provider)),
       );
+    const trusted = () => isStoreOrigin(`https://${host}`);
     const origin = async () => {
       const r = await db.query<StoreAddress>(
         `select ${STORE_ADDRESS_COLUMNS} from public.tenants t where t.id=$1::uuid`,
@@ -306,9 +323,11 @@ describe('the settings of a business', () => {
 
     // Two failures and one answer: nothing moves, and the count starts again.
     for (const ok of [false, false, true, false, false]) await check(ok);
-    expect(await origin()).toBe(`https://${host}`);
+    await domains.refreshHosts();
+    expect([await origin(), trusted()]).toEqual([`https://${host}`, true]);
     await check(false);
-    expect(await origin()).toBe(fallback);
+    // Its links leave it, and the API stops trusting it: it may already belong to someone else.
+    expect([await origin(), trusted()]).toEqual([fallback, false]);
     const since = (await domains.list(t.id)).domains[0].unreachableSince;
     expect(since).not.toBeNull();
     await check(false);
@@ -320,8 +339,74 @@ describe('the settings of a business', () => {
     await expect(domains.storefrontByHost(host)).resolves.toMatchObject({
       tenantCode: t.code,
     });
+    // A server that imitates the store does not get its customers, nor while the provider cannot be asked.
+    await check(true, {
+      pointsHere: false,
+      providerId: 'h2',
+      error: 'It does not point here',
+    });
+    expect((await domains.list(t.id)).domains[0].error).toBe(
+      'It does not point here',
+    );
+    await check(true, new Error('Cloudflare 500'));
+    expect([await origin(), trusted()]).toEqual([fallback, false]);
+    expect((await domains.list(t.id)).domains[0].error).toBe('Cloudflare 500');
     await check(true);
+    expect([await origin(), trusted()]).toEqual([`https://${host}`, true]);
+    // A working domain keeps its links while the provider does not answer.
+    for (let i = 0; i < 4; i++) await check(true, new Error('Cloudflare 500'));
     expect(await origin()).toBe(`https://${host}`);
+    // And loses them when the provider says that it points elsewhere, even if something answers there.
+    for (let i = 0; i < 3; i++) await check(true, { pointsHere: false });
+    expect(await origin()).toBe(fallback);
+    const kept = await db.query(
+      'select provider_id from public.tenant_custom_domains where id=$1::uuid',
+      [own.rows[0].id],
+    );
+    expect(kept.rows).toEqual([{ provider_id: 'h1' }]);
+  });
+
+  it('leaves a pending domain that cannot be checked last in line, with the reason', async () => {
+    const t = await make();
+    await db.query(
+      `insert into public.tenant_custom_domains (tenant_id, hostname, provider, provider_id, created_at)
+       values ($1::uuid, $2, 'CLOUDFLARE', 'new', now()), ($1::uuid, $3, 'CLOUDFLARE', 'old', now() - interval '15 days')`,
+      [
+        t.id,
+        `new.${t.code}.com`.toLowerCase(),
+        `old.${t.code}.com`.toLowerCase(),
+      ],
+    );
+    const env = { ...process.env };
+    Object.assign(process.env, {
+      FLASH_DOMAIN_PROVIDER: 'cloudflare',
+      FLASH_STORE_CNAME_TARGET: 'tiendas.fastpay.com.bo',
+      CF_SAAS_ZONE_ID: 'a'.repeat(32),
+      CF_SAAS_API_TOKEN: 'test',
+    });
+    const fetched = jest
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(() =>
+        Promise.resolve(
+          Response.json(
+            { success: false, errors: [{ message: 'Busy' }] },
+            { status: 500 },
+          ),
+        ),
+      );
+    try {
+      const domains = new CustomDomainsService(db);
+      await domains['checkPending']();
+      const [recent, old] = (await domains.list(t.id)).domains.sort((x, y) =>
+        x.hostname.localeCompare(y.hostname),
+      );
+      expect(recent.error).toBe('Busy');
+      expect(recent.lastCheckedAt).not.toBeNull();
+      expect(old.lastCheckedAt).toBeNull();
+    } finally {
+      fetched.mockRestore();
+      process.env = env;
+    }
   });
 
   it('is never a store without an address', async () => {

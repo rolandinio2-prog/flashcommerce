@@ -18,6 +18,8 @@ export interface DnsRecord {
 export interface ProviderState {
   providerId: string | null;
   status: 'PENDING' | 'ACTIVE' | 'FAILED';
+  /** The provider confirms the domain still points here, whatever its certificate is doing. */
+  pointsHere: boolean;
   sslStatus: string | null;
   records: DnsRecord[];
   error: string | null;
@@ -92,9 +94,8 @@ export function fromCloudflare(
         value: v.txt_value,
         purpose: 'certificate',
       });
-  const active =
-    ['active', 'active_redeploying'].includes(h.status ?? '') &&
-    h.ssl?.status === 'active';
+  const pointsHere = ['active', 'active_redeploying'].includes(h.status ?? '');
+  const active = pointsHere && h.ssl?.status === 'active';
   const errors = [
     ...(h.verification_errors ?? []),
     ...(h.ssl?.validation_errors ?? []).map((e) => e.message ?? ''),
@@ -103,10 +104,20 @@ export function fromCloudflare(
   return {
     providerId: h.id,
     status: active ? 'ACTIVE' : failed ? 'FAILED' : 'PENDING',
+    pointsHere,
     sslStatus: h.ssl?.status ?? null,
     records,
     error: errors.length ? errors.join(' ').slice(0, 300) : null,
   };
+}
+
+class CloudflareError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
 }
 
 async function cf<T>(
@@ -115,7 +126,8 @@ async function cf<T>(
   body?: unknown,
   fetchImpl: typeof fetch = fetch,
 ): Promise<T> {
-  const c = cloudflareSaas()!;
+  const c = cloudflareSaas();
+  if (!c) throw new Error('Faltan las credenciales de Cloudflare.');
   const res = await fetchImpl(
     `https://api.cloudflare.com/client/v4/zones/${c.zoneId}/custom_hostnames${path}`,
     {
@@ -133,11 +145,12 @@ async function cf<T>(
     errors?: { message?: string }[];
   } | null;
   if (!res.ok || !json?.success)
-    throw new Error(
+    throw new CloudflareError(
       json?.errors
         ?.map((e) => e.message)
         .filter(Boolean)
         .join(' ') || `Cloudflare ${res.status}`,
+      res.status,
     );
   return json.result as T;
 }
@@ -151,14 +164,12 @@ export async function providerCreate(
     return {
       providerId: null,
       status: 'PENDING',
+      pointsHere: false,
       sslStatus: null,
       records: [routing(hostname, target)],
       error: null,
     };
-  const h = await cf<CfHostname>('POST', '', {
-    hostname,
-    ssl: SSL,
-  });
+  const h = await cf<CfHostname>('POST', '', { hostname, ssl: SSL });
   return fromCloudflare(h, hostname, target);
 }
 
@@ -173,21 +184,33 @@ export async function providerCheck(
     return {
       providerId: null,
       status: 'ACTIVE',
+      pointsHere: true,
       sslStatus: 'active',
       records: [routing(hostname, target)],
       error: null,
     };
   const path = `/${encodeURIComponent(providerId ?? '')}`;
-  let h = await cf<CfHostname>('GET', path, undefined, fetchImpl);
-  // Cloudflare gave up on a domain that stopped pointing here: it only looks again when asked.
-  if (h.status === 'moved')
-    h = await cf<CfHostname>('PATCH', path, { ssl: SSL }, fetchImpl);
+  let h: CfHostname;
+  try {
+    h = await cf<CfHostname>('GET', path, undefined, fetchImpl);
+    // Cloudflare gave up on it: it only looks again when asked.
+    if (
+      h.status === 'moved' ||
+      ['expired', 'validation_timed_out'].includes(h.ssl?.status ?? '')
+    )
+      h = await cf<CfHostname>('PATCH', path, { ssl: SSL }, fetchImpl);
+  } catch (e) {
+    // It deletes a domain that spent days pointing elsewhere: registered again, it comes back with its DNS.
+    if (!(e instanceof CloudflareError) || e.status !== 404) throw e;
+    h = await cf<CfHostname>('POST', '', { hostname, ssl: SSL }, fetchImpl);
+  }
   return fromCloudflare(h, hostname, target);
 }
 
 /**
  * Whether the domain opens this store right now: it asks, through the domain itself, which business it belongs to.
- * An expired domain, another server or a broken certificate all fail.
+ * An expired domain, another server or a broken certificate all fail. A server made to imitate the answer does not:
+ * that is why the provider also has to confirm where the domain points.
  */
 export async function opensStore(
   hostname: string,
