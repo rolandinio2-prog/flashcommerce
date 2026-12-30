@@ -1,4 +1,9 @@
-import { domainProvider, fromCloudflare } from './custom-domains';
+import {
+  domainProvider,
+  fromCloudflare,
+  opensStore,
+  providerCheck,
+} from './custom-domains';
 import {
   customDomainProblem,
   isStoreOrigin,
@@ -78,6 +83,58 @@ describe('custom domains', () => {
       fromCloudflare({ id: 'h1', status: 'blocked' }, 'tienda.x.com', 't.com')
         .status,
     ).toBe('FAILED');
+  });
+
+  it('keeps a domain active while Cloudflare deploys a change', () => {
+    expect(
+      fromCloudflare(
+        { id: 'h1', status: 'active_redeploying', ssl: { status: 'active' } },
+        'tienda.x.com',
+        't.com',
+      ).status,
+    ).toBe('ACTIVE');
+  });
+
+  it('asks Cloudflare to look again at a domain it gave up on', async () => {
+    const env = { ...process.env };
+    process.env.CF_SAAS_ZONE_ID = 'a'.repeat(32);
+    process.env.CF_SAAS_API_TOKEN = 'test';
+    process.env.FLASH_STORE_CNAME_TARGET = 'tiendas.fastpay.com.bo';
+    const methods: string[] = [];
+    const cloudflare = (_url: string, init: RequestInit) => {
+      methods.push(init.method!);
+      const status = init.method === 'GET' ? 'moved' : 'pending';
+      return Promise.resolve(
+        Response.json({ success: true, result: { id: 'h1', status } }),
+      );
+    };
+    try {
+      await expect(
+        providerCheck('CLOUDFLARE', 'h1', 'tienda.x.com', cloudflare),
+      ).resolves.toMatchObject({ status: 'PENDING' });
+      expect(methods).toEqual(['GET', 'PATCH']);
+    } finally {
+      process.env = env;
+    }
+  });
+
+  it('knows whether a domain opens its store', async () => {
+    const answers = (make: () => Response) =>
+      opensStore('tienda.x.com', 'MODA', () => Promise.resolve().then(make));
+    const fails = (): Response => {
+      throw new TypeError('getaddrinfo ENOTFOUND');
+    };
+    await expect(
+      answers(() => Response.json({ tenantCode: 'MODA' })),
+    ).resolves.toBe(true);
+    for (const make of [
+      fails, // expired, no DNS, bad certificate, redirect
+      () => Response.json({ tenantCode: 'OTRA' }),
+      () => Response.json(null),
+      () => new Response('<h1>Dominio en venta</h1>'),
+      () => new Response('', { status: 530 }),
+    ])
+      await expect(answers(make)).resolves.toBe(false);
   });
 
   it('accepts active custom domains as store origins', () => {
