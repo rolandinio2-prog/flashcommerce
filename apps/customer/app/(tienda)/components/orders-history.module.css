@@ -3,7 +3,8 @@
 @font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-Medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
 @font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
 @font-face { font-family: FastPayPoppins; src: url('/fonts/orders/Poppins-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
-.dialog, .entryWrap { --primario: #D62828; --primario-suave: #FBEAEA; --primario-texto: #B71F1F; --primario-claro: #FFFFFF; --tinta: #141820; --piedra: #5B6170; --linea: #E2E4E9; --fondo: #F2F3F5; --ok: #0A7A45; }
+.dialog { --primario: #D62828; --primario-suave: #FBEAEA; --primario-texto: #B71F1F; --primario-claro: #FFFFFF; }
+.dialog, .entryWrap { --tinta: #141820; --piedra: #5B6170; --linea: #E2E4E9; --fondo: #F2F3F5; --ok: #0A7A45; }
 .dialog { margin: auto; border: 0; padding: 0; width: min(100%, 500px); max-width: 100%; height: min(90dvh, 860px); max-height: 100dvh; border-radius: 20px; background: #fff; color: var(--tinta); font-family: FastPayPoppins, Poppins, Arial, sans-serif; font-variant-numeric: tabular-nums; }
 .dialog::backdrop { background: #0007; }
 .shell { display: flex; flex-direction: column; height: 100%; min-height: 0; }
@@ -69,15 +70,15 @@
 .enroll label { display: grid; gap: 6px; font-size: 13px; font-weight: 500; color: var(--piedra); }
 .enroll[open] { gap: 10px; }
 .enrollCode { display: grid; gap: 6px; font-size: 13px; font-weight: 500; color: var(--piedra); }
-/* Entry on the store page. */
+/* Entry on the store page: the store's own colour, or FastPay's when it has none. */
 .entryWrap { max-width: 72rem; margin: 0 auto; padding: 24px 20px 0; }
 .entry { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 16px; border: 1px solid var(--linea); border-radius: 14px; background: #fff; color: var(--tinta); font: inherit; font-family: FastPayPoppins, Poppins, Arial, sans-serif; text-align: left; cursor: pointer; }
-.entry > svg:first-child { color: var(--primario); }
+.entry > svg:first-child { color: var(--primario, #D62828); }
 .entry > span { flex: 1; min-width: 0; display: grid; }
 .entry strong { font-size: 16px; font-weight: 600; }
 .entry small { font-size: 13px; color: var(--piedra); }
 .entry > svg:last-child { color: var(--piedra); }
-.dialog :focus-visible, .entry:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
+.dialog :focus-visible, .entry:focus-visible { outline: 3px solid var(--primario, #D62828); outline-offset: 2px; }
 .codeBoxes .codeInput:focus-visible { outline: none; }
 .codeBoxes:has(.codeInput:focus-visible) .codeBoxActive { outline: 3px solid var(--primario); outline-offset: 2px; }
 @media (max-width: 540px) { .dialog { width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; padding-top: var(--safe-top, 0px); box-sizing: border-box; } }

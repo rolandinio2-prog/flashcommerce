@@ -139,13 +139,18 @@ Desvíos de Colección:
 - El nombre y la foto de cada producto abren su ficha, para ver la descripción y la guía de tallas.
 - En computadora no hay botón para compartir la tienda, como en el diseño; cada producto sí se comparte desde su ficha.
 - La descripción del modelo y los ejemplos de los campos no hablan de ropa, porque sirven para cualquier rubro.
+- «Reservar una mesa», los pasos de la reserva y el ícono de «Mis pedidos» usan el color del negocio en todos los modelos. Sin color publicado, va el rojo de FastPay. Los errores siguen en rojo.
 
 ### Pendiente
 
-- «Reservar una mesa» y el ícono de «Mis pedidos» usan el rojo de FastPay en vez del color del negocio, en todos los modelos.
+- La ventana de «Mis pedidos» sigue con el rojo de FastPay en todos los modelos.
 - Pestañas por rubro: cuando haya modelos terminados de otros rubros.
 
 ## Notas de validación
+
+### Color de la tienda en la reserva y en «Mis pedidos» (2026-12-30): APROBADO CON OBSERVACIONES
+
+Sin defectos del cambio. Quedan de antes: la frase en mayúsculas al inicio de la reserva y el foco rojo de «Agregar más productos».
 
 ### Primera pasada (2026-12-30): APROBADO CON OBSERVACIONES
 
