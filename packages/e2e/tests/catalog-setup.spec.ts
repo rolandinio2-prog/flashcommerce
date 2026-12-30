@@ -310,6 +310,7 @@ test('store models: a restaurant chooses Fogón and buyers order from its dishes
     await expect(page.getByRole('button', { name: /^Ver mi pedido\s*, 1 producto/ })).toContainText('Bs 62');
 
     // «Reservar una mesa» and the icon of «Mis pedidos» use FastPay's red only while the store has no colour of its own.
+    // So does the window it opens: «Ingresar», or «Continuar» where the FastPay account is off.
     await db.query(`update public.branch_service_settings s set states = s.states || '{"DINE_IN":"ENABLED","RESERVATIONS":"ENABLED"}'::jsonb
       from public.tenants t where t.id = s.tenant_id and t.code = $1`, [code]);
     const reserve = page.getByRole('button', { name: 'Reservar una mesa' });
@@ -318,6 +319,13 @@ test('store models: a restaurant chooses Fogón and buyers order from its dishes
       await page.goto(`/menu/${code}/CENTRAL`);
       await expect(reserve).toHaveCSS('background-color', rgb, { timeout: 20_000 });
       await expect(page.getByRole('button', { name: /^Mis pedidos.+/ }).locator('svg').first()).toHaveCSS('color', rgb);
+      await page.getByRole('button', { name: /^Mis pedidos.+/ }).click();
+      const orders = page.getByRole('dialog', { name: 'Mis pedidos' });
+      const action = orders.getByRole('button', { name: /^(Ingresar|Continuar)$/ });
+      await expect(action).toBeVisible();
+      if (await action.isDisabled()) await orders.locator('input[type="tel"]').fill('70012345');
+      await expect(action).toHaveCSS('background-color', rgb);
+      await orders.getByRole('button', { name: 'Cerrar Mis pedidos' }).click();
     }
     await reserve.click();
     await expect(page.getByRole('dialog').getByRole('button', { name: 'Reservar ahora' })).toHaveCSS('background-color', 'rgb(31, 95, 74)');
