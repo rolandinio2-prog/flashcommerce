@@ -4,6 +4,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { isPromotionCategory } from '../cart/sauce-pricing';
+import {
+  STORE_ADDRESS_COLUMNS,
+  type StoreAddress,
+} from '../../platform/store-domains';
 import { DatabaseService } from '../../core/database/database.service';
 import {
   type VideoProviderName,
@@ -411,6 +415,19 @@ export class CatalogService {
         timezone: branch.timezone,
       },
       categories: Array.from(categories.values()),
+    };
+  }
+
+  /** Its subdomain and, while it works, its own domain. */
+  async getStoreAddress(tenantCode: string | undefined) {
+    const r = await this.databaseService.query<StoreAddress>(
+      `select ${STORE_ADDRESS_COLUMNS} from public.tenants t where t.code=$1 and t.status='ACTIVE'`,
+      [this.requireCode(tenantCode)],
+    );
+    if (!r.rowCount) throw new NotFoundException('Tienda no encontrada.');
+    return {
+      subdomain: r.rows[0].store_subdomain,
+      customHost: r.rows[0].store_custom_host,
     };
   }
 

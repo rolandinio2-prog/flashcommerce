@@ -4,7 +4,7 @@ import PublicEntryView from './components/public-entry-view';
 import StoreDirectory from './components/store-directory';
 import { resolvePublicEntry, resolveStorefront } from '../../lib/public-entry';
 import type { EntryQuery } from '../../lib/entry-types';
-import { moveToCurrentAddress } from '../../lib/store-address';
+import { keepToThisStore, moveToCurrentAddress, withQuery } from '../../lib/store-address';
 import { customStoreHost, storeSubdomainFromHost } from '../../lib/store-host';
 export const dynamic = 'force-dynamic';
 const isGeneric = (q: EntryQuery) => q.tenant === undefined && q.branch === undefined && q.tableContext === undefined;
@@ -27,14 +27,13 @@ export default async function Home({searchParams}: {searchParams: Promise<EntryQ
     const store = subdomain ? await resolveStorefront(subdomain) : await resolveStorefront(custom!, 'host');
     if (store === 'temporary') return <PublicEntryView result={{kind: 'temporary'}} />;
     if (!store) return <PublicEntryView result={{kind: 'unavailable'}} />;
-    const search = new URLSearchParams();
-    for (const [key, value] of Object.entries(query)) for (const v of [value].flat()) if (v !== undefined) search.append(key, v);
-    moveToCurrentAddress(host, subdomain, store.subdomain, search.size ? `/?${search}` : '/');
+    moveToCurrentAddress(host, subdomain, store.subdomain, withQuery('/', query));
     // A table QR brings its own branch, and only opens a table of this business.
     return <PublicEntryView result={await resolvePublicEntry(query, query.tableContext === undefined ? store : {tenant: store.tenant})} />;
   }
   // The generic entry (www.fastpay.com.bo) is the marketplace home; store links (?tenant=&branch=)
   // and table QR codes keep opening their store.
   if (isGeneric(query)) return <StoreDirectory />;
+  if (typeof query.tenant === 'string') await keepToThisStore(query.tenant, withQuery('/', query));
   return <PublicEntryView result={await resolvePublicEntry(query)} />;
 }

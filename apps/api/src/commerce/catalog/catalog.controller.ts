@@ -29,6 +29,12 @@ export class CatalogController {
     return this.catalogService.getStorefront(subdomain);
   }
 
+  /** Where a store opens, for links that still use the platform's own address. */
+  @Get('storefront/address')
+  getStoreAddress(@Query('tenant') tenantCode?: string) {
+    return this.catalogService.getStoreAddress(tenantCode);
+  }
+
   @Get('branches')
   getBranches(@Query('tenant') tenantCode?: string) {
     return this.catalogService.getBranches(tenantCode);

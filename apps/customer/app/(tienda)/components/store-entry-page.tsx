@@ -1,8 +1,9 @@
 import { redirect } from 'next/navigation';
 import PublicEntryView from './public-entry-view';
+import StayHere from './stay-here';
 import { resolvePublicEntry } from '../../../lib/public-entry';
 import type { EntryQuery } from '../../../lib/entry-types';
-import { keepToThisStore } from '../../../lib/store-address';
+import { keepToThisStore, withQuery } from '../../../lib/store-address';
 import { storePath } from '../../../lib/store-wording';
 
 /**
@@ -15,19 +16,17 @@ export default async function StoreEntryPage({ route, params, searchParams }: {
   params: { tenant: string; branch?: string };
   searchParams: EntryQuery;
 }) {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(searchParams)) {
-    for (const v of Array.isArray(value) ? value : value === undefined ? [] : [value]) query.append(key, v);
-  }
-  const withQuery = (path: string) => (query.size ? `${path}?${query}` : path);
-  await keepToThisStore(params.tenant, withQuery(`/${route}/${[params.tenant, params.branch].filter((c) => c !== undefined).map((c) => encodeURIComponent(c)).join('/')}`));
+  await keepToThisStore(params.tenant, withQuery(`/${route}/${[params.tenant, params.branch].filter((c) => c !== undefined).map((c) => encodeURIComponent(c)).join('/')}`, searchParams));
   const result = await resolvePublicEntry(searchParams, params);
   if (result.kind === 'catalog') {
     const category = (result.catalog.tenant as { businessCategory?: string | null }).businessCategory;
     const own = storePath(category, result.catalog.tenant.code, result.catalog.branch.code);
     if (!own.startsWith(`/${route}/`)) {
-      redirect(withQuery(own));
+      redirect(withQuery(own, searchParams));
     }
   }
-  return <PublicEntryView result={result} basePath={`/${route}`} />;
+  return <>
+    {(result.kind === 'catalog' || result.kind === 'branches') && <StayHere />}
+    <PublicEntryView result={result} basePath={`/${route}`} />
+  </>;
 }

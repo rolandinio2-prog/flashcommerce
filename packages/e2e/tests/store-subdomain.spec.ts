@@ -9,7 +9,7 @@ import { platformApi as api, platformLogin, withOperator } from '../support/plat
  * R4d: a platform operator gives a business its own store address; the store opened at
  * <subdomain>.fastpay.com.bo (simulated with the Host header) shows that business.
  */
-test('store subdomain: assign, validate and open the store by host', async ({ request }) => {
+test('store subdomain: assign, validate and open the store by host', async ({ request, page: browser }) => {
   await withOperator(async ({ email, password }) => {
     const headers = await platformLogin(request, email, password);
     const code = `E2ED${randomBytes(3).toString('hex').toUpperCase()}`;
@@ -69,6 +69,31 @@ test('store subdomain: assign, validate and open the store by host', async ({ re
       const moved = await at(path, `${first}.fastpay.com.bo`);
       expect([moved.status(), moved.headers().location]).toEqual([307, `https://${sub}.fastpay.com.bo${path}`]);
     }
+    // Links and printed QR codes from before open in FastPay: they move to the store's address with all they carry.
+    const own = [`/menu/${code}`, `/tienda/${code}/CENTRAL?producto=1&utm=qr`, `/live/${code}/CENTRAL?utm=qr`, `/videos/${code}/CENTRAL`, `/?tenant=${code}&branch=CENTRAL`];
+    for (const [fastpay, store] of [['app.fastpay.com.bo', `${sub}.fastpay.com.bo`], ['staging.fastpay.com.bo', `${sub}-staging.fastpay.com.bo`]]) {
+      for (const path of own) {
+        const moved = await at(path, fastpay);
+        expect([moved.status(), moved.headers().location]).toEqual([307, `https://${store}${path}`]);
+        expect((await at(path, store)).headers().location ?? '').not.toContain(`//${fastpay}`);
+      }
+    }
+    // Who is already buying in FastPay stays: the cart and the orders are in that address. So does the installed app.
+    const inside = async (path: string, more: Record<string, string>) =>
+      (await request.get(`${env.baseUrl}${path}`, { headers: { Host: 'app.fastpay.com.bo', ...more }, maxRedirects: 0 })).headers().location ?? '';
+    const stay: Record<string, string>[] = [{ 'Sec-Fetch-Site': 'same-origin' }, { Cookie: 'fastpay_stay=1' }, { Referer: 'https://app.fastpay.com.bo/tiendas' }];
+    for (const path of own) for (const more of stay) expect(await inside(path, more)).not.toContain('https://');
+    const outside: Record<string, string>[] = [{ 'Sec-Fetch-Site': 'none' }, { 'Sec-Fetch-Site': 'cross-site', Referer: 'https://app.fastpay.com.bo/' }, { Referer: 'https://www.facebook.com/' }];
+    for (const more of outside) expect(await inside(own[0], more)).toBe(`https://${sub}.fastpay.com.bo${own[0]}`);
+    // A store opened inside FastPay stays there for a day, and only that store.
+    for (const path of [`/menu/${code}`, `/live/${code}`]) {
+      await browser.goto(`${path}/CENTRAL`);
+      const shown = new URL(browser.url()).pathname.split('/').slice(0, 3).join('/');
+      await expect.poll(async () => (await browser.context().cookies(browser.url())).find((c) => c.name === 'fastpay_stay')?.path).toBe(shown);
+    }
+    // An unknown store has no address to go to: the page says it.
+    expect((await at('/menu/NADIEAQUI', 'app.fastpay.com.bo')).status()).toBe(200);
+
     // It stays reserved for this store, and a store never stays without an address.
     expect((await request.patch(api(`/platform/tenants/${otherId}/subdomain`), { headers, data: { subdomain: first } })).status()).toBe(409);
     expect((await set('')).status()).toBe(400);

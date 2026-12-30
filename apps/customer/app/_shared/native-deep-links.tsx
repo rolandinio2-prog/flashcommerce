@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 
 import { listenToNoticeTaps } from '../../lib/customer-push';
+import { stayHere } from '../../lib/stay-here';
 
 type AppPlugin = {
   getLaunchUrl?: () => Promise<{ url?: string } | undefined>;
@@ -32,7 +33,10 @@ export default function NativeDeepLinks() {
   useEffect(() => {
     const cap = (window as unknown as { Capacitor?: CapacitorGlobal }).Capacitor;
     const app = cap?.Plugins?.App;
-    if (!cap?.isNativePlatform?.() || !app) return;
+    if (!cap?.isNativePlatform?.()) return;
+    // The app keeps every store in FastPay's address: its notices and orders are here.
+    stayHere('/');
+    if (!app) return;
     const go = (url: string | undefined) => {
       const path = target(url);
       if (path && path !== window.location.pathname + window.location.search + window.location.hash) window.location.assign(path);
