@@ -4,6 +4,7 @@
   "private": true,
   "description": "M3: FastPay (Capacitor container that opens the web store)",
   "scripts": {
+    "check-links": "node check-links.mjs",
     "sync": "cap sync android",
     "open": "cap open android",
     "apk": "cap sync android && cd android && gradlew assembleDebug"

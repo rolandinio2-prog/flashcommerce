@@ -102,6 +102,48 @@ test('marketplace: stores open at their own address and orders stay in each stor
   await expect(page).toHaveURL(/\/tiendas$/);
 });
 
+/** Stage 5: a link to a store's own address that opens the installed app is shown in FastPay's address. */
+test('installed app: links to a store subdomain open inside the app', async ({ page, context }) => {
+  // Every FastPay host is served by the app under test.
+  await context.route(/^https:\/\/[a-z0-9-]+\.fastpay\.com\.bo\//, async (route) => {
+    const url = new URL(route.request().url());
+    return route.fulfill({ response: await route.fetch({ url: `${env.baseUrl}${url.pathname}${url.search}` }) });
+  });
+  await page.addInitScript(() => {
+    const w = window as unknown as { Capacitor: unknown; openLink?: (url: string) => void };
+    w.Capacitor = { isNativePlatform: () => true, Plugins: { App: {
+      getLaunchUrl: async () => ({ url: 'https://tienda-una.fastpay.com.bo/menu/NADIE/CENTRAL?producto=1#draft=x' }),
+      addListener: async (_: string, cb: (e: { url: string }) => void) => { w.openLink = (url) => cb({ url }); return { remove: async () => undefined }; },
+    } } };
+  });
+  const tap = async (url: string) => {
+    await page.waitForFunction(() => 'openLink' in window);
+    await page.evaluate((u) => (window as unknown as { openLink: (url: string) => void }).openLink(u), url);
+  };
+
+  // The link that launched the app, once.
+  await page.goto('https://app.fastpay.com.bo/tiendas');
+  await expect(page).toHaveURL('https://app.fastpay.com.bo/menu/NADIE/CENTRAL?producto=1#draft=x');
+  await page.goto('https://app.fastpay.com.bo/tiendas');
+  await tap('https://otro.sitio.com/menu/NADIE');
+  await tap('https://tienda-una-staging.fastpay.com.bo/menu/NADIE');
+  await tap('http://tienda-una.fastpay.com.bo/menu/NADIE');
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL('https://app.fastpay.com.bo/tiendas');
+  // Links tapped while it is open.
+  await tap('https://tienda-dos.fastpay.com.bo/videos/NADIE/CENTRAL');
+  await expect(page).toHaveURL('https://app.fastpay.com.bo/videos/NADIE/CENTRAL');
+  await tap('https://app.fastpay.com.bo/live/NADIE/CENTRAL');
+  await expect(page).toHaveURL('https://app.fastpay.com.bo/live/NADIE/CENTRAL');
+  // From a page that stayed in a store's address, a new link comes back to FastPay; the first one is not followed again.
+  await page.goto('https://tienda-una.fastpay.com.bo/terminos');
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL('https://tienda-una.fastpay.com.bo/terminos');
+  await tap('https://tienda-una.fastpay.com.bo/menu/NADIE');
+  await expect(page).toHaveURL('https://app.fastpay.com.bo/menu/NADIE');
+  await context.unrouteAll({ behavior: 'ignoreErrors' }); // the last page may still be loading
+});
+
 /** M1 home (Xt6TO / s8VQM) with fixed data: layout, landmarks and retry. */
 test('marketplace home: one-row phone bar, landmarks and retry', async ({ page }) => {
   const store = (code: string, name: string, category: string) => ({
