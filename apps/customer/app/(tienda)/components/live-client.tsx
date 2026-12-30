@@ -51,10 +51,12 @@ function useLiveChat(tenant: string, sessionId: string | null) {
     if (!sessionId) return;
     try {
       const r = await livePublic.messages(sessionId, last.current);
-      if (r.messages.length) {
-        last.current = r.messages.at(-1)!.id;
-        setMessages((m) => [...m, ...r.messages].slice(-200));
-        setReceived((n) => n + r.messages.length);
+      // Two reads can overlap (the first one and the one on connecting): keep only what is not on screen yet.
+      const fresh = r.messages.filter((m) => BigInt(m.id) > BigInt(last.current));
+      if (fresh.length) {
+        last.current = fresh.at(-1)!.id;
+        setMessages((m) => [...m, ...fresh].slice(-200));
+        setReceived((n) => n + fresh.length);
       }
     } catch {
       // Keep the chat as it is; the next signal or safety refresh retries.
