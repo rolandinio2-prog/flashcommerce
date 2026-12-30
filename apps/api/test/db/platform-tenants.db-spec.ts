@@ -320,6 +320,15 @@ describe('the settings of a business', () => {
       return storeOrigin('https://app.fastpay.com.bo', r.rows[0]);
     };
     const fallback = `https://${t.storeSubdomain}.fastpay.com.bo`;
+    // What the web asks to move the links from before: the same address.
+    const address = () => new CatalogService(db).getStoreAddress(t.code);
+    await expect(address()).resolves.toEqual({
+      subdomain: t.storeSubdomain,
+      customHost: host,
+    });
+    await expect(
+      new CatalogService(db).getStoreAddress('NADIE'),
+    ).rejects.toMatchObject({ status: 404 });
 
     // Two failures and one answer: nothing moves, and the count starts again.
     for (const ok of [false, false, true, false, false]) await check(ok);
@@ -328,6 +337,7 @@ describe('the settings of a business', () => {
     await check(false);
     // Its links leave it. The API still trusts it: the provider says that it points here, so the failure can be ours.
     expect([await origin(), trusted()]).toEqual([fallback, true]);
+    expect((await address()).customHost).toBeNull();
     // Not even when nobody answers.
     await check(false, new Error('fetch failed'));
     await domains.refreshHosts();

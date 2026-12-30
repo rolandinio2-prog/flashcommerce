@@ -89,6 +89,8 @@ test('marketplace: stores open at their own address and orders stay in each stor
   await page.addInitScript(() => { (window as unknown as { Capacitor: unknown }).Capacitor = { isNativePlatform: () => true }; });
   await page.goto('https://app.fastpay.com.bo/tiendas');
   await expect(open('UNA')).toHaveAttribute('href', '/tienda/UNA/CENTRAL');
+  // Nor do links opened in it move to the store's address.
+  await expect.poll(async () => (await context.cookies('https://app.fastpay.com.bo/menu/UNA')).map((c) => c.name)).toContain('fastpay_stay');
 
   await expect(page.getByText('Tus pedidos están en la tienda donde compraste.')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Mis pedidos' })).toHaveCount(0);

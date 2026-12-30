@@ -44,6 +44,12 @@ export async function resolveStorefront(subdomain: string, by: 'subdomain' | 'ho
   }
 }
 
+/** Where a store opens: its subdomain and, while it works, its own domain. Null when it is unknown or the API fails. */
+export async function readStoreAddress(tenant: string): Promise<{subdomain: string | null; customHost: string | null} | null> {
+  if (!validEntryCode(tenant)) return null;
+  try { return await apiRead(`catalog/storefront/address?${new URLSearchParams({tenant})}`); } catch { return null; }
+}
+
 export async function resolvePublicEntry(query: EntryQuery, expected?: {tenant: string; branch?: string}): Promise<EntryResult> {
   try {
     let tenant: unknown = expected?.tenant ?? query.tenant;
