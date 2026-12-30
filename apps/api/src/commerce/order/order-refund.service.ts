@@ -45,7 +45,6 @@ export class OrderRefundService {
     c: { query: DatabaseService['query'] },
     staff: StaffSessionPrincipal,
     orderId: string | null,
-    lock = false,
   ) {
     const r = await c.query<Row>(
       `with done as (
@@ -91,8 +90,7 @@ export class OrderRefundService {
           and ($3::uuid is not null or d.done_at > now() - make_interval(days => $4::int + 1)
                or (d.cancelled and f.id is null) or f.created_at > now() - interval '30 days')
         order by (d.cancelled and f.id is null) desc, d.done_at desc
-        limit 100
-        ${lock ? 'for update of o' : ''}`,
+        limit 100`,
       [staff.tenantId, staff.branchId, orderId, REFUND_DAYS],
     );
     const today = todayLaPaz();
@@ -171,14 +169,20 @@ export class OrderRefundService {
     const account = {
       bank: str(a.bank, 80),
       accountType: a.accountType === 'CHECKING' ? 'CHECKING' : 'SAVINGS',
-      accountNumber: str(a.accountNumber, 30).replace(/\s/g, ''),
+      // Never cut to fit: a shortened number is somebody else's account.
+      accountNumber: str(a.accountNumber, Infinity).replace(/\s/g, ''),
       holderName: str(a.holderName, 120),
-      holderDocument: str(a.holderDocument, 20),
+      holderDocument: str(a.holderDocument, Infinity),
     };
     if (account.bank.length < 3)
       throw new BadRequestException('Escribe el banco del cliente.');
-    if (!/^[0-9-]{5,30}$/.test(account.accountNumber))
-      throw new BadRequestException('El número de cuenta solo lleva números.');
+    if (
+      !/^[0-9-]{5,30}$/.test(account.accountNumber) ||
+      account.accountNumber.replace(/-/g, '').length < 5
+    )
+      throw new BadRequestException(
+        'Escribe el número de cuenta, solo números y guiones.',
+      );
     if (account.holderName.length < 3)
       throw new BadRequestException('Escribe el nombre del titular.');
     if (!/^[0-9A-Za-z -]{4,20}$/.test(account.holderDocument))
@@ -187,7 +191,13 @@ export class OrderRefundService {
 
     return this.db.withTransaction(async (client) => {
       const c = client as unknown as { query: DatabaseService['query'] };
-      const [order] = await this.orders(c, staff, orderId, true);
+      // Lock first and read after: a second request that waited here must see the return just made.
+      await c.query(
+        `select id from public.orders
+          where id=$1::uuid and tenant_id=$2::uuid and branch_id=$3::uuid for update`,
+        [orderId, staff.tenantId, staff.branchId],
+      );
+      const [order] = await this.orders(c, staff, orderId);
       if (!order)
         throw new NotFoundException(
           'Solo se devuelven pedidos pagados con QR y ya entregados o cancelados.',

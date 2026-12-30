@@ -84,6 +84,10 @@ describe('a return of a delivered order', () => {
       give(order.id, [{ orderItemId: order.items[0], quantity: 1 }]);
     const both = await Promise.allSettled([again(), again()]);
     expect(both.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
+    // The one that waited gets the explanation, not a database error.
+    expect(both.find((r) => r.status === 'rejected')).toMatchObject({
+      reason: { status: 409 },
+    });
     await expect(again()).rejects.toThrow('ya tiene una devolución');
     expect(await ledger(order.id)).toMatchObject({ REFUND: -50 });
   });
@@ -119,6 +123,28 @@ describe('a return of a delivered order', () => {
     await expect(
       give(order.id, [{ orderItemId: order.items[0], quantity: 1 }]),
     ).rejects.toThrow('ya entregados o cancelados');
+  });
+
+  it.each([
+    ['paid in cash', 'CASH', 'PAID'],
+    ['with a QR nobody confirmed', 'QR', 'REVIEW_REQUIRED'],
+  ])('is not for an order %s', async (_, method, status) => {
+    const order = await store.order({ total: 50 });
+    await db.query(
+      `insert into public.order_payments
+         (tenant_id, branch_id, order_id, attempt_number, method, provider, status, amount, paid_at, verified_at)
+       values ($1::uuid, $2::uuid, $3::uuid, 1, $4::text,
+               case when $4::text = 'QR' then 'BCP_QR' else 'CASH_DESK' end, $5::text, 50,
+               case when $5::text = 'PAID' then now() end, case when $5::text = 'PAID' then now() end)`,
+      [store.tenantId, store.staff.branchId, order.id, method, status],
+    );
+    await db.query(
+      `update public.orders set status = 'COMPLETED' where id = $1::uuid`,
+      [order.id],
+    );
+    expect((await refunds.list(as(store.staff))).orders).toHaveLength(0);
+    await expect(give(order.id)).rejects.toThrow('Solo se devuelven');
+    expect(await ledger(order.id)).toEqual({});
   });
 });
 
@@ -169,15 +195,17 @@ describe('the transfer to the customer', () => {
       { assertReconciled: () => Promise.resolve() } as never,
       { queue: () => Promise.resolve([]) } as never,
     );
-  const backdate = async () => {
-    await db.query(
-      `update public.tenant_ledger_entries set sale_date = '2001-01-01' where tenant_id = $1::uuid`,
-      [store.tenantId],
-    );
-    await db.query(
-      `update public.order_refunds set refund_date = '2001-01-01' where tenant_id = $1::uuid`,
-      [store.tenantId],
-    );
+  /** Moves what no cut has taken yet. */
+  const backdate = async (day = '2001-01-01') => {
+    for (const [table, column] of [
+      ['tenant_ledger_entries', 'sale_date'],
+      ['order_refunds', 'refund_date'],
+    ])
+      await db.query(
+        `update public.${table} set ${column} = $2::date
+          where tenant_id = $1::uuid and payout_item_id is null`,
+        [store.tenantId, day],
+      );
   };
   const testMode = (on: boolean) =>
     db.query(
@@ -241,6 +269,41 @@ describe('the transfer to the customer', () => {
     await expect(
       payouts().approve(first, { cutDate: '2001-01-03' }),
     ).rejects.toThrow('No hay nada para depositar');
+  });
+
+  it('is owed by the business when its sale was already deposited, and comes out of the next one', async () => {
+    await db.query(
+      `insert into public.tenant_bank_accounts
+         (tenant_id, bank, account_type, account_number, holder_name, holder_document, status)
+       values ($1::uuid, 'Banco BISA', 'SAVINGS', '87654321', 'Ana Paz', '7654321', 'CONFIRMED')`,
+      [store.tenantId],
+    );
+    const [first, second] = people;
+    const cut = async (cutDate: string) => {
+      const { batch } = await payouts().approve(first, { cutDate });
+      await payouts().approve(second, { cutDate });
+      await payouts().file(second, cutDate);
+      await payouts().markPaid(second, { cutDate });
+      return {
+        store: batch?.items.map((i) => i.amount),
+        customer: batch?.refunds.map((r) => r.amount),
+      };
+    };
+    const returned = await store.sale({
+      lines: [{ name: 'Blusa', quantity: 1, total: 50 }],
+    });
+    await backdate('2001-01-01');
+    expect(await cut('2001-01-01')).toEqual({ store: [47], customer: [] });
+
+    // The customer is paid at once; the business is left owing Bs 47.
+    await give(returned.id, [{ orderItemId: returned.items[0], quantity: 1 }]);
+    await backdate('2001-01-02');
+    expect(await cut('2001-01-02')).toEqual({ store: [], customer: [50] });
+
+    // Next sale: 80 less 4.80 of commission, less the 47 it owed.
+    await store.sale({ lines: [{ name: 'Falda', quantity: 1, total: 80 }] });
+    await backdate('2001-01-03');
+    expect(await cut('2001-01-03')).toEqual({ store: [28.2], customer: [] });
   });
 
   it('never happens for a simulated sale, even if the store charges for real later', async () => {
