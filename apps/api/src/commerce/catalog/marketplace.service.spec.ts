@@ -1,7 +1,10 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { BadRequestException } from '@nestjs/common';
 
 import type { DatabaseService } from '../../core/database/database.service';
-import { MarketplaceService } from './marketplace.service';
+import { BUSINESS_CATEGORIES, MarketplaceService } from './marketplace.service';
 
 /** M2: the rubro page lists a business category with or without a search term. */
 describe('MarketplaceService.search', () => {
@@ -63,5 +66,24 @@ describe('MarketplaceService.search', () => {
     await expect(service.search('', 'AUTOS')).rejects.toBeInstanceOf(
       BadRequestException,
     );
+  });
+});
+
+/** A category the API accepts and the database refuses would break the sign-up of a new store. */
+describe('BUSINESS_CATEGORIES', () => {
+  it('matches the last check of the database', () => {
+    const dir = join(__dirname, '../../../../../supabase/migrations');
+    const check = readdirSync(dir)
+      .sort()
+      .flatMap((file) =>
+        [
+          ...readFileSync(join(dir, file), 'utf8').matchAll(
+            /check \(business_category in \(([^)]*)\)\)/g,
+          ),
+        ].map((m) => m[1]),
+      )
+      .at(-1);
+    const allowed = [...(check ?? '').matchAll(/'(\w+)'/g)].map((m) => m[1]);
+    expect([...allowed].sort()).toEqual([...BUSINESS_CATEGORIES].sort());
   });
 });

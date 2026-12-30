@@ -13,6 +13,7 @@ export const BUSINESS_CATEGORIES = [
   'FARMACIA',
   'ROPA',
   'TECNOLOGIA',
+  'ELECTRODOMESTICOS',
   'HOGAR',
   'BELLEZA',
   'OTROS',

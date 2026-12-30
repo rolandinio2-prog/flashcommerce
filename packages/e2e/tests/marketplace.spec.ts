@@ -45,6 +45,8 @@ test('marketplace: store directory, global search and the /tiendas page', async 
   expect(rubro.status(), await rubro.text()).toBe(200);
   expect(((await rubro.json()) as { category: string }).category).toBe('COMIDA');
   expect((await request.get(api('/catalog/search?rubro=AUTOS'))).status()).toBe(400);
+  expect(categories).toContain('ELECTRODOMESTICOS');
+  expect((await request.get(api('/catalog/search?rubro=ELECTRODOMESTICOS'))).status()).toBe(200);
   // M1: lives on air and running auctions for the home.
   const feed = await request.get(api('/live/marketplace'));
   expect(feed.status(), await feed.text()).toBe(200);

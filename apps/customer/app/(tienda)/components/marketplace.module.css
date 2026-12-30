@@ -416,7 +416,7 @@
   /* Text is up to 1 px wider on some devices: keep room to spare or the button drops to a second row. */
   .barInner { column-gap: 8px; }
   .sellButton { padding: 0 10px; }
-  .rubro { padding: 12px; gap: 10px; }
+  .rubro { padding: 12px 10px; gap: 8px; }
 }
 @media (min-width: 1280px) {
   .rubros { grid-template-columns: repeat(6, minmax(0, 1fr)); }
