@@ -7,6 +7,8 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:app.fastpay.com.bo</string>
+		<string>applinks:fastpay.com.bo</string>
+		<string>applinks:*.fastpay.com.bo</string>
 	</array>
 </dict>
 </plist>

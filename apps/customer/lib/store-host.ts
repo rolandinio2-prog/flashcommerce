@@ -50,6 +50,20 @@ export function fastPayOrigin(host: string | null | undefined): string {
   return `https://${isStaging(h) ? 'staging' : 'app'}.${BASE}`;
 }
 
+/**
+ * Where the installed app shows a link: FastPay's own address, whatever store address the link came with, because the
+ * cart, the orders and the notices of the app are there. Null for a link of another site or environment.
+ */
+export function linkInApp(url: string, host: string): string | null {
+  let u: URL;
+  try { u = new URL(url); } catch { return null; }
+  if (u.protocol !== 'https:') return null;
+  const path = u.pathname + u.search + u.hash;
+  const ours = (h: string) => h === BASE || h.endsWith(`.${BASE}`);
+  if (ours(u.host) && ours(host) && isStaging(u.host) === isStaging(host)) return `${fastPayOrigin(host)}${path}`;
+  return u.host === host ? `${u.origin}${path}` : null;
+}
+
 /** The host belongs to one store: its subdomain or its own domain. */
 export function isStoreHost(host: string | null | undefined): boolean {
   return Boolean(storeSubdomainFromHost(host) || customStoreHost(host));
