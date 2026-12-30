@@ -259,3 +259,22 @@ main.tarjetas [id^='menu-category-'], main.tarjetas #menu-sauces { scroll-margin
   .cardsCover:not(:has(.cardsPhotos)) .facts { grid-template-columns: repeat(2, auto); }
   .cardsPhotos img:nth-child(3) { display: none; }
 }
+
+/* Fogón (design/modelos/PLAN.md): its cover, dishes and story are in store-fogon.module.css. */
+.factsMore { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.factsMore svg { transform: rotate(90deg); }
+.factsMore[aria-expanded="true"] svg { transform: rotate(-90deg); }
+.fogon .storeBody { display: flex; flex-direction: column; }
+.fogon .storeBody > * { width: 100%; }
+/* CSS Modules rename #ids, so the page's own ids go as attributes. */
+.fogon .storeBody > [id='order-catalog'] { order: 2; }
+.fogon .headerInner:not(:has(button, a, section, div > p, .text-sm)) { display: none; }
+.fogon .tabsInner { gap: 8px; padding: 8px 16px; }
+.fogon .tab { min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--fondo); color: var(--tinta); font-size: 14px; }
+.fogon .tab[aria-current='true'] { background: var(--tinta); color: var(--blanco); }
+@media (min-width: 1024px) {
+  .fogon .tabs { order: 1; border: 0; }
+  .fogon .tabsRow { max-width: 1440px; align-items: center; gap: 24px; padding: 12px 56px; }
+  .fogon .tabsInner { flex: 0 1 auto; margin-left: auto; padding: 4px 0; }
+  main.fogon [id^='menu-category-'], main.fogon [id='menu-sauces'] { scroll-margin-top: 96px; }
+}

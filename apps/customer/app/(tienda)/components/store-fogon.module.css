@@ -1,0 +1,110 @@
+/* Fogón (design/modelos/fastpay-modelos.pen m13DS, JzoK0). Phone first; tokens from .scope in order-design.module.css.
+   #C9CCD3 and #7BD8A6 only on the dark cover and story, as in design/web/PLAN.md §5. */
+.cover { position: relative; overflow: hidden; background: var(--tinta); color: var(--blanco); }
+.coverPhoto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #14182073 0%, #14182026 28%, #141820D9 62%, #141820 100%); }
+.inner { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 12px; min-height: 620px; padding: calc(12px + var(--safe-top, 0px)) 16px 16px; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1; align-content: space-between; }
+.chip, .orders, .share button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: #141820CC; color: var(--blanco); font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.orders span, .nav, .order, .message, .actions, .wide { display: none; }
+.tools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.share { position: relative; }
+.share [role="status"] { position: absolute; top: calc(100% + 4px); right: 0; white-space: nowrap; color: var(--blanco); }
+.brand { order: 3; flex: 1 0 100%; display: flex; align-items: center; gap: 12px; min-width: 0; position: relative; }
+/* The veil starts at the name and grows with the text, so a light cover never leaves it unreadable. */
+.brand::before { content: ""; position: absolute; z-index: -1; top: -56px; left: -16px; right: -16px; height: 2000px; background: linear-gradient(180deg, #14182000, #141820B3 56px); }
+.logo { flex: none; width: 48px; height: 48px; border-radius: 12px; object-fit: contain; background: var(--blanco); }
+.initials { display: grid; place-items: center; background: var(--primario); color: var(--blanco); font-size: 16px; font-weight: 700; }
+.store { margin: 0; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.title { margin: 0; font-size: 34px; line-height: 1.15; font-weight: 700; letter-spacing: -0.8px; overflow-wrap: anywhere; text-wrap: balance; }
+.cover ul { gap: 4px 14px; }
+.cover li, .cover li svg { color: var(--blanco); font-size: 14px; }
+.cover li:first-child, .cover li:first-child svg { color: #7BD8A6; }
+.cover li:first-child[class*="factOff"], .cover li:first-child[class*="factOff"] svg { color: #C9CCD3; }
+
+.primary, .ghost, .light { min-height: 48px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--primario); color: var(--blanco); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.primary:hover:not(:disabled) { background: var(--primario-hover); }
+.primary:disabled { background: var(--linea); color: var(--piedra); cursor: not-allowed; }
+.ghost { background: #141820CC; }
+.light { background: var(--blanco); color: var(--tinta); }
+.cover :is(a, button):focus-visible, .light:focus-visible { outline: 3px solid var(--blanco); outline-offset: 2px; }
+.dishes button:focus-visible, .quick button:focus-visible, .facts a:focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
+
+.quick { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: var(--blanco); color: var(--tinta); }
+.quick > :first-child { flex: 0 0 64px; width: 64px; height: 64px; border-radius: 8px; }
+.quickText { flex: 1; min-width: 0; }
+.quickName { margin: 0; font-size: 15px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
+.price { margin: 0; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* On a phone the category tabs come before the dishes and stay pinned. */
+.dishes { order: 1; display: flex; flex-direction: column; gap: 24px; padding: 32px 16px 8px; }
+.heading { margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.5px; color: var(--tinta); }
+.dish { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; }
+.dish img { width: 100%; height: 232px; object-fit: cover; border-radius: 8px; background: var(--fondo); }
+.single img { grid-column: 1 / -1; }
+.card { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; }
+.dishName { display: contents; }
+.dishName h3 { margin: 0; grid-column: 1; grid-row: 1; font-size: 19px; line-height: 1.3; font-weight: 700; color: var(--tinta); overflow-wrap: anywhere; }
+.desc { margin: 0; grid-column: 1; grid-row: 2; font-size: 14px; line-height: 1.45; color: var(--piedra); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.dishName .price { grid-column: 1; grid-row: 3; font-size: 16px; }
+.dishAction { grid-column: 2; grid-row: 1 / span 3; }
+.menuTitle { display: none; }
+
+.story { order: 3; background: var(--tinta); color: var(--blanco); scroll-margin-top: 64px; }
+.story > img { display: block; width: 100%; height: 240px; object-fit: cover; }
+.storyText { display: flex; flex-direction: column; align-items: stretch; gap: 14px; padding: 28px 16px 32px; }
+.storyText h2 { margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.5px; overflow-wrap: anywhere; }
+.storyText p { margin: 0; font-size: 15px; line-height: 1.55; color: #C9CCD3; overflow-wrap: anywhere; }
+.facts { order: 4; display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 24px 16px; font-size: 14px; }
+.facts:empty { display: none; }
+.facts dt { font-weight: 600; color: var(--tinta); }
+.facts dd { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 2px 0 0; color: var(--piedra); }
+.facts a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; color: var(--tinta); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (min-width: 1024px) {
+  .cover::after { background: linear-gradient(90deg, #141820E6 0%, #141820A6 56%, #14182026 100%), linear-gradient(180deg, #14182099 0%, #14182000 22%, #14182000 70%, #141820B3 100%); }
+  .inner { max-width: 1440px; min-height: 760px; margin: 0 auto; padding: calc(20px + var(--safe-top, 0px)) 56px 36px; }
+  .bar { flex: none; flex-wrap: nowrap; gap: 20px; }
+  .brand { order: 0; flex: 0 1 auto; min-width: 160px; }
+  .brand::before { display: none; }
+  .chip, .tools { flex: none; }
+  .wide { display: inline; }
+  .nav { display: flex; gap: 8px; margin: 0 auto; }
+  .nav :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--blanco); font: inherit; font-size: 15px; font-weight: 500; text-decoration: none; white-space: nowrap; cursor: pointer; }
+  .nav :is(a, button):hover { text-decoration: underline; text-underline-offset: 4px; }
+  .tools { margin-left: 0; }
+  .orders span { display: inline; white-space: nowrap; }
+  .order { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--blanco); color: var(--tinta); font: inherit; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
+  .lead { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 20px; }
+  .title { max-width: 11em; font-size: clamp(48px, 5vw, 72px); line-height: 1.06; letter-spacing: -2px; }
+  .message { display: block; margin: 0; max-width: 28em; font-size: 18px; line-height: 1.5; }
+  .actions { display: flex; gap: 12px; }
+  .quick { display: none; }
+
+  .dishes { order: 0; gap: 16px; max-width: 1440px; width: 100%; margin: 0 auto; padding: 80px 56px 40px; }
+  .heading, .menuTitle { font-size: 48px; line-height: 1.1; letter-spacing: -1px; }
+  .heading { margin-bottom: 24px; }
+  .dish { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .dish img { grid-row: 1; height: 480px; }
+  .fire { grid-column: 1; }
+  .served { grid-column: 3; }
+  .card { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: 32px; border: 1px solid var(--linea); border-radius: 8px; text-align: center; }
+  .dishName { display: flex; flex-direction: column; gap: 6px; margin: auto 0; }
+  .dishName h3 { font-size: 34px; line-height: 1.15; letter-spacing: -0.5px; }
+  .dishName .price { font-size: 20px; font-weight: 600; }
+  .desc { max-width: 300px; }
+  .single img { grid-column: 1 / span 2; }
+  .single .card { grid-column: 3; }
+  .flip img { grid-column: 2 / span 2; }
+  .flip .card { grid-column: 1; }
+  .menuTitle { display: block; flex: none; margin: 0; color: var(--tinta); font-weight: 700; }
+
+  .story { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 560px; scroll-margin-top: 0; }
+  .story > img { height: 100%; }
+  .story:not(:has(> img)) { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .storyText { justify-content: center; align-items: flex-start; gap: 20px; padding: 72px; }
+  .storyText h2 { font-size: 44px; letter-spacing: -1px; }
+  .storyText p { max-width: 30em; font-size: 17px; }
+  .facts { flex-direction: row; flex-wrap: wrap; justify-content: space-between; gap: 24px; max-width: 1440px; width: 100%; margin: 0 auto; padding: 40px 56px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) { .bar { gap: 12px; } .orders span, .chip span { display: none; } .nav :is(a, button) { padding: 0 8px; } .dish img { height: 400px; } }

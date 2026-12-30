@@ -122,6 +122,11 @@ export class CatalogService {
         facebook: string | null;
         promoText: string | null;
         promoEndsAt: string | null;
+        coverTitle: string | null;
+        houseDishes: { productId: string; fireImageId: string | null }[] | null;
+        storyTitle: string | null;
+        storyText: string | null;
+        storyImageId: string | null;
       } | null;
     }>(
       `
@@ -135,6 +140,8 @@ export class CatalogService {
           (select json_build_object('brandColor', tb.brand_color, 'coverImageId', tb.cover_image_id::text,
              'welcomeMessage', tb.welcome_message, 'visibleHours', tb.visible_hours, 'whatsapp', tb.whatsapp,
              'instagram', tb.instagram, 'facebook', tb.facebook,
+             'coverTitle', tb.cover_title, 'houseDishes', tb.house_dishes, 'storyTitle', tb.story_title,
+             'storyText', tb.story_text, 'storyImageId', tb.story_image_id::text,
              'promoText', case when tb.promo_ends_at > now() then tb.promo_text end,
              'promoEndsAt', case when tb.promo_ends_at > now() then tb.promo_ends_at end)
            from public.tenant_branding tb where tb.tenant_id = t.id) as design,
@@ -400,6 +407,24 @@ export class CatalogService {
         whatsapp: branch.design?.whatsapp ?? null,
         instagram: branch.design?.instagram ?? null,
         facebook: branch.design?.facebook ?? null,
+        // Fogón: cover title, the dishes shown first and the story of the business.
+        coverTitle: branch.design?.coverTitle ?? null,
+        houseDishes: (branch.design?.houseDishes ?? []).map((d) => ({
+          productId: d.productId,
+          fireImageUrl: d.fireImageId
+            ? `/api/v1/catalog/images/${d.fireImageId}`
+            : null,
+        })),
+        story:
+          branch.design?.storyTitle || branch.design?.storyText
+            ? {
+                title: branch.design.storyTitle,
+                text: branch.design.storyText,
+                imageUrl: branch.design.storyImageId
+                  ? `/api/v1/catalog/images/${branch.design.storyImageId}`
+                  : null,
+              }
+            : null,
         // T2: the store promotion while it has not ended.
         promotion:
           branch.design?.promoText && branch.design.promoEndsAt

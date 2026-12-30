@@ -59,6 +59,7 @@ import StoreHeader from "./store-header";
 import { CatalogContext, type CatalogValue } from "./catalog-context";
 import StoreCatalog from "./store-catalog";
 import { StoreCardsBar } from "./store-cards";
+import { FogonCover, FogonDishes, FogonStory } from "./store-fogon";
 import { DesktopOrder, StoreContact, StoreCover, brandStyle, storeLayoutOf } from "./store-desktop";
 import { getCustomerOrderStatusLabel } from "./customer-order-labels";
 import type { Product, SizeGuide } from "./cart-model";
@@ -89,7 +90,7 @@ export interface Catalog {
     code: string;
     name: string;
     logoUrl?: string | null;
-    /** W1: how the store looks on a computer (VITRINA, MOSTRADOR, LIBRETA or TARJETAS). */
+    /** W1: how the store looks on a computer (VITRINA, MOSTRADOR, LIBRETA, TARJETAS or FOGON). */
     storeLayout?: string | null;
     /** P3: published in Administración, Tienda. */
     brandColor?: string | null;
@@ -102,6 +103,10 @@ export interface Catalog {
     instagram?: string | null;
     facebook?: string | null;
     promotion?: { text: string; endsAt: string } | null;
+    /** Fogón (design/modelos): cover title, dishes shown first and the story of the business. */
+    coverTitle?: string | null;
+    houseDishes?: { productId: string; fireImageUrl: string | null }[];
+    story?: { title: string | null; text: string | null; imageUrl: string | null } | null;
   };
 
   branch: {
@@ -1500,7 +1505,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   };
 
   const storeLayout = storeLayoutOf(catalog.tenant.storeLayout);
-  const layoutClass = { VITRINA: "vitrina", MOSTRADOR: "mostrador", LIBRETA: "libreta", TARJETAS: "tarjetas" }[storeLayout];
+  const layoutClass = { VITRINA: "vitrina", MOSTRADOR: "mostrador", LIBRETA: "libreta", TARJETAS: "tarjetas", FOGON: "fogon" }[storeLayout];
   const cartCurrency = cartItems[0]?.product.currency ?? "BOB";
   // Back from Google or Apple: the checkout they left opens again once the cart and its form are here.
   useEffect(() => {
@@ -1537,6 +1542,11 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
       {storeLayout === "TARJETAS" && <StoreCardsBar atTable={Boolean(tableContext)}
         search={catalogSearch} onSearch={setCatalogSearch} onOpenOrders={openOrderVault} />}
 
+      {storeLayout === "FOGON" && <CatalogContext value={catalogValue}>
+        <FogonCover atTable={Boolean(tableContext)} reservations={!tableContext && reservationsOffered}
+          onOpenOrders={openOrderVault} onOpenCart={() => setCartOpen(true)} orderTotal={totalItems > 0 ? formatMoney(totalAmount, cartCurrency) : null} />
+      </CatalogContext>}
+
       <StoreHeader
         catalog={catalog}
         layout={storeLayout}
@@ -1549,7 +1559,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
         tableContextError={tableContextError}
       />
 
-      <StoreContact catalog={catalog} layout={storeLayout} />
+      {storeLayout !== "FOGON" && <StoreContact catalog={catalog} layout={storeLayout} />}
 
       {/* =====================================================
           ERROR GLOBAL DEL CARRITO / TRACKING
@@ -1579,6 +1589,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
       <div className={storeStyles.storeBody}>
         <StoreCover layout={storeLayout} catalog={catalog} />
         <CatalogContext value={catalogValue}>
+          {storeLayout === "FOGON" && <FogonDishes />}
           <StoreCatalog onOpenOrders={openOrderVault} />
         </CatalogContext>
         {(storeLayout === "MOSTRADOR" || storeLayout === "LIBRETA") && <DesktopOrder businessCategory={catalog.tenant.businessCategory}
@@ -1587,6 +1598,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
           onAdd={(product) => { const original = findCatalogProduct(product.baseProductId ?? product.id); if (original) void addProduct(original, product.riceChoice); }}
           onDecrease={(id) => void decreaseProduct(id)} onRemove={(id) => void removeProduct(id)}
           onContinue={continueToCheckout} />}
+        {storeLayout === "FOGON" && <FogonStory catalog={catalog} reservations={!tableContext && reservationsOffered} />}
       </div>
 
       {/* =====================================================
@@ -1670,7 +1682,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
       </div>
 
       {!tableContext && reservationsOffered && (
-        <section className={orderStyles.reservationEntry} aria-labelledby="reserve-tables-title">
+        <section id="reserve-tables" className={orderStyles.reservationEntry} aria-labelledby="reserve-tables-title">
           <div><h2 id="reserve-tables-title">Reserva de mesas</h2><p>Elige cuándo venir y disfruta en el local.</p></div>
           <TableReservationClient
             logoUrl={catalog.tenant.logoUrl}

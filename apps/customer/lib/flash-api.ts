@@ -2420,7 +2420,7 @@ export function createCatalogCategory(name:string){return apiRequest<{id:string;
 export function updateCatalogCategory(id:string,value:{name?:string;active?:boolean;move?:'up'|'down';requiresRice?:boolean}){return apiRequest<{updated:true}>(CONFIG+'/categories/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify(value)});}
 /** Uploads an image already resized in the browser (see lib/image-resize.ts). */
 export function uploadCatalogImage(image:Blob){return apiRequest<{id:string;url:string}>(CONFIG+'/images',{method:'POST',body:image,headers:{'Content-Type':image.type}});}
-export type StoreLayoutValue='VITRINA'|'MOSTRADOR'|'LIBRETA'|'TARJETAS';
+export type StoreLayoutValue='VITRINA'|'MOSTRADOR'|'LIBRETA'|'TARJETAS'|'FOGON';
 export function getCatalogBranding(signal?:AbortSignal){return apiRequest<{logoUrl:string|null;storeLayout?:StoreLayoutValue}>(CONFIG+'/branding',{cache:'no-store',signal});}
 export function setStoreLayout(storeLayout:StoreLayoutValue){return apiRequest<{storeLayout:StoreLayoutValue}>(CONFIG+'/branding/store-layout',{method:'PATCH',body:JSON.stringify({storeLayout})});}
 export function setCatalogLogo(imageId:string|null){return apiRequest<{logoUrl:string|null}>(CONFIG+'/branding/logo',{method:'PATCH',body:JSON.stringify({imageId})});}
@@ -2577,12 +2577,15 @@ export function searchMarketplace(query: string, signal?: AbortSignal) {
 }
 
 // P3 «Tienda»: draft and publish of how the store looks.
-export type StoreDesignField='logoImageId'|'coverImageId'|'brandColor'|'storeLayout'|'welcomeMessage'|'visibleHours'|'whatsapp'|'instagram'|'facebook'|'promoText'|'promoEndsAt';
-export interface StoreDesignValues{logoImageId:string|null;coverImageId:string|null;brandColor:string|null;storeLayout:StoreLayoutValue;welcomeMessage:string|null;visibleHours:string|null;whatsapp:string|null;instagram:string|null;facebook:string|null;promoText:string|null;promoEndsAt:string|null;logoUrl:string|null;coverUrl:string|null;contrast:number|null}
-export interface StoreDesign{businessName:string;storeHost:string|null;published:StoreDesignValues;draft:StoreDesignValues;changed:StoreDesignField[];publishedAt:string|null;minContrast:number;suggestedColor:string|null}
+export type StoreDesignField='logoImageId'|'coverImageId'|'brandColor'|'storeLayout'|'welcomeMessage'|'visibleHours'|'whatsapp'|'instagram'|'facebook'|'promoText'|'promoEndsAt'|'coverTitle'|'houseDishes'|'storyTitle'|'storyText'|'storyImageId';
+export interface HouseDish{productId:string;fireImageId:string|null}
+/** What a draft change may carry: text, null to remove it or the list of dishes. */
+export type StoreDesignChange=Partial<Record<Exclude<StoreDesignField,'houseDishes'>,string|null>>&{houseDishes?:HouseDish[]};
+export interface StoreDesignValues{logoImageId:string|null;coverImageId:string|null;brandColor:string|null;storeLayout:StoreLayoutValue;welcomeMessage:string|null;visibleHours:string|null;whatsapp:string|null;instagram:string|null;facebook:string|null;promoText:string|null;promoEndsAt:string|null;coverTitle:string|null;houseDishes:(HouseDish&{fireImageUrl:string|null})[];storyTitle:string|null;storyText:string|null;storyImageId:string|null;storyImageUrl:string|null;logoUrl:string|null;coverUrl:string|null;contrast:number|null}
+export interface StoreDesign{businessName:string;models:StoreLayoutValue[];dishes:{id:string;name:string;imageUrl:string|null}[];storeHost:string|null;published:StoreDesignValues;draft:StoreDesignValues;changed:StoreDesignField[];publishedAt:string|null;minContrast:number;suggestedColor:string|null}
 const DESIGN=CONFIG+'/store-design';
 export function getStoreDesign(signal?:AbortSignal){return apiRequest<StoreDesign>(DESIGN,{cache:'no-store',signal});}
-export function saveStoreDesignDraft(values:Partial<Record<StoreDesignField,string|null>>){return apiRequest<StoreDesign>(DESIGN+'/draft',{method:'PATCH',body:JSON.stringify(values)});}
+export function saveStoreDesignDraft(values:StoreDesignChange){return apiRequest<StoreDesign>(DESIGN+'/draft',{method:'PATCH',body:JSON.stringify(values)});}
 export function discardStoreDesignDraft(){return apiRequest<StoreDesign>(DESIGN+'/draft',{method:'DELETE',body:'{}'});}
 export function publishStoreDesign(){return apiRequest<StoreDesign>(DESIGN+'/publish',{method:'POST',body:'{}'});}
 

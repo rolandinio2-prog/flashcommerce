@@ -9,6 +9,12 @@ import { DatabaseService } from '../database/database.service';
 import type { StaffSessionPrincipal } from '../staff/staff.types';
 import { BranchOperationsService } from './branch-operations.service';
 import { imageUrl } from './catalog-setup.service';
+import {
+  LAYOUT_ERROR,
+  STORE_LAYOUTS,
+  assertModelFits,
+  modelsFor,
+} from './store-models';
 
 /**
  * P3 «Tienda»: the business edits a draft of how its store looks and publishes it in one step.
@@ -27,9 +33,16 @@ export const DESIGN_FIELDS = [
   'facebook',
   'promoText',
   'promoEndsAt',
+  'coverTitle',
+  'houseDishes',
+  'storyTitle',
+  'storyText',
+  'storyImageId',
 ] as const;
 export type DesignField = (typeof DESIGN_FIELDS)[number];
+/** Every value is text or null; `houseDishes` is its JSON, always written by `dishesText`. */
 type Design = Record<DesignField, string | null>;
+export type HouseDish = { productId: string; fireImageId: string | null };
 
 const COLUMN: Record<DesignField, string> = {
   logoImageId: 'logo_image_id',
@@ -43,8 +56,14 @@ const COLUMN: Record<DesignField, string> = {
   facebook: 'facebook',
   promoText: 'promo_text',
   promoEndsAt: 'promo_ends_at',
+  coverTitle: 'cover_title',
+  houseDishes: 'house_dishes',
+  storyTitle: 'story_title',
+  storyText: 'story_text',
+  storyImageId: 'story_image_id',
 };
-const LAYOUTS = ['VITRINA', 'MOSTRADOR', 'LIBRETA', 'TARJETAS'];
+const IMAGE_FIELDS = ['logoImageId', 'coverImageId', 'storyImageId'] as const;
+export const MAX_HOUSE_DISHES = 3;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const MIN_CONTRAST = 4.5;
 
@@ -79,11 +98,49 @@ const text = (v: unknown, max: number, label: string) => {
   return t || null;
 };
 
+/** One fixed key order, so the draft and the published value can be compared as text. */
+const dishesText = (list: HouseDish[]) =>
+  list.length
+    ? JSON.stringify(
+        list.map(({ productId, fireImageId }) => ({ productId, fireImageId })),
+      )
+    : null;
+
+export const parseDishes = (v: string | null): HouseDish[] =>
+  v ? (JSON.parse(v) as HouseDish[]) : [];
+
+function normalizeDishes(v: unknown): string | null {
+  if (v === null) return null;
+  if (!Array.isArray(v) || v.length > MAX_HOUSE_DISHES)
+    throw new BadRequestException(`Elige hasta ${MAX_HOUSE_DISHES} platos.`);
+  const list = v.map((d: unknown) => {
+    const { productId, fireImageId = null } = (d ?? {}) as Record<
+      string,
+      unknown
+    >;
+    if (typeof productId !== 'string' || !UUID.test(productId))
+      throw new BadRequestException('El plato no es válido.');
+    if (
+      fireImageId !== null &&
+      (typeof fireImageId !== 'string' || !UUID.test(fireImageId))
+    )
+      throw new BadRequestException('La imagen no es válida.');
+    return {
+      productId: productId.toLowerCase(),
+      fireImageId: fireImageId?.toLowerCase() ?? null,
+    };
+  });
+  if (new Set(list.map((d) => d.productId)).size !== list.length)
+    throw new BadRequestException('Ese plato ya está en la lista.');
+  return dishesText(list);
+}
+
 /** Normalizes and validates one field of the draft. Images are checked against the business later. */
 export function normalizeField(field: DesignField, v: unknown): string | null {
   switch (field) {
     case 'logoImageId':
     case 'coverImageId':
+    case 'storyImageId':
       if (v === null) return null;
       if (typeof v !== 'string' || !UUID.test(v))
         throw new BadRequestException('La imagen no es válida.');
@@ -96,10 +153,8 @@ export function normalizeField(field: DesignField, v: unknown): string | null {
       return c;
     }
     case 'storeLayout':
-      if (typeof v !== 'string' || !LAYOUTS.includes(v))
-        throw new BadRequestException(
-          'Elige Vitrina, Mostrador, Libreta o Tarjetas.',
-        );
+      if (typeof v !== 'string' || !STORE_LAYOUTS.includes(v))
+        throw new BadRequestException(LAYOUT_ERROR);
       return v;
     case 'welcomeMessage':
       return text(v, 120, 'El mensaje de bienvenida');
@@ -141,6 +196,14 @@ export function normalizeField(field: DesignField, v: unknown): string | null {
         );
       return page;
     }
+    case 'coverTitle':
+      return text(v, 60, 'El título de la portada');
+    case 'storyTitle':
+      return text(v, 80, 'El título de la historia');
+    case 'storyText':
+      return text(v, 400, 'Tu historia');
+    case 'houseDishes':
+      return normalizeDishes(v);
     case 'promoText':
       return text(v, 80, 'La promoción');
     case 'promoEndsAt': {
@@ -156,7 +219,7 @@ export function normalizeField(field: DesignField, v: unknown): string | null {
 const selectColumn = (f: DesignField) =>
   f === 'promoEndsAt'
     ? `to_char(promo_ends_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`
-    : `${COLUMN[f]}${f.endsWith('ImageId') ? '::text' : ''}`;
+    : `${COLUMN[f]}${f.endsWith('ImageId') || f === 'houseDishes' ? '::text' : ''}`;
 
 const SELECT = `select ${DESIGN_FIELDS.map((f) => `${selectColumn(f)} as "${f}"`).join(', ')},
   draft, published_at::text as "publishedAt"
@@ -180,6 +243,7 @@ export class StoreDesignService {
         row?.[f] ?? (f === 'storeLayout' ? 'VITRINA' : null),
       ]),
     ) as Design;
+    published.houseDishes = dishesText(parseDishes(published.houseDishes));
     const draft = Object.fromEntries(
       Object.entries(row?.draft ?? {}).filter(([k]) =>
         (DESIGN_FIELDS as readonly string[]).includes(k),
@@ -190,12 +254,17 @@ export class StoreDesignService {
 
   private view(
     state: Awaited<ReturnType<StoreDesignService['read']>>,
-    store: { name: string; subdomain: string | null },
+    store: Awaited<ReturnType<StoreDesignService['store']>>,
   ) {
     const shape = (d: Design) => ({
       ...d,
       logoUrl: d.logoImageId ? imageUrl(d.logoImageId) : null,
       coverUrl: d.coverImageId ? imageUrl(d.coverImageId) : null,
+      storyImageUrl: d.storyImageId ? imageUrl(d.storyImageId) : null,
+      houseDishes: parseDishes(d.houseDishes).map((x) => ({
+        ...x,
+        fireImageUrl: x.fireImageId ? imageUrl(x.fireImageId) : null,
+      })),
       contrast: d.brandColor
         ? Math.round(contrastWithWhite(d.brandColor) * 10) / 10
         : null,
@@ -203,6 +272,8 @@ export class StoreDesignService {
     const merged = { ...state.published, ...state.draft };
     return {
       businessName: store.name,
+      dishes: store.dishes,
+      models: modelsFor(store.category, merged.storeLayout),
       storeHost: store.subdomain ? `${store.subdomain}.fastpay.com.bo` : null,
       published: shape(state.published),
       draft: shape(merged),
@@ -217,12 +288,28 @@ export class StoreDesignService {
   }
 
   private async store(c: PoolClient, tenantId: string) {
-    const r = await c.query<{ name: string; store_subdomain: string | null }>(
-      'select name, store_subdomain from public.tenants where id=$1::uuid',
+    const r = await c.query<{
+      name: string;
+      business_category: string;
+      store_subdomain: string | null;
+    }>(
+      'select name, business_category, store_subdomain from public.tenants where id=$1::uuid',
       [tenantId],
     );
+    // What «Platos de la casa» can show: only the restaurants' models use it.
+    const dishes =
+      r.rows[0]?.business_category === 'COMIDA'
+        ? await c.query<{ id: string; name: string; imageUrl: string | null }>(
+            `select id::text, name, image_url as "imageUrl" from public.products
+              where tenant_id=$1::uuid and active and presentation_parent_id is null and garnish_parent_id is null
+              order by name limit 500`,
+            [tenantId],
+          )
+        : null;
     return {
+      dishes: dishes?.rows ?? [],
       name: r.rows[0]?.name ?? '',
+      category: r.rows[0]?.business_category ?? null,
       subdomain: r.rows[0]?.store_subdomain ?? null,
     };
   }
@@ -250,14 +337,34 @@ export class StoreDesignService {
     }
     return this.db.withTransaction(async (c) => {
       await this.operations.authorize(c, p, true);
-      for (const f of ['logoImageId', 'coverImageId'] as const) {
-        const id = values[f];
-        if (!id) continue;
+      const store = await this.store(c, p.tenantId);
+      if (values.storeLayout)
+        assertModelFits(values.storeLayout, store.category);
+      const dishes = parseDishes(values.houseDishes ?? null);
+      const images = [
+        ...new Set(
+          [
+            ...IMAGE_FIELDS.map((f) => values[f]),
+            ...dishes.map((d) => d.fireImageId),
+          ].filter((id): id is string => Boolean(id)),
+        ),
+      ];
+      if (images.length) {
         const own = await c.query(
-          'select 1 from public.catalog_images where tenant_id=$1::uuid and id=$2::uuid',
-          [p.tenantId, id],
+          'select 1 from public.catalog_images where tenant_id=$1::uuid and id=any($2::uuid[])',
+          [p.tenantId, images],
         );
-        if (!own.rowCount) throw new NotFoundException('Imagen no encontrada.');
+        if (own.rowCount !== images.length)
+          throw new NotFoundException('Imagen no encontrada.');
+      }
+      if (dishes.length) {
+        const own = await c.query(
+          `select 1 from public.products where tenant_id=$1::uuid and id=any($2::uuid[])
+             and presentation_parent_id is null and garnish_parent_id is null`,
+          [p.tenantId, dishes.map((d) => d.productId)],
+        );
+        if (own.rowCount !== dishes.length)
+          throw new NotFoundException('Plato no encontrado.');
       }
       await c.query(
         'insert into public.tenant_branding (tenant_id) values ($1::uuid) on conflict (tenant_id) do nothing',
@@ -276,7 +383,7 @@ export class StoreDesignService {
         'update public.tenant_branding set draft=$2::jsonb, updated_at=now() where tenant_id=$1::uuid',
         [p.tenantId, JSON.stringify(draft)],
       );
-      return this.view({ ...state, draft }, await this.store(c, p.tenantId));
+      return this.view({ ...state, draft }, store);
     });
   }
 

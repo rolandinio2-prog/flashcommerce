@@ -228,6 +228,90 @@ test('store design: Admin «Diseño de la tienda» uploads a logo, fixes the col
   });
 });
 
+/** Fogón (design/modelos/PLAN.md): a restaurant picks the model, fills it in and only publishing changes its store. */
+test('store models: a restaurant chooses Fogón and buyers order from its dishes', async ({ page, context, request }) => {
+  await withOperator(async ({ email, password, db }) => {
+    const platform = await platformLogin(request, email, password);
+    const { code, admin, token } = await newBusiness(request, platform);
+    const clothes = await newBusiness(request, platform);
+    for (const [tenant, category] of [[code, 'COMIDA'], [clothes.code, 'ROPA']]) await db.query('update public.tenants set business_category=$2 where code=$1', [tenant, category]);
+    const cfg = (path: string) => api(`/ops/branch-configuration${path}`);
+    const store = async () => ((await (await request.get(api(`/catalog?tenant=${code}&branch=CENTRAL`))).json()) as { tenant: Record<string, unknown> }).tenant;
+    const upload = async (headers: Record<string, string>, rgb: [number, number, number]) =>
+      (await (await request.post(cfg('/images'), { headers: { ...headers, 'Content-Type': 'image/png' }, data: png(rgb) })).json()) as { id: string; url: string };
+    const dish = async (headers: Record<string, string>, name: string) => {
+      const category = (await (await request.post(cfg('/categories'), { headers, data: { name: `Carta ${name}` } })).json()) as { id: string };
+      const r = await request.post(cfg('/products'), { headers, data: { requestId: randomUUID(), name, description: 'Con yuca y ensalada.', categoryId: category.id, price: '62.00', available: true, presentations: [], reason: 'Alta del catálogo' } });
+      expect(r.status(), await r.text()).toBe(201);
+      const { id } = (await r.json()) as { id: string };
+      const photo = await upload(headers, [120, 40, 20]);
+      expect((await request.patch(cfg(`/products/${id}/image`), { headers, data: { imageId: photo.id } })).status()).toBe(200);
+      return id;
+    };
+    const punta = await dish(admin, 'Punta de S');
+    const foreignDish = await dish(clothes.admin, 'Blusa');
+    const foreignPhoto = await upload(clothes.admin, [1, 2, 3]);
+
+    // The server says who can use it, and never takes a photo or a product of another business.
+    const design = async (headers: Record<string, string>) => (await (await request.get(cfg('/store-design'), { headers })).json()) as { models: string[] };
+    expect((await design(admin)).models).toContain('FOGON');
+    expect((await design(clothes.admin)).models).not.toContain('FOGON');
+    const draft = (headers: Record<string, string>, data: unknown) => request.patch(cfg('/store-design/draft'), { headers, data });
+    expect((await draft(clothes.admin, { storeLayout: 'FOGON' })).status()).toBe(400);
+    expect((await request.patch(cfg('/branding/store-layout'), { headers: clothes.admin, data: { storeLayout: 'FOGON' } })).status()).toBe(400);
+    expect((await draft(admin, { houseDishes: [{ productId: foreignDish }] })).status()).toBe(404);
+    expect((await draft(admin, { houseDishes: [{ productId: punta, fireImageId: foreignPhoto.id }] })).status()).toBe(404);
+    expect((await draft(admin, { storyImageId: foreignPhoto.id })).status()).toBe(404);
+
+    // The owner chooses it in «Diseño de la tienda»: a dish with a photo is already there.
+    await context.addCookies([{ name: STAFF_SESSION_COOKIE, value: token, url: env.baseUrl, httpOnly: true, sameSite: 'Lax' }]);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/admin?section=store');
+    await page.getByRole('button', { name: 'Cambiar modelo' }).click({ timeout: 20_000 });
+    await expect(page.getByRole('heading', { name: 'Elige el modelo de tu tienda' })).toBeFocused();
+    await expect(page.getByRole('radio', { name: /^Tarjetas/ })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Ver con mi tienda' }).click();
+    await expect(page.getByText('Te faltan fotos de tus platos en el fuego')).toBeVisible();
+    await page.getByRole('button', { name: 'Usar Fogón' }).click();
+    await expect(page.getByText('Elegiste Fogón')).toBeVisible();
+    await page.getByLabel('Subir foto de Punta de S en el fuego').setInputFiles({ name: 'fuego.png', mimeType: 'image/png', buffer: png([200, 80, 10]) });
+    await expect(page.getByRole('img', { name: 'Punta de S en el fuego' })).toBeVisible({ timeout: 15_000 });
+    await page.getByRole('region', { name: 'Título de la portada' }).getByLabel('Título', { exact: true }).fill('Carne');
+    await page.getByLabel('Título de la historia').fill('Tres generaciones');
+    await page.getByLabel('Tu historia', { exact: true }).fill('El abuelo prendía la parrilla.');
+    await page.getByLabel('Tu historia', { exact: true }).blur();
+    await expect(page.getByText(/platos de la casa/).first()).toBeVisible();
+
+    // Nothing changes for buyers until it is published, and no sample photo ever reaches the store.
+    expect(await store()).toMatchObject({ storeLayout: 'VITRINA', houseDishes: [], story: null });
+    // One press publishes even when it is what takes the owner out of the field.
+    await page.getByRole('region', { name: 'Título de la portada' }).getByLabel('Título', { exact: true }).fill('Carne a la brasa');
+    await page.getByRole('button', { name: 'Publicar cambios' }).click();
+    await expect(page.getByText('Listo, tu tienda ya muestra los cambios.')).toBeVisible({ timeout: 15_000 });
+    const published = await store();
+    expect(published).toMatchObject({ storeLayout: 'FOGON', coverTitle: 'Carne a la brasa', houseDishes: [{ productId: punta }], story: { title: 'Tres generaciones', text: 'El abuelo prendía la parrilla.', imageUrl: null } });
+    expect(JSON.stringify(published)).not.toContain('/models/fogon');
+
+    // The buyer adds the dish from its photos, on a computer and on a phone.
+    for (const width of [1280, 360]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`/menu/${code}/CENTRAL`);
+      await expect(page.getByRole('heading', { level: 1, name: 'Carne a la brasa' })).toBeVisible({ timeout: 20_000 });
+      await expect(page.getByRole('heading', { name: 'Del fuego a tu plato' })).toBeVisible();
+      const top = async (selector: string) => (await page.locator(selector).first().boundingBox())!.y;
+      expect(await top('nav[aria-label="Categorías"]')).toBeLessThan(await top('[id^="menu-category-"]'));
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    }
+    const dishes = page.getByRole('region', { name: 'Del fuego a tu plato' });
+    const add = dishes.getByRole('button', { name: 'Agregar al pedido: Punta de S' });
+    await add.click();
+    await expect(dishes.getByRole('group', { name: 'Cantidad de Punta de S' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('button', { name: /^Ver mi pedido\s*, 1 producto/ })).toContainText('Bs 62');
+    expect(errors).toEqual([]);
+  });
+});
+
 /** I1 Inventario: a product created with stock, adjusted three ways, and its movement history. */
 test('inventory: initial stock, adjustments and movements', async ({ request }) => {
   await withOperator(async ({ email, password }) => {

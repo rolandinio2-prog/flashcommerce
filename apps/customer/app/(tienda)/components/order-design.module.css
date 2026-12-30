@@ -881,3 +881,23 @@
   .checkoutPanel .checkoutFooter .primary:disabled { background: var(--linea); }
   .checkoutFooter .checkoutHint { text-align: left; }
 }
+
+/* Fogón (design/modelos m13DS, JzoK0): the menu is a quick list, photo first and the button at the end of the row. */
+.fogon .catalogCompact { padding-inline: 16px; }
+.fogon .productRow { position: relative; flex-direction: row-reverse; justify-content: flex-end; align-items: center; min-height: 76px; padding-right: 60px; }
+.fogon .productRow:has(.stepper) { padding-right: 146px; }
+.fogon .rowPhoto { position: static; flex: 0 0 80px; width: 80px; height: 80px; }
+.fogon .rowPhoto .thumbnail { width: 80px; height: 80px; flex-basis: 80px; border-radius: 8px; }
+.fogon .rowPhoto .thumbnail img { object-fit: cover; }
+.fogon .productRow .rowPhoto:not(:has(img)) { flex-basis: 0; width: 0; height: 0; margin-left: -14px; }
+.fogon .rowPhoto:not(:has(img)) .thumbnail { display: none; }
+.fogon .rowInfo { gap: 2px; }
+.fogon .rowAdd { right: 0; top: 50%; bottom: auto; transform: translateY(-50%); border: 0; border-radius: 12px; }
+.fogon .rowInfo .stepper { position: absolute; right: 0; top: 50%; margin: 0; transform: translateY(-50%); border: 0; border-radius: 12px; background: var(--fondo); }
+.fogon .rowInfo .stepper button { color: var(--tinta); }
+@media (min-width: 1024px) {
+  .fogon .catalogCompact { max-width: 1440px; padding-inline: 56px; }
+  .fogon .rowList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
+  .fogon .rowPhoto, .fogon .rowPhoto .thumbnail { flex-basis: 104px; width: 104px; height: 104px; }
+  .fogon .category h2 { font-size: 22px; }
+}

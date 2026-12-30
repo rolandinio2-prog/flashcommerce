@@ -110,12 +110,12 @@ export function RowMenu({ label, items }: { label: string; items: { label: strin
 }
 
 /** A real file input styled as a button (tests can fill it); resizes and uploads, then hands back the image id. */
-export function FileButton({ label, className, disabled, icon, onUploaded, onError }: { label: string; className?: string; disabled?: boolean; icon?: ReactNode; onUploaded: (id: string) => Promise<void>; onError: (e: unknown) => void }) {
+export function FileButton({ label, describe, className, disabled, icon, onUploaded, onError }: { label: string; /** Completes the label for screen readers. */ describe?: string; className?: string; disabled?: boolean; icon?: ReactNode; onUploaded: (id: string) => Promise<void>; onError: (e: unknown) => void }) {
   const [busy, setBusy] = useState(false);
   return (
     <label className={`${className ?? s.btn} ${busy || disabled ? s.disabledLabel : ""}`}>
       {icon}{busy ? "Subiendo…" : label}
-      <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label={label} disabled={busy || disabled}
+      <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label={describe ? `${label} ${describe}` : label} disabled={busy || disabled}
         onChange={async (e) => {
           const file = e.target.files?.[0];
           e.target.value = "";
@@ -128,13 +128,14 @@ export function FileButton({ label, className, disabled, icon, onUploaded, onErr
 }
 
 export const STORE_LAYOUTS: { value: StoreLayoutValue; name: string; detail: string }[] = [
+  { value: "FOGON", name: "Fogón", detail: "Del fuego a tu plato, con tu historia. Para parrillas y platos fuertes." },
   { value: "VITRINA", name: "Vitrina", detail: "Portada oscura con tu producto estrella y fotos grandes." },
   { value: "MOSTRADOR", name: "Mostrador", detail: "Foto a todo el ancho, menú en lista y el pedido siempre a la vista." },
   { value: "LIBRETA", name: "Libreta", detail: "Categorías a la izquierda, tarjetas de productos y el pedido a la derecha." },
   { value: "TARJETAS", name: "Tarjetas", detail: "Portada clara y tarjetas con fotos, tallas y colores. También cambia tu tienda en el celular." },
 ];
 
-export function Preview({ value }: { value: StoreLayoutValue }) {
+export function Preview({ value }: { value: Exclude<StoreLayoutValue, "FOGON"> }) {
   if (value === "VITRINA") return (
     <span className={s.preview} aria-hidden="true"><span className={s.pDark} /><span className={s.previewRow}><span className={s.pb} /><span className={s.pThin} /><span className={s.pThin} /></span></span>
   );
