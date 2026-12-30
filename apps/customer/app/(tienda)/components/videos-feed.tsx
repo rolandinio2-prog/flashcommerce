@@ -3,12 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 
 import { formatMoney } from "../../../lib/money";
-import { type ProductVideo, ProductVideoPlayer, trackVideo } from "./product-video";
-
-interface FeedVideo extends ProductVideo {
-  title: string | null;
-  product: { id: string; name: string; imageUrl: string | null; price: number; currency: string; available: boolean };
-}
+import { type FeedVideo, getVideosFeed, trackVideo } from "../../../lib/videos-api";
+import { ProductVideoPlayer } from "./product-video";
 
 /** R5c: vertical, swipeable product videos with a buy button (Reels/TikTok style). */
 export default function VideosFeed({ tenant, branch }: { tenant: string; branch: string }) {
@@ -20,17 +16,11 @@ export default function VideosFeed({ tenant, branch }: { tenant: string; branch:
   const menuHref = `/menu/${encodeURIComponent(tenant)}/${encodeURIComponent(branch)}`;
 
   useEffect(() => {
-    let alive = true;
-    fetch(`/api/v1/catalog/videos?tenant=${encodeURIComponent(tenant)}&branch=${encodeURIComponent(branch)}`, { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((d: { videos: Array<FeedVideo & { playback: Omit<ProductVideo, "id" | "durationSeconds"> | null }> }) => {
-        if (!alive) return;
-        setVideos(d.videos.filter((v) => v.playback).map((v) => ({ ...v, ...v.playback! })));
-      })
-      .catch(() => alive && setError(true));
-    return () => {
-      alive = false;
-    };
+    const ctrl = new AbortController();
+    getVideosFeed(tenant, branch, ctrl.signal).then(
+      (list) => { if (!ctrl.signal.aborted) setVideos(list); },
+      () => { if (!ctrl.signal.aborted) setError(true); });
+    return () => ctrl.abort();
   }, [tenant, branch]);
 
   // The video most in view plays; the others pause.
@@ -55,8 +45,8 @@ export default function VideosFeed({ tenant, branch }: { tenant: string; branch:
     }
   }, [active, videos]);
 
-  if (error) return <main className="p-10 text-center">No se pudieron cargar los videos. <a className="font-bold underline" href={menuHref}>Ver la tienda</a></main>;
-  if (!videos) return <main className="p-10 text-center text-zinc-500">Cargando…</main>;
+  if (error) return <main className="p-10 text-center"><p role="alert">No se pudieron cargar los videos. <a className="font-bold underline" href={menuHref}>Ver la tienda</a></p></main>;
+  if (!videos) return <main className="p-10 text-center text-zinc-500"><p role="status">Cargando…</p></main>;
   if (!videos.length)
     return (
       <main className="p-10 text-center">

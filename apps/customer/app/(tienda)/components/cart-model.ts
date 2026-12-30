@@ -26,7 +26,7 @@ export interface Product {
   name: string;
   description: string | null;
   imageUrl: string | null;
-  video?: import("./product-video").ProductVideo | null;
+  video?: import("../../../lib/videos-api").ProductVideo | null;
   price: number;
   currency: string;
   available: boolean;

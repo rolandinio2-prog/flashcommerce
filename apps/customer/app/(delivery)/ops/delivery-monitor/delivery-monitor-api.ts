@@ -1,12 +1,22 @@
+import {apiRequest, FlashApiError} from '../../../../lib/flash-api';
 import {withReadDeadline} from '../../../../lib/read-deadline';
 import {parseMonitorRoute, parseMonitorSnapshot} from './delivery-monitor-contract';
+import type { DeliveryMonitorSnapshot } from './delivery-monitor.types';
+
 export class MonitorAccessError extends Error {
   constructor(public status: number) { super(status === 401 ? 'Tu sesión venció. Inicia sesión en Operaciones.' : 'No tienes acceso al monitor de esta sucursal.'); }
 }
 
-import type {
-  DeliveryMonitorSnapshot,
-} from './delivery-monitor.types';
+const BASE = '/api/v1/ops/delivery-monitor';
+
+/** One monitor request with its deadline. Losing the access is its own error: the screen closes instead of retrying. */
+const monitorRequest = <T>(path: string, method: 'GET' | 'POST', signal: AbortSignal | undefined, read: (payload: unknown) => T) =>
+  withReadDeadline(async (deadline) => {
+    const payload = await apiRequest<unknown>(BASE + path, { method, cache: 'no-store', signal: deadline }).catch((error: unknown) => {
+      throw error instanceof FlashApiError && (error.status === 401 || error.status === 403) ? new MonitorAccessError(error.status) : error;
+    });
+    return read(payload);
+  }, { signal });
 
 export interface GetDeliveryMonitorSnapshotInput {
   tenantCode: string;
@@ -34,13 +44,13 @@ function requireInput(
 
   if (!tenantCode) {
     throw new Error(
-      'tenantCode is required',
+      'Falta el código del negocio.',
     );
   }
 
   if (!branchCode) {
     throw new Error(
-      'branchCode is required',
+      'Falta el código de la sucursal.',
     );
   }
 
@@ -66,36 +76,8 @@ export async function getDeliveryMonitorSnapshot(
         normalized.branchCode,
     });
 
-  return withReadDeadline(async (signal) => {
-  const response =
-    await fetch(
-      `/api/v1/ops/delivery-monitor/${options?.stateOnly ? "state" : "active"}?${query.toString()}`,
-      {
-        method:
-          'GET',
-
-        cache:
-          'no-store',
-
-        signal,
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-      },
-    );
-
-  if (response.status === 401 || response.status === 403) throw new MonitorAccessError(response.status);
-  if (!response.ok) {
-    throw new Error(
-      `Delivery monitor request failed (${response.status})`,
-    );
-  }
-
-  const payload =
-    (await response.json()) as
-      DeliveryMonitorSnapshot;
-
-  return parseMonitorSnapshot(payload);
-  }, {signal: options?.signal});
+  return monitorRequest(`/${options?.stateOnly ? 'state' : 'active'}?${query}`, 'GET', options?.signal,
+    (payload) => parseMonitorSnapshot(payload as DeliveryMonitorSnapshot));
 }
 
 export async function getDeliveryMonitorRoute(
@@ -112,7 +94,7 @@ export async function getDeliveryMonitorRoute(
 
   if (!deliveryId) {
     throw new Error(
-      'Delivery id is required',
+      'Falta la entrega.',
     );
   }
 
@@ -121,29 +103,7 @@ export async function getDeliveryMonitorRoute(
     branch: normalized.branchCode,
   });
 
-  return withReadDeadline(async (signal) => {
-  const response =
-    await fetch(
-      `/api/v1/ops/delivery-monitor/deliveries/${encodeURIComponent(
-        deliveryId,
-      )}/route?${query.toString()}`,
-      {
-        method: 'GET', signal,
-        cache: 'no-store',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-      },
-    );
-
-  if (response.status === 401 || response.status === 403) throw new MonitorAccessError(response.status);
-  if (!response.ok) {
-    throw new Error(
-      `Delivery monitor route request failed (${response.status})`,
-    );
-  }
-
-  return parseMonitorRoute(await response.json());
-  }, {signal: input.signal});
+  return monitorRequest(`/deliveries/${encodeURIComponent(deliveryId)}/route?${query}`, 'GET', input.signal, parseMonitorRoute);
 }
 export async function getDeliveryMonitorRealtimeSession(
   input: GetDeliveryMonitorSnapshotInput,
@@ -161,58 +121,14 @@ export async function getDeliveryMonitorRealtimeSession(
         normalized.branchCode,
     });
 
-  return withReadDeadline(async (readSignal) => {
-  const response =
-    await fetch(
-      `/api/v1/ops/delivery-monitor/realtime-session?${query.toString()}`,
-      {
-        method:
-          'POST',
-        signal: readSignal,
-
-        cache:
-          'no-store',
-
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-      },
-    );
-
-  if (response.status === 401 || response.status === 403) throw new MonitorAccessError(response.status);
-  if (!response.ok) {
-    throw new Error(
-      `Delivery monitor Realtime session request failed (${response.status})`,
-    );
-  }
-
-  const payload =
-    (await response.json()) as
-      DeliveryMonitorRealtimeSession;
-
-  if (
-    payload.version !==
-      'delivery-monitor.realtime-session.v1' ||
-    typeof payload.topic !==
-      'string' ||
-    !payload.topic.startsWith(
-      'delivery-monitor:',
-    ) ||
-    typeof payload.accessToken !==
-      'string' ||
-    !payload.accessToken ||
-    typeof payload.expiresAt !==
-      'string' ||
-    !Number.isFinite(
-      new Date(
-        payload.expiresAt,
-      ).getTime(),
-    )
-  ) {
-    throw new Error(
-      'Delivery monitor Realtime session contract is invalid',
-    );
-  }
-
-  return payload;
-  }, {signal});
+  return monitorRequest(`/realtime-session?${query}`, 'POST', signal, (value) => {
+    const payload = value as DeliveryMonitorRealtimeSession | undefined;
+    if (
+      payload?.version !== 'delivery-monitor.realtime-session.v1' ||
+      typeof payload.topic !== 'string' || !payload.topic.startsWith('delivery-monitor:') ||
+      typeof payload.accessToken !== 'string' || !payload.accessToken ||
+      typeof payload.expiresAt !== 'string' || !Number.isFinite(Date.parse(payload.expiresAt))
+    ) throw new Error('No pudimos abrir el seguimiento en vivo. Lo intentamos de nuevo en unos segundos.');
+    return payload;
+  });
 }
