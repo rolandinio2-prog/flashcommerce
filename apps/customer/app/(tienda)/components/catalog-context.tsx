@@ -2,7 +2,7 @@
 import { createContext, use } from "react";
 
 import type { PendingCartAction } from "./cart-action-queue";
-import type { CartItem, IncludedRice, Product } from "./cart-model";
+import type { AddFailure, CartItem, IncludedRice, Product } from "./cart-model";
 import type { Catalog, Category } from "./flash-menu-client";
 import type { SauceSummary } from "./sauce-selector";
 
@@ -30,6 +30,13 @@ export interface CatalogValue {
   findCatalogProduct: (productId: string) => Product | undefined;
   addProduct: (product: Product, rice?: IncludedRice) => void;
   decreaseProduct: (productId: string) => void;
+  /** Colección: a failed add is told and retried on the product's card. */
+  addFailure: AddFailure | null;
+  stockLimits: Record<string, number>;
+  retryAdd: (product: Product) => void;
+  /** Colección: the product whose sheet is open, from its card, the chat or a link. */
+  openedProduct: string | null;
+  setOpenedProduct: (id: string | null) => void;
 }
 
 export const CatalogContext = createContext<CatalogValue | null>(null);

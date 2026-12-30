@@ -3,10 +3,11 @@ import { useEffect, useRef, useState } from "react";
 
 import { type PendingCartAction, createCartActionQueue } from "./cart-action-queue";
 import type { SauceSummary } from "./sauce-selector";
-import { cartLineKey, type CartItem, type IncludedRice, type Product } from "./cart-model";
+import { cartLineKey, type AddFailure, type CartItem, type IncludedRice, type Product } from "./cart-model";
 import {
   addCartItem,
   createCart,
+  FlashApiError,
   getCart,
   removeCartItem,
   updateCartItem,
@@ -15,11 +16,19 @@ import {
 
 /** What the cart needs from FlashMenuClient. */
 export interface CartInput {
-  catalog: { tenant: { code: string }; branch: { code: string } };
+  catalog: { tenant: { code: string; storeLayout?: string | null }; branch: { code: string } };
   draftRestoring: boolean;
   orderBusy: boolean;
   findCatalogProduct: (productId: string) => Product | undefined;
   getErrorMessage: (error: unknown) => string;
+}
+
+/** What is left of a product when the API refuses an add because of the stock; null for any other failure. */
+function unitsLeft(error: unknown): number | null {
+  if (!(error instanceof FlashApiError) || !error.detail) return null;
+  if (error.detail === "Available product not found") return 0;
+  const left = /^Only (\d+) units are available/.exec(error.detail);
+  return left ? Number(left[1]) : null;
 }
 
 /**
@@ -49,6 +58,9 @@ export function useCart({ catalog, draftRestoring, orderBusy, findCatalogProduct
     setCartError('No pudimos confirmar el último cambio. Actualiza el pedido antes de continuar.' + (cancelled ? ' Las otras acciones pendientes no se enviaron.' : ''));
   }));
   useEffect(() => { cartActions.resume(); return () => cartActions.pause(); }, [cartActions]);
+  /** Colección says what happened on the product's own card. `stockLimits`: what the API said is left of a product. */
+  const [addFailure, setAddFailure] = useState<AddFailure | null>(null);
+  const [stockLimits, setStockLimits] = useState<Record<string, number>>({});
   const [serverSauces, setServerSauces] = useState<SauceSummary | null>(null);
 
   const storageKey = `flashcommerce.cartToken:${catalog.tenant.code}:${catalog.branch.code}`;
@@ -192,19 +204,45 @@ export function useCart({ catalog, draftRestoring, orderBusy, findCatalogProduct
     setCartBusy(true);
     try {
       if (cartTokenRef.current) await syncCart(cartTokenRef.current);
-      setCartUncertain(false); setCartError(null); cartActions.resume();
+      setCartUncertain(false); setCartError(null); setAddFailure(null); cartActions.resume();
     } catch (error) { setCartError('No se pudo actualizar el pedido: ' + getErrorMessage(error)); }
     finally { setCartBusy(false); }
   }
 
   function addProduct(product: Product, rice: IncludedRice = '') {
-    if (!canChangeCart()) return;
+    if (canChangeCart()) enqueueAdd(product, rice);
+  }
+
+  function enqueueAdd(product: Product, rice: IncludedRice = '') {
     const accepted = cartActions.enqueue(cartLineKey(product.id, rice), 'add', async () => {
-      const token = await ensureCartToken();
-      await addCartItem(token, product.id, 1, rice);
-      await syncCart(token);
+      try {
+        const token = await ensureCartToken();
+        try { await addCartItem(token, product.id, 1, rice); }
+        catch (error) {
+          const left = catalog.tenant.storeLayout === 'COLECCION' ? unitsLeft(error) : null;
+          if (left === null) throw error;
+          // The API refused it because of the stock: nothing changed, so the order is still certain.
+          setStockLimits((known) => ({ ...known, [product.id]: left }));
+          setAddFailure({ id: product.id, soldOut: true });
+          setCartError(getErrorMessage(error)); // the order's own panel shows it too
+        }
+        await syncCart(token);
+      } catch (error) { setAddFailure({ id: product.id, soldOut: false }); throw error; }
     });
-    if (accepted) setCartError(null);
+    if (accepted) { setCartError(null); setAddFailure(null); }
+  }
+
+  /** After a failed add: reads the order first and adds again only if the product did not get in. */
+  async function retryAdd(product: Product) {
+    if (cartLoading || cartActions.isBusy()) return;
+    const before = cartSnapshot.current[product.id]?.quantity ?? 0;
+    setCartBusy(true);
+    try {
+      if (cartTokenRef.current) await syncCart(cartTokenRef.current);
+      setCartUncertain(false); setCartError(null); setAddFailure(null); cartActions.resume();
+      if ((cartSnapshot.current[product.id]?.quantity ?? 0) <= before) enqueueAdd(product);
+    } catch (error) { setCartError('No se pudo actualizar el pedido: ' + getErrorMessage(error)); }
+    finally { setCartBusy(false); }
   }
 
   function decreaseProduct(productId: string) {
@@ -247,6 +285,9 @@ export function useCart({ catalog, draftRestoring, orderBusy, findCatalogProduct
     storageKey,
     applyServerCart,
     refreshCartAfterError,
+    addFailure,
+    stockLimits,
+    retryAdd,
     addProduct,
     decreaseProduct,
     removeProduct,

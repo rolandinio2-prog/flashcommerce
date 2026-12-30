@@ -55,21 +55,21 @@ export default function StoreHeader({
 }: StoreHeaderProps) {
   const showBack = useSyncExternalStore(noSubscribe, partOfFastPay, () => false) && !tableContext;
   const cards = layout === "TARJETAS";
-  // Fogón draws its own cover above this header (store-fogon.tsx).
-  const fogon = layout === "FOGON";
+  // Fogón and Colección draw their own cover above this header (store-fogon.tsx, store-coleccion.tsx).
+  const ownCover = layout === "FOGON" || layout === "COLECCION";
   return (
     <header className={storeStyles.header}>
       {/* T1: on a phone the store opens with its own cover (computers show it in the store style's cover). */}
-      {catalog.tenant.coverUrl && !tableContext && !fogon && (
+      {catalog.tenant.coverUrl && !tableContext && !ownCover && (
         <div className={storeStyles.phoneCover} style={{ backgroundImage: `url(${catalog.tenant.coverUrl})` }} aria-hidden="true" />
       )}
       <div className={storeStyles.headerInner}>
-        {showBack && !cards && !fogon && (
+        {showBack && !cards && !ownCover && (
           <BackToFastPay className={storeStyles.backToStores} />
         )}
         {/* Design v3 "Store Identity": the store's logo next to its name; actions stay FastPay blue. */}
         <div className={cards ? storeStyles.cardsCover : storeStyles.plain}>
-        {!fogon && <div className={storeStyles.identity}>
+        {!ownCover && <div className={storeStyles.identity}>
           {catalog.tenant.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- business logo served by the API
             <img src={catalog.tenant.logoUrl} alt="" width={56} height={56} className={storeStyles.logo} fetchPriority="high" />
@@ -86,12 +86,12 @@ export default function StoreHeader({
         {!tableContext && (
           <div className={storeStyles.storeActions}>
             <FollowStoreButton tenant={catalog.tenant.code} branch={catalog.branch.code} store={catalog.tenant.name} />
-            {!fogon && <ShareStoreButton store={catalog.tenant.name} />}
+            {!ownCover && <ShareStoreButton store={catalog.tenant.name} />}
           </div>
         )}
 
         {/* Etapa 1: open/closed, how it delivers and how it can be paid. */}
-        {!fogon && <StoreInfoBar cards={cards} tenant={catalog.tenant.code} branch={catalog.branch.code} />}
+        {!ownCover && <StoreInfoBar cards={cards} tenant={catalog.tenant.code} branch={catalog.branch.code} />}
         {cards && !tableContext && <div className={storeStyles.cardsShare}><ShareStoreButton compact store={catalog.tenant.name} /></div>}
         {cards && <StoreCardsPhotos catalog={catalog} />}
         </div>

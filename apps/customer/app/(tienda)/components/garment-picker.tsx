@@ -23,20 +23,29 @@ export function isGarment(presentations: readonly { product: OrderProduct }[]) {
 
 const LOW_STOCK = 3;
 
+export type SizeWord = "Talla" | "Tamaño";
+export type Picked = { color: string | null; size: string | null };
+
 /** The store a product belongs to, for the full product view (T4). */
 export type ProductStore = { tenant: string; branch: string; name: string };
 
 /** With `store` it is the T4 product view (lpCqu, JDXOm), which also shows a product without sizes. */
-export function GarmentPicker({ product, options, ready, busy, totalQuantities = {}, sizeGuide, store, onAdd }: {
+export function GarmentPicker({ product, options, ready, busy, totalQuantities = {}, sizeGuide, store, sizeWord: givenWord, initial, onChoose, onAdd }: {
   product: OrderProduct;
   store?: ProductStore;
   sizeGuide?: SizeGuide;
+  /** Colección: «Talla» or «Tamaño», as the server says. */
+  sizeWord?: SizeWord;
+  /** Colección: what was already picked on the card, and what is picked here. */
+  initial?: Picked;
+  onChoose?: (picked: Picked) => void;
   options: Option[];
   ready: boolean;
   busy: boolean;
   totalQuantities?: Record<string, number>;
   onAdd: (id: string) => void;
 }) {
+  const sizeWord = givenWord ?? "Talla";
   const groupId = useId();
   const left = (o: Option) => (o.product.availableQuantity === null ? Infinity : o.product.availableQuantity - (totalQuantities[o.product.id] ?? o.quantity));
   const free = (o: Option) => !cannotIncrease(o.product, totalQuantities[o.product.id] ?? o.quantity);
@@ -49,8 +58,11 @@ export function GarmentPicker({ product, options, ready, busy, totalQuantities =
     if (!sizes.includes(o.product.variantSize!)) sizes.push(o.product.variantSize!);
   }
   // Start on the first colour that still has stock; the size is always the customer's choice.
-  const [color, setColor] = useState<string | null>(() => colors.find((k) => options.some((o) => o.product.variantColor === k.name && free(o)))?.name ?? colors[0]?.name ?? null);
-  const [size, setSize] = useState<string | null>(null);
+  const [color, setColor] = useState<string | null>(() => initial?.color ?? colors.find((k) => options.some((o) => o.product.variantColor === k.name && free(o)))?.name ?? colors[0]?.name ?? null);
+  const [size, setSize] = useState<string | null>(initial?.size ?? null);
+  const choose = (picked: Picked) => { setColor(picked.color); setSize(picked.size); onChoose?.(picked); };
+  const word = sizeWord.toLocaleLowerCase("es");
+  const [one, ending] = sizeWord === "Talla" ? ["una", "a"] : ["uno", "o"];
   const inColor = (s: string) => options.find((o) => (o.product.variantColor ?? null) === color && o.product.variantSize === s);
   const simple = options.length === 0;
   const chosen: Option | undefined = simple ? { product, quantity: totalQuantities[product.id] ?? 0 } : size ? inColor(size) : undefined;
@@ -79,7 +91,7 @@ export function GarmentPicker({ product, options, ready, busy, totalQuantities =
             {colors.map((k) => (
               <label key={k.name} className={styles.swatch} data-selected={color === k.name || undefined} title={k.name}>
                 <input type="radio" name={`${groupId}-color`} value={k.name} checked={color === k.name} aria-label={k.name}
-                  onChange={() => { setColor(k.name); setSize(null); }} />
+                  onChange={() => choose({ color: k.name, size: null })} />
                 <span style={{ background: k.hex ?? "var(--linea)" }} aria-hidden="true" />
               </label>
             ))}
@@ -88,7 +100,7 @@ export function GarmentPicker({ product, options, ready, busy, totalQuantities =
 
         {!simple && <fieldset className={styles.group} disabled={!ready || busy}>
           <legend className={styles.sizeLegend}>
-            <span>Talla: <strong>{size ?? "elige una"}</strong></span>
+            <span>{sizeWord}: <strong>{size ?? `elige ${one}`}</strong></span>
             {sizeGuide && <SizeGuideButton guide={sizeGuide} size={size} />}
           </legend>
           <div className={styles.sizes}>
@@ -97,15 +109,15 @@ export function GarmentPicker({ product, options, ready, busy, totalQuantities =
               return (
                 <label key={s} className={styles.size} data-selected={size === s || undefined} data-out={out || undefined}>
                   <input type="radio" name={`${groupId}-size`} value={s} checked={size === s} disabled={out}
-                    aria-label={out ? `${s}, agotada` : s} onChange={() => setSize(s)} />
+                    aria-label={out ? `${s}, agotad${ending}` : s} onChange={() => choose({ color, size: s })} />
                   <span aria-hidden="true">{s}</span>
                 </label>
               );
             })}
           </div>
-          {chosen && chosenFree && left(chosen) <= LOW_STOCK && <p className={styles.low}>Quedan {left(chosen)} en talla {size}</p>}
+          {chosen && chosenFree && left(chosen) <= LOW_STOCK && <p className={styles.low}>Quedan {left(chosen)} en {word} {size}</p>}
           {soldOutSizes.length > 0 && <p className={styles.note}>
-            {soldOutSizes.length === 1 ? `La ${soldOutSizes[0]} está agotada` : `Agotadas: ${soldOutSizes.join(", ")}`}{color ? ` en ${color.toLocaleLowerCase("es")}` : ""}.
+            {soldOutSizes.length === 1 ? `${sizeWord === "Talla" ? "La" : "El tamaño"} ${soldOutSizes[0]} está agotad${ending}` : `Agotad${ending}s: ${soldOutSizes.join(", ")}`}{color ? ` en ${color.toLocaleLowerCase("es")}` : ""}.
           </p>}
         </fieldset>}
 
@@ -119,7 +131,7 @@ export function GarmentPicker({ product, options, ready, busy, totalQuantities =
       <div className={styles.bar}>
         <button type="button" className={styles.add} disabled={!chosen || !chosenFree || !ready || busy}
           onClick={() => chosen && onAdd(chosen.product.id)}>
-          <span>{!prices.length ? (simple ? "No disponible" : "Agotada") : chosen ? "Agregar al pedido" : "Elige tu talla"}</span>
+          <span>{!prices.length ? (simple ? "No disponible" : givenWord ? "Agotado" : "Agotada") : chosen ? "Agregar al pedido" : `Elige tu ${word}`}</span>
           {chosen && prices.length > 0 && <span className={styles.addPrice}>{orderMoney(chosen.product.price, chosen.product.currency)}</span>}
         </button>
       </div>

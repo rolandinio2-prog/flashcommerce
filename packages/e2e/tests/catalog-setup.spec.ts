@@ -312,6 +312,115 @@ test('store models: a restaurant chooses Fogón and buyers order from its dishes
   });
 });
 
+/** Colección (design/modelos/PLAN.md): colour and size are chosen on the card, and only publishing changes the store. */
+test('store models: a clothing store chooses Colección and buyers pick colour and size on the card', async ({ page, context, request }) => {
+  await withOperator(async ({ email, password, db }) => {
+    const platform = await platformLogin(request, email, password);
+    const { code, admin, token } = await newBusiness(request, platform);
+    const other = await newBusiness(request, platform);
+    await db.query("update public.tenants set business_category='ROPA' where code=$1", [code]);
+    const cfg = (path: string) => api(`/ops/branch-configuration${path}`);
+    const store = async () => ((await (await request.get(api(`/catalog?tenant=${code}&branch=CENTRAL`))).json()) as { tenant: Record<string, unknown> }).tenant;
+    const upload = async (headers: Record<string, string>, rgb: [number, number, number]) =>
+      ((await (await request.post(cfg('/images'), { headers: { ...headers, 'Content-Type': 'image/png' }, data: png(rgb) })).json()) as { id: string }).id;
+    const category = async (headers: Record<string, string>, name: string) =>
+      ((await (await request.post(cfg('/categories'), { headers, data: { name } })).json()) as { id: string }).id;
+    const product = async (headers: Record<string, string>, name: string, categoryId: string) => {
+      const r = await request.post(cfg('/products'), { headers, data: { requestId: randomUUID(), name, description: '', categoryId, price: '320.00', available: true, presentations: [], reason: 'Alta del catálogo' } });
+      expect(r.status(), await r.text()).toBe(201);
+      const { id } = (await r.json()) as { id: string };
+      expect((await request.patch(cfg(`/products/${id}/image`), { headers, data: { imageId: await upload(headers, [40, 120, 70]) } })).status()).toBe(200);
+      return id;
+    };
+    const dresses = await category(admin, 'Vestidos');
+    const bags = await category(admin, 'Bolsos');
+    const dress = await product(admin, 'Vestido midi', dresses);
+    await product(admin, 'Bolso tejido', bags);
+    const sheet = (await (await request.get(cfg(`/products/${dress}/sheet`), { headers: admin })).json()) as Sheet;
+    const cells = ['Verde', 'Negro'].flatMap((color) => ['S', 'M', 'L'].map((size) => ({ color, size, stock: color === 'Negro' && size !== 'S' ? 0 : size === 'L' ? 1 : 2, price: null })));
+    const saved = await request.patch(cfg(`/products/${dress}/sheet`), { headers: admin, data: { revision: sheet.revision, reason: 'Llegó mercadería', variants: { revision: sheet.variants.revision, colors: [{ name: 'Verde', hex: '#2F7D4F' }, { name: 'Negro', hex: '#1E1E1E' }], sizes: ['S', 'M', 'L'], cells } } });
+    expect(saved.status(), await saved.text()).toBe(200);
+
+    // Nothing of another business gets in, not even by its id.
+    const foreignCategory = await category(other.admin, 'Ajena');
+    const foreignProduct = await product(other.admin, 'Ajeno', foreignCategory);
+    const foreignPhoto = await upload(other.admin, [1, 2, 3]);
+    const draft = (data: unknown) => request.patch(cfg('/store-design/draft'), { headers: admin, data });
+    for (const bad of [{ picks: [foreignProduct] }, { entries: [{ categoryId: foreignCategory }] }, { entries: [{ categoryId: dresses, imageId: foreignPhoto }] }, { pieceImageId: foreignPhoto }])
+      expect((await draft(bad)).status(), JSON.stringify(bad)).toBe(404);
+
+    // The owner chooses it: products and categories with a photo are already there.
+    await context.addCookies([{ name: STAFF_SESSION_COOKIE, value: token, url: env.baseUrl, httpOnly: true, sameSite: 'Lax' }]);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/admin?section=store');
+    await page.getByRole('button', { name: 'Cambiar modelo' }).click({ timeout: 20_000 });
+    await page.getByRole('radio', { name: /^Colección/ }).check();
+    await page.getByRole('button', { name: 'Ver con mi tienda' }).click();
+    await expect(page.getByText('Productos: usamos sus fotos, colores y tallas')).toBeVisible();
+    await page.getByRole('button', { name: 'Usar Colección' }).click();
+    await expect(page.getByText('Elegiste Colección')).toBeVisible();
+    await page.getByLabel('Frase de Vestidos').fill('Livianos, para todo el día.');
+    await page.getByLabel('Título de la pieza').fill('Cosido en nuestro taller');
+    await page.getByLabel('Título de la pieza').blur();
+    await expect(page.getByText(/título de la pieza/i).first()).toBeVisible();
+    expect(await store()).toMatchObject({ storeLayout: 'VITRINA', collection: null });
+    await page.getByRole('button', { name: 'Publicar cambios' }).click();
+    await expect(page.getByText('Listo, tu tienda ya muestra los cambios.')).toBeVisible({ timeout: 15_000 });
+    const published = await store();
+    // The piece has a title but no photo, so it does not appear.
+    expect(published).toMatchObject({ storeLayout: 'COLECCION', collection: { size: 'Talla', piece: null, entries: [{ categoryId: dresses, phrase: 'Livianos, para todo el día.' }, { categoryId: bags, phrase: null }] } });
+    expect(JSON.stringify(published)).not.toContain('/models/');
+
+    for (const width of [1280, 360]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`/tienda/${code}/CENTRAL`);
+      await expect(page.getByRole('heading', { name: 'Recién llegado' })).toBeVisible({ timeout: 20_000 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    }
+
+    // Colour, size and «Agregar», all on the card.
+    const card = page.getByRole('region', { name: 'Recién llegado' }).getByRole('article').filter({ hasText: 'Vestido midi' });
+    await card.getByRole('button', { name: 'Elige tu talla de Vestido midi' }).click();
+    await expect(card.getByRole('radio', { name: 'S', exact: true })).toBeFocused();
+    await card.getByRole('radio', { name: 'Negro' }).check();
+    await expect(card.getByRole('radio', { name: 'M, agotada' })).toBeDisabled();
+    await card.getByRole('radio', { name: 'Verde' }).check();
+    await card.getByRole('radio', { name: 'L', exact: true }).check();
+    await card.getByRole('button', { name: 'Agregar al pedido: Vestido midi, talla L' }).click();
+    await expect(card.getByText('1 en tu pedido')).toBeVisible({ timeout: 15_000 });
+    await expect(card.getByText('Talla: L. Ya tienes la única que queda')).toBeVisible();
+    await card.getByRole('radio', { name: 'S', exact: true }).check();
+    await expect(card.getByText('Talla: S. Tienes 1 en talla L')).toBeVisible();
+
+    // Someone else buys the last M: the card says it and the other sizes keep working.
+    await card.getByRole('radio', { name: 'M', exact: true }).check();
+    await db.query("update public.branch_products bp set available_quantity=0 from public.products p where p.id=bp.product_id and p.presentation_parent_id=$1::uuid and p.variant_color='Verde' and p.variant_size='M'", [dress]);
+    await card.getByRole('button', { name: 'Agregar al pedido: Vestido midi, talla M' }).click();
+    await expect(card.getByRole('alert')).toHaveText('Se agotó la talla M. Elige otra.', { timeout: 15_000 });
+    await expect(card.getByRole('radio', { name: 'M, agotada' })).toBeDisabled();
+
+    // Without connection it says so, and trying again adds one, not two.
+    await card.getByRole('radio', { name: 'S', exact: true }).check();
+    await page.route('**/api/v1/carts/**', (route) => route.abort());
+    await card.getByRole('button', { name: 'Agregar al pedido: Vestido midi, talla S' }).click();
+    await expect(card.getByRole('alert')).toContainText('No pudimos agregarlo', { timeout: 15_000 });
+    await page.unroute('**/api/v1/carts/**');
+    await card.getByRole('button', { name: 'Reintentar: Vestido midi' }).click();
+    await expect(card.getByText('1 en tu pedido')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('button', { name: /^Ver mi pedido\s*, 2 productos/ })).toContainText('Bs 640');
+
+    // A category with a photo filters the catalog; a product opens in its sheet, also from a link.
+    await page.getByRole('button', { name: 'Ver bolsos' }).click();
+    const all = page.getByRole('region', { name: 'Todas las prendas' });
+    await expect(all.getByRole('article')).toHaveCount(1);
+    await expect(all.getByRole('button', { name: 'Bolsos', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await page.goto(`/tienda/${code}/CENTRAL?producto=${dress}`);
+    await expect(page.getByRole('dialog', { name: 'Vestido midi' }).getByText('Talla: elige una')).toBeVisible({ timeout: 20_000 });
+    expect(errors).toEqual([]);
+  });
+});
+
 /** A deleted product cannot leave the owner unable to change the house dishes; an unknown one is still refused. */
 test('store models: house dishes can be changed after deleting their products', async ({ request }) => {
   await withOperator(async ({ email, password, db }) => {

@@ -13,7 +13,7 @@ import {
   type StoreLayoutValue,
 } from "../../../../lib/flash-api";
 import { FileButton, STORE_LAYOUTS } from "./admin-catalog-setup";
-import { FogonCards, FogonPreview, ModelPicker, ModelPreview, ModelThumb } from "./admin-store-models";
+import { ColeccionCards, FogonCards, ModelPicker, ModelPreview, ModelThumb, StorePreview, type PreviewedModel } from "./admin-store-models";
 import s from "./admin.module.css";
 import t from "./admin-store-design.module.css";
 
@@ -29,11 +29,14 @@ const LABEL: Record<StoreDesignField, string> = {
   welcomeMessage: "mensaje", visibleHours: "horarios", whatsapp: "WhatsApp", instagram: "Instagram", facebook: "Facebook",
   promoText: "promoción", promoEndsAt: "fin de la promoción",
   coverTitle: "título de la portada", houseDishes: "platos de la casa", storyTitle: "título de la historia", storyText: "historia", storyImageId: "foto de la historia",
+  picksTitle: "título de los productos", picks: "productos para elegir", entriesTitle: "título de las categorías", entries: "categorías con foto",
+  pieceTitle: "título de la pieza", pieceText: "texto de la pieza", pieceImageId: "foto de la pieza",
 };
 export const CARD_FIELDS: Record<string, StoreDesignField[]> = {
   brand: ["brandColor"], images: ["logoImageId", "coverImageId"], style: ["storeLayout"], message: ["welcomeMessage"],
   contact: ["visibleHours", "whatsapp", "instagram", "facebook"], promo: ["promoText", "promoEndsAt"],
   coverTitle: ["coverTitle"], dishes: ["houseDishes"], story: ["storyTitle", "storyText", "storyImageId"],
+  picks: ["picksTitle", "picks"], entries: ["entriesTitle", "entries"], piece: ["pieceTitle", "pieceText", "pieceImageId"],
 };
 /** Bolivia has no daylight saving: the store's local time is always UTC-4. */
 const toLocalInput = (iso: string | null) => (iso ? new Date(Date.parse(iso) - 4 * 3600_000).toISOString().slice(0, 16) : "");
@@ -99,8 +102,8 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
   const [editing, setEditing] = useState<{ field: StoreDesignField; value: string } | null>(null);
   const [device, setDevice] = useState<"desktop" | "phone">("desktop");
   const [previewOpen, setPreviewOpen] = useState(false);
-  /** Choosing a model takes the whole section: the list, then Fogón with this store's data. */
-  const [view, setView] = useState<"edit" | "models" | "fogon">("edit");
+  /** Choosing a model takes the whole section: the list, then one of them with this store's data. */
+  const [view, setView] = useState<"edit" | "models" | PreviewedModel>("edit");
   const hexInput = useRef<HTMLInputElement>(null);
   const changeModel = useRef<HTMLButtonElement>(null);
   const chosen = useRef<HTMLDivElement>(null);
@@ -149,6 +152,9 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
   const brand = d.brandColor ?? "#D62828";
   const name = design.businessName;
   const fogon = d.storeLayout === "FOGON";
+  const coleccion = d.storeLayout === "COLECCION";
+  const previewed: PreviewedModel | null = d.storeLayout === "FOGON" || d.storeLayout === "COLECCION" ? d.storeLayout : null;
+  const coverHeight = fogon ? 760 : coleccion ? 640 : 400;
   const model = STORE_LAYOUTS.find((l) => l.value === d.storeLayout) ?? STORE_LAYOUTS[0];
   const customColor = !!d.brandColor && !SWATCHES.some(([c]) => c === d.brandColor);
   const showHex = otherColor || customColor || unreadable;
@@ -174,10 +180,14 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
   const chooseModel = (value: StoreLayoutValue) => {
     // Fogón starts with two dishes that already have a photo, so the store never opens empty.
     const first = value === "FOGON" && !d.houseDishes.length ? design.dishes.filter((x) => x.imageUrl).slice(0, 2).map((x) => ({ productId: x.id, fireImageId: null })) : [];
-    void save({ storeLayout: value, ...(first.length ? { houseDishes: first } : {}) }).then((ok) => { if (ok) setView("edit"); });
+    // Colección too: products and categories that already have a photo.
+    const withPhoto = <T extends { imageUrl: string | null }>(list: T[], max: number) => list.filter((x) => x.imageUrl).slice(0, max);
+    const picks = value === "COLECCION" && !d.picks.length ? withPhoto(design.dishes, 4).map((x) => x.id) : [];
+    const entries = value === "COLECCION" && !d.entries.length ? withPhoto(design.categories, 3).map((x) => ({ categoryId: x.id, imageId: null, phrase: null })) : [];
+    void save({ storeLayout: value, ...(first.length ? { houseDishes: first } : {}), ...(picks.length ? { picks } : {}), ...(entries.length ? { entries } : {}) }).then((ok) => { if (ok) setView("edit"); });
   };
-  if (view === "models") return <ModelPicker design={design} brand={brand} busy={busy} error={error} onBack={() => setView("edit")} onUse={chooseModel} onPreview={() => setView("fogon")} />;
-  if (view === "fogon") return <ModelPreview design={design} brand={brand} busy={busy} error={error} onBack={() => setView("models")} onUse={() => chooseModel("FOGON")} />;
+  if (view === "models") return <ModelPicker design={design} brand={brand} busy={busy} error={error} onBack={() => setView("edit")} onUse={chooseModel} onPreview={setView} />;
+  if (view !== "edit") return <ModelPreview model={view} design={design} brand={brand} busy={busy} error={error} onBack={() => setView("models")} onUse={() => chooseModel(view)} />;
 
   return (
     <div className={t.layout} style={{ ["--marca" as string]: brand }}>
@@ -292,16 +302,17 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
               <div className={t.imageRow}>
                 <div className={t.imageText}>
                   <p className={s.itemName}>Portada</p>
-                  <p className={t.detail}>1440 × {fogon ? 760 : 400} px, hasta 5 MB</p>
+                  <p className={t.detail}>1440 × {coverHeight} px, hasta 5 MB</p>
                 </div>
                 <FileButton className={t.btnSoft} icon={<span className={t.wideOnly}><Icon name="upload" size={16} /></span>} label={d.coverUrl ? "Cambiar portada" : "Subir portada"} disabled={busy} onError={(e) => setError(message(e))} onUploaded={async (id) => { await save({ coverImageId: id }); }} />
                 {d.coverImageId && <button type="button" className={t.btnLink} disabled={busy} aria-label="Quitar portada" onClick={() => void save({ coverImageId: null })}>Quitar</button>}
               </div>
             </div>
-            <p className={`${t.detail} ${t.wideOnly}`}>Portada de 1440 × {fogon ? 760 : 400} px. JPG o PNG de hasta 5 MB.</p>
+            <p className={`${t.detail} ${t.wideOnly}`}>Portada de 1440 × {coverHeight} px. JPG o PNG de hasta 5 MB.</p>
           </section>
 
           {fogon && <FogonCards design={design} busy={busy} save={save} onError={(e) => setError(message(e))} />}
+          {coleccion && <ColeccionCards design={design} busy={busy} save={save} onError={(e) => setError(message(e))} />}
 
           <section className={t.card} aria-labelledby="promo-title">
             <CardHead id="promo-title" title="Promoción" help="Aparece arriba en tu tienda y en el inicio de FastPay." wideHelp design={design} card="promo" />
@@ -336,7 +347,7 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
           </section>
 
           <section className={t.card} aria-labelledby="welcome-title">
-            <CardHead id="welcome-title" title="Mensaje de bienvenida" help={fogon ? "En computadora va debajo del título de la portada. En celular no aparece." : "Se muestra debajo del nombre de tu tienda."} design={design} card="message" />
+            <CardHead id="welcome-title" title="Mensaje de bienvenida" help={fogon ? "En computadora va debajo del título de la portada. En celular no aparece." : coleccion ? "Va debajo del título de la portada." : "Se muestra debajo del nombre de tu tienda."} design={design} card="message" />
             <textarea
               className={`${t.field} ${t.textarea}`}
               aria-labelledby="welcome-title"
@@ -392,8 +403,8 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
               <button type="button" aria-pressed={device === "phone"} onClick={() => setDevice("phone")}>Celular</button>
             </div>
           </div>
-          {fogon && <p className={t.help}>Las fotos de ejemplo se ven solo aquí. No se publican.</p>}
-          {fogon ? <FogonPreview design={design} brand={brand} phone={device === "phone"} /> : <div className={`${t.frame} ${device === "phone" ? t.framePhone : ""}`} aria-hidden="true">
+          {previewed && <p className={t.help}>Las fotos de ejemplo se ven solo aquí. No se publican.</p>}
+          {previewed ? <StorePreview model={previewed} design={design} brand={brand} phone={device === "phone"} /> : <div className={`${t.frame} ${device === "phone" ? t.framePhone : ""}`} aria-hidden="true">
             {/* eslint-disable-next-line @next/next/no-img-element -- served by the API */}
             {d.coverUrl ? <img src={d.coverUrl} alt="" className={t.frameCover} /> : <span className={`${t.frameCover} ${t.coverEmpty}`} />}
             <div className={t.identity}>
@@ -413,7 +424,7 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
               </div>
             )}
           </div>}
-          {!fogon && <p className={t.help}>{n ? "Así verán tu tienda tus clientes cuando publiques los cambios." : "Así ven hoy tu tienda tus clientes."}</p>}
+          {!previewed && <p className={t.help}>{n ? "Así verán tu tienda tus clientes cuando publiques los cambios." : "Así ven hoy tu tienda tus clientes."}</p>}
         </section>
       </div>
 

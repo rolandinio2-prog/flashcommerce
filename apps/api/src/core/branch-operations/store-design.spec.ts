@@ -1,7 +1,12 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 
-import { normalizeField } from './store-design.service';
-import { assertModelFits, modelsFor } from './store-models';
+import { keepOwn, normalizeField } from './store-design.service';
+import {
+  assertModelFits,
+  collectionView,
+  collectionWords,
+  modelsFor,
+} from './store-models';
 
 describe('store design promotion (T2)', () => {
   it('trims the promotion text and limits it to 80 letters', () => {
@@ -76,5 +81,98 @@ describe('store design, Fogón', () => {
     expect(() => normalizeField('coverTitle', 'x'.repeat(61))).toThrow();
     expect(() => normalizeField('storyTitle', 'x'.repeat(81))).toThrow();
     expect(() => normalizeField('storyText', 'x'.repeat(401))).toThrow();
+  });
+});
+
+describe('store design, Colección', () => {
+  const id = (n: number) => `3f0c1b52-6a0e-4b8f-9c55-0e1d2c3b4a5${n}`;
+  const refuses = (field: 'picks' | 'entries', values: unknown[]) => {
+    for (const bad of values)
+      expect(() => normalizeField(field, bad)).toThrow(BadRequestException);
+  };
+
+  it('is offered to every category', () => {
+    for (const category of ['COMIDA', 'ROPA', 'ELECTRODOMESTICOS', null]) {
+      expect(modelsFor(category)).toContain('COLECCION');
+      expect(() => assertModelFits('COLECCION', category)).not.toThrow();
+    }
+  });
+
+  it('keeps up to eight products, without repeating them', () => {
+    expect(normalizeField('picks', [id(1).toUpperCase(), id(2)])).toBe(
+      JSON.stringify([id(1), id(2)]),
+    );
+    expect(normalizeField('picks', [])).toBeNull();
+    refuses('picks', [
+      [1, 2, 3, 4, 5, 6, 7, 8, 9].map(id),
+      [id(1), id(1).toUpperCase()],
+      ['x'],
+      [null],
+      id(1),
+    ]);
+  });
+
+  it('keeps up to three categories, with one key order', () => {
+    expect(
+      normalizeField('entries', [
+        { phrase: '  Para  hoy ', categoryId: id(1) },
+      ]),
+    ).toBe(
+      JSON.stringify([
+        { categoryId: id(1), imageId: null, phrase: 'Para hoy' },
+      ]),
+    );
+    refuses('entries', [
+      [1, 2, 3, 4].map((n) => ({ categoryId: id(n) })),
+      [{ categoryId: id(1) }, { categoryId: id(1) }],
+      [{ categoryId: id(1), imageId: 'https://otra.web/foto.jpg' }],
+      [{ categoryId: id(1), phrase: 'x'.repeat(81) }],
+      [{}],
+      [null],
+    ]);
+  });
+
+  it('drops what was deleted and refuses what was never in the list', () => {
+    const keep = (list: string[], own: string[], saved: string[]) =>
+      keepOwn(
+        list,
+        (x) => x,
+        own.map((x) => ({ id: x })),
+        saved,
+        'No está.',
+      );
+    expect(keep(['a', 'b'], ['b'], ['a'])).toEqual(['b']);
+    expect(() => keep(['a', 'b'], ['b'], [])).toThrow(NotFoundException);
+  });
+
+  it('decides «Talla» or «Tamaño» on the server', () => {
+    expect(collectionWords('ROPA').size).toBe('Talla');
+    for (const category of ['COMIDA', 'ELECTRODOMESTICOS', 'OTROS', null])
+      expect(collectionWords(category).size).toBe('Tamaño');
+  });
+
+  it('hides the highlighted piece without its photo or its title', () => {
+    const design = {
+      picksTitle: null,
+      picks: null,
+      entriesTitle: 'Por ambiente',
+      entries: null,
+      pieceTitle: 'Cosido aquí',
+      pieceText: null,
+      pieceImageId: id(1) as string | null,
+    };
+    expect(collectionView('ROPA', design)).toMatchObject({
+      picksTitle: 'Recién llegado',
+      picks: [],
+      entriesTitle: 'Por ambiente',
+      piece: { title: 'Cosido aquí' },
+    });
+    expect(
+      collectionView('ROPA', { ...design, pieceImageId: null }).piece,
+    ).toBeNull();
+    expect(
+      collectionView('ROPA', { ...design, pieceTitle: null }).piece,
+    ).toBeNull();
+    expect(collectionView('ROPA', null).piece).toBeNull();
   });
 });

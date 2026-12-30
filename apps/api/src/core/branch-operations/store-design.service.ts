@@ -13,6 +13,7 @@ import {
   LAYOUT_ERROR,
   STORE_LAYOUTS,
   assertModelFits,
+  collectionWords,
   modelsFor,
 } from './store-models';
 
@@ -38,11 +39,24 @@ export const DESIGN_FIELDS = [
   'storyTitle',
   'storyText',
   'storyImageId',
+  'picksTitle',
+  'picks',
+  'entriesTitle',
+  'entries',
+  'pieceTitle',
+  'pieceText',
+  'pieceImageId',
 ] as const;
 export type DesignField = (typeof DESIGN_FIELDS)[number];
-/** Every value is text or null; `houseDishes` is its JSON, always written by `dishesText`. */
+/** Every value is text or null; the lists are their JSON, always written by `listText`. */
 type Design = Record<DesignField, string | null>;
 export type HouseDish = { productId: string; fireImageId: string | null };
+/** Colección: a category with its photo and a phrase. */
+export type CategoryEntry = {
+  categoryId: string;
+  imageId: string | null;
+  phrase: string | null;
+};
 
 const COLUMN: Record<DesignField, string> = {
   logoImageId: 'logo_image_id',
@@ -61,9 +75,24 @@ const COLUMN: Record<DesignField, string> = {
   storyTitle: 'story_title',
   storyText: 'story_text',
   storyImageId: 'story_image_id',
+  picksTitle: 'picks_title',
+  picks: 'picks',
+  entriesTitle: 'entries_title',
+  entries: 'entries',
+  pieceTitle: 'piece_title',
+  pieceText: 'piece_text',
+  pieceImageId: 'piece_image_id',
 };
-const IMAGE_FIELDS = ['logoImageId', 'coverImageId', 'storyImageId'] as const;
+const IMAGE_FIELDS = [
+  'logoImageId',
+  'coverImageId',
+  'storyImageId',
+  'pieceImageId',
+] as const;
+const LIST_FIELDS = ['houseDishes', 'picks', 'entries'] as const;
 export const MAX_HOUSE_DISHES = 3;
+export const MAX_PICKS = 8;
+export const MAX_ENTRIES = 3;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const MIN_CONTRAST = 4.5;
 
@@ -99,15 +128,63 @@ const text = (v: unknown, max: number, label: string) => {
 };
 
 /** One fixed key order, so the draft and the published value can be compared as text. */
-const dishesText = (list: HouseDish[]) =>
-  list.length
-    ? JSON.stringify(
-        list.map(({ productId, fireImageId }) => ({ productId, fireImageId })),
-      )
-    : null;
+const listText = (list: unknown[]) =>
+  list.length ? JSON.stringify(list) : null;
 
-export const parseDishes = (v: string | null): HouseDish[] =>
-  v ? (JSON.parse(v) as HouseDish[]) : [];
+const dishesText = (list: HouseDish[]) =>
+  listText(
+    list.map(({ productId, fireImageId }) => ({ productId, fireImageId })),
+  );
+const entriesText = (list: CategoryEntry[]) =>
+  listText(
+    list.map(({ categoryId, imageId, phrase }) => ({
+      categoryId,
+      imageId,
+      phrase,
+    })),
+  );
+
+const parseList = <T>(v: string | null | undefined): T[] =>
+  v ? (JSON.parse(v) as T[]) : [];
+export const parseDishes = (v: string | null) => parseList<HouseDish>(v);
+
+const uuid = (v: unknown, error: string) => {
+  if (typeof v !== 'string' || !UUID.test(v))
+    throw new BadRequestException(error);
+  return v.toLowerCase();
+};
+
+function normalizePicks(v: unknown): string | null {
+  if (v === null) return null;
+  if (!Array.isArray(v) || v.length > MAX_PICKS)
+    throw new BadRequestException(`Elige hasta ${MAX_PICKS} productos.`);
+  const list = v.map((id) => uuid(id, 'El producto no es válido.'));
+  if (new Set(list).size !== list.length)
+    throw new BadRequestException('Ese producto ya está en la lista.');
+  return listText(list);
+}
+
+function normalizeEntries(v: unknown): string | null {
+  if (v === null) return null;
+  if (!Array.isArray(v) || v.length > MAX_ENTRIES)
+    throw new BadRequestException(`Elige hasta ${MAX_ENTRIES} categorías.`);
+  const list = v.map((e: unknown) => {
+    const {
+      categoryId,
+      imageId = null,
+      phrase = null,
+    } = (e ?? {}) as Record<string, unknown>;
+    return {
+      categoryId: uuid(categoryId, 'La categoría no es válida.'),
+      imageId:
+        imageId === null ? null : uuid(imageId, 'La imagen no es válida.'),
+      phrase: text(phrase, 80, 'La frase'),
+    };
+  });
+  if (new Set(list.map((e) => e.categoryId)).size !== list.length)
+    throw new BadRequestException('Esa categoría ya está en la lista.');
+  return entriesText(list);
+}
 
 function normalizeDishes(v: unknown): string | null {
   if (v === null) return null;
@@ -141,6 +218,7 @@ export function normalizeField(field: DesignField, v: unknown): string | null {
     case 'logoImageId':
     case 'coverImageId':
     case 'storyImageId':
+    case 'pieceImageId':
       if (v === null) return null;
       if (typeof v !== 'string' || !UUID.test(v))
         throw new BadRequestException('La imagen no es válida.');
@@ -204,6 +282,17 @@ export function normalizeField(field: DesignField, v: unknown): string | null {
       return text(v, 400, 'Tu historia');
     case 'houseDishes':
       return normalizeDishes(v);
+    case 'picks':
+      return normalizePicks(v);
+    case 'entries':
+      return normalizeEntries(v);
+    case 'picksTitle':
+    case 'entriesTitle':
+      return text(v, 60, 'El título de la sección');
+    case 'pieceTitle':
+      return text(v, 80, 'El título de la pieza');
+    case 'pieceText':
+      return text(v, 400, 'El texto de la pieza');
     case 'promoText':
       return text(v, 80, 'La promoción');
     case 'promoEndsAt': {
@@ -216,10 +305,24 @@ export function normalizeField(field: DesignField, v: unknown): string | null {
   }
 }
 
+/** Something already in the list that was deleted leaves it; any other unknown one is refused. */
+export function keepOwn<T>(
+  list: T[],
+  idOf: (item: T) => string,
+  own: { id: string }[],
+  saved: string[],
+  error: string,
+): T[] {
+  const found = new Set(own.map((r) => r.id));
+  if (list.some((x) => !found.has(idOf(x)) && !saved.includes(idOf(x))))
+    throw new NotFoundException(error);
+  return list.filter((x) => found.has(idOf(x)));
+}
+
 const selectColumn = (f: DesignField) =>
   f === 'promoEndsAt'
     ? `to_char(promo_ends_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`
-    : `${COLUMN[f]}${f.endsWith('ImageId') || f === 'houseDishes' ? '::text' : ''}`;
+    : `${COLUMN[f]}${f.endsWith('ImageId') || (LIST_FIELDS as readonly string[]).includes(f) ? '::text' : ''}`;
 
 const SELECT = `select ${DESIGN_FIELDS.map((f) => `${selectColumn(f)} as "${f}"`).join(', ')},
   draft, published_at::text as "publishedAt"
@@ -244,6 +347,8 @@ export class StoreDesignService {
       ]),
     ) as Design;
     published.houseDishes = dishesText(parseDishes(published.houseDishes));
+    published.picks = listText(parseList<string>(published.picks));
+    published.entries = entriesText(parseList(published.entries));
     const draft = Object.fromEntries(
       Object.entries(row?.draft ?? {}).filter(([k]) =>
         (DESIGN_FIELDS as readonly string[]).includes(k),
@@ -265,6 +370,12 @@ export class StoreDesignService {
         ...x,
         fireImageUrl: x.fireImageId ? imageUrl(x.fireImageId) : null,
       })),
+      pieceImageUrl: d.pieceImageId ? imageUrl(d.pieceImageId) : null,
+      picks: parseList<string>(d.picks),
+      entries: parseList<CategoryEntry>(d.entries).map((x) => ({
+        ...x,
+        imageUrl: x.imageId ? imageUrl(x.imageId) : null,
+      })),
       contrast: d.brandColor
         ? Math.round(contrastWithWhite(d.brandColor) * 10) / 10
         : null,
@@ -273,6 +384,8 @@ export class StoreDesignService {
     return {
       businessName: store.name,
       dishes: store.dishes,
+      categories: store.categories,
+      words: collectionWords(store.category),
       models: modelsFor(store.category, merged.storeLayout),
       storeHost: store.subdomain ? `${store.subdomain}.fastpay.com.bo` : null,
       published: shape(state.published),
@@ -296,18 +409,38 @@ export class StoreDesignService {
       'select name, business_category, store_subdomain from public.tenants where id=$1::uuid',
       [tenantId],
     );
-    // What «Platos de la casa» can show: only the restaurants' models use it.
-    const dishes =
-      r.rows[0]?.business_category === 'COMIDA'
-        ? await c.query<{ id: string; name: string; imageUrl: string | null }>(
-            `select id::text, name, image_url as "imageUrl" from public.products
-              where tenant_id=$1::uuid and active and presentation_parent_id is null and garnish_parent_id is null
-              order by name limit 500`,
-            [tenantId],
-          )
-        : null;
+    // What the models can show: products («Platos de la casa», «Productos para elegir») and categories.
+    const dishes = await c.query<{
+      id: string;
+      name: string;
+      imageUrl: string | null;
+      colors: string[];
+      sizes: string[];
+    }>(
+      `select p.id::text, p.name, p.image_url as "imageUrl",
+         array(select v.variant_color_hex from public.products v where v.tenant_id=p.tenant_id and v.presentation_parent_id=p.id
+           and v.active and v.variant_color_hex is not null group by 1 order by min(v.presentation_sort_order)) as colors,
+         array(select v.variant_size from public.products v where v.tenant_id=p.tenant_id and v.presentation_parent_id=p.id
+           and v.active and v.variant_size is not null group by 1 order by min(v.presentation_sort_order)) as sizes
+        from public.products p
+        where p.tenant_id=$1::uuid and p.active and p.presentation_parent_id is null and p.garnish_parent_id is null
+        order by p.name limit 500`,
+      [tenantId],
+    );
+    const categories = await c.query<{
+      id: string;
+      name: string;
+      imageUrl: string | null;
+    }>(
+      `select g.id::text, g.name, (select p.image_url from public.products p where p.tenant_id=g.tenant_id and p.category_id=g.id
+           and p.active and p.presentation_parent_id is null and p.garnish_parent_id is null and p.image_url is not null
+           order by p.name limit 1) as "imageUrl"
+        from public.product_categories g where g.tenant_id=$1::uuid and g.active order by g.sort_order, g.name`,
+      [tenantId],
+    );
     return {
-      dishes: dishes?.rows ?? [],
+      dishes: dishes.rows,
+      categories: categories.rows,
       name: r.rows[0]?.name ?? '',
       category: r.rows[0]?.business_category ?? null,
       subdomain: r.rows[0]?.store_subdomain ?? null,
@@ -341,11 +474,14 @@ export class StoreDesignService {
       if (values.storeLayout)
         assertModelFits(values.storeLayout, store.category);
       const dishes = parseDishes(values.houseDishes ?? null);
+      const picks = parseList<string>(values.picks);
+      const entries = parseList<CategoryEntry>(values.entries);
       const images = [
         ...new Set(
           [
             ...IMAGE_FIELDS.map((f) => values[f]),
             ...dishes.map((d) => d.fireImageId),
+            ...entries.map((e) => e.imageId),
           ].filter((id): id is string => Boolean(id)),
         ),
       ];
@@ -368,19 +504,49 @@ export class StoreDesignService {
              and presentation_parent_id is null and garnish_parent_id is null`,
           [p.tenantId, dishes.map((d) => d.productId)],
         );
-        const found = new Set(own.rows.map((r) => r.id));
-        // A dish already in the list whose product was deleted leaves it; any other unknown one is refused.
-        const saved = new Set(
-          [state.published, state.draft].flatMap((d) =>
-            parseDishes(d.houseDishes ?? null).map((x) => x.productId),
+        values.houseDishes = dishesText(
+          keepOwn(
+            dishes,
+            (d) => d.productId,
+            own.rows,
+            [state.published, state.draft].flatMap((d) =>
+              parseDishes(d.houseDishes ?? null).map((x) => x.productId),
+            ),
+            'Plato no encontrado.',
           ),
         );
-        if (
-          dishes.some((d) => !found.has(d.productId) && !saved.has(d.productId))
-        )
-          throw new NotFoundException('Plato no encontrado.');
-        values.houseDishes = dishesText(
-          dishes.filter((d) => found.has(d.productId)),
+      }
+      const saved = <T>(field: 'picks' | 'entries') =>
+        [state.published, state.draft].flatMap((d) => parseList<T>(d[field]));
+      if (picks.length) {
+        const own = await c.query<{ id: string }>(
+          `select id::text from public.products where tenant_id=$1::uuid and id=any($2::uuid[])
+             and presentation_parent_id is null and garnish_parent_id is null`,
+          [p.tenantId, picks],
+        );
+        values.picks = listText(
+          keepOwn(
+            picks,
+            (id) => id,
+            own.rows,
+            saved<string>('picks'),
+            'Producto no encontrado.',
+          ),
+        );
+      }
+      if (entries.length) {
+        const own = await c.query<{ id: string }>(
+          'select id::text from public.product_categories where tenant_id=$1::uuid and id=any($2::uuid[])',
+          [p.tenantId, entries.map((e) => e.categoryId)],
+        );
+        values.entries = entriesText(
+          keepOwn(
+            entries,
+            (e) => e.categoryId,
+            own.rows,
+            saved<CategoryEntry>('entries').map((e) => e.categoryId),
+            'Categoría no encontrada.',
+          ),
         );
       }
       const draft = { ...state.draft };
