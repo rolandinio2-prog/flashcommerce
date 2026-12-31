@@ -88,6 +88,34 @@ Reglas de las pantallas nuevas:
 - Al llegar al stock, «+» se apaga y se avisa: «Ya tienes las 2 que quedan».
 - Mientras agrega, el botón muestra un indicador y los colores y tallas se bloquean.
 
+### Barra de categorías con foto (aprobada por el usuario, 2026-12-31)
+
+Pedido del usuario: una barra como la de mammut.com, con la foto de cada categoría además del nombre. No se usa ninguna foto, letra ni marca de Mammut.
+
+- **Dónde:** en el catálogo completo («Todas las prendas», «La carta»). Reemplaza a los botones de solo texto y filtra igual que ellos. Las 5 pantallas completas de Colección ya la tienen (hzMku, bIwE5, YLsy9, j7fvRP y gcRvS).
+- **Foto:** la de la categoría si la tienda la eligió en «Compra por categoría»; si no, la de su primer producto con foto, como ya hace esa sección. Sin ninguna foto, la casilla muestra solo el nombre.
+- **Medidas:** 220 × 80 con foto de 48 × 56 en computadora; 172 × 68 con foto de 40 × 48 en celular. El nombre usa hasta dos líneas. La elegida lleva borde `tinta` de 2 px.
+- **Si no entran todas:** en celular se desliza y se desvanece a la derecha; en computadora aparecen además los botones «Ver más categorías» y «Ver categorías anteriores».
+
+| Página | Pantalla | Nodo |
+|---|---|---|
+| Colección, barra de categorías | `Barra con fotos, ropa en computadora` (1440) | LgVTP |
+| Colección, barra de categorías | `Barra con fotos, ropa en celular` (390) | dDhRs |
+| Colección, barra de categorías | `Barra con fotos, comida en celular` (390) | r7VwT |
+| Colección, barra de categorías | `Barra con fotos, estados (fragmento)` | rbo2c |
+
+Validación (2026-12-31): `design-validator`, APROBADO CON OBSERVACIONES. Después se agregaron a rbo2c los estados que pidió: foco de una categoría y de una flecha, nombres largos y el celular ya deslizado. No se volvió a correr.
+
+Para el código:
+- Con menos de dos categorías, la barra no se muestra: «Todo» y una sola casilla filtran lo mismo.
+- Cada flecha y cada desvanecido aparecen solo si queda contenido hacia ese lado; en medio de la barra van las dos flechas.
+- La casilla elegida o con foco se lleva a la vista, sin quedar bajo la flecha ni el desvanecido (`scroll-padding`).
+- El foco es un anillo hacia adentro, separado del borde de la elegida, para que la casilla vecina no lo tape.
+- Los nombres largos se parten con guion y se cortan con «…» en la segunda línea.
+- En celular, la barra llega hasta el borde de la pantalla a propósito.
+- Si la foto no carga, queda la casilla sin foto. La foto lleva `alt=""`, porque el nombre ya está escrito.
+- El desvanecido usa el token `blanco` y no recibe toques. El desplazamiento suave respeta `prefers-reduced-motion`.
+
 ## Reglas propuestas
 
 - El dueño entra directo a los modelos de su rubro y puede mirar los demás.
