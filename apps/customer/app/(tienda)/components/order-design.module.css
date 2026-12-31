@@ -12,6 +12,8 @@
   --order-price: var(--tinta);
   color: var(--order-text);
 }
+/* The order and the product sheet open inside the store: they keep its colour instead of going back to red. */
+.scope .scope { --primario: inherit; --primario-hover: inherit; --primario-pressed: inherit; --primario-suave: inherit; --primario-texto: inherit; }
 .card { min-width: 0; overflow: hidden; border: 1px solid var(--order-border); border-radius: 14px; background: white; }
 .image { aspect-ratio: 16 / 9; display: grid; place-items: center; background: var(--order-surface); color: var(--order-secondary); font-size: 14px; }
 .image img { width: 100%; height: 100%; object-fit: cover; min-height: 0; }

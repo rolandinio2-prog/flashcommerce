@@ -256,7 +256,7 @@ export default function OrderTrackingModal() {
             <div className="mt-4 flex justify-between gap-3"><span>Subtotal de productos</span><strong>{orderMoney(completedOrder.totals.subtotal,completedOrder.currency)}</strong></div>
             {completedOrder.totals.discountTotal>0 && <div className="mt-2 flex justify-between gap-3"><span>Descuento</span><strong>−{orderMoney(completedOrder.totals.discountTotal,completedOrder.currency)}</strong></div>}
             {(completedOrder.orderType==='DELIVERY'||completedOrder.totals.deliveryFee>0) && <div className="mt-2 flex justify-between gap-3"><span>Envío</span><strong>{orderMoney(completedOrder.totals.deliveryFee,completedOrder.currency)}</strong></div>}
-            <div className="mt-3 flex justify-between gap-3 border-t pt-3"><span className="font-bold">Total general</span><strong className="text-lg text-red-600">{orderMoney(completedOrder.totals.total,completedOrder.currency)}</strong></div>
+            <div className="mt-3 flex justify-between gap-3 border-t pt-3"><span className="font-bold">Total general</span><strong className="text-lg">{orderMoney(completedOrder.totals.total,completedOrder.currency)}</strong></div>
           </div>
         </div>}
       tracking={<>{completedOrder.orderType === "DELIVERY" && (
