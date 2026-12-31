@@ -1,6 +1,6 @@
 /* Lote MAPA «Elegir dirección en el mapa» (fastpay-app.pen: WAE5d, Wa8Ng, W9Vcs). */
 .dialog {
-  --primario: #D62828; --tinta: #141820; --piedra: #5B6170; --linea: #E2E4E9; --fondo: #F2F3F5; --blanco: #FFFFFF;
+  --tinta: #141820; --piedra: #5B6170; --linea: #E2E4E9; --fondo: #F2F3F5; --blanco: #FFFFFF;
   position: fixed; inset: 0; margin: 0; border: 0; padding: 0; width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none;
   border-radius: 0; overflow: hidden; background: var(--blanco); padding-top: var(--safe-top, 0px); box-sizing: border-box;
   color: var(--tinta); font-family: FastPayPoppins, Poppins, Arial, sans-serif;
@@ -34,13 +34,13 @@
   border: 1px solid var(--linea); border-radius: 22px; background: var(--blanco); color: var(--tinta);
   font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
 }
-.showMarker svg { color: var(--primario); }
+.showMarker svg { color: var(--primario, #D62828); }
 .round:focus-visible, .showMarker:focus-visible, .primary:focus-visible, .marker:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
 
 /* The draggable marker (Advanced Marker content). Its tip is the chosen point; it rises while dragged. */
 .marker { width: 48px; height: 56px; display: grid; justify-items: center; cursor: grab; touch-action: none; border-radius: 12px; }
 .marker svg { display: block; transition: transform .12s ease-out; }
-.marker svg path { fill: var(--primario); stroke: var(--blanco); stroke-width: 3; }
+.marker svg path { fill: var(--primario, #D62828); stroke: var(--blanco); stroke-width: 3; }
 .marker svg circle { fill: var(--blanco); }
 .marker::after { content: ""; width: 12px; height: 6px; margin-top: -2px; border-radius: 50%; background: #14182059; }
 .marker[data-lifted] { cursor: grabbing; }
@@ -59,7 +59,7 @@
 .addressLine { font-size: 15px; font-weight: 500; color: var(--tinta); overflow-wrap: anywhere; }
 .addressPending { font-size: 15px; color: var(--piedra); overflow-wrap: anywhere; }
 .primary {
-  width: 100%; min-height: 52px; padding: 12px; border: 0; border-radius: 14px; background: var(--primario); color: var(--blanco);
+  width: 100%; min-height: 52px; padding: 12px; border: 0; border-radius: 14px; background: var(--primario, #D62828); color: var(--blanco);
   font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
 }
 .primary:disabled { cursor: not-allowed; opacity: .5; }

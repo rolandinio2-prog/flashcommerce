@@ -236,3 +236,4 @@ Para el código:
 Decisión del usuario:
 - «Pujar» (tarjeta de la tienda y página en vivo) y la confirmación del pedido usan el color de la tienda;
 - «Paga con QR» sigue en rojo FastPay, porque el cobro lo hace FastPay. También el tiempo que queda y los errores de la subasta.
+- «Tu pedido», la ficha del producto, el mapa de dirección y «Continuar mi pedido» también usan el color de la tienda. Antes volvían al rojo.

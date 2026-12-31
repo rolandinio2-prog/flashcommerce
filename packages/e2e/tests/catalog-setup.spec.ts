@@ -326,6 +326,11 @@ test('store models: a restaurant chooses Fogón and buyers order from its dishes
       if (await action.isDisabled()) await orders.locator('input[type="tel"]').fill('70012345');
       await expect(action).toHaveCSS('background-color', rgb);
       await orders.getByRole('button', { name: 'Cerrar Mis pedidos' }).click();
+      await page.getByRole('button', { name: /^Ver mi pedido\s*, 1 producto/ }).click();
+      const cart = page.getByRole('dialog', { name: 'Tu pedido' });
+      await page.mouse.move(0, 0); // away from the button: the pointer darkens it
+      await expect(cart.getByRole('button', { name: /^Continuar/ })).toHaveCSS('background-color', rgb);
+      await cart.getByRole('button', { name: 'Cerrar carrito' }).click();
     }
     await reserve.click();
     await expect(page.getByRole('dialog').getByRole('button', { name: 'Reservar ahora' })).toHaveCSS('background-color', 'rgb(31, 95, 74)');

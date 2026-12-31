@@ -32,12 +32,12 @@ export default function CheckoutDraftCard({tenant,branch,cartToken,ready,busy,co
   },[data,key,loaded,pending,ready,busy,completed,tenant,branch]);
   if(completed)return null;
   if(!pending&&!status)return null;
-  return <section className="mx-auto my-4 max-w-5xl rounded-2xl border border-red-100 bg-white p-4" aria-label="Borrador de tu pedido">
+  return <section className="mx-auto my-4 max-w-5xl rounded-2xl border border-zinc-200 bg-white p-4" aria-label="Borrador de tu pedido">
     {pending&&<>
       <h2 className="font-bold">Tienes un pedido por terminar</h2>
       <p className="mt-1 text-sm text-zinc-600">{pending.items.map(i=>`${i.quantity} × ${i.name}`).join(', ')}</p>
       <p className="mt-2 text-sm">{cartToken===pending.cartToken ? 'Recupera tus datos y revisa el pedido antes de confirmar.' : 'El carrito guardado no está disponible. Revisa Mis pedidos antes de iniciar otro; conservamos tus datos durante siete días.'}</p>
-      <button type="button" disabled={!ready||busy||conflict||cartToken!==pending.cartToken} className="mt-3 min-h-12 rounded-xl bg-red-700 px-4 py-3 font-semibold text-white disabled:opacity-50"
+      <button type="button" disabled={!ready||busy||conflict||cartToken!==pending.cartToken} className="mt-3 min-h-12 rounded-xl bg-[var(--primario,#D62828)] px-4 py-3 font-semibold text-white disabled:opacity-50"
         onClick={()=>{const saved=pending;setPending(null);setStatus('Borrador recuperado. Revisa precios y vuelve a calcular el envío.');onResume(saved.form);}}>Continuar mi pedido</button>
       <button type="button" className="ml-3 min-h-12 px-3 py-2 underline" onClick={onViewOrders}>Mis pedidos</button>
       <button type="button" disabled={conflict} className="ml-3 min-h-12 px-3 py-2 text-sm underline" onClick={()=>{
