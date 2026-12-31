@@ -575,6 +575,40 @@ test('product page: one save for name, category and sizes; an old copy is refuse
   });
 });
 
+/** The categories go first: a product needs one, so «Nuevo producto» waits until there is a visible category. */
+test('product list: «Nuevo producto» waits for the first category', async ({ page, context, request }) => {
+  await withOperator(async ({ email, password }) => {
+    const platform = await platformLogin(request, email, password);
+    const { token } = await newBusiness(request, platform);
+    await context.addCookies([{ name: STAFF_SESSION_COOKIE, value: token, url: env.baseUrl, httpOnly: true, sameSite: 'Lax' }]);
+    await page.goto('/admin?section=products');
+    const create = page.getByRole('button', { name: 'Nuevo producto', exact: true });
+    await expect(page.getByRole('heading', { name: 'Primero crea una categoría' })).toBeVisible({ timeout: 20_000 });
+    await expect(create).toBeDisabled();
+    await expect(page.getByRole('group', { name: 'Productos' }).getByRole('button')).toHaveText(['Categorías y tallas', 'Productos y precios']);
+
+    await page.getByRole('button', { name: 'Ir a Categorías y tallas' }).click();
+    await page.getByLabel('Nueva categoría').fill('Bolsos');
+    await page.getByRole('button', { name: 'Agregar', exact: true }).click();
+    const visible = page.getByRole('switch', { name: 'Bolsos visible en la tienda' });
+    await expect(visible).toBeChecked({ timeout: 20_000 });
+    const products = page.getByRole('button', { name: 'Productos y precios', exact: true });
+    await products.click();
+    await expect(create).toBeEnabled({ timeout: 20_000 });
+    await expect(page.getByRole('heading', { name: 'Primero crea una categoría' })).toBeHidden();
+    await create.click();
+    await expect(page.getByLabel('Categoría').getByRole('option', { name: 'Bolsos' })).toBeAttached({ timeout: 20_000 });
+
+    // A hidden category does not take new products.
+    await page.getByRole('button', { name: 'Categorías y tallas', exact: true }).click();
+    await visible.click();
+    await expect(visible).not.toBeChecked({ timeout: 20_000 });
+    await products.click();
+    await expect(page.getByRole('heading', { name: 'Primero crea una categoría' })).toBeVisible({ timeout: 20_000 });
+    await expect(create).toBeDisabled();
+  });
+});
+
 test('product page: Admin renames a product, is warned before leaving and finds it in the list', async ({ page, context, request }) => {
   await withOperator(async ({ email, password }) => {
     const platform = await platformLogin(request, email, password);

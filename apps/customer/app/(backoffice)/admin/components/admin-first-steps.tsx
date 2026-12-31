@@ -75,7 +75,7 @@ export default function AdminFirstSteps({ go, firstName, storeHref }: { go: Go; 
           detail={steps.personalized ? "Listo: logo, color y portada." : "Sube tu logo, elige tu color y publica tu portada."}
           action={{ label: steps.personalized ? "Editar" : "Personalizar", primary: !steps.personalized, onClick: () => go("store") }} />
         <Step n={2} state={steps.products ? "done" : "todo"} title="Agrega tus productos"
-          detail={steps.products ? `Listo: tienes ${steps.productCount} ${steps.productCount === 1 ? "producto" : "productos"} a la venta.` : "Carga tus productos con foto y precio."}
+          detail={steps.products ? `Listo: tienes ${steps.productCount} ${steps.productCount === 1 ? "producto" : "productos"} a la venta.` : "Crea una categoría y carga tus productos con foto y precio."}
           action={steps.products ? undefined : { label: "Agregar productos", primary: true, onClick: () => go("products") }} />
       </ol>
       <ol className={s.col} start={3}>

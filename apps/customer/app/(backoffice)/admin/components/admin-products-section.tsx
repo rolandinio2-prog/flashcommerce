@@ -1,15 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-import { type BranchCatalogProduct, getBranchCatalog, getProductSheet, saveProductSheet } from "../../../../lib/flash-api";
+import { type BranchCatalogProduct, getBranchCatalog, getProductCreationOptions, getProductSheet, saveProductSheet } from "../../../../lib/flash-api";
 import { formatMoney } from "../../../../lib/money";
 import { NavIcon } from "../../ops/components/ops-strip";
 import { CATALOG_CHANGED, Icon } from "./admin-catalog-setup";
 import { AdminProductCreate, type LeaveGuard } from "./admin-product-lifecycle";
 import AdminProductSheet from "./admin-product-sheet";
 import { LOW_STOCK, units } from "./admin-product-stock";
-import { AdminHead, AdminIcon, AdminPanel, usePhone } from "./admin-shell";
+import { AdminHead, AdminIcon, AdminPanel, AdminShellContext, usePhone } from "./admin-shell";
 import a from "./admin-shell.module.css";
 import p from "./admin-product-sheet.module.css";
 import s from "./admin.module.css";
@@ -49,7 +49,10 @@ function rowStock(row: Row): { units: number; state: StockState; soldOut: string
 
 /** T8 «Productos y precios» (yK52D, YCSEI, O3i7Y): the list, and one page with everything of a product. */
 export default function AdminProductsSection({ storeHref, open, onOpen, guardRef }: { storeHref: string; open: string | null; onOpen: (id: string | null) => void; guardRef: LeaveGuard }) {
+  const { go } = useContext(AdminShellContext);
   const [products, setProducts] = useState<BranchCatalogProduct[] | null>(null);
+  /** A product always goes in a visible category: until there is one, «Nuevo producto» waits. Null while it loads. */
+  const [canCreate, setCanCreate] = useState<boolean | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [stockFilter, setStockFilter] = useState<StockState>(null);
@@ -60,6 +63,12 @@ export default function AdminProductsSection({ storeHref, open, onOpen, guardRef
 
   const load = useCallback(() => getBranchCatalog().then((r) => { setProducts(r.products); setError(null); }, () => setError("No pudimos cargar los productos. Verifica tu sesión de administrador y recarga la página.")), []);
   useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    // If this check fails the form still opens: it loads the categories again and explains the problem.
+    getProductCreationOptions(ctrl.signal).then((r) => setCanCreate(r.categories.length > 0), () => { if (!ctrl.signal.aborted) setCanCreate(true); });
+    return () => ctrl.abort();
+  }, []);
 
   const rows = useMemo<Row[]>(() => {
     const all = products ?? [];
@@ -87,10 +96,17 @@ export default function AdminProductsSection({ storeHref, open, onOpen, guardRef
     <>
       <AdminHead title="Productos y precios" detail="En Editar está todo lo de una prenda: fotos, tallas, stock y precio."
         compact={products ? `${totals}${soldOut ? `, ${soldOut} ${soldOut === 1 ? "agotado" : "agotados"}` : ""}.` : "Fotos, tallas, stock y precio."} phone={products ? totals : "Fotos, tallas, stock y precio"}
-        actions={<button type="button" className={a.dark} aria-label="Nuevo producto" onClick={() => { setNotice(null); onOpen("new"); }}><NavIcon name="plus" size={18} /><span className={a.long}>Nuevo producto</span><span className={a.short}>Nuevo</span></button>} />
+        actions={<button type="button" className={a.dark} aria-label="Nuevo producto" disabled={!canCreate} aria-describedby={canCreate === false ? "needs-category" : undefined} onClick={() => { setNotice(null); onOpen("new"); }}><NavIcon name="plus" size={18} /><span className={a.long}>Nuevo producto</span><span className={a.short}>Nuevo</span></button>} />
       {error && <p role="alert" className={`${s.notice} ${s.bad}`} style={{ marginBottom: 16 }}>{error}</p>}
       {notice && <p role="status" className={`${s.notice} ${s.ok}`} style={{ marginBottom: 16 }}>{notice}</p>}
-      {products === null ? !error && <p role="status" className={p.muted}>Cargando productos…</p> : rows.length === 0 ? (
+      {canCreate === false && (
+        <section className={p.card} style={{ marginBottom: 16 }} aria-labelledby="needs-category-title">
+          <h2 id="needs-category-title">Primero crea una categoría</h2>
+          <p id="needs-category" className={p.muted}>Cada producto va en una categoría. Cuando tengas al menos una encendida, se activa «Nuevo producto».</p>
+          <div><button type="button" className={a.button} onClick={() => go("catalog")}>Ir a Categorías y tallas</button></div>
+        </section>
+      )}
+      {products === null ? !error && <p role="status" className={p.muted}>Cargando productos…</p> : rows.length === 0 ? canCreate !== false && (
         <div className={p.card}><h2>Todavía no hay productos</h2><p className={p.muted}>Crea el primero con «Nuevo producto». Después agregas sus fotos, tallas y colores.</p></div>
       ) : (
         <>
