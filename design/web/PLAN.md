@@ -1191,7 +1191,7 @@ Lo que necesita la API:
 
 Validación (2026-12-29): `design-validator`, RECHAZADO en la primera revisión (10 puntos), un punto nuevo en la segunda (faltaba la talla XL en la guía) y APROBADO en la tercera. Para el código: revisar foco visible, 360 px y números tabulares; en Liquidaciones, la fila completa del día se puede tocar.
 
-Cambio del usuario (2026-12-31): en el grupo Productos va primero «Categorías y tallas» y después «Productos y precios». Es también la primera sección que se abre. «Nuevo producto» queda inactivo hasta que haya una categoría encendida, y una tarjeta lleva a crearla. Las pantallas de Pencil todavía muestran el orden anterior.
+Cambio del usuario (2026-12-31): en el grupo Productos va primero «Categorías y tallas» y después «Productos y precios». Es también la primera sección que se abre. «Nuevo producto» queda inactivo hasta que haya una categoría encendida, y una tarjeta lleva a crearla. Las 9 pantallas de Pencil que tienen el menú ya muestran este orden: las 8 de computadora y el índice del celular (E337Cd). El aviso «Primero crea una categoría» se hizo directo en código y no está dibujado.
 
 ### Paso a código
 

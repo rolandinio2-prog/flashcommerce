@@ -225613,32 +225613,6 @@
                     },
                     {
                       "type": "frame",
-                      "id": "PoE7r",
-                      "name": "Sección Productos y precios",
-                      "width": "fill_container",
-                      "height": 44,
-                      "fill": "$fondo",
-                      "cornerRadius": 12,
-                      "padding": [
-                        0,
-                        12
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "l3QT2b",
-                          "name": "Productos y precios",
-                          "fill": "$tinta",
-                          "fontFamily": "$font",
-                          "fontSize": 14,
-                          "fontWeight": "600",
-                          "content": "Productos y precios"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
                       "id": "hGA9j",
                       "name": "Sección Categorías y tallas",
                       "width": "fill_container",
@@ -225660,6 +225634,32 @@
                           "fontSize": 14,
                           "fontWeight": "500",
                           "content": "Categorías y tallas"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PoE7r",
+                      "name": "Sección Productos y precios",
+                      "width": "fill_container",
+                      "height": 44,
+                      "fill": "$fondo",
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "l3QT2b",
+                          "name": "Productos y precios",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "Productos y precios"
                         }
                       ]
                     }
@@ -228254,32 +228254,6 @@
                     },
                     {
                       "type": "frame",
-                      "id": "RGwuj",
-                      "name": "Sección Productos y precios",
-                      "width": "fill_container",
-                      "height": 44,
-                      "fill": "$fondo",
-                      "cornerRadius": 12,
-                      "padding": [
-                        0,
-                        12
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "ib2dU",
-                          "name": "Productos y precios",
-                          "fill": "$tinta",
-                          "fontFamily": "$font",
-                          "fontSize": 14,
-                          "fontWeight": "600",
-                          "content": "Productos y precios"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
                       "id": "pCnhw",
                       "name": "Sección Categorías y tallas",
                       "width": "fill_container",
@@ -228301,6 +228275,32 @@
                           "fontSize": 14,
                           "fontWeight": "500",
                           "content": "Categorías y tallas"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "RGwuj",
+                      "name": "Sección Productos y precios",
+                      "width": "fill_container",
+                      "height": 44,
+                      "fill": "$fondo",
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ib2dU",
+                          "name": "Productos y precios",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "600",
+                          "content": "Productos y precios"
                         }
                       ]
                     }
@@ -230927,32 +230927,6 @@
                     },
                     {
                       "type": "frame",
-                      "id": "yK3ID",
-                      "name": "Sección Productos y precios",
-                      "width": "fill_container",
-                      "height": 44,
-                      "fill": "$blanco",
-                      "cornerRadius": 12,
-                      "padding": [
-                        0,
-                        12
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "P6LKI",
-                          "name": "Productos y precios",
-                          "fill": "$tinta",
-                          "fontFamily": "$font",
-                          "fontSize": 14,
-                          "fontWeight": "500",
-                          "content": "Productos y precios"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
                       "id": "wuxiS",
                       "name": "Sección Categorías y tallas",
                       "width": "fill_container",
@@ -230974,6 +230948,32 @@
                           "fontSize": 14,
                           "fontWeight": "600",
                           "content": "Categorías y tallas"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "yK3ID",
+                      "name": "Sección Productos y precios",
+                      "width": "fill_container",
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "P6LKI",
+                          "name": "Productos y precios",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Productos y precios"
                         }
                       ]
                     }
@@ -233175,32 +233175,6 @@
                     },
                     {
                       "type": "frame",
-                      "id": "arrQG",
-                      "name": "Sección Productos y precios",
-                      "width": "fill_container",
-                      "height": 44,
-                      "fill": "$blanco",
-                      "cornerRadius": 12,
-                      "padding": [
-                        0,
-                        12
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "tHTfZ",
-                          "name": "Productos y precios",
-                          "fill": "$tinta",
-                          "fontFamily": "$font",
-                          "fontSize": 14,
-                          "fontWeight": "500",
-                          "content": "Productos y precios"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
                       "id": "hVk4f",
                       "name": "Sección Categorías y tallas",
                       "width": "fill_container",
@@ -233222,6 +233196,32 @@
                           "fontSize": 14,
                           "fontWeight": "500",
                           "content": "Categorías y tallas"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "arrQG",
+                      "name": "Sección Productos y precios",
+                      "width": "fill_container",
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "tHTfZ",
+                          "name": "Productos y precios",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Productos y precios"
                         }
                       ]
                     }
@@ -234761,32 +234761,6 @@
                     },
                     {
                       "type": "frame",
-                      "id": "dSTLD",
-                      "name": "Sección Productos y precios",
-                      "width": "fill_container",
-                      "height": 44,
-                      "fill": "$blanco",
-                      "cornerRadius": 12,
-                      "padding": [
-                        0,
-                        12
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "GeFuH",
-                          "name": "Productos y precios",
-                          "fill": "$tinta",
-                          "fontFamily": "$font",
-                          "fontSize": 14,
-                          "fontWeight": "500",
-                          "content": "Productos y precios"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
                       "id": "C9Lwy",
                       "name": "Sección Categorías y tallas",
                       "width": "fill_container",
@@ -234808,6 +234782,32 @@
                           "fontSize": 14,
                           "fontWeight": "500",
                           "content": "Categorías y tallas"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "dSTLD",
+                      "name": "Sección Productos y precios",
+                      "width": "fill_container",
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "GeFuH",
+                          "name": "Productos y precios",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Productos y precios"
                         }
                       ]
                     }
@@ -236582,32 +236582,6 @@
                     },
                     {
                       "type": "frame",
-                      "id": "FeHiy",
-                      "name": "Sección Productos y precios",
-                      "width": "fill_container",
-                      "height": 44,
-                      "fill": "$blanco",
-                      "cornerRadius": 12,
-                      "padding": [
-                        0,
-                        12
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "x4GKfB",
-                          "name": "Productos y precios",
-                          "fill": "$tinta",
-                          "fontFamily": "$font",
-                          "fontSize": 14,
-                          "fontWeight": "500",
-                          "content": "Productos y precios"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
                       "id": "Y0qCf",
                       "name": "Sección Categorías y tallas",
                       "width": "fill_container",
@@ -236629,6 +236603,32 @@
                           "fontSize": 14,
                           "fontWeight": "500",
                           "content": "Categorías y tallas"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "FeHiy",
+                      "name": "Sección Productos y precios",
+                      "width": "fill_container",
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "x4GKfB",
+                          "name": "Productos y precios",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Productos y precios"
                         }
                       ]
                     }
@@ -238100,32 +238100,6 @@
                     },
                     {
                       "type": "frame",
-                      "id": "c0oxVC",
-                      "name": "Sección Productos y precios",
-                      "width": "fill_container",
-                      "height": 44,
-                      "fill": "$blanco",
-                      "cornerRadius": 12,
-                      "padding": [
-                        0,
-                        12
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "ULreN",
-                          "name": "Productos y precios",
-                          "fill": "$tinta",
-                          "fontFamily": "$font",
-                          "fontSize": 14,
-                          "fontWeight": "500",
-                          "content": "Productos y precios"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
                       "id": "s7rNl3",
                       "name": "Sección Categorías y tallas",
                       "width": "fill_container",
@@ -238147,6 +238121,32 @@
                           "fontSize": 14,
                           "fontWeight": "500",
                           "content": "Categorías y tallas"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "c0oxVC",
+                      "name": "Sección Productos y precios",
+                      "width": "fill_container",
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ULreN",
+                          "name": "Productos y precios",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Productos y precios"
                         }
                       ]
                     }
@@ -240376,32 +240376,6 @@
                     },
                     {
                       "type": "frame",
-                      "id": "KBLNo",
-                      "name": "Sección Productos y precios",
-                      "width": "fill_container",
-                      "height": 44,
-                      "fill": "$blanco",
-                      "cornerRadius": 12,
-                      "padding": [
-                        0,
-                        12
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "m7vwAw",
-                          "name": "Productos y precios",
-                          "fill": "$tinta",
-                          "fontFamily": "$font",
-                          "fontSize": 14,
-                          "fontWeight": "500",
-                          "content": "Productos y precios"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "frame",
                       "id": "M7QnR2",
                       "name": "Sección Categorías y tallas",
                       "width": "fill_container",
@@ -240423,6 +240397,32 @@
                           "fontSize": 14,
                           "fontWeight": "500",
                           "content": "Categorías y tallas"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "KBLNo",
+                      "name": "Sección Productos y precios",
+                      "width": "fill_container",
+                      "height": 44,
+                      "fill": "$blanco",
+                      "cornerRadius": 12,
+                      "padding": [
+                        0,
+                        12
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "m7vwAw",
+                          "name": "Productos y precios",
+                          "fill": "$tinta",
+                          "fontFamily": "$font",
+                          "fontSize": 14,
+                          "fontWeight": "500",
+                          "content": "Productos y precios"
                         }
                       ]
                     }
@@ -242846,78 +242846,11 @@
                       "children": [
                         {
                           "type": "frame",
-                          "id": "gFQxo",
-                          "name": "Productos y precios",
-                          "width": "fill_container",
-                          "height": 60,
-                          "gap": 12,
-                          "padding": [
-                            0,
-                            14
-                          ],
-                          "alignItems": "center",
-                          "children": [
-                            {
-                              "type": "icon",
-                              "id": "fESMa",
-                              "name": "Ícono shirt",
-                              "width": 20,
-                              "height": 20,
-                              "library": "lucide",
-                              "icon": "shirt",
-                              "fill": "$piedra"
-                            },
-                            {
-                              "type": "frame",
-                              "id": "e9TJ0",
-                              "name": "Datos",
-                              "width": "fill_container",
-                              "layout": "vertical",
-                              "children": [
-                                {
-                                  "type": "text",
-                                  "id": "m2s0S",
-                                  "name": "Productos y precios",
-                                  "fill": "$tinta",
-                                  "fontFamily": "$font",
-                                  "fontSize": 15,
-                                  "fontWeight": "600",
-                                  "content": "Productos y precios"
-                                },
-                                {
-                                  "type": "text",
-                                  "id": "vImdl",
-                                  "name": "7 productos, 1 agotado",
-                                  "fill": "$piedra",
-                                  "fontFamily": "$font",
-                                  "fontSize": 12,
-                                  "fontWeight": "normal",
-                                  "content": "8 productos, 1 agotado"
-                                }
-                              ]
-                            },
-                            {
-                              "type": "icon",
-                              "id": "zEC36",
-                              "name": "Ícono chevron-right",
-                              "width": 18,
-                              "height": 18,
-                              "library": "lucide",
-                              "icon": "chevron-right",
-                              "fill": "$piedra"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "frame",
                           "id": "BJtE8",
                           "name": "Categorías y tallas",
                           "width": "fill_container",
                           "height": 60,
                           "stroke": "$linea",
-                          "strokeWidth": {
-                            "top": 1
-                          },
                           "gap": 12,
                           "padding": [
                             0,
@@ -242967,6 +242900,74 @@
                             {
                               "type": "icon",
                               "id": "aLp5p",
+                              "name": "Ícono chevron-right",
+                              "width": 18,
+                              "height": 18,
+                              "library": "lucide",
+                              "icon": "chevron-right",
+                              "fill": "$piedra"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "gFQxo",
+                          "name": "Productos y precios",
+                          "width": "fill_container",
+                          "height": 60,
+                          "stroke": "$linea",
+                          "strokeWidth": {
+                            "top": 1
+                          },
+                          "gap": 12,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "fESMa",
+                              "name": "Ícono shirt",
+                              "width": 20,
+                              "height": 20,
+                              "library": "lucide",
+                              "icon": "shirt",
+                              "fill": "$piedra"
+                            },
+                            {
+                              "type": "frame",
+                              "id": "e9TJ0",
+                              "name": "Datos",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "id": "m2s0S",
+                                  "name": "Productos y precios",
+                                  "fill": "$tinta",
+                                  "fontFamily": "$font",
+                                  "fontSize": 15,
+                                  "fontWeight": "600",
+                                  "content": "Productos y precios"
+                                },
+                                {
+                                  "type": "text",
+                                  "id": "vImdl",
+                                  "name": "7 productos, 1 agotado",
+                                  "fill": "$piedra",
+                                  "fontFamily": "$font",
+                                  "fontSize": 12,
+                                  "fontWeight": "normal",
+                                  "content": "8 productos, 1 agotado"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "icon",
+                              "id": "zEC36",
                               "name": "Ícono chevron-right",
                               "width": 18,
                               "height": 18,
