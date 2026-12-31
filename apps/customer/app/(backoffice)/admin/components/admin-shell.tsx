@@ -16,8 +16,8 @@ type Info = {
   detail: string; phone: string;
 };
 export const SECTIONS: Info[] = [
-  { id: "products", group: "Productos", label: "Productos y precios", adminOnly: true, icon: "shirt", detail: "En Editar está todo lo de una prenda: fotos, tallas, stock y precio.", phone: "Fotos, tallas, stock y precio" },
   { id: "catalog", group: "Productos", label: "Categorías y tallas", adminOnly: true, icon: "ruler", detail: "El orden de esta lista es el orden en tu tienda. Elige una categoría para cargar sus medidas.", phone: "Orden y guía de tallas" },
+  { id: "products", group: "Productos", label: "Productos y precios", adminOnly: true, icon: "shirt", detail: "En Editar está todo lo de una prenda: fotos, tallas, stock y precio.", phone: "Fotos, tallas, stock y precio" },
   { id: "store", group: "Tienda", label: "Diseño de la tienda", adminOnly: true, icon: "palette", detail: "Logo, color, portada y redes de tu tienda.", phone: "Logo, color y portada" },
   { id: "branch", group: "Tienda", label: "Sucursal", adminOnly: true, icon: "store", detail: "Qué servicios das hoy y desde dónde salen tus pedidos.", phone: "Servicios y ubicación" },
   { id: "delivery", group: "Tienda", label: "Envíos", adminOnly: true, icon: "bike", detail: "Quién lleva tus pedidos, hasta dónde llegas y cuánto cobras.", phone: "Zonas y tarifas" },

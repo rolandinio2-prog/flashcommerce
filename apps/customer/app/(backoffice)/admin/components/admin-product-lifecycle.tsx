@@ -116,7 +116,7 @@ export function AdminProductCreate({ guardRef, onBack, onCreated }: { guardRef: 
       <div className={p.saveBar}>
         <label className={p.field}>Motivo<input required minLength={5} maxLength={200} disabled={busy || !!retry} className={p.input} placeholder="Ej.: llegó mercadería nueva" value={reason} onChange={(e) => setReason(e.target.value)} /></label>
         <button type="button" className={a.button} disabled={busy} onClick={onBack}>Cancelar</button>
-        <button type="submit" className={a.dark} disabled={busy || !categories} aria-busy={busy}>{busy ? "Creando…" : retry ? "Repetir la misma solicitud" : "Crear producto"}</button>
+        <button type="submit" className={a.dark} disabled={busy || !categories?.length} aria-busy={busy}>{busy ? "Creando…" : retry ? "Repetir la misma solicitud" : "Crear producto"}</button>
       </div>
     </form>
   );
