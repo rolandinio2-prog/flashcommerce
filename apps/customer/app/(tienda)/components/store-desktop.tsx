@@ -1,7 +1,5 @@
 "use client";
 
-import type { CSSProperties } from "react";
-
 import { isCartActionPending, type PendingCartAction } from "./cart-action-queue";
 import { OrderButton, ProductPhoto, QuantityStepper, cannotIncrease, type OrderProduct } from "./order-product-card";
 import { formatMoney } from "../../../lib/money";
@@ -36,19 +34,6 @@ export function openProduct(id: string) {
   document.querySelector<HTMLButtonElement>(`[data-product-id="${CSS.escape(id)}"] button`)?.click();
 }
 
-/** Vitrina: dark cover with the star product. Mostrador: full-width photo with the store name. Only on a computer. */
-/** P3: the published brand color replaces FastPay red for actions; it always reads well on white (4.5:1). */
-export function brandStyle(color: string | null | undefined): CSSProperties | undefined {
-  if (!color || !/^#[0-9A-Fa-f]{6}$/.test(color)) return undefined;
-  return {
-    "--primario": color,
-    "--primario-hover": `color-mix(in srgb, ${color} 85%, black)`,
-    "--primario-pressed": `color-mix(in srgb, ${color} 72%, black)`,
-    "--primario-suave": `color-mix(in srgb, ${color} 10%, white)`,
-    "--primario-texto": `color-mix(in srgb, ${color} 85%, black)`,
-  } as CSSProperties;
-}
-
 export const waLink = (n: string) => `https://wa.me/${n.replace(/\D/g, "")}`;
 
 /** P3: welcome message, visible hours and contact links the business published. */
@@ -79,6 +64,7 @@ export function StoreContact({ catalog, layout }: { catalog: Catalog; layout: St
   );
 }
 
+/** Vitrina: dark cover with the star product. Mostrador: full-width photo with the store name. Only on a computer. */
 export function StoreCover({ layout, catalog }: { layout: StoreLayout; catalog: Catalog }) {
   const star = starProduct(catalog);
   const cover = catalog.tenant.coverUrl;

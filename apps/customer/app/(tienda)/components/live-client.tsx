@@ -268,7 +268,7 @@ export default function LiveClient({ tenant, branch }: { tenant: string; branch:
         )}
         {live && s && (
           <div className={styles.offers}>
-            <LiveAuctionBox tenant={tenant} sessionId={s.id} menuHref={menuHref} store={data.tenant.name} onView={setAuction} />
+            <LiveAuctionBox tenant={tenant} sessionId={s.id} menuHref={menuHref} store={data.tenant.name} brandColor={data.tenant.brandColor} onView={setAuction} />
             <LiveHoldBox sessionId={s.id} pinned={pinned} tenant={tenant} branch={branch} store={data.tenant.name} auctionFirst={auction.first} />
           </div>
         )}

@@ -230,3 +230,9 @@ Para el código:
 - cada foto de ejemplo lleva su etiqueta también en la vista previa del modelo;
 - a 360 px, los colores de «Personaliza tu tienda» pasan a dos líneas;
 - quedan logotipos pequeños en las fotos de cocina, tostadora y ventilador: se cambian por fotos propias.
+
+### Color de la tienda en la subasta y la confirmación (2026-12-30)
+
+Decisión del usuario:
+- «Pujar» (tarjeta de la tienda y página en vivo) y la confirmación del pedido usan el color de la tienda;
+- «Paga con QR» sigue en rojo FastPay, porque el cobro lo hace FastPay. También el tiempo que queda y los errores de la subasta.

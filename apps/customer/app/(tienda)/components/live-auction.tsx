@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { brandStyle } from "../../../lib/brand-style";
 import { FlashApiError } from "../../../lib/flash-api";
 import { formatMoney } from "../../../lib/money";
 import { Icon } from "./fp-icons";
@@ -88,9 +89,11 @@ export interface AuctionView {
 }
 
 /** T6 «Subasta» (tQYyZ, oSzo5): countdown from the server clock, whether the buyer leads or was outbid, amounts and the result. */
-export default function LiveAuctionBox({ tenant, sessionId, menuHref, store, onView }: { tenant: string; sessionId: string; menuHref: string; store: string; onView: (view: AuctionView) => void }) {
+export default function LiveAuctionBox({ tenant, sessionId, menuHref, store, brandColor, onView }: { tenant: string; sessionId: string; menuHref: string; store: string; brandColor?: string | null; onView: (view: AuctionView) => void }) {
   const [auction, setAuction] = useState<LiveAuction | null>(null);
   const [bids, setBids] = useState<AuctionBid[]>([]);
+  /** Only the bidding buttons: the time left, the errors and the payment keep FastPay's red. */
+  const brand = brandStyle(brandColor);
   const [now, setNow] = useState(() => Date.now());
   const [notice, setNotice] = useState<string | null>(null);
   const [needLogin, setNeedLogin] = useState(false);
@@ -233,19 +236,19 @@ export default function LiveAuctionBox({ tenant, sessionId, menuHref, store, onV
         <LiveSignIn action="pujar" menuHref={menuHref} className={styles.auctionNote} onDone={() => setNeedLogin(false)} />
       ) : (
         <>
-          <div className={`${styles.quick} ${quick.some((v) => bs(v).length >= 8) ? styles.quickWide : ""}`} role="group" aria-label="Elige tu puja">
+          <div className={`${styles.quick} ${quick.some((v) => bs(v).length >= 8) ? styles.quickWide : ""}`} style={brand} role="group" aria-label="Elige tu puja">
             {quick.map((v) => (
               <button key={v} type="button" aria-pressed={!other && v === chosen} onClick={() => { setOther(false); setChoice(v); }}>{bs(v)}</button>
             ))}
             <button type="button" aria-pressed={other} aria-label="Otro monto" onClick={() => setOther(true)}>Otro</button>
           </div>
           {other ? (
-            <form className={styles.otherBid} onSubmit={(e) => { e.preventDefault(); void bid(Number(amount)); }}>
+            <form className={styles.otherBid} style={brand} onSubmit={(e) => { e.preventDefault(); void bid(Number(amount)); }}>
               <input autoFocus required type="number" inputMode="decimal" step="0.5" min={auction.nextMinimumBid} aria-label="Tu puja en bolivianos" placeholder={`Mínimo ${bs(auction.nextMinimumBid)}`} value={amount} onChange={(e) => setAmount(e.target.value)} />
               <button type="submit" disabled={busy}>{busy ? "Pujando…" : "Pujar"}</button>
             </form>
           ) : (
-            <button type="button" data-after-sign-in="pujar" className={`${styles.bid} ${leading ? styles.bidSoft : ""}`} disabled={busy} onClick={() => void bid(chosen)}>
+            <button type="button" data-after-sign-in="pujar" className={`${styles.bid} ${leading ? styles.bidSoft : ""}`} style={brand} disabled={busy} onClick={() => void bid(chosen)}>
               {busy ? "Pujando…" : leading ? `Subir mi puja a ${bs(chosen)}` : `Pujar ${bs(chosen)}`}
             </button>
           )}

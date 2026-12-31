@@ -130,7 +130,7 @@ test('live auctions: a bid of 100 beats one of 95 and the latest bids keep their
 });
 
 test('live auctions: the live page shows the running auction with quick bids', async ({ page, request }) => {
-  await withOperator(async ({ email, password }) => {
+  await withOperator(async ({ email, password, db }) => {
     const platform = await platformLogin(request, email, password);
     const b = await liveBusiness(request, platform);
     const ops = (p: string) => api(`/ops/live${p}`);
@@ -147,6 +147,18 @@ test('live auctions: the live page shows the running auction with quick bids', a
     await expect(box.getByRole('button', { name: 'Pujar Bs 80' })).toBeVisible({ timeout: 20_000 });
     await expect(box.getByRole('group', { name: 'Elige tu puja' }).getByRole('button')).toHaveCount(4);
     await expect(box.getByLabel(/^Quedan \d+ segundos$/)).toBeVisible();
+    // «Pujar» is red only while the store has no colour of its own, here and on the auction card of the store.
+    for (const [colour, rgb] of [[null, 'rgb(214, 40, 40)'], ['#1F5F4A', 'rgb(31, 95, 74)']] as const) {
+      await db.query(`insert into public.tenant_branding (tenant_id, brand_color) values ($1::uuid, $2)
+        on conflict (tenant_id) do update set brand_color = excluded.brand_color`, [b.tenantId, colour]);
+      await page.goto(`/menu/${b.code}/CENTRAL`);
+      await expect(page.getByRole('link', { name: /Subasta.*Vestido rojo/ }).getByText('Pujar', { exact: true })).toHaveCSS('background-color', rgb, { timeout: 20_000 });
+      await page.goto(`/live/${b.code}/CENTRAL`);
+      await expect(box.getByRole('button', { name: 'Pujar Bs 80' })).toHaveCSS('background-color', rgb, { timeout: 20_000 });
+      await box.getByRole('button', { name: 'Otro monto' }).click();
+      await expect(box.getByRole('button', { name: 'Pujar', exact: true })).toHaveCSS('background-color', rgb);
+      await box.getByRole('group', { name: 'Elige tu puja' }).getByRole('button', { name: 'Bs 80', exact: true }).click();
+    }
     await box.getByRole('button', { name: 'Pujar Bs 80' }).click();
     // Not signed in: «Ingresar» over the live, or the link to Mis pedidos while the FastPay account is off.
     await expect(box.getByRole('button', { name: 'Ingresar' }).or(box.getByRole('link', { name: 'Mis pedidos' }))).toBeVisible();

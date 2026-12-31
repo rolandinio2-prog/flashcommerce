@@ -606,10 +606,12 @@ export class LiveService {
       tenant_name: string;
       branch_name: string;
       logo: string | null;
+      brand_color: string | null;
     }>(
       `select t.id::text as tenant_id, b.id::text as branch_id, t.name as tenant_name, b.name as branch_name,
-              (select tb.logo_image_id::text from public.tenant_branding tb where tb.tenant_id=t.id) as logo
+              tb.logo_image_id::text as logo, tb.brand_color
          from public.tenants t join public.branches b on b.tenant_id=t.id
+         left join public.tenant_branding tb on tb.tenant_id=t.id
         where upper(t.code)=upper($1) and upper(b.code)=upper($2) and t.status='ACTIVE' and b.status='ACTIVE'
           and exists(select 1 from public.tenant_products p where p.tenant_id=t.id and p.product='LIVE' and p.status='ACTIVE')`,
       [tenantCode, branchCode],
@@ -632,6 +634,7 @@ export class LiveService {
         logoUrl: b.rows[0].logo
           ? `/api/v1/catalog/images/${b.rows[0].logo}`
           : null,
+        brandColor: b.rows[0].brand_color,
       },
       branch: { code: branchCode!.toUpperCase(), name: b.rows[0].branch_name },
       // Live Social: the agenda the store shows (scheduled lives with a date, next first).
