@@ -61,7 +61,8 @@ import StoreCatalog from "./store-catalog";
 import { StoreCardsBar } from "./store-cards";
 import { FogonCover, FogonDishes, FogonStory } from "./store-fogon";
 import { ColeccionCatalog, ColeccionCover, ColeccionSections, ColeccionSheet, type Collection } from "./store-coleccion";
-import { DesktopOrder, StoreContact, StoreCover, brandStyle, storeLayoutOf } from "./store-desktop";
+import { DesktopOrder, StoreContact, StoreCover, storeLayoutOf } from "./store-desktop";
+import { brandStyle } from "../../../lib/brand-style";
 import { getCustomerOrderStatusLabel } from "./customer-order-labels";
 import type { Product, SizeGuide } from "./cart-model";
 

@@ -8,7 +8,7 @@
 .dialog button,.dialog a,.dialog summary { -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
 .dialog button,.dialog a { font:inherit; cursor:pointer; text-decoration:none; }
 .dialog :where(svg[aria-hidden="true"]) { flex-shrink:0; width:21px; height:21px; }
-.dialog :focus-visible { outline:3px solid #D62828; outline-offset:3px; }
+.dialog :focus-visible { outline:3px solid var(--primario,#D62828); outline-offset:3px; }
 .topbar { display:flex; align-items:center; height:52px; position:sticky; top:0; z-index:2; background:#fffc; backdrop-filter:blur(10px); margin:0 -8px; }
 .topbar button { display:grid; place-items:center; background:transparent; border:0; width:44px; height:44px; border-radius:12px; }
 .topbar span { flex:1; text-align:center; margin-right:44px; font-size:13px; font-weight:600; color:#666; }
@@ -22,7 +22,7 @@
 .confetti i { position:absolute; width:5px; height:10px; border-radius:2px; background:#e32a26; transform:rotate(25deg); }
 .confetti i:nth-child(1) { left:12px; top:15px; }.confetti i:nth-child(2) { right:10px; top:17px; background:#e7ad12; transform:rotate(-30deg); }.confetti i:nth-child(3) { left:8px; bottom:18px; background:#27995c; }.confetti i:nth-child(4) { right:7px; bottom:20px; background:#2b9eae; }.confetti i:nth-child(5) { left:36px; top:0; background:#e7ad12; height:6px; }.confetti i:nth-child(6) { right:37px; bottom:0; background:#27995c; height:6px; }
 .hero h2 { margin:0; font-size:25px; line-height:1.18; font-weight:800; letter-spacing:-.6px; text-wrap:balance; }
-.orderNumber { color:#d62828; font-weight:750; margin:7px 0 0; font-size:16px; }
+.orderNumber { color:var(--primario,#D62828); font-weight:750; margin:7px 0 0; font-size:16px; }
 .description { max-width:310px; margin:10px auto 18px; font-size:14px; line-height:1.45; color:#53565a; text-wrap:pretty; }
 .estimate { display:flex; align-items:center; justify-content:center; gap:10px; border-radius:12px; background:#f3f5f6; padding:13px; margin:16px 0; }
 .estimate>svg { width:27px; height:27px; color:#288340; }
@@ -42,7 +42,7 @@
 .live { margin:0 0 16px; text-align:center; color:#74777a; font-size:11px; }
 .actions { display:grid; gap:8px; }
 .primary,.home { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:46px; padding:12px; border-radius:10px; font-weight:650!important; font-size:14px!important; }
-.primary { color:white; background:#dc2426; border:1px solid #dc2426; }
+.primary { color:white; background:var(--primario,#D62828); border:1px solid var(--primario,#D62828); }
 .details { border:1px solid #d6d8dc; border-radius:10px; background:white; }
 .details summary { cursor:pointer; display:flex; justify-content:center; align-items:center; gap:8px; min-height:46px; padding:10px; font-size:13px; font-weight:600; list-style:none; }
 .details summary::-webkit-details-marker { display:none; }
@@ -60,6 +60,8 @@
 @media(max-width:639px) { .dialog { width:100%; height:100dvh; max-height:100dvh; border-radius:0; padding:env(safe-area-inset-top,0px) 20px max(20px,env(safe-area-inset-bottom,0px)); } }
 /* T5 "Paga con QR" (design/web yc6So, GB5Qf). */
 .qrScreen { box-shadow: none; color: #141820; font-family: FastPayPoppins, Poppins, Arial, sans-serif; }
+/* FastPay collects the payment: this screen keeps its red. */
+.qrScreen :focus-visible { outline-color: #D62828; }
 .qrScreen::backdrop { background: #14182099; }
 .qrHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 0; }
 .qrHeader > div { min-width: 0; }

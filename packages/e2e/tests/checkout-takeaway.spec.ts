@@ -102,6 +102,15 @@ test('checkout: take-away order with simulated QR payment', async ({ page, reque
     // 5. Customer screen leaves "waiting" by itself; order is paid in the database.
     await expect(page.getByRole('dialog', { name: 'Pedido confirmado' })).toBeVisible({ timeout: 30_000 });
     await expect(received.getByText('Esperando confirmación')).toHaveCount(0);
+    // Paid, its main button has the colour of the store.
+    const colours = await received.getByRole('button', { name: 'Ver estado del pedido' }).evaluate((button) => {
+      const probe = document.querySelector('main')!.appendChild(document.createElement('i'));
+      probe.style.color = 'var(--primario)';
+      const store = getComputedStyle(probe).color;
+      probe.remove();
+      return { store, button: getComputedStyle(button).backgroundColor };
+    });
+    expect(colours.button).toBe(colours.store);
     await expect.poll(async () => (await fixture.orderState(orderNumber))?.paymentStatus, { timeout: 20_000 }).toBe('PAID');
 
     // 6. "Mis pedidos" lists the order for this browser/customer.

@@ -68,7 +68,7 @@ export interface LiveChatMessage {
   blocked?: boolean;
 }
 export interface PublicLive {
-  tenant: { code: string; name: string; logoUrl: string | null };
+  tenant: { code: string; name: string; logoUrl: string | null; brandColor?: string | null };
   branch: { code: string; name: string };
   session: {
     id: string;
