@@ -116,6 +116,10 @@ Para el código:
 - Si la foto no carga, queda la casilla sin foto. La foto lleva `alt=""`, porque el nombre ya está escrito.
 - El desvanecido usa el token `blanco` y no recibe toques. El desplazamiento suave respeta `prefers-reduced-motion`.
 
+Paso a código (2026-12-31): `category-bar.tsx`, usada por `store-coleccion.tsx`.
+- Desvío: una palabra larga («Electrodomésticos») no se parte con guion, porque no todos los navegadores saben dividir en español. La casilla crece hasta 260 px en computadora y 220 px en celular.
+- Desvío: el desvanecido es una máscara sobre la barra, no una capa `blanco` encima.
+
 ## Reglas propuestas
 
 - El dueño entra directo a los modelos de su rubro y puede mirar los demás.

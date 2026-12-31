@@ -6,6 +6,7 @@ import { formatMoney } from "../../../lib/money";
 import { isCartActionPending } from "./cart-action-queue";
 import { cartLineKey, type Product } from "./cart-model";
 import { useCatalog } from "./catalog-context";
+import { CategoryBar } from "./category-bar";
 import { storeInitials } from "./customer-order-labels";
 import type { Catalog } from "./flash-menu-client";
 import { Icon } from "./fp-icons";
@@ -143,6 +144,10 @@ function chosenProducts(catalog: Catalog) {
   return collectionOf(catalog).picks.flatMap((id) => all.find((p) => p.id === id && !p.presentationParentId && !p.garnishParentId) ?? []);
 }
 
+/** The photo the business chose for a category or, without one, its first product's. */
+const categoryPhoto = (catalog: Catalog, id: string) =>
+  collectionOf(catalog).entries.find((e) => e.categoryId === id)?.imageUrl ?? catalog.categories.find((g) => g.id === id)?.products.find((p) => p.imageUrl)?.imageUrl ?? null;
+
 /** The order of the design: products to choose, categories with a photo and the highlighted piece. */
 export function ColeccionSections() {
   const { catalog, visibleCategories, setCategoryFilter } = useCatalog();
@@ -151,7 +156,7 @@ export function ColeccionSections() {
   const picks = chosenProducts(catalog);
   const entries = words.entries.flatMap((entry) => {
     const category = visibleCategories.find((g) => g.id === entry.categoryId && !g.saucePromotion);
-    return category ? [{ ...entry, name: category.name, photo: entry.imageUrl ?? category.products.find((p) => p.imageUrl)?.imageUrl }] : [];
+    return category ? [{ ...entry, name: category.name, photo: categoryPhoto(catalog, category.id) }] : [];
   });
   return (
     <>
@@ -394,11 +399,8 @@ export function ColeccionCatalog() {
         <div className={c.catalogHead}>
           <h2 id="coleccion-catalog">{words.catalogTitle}</h2>
           {groups.length > 1 && (
-            <div role="group" aria-label="Filtrar por categoría" className={c.filters}>
-              {[{ id: null, name: "Todo" }, ...groups].map((g) => (
-                <button key={g.id ?? "todo"} type="button" aria-pressed={(picked?.id ?? null) === g.id} onClick={(e) => { setCategoryFilter(g.id); e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" }); }}>{g.name}</button>
-              ))}
-            </div>
+            <CategoryBar items={[{ id: null, name: "Todo" }, ...groups.map((g) => ({ id: g.id, name: g.name, photo: categoryPhoto(catalog, g.id) }))]}
+              value={picked?.id ?? null} onChange={setCategoryFilter} />
           )}
         </div>
         {products.length === 0

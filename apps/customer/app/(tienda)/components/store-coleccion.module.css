@@ -94,10 +94,21 @@
 .pieceText p { margin: 0 0 6px; font-size: 15px; line-height: 1.5; color: var(--piedra); overflow-wrap: anywhere; }
 
 .catalogHead { display: flex; flex-direction: column; gap: 16px; }
-.filters { display: flex; gap: 8px; margin: 0 -16px; padding: 3px 16px; overflow-x: auto; scrollbar-width: none; }
-.filters::-webkit-scrollbar { display: none; }
-.filters button { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--fondo); color: var(--tinta); font: inherit; font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer; }
-.filters button[aria-pressed="true"] { background: var(--tinta); color: var(--blanco); }
+/* Category bar with photos (LgVTP, dDhRs, rbo2c). The frame of the chosen one is a shadow: it does not move the content. */
+.categories { position: relative; min-width: 0; margin: 0 -16px; }
+.track { --gone: 0px; --fade: 56px; display: flex; padding: 0 16px; overflow-x: auto; scroll-padding-inline: 56px; scrollbar-width: none; }
+.track::-webkit-scrollbar { display: none; }
+.categories[data-next] .track { -webkit-mask-image: linear-gradient(270deg, transparent var(--gone), #000 var(--fade)); mask-image: linear-gradient(270deg, transparent var(--gone), #000 var(--fade)); }
+.categories[data-back] .track { -webkit-mask-image: linear-gradient(90deg, transparent var(--gone), #000 var(--fade)); mask-image: linear-gradient(90deg, transparent var(--gone), #000 var(--fade)); }
+.categories[data-back][data-next] .track { -webkit-mask-image: linear-gradient(90deg, transparent var(--gone), #000 var(--fade), #000 calc(100% - var(--fade)), transparent calc(100% - var(--gone))); mask-image: linear-gradient(90deg, transparent var(--gone), #000 var(--fade), #000 calc(100% - var(--fade)), transparent calc(100% - var(--gone))); }
+.track button { flex: none; display: flex; align-items: center; gap: 10px; min-height: 68px; max-width: 220px; padding: 9px 18px; border: solid var(--linea); border-width: 1px 1px 1px 0; background: var(--blanco); color: var(--tinta); font: inherit; font-size: 14px; font-weight: 500; line-height: 1.3; text-align: left; cursor: pointer; }
+.track button:first-child { border-left-width: 1px; border-radius: 14px 0 0 14px; }
+.track button:last-child { border-radius: 0 14px 14px 0; }
+.track button[data-photo] { width: 172px; min-width: min-content; padding: 9px 12px 9px 10px; }
+.track button[aria-pressed="true"] { border-color: var(--tinta); box-shadow: inset 0 0 0 1px var(--tinta), inset 2px 0 0 var(--tinta); font-weight: 600; }
+.track img { flex: none; width: 40px; height: 48px; border-radius: 8px; object-fit: cover; background: var(--fondo); }
+.track span { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; }
+.arrow { display: none; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
 .item { position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .item .photo { height: 210px; border-radius: 12px; }
@@ -121,6 +132,8 @@
 .whatsapp:hover { background: var(--linea); }
 
 :is(.bar, .section, .foot) :is(a, button):focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
+/* Inside the cell, apart from the frame of the chosen one: the next cell would cover an outer ring. */
+.section .track button:focus-visible { outline: 2px solid var(--tinta); outline-offset: -6px; }
 .cover button:focus-visible, .section .entry button:focus-visible { outline: 3px solid var(--blanco); outline-offset: 3px; }
 
 @media (min-width: 640px) and (max-width: 1023px) {
@@ -167,8 +180,15 @@
   .pieceText { justify-content: center; align-items: flex-start; gap: 16px; padding: 48px 64px; }
   .section .piece h2 { font-size: 40px; }
   .pieceText p { max-width: 30em; font-size: 17px; }
-  .catalogHead { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-  .filters { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; }
+  .catalogHead { gap: 28px; }
+  .categories { margin: 0; }
+  .track { --gone: 48px; --fade: 140px; padding: 0; scroll-padding-inline: 140px; }
+  .track button { min-height: 80px; max-width: 260px; padding: 11px 24px; font-size: 15px; }
+  .track button[data-photo] { gap: 14px; width: 220px; padding: 11px 16px 11px 12px; }
+  .track img { width: 48px; height: 56px; }
+  .arrow { position: absolute; top: 50%; right: 0; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; padding: 0; border: 1px solid var(--linea); border-radius: 14px; background: var(--blanco); color: var(--tinta); cursor: pointer; }
+  .arrowBack { right: auto; left: 0; }
+  .arrowBack svg { transform: rotate(180deg); }
   .grid { grid-template-columns: repeat(auto-fill, minmax(272px, 1fr)); gap: 32px 24px; }
   .item .photo { height: 360px; }
   .plus { top: 308px; }
