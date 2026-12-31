@@ -543,6 +543,8 @@
 .sheet { border: 0; padding: 0; margin: auto auto 0; width: min(100%, 520px); max-width: 100%; max-height: 92dvh; border-radius: 20px 20px 0 0; background: var(--blanco); color: var(--tinta); }
 .sheet::backdrop { background: #14182099; }
 .sheetBody { position: relative; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom, 0px); }
+/* It takes no height and stays at the top while a long product scrolls. */
+.sheetBar { position: sticky; top: 0; z-index: 3; height: 0; }
 .sheetClose { position: absolute; top: 12px; right: 12px; z-index: 2; }
 .sheet .card { border: 0; border-radius: 0; }
 .sheet .content { padding: 18px 20px 20px; }

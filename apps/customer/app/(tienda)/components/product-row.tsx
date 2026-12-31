@@ -162,8 +162,10 @@ export function ProductSheet({ title, onClose, shareId, returnTo, children }: { 
       }}
       onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <div className={styles.sheetBody}>
-        <button ref={closeButton} type="button" className={`${styles.iconButton} ${styles.sheetClose}`} aria-label="Cerrar" onClick={onClose}>{shareId && <Icon name="back" size={20} />}<Icon name="close" /></button>
-        {shareId && <ShareProductButton id={shareId} name={title} className={`${styles.iconButton} ${styles.sheetShare}`} toastClassName={styles.sheetToast} />}
+        <div className={styles.sheetBar}>
+          <button ref={closeButton} type="button" className={`${styles.iconButton} ${styles.sheetClose}`} aria-label="Cerrar" onClick={onClose}>{shareId && <Icon name="back" size={20} />}<Icon name="close" /></button>
+          {shareId && <ShareProductButton id={shareId} name={title} className={`${styles.iconButton} ${styles.sheetShare}`} toastClassName={styles.sheetToast} />}
+        </div>
         {children}
       </div>
     </dialog>

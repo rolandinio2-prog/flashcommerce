@@ -29,6 +29,23 @@ test.describe('smoke: public pages', () => {
     expect(errors).toEqual([]);
   });
 
+  test('a product sheet keeps its close button in sight while it scrolls', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 420 });
+    await page.goto(`/menu/${env.tenantCode}/${env.branchCode}`);
+    const choose = page.getByRole('button', { name: /^Elegir Coca-Cola/ }).first();
+    await expect(choose).toBeEnabled({ timeout: 30_000 });
+    await choose.click();
+    const sheet = page.getByRole('dialog');
+    await sheet.hover();
+    await page.mouse.wheel(0, 2000);
+    await expect(sheet.getByRole('button', { name: 'Agregar Coca-Cola · Personal al pedido' })).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => sheet.locator('div').first().evaluate((body) => body.scrollTop)).toBeGreaterThan(50);
+    const close = sheet.getByRole('button', { name: 'Cerrar', exact: true });
+    await expect(close).toBeInViewport({ ratio: 1 });
+    await close.click();
+    await expect(sheet).toBeHidden();
+  });
+
   test('order tracking page renders an existing order', async ({ page }) => {
     const fixture = await StaffFixture.open();
     const token = await fixture.latestTrackingToken();
