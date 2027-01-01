@@ -8,7 +8,10 @@ import {
   STORE_ADDRESS_COLUMNS,
   type StoreAddress,
 } from '../../platform/store-domains';
-import { collectionView } from '../../core/branch-operations/store-models';
+import {
+  collectionView,
+  showcaseView,
+} from '../../core/branch-operations/store-models';
 import { DatabaseService } from '../../core/database/database.service';
 import {
   type VideoProviderName,
@@ -141,6 +144,12 @@ export class CatalogService {
         pieceTitle: string | null;
         pieceText: string | null;
         pieceImageId: string | null;
+        noticeText: string | null;
+        noticeLink: string | null;
+        noticeCategoryId: string | null;
+        showcaseTitle: string | null;
+        phrases: string[] | null;
+        videosTitle: string | null;
       } | null;
     }>(
       `
@@ -158,6 +167,8 @@ export class CatalogService {
              'storyText', tb.story_text, 'storyImageId', tb.story_image_id::text,
              'picksTitle', tb.picks_title, 'picks', tb.picks, 'entriesTitle', tb.entries_title, 'entries', tb.entries,
              'pieceTitle', tb.piece_title, 'pieceText', tb.piece_text, 'pieceImageId', tb.piece_image_id::text,
+             'noticeText', tb.notice_text, 'noticeLink', tb.notice_link, 'noticeCategoryId', tb.notice_category_id::text,
+             'showcaseTitle', tb.showcase_title, 'phrases', tb.phrases, 'videosTitle', tb.videos_title,
              'promoText', case when tb.promo_ends_at > now() then tb.promo_text end,
              'promoEndsAt', case when tb.promo_ends_at > now() then tb.promo_ends_at end)
            from public.tenant_branding tb where tb.tenant_id = t.id) as design,
@@ -445,6 +456,11 @@ export class CatalogService {
         collection:
           branch.store_layout === 'COLECCION'
             ? collectionView(branch.business_category, branch.design)
+            : null,
+        // Escaparate: the line above the store, the row of products with its tabs, phrases and the title of the videos.
+        showcase:
+          branch.store_layout === 'ESCAPARATE'
+            ? showcaseView(branch.business_category, branch.design)
             : null,
         // T2: the store promotion while it has not ended.
         promotion:

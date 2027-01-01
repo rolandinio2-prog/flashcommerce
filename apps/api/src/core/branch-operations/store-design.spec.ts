@@ -6,6 +6,8 @@ import {
   collectionView,
   collectionWords,
   modelsFor,
+  showcaseView,
+  showcaseWords,
 } from './store-models';
 
 describe('store design promotion (T2)', () => {
@@ -174,5 +176,90 @@ describe('store design, Colección', () => {
       collectionView('ROPA', { ...design, pieceTitle: null }).piece,
     ).toBeNull();
     expect(collectionView('ROPA', null).piece).toBeNull();
+  });
+});
+
+describe('store design, Escaparate', () => {
+  const category = '3F0C1B52-6A0E-4B8F-9C55-0E1D2C3B4A51';
+  const empty = {
+    noticeText: null,
+    noticeLink: null,
+    noticeCategoryId: null,
+    showcaseTitle: null,
+    picks: null,
+    phrases: null,
+    videosTitle: null,
+  };
+
+  it('is offered to every category', () => {
+    for (const c of ['COMIDA', 'ROPA', 'ELECTRODOMESTICOS', null]) {
+      expect(modelsFor(c)).toContain('ESCAPARATE');
+      expect(() => assertModelFits('ESCAPARATE', c)).not.toThrow();
+    }
+    expect(normalizeField('storeLayout', 'ESCAPARATE')).toBe('ESCAPARATE');
+  });
+
+  it('keeps up to four phrases and leaves out the empty ones', () => {
+    expect(
+      normalizeField('phrases', [
+        '  Hecho   aquí ',
+        ' ',
+        'Envío a todo el país',
+      ]),
+    ).toBe(JSON.stringify(['Hecho aquí', 'Envío a todo el país']));
+    expect(normalizeField('phrases', [])).toBeNull();
+    expect(normalizeField('phrases', ['', null])).toBeNull();
+    for (const bad of [
+      ['a', 'b', 'c', 'd', 'e'],
+      ['x'.repeat(41)],
+      [1],
+      'Hecho aquí',
+      { 0: 'a' },
+    ])
+      expect(() => normalizeField('phrases', bad)).toThrow(BadRequestException);
+  });
+
+  it('limits the line above the store and checks its category', () => {
+    expect(() => normalizeField('noticeText', 'x'.repeat(81))).toThrow();
+    expect(() => normalizeField('noticeLink', 'x'.repeat(31))).toThrow();
+    expect(() => normalizeField('showcaseTitle', 'x'.repeat(61))).toThrow();
+    expect(() => normalizeField('videosTitle', 'x'.repeat(61))).toThrow();
+    expect(normalizeField('noticeCategoryId', category)).toBe(
+      category.toLowerCase(),
+    );
+    expect(normalizeField('noticeCategoryId', null)).toBeNull();
+    for (const bad of ['x', 'https://otra.web', 7, {}])
+      expect(() => normalizeField('noticeCategoryId', bad)).toThrow(
+        BadRequestException,
+      );
+  });
+
+  it('shows the line only with its text, and its category only with a link', () => {
+    expect(showcaseView('ROPA', null).notice).toBeNull();
+    expect(
+      showcaseView('ROPA', { ...empty, noticeLink: 'Ver' }).notice,
+    ).toBeNull();
+    const notice = { noticeText: 'Llegó lo nuevo', noticeCategoryId: category };
+    expect(showcaseView('ROPA', { ...empty, ...notice }).notice).toEqual({
+      text: 'Llegó lo nuevo',
+      link: null,
+      categoryId: null,
+    });
+    expect(
+      showcaseView('ROPA', { ...empty, ...notice, noticeLink: 'Ver' }).notice,
+    ).toEqual({ text: 'Llegó lo nuevo', link: 'Ver', categoryId: category });
+  });
+
+  it('uses the words of the category until the business writes its own', () => {
+    expect(showcaseView('OTROS', empty)).toMatchObject({
+      title: 'Nuestra vitrina',
+      picksTab: 'Nuevo',
+      picks: [],
+      phrases: [],
+    });
+    expect(showcaseWords('COMIDA').title).toBe('Nuestra carta');
+    expect(
+      showcaseView('COMIDA', { ...empty, showcaseTitle: 'Del horno' }).title,
+    ).toBe('Del horno');
   });
 });

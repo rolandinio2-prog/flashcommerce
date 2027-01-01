@@ -338,6 +338,48 @@ test('store models: a restaurant chooses Fogón and buyers order from its dishes
   });
 });
 
+/** Escaparate (design/modelos/PLAN.md): what the owner writes reaches the store only when it is published. */
+test('store models: Escaparate keeps its line, phrases and first tab in the draft until it is published', async ({ request }) => {
+  await withOperator(async ({ email, password, db }) => {
+    const platform = await platformLogin(request, email, password);
+    const { code, admin } = await newBusiness(request, platform);
+    const other = await newBusiness(request, platform);
+    await db.query("update public.tenants set business_category='ROPA' where code=$1", [code]);
+    const cfg = (path: string) => api(`/ops/branch-configuration${path}`);
+    const store = async () => ((await (await request.get(api(`/catalog?tenant=${code}&branch=CENTRAL`))).json()) as { tenant: Record<string, unknown> }).tenant;
+    const category = async (headers: Record<string, string>, name: string) =>
+      ((await (await request.post(cfg('/categories'), { headers, data: { name } })).json()) as { id: string }).id;
+    const draft = (data: unknown) => request.patch(cfg('/store-design/draft'), { headers: admin, data });
+    const lips = await category(admin, 'Labios');
+    const foreign = await category(other.admin, 'Ajena');
+
+    // Another business's category is not found, with or without valid fields next to it.
+    expect((await draft({ noticeText: 'Hola', noticeCategoryId: foreign })).status()).toBe(404);
+    expect((await draft({ phrases: ['a', 'b', 'c', 'd', 'e'] })).status()).toBe(400);
+
+    const saved = await draft({ storeLayout: 'ESCAPARATE', noticeText: 'Llegó lo nuevo', noticeLink: 'Ver labios', noticeCategoryId: lips, phrases: ['Hecho en Santa Cruz', ' ', 'Envíos a todo el país'], showcaseTitle: 'Lo de hoy' });
+    expect(saved.status(), await saved.text()).toBe(200);
+    const view = (await saved.json()) as { models: string[]; draft: Record<string, unknown>; showcaseWords: Record<string, unknown> };
+    expect(view.models).toContain('ESCAPARATE');
+    expect(view.draft).toMatchObject({ noticeCategoryId: lips, phrases: ['Hecho en Santa Cruz', 'Envíos a todo el país'] });
+    expect(view.showcaseWords).toMatchObject({ size: 'Talla', title: 'Nuestra vitrina' });
+    expect(await store()).toMatchObject({ storeLayout: 'VITRINA', showcase: null });
+
+    expect((await request.post(cfg('/store-design/publish'), { headers: admin, data: {} })).status()).toBe(201);
+    expect(await store()).toMatchObject({
+      storeLayout: 'ESCAPARATE',
+      collection: null,
+      showcase: { title: 'Lo de hoy', picksTab: 'Nuevo', videosTitle: 'Míralo en uso', picks: [], phrases: ['Hecho en Santa Cruz', 'Envíos a todo el país'], notice: { text: 'Llegó lo nuevo', link: 'Ver labios', categoryId: lips } },
+    });
+
+    // The same phrases again are not a change, and an empty line takes its link away from the store.
+    expect(((await (await draft({ phrases: ['Hecho en Santa Cruz', 'Envíos a todo el país'] })).json()) as { changed: string[] }).changed).toEqual([]);
+    expect((await draft({ noticeText: ' ' })).status()).toBe(200);
+    expect((await request.post(cfg('/store-design/publish'), { headers: admin, data: {} })).status()).toBe(201);
+    expect(await store()).toMatchObject({ showcase: { notice: null } });
+  });
+});
+
 /** Colección (design/modelos/PLAN.md): colour and size are chosen on the card, and only publishing changes the store. */
 test('store models: a clothing store chooses Colección and buyers pick colour and size on the card', async ({ page, context, request }) => {
   await withOperator(async ({ email, password, db }) => {

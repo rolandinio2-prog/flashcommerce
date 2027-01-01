@@ -7,16 +7,24 @@ export const STORE_LAYOUTS: readonly string[] = [
   'TARJETAS',
   'FOGON',
   'COLECCION',
+  'ESCAPARATE',
 ];
 export const LAYOUT_ERROR =
-  'Elige Vitrina, Mostrador, Libreta, Tarjetas, Fogón o Colección.';
+  'Elige Vitrina, Mostrador, Libreta, Tarjetas, Fogón, Colección o Escaparate.';
 
 /** The finished models a business is offered, by its category, and the one it already uses. */
 export function modelsFor(category: string | null, current?: string | null) {
   const list =
     category === 'COMIDA'
-      ? ['FOGON', 'COLECCION', 'VITRINA', 'MOSTRADOR', 'LIBRETA']
-      : ['COLECCION', 'VITRINA', 'TARJETAS', 'MOSTRADOR', 'LIBRETA'];
+      ? ['FOGON', 'COLECCION', 'ESCAPARATE', 'VITRINA', 'MOSTRADOR', 'LIBRETA']
+      : [
+          'COLECCION',
+          'ESCAPARATE',
+          'VITRINA',
+          'TARJETAS',
+          'MOSTRADOR',
+          'LIBRETA',
+        ];
   return current && !list.includes(current) ? [...list, current] : list;
 }
 
@@ -125,5 +133,63 @@ export function collectionView(
             imageUrl: image(design.pieceImageId),
           }
         : null,
+  };
+}
+
+/** The words Escaparate uses, decided here like the ones of Colección. */
+export type ShowcaseWords = {
+  size: CollectionWords['size'];
+  title: string;
+  /** The first tab: the products the business chose. */
+  picksTab: string;
+  browse: string;
+  videosTitle: string;
+  samples: CollectionWords['samples'];
+};
+
+export function showcaseWords(category: string | null): ShowcaseWords {
+  const { size, samples } = collectionWords(category);
+  const food = category === 'COMIDA';
+  return {
+    size,
+    title: food ? 'Nuestra carta' : 'Nuestra vitrina',
+    picksTab: food ? 'Destacados' : 'Nuevo',
+    browse: food ? 'Ver la carta' : 'Ver la vitrina',
+    videosTitle: food ? 'Míralo de cerca' : 'Míralo en uso',
+    samples,
+  };
+}
+
+type ShowcaseDesign = {
+  noticeText: string | null;
+  noticeLink: string | null;
+  noticeCategoryId: string | null;
+  showcaseTitle: string | null;
+  picks: string[] | null;
+  phrases: string[] | null;
+  videosTitle: string | null;
+};
+
+/** What the public store shows with Escaparate. The line above needs its text; its link is optional. */
+export function showcaseView(
+  category: string | null,
+  design: ShowcaseDesign | null,
+) {
+  const words = showcaseWords(category);
+  return {
+    size: words.size,
+    picksTab: words.picksTab,
+    browse: words.browse,
+    title: design?.showcaseTitle ?? words.title,
+    videosTitle: design?.videosTitle ?? words.videosTitle,
+    picks: design?.picks ?? [],
+    phrases: design?.phrases ?? [],
+    notice: design?.noticeText
+      ? {
+          text: design.noticeText,
+          link: design.noticeLink,
+          categoryId: design.noticeLink ? design.noticeCategoryId : null,
+        }
+      : null,
   };
 }
