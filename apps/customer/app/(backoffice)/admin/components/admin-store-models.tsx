@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { CategoryEntry, HouseDish, StoreDesign, StoreDesignChange, StoreLayoutValue } from "../../../../lib/flash-api";
 import type { OpsVideo } from "../../../../lib/videos-api";
 import { FileButton, Preview, STORE_LAYOUTS } from "./admin-catalog-setup";
-import { CardHead, SWATCHES } from "./admin-store-design";
+import { CardHead, Icon, SWATCHES } from "./admin-store-design";
 import s from "./admin.module.css";
 import t from "./admin-store-design.module.css";
 import m from "./admin-store-models.module.css";
@@ -294,7 +294,7 @@ export function ModelPreview({ model, design, brand, videos, busy, error, onBack
             <h3 id="model-color" className={t.cardTitle}>Color de tu marca</h3>
             <div className={t.swatches} role="group" aria-labelledby="model-color">
               {SWATCHES.map(([color, label]) => (
-                <button key={color} type="button" className={t.swatch} style={{ background: color }} aria-pressed={d.brandColor === color} aria-label={label} title={color} disabled={busy} onClick={() => onColor(color)} />
+                <button key={color} type="button" className={t.swatch} style={{ background: color }} aria-pressed={d.brandColor === color} aria-label={label} title={color} disabled={busy} onClick={() => onColor(color)}>{d.brandColor === color && <Icon name="tick" size={20} />}</button>
               ))}
             </div>
             <p className={t.help}>Se usa en los botones y, más claro, en el fondo de la vitrina. Después puedes poner otro.</p>

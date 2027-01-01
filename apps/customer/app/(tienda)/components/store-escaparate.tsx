@@ -89,7 +89,7 @@ export function EscaparateCover({ atTable, hasVideos, orderTotal, onOpenOrders, 
           <p>{t.name}</p>
         </div>
         <div className={e.tools}>
-          <button type="button" className={e.orders} aria-haspopup="dialog" onClick={onOpenOrders}><Icon name="orders" size={20} />Mis pedidos</button>
+          <button type="button" className={e.orders} aria-haspopup="dialog" onClick={onOpenOrders}><Icon name="orders" size={20} /><span>Mis pedidos</span></button>
           {orderTotal && <button type="button" className={e.order} aria-haspopup="dialog" onClick={onOpenCart}>Mi pedido, {orderTotal}</button>}
         </div>
       </div>
@@ -155,7 +155,7 @@ export function EscaparateShowcase({ videos }: { videos: FeedVideo[] }) {
             <h2 id="escaparate-showcase">{words.title}</h2>
             {(tabbed || everything.length > 4) && <button type="button" className={e.toggle} aria-expanded={open} onClick={toggle}>{open ? "Ver menos" : "Ver todo"}<Icon name="chevron" size={18} /></button>}
             {tabbed && (
-              <div ref={tabsBox} role="group" aria-label="Filtrar productos" className={e.tabs}>
+              <div ref={tabsBox} role="group" aria-label="Filtrar productos" className={e.tabs} data-many={tabs.length > 6 || undefined}>
                 {tabs.map((x) => <button key={x.id} type="button" aria-pressed={x.id === tab} onClick={() => choose(x.id)}>{x.name}</button>)}
               </div>
             )}
@@ -359,7 +359,7 @@ function Card({ product }: { product: Product }) {
           : full ? <p className={e.note}>{units === 1 ? "Ya tienes el único que queda" : `Ya tienes los ${units} que quedan`}</p>
           : others > 0 && <p className={e.note}>{inSheet ? `Tienes ${others} en tu pedido` : `Tienes ${others} de otra opción`}</p>}
         <div ref={action} className={e.action}>
-          <p className={e.price}>{chosen ? formatMoney(chosen.price, chosen.currency) : price}</p>
+          <p className={e.price} aria-live="polite">{chosen ? formatMoney(chosen.price, chosen.currency) : price}</p>
           {button()}
         </div>
       </div>

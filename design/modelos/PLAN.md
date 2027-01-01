@@ -194,10 +194,11 @@ Desvíos:
 - Logo, portada, título y mensaje siguen en tarjetas separadas, como en Fogón y Colección.
 - «A dónde lleva» aparece cuando el enlace del aviso tiene texto.
 - Las flechas, «Ver todo» y los precios no se dibujan en la vista previa.
+- En la vista previa de celular, «Usar Escaparate» va arriba y la tienda después de las tarjetas, igual que en Fogón y Colección.
 
 Las vistas previas usan `images/d22xaZ.jpeg` y `images/BQwTj.jpeg`. Si la portada cambia, hay que volver a exportarlas.
 
-`design-validator`: sin correr.
+`design-validator` (2026-12-31, código de la tienda y del panel): APROBADO CON OBSERVACIONES. Corregido después y sin volver a pasarlo: foco del botón del pedido y de los videos, barra entre 900 y 1279 px, bordes alineados, pestañas en varias líneas, tamaños de letra, visto en el color elegido y aviso del cambio de precio.
 
 ## Reglas propuestas
 
