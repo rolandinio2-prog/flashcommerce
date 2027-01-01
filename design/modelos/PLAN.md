@@ -120,6 +120,46 @@ Paso a código (2026-12-31): `category-bar.tsx`, usada por `store-coleccion.tsx`
 - Desvío: una palabra larga («Electrodomésticos») no se parte con guion, porque no todos los navegadores saben dividir en español. La casilla crece hasta 260 px en computadora y 220 px en celular.
 - Desvío: el desvanecido es una máscara sobre la barra, no una capa `blanco` encima.
 
+## Escaparate (idea aprobada por el usuario, 2026-12-31; las demás pantallas esperan su aprobación)
+
+Pedido del usuario: otro modelo a partir de livelarq.com/es, la misma referencia de Colección. Toma lo que Colección dejó fuera. No usa ninguna foto, texto, letra ni marca de LARQ.
+
+- **Idea:** la vitrina. Una sola fila de productos sobre el color suave de la tienda; las pestañas cambian lo que se ve. «Ver todo» abre esa misma vitrina como lista completa: no hay un segundo catálogo más abajo.
+- **Orden:** franja de aviso, portada de lado a lado, vitrina con pestañas, cinta de frases y videos de productos. En celular, además, una barra fija abajo.
+- **Cambio frente a la referencia:** fondo liso con el color suave de la tienda en vez del degradado. Sin reseñas ni precio tachado: FastPay no tiene esos datos.
+- **Cinta de frases:** se mueve despacio, se puede pausar y queda quieta con `prefers-reduced-motion`.
+- **Datos que ya existen:** portada, categorías, colores, tallas y videos de productos. **Datos nuevos:** texto y destino del aviso, productos de «Nuevo», frases de la cinta y título de la vitrina.
+- «Videos» (sección y botón de abajo) solo aparece si la tienda tiene videos publicados. El cuadro de cada video es su `posterUrl`, que la API ya entrega.
+- `marca-cosmetica` y `marca-cosmetica-suave` son de una tienda inventada, Pitahaya. No son tokens de FastPay. En código, el tono suave sale del color de la tienda y hay que comprobar su contraste.
+- Las fotos son de Unsplash y solo sirven de ejemplo: hay que cambiarlas antes de pasarlo a código.
+
+| Página | Pantalla | Nodo |
+|---|---|---|
+| Modelo Escaparate | `Escaparate, cosmética en computadora` (1440) | d22xaZ |
+| Modelo Escaparate | `Escaparate, cosmética en celular` (390) | BQwTj |
+| Modelo Escaparate | `Escaparate, «Ver todo» en computadora` (1440) | XZiYQ |
+| Modelo Escaparate | `Escaparate, «Ver todo» en celular` (390) | selPl |
+| Modelo Escaparate | `Escaparate, estados de la tarjeta (fragmento)` | i7D5Wa |
+| Modelo Escaparate | `Escaparate, con pocas fotos y sin videos, computadora` (1440) | hX9Fv |
+| Modelo Escaparate | `Escaparate, con pocas fotos y sin videos, celular` (390) | EARs5 |
+| Modelo Escaparate | `Vista previa de Escaparate, computadora` (1440) | KIH48 |
+| Modelo Escaparate | `Vista previa de Escaparate, celular` (390) | NAvMB |
+| Modelo Escaparate | `Personaliza tu tienda, Escaparate, computadora` (1440) | DH9B5 |
+| Modelo Escaparate | `Personaliza tu tienda, Escaparate, celular` (390) | GFSvT |
+
+Reglas de las pantallas nuevas:
+
+- «Ver todo» suma la pestaña «Todo» y cambia a «Ver menos». Las pestañas siguen filtrando la lista.
+- La primera opción con stock viene elegida, así «+» siempre agrega algo. Con más tonos de los que entran, «+3» abre la ficha del producto.
+- Sin foto de portada, la portada es más baja y usa el color de la tienda. Un producto sin foto muestra un recuadro gris con un ícono.
+- Sin aviso, frases o videos, esa parte no aparece. Con una sola categoría no hay pestañas.
+- El botón de la portada siempre dice «Ver la vitrina»: no es un campo.
+- En celular, el aviso pasa a dos líneas si no entra.
+
+Las vistas previas usan `images/d22xaZ.jpeg` y `images/BQwTj.jpeg`. Si la portada cambia, hay que volver a exportarlas.
+
+`design-validator`: sin correr.
+
 ## Reglas propuestas
 
 - El dueño entra directo a los modelos de su rubro y puede mirar los demás.
