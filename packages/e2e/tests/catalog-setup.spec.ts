@@ -516,6 +516,87 @@ test('store models: Escaparate shows one showcase with tabs, tones and sizes on 
   });
 });
 
+/** Escaparate for the owner (design/modelos/PLAN.md): sees it with the store's data, chooses it, fills it and publishes. */
+test('store models: the owner previews Escaparate, fills its cards and publishes it', async ({ page, context, request }) => {
+  await withOperator(async ({ email, password, db }) => {
+    const platform = await platformLogin(request, email, password);
+    const { code, admin, token } = await newBusiness(request, platform);
+    await db.query("update public.tenants set business_category='ROPA' where code=$1", [code]);
+    const cfg = (path: string) => api(`/ops/branch-configuration${path}`);
+    const store = async () => ((await (await request.get(api(`/catalog?tenant=${code}&branch=CENTRAL`))).json()) as { tenant: Record<string, unknown> }).tenant;
+    const ids: string[] = [];
+    for (const [i, name] of ['Labios', 'Cabello'].entries()) {
+      const { id: categoryId } = (await (await request.post(cfg('/categories'), { headers: admin, data: { name } })).json()) as { id: string };
+      const r = await request.post(cfg('/products'), { headers: admin, data: { requestId: randomUUID(), name: `Producto de ${name}`, description: '', categoryId, price: '55.00', available: true, presentations: [], reason: 'Alta del catálogo' } });
+      expect(r.status(), await r.text()).toBe(201);
+      const { id } = (await r.json()) as { id: string };
+      ids.push(id, categoryId);
+      if (i) continue;
+      const image = (await (await request.post(cfg('/images'), { headers: { ...admin, 'Content-Type': 'image/png' }, data: png([200, 30, 90]) })).json()) as { id: string };
+      expect((await request.patch(cfg(`/products/${id}/image`), { headers: admin, data: { imageId: image.id } })).status()).toBe(200);
+    }
+    const [lipstick, , shampoo, hair] = ids;
+    await context.addCookies([{ name: STAFF_SESSION_COOKIE, value: token, url: env.baseUrl, httpOnly: true, sameSite: 'Lax' }]);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const noSideScroll = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+
+    await page.goto('/admin?section=store');
+    await page.getByRole('button', { name: 'Cambiar modelo' }).click({ timeout: 20_000 });
+    await page.getByRole('radio', { name: /^Escaparate/ }).check();
+    await page.getByRole('button', { name: 'Ver con mi tienda' }).click();
+    await expect(page.getByRole('heading', { name: 'Modelo Escaparate' })).toBeFocused();
+    await page.getByRole('button', { name: 'Morado' }).click();
+    await expect(page.getByRole('button', { name: 'Morado' })).toHaveAttribute('aria-pressed', 'true');
+    for (const width of [1440, 390, 360]) { await page.setViewportSize({ width, height: 900 }); await noSideScroll(); }
+    await page.getByRole('button', { name: 'Celular' }).click();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.getByRole('button', { name: 'Usar Escaparate' }).click();
+    await expect(page.getByText('Elegiste Escaparate')).toBeVisible();
+
+    // The product with a photo is already there; the line, a second product and two phrases are written here.
+    const card = (name: string) => page.getByRole('region', { name, exact: true });
+    await expect(card('Vitrina').getByRole('listitem')).toHaveText([/Producto de Labios/]);
+    await card('Vitrina').getByLabel('Agregar otro producto').selectOption(shampoo);
+    await expect(card('Vitrina').getByRole('listitem')).toHaveCount(2);
+    const write = async (field: ReturnType<typeof page.getByLabel>, value: string) => {
+      const saved = page.waitForResponse((r) => r.url().includes('/store-design/draft') && r.request().method() === 'PATCH');
+      await field.fill(value);
+      await field.blur();
+      expect((await saved).status()).toBe(200);
+    };
+    const notice = card('Franja de aviso');
+    await write(notice.getByLabel('Texto', { exact: true }), 'Llegó la línea para el cabello');
+    await expect(notice.getByLabel('A dónde lleva')).toHaveCount(0);
+    await write(notice.getByLabel('Texto del enlace'), 'Ver la línea');
+    await notice.getByLabel('A dónde lleva').selectOption(hair);
+    await expect(notice.getByLabel('A dónde lleva')).toHaveValue(hair);
+    const phrases = card('Cinta de frases');
+    await write(phrases.getByLabel('Frase 1'), 'Hecho en Santa Cruz');
+    await phrases.getByRole('button', { name: 'Agregar otra frase' }).click();
+    await write(phrases.getByLabel('Frase 2'), 'Cusi y cacao');
+    await write(card('Videos de tus productos').getByLabel('Título de los videos'), 'Así se usa');
+    await expect(card('Videos de tus productos').getByRole('link', { name: 'Ir a Videos' })).toHaveAttribute('href', '/ops?tab=VIDEOS');
+    for (const width of [1440, 1024, 390, 360]) { await page.setViewportSize({ width, height: 900 }); await noSideScroll(); }
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    expect(await store()).toMatchObject({ storeLayout: 'VITRINA', showcase: null });
+    await page.getByRole('button', { name: 'Publicar cambios' }).first().click();
+    await expect(page.getByText('Listo, tu tienda ya muestra los cambios.')).toBeVisible({ timeout: 15_000 });
+    const published = await store();
+    expect(published).toMatchObject({ storeLayout: 'ESCAPARATE', brandColor: '#7B2D8E', showcase: {
+      picks: [lipstick, shampoo], phrases: ['Hecho en Santa Cruz', 'Cusi y cacao'], videosTitle: 'Así se usa', notice: { text: 'Llegó la línea para el cabello', link: 'Ver la línea', categoryId: hair },
+    } });
+    expect(JSON.stringify(published)).not.toContain('/models/');
+
+    // Emptying a phrase takes it out.
+    await write(phrases.getByLabel('Frase 1'), '');
+    await expect(phrases.getByLabel('Frase 1')).toHaveValue('Cusi y cacao');
+    await expect(phrases.getByLabel('Frase 2')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+});
+
 /** Colección (design/modelos/PLAN.md): colour and size are chosen on the card, and only publishing changes the store. */
 test('store models: a clothing store chooses Colección and buyers pick colour and size on the card', async ({ page, context, request }) => {
   await withOperator(async ({ email, password, db }) => {

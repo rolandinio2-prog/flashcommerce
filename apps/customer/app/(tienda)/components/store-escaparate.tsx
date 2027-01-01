@@ -43,7 +43,7 @@ const VIDEOS_ID = "escaparate-videos";
 /** A row of cards ends with «Ver los N»; the open list grows by this many. */
 const PAGE = 12;
 /** More videos than these are in the videos page. */
-const VIDEOS = 8;
+const VIDEOS = 4;
 
 /** The store's videos. Without them, or if they fail to load, the store simply has no videos section. */
 export function useStoreVideos(enabled: boolean, tenant: string, branch: string) {

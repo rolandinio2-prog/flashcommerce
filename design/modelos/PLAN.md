@@ -179,7 +179,21 @@ Desvíos:
 - Hay una flecha para volver cuando la fila ya se movió.
 - Si la sucursal está cerrada, una franja bajo la barra dice «No recibe pedidos por ahora».
 - Con el pedido vacío, el último botón de la barra de celular dice «Mi pedido», sin color.
-- Con más de 8 videos hay un enlace a la página de videos.
+- Con más de 4 videos hay un enlace a la página de videos.
+
+Paso a código, parte 3 de 3, lo que ve el dueño (2026-12-31):
+
+- `EscaparatePreview` y `EscaparateCards` en `admin-store-models.tsx`. Al elegir Escaparate, el borrador empieza con hasta 4 productos que ya tengan foto.
+- Las fotos de ejemplo son las mismas de Colección (`public/models/coleccion`), propias y sin marcas. Ninguna foto de Unsplash pasó al código.
+- Los videos de la vista previa son los del negocio. Si no tiene, van cuadros con la etiqueta «Ejemplo».
+
+Desvíos:
+
+- El texto dice «Mostramos los 4 primeros» y no «los 4 más recientes»: el orden se cambia en Videos.
+- En la vista previa del modelo no está «Otro» color: se elige después, en «Color de tu marca».
+- Logo, portada, título y mensaje siguen en tarjetas separadas, como en Fogón y Colección.
+- «A dónde lleva» aparece cuando el enlace del aviso tiene texto.
+- Las flechas, «Ver todo» y los precios no se dibujan en la vista previa.
 
 Las vistas previas usan `images/d22xaZ.jpeg` y `images/BQwTj.jpeg`. Si la portada cambia, hay que volver a exportarlas.
 

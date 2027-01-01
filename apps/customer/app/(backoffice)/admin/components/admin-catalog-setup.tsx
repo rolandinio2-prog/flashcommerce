@@ -130,13 +130,14 @@ export function FileButton({ label, describe, className, disabled, icon, onUploa
 export const STORE_LAYOUTS: { value: StoreLayoutValue; name: string; detail: string }[] = [
   { value: "FOGON", name: "Fogón", detail: "Del fuego a tu plato, con tu historia. Para parrillas y platos fuertes." },
   { value: "COLECCION", name: "Colección", detail: "Tus productos se eligen en la misma tarjeta, con categorías con foto y una pieza destacada. Para cualquier negocio." },
+  { value: "ESCAPARATE", name: "Escaparate", detail: "Vitrina con pestañas, frases en movimiento y videos de tus productos. Para cualquier negocio." },
   { value: "VITRINA", name: "Vitrina", detail: "Portada oscura con tu producto estrella y fotos grandes." },
   { value: "MOSTRADOR", name: "Mostrador", detail: "Foto a todo el ancho, menú en lista y el pedido siempre a la vista." },
   { value: "LIBRETA", name: "Libreta", detail: "Categorías a la izquierda, tarjetas de productos y el pedido a la derecha." },
   { value: "TARJETAS", name: "Tarjetas", detail: "Portada clara y tarjetas con fotos, tallas y colores. También cambia tu tienda en el celular." },
 ];
 
-export function Preview({ value }: { value: Exclude<StoreLayoutValue, "FOGON" | "COLECCION"> }) {
+export function Preview({ value }: { value: Exclude<StoreLayoutValue, "FOGON" | "COLECCION" | "ESCAPARATE"> }) {
   if (value === "VITRINA") return (
     <span className={s.preview} aria-hidden="true"><span className={s.pDark} /><span className={s.previewRow}><span className={s.pb} /><span className={s.pThin} /><span className={s.pThin} /></span></span>
   );
