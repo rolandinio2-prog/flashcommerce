@@ -3,8 +3,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 import type { CategoryEntry, HouseDish, StoreDesign, StoreDesignChange, StoreLayoutValue } from "../../../../lib/flash-api";
+import type { OpsVideo } from "../../../../lib/videos-api";
 import { FileButton, Preview, STORE_LAYOUTS } from "./admin-catalog-setup";
-import { CardHead } from "./admin-store-design";
+import { CardHead, Icon, SWATCHES } from "./admin-store-design";
 import s from "./admin.module.css";
 import t from "./admin-store-design.module.css";
 import m from "./admin-store-models.module.css";
@@ -13,32 +14,34 @@ import m from "./admin-store-models.module.css";
  * Store models (design/modelos/fastpay-modelos.pen): choosing one (Fd5w9), Fogón with this store's data
  * (Zsl1X, QTGXu, dkl6v) and what Fogón adds to «Personaliza tu tienda» (W92ti, b7cPVr).
  * Colección does the same with h4k5L, nInue (its preview) and x7rvi, C1F593 (its cards).
+ * Escaparate, with KIH48, NAvMB (its preview) and DH9B5, GFSvT (its cards).
  * The sample photos exist only in these previews: nothing here sends them to the store.
  */
 
 const MAX_DISHES = 3;
 const MAX_PICKS = 8;
 const MAX_ENTRIES = 3;
-type Props = { design: StoreDesign; brand: string };
+/** `videos`: the published ones, or null while they are not known. Only Escaparate shows them. */
+type Props = { design: StoreDesign; brand: string; videos?: OpsVideo[] | null };
 /** The models that draw this store's own data before choosing them. */
-export type PreviewedModel = "FOGON" | "COLECCION";
-const isPreviewed = (value: StoreLayoutValue): value is PreviewedModel => value === "FOGON" || value === "COLECCION";
+export type PreviewedModel = "FOGON" | "COLECCION" | "ESCAPARATE";
+export const isPreviewed = (value: StoreLayoutValue): value is PreviewedModel => value === "FOGON" || value === "COLECCION" || value === "ESCAPARATE";
 
 export function StorePreview({ model, ...props }: Props & { model: PreviewedModel; phone?: boolean }) {
-  return model === "FOGON" ? <FogonPreview {...props} /> : <ColeccionPreview {...props} />;
+  return model === "FOGON" ? <FogonPreview {...props} /> : model === "ESCAPARATE" ? <EscaparatePreview {...props} /> : <ColeccionPreview {...props} />;
 }
 
-export function ModelThumb({ value, design, brand }: Props & { value: StoreLayoutValue }) {
-  return <span className={m.thumb} aria-hidden="true">{isPreviewed(value) ? <StorePreview model={value} design={design} brand={brand} /> : <Preview value={value} />}</span>;
+export function ModelThumb({ value, design, brand, videos }: Props & { value: StoreLayoutValue }) {
+  return <span className={m.thumb} aria-hidden="true">{isPreviewed(value) ? <StorePreview model={value} design={design} videos={videos} brand={brand} /> : <Preview value={value} />}</span>;
 }
 
 /** One photo of the preview: the store's own or, while it is missing, a labelled sample. */
-function Photo({ src, sample, className }: { src: string | null; sample: string; className?: string }) {
+function Photo({ src, sample, label = "Foto de ejemplo", className }: { src: string | null; sample: string; label?: string; className?: string }) {
   return (
     <span className={`${m.photo} ${className ?? ""}`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- served by the API or a small local sample */}
       <img src={src ?? `/models/${sample}`} alt="" loading="lazy" />
-      {!src && <span className={m.sample}>Foto de ejemplo</span>}
+      {!src && <span className={m.sample}>{label}</span>}
     </span>
   );
 }
@@ -135,6 +138,70 @@ export function ColeccionPreview({ design, brand, phone = false }: Props & { pho
   );
 }
 
+/** Escaparate (KIH48, NAvMB). Its samples are the same photos as Colección's, without brands. */
+export function EscaparatePreview({ design, brand, videos, phone = false }: Props & { phone?: boolean }) {
+  const d = design.draft;
+  const words = design.showcaseWords;
+  const sample = (i: number) => `coleccion/${words.samples}-${(i % 4) + 1}.webp`;
+  const count = phone ? 2 : 5;
+  const picked = d.picks.flatMap((id) => design.dishes.find((x) => x.id === id) ?? []);
+  const own = picked.length ? picked : [...design.dishes].sort((a, b) => Number(Boolean(b.imageUrl)) - Number(Boolean(a.imageUrl)));
+  const products = own.length ? own.slice(0, count) : [1, 2, 3, 4, 5].slice(0, count).map((n) => ({ id: `${n}`, name: `Producto ${n}`, imageUrl: null, colors: [], sizes: [] }));
+  const tabs = design.categories.length > 1 ? [...(picked.length ? [words.picksTab] : ["Todo"]), ...design.categories.slice(0, 5).map((g) => g.name)] : [];
+  const clips = videos?.length
+    ? videos.slice(0, 4).map((v) => ({ id: v.id, name: v.productName, photo: v.playback?.posterUrl ?? design.dishes.find((x) => x.id === v.productId)?.imageUrl ?? null, own: true }))
+    : products.slice(0, 4).map((x) => ({ id: x.id, name: x.name, photo: null, own: false }));
+  const plus = <span className={`${m.button} ${m.plus}`}>+</span>;
+  return (
+    <div className={`${m.stage} ${phone ? m.phone : ""}`} aria-hidden="true">
+      <div className={`${m.store} ${m.showcase}`} style={{ ["--marca" as string]: brand }}>
+        {d.noticeText && <p className={m.notice}>{d.noticeText}{d.noticeLink && <strong>{d.noticeLink}</strong>}</p>}
+        <p className={m.topbar}>{design.businessName}</p>
+        <div className={m.cover}>
+          <Photo src={d.coverUrl} sample={words.samples === "comida" ? "fogon/portada.webp" : `coleccion/${words.samples}-portada.webp`} className={m.coverPhoto} />
+          <div className={m.coverText}>
+            <p className={m.title}>{d.coverTitle ?? design.businessName}</p>
+            {d.welcomeMessage && <p className={m.text}>{d.welcomeMessage}</p>}
+            <span className={m.button}>{words.browse}</span>
+          </div>
+        </div>
+        <div className={m.tint}>
+          <div className={m.showHead}>
+            <p className={m.showTitle}>{d.showcaseTitle ?? words.title}</p>
+            {tabs.length > 0 && <p className={m.showTabs}>{tabs.map((name, i) => <span key={name + i}>{name}</span>)}</p>}
+          </div>
+          <div className={m.showRow}>
+            {products.map((x, i) => (
+              <div key={x.id} className={m.product}>
+                <Photo src={x.imageUrl} sample={sample(i)} label="Ejemplo" />
+                <p>{x.name}</p>
+                {x.colors.length > 1 && <span className={m.dots}>{x.colors.slice(0, 5).map((hex) => <i key={hex} style={{ background: hex }} />)}</span>}
+                {x.sizes.length > 1 && <span className={m.chips}>{x.sizes.slice(0, 3).map((size) => <i key={size}>{size}</i>)}</span>}
+                {plus}
+              </div>
+            ))}
+          </div>
+          {d.phrases.length > 0 && <p className={m.tape}>{[...d.phrases, ...d.phrases, ...d.phrases].map((x, i) => <span key={i}>{x}</span>)}</p>}
+        </div>
+        <p className={m.heading}>{d.videosTitle ?? words.videosTitle}</p>
+        <div className={m.clips}>
+          {clips.map((v, i) => (
+            <div key={v.id}>
+              <span className={`${m.photo} ${m.clip}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- served by the API or a small local sample */}
+                {(v.photo || !v.own) && <img src={v.photo ?? `/models/${sample(i + 1)}`} alt="" loading="lazy" />}
+                {!v.own && <span className={m.sample}>Ejemplo</span>}
+                <span className={m.play}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round"><path d="M6 3l14 9-14 9z" /></svg></span>
+              </span>
+              <p>{v.name}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Head({ title, detail, onBack, children }: { title: string; detail: string; onBack: () => void; children?: React.ReactNode }) {
   // The button that opened this view is gone: the title takes the focus, so the new view is announced.
   const heading = useRef<HTMLHeadingElement>(null);
@@ -156,7 +223,7 @@ function Head({ title, detail, onBack, children }: { title: string; detail: stri
 type PickProps = Props & { busy: boolean; error: string | null; onBack: () => void };
 
 /** The finished models the server offers this business (`design.models`). */
-export function ModelPicker({ design, brand, busy, error, onBack, onUse, onPreview }: PickProps & { onUse: (value: StoreLayoutValue) => void; onPreview: (value: PreviewedModel) => void }) {
+export function ModelPicker({ design, brand, videos, busy, error, onBack, onUse, onPreview }: PickProps & { onUse: (value: StoreLayoutValue) => void; onPreview: (value: PreviewedModel) => void }) {
   const models = design.models.flatMap((v) => STORE_LAYOUTS.find((l) => l.value === v) ?? []);
   const inUse = design.draft.storeLayout;
   // Vitrina is what every store starts with: only then the first proposal comes picked.
@@ -170,7 +237,7 @@ export function ModelPicker({ design, brand, busy, error, onBack, onUse, onPrevi
         {models.map((l) => (
           <div key={l.value} className={`${m.option} ${picked === l.value ? m.picked : ""}`}>
             <label className={m.choice}>
-              <ModelThumb value={l.value} design={design} brand={brand} />
+              <ModelThumb value={l.value} design={design} videos={videos} brand={brand} />
               <span className={m.optionName}>{l.name}{inUse === l.value && <span className={`${s.chip} ${m.inUse}`}>En uso</span>}
                 <span className={m.radio}>{picked === l.value && <span aria-hidden="true">Elegido</span>}<input type="radio" name="store-model" value={l.value} checked={picked === l.value} onChange={() => setPicked(l.value)} /></span>
               </span>
@@ -190,12 +257,17 @@ export function ModelPicker({ design, brand, busy, error, onBack, onUse, onPrevi
   );
 }
 
-export function ModelPreview({ model, design, brand, busy, error, onBack, onUse }: PickProps & { model: PreviewedModel; onUse: () => void }) {
+export function ModelPreview({ model, design, brand, videos, busy, error, onBack, onUse, onColor }: PickProps & { model: PreviewedModel; onUse: () => void; onColor: (color: string) => void }) {
   const [phone, setPhone] = useState(false);
   const d = design.draft;
   const { name } = STORE_LAYOUTS.find((l) => l.value === model)!;
   const photos = design.dishes.some((x) => x.imageUrl);
-  const checks: [boolean, string][] = model === "COLECCION" ? [
+  const escaparate = model === "ESCAPARATE";
+  const checks: [boolean, string][] = escaparate ? [
+    [Boolean(d.coverUrl), d.coverUrl ? "Portada: usamos la tuya" : "Te falta la foto de portada. Sin ella, va el color de tu marca"],
+    [photos, photos ? `Productos: usamos sus fotos, colores y ${design.showcaseWords.size === "Talla" ? "tallas" : "tamaños"}` : "Te faltan las fotos de tus productos"],
+    ...(videos ? [[videos.length > 0, videos.length ? "Videos: usamos los tuyos" : "Videos: todavía no tienes. Sin videos, esa parte no aparece"] as [boolean, string]] : []),
+  ] : model === "COLECCION" ? [
     [Boolean(d.coverUrl), d.coverUrl ? "Portada: usamos la tuya" : "Te falta la foto de portada. Sin ella, va el color de tu marca"],
     [photos, photos ? `Productos: usamos sus fotos, colores y ${design.words.size === "Talla" ? "tallas" : "tamaños"}` : "Te faltan las fotos de tus productos"],
     [Boolean(d.pieceImageUrl), d.pieceImageUrl ? "Pieza destacada: usamos tu foto" : "Te falta la foto de tu pieza destacada, si quieres mostrarla"],
@@ -216,13 +288,26 @@ export function ModelPreview({ model, design, brand, busy, error, onBack, onUse 
       </Head>
       {error && <p role="alert" className={`${s.notice} ${s.bad}`}>{error}</p>}
       <div className={m.previewColumns}>
+        <div className={m.side}>
+        {escaparate && (
+          <section className={t.card} aria-labelledby="model-color">
+            <h3 id="model-color" className={t.cardTitle}>Color de tu marca</h3>
+            <div className={t.swatches} role="group" aria-labelledby="model-color">
+              {SWATCHES.map(([color, label]) => (
+                <button key={color} type="button" className={t.swatch} style={{ background: color }} aria-pressed={d.brandColor === color} aria-label={label} title={color} disabled={busy} onClick={() => onColor(color)}>{d.brandColor === color && <Icon name="tick" size={20} />}</button>
+              ))}
+            </div>
+            <p className={t.help}>Se usa en los botones y, más claro, en el fondo de la vitrina. Después puedes poner otro.</p>
+          </section>
+        )}
         <section className={t.card} aria-labelledby="model-photos">
-          <h3 id="model-photos" className={t.cardTitle}>Tus fotos</h3>
+          <h3 id="model-photos" className={t.cardTitle}>{escaparate ? "Tus fotos y videos" : "Tus fotos"}</h3>
           <ul className={m.checks}>{checks.map(([ok, label]) => <li key={label} className={ok ? m.ok : undefined}>{label}</li>)}</ul>
-          <p className={t.help}>Las que faltan se ven con fotos de ejemplo, que no se publican. Súbelas después de elegir el modelo.</p>
-          <p className={t.help}>{model === "FOGON" ? "Un plato con una sola foto la muestra más ancha. Sin foto, va en la carta." : "Una categoría sin foto usa la de su primer producto."}</p>
+          <p className={t.help}>{escaparate ? "Lo que falta se ve con un ejemplo, que no se publica. Súbelo después de elegir el modelo." : "Las que faltan se ven con fotos de ejemplo, que no se publican. Súbelas después de elegir el modelo."}</p>
+          <p className={t.help}>{model === "FOGON" ? "Un plato con una sola foto la muestra más ancha. Sin foto, va en la carta." : escaparate ? "La vitrina usa tus productos y tus categorías." : "Una categoría sin foto usa la de su primer producto."}</p>
         </section>
-        <StorePreview model={model} design={design} brand={brand} phone={phone} />
+        </div>
+        <StorePreview model={model} design={design} videos={videos} brand={brand} phone={phone} />
       </div>
     </div>
   );
@@ -277,7 +362,6 @@ export function ColeccionCards({ design, busy, save, onError }: CardsProps) {
   const { words } = design;
   const entries: CategoryEntry[] = d.entries.map(({ categoryId, imageId, phrase }) => ({ categoryId, imageId, phrase }));
   const setEntry = (categoryId: string, value: Partial<CategoryEntry>) => save({ entries: entries.map((e) => (e.categoryId === categoryId ? { ...e, ...value } : e)) });
-  const freeProducts = design.dishes.filter((x) => !d.picks.includes(x.id));
   const freeCategories = design.categories.filter((x) => !entries.some((e) => e.categoryId === x.id));
   return (
     <>
@@ -286,23 +370,7 @@ export function ColeccionCards({ design, busy, save, onError }: CardsProps) {
       <section className={t.card} aria-labelledby="picks-title">
         <CardHead id="picks-title" title="Productos para elegir" help={`Elige hasta ${MAX_PICKS}. Sus fotos, colores y ${words.size === "Talla" ? "tallas" : "tamaños"} salen de Productos.`} design={design} card="picks" />
         <TextField key={`pt:${d.picksTitle}`} label="Título de la sección" value={d.picksTitle} max={60} placeholder={words.picksTitle} onSave={(v) => void save({ picksTitle: v })} />
-        {d.picks.length > 0 && <ul className={m.pickList}>
-          {d.picks.map((id) => {
-            const product = design.dishes.find((x) => x.id === id);
-            const name = product?.name ?? "Producto que ya no está en tu tienda";
-            return (
-              <li key={id}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- served by the API */}
-                {product?.imageUrl ? <img src={product.imageUrl} alt="" /> : <span className={m.empty} aria-hidden="true" />}
-                <p className={s.itemName}>{name}</p>
-                <button type="button" className={t.btnLink} disabled={busy} aria-label={`Quitar ${name}`} onClick={() => void save({ picks: d.picks.filter((x) => x !== id) })}>Quitar</button>
-              </li>
-            );
-          })}
-        </ul>}
-        {!design.dishes.length ? <p className={t.help}>Agrega primero tus productos.</p>
-          : d.picks.length >= MAX_PICKS ? <p className={t.help}>Ya elegiste {MAX_PICKS} productos. Quita uno para poner otro.</p>
-          : freeProducts.length > 0 && <AddOne label={d.picks.length ? "Agregar otro producto" : "Agregar un producto"} choose="Elige un producto" options={freeProducts} busy={busy} onAdd={(id) => void save({ picks: [...d.picks, id] })} />}
+        <PicksList design={design} busy={busy} save={save} />
       </section>
 
       <section className={t.card} aria-labelledby="entries-title">
@@ -347,6 +415,87 @@ export function ColeccionCards({ design, busy, save, onError }: CardsProps) {
         <TextField key={`cT:${d.pieceTitle}`} label="Título de la pieza" value={d.pieceTitle} max={80} placeholder="Qué quieres destacar" onSave={(v) => void save({ pieceTitle: v })} />
         <TextField key={`cx:${d.pieceText}`} label="Texto" value={d.pieceText} max={400} rows={4} placeholder="Qué la hace especial" onSave={(v) => void save({ pieceText: v })} />
         {!d.whatsapp && <p className={t.help}>Agrega tu WhatsApp en «Horarios y contacto» para que aparezca el botón.</p>}
+      </section>
+    </>
+  );
+}
+
+/** The products of a list of the draft, up to `MAX_PICKS`: Colección and Escaparate share the same list. */
+function PicksList({ design, busy, save }: Pick<CardsProps, "design" | "busy" | "save">) {
+  const { picks } = design.draft;
+  const free = design.dishes.filter((x) => !picks.includes(x.id));
+  return (
+    <>
+      {picks.length > 0 && <ul className={m.pickList}>
+        {picks.map((id) => {
+          const product = design.dishes.find((x) => x.id === id);
+          const name = product?.name ?? "Producto que ya no está en tu tienda";
+          return (
+            <li key={id}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- served by the API */}
+              {product?.imageUrl ? <img src={product.imageUrl} alt="" /> : <span className={m.empty} aria-hidden="true" />}
+              <p className={s.itemName}>{name}</p>
+              <button type="button" className={t.btnLink} disabled={busy} aria-label={`Quitar ${name}`} onClick={() => void save({ picks: picks.filter((x) => x !== id) })}>Quitar</button>
+            </li>
+          );
+        })}
+      </ul>}
+      {!design.dishes.length ? <p className={t.help}>Agrega primero tus productos.</p>
+        : picks.length >= MAX_PICKS ? <p className={t.help}>Ya elegiste {MAX_PICKS} productos. Quita uno para poner otro.</p>
+        : free.length > 0 && <AddOne label={picks.length ? "Agregar otro producto" : "Agregar un producto"} choose="Elige un producto" options={free} busy={busy} onAdd={(id) => void save({ picks: [...picks, id] })} />}
+    </>
+  );
+}
+
+const MAX_PHRASES = 4;
+
+/** What Escaparate adds to «Personaliza tu tienda» (DH9B5, GFSvT). */
+export function EscaparateCards({ design, videos, busy, save }: Omit<CardsProps, "onError"> & { videos: OpsVideo[] | null }) {
+  const d = design.draft;
+  const words = design.showcaseWords;
+  // One more field than the saved phrases, only after asking for it.
+  const [adding, setAdding] = useState(false);
+  const fields = [...d.phrases, ...(adding || !d.phrases.length ? [""] : [])].slice(0, MAX_PHRASES);
+  const destination = useId();
+  return (
+    <>
+      <section className={t.card} aria-labelledby="notice-title">
+        <CardHead id="notice-title" title="Franja de aviso" help="Una línea arriba de tu tienda. Sin texto, no aparece." design={design} card="notice" />
+        <TextField key={`nt:${d.noticeText}`} label="Texto" value={d.noticeText} max={80} placeholder="Llegó lo nuevo de la temporada" onSave={(v) => void save({ noticeText: v })} />
+        <TextField key={`nl:${d.noticeLink}`} label="Texto del enlace" value={d.noticeLink} max={30} placeholder="Ver lo nuevo" onSave={(v) => void save({ noticeLink: v })} />
+        {d.noticeLink && (
+          <div className={t.labelled}>
+            <label htmlFor={destination} className={t.label}>A dónde lleva</label>
+            <select id={destination} className={t.field} disabled={busy} value={d.noticeCategoryId ?? ""} onChange={(e) => void save({ noticeCategoryId: e.target.value || null })}>
+              <option value="">{words.title}</option>
+              {design.categories.map((g) => <option key={g.id} value={g.id}>Categoría {g.name}</option>)}
+            </select>
+          </div>
+        )}
+      </section>
+
+      <CoverTitleCard design={design} save={save} placeholder="Lo nuevo de tu tienda" />
+
+      <section className={t.card} aria-labelledby="showcase-title">
+        <CardHead id="showcase-title" title="Vitrina" help={`Elige hasta ${MAX_PICKS} para la pestaña «${words.picksTab}». Las otras pestañas son tus categorías.`} design={design} card="showcase" />
+        <TextField key={`sc:${d.showcaseTitle}`} label="Título de la sección" value={d.showcaseTitle} max={60} placeholder={words.title} onSave={(v) => void save({ showcaseTitle: v })} />
+        <PicksList design={design} busy={busy} save={save} />
+      </section>
+
+      <section className={t.card} aria-labelledby="phrases-title">
+        <CardHead id="phrases-title" title="Cinta de frases" help={`Hasta ${MAX_PHRASES} frases cortas. Sin frases, no aparece. Para quitar una, bórrala.`} design={design} card="phrases" />
+        {fields.map((phrase, i) => (
+          <TextField key={`${i}:${phrase}:${d.phrases.length}`} label={`Frase ${i + 1}`} value={phrase || null} max={40} placeholder="Hecho en Bolivia"
+            onSave={(v) => { const next = [...d.phrases]; next[i] = v.trim(); void save({ phrases: next.filter(Boolean) }).then((ok) => { if (ok && i === d.phrases.length) setAdding(false); }); }} />
+        ))}
+        {d.phrases.length > 0 && d.phrases.length < MAX_PHRASES && !adding && <div className={s.row}><button type="button" className={t.btnSoft} disabled={busy} onClick={() => setAdding(true)}>Agregar otra frase</button></div>}
+      </section>
+
+      <section className={t.card} aria-labelledby="videos-title">
+        <CardHead id="videos-title" title="Videos de tus productos" help="Salen de Videos. Mostramos los 4 primeros. Si no tienes, esta parte no aparece." design={design} card="videos" />
+        <TextField key={`vt:${d.videosTitle}`} label="Título de los videos" value={d.videosTitle} max={60} placeholder={words.videosTitle} onSave={(v) => void save({ videosTitle: v })} />
+        {videos && <p className={t.detail}>{videos.length ? `Tienes ${videos.length} ${videos.length === 1 ? "video publicado" : "videos publicados"}.` : "Todavía no tienes videos publicados."}</p>}
+        <div className={s.row}><a className={t.btnSoft} href="/ops?tab=VIDEOS">Ir a Videos</a></div>
       </section>
     </>
   );

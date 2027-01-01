@@ -219,7 +219,7 @@ export function useCart({ catalog, draftRestoring, orderBusy, findCatalogProduct
         const token = await ensureCartToken();
         try { await addCartItem(token, product.id, 1, rice); }
         catch (error) {
-          const left = catalog.tenant.storeLayout === 'COLECCION' ? unitsLeft(error) : null;
+          const left = catalog.tenant.storeLayout === 'COLECCION' || catalog.tenant.storeLayout === 'ESCAPARATE' ? unitsLeft(error) : null;
           if (left === null) throw error;
           // The API refused it because of the stock: nothing changed, so the order is still certain.
           setStockLimits((known) => ({ ...known, [product.id]: left }));

@@ -12,8 +12,9 @@ import {
   type StoreDesignField,
   type StoreLayoutValue,
 } from "../../../../lib/flash-api";
+import { videosOps, type OpsVideo } from "../../../../lib/videos-api";
 import { FileButton, STORE_LAYOUTS } from "./admin-catalog-setup";
-import { ColeccionCards, FogonCards, ModelPicker, ModelPreview, ModelThumb, StorePreview, type PreviewedModel } from "./admin-store-models";
+import { ColeccionCards, EscaparateCards, FogonCards, ModelPicker, ModelPreview, ModelThumb, StorePreview, isPreviewed, type PreviewedModel } from "./admin-store-models";
 import s from "./admin.module.css";
 import t from "./admin-store-design.module.css";
 
@@ -22,7 +23,7 @@ import t from "./admin-store-design.module.css";
     and contact, edited as a draft with a live preview and published together. */
 
 const message = (e: unknown) => (e instanceof Error ? e.message : "No se pudo guardar. Revisa la conexión y vuelve a intentarlo.");
-const SWATCHES: [string, string][] = [["#7B2D8E", "Morado"], ["#1F4E9C", "Azul"], ["#0E7C66", "Verde"], ["#C2410C", "Naranja"], ["#141820", "Negro"]];
+export const SWATCHES: [string, string][] = [["#7B2D8E", "Morado"], ["#1F4E9C", "Azul"], ["#0E7C66", "Verde"], ["#C2410C", "Naranja"], ["#141820", "Negro"]];
 const HEX = /^#?[0-9a-fA-F]{6}$/;
 const LABEL: Record<StoreDesignField, string> = {
   logoImageId: "logo", brandColor: "color", coverImageId: "portada", storeLayout: "modelo",
@@ -31,12 +32,14 @@ const LABEL: Record<StoreDesignField, string> = {
   coverTitle: "título de la portada", houseDishes: "platos de la casa", storyTitle: "título de la historia", storyText: "historia", storyImageId: "foto de la historia",
   picksTitle: "título de los productos", picks: "productos para elegir", entriesTitle: "título de las categorías", entries: "categorías con foto",
   pieceTitle: "título de la pieza", pieceText: "texto de la pieza", pieceImageId: "foto de la pieza",
+  noticeText: "aviso", noticeLink: "enlace del aviso", noticeCategoryId: "destino del aviso", showcaseTitle: "título de la vitrina", phrases: "frases", videosTitle: "título de los videos",
 };
 export const CARD_FIELDS: Record<string, StoreDesignField[]> = {
   brand: ["brandColor"], images: ["logoImageId", "coverImageId"], style: ["storeLayout"], message: ["welcomeMessage"],
   contact: ["visibleHours", "whatsapp", "instagram", "facebook"], promo: ["promoText", "promoEndsAt"],
   coverTitle: ["coverTitle"], dishes: ["houseDishes"], story: ["storyTitle", "storyText", "storyImageId"],
   picks: ["picksTitle", "picks"], entries: ["entriesTitle", "entries"], piece: ["pieceTitle", "pieceText", "pieceImageId"],
+  notice: ["noticeText", "noticeLink", "noticeCategoryId"], showcase: ["showcaseTitle", "picks"], phrases: ["phrases"], videos: ["videosTitle"],
 };
 /** Bolivia has no daylight saving: the store's local time is always UTC-4. */
 const toLocalInput = (iso: string | null) => (iso ? new Date(Date.parse(iso) - 4 * 3600_000).toISOString().slice(0, 16) : "");
@@ -58,7 +61,7 @@ const reasonNotToPublish = (design: StoreDesign) =>
 
 /** Lucide «check» and «upload», as in the .pen. */
 const ICONS = { tick: "M20 6 9 17l-5-5", upload: "M12 15V3M7 8l5-5 5 5M5 21h14" } as const;
-function Icon({ name, size }: { name: keyof typeof ICONS; size: number }) {
+export function Icon({ name, size }: { name: keyof typeof ICONS; size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={ICONS[name]} />
@@ -131,6 +134,16 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
     return () => ctrl.abort();
   }, []);
 
+  // Escaparate shows the product videos. Without them (or without permission to see them) the preview uses samples.
+  const [videos, setVideos] = useState<OpsVideo[] | null>(null);
+  const offersVideos = design?.models.includes("ESCAPARATE") ?? false;
+  useEffect(() => {
+    if (!offersVideos) return;
+    let stopped = false;
+    videosOps.list().then((r) => { if (!stopped) setVideos(r.enabled ? r.videos.filter((v) => v.published && v.status === "READY" && v.playback) : []); }, () => undefined);
+    return () => { stopped = true; };
+  }, [offersVideos]);
+
   async function run(action: () => Promise<StoreDesign>, done?: string) {
     setBusy(true); setError(null); setNotice(null);
     try { const next = await action(); adopt(next); if (done) setNotice(done); return next; } catch (e) { setError(message(e)); return null; } finally { setBusy(false); }
@@ -153,8 +166,9 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
   const name = design.businessName;
   const fogon = d.storeLayout === "FOGON";
   const coleccion = d.storeLayout === "COLECCION";
-  const previewed: PreviewedModel | null = d.storeLayout === "FOGON" || d.storeLayout === "COLECCION" ? d.storeLayout : null;
-  const coverHeight = fogon ? 760 : coleccion ? 640 : 400;
+  const escaparate = d.storeLayout === "ESCAPARATE";
+  const previewed = isPreviewed(d.storeLayout) ? d.storeLayout : null;
+  const coverHeight = fogon ? 760 : coleccion || escaparate ? 640 : 400;
   const model = STORE_LAYOUTS.find((l) => l.value === d.storeLayout) ?? STORE_LAYOUTS[0];
   const customColor = !!d.brandColor && !SWATCHES.some(([c]) => c === d.brandColor);
   const showHex = otherColor || customColor || unreadable;
@@ -180,14 +194,14 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
   const chooseModel = (value: StoreLayoutValue) => {
     // Fogón starts with two dishes that already have a photo, so the store never opens empty.
     const first = value === "FOGON" && !d.houseDishes.length ? design.dishes.filter((x) => x.imageUrl).slice(0, 2).map((x) => ({ productId: x.id, fireImageId: null })) : [];
-    // Colección too: products and categories that already have a photo.
+    // Colección and Escaparate too: products and categories that already have a photo.
     const withPhoto = <T extends { imageUrl: string | null }>(list: T[], max: number) => list.filter((x) => x.imageUrl).slice(0, max);
-    const picks = value === "COLECCION" && !d.picks.length ? withPhoto(design.dishes, 4).map((x) => x.id) : [];
+    const picks = (value === "COLECCION" || value === "ESCAPARATE") && !d.picks.length ? withPhoto(design.dishes, 4).map((x) => x.id) : [];
     const entries = value === "COLECCION" && !d.entries.length ? withPhoto(design.categories, 3).map((x) => ({ categoryId: x.id, imageId: null, phrase: null })) : [];
     void save({ storeLayout: value, ...(first.length ? { houseDishes: first } : {}), ...(picks.length ? { picks } : {}), ...(entries.length ? { entries } : {}) }).then((ok) => { if (ok) setView("edit"); });
   };
-  if (view === "models") return <ModelPicker design={design} brand={brand} busy={busy} error={error} onBack={() => setView("edit")} onUse={chooseModel} onPreview={setView} />;
-  if (view !== "edit") return <ModelPreview model={view} design={design} brand={brand} busy={busy} error={error} onBack={() => setView("models")} onUse={() => chooseModel(view)} />;
+  if (view === "models") return <ModelPicker design={design} videos={videos} brand={brand} busy={busy} error={error} onBack={() => setView("edit")} onUse={chooseModel} onPreview={setView} />;
+  if (view !== "edit") return <ModelPreview model={view} design={design} videos={videos} onColor={(brandColor) => void save({ brandColor })} brand={brand} busy={busy} error={error} onBack={() => setView("models")} onUse={() => chooseModel(view)} />;
 
   return (
     <div className={t.layout} style={{ ["--marca" as string]: brand }}>
@@ -227,7 +241,7 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
           <section className={t.card} aria-labelledby="style-title">
             <CardHead id="style-title" title="Modelo" design={design} card="style" />
             <div className={t.model}>
-              <ModelThumb value={model.value} design={design} brand={brand} />
+              <ModelThumb value={model.value} design={design} videos={videos} brand={brand} />
               <div className={s.grow}>
                 <p className={s.itemName}>{model.name}</p>
                 <p className={`${t.help} ${t.wideOnly}`}>{model.detail}</p>
@@ -313,6 +327,7 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
 
           {fogon && <FogonCards design={design} busy={busy} save={save} onError={(e) => setError(message(e))} />}
           {coleccion && <ColeccionCards design={design} busy={busy} save={save} onError={(e) => setError(message(e))} />}
+          {escaparate && <EscaparateCards design={design} videos={videos} busy={busy} save={save} />}
 
           <section className={t.card} aria-labelledby="promo-title">
             <CardHead id="promo-title" title="Promoción" help="Aparece arriba en tu tienda y en el inicio de FastPay." wideHelp design={design} card="promo" />
@@ -347,7 +362,7 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
           </section>
 
           <section className={t.card} aria-labelledby="welcome-title">
-            <CardHead id="welcome-title" title="Mensaje de bienvenida" help={fogon ? "En computadora va debajo del título de la portada. En celular no aparece." : coleccion ? "Va debajo del título de la portada." : "Se muestra debajo del nombre de tu tienda."} design={design} card="message" />
+            <CardHead id="welcome-title" title="Mensaje de bienvenida" help={fogon ? "En computadora va debajo del título de la portada. En celular no aparece." : coleccion || escaparate ? "Va debajo del título de la portada." : "Se muestra debajo del nombre de tu tienda."} design={design} card="message" />
             <textarea
               className={`${t.field} ${t.textarea}`}
               aria-labelledby="welcome-title"
@@ -403,8 +418,8 @@ export default function AdminStoreDesign({ storeHref }: { storeHref: string }) {
               <button type="button" aria-pressed={device === "phone"} onClick={() => setDevice("phone")}>Celular</button>
             </div>
           </div>
-          {previewed && <p className={t.help}>Las fotos de ejemplo se ven solo aquí. No se publican.</p>}
-          {previewed ? <StorePreview model={previewed} design={design} brand={brand} phone={device === "phone"} /> : <div className={`${t.frame} ${device === "phone" ? t.framePhone : ""}`} aria-hidden="true">
+          {previewed && <p className={t.help}>{escaparate ? "Las fotos y los videos de ejemplo" : "Las fotos de ejemplo"} se ven solo aquí. No se publican.</p>}
+          {previewed ? <StorePreview model={previewed} design={design} videos={videos} brand={brand} phone={device === "phone"} /> : <div className={`${t.frame} ${device === "phone" ? t.framePhone : ""}`} aria-hidden="true">
             {/* eslint-disable-next-line @next/next/no-img-element -- served by the API */}
             {d.coverUrl ? <img src={d.coverUrl} alt="" className={t.frameCover} /> : <span className={`${t.frameCover} ${t.coverEmpty}`} />}
             <div className={t.identity}>

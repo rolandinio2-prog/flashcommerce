@@ -60,6 +60,7 @@ import { CatalogContext, type CatalogValue } from "./catalog-context";
 import StoreCatalog from "./store-catalog";
 import { StoreCardsBar } from "./store-cards";
 import { FogonCover, FogonDishes, FogonStory } from "./store-fogon";
+import { EscaparateCover, EscaparateNav, EscaparateShowcase, useStoreVideos, type Showcase } from "./store-escaparate";
 import { ColeccionCatalog, ColeccionCover, ColeccionSections, ColeccionSheet, type Collection } from "./store-coleccion";
 import { DesktopOrder, StoreContact, StoreCover, storeLayoutOf } from "./store-desktop";
 import { brandStyle } from "../../../lib/brand-style";
@@ -92,7 +93,7 @@ export interface Catalog {
     code: string;
     name: string;
     logoUrl?: string | null;
-    /** W1: how the store looks on a computer (VITRINA, MOSTRADOR, LIBRETA, TARJETAS, FOGON or COLECCION). */
+    /** W1: how the store looks on a computer (VITRINA, MOSTRADOR, LIBRETA, TARJETAS, FOGON, COLECCION or ESCAPARATE). */
     storeLayout?: string | null;
     /** P3: published in Administración, Tienda. */
     brandColor?: string | null;
@@ -111,6 +112,8 @@ export interface Catalog {
     story?: { title: string | null; text: string | null; imageUrl: string | null } | null;
     /** Colección (design/modelos): only with that model. */
     collection?: Collection | null;
+    /** Escaparate (design/modelos): only with that model. */
+    showcase?: Showcase | null;
   };
 
   branch: {
@@ -185,33 +188,34 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   }, [catalog.tenant.code, catalog.branch.code]);
   // R5c: "Comprar" from the video feed opens the menu at that product (?producto=<id>).
   const catalogLoaded = Boolean(catalog);
-  const collectionStore = catalog.tenant.storeLayout === "COLECCION";
+  // These models open a product in its own sheet, from any place of the page.
+  const sheetStore = catalog.tenant.storeLayout === "COLECCION" || catalog.tenant.storeLayout === "ESCAPARATE";
   const [openedProduct, setOpenedProduct] = useState<string | null>(null);
   useEffect(() => {
     if (!catalogLoaded) return;
     const id = new URLSearchParams(window.location.search).get("producto");
     if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return;
     const t = window.setTimeout(() => {
-      if (collectionStore) { setOpenedProduct(id); return; }
+      if (sheetStore) { setOpenedProduct(id); return; }
       const item = document.querySelector(`[data-product-id="${id}"]`);
       item?.scrollIntoView({ behavior: "smooth", block: "center" });
       // T4: with product cards the link opens the product itself.
       item?.querySelector<HTMLButtonElement>("button[data-open-product]")?.click();
     }, 300);
     return () => window.clearTimeout(t);
-  }, [catalogLoaded, collectionStore]);
+  }, [catalogLoaded, sheetStore]);
 
   const [cartOpen, setCartOpen] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
   const openProductFromChat = useCallback((id: string) => {
-    if (collectionStore) { setOpenedProduct(id); return; }
+    if (sheetStore) { setOpenedProduct(id); return; }
     setCategoryFilter(null); // the product may be outside the chosen category
     window.setTimeout(() => {
       const row = document.querySelector<HTMLElement>(`[data-product-id="${CSS.escape(id)}"]`);
       row?.scrollIntoView({ behavior: "smooth", block: "center" });
       row?.querySelector<HTMLButtonElement>('button[aria-label^="Elegir "], button[aria-label^="Agregar "]')?.click();
     }, 50);
-  }, [collectionStore]);
+  }, [sheetStore]);
   const [catalogSearch, setCatalogSearch] = useState("");
   const [sauceRevealRequest, setSauceRevealRequest] = useState(0);
 
@@ -1521,7 +1525,9 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
   };
 
   const storeLayout = storeLayoutOf(catalog.tenant.storeLayout);
-  const layoutClass = { VITRINA: "vitrina", MOSTRADOR: "mostrador", LIBRETA: "libreta", TARJETAS: "tarjetas", FOGON: "fogon", COLECCION: "coleccion" }[storeLayout];
+  const layoutClass = { VITRINA: "vitrina", MOSTRADOR: "mostrador", LIBRETA: "libreta", TARJETAS: "tarjetas", FOGON: "fogon", COLECCION: "coleccion", ESCAPARATE: "escaparate" }[storeLayout];
+  const showcase = storeLayout === "ESCAPARATE";
+  const storeVideos = useStoreVideos(showcase, catalog.tenant.code, catalog.branch.code);
   const cartCurrency = cartItems[0]?.product.currency ?? "BOB";
   // Back from Google or Apple: the checkout they left opens again once the cart and its form are here.
   useEffect(() => {
@@ -1568,6 +1574,11 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
           orderTotal={totalItems > 0 ? formatMoney(totalAmount, cartCurrency) : null} />
       </CatalogContext>}
 
+      {showcase && <CatalogContext value={catalogValue}>
+        <EscaparateCover atTable={Boolean(tableContext)} hasVideos={storeVideos.length > 0} onOpenOrders={openOrderVault} onOpenCart={() => setCartOpen(true)}
+          orderTotal={totalItems > 0 ? formatMoney(totalAmount, cartCurrency) : null} />
+      </CatalogContext>}
+
       <StoreHeader
         catalog={catalog}
         layout={storeLayout}
@@ -1580,7 +1591,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
         tableContextError={tableContextError}
       />
 
-      {storeLayout !== "FOGON" && storeLayout !== "COLECCION" && <StoreContact catalog={catalog} layout={storeLayout} />}
+      {storeLayout !== "FOGON" && storeLayout !== "COLECCION" && !showcase && <StoreContact catalog={catalog} layout={storeLayout} />}
 
       {/* =====================================================
           ERROR GLOBAL DEL CARRITO / TRACKING
@@ -1613,6 +1624,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
           {storeLayout === "FOGON" && <FogonDishes />}
           {storeLayout === "COLECCION"
             ? <><ColeccionSections /><ColeccionCatalog /><ColeccionSheet /></>
+            : showcase ? <><EscaparateShowcase videos={storeVideos} /><ColeccionSheet /></>
             : <StoreCatalog onOpenOrders={openOrderVault} />}
         </CatalogContext>
         {(storeLayout === "MOSTRADOR" || storeLayout === "LIBRETA") && <DesktopOrder businessCategory={catalog.tenant.businessCategory}
@@ -1629,7 +1641,9 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
       ====================================================== */}
 
       {/* On a computer, Mostrador and Libreta keep the whole order beside the products, and Colección has it in its pinned bar. */}
-      {totalItems > 0 && (
+      {showcase && <EscaparateNav hasVideos={storeVideos.length > 0} units={totalItems} orderTotal={totalItems > 0 ? formatMoney(totalAmount, cartCurrency) : null}
+        onOpenOrders={openOrderVault} onOpenCart={() => setCartOpen(true)} />}
+      {totalItems > 0 && !showcase && (
         <div className={`${storeStyles.cartBar} ${storeLayout === "MOSTRADOR" || storeLayout === "LIBRETA" || storeLayout === "COLECCION" ? storeStyles.cartBarMobileOnly : ""}`}>
           <button type="button" className={storeStyles.cartButton} onClick={() => setCartOpen(true)}>
             <span className={storeStyles.cartCount}>
@@ -1643,7 +1657,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
         </div>
       )}
       {/* Buyer chat (design/chat/PLAN.md): «Agregar» on a recommended product opens it here, like its «+». */}
-      <AssistantLauncher raised={totalItems > 0}
+      <AssistantLauncher raised={totalItems > 0 && !showcase} aboveNav={showcase}
         store={{ tenant: catalog.tenant.code, branch: catalog.branch.code, name: catalog.tenant.name, logoUrl: catalog.tenant.logoUrl ?? null, brandColor: catalog.tenant.brandColor ?? null }}
         onProduct={openProductFromChat} />
       {cartOpen && <OrderCart tenant={catalog.tenant.code} branch={catalog.branch.code} asksDelivery={!tableContext && !reservationPreorder}
@@ -1693,7 +1707,8 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
           MIS PEDIDOS / CUSTOMER ORDER VAULT V1
       ====================================================== */}
 
-      <div className={vaultStyles.entryWrap}>
+      {/* Escaparate has it in its bars. */}
+      {!showcase && <div className={vaultStyles.entryWrap}>
         <button type="button" className={vaultStyles.entry}
           onClick={openOrderVault}>
           <Icon name="orders" size={22} />
@@ -1702,7 +1717,7 @@ export default function FlashMenuClient({ catalog }: FlashMenuClientProps) {
             : accountsOn && !customerRecoveryAuthenticated ? "Ingresa para verlos en este celular" : "Recupéralos con tu número y tu código"}</small></span>
           <Icon name="chevron" size={20} />
         </button>
-      </div>
+      </div>}
 
       {!tableContext && reservationsOffered && (
         <section id="reserve-tables" className={orderStyles.reservationEntry} aria-labelledby="reserve-tables-title">

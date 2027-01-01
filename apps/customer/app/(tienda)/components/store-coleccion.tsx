@@ -50,7 +50,7 @@ const CATALOG_ID = "order-catalog";
 /** The catalog opens with two rows on a computer. */
 const PAGE = 8;
 
-function goTo(id: string) {
+export function goTo(id: string) {
   const target = document.getElementById(id);
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   target?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
@@ -61,7 +61,7 @@ function goTo(id: string) {
 const inSentence = (name: string) => (/^\p{Lu}\p{Ll}/u.test(name) ? name[0].toLocaleLowerCase("es") + name.slice(1) : name);
 
 /** The product's sizes and colours in this branch, with what the API last said is left of each. */
-function useProduct(product: Product) {
+export function useProduct(product: Product) {
   const { catalog, cart, stockLimits } = useCatalog();
   const limited = (p: Product): Product => {
     const limit = stockLimits[p.id];
@@ -88,11 +88,18 @@ function useProduct(product: Product) {
   };
 }
 
-function Photo({ src, alt }: { src: string | null | undefined; alt: string }) {
+/** Shared with Escaparate (store-escaparate.tsx), like `goTo`, `useProduct`, `Sheet` and `ColeccionFacts`. */
+export function Photo({ src, alt }: { src: string | null | undefined; alt: string }) {
   const [failed, setFailed] = useState<string | null>(null);
+  const img = useRef<HTMLImageElement>(null);
+  // One that failed before React was ready gave no onError: asking again does (the same as in category-bar.tsx).
+  useEffect(() => {
+    const el = img.current;
+    if (src && el?.complete && !el.naturalWidth) el.src = src;
+  }, [src]);
   if (!src || src === failed) return <span className={c.noPhoto}><Icon name="image" size={32} /><span className="sr-only">Sin foto</span></span>;
   // eslint-disable-next-line @next/next/no-img-element -- tenant media served by the API
-  return <img src={src} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(src)} />;
+  return <img ref={img} src={src} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(src)} />;
 }
 
 export function ColeccionCover({ atTable, orderTotal, onOpenOrders, onOpenCart }: { atTable: boolean; orderTotal: string | null; onOpenOrders: () => void; onOpenCart: () => void }) {
@@ -345,7 +352,7 @@ function PickCard({ product, word }: { product: Product; word: SizeWord }) {
 }
 
 /** The product's own sheet, the same as in the other models, with what was already picked on the card. */
-function Sheet({ product, initial, onChoose, returnTo, onClose }: { product: Product; initial?: Picked; onChoose?: (picked: Picked) => void; returnTo?: RefObject<HTMLButtonElement | null>; onClose: () => void }) {
+export function Sheet({ product, initial, onChoose, returnTo, onClose }: { product: Product; initial?: Picked; onChoose?: (picked: Picked) => void; returnTo?: RefObject<HTMLButtonElement | null>; onClose: () => void }) {
   const { catalog, cart, cartReady, draftRestoring, cartUncertain, cartLoading, pendingCartActions, findCatalogProduct, addProduct, decreaseProduct } = useCatalog();
   const { own, children, rice, configurable, quantity } = useProduct(product);
   const category = catalog.categories.find((g) => g.products.some((p) => p.id === product.id));
@@ -362,7 +369,7 @@ function Sheet({ product, initial, onChoose, returnTo, onClose }: { product: Pro
             onAddPresentation={(id, choice) => { const original = findCatalogProduct(id); if (original) addProduct(original, choice); onClose(); }}
             onDecreasePresentation={(id, choice) => decreaseProduct(cartLineKey(id, choice))} />
         : <GarmentPicker product={own} options={options} ready={ready} busy={cartLoading} totalQuantities={totals} sizeGuide={category?.sizeGuide}
-            store={{ tenant: catalog.tenant.code, branch: catalog.branch.code, name: catalog.tenant.name }} sizeWord={collectionOf(catalog).size} initial={initial} onChoose={onChoose}
+            store={{ tenant: catalog.tenant.code, branch: catalog.branch.code, name: catalog.tenant.name }} sizeWord={catalog.tenant.showcase?.size ?? collectionOf(catalog).size} initial={initial} onChoose={onChoose}
             onAdd={(id) => { const original = findCatalogProduct(id); if (original) addProduct(original); onClose(); }} />}
     </ProductSheet>
   );
@@ -445,7 +452,7 @@ function CatalogItem({ product, quickAdd }: { product: Product; quickAdd: boolea
 }
 
 /** What the buyer needs to know at the end: hours, contact, payment and delivery. */
-function ColeccionFacts() {
+export function ColeccionFacts() {
   const { catalog } = useCatalog();
   const t = catalog.tenant;
   const info = useBranchInfo(t.code, catalog.branch.code);

@@ -10,12 +10,12 @@ import s from "./store-page.module.css";
 
 /**
  * Web redesign W1/W1b (design/web/fastpay-web.pen): how the store looks on a computer. Each business
- * chooses it in Administración; phones keep the same store, except with Tarjetas (V7), Fogón and Colección (design/modelos).
+ * chooses it in Administración; phones keep the same store, except with Tarjetas (V7), Fogón, Colección and Escaparate (design/modelos).
  */
-export type StoreLayout = "VITRINA" | "MOSTRADOR" | "LIBRETA" | "TARJETAS" | "FOGON" | "COLECCION";
+export type StoreLayout = "VITRINA" | "MOSTRADOR" | "LIBRETA" | "TARJETAS" | "FOGON" | "COLECCION" | "ESCAPARATE";
 
 export function storeLayoutOf(value: string | null | undefined): StoreLayout {
-  return value === "MOSTRADOR" || value === "LIBRETA" || value === "TARJETAS" || value === "FOGON" || value === "COLECCION" ? value : "VITRINA";
+  return value === "MOSTRADOR" || value === "LIBRETA" || value === "TARJETAS" || value === "FOGON" || value === "COLECCION" || value === "ESCAPARATE" ? value : "VITRINA";
 }
 
 const SIDE_SLUGS = ["guarniciones", "bebidas", "jugos", "salsas"];
@@ -85,7 +85,7 @@ export function StoreCover({ layout, catalog }: { layout: StoreLayout; catalog: 
       </div>
     </section>
   );
-  if (layout === "LIBRETA" || layout === "TARJETAS" || layout === "FOGON" || layout === "COLECCION") return null;
+  if (layout === "LIBRETA" || layout === "TARJETAS" || layout === "FOGON" || layout === "COLECCION" || layout === "ESCAPARATE") return null;
   // P3: with a cover photo, Vitrina opens with the business itself instead of the star product.
   if (cover) return (
     <section className={s.coverVitrina} aria-labelledby="store-cover-title">

@@ -124,3 +124,46 @@
 .phone .door .text, .phone .feature .text { font-size: 3.6cqw; }
 .phone .feature { grid-template-columns: 1fr; border-radius: 5cqw; }
 .phone .feature .photo { order: -1; height: 58cqw; }
+
+/* Escaparate (KIH48, NAvMB) */
+.side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.notice { padding: 1cqw 4cqw; background: var(--marca); color: var(--blanco); font-size: 1.1cqw; text-align: center; }
+.notice strong { margin-left: 1cqw; font-weight: 600; }
+.showcase .cover { aspect-ratio: 1440 / 640; }
+.showcase .coverText { justify-content: flex-end; }
+.showcase .cover .button { background: var(--blanco); color: var(--tinta); }
+.tint { padding: 4cqw 0 3cqw; background: color-mix(in srgb, var(--marca) 10%, var(--blanco)); }
+.showHead { display: flex; align-items: center; gap: 2.2cqw; padding: 0 4cqw 2cqw; }
+.showTitle { flex: none; max-width: 60%; font-size: 2.8cqw; line-height: 1.15; font-weight: 700; }
+.showTabs { display: flex; gap: 0.6cqw; min-width: 0; overflow: hidden; }
+.showTabs span { flex: none; padding: 0.9cqw 1.2cqw; border-radius: 0.8cqw; background: var(--blanco); font-size: 1.05cqw; font-weight: 500; white-space: nowrap; }
+.showTabs span:first-child { background: var(--marca); color: var(--blanco); }
+.showRow { display: grid; grid-auto-flow: column; grid-auto-columns: 21.1cqw; gap: 1.7cqw; padding: 0 0 0 4cqw; overflow: hidden; }
+.showRow .product { border: 0; background: var(--blanco); }
+.showRow .photo { height: 21.1cqw; }
+.showRow .plus { margin-left: auto; }
+.plus { padding: 0; width: 3.4cqw; line-height: 3.4cqw; text-align: center; font-size: 1.8cqw; font-weight: 500; }
+.tape { display: flex; gap: 5cqw; padding: 4cqw 0 0 4cqw; overflow: hidden; color: color-mix(in srgb, var(--marca) 85%, black); font-size: 2.1cqw; font-weight: 600; white-space: nowrap; }
+.tape span { flex: none; }
+.clips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.7cqw; padding: 0 4cqw 4cqw; font-size: 1.2cqw; font-weight: 600; align-items: start; }
+.clip { height: 34.7cqw; margin-bottom: 0.9cqw; border-radius: 1cqw; background: var(--fondo); }
+.clips > :nth-child(even) .clip { height: 29.2cqw; }
+.play { position: absolute; inset: 0; display: grid; place-items: center; }
+.play svg { box-sizing: border-box; width: 4.4cqw; height: 4.4cqw; padding: 1.3cqw; border-radius: 1.4cqw; background: var(--blanco); color: var(--tinta); }
+.phone .notice { font-size: 3.3cqw; padding: 3cqw 4cqw; }
+.phone .showcase .cover { aspect-ratio: 390 / 500; }
+.phone .showcase .cover .text { display: block; font-size: 4cqw; }
+.phone .showcase .cover .button { display: inline-block; }
+.phone .tint { padding: 8cqw 0; }
+.phone .showHead { flex-direction: column; align-items: flex-start; gap: 4cqw; padding-bottom: 4cqw; }
+.phone .showTitle { max-width: 100%; font-size: 7.2cqw; }
+.phone .showTabs { max-width: 100%; gap: 2cqw; }
+.phone .showTabs span { padding: 3cqw 4cqw; border-radius: 3cqw; font-size: 3.8cqw; }
+.phone .showRow { grid-auto-columns: 69cqw; gap: 3cqw; }
+.phone .showRow .photo { height: 69cqw; }
+.phone .showRow .product > .plus { margin-left: auto; }
+.phone .plus { padding: 0; width: 12.3cqw; line-height: 12.3cqw; font-size: 6cqw; }
+.phone .tape { gap: 12cqw; padding-top: 8cqw; font-size: 5.6cqw; }
+.phone .clips { grid-template-columns: repeat(4, 59cqw); gap: 3cqw; padding-bottom: 8cqw; overflow: hidden; font-size: 3.8cqw; }
+.phone .clip, .phone .clips > :nth-child(even) .clip { height: 95cqw; margin-bottom: 3cqw; border-radius: 3.6cqw; }
+.phone .play svg { width: 16.4cqw; height: 16.4cqw; padding: 5cqw; border-radius: 5cqw; }

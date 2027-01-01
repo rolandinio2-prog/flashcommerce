@@ -164,9 +164,41 @@ Paso a código, parte 1 de 3, base y API (2026-12-31):
 - El aviso solo sale con su texto; su categoría, solo con texto de enlace. Sin categoría, el enlace baja a la vitrina.
 - Los videos salen de `GET /catalog/videos`, que ya existe. Esa parte necesita que FastPay le active los videos a la tienda.
 
+Paso a código, parte 2 de 3, la tienda que ve el comprador (2026-12-31):
+
+- `store-escaparate.tsx` y su `.module.css`. Usa de Colección la ficha del producto, los datos de stock y el pie.
+- Cada tarjeta muestra hasta 5 tonos y 4 tamaños. Si hay más, el último lugar es «+2» y abre la ficha.
+- Si la opción elegida se agota al agregarla, la tarjeta lo dice y no cambia sola a otra.
+- El video se ve en su mismo cuadro. Sin `posterUrl`, el cuadro usa la foto del producto.
+
+Desvíos:
+
+- El enlace «Lo nuevo» de la barra dice el título de la vitrina, porque ese texto lo escribe el dueño.
+- La cinta tiene un botón para pausarla, que no está dibujado.
+- La fila muestra 12 productos y después «Ver los N». La lista abierta crece de 12 en 12 con «Ver más productos».
+- Hay una flecha para volver cuando la fila ya se movió.
+- Si la sucursal está cerrada, una franja bajo la barra dice «No recibe pedidos por ahora».
+- Con el pedido vacío, el último botón de la barra de celular dice «Mi pedido», sin color.
+- Con más de 4 videos hay un enlace a la página de videos.
+
+Paso a código, parte 3 de 3, lo que ve el dueño (2026-12-31):
+
+- `EscaparatePreview` y `EscaparateCards` en `admin-store-models.tsx`. Al elegir Escaparate, el borrador empieza con hasta 4 productos que ya tengan foto.
+- Las fotos de ejemplo son las mismas de Colección (`public/models/coleccion`), propias y sin marcas. Ninguna foto de Unsplash pasó al código.
+- Los videos de la vista previa son los del negocio. Si no tiene, van cuadros con la etiqueta «Ejemplo».
+
+Desvíos:
+
+- El texto dice «Mostramos los 4 primeros» y no «los 4 más recientes»: el orden se cambia en Videos.
+- En la vista previa del modelo no está «Otro» color: se elige después, en «Color de tu marca».
+- Logo, portada, título y mensaje siguen en tarjetas separadas, como en Fogón y Colección.
+- «A dónde lleva» aparece cuando el enlace del aviso tiene texto.
+- Las flechas, «Ver todo» y los precios no se dibujan en la vista previa.
+- En la vista previa de celular, «Usar Escaparate» va arriba y la tienda después de las tarjetas, igual que en Fogón y Colección.
+
 Las vistas previas usan `images/d22xaZ.jpeg` y `images/BQwTj.jpeg`. Si la portada cambia, hay que volver a exportarlas.
 
-`design-validator`: sin correr.
+`design-validator` (2026-12-31, código de la tienda y del panel): APROBADO CON OBSERVACIONES. Corregido después y sin volver a pasarlo: foco del botón del pedido y de los videos, barra entre 900 y 1279 px, bordes alineados, pestañas en varias líneas, tamaños de letra, visto en el color elegido y aviso del cambio de precio.
 
 ## Reglas propuestas
 
