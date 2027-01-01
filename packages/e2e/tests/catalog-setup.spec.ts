@@ -447,6 +447,79 @@ test('store models: a clothing store chooses Colección and buyers pick colour a
   });
 });
 
+/** Category bar of Colección (design/modelos/PLAN.md): photo and name, one tap filters, and every category can be reached. */
+test('store models: Colección filters the catalog with a bar of categories with photos', async ({ page, request }) => {
+  await withOperator(async ({ email, password, db }) => {
+    const platform = await platformLogin(request, email, password);
+    const { code, admin } = await newBusiness(request, platform);
+    await db.query("update public.tenants set business_category='ROPA' where code=$1", [code]);
+    const cfg = (path: string) => api(`/ops/branch-configuration${path}`);
+    const add = async (name: string, photo: [number, number, number] | null) => {
+      const { id: categoryId } = (await (await request.post(cfg('/categories'), { headers: admin, data: { name } })).json()) as { id: string };
+      const r = await request.post(cfg('/products'), { headers: admin, data: { requestId: randomUUID(), name: `Prenda de ${name}`, description: '', categoryId, price: '90.00', available: true, presentations: [], reason: 'Alta del catálogo' } });
+      expect(r.status(), await r.text()).toBe(201);
+      if (!photo) return;
+      const image = (await (await request.post(cfg('/images'), { headers: { ...admin, 'Content-Type': 'image/png' }, data: png(photo) })).json()) as { id: string };
+      expect((await request.patch(cfg(`/products/${((await r.json()) as { id: string }).id}/image`), { headers: admin, data: { imageId: image.id } })).status()).toBe(200);
+    };
+    const layout = await request.patch(cfg('/branding/store-layout'), { headers: admin, data: { storeLayout: 'COLECCION' } });
+    expect(layout.status(), await layout.text()).toBe(200);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const all = page.getByRole('region', { name: 'Todas las prendas' });
+    const bar = all.getByRole('group', { name: 'Filtrar por categoría' });
+    const next = all.getByRole('button', { name: 'Ver más categorías' });
+    const back = all.getByRole('button', { name: 'Ver categorías anteriores' });
+
+    // With one category there is nothing to choose.
+    await add('Vestidos', [47, 125, 79]);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`/tienda/${code}/CENTRAL`);
+    await expect(all.getByRole('article')).toHaveCount(1, { timeout: 20_000 });
+    await expect(bar).toHaveCount(0);
+
+    for (const [i, name] of ['Abrigos', 'Pantalones', 'Camisas y poleras', 'Electrodomésticos', 'Accesorios para el hogar y la cocina', 'Zapatos'].entries()) await add(name, [40 + i * 30, 90, 160 - i * 20]);
+    await add('Repuestos', null);
+    await page.reload();
+    await expect(bar.getByRole('button')).toHaveCount(9, { timeout: 20_000 });
+    await expect(bar.getByRole('button', { name: 'Todo', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(bar.getByRole('button', { name: 'Vestidos', exact: true }).locator('img')).toHaveCount(1);
+    await expect(bar.getByRole('button', { name: 'Repuestos', exact: true }).locator('img')).toHaveCount(0);
+
+    // On a computer the arrows reach the end, and the focus is not lost when one goes away.
+    await bar.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await expect(back).toHaveCount(0);
+    await next.click();
+    await expect(back).toBeVisible();
+    await expect(async () => { if (await next.count()) await next.click({ timeout: 1_000 }); await expect(next).toHaveCount(0, { timeout: 1_000 }); }).toPass({ timeout: 10_000 });
+    const last = bar.getByRole('button', { name: 'Repuestos', exact: true });
+    await expect(last).toBeInViewport({ ratio: 0.99 });
+    await expect(last).toBeFocused();
+    await last.press('Enter');
+    await expect(all.getByRole('article')).toHaveCount(1);
+    await expect(all.getByText('Prenda de Repuestos')).toBeVisible();
+
+    // On a phone the chosen category comes whole into view and the page does not scroll sideways.
+    for (const width of [390, 360]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.reload();
+      const pants = bar.getByRole('button', { name: 'Pantalones', exact: true });
+      await pants.click({ timeout: 20_000 });
+      await expect(all.getByRole('article')).toHaveCount(1);
+      await expect(pants).toBeInViewport({ ratio: 0.99 });
+      await expect(next).toBeHidden();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    }
+
+    // A photo that does not load leaves the name.
+    await page.route('**/api/v1/catalog/images/**', (route) => route.abort());
+    await page.reload();
+    await expect(bar.getByRole('button', { name: 'Vestidos', exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(bar.getByRole('button', { name: 'Vestidos', exact: true }).locator('img')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+});
+
 /** A deleted product cannot leave the owner unable to change the house dishes; an unknown one is still refused. */
 test('store models: house dishes can be changed after deleting their products', async ({ request }) => {
   await withOperator(async ({ email, password, db }) => {
