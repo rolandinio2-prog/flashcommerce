@@ -15,6 +15,7 @@ import {
   assertModelFits,
   collectionWords,
   modelsFor,
+  showcaseWords,
 } from './store-models';
 
 /**
@@ -46,6 +47,12 @@ export const DESIGN_FIELDS = [
   'pieceTitle',
   'pieceText',
   'pieceImageId',
+  'noticeText',
+  'noticeLink',
+  'noticeCategoryId',
+  'showcaseTitle',
+  'phrases',
+  'videosTitle',
 ] as const;
 export type DesignField = (typeof DESIGN_FIELDS)[number];
 /** Every value is text or null; the lists are their JSON, always written by `listText`. */
@@ -82,6 +89,12 @@ const COLUMN: Record<DesignField, string> = {
   pieceTitle: 'piece_title',
   pieceText: 'piece_text',
   pieceImageId: 'piece_image_id',
+  noticeText: 'notice_text',
+  noticeLink: 'notice_link',
+  noticeCategoryId: 'notice_category_id',
+  showcaseTitle: 'showcase_title',
+  phrases: 'phrases',
+  videosTitle: 'videos_title',
 };
 const IMAGE_FIELDS = [
   'logoImageId',
@@ -89,10 +102,13 @@ const IMAGE_FIELDS = [
   'storyImageId',
   'pieceImageId',
 ] as const;
-const LIST_FIELDS = ['houseDishes', 'picks', 'entries'] as const;
+const LIST_FIELDS = ['houseDishes', 'picks', 'entries', 'phrases'] as const;
+/** Read as text, like the ids they are compared with. */
+const ID_FIELDS: readonly string[] = [...IMAGE_FIELDS, 'noticeCategoryId'];
 export const MAX_HOUSE_DISHES = 3;
 export const MAX_PICKS = 8;
 export const MAX_ENTRIES = 3;
+export const MAX_PHRASES = 4;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const MIN_CONTRAST = 4.5;
 
@@ -162,6 +178,18 @@ function normalizePicks(v: unknown): string | null {
   if (new Set(list).size !== list.length)
     throw new BadRequestException('Ese producto ya está en la lista.');
   return listText(list);
+}
+
+/** Short phrases in their order; an empty one is left out. */
+function normalizePhrases(v: unknown): string | null {
+  if (v === null) return null;
+  if (!Array.isArray(v) || v.length > MAX_PHRASES)
+    throw new BadRequestException(`Escribe hasta ${MAX_PHRASES} frases.`);
+  return listText(
+    v
+      .map((phrase: unknown) => text(phrase, 40, 'La frase'))
+      .filter((phrase) => phrase !== null),
+  );
 }
 
 function normalizeEntries(v: unknown): string | null {
@@ -286,8 +314,18 @@ export function normalizeField(field: DesignField, v: unknown): string | null {
       return normalizePicks(v);
     case 'entries':
       return normalizeEntries(v);
+    case 'phrases':
+      return normalizePhrases(v);
+    case 'noticeText':
+      return text(v, 80, 'El aviso');
+    case 'noticeLink':
+      return text(v, 30, 'El texto del enlace');
+    case 'noticeCategoryId':
+      return v === null ? null : uuid(v, 'La categoría no es válida.');
     case 'picksTitle':
     case 'entriesTitle':
+    case 'showcaseTitle':
+    case 'videosTitle':
       return text(v, 60, 'El título de la sección');
     case 'pieceTitle':
       return text(v, 80, 'El título de la pieza');
@@ -322,7 +360,7 @@ export function keepOwn<T>(
 const selectColumn = (f: DesignField) =>
   f === 'promoEndsAt'
     ? `to_char(promo_ends_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`
-    : `${COLUMN[f]}${f.endsWith('ImageId') || (LIST_FIELDS as readonly string[]).includes(f) ? '::text' : ''}`;
+    : `${COLUMN[f]}${ID_FIELDS.includes(f) || (LIST_FIELDS as readonly string[]).includes(f) ? '::text' : ''}`;
 
 const SELECT = `select ${DESIGN_FIELDS.map((f) => `${selectColumn(f)} as "${f}"`).join(', ')},
   draft, published_at::text as "publishedAt"
@@ -349,6 +387,7 @@ export class StoreDesignService {
     published.houseDishes = dishesText(parseDishes(published.houseDishes));
     published.picks = listText(parseList<string>(published.picks));
     published.entries = entriesText(parseList(published.entries));
+    published.phrases = listText(parseList<string>(published.phrases));
     const draft = Object.fromEntries(
       Object.entries(row?.draft ?? {}).filter(([k]) =>
         (DESIGN_FIELDS as readonly string[]).includes(k),
@@ -372,6 +411,7 @@ export class StoreDesignService {
       })),
       pieceImageUrl: d.pieceImageId ? imageUrl(d.pieceImageId) : null,
       picks: parseList<string>(d.picks),
+      phrases: parseList<string>(d.phrases),
       entries: parseList<CategoryEntry>(d.entries).map((x) => ({
         ...x,
         imageUrl: x.imageId ? imageUrl(x.imageId) : null,
@@ -386,6 +426,7 @@ export class StoreDesignService {
       dishes: store.dishes,
       categories: store.categories,
       words: collectionWords(store.category),
+      showcaseWords: showcaseWords(store.category),
       models: modelsFor(store.category, merged.storeLayout),
       storeHost: store.subdomain ? `${store.subdomain}.fastpay.com.bo` : null,
       published: shape(state.published),
@@ -492,6 +533,14 @@ export class StoreDesignService {
         );
         if (own.rowCount !== images.length)
           throw new NotFoundException('Imagen no encontrada.');
+      }
+      if (values.noticeCategoryId) {
+        const own = await c.query(
+          'select 1 from public.product_categories where tenant_id=$1::uuid and id=$2::uuid',
+          [p.tenantId, values.noticeCategoryId],
+        );
+        if (!own.rowCount)
+          throw new NotFoundException('Categoría no encontrada.');
       }
       await c.query(
         'insert into public.tenant_branding (tenant_id) values ($1::uuid) on conflict (tenant_id) do nothing',

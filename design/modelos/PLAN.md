@@ -120,7 +120,7 @@ Paso a código (2026-12-31): `category-bar.tsx`, usada por `store-coleccion.tsx`
 - Desvío: una palabra larga («Electrodomésticos») no se parte con guion, porque no todos los navegadores saben dividir en español. La casilla crece hasta 260 px en computadora y 220 px en celular.
 - Desvío: el desvanecido es una máscara sobre la barra, no una capa `blanco` encima.
 
-## Escaparate (idea aprobada por el usuario, 2026-12-31; las demás pantallas esperan su aprobación)
+## Escaparate (aprobada por el usuario, 2026-12-31)
 
 Pedido del usuario: otro modelo a partir de livelarq.com/es, la misma referencia de Colección. Toma lo que Colección dejó fuera. No usa ninguna foto, texto, letra ni marca de LARQ.
 
@@ -155,6 +155,14 @@ Reglas de las pantallas nuevas:
 - Sin aviso, frases o videos, esa parte no aparece. Con una sola categoría no hay pestañas.
 - El botón de la portada siempre dice «Ver la vitrina»: no es un campo.
 - En celular, el aviso pasa a dos líneas si no entra.
+
+Paso a código, parte 1 de 3, base y API (2026-12-31):
+
+- Migración `20261231004800_store_model_escaparate_v1.sql`: `ESCAPARATE`, aviso (texto, enlace y categoría), título de la vitrina, hasta 4 frases de 40 letras y título de los videos. Todo pasa por el borrador que ya existía.
+- La pestaña «Nuevo» usa `picks`, la misma lista de Colección: al cambiar de modelo, el dueño no la pierde.
+- La API pública entrega `showcase` solo con el modelo publicado. Las palabras las decide el servidor (`showcaseWords`): en comida, «Nuestra carta» y «Destacados».
+- El aviso solo sale con su texto; su categoría, solo con texto de enlace. Sin categoría, el enlace baja a la vitrina.
+- Los videos salen de `GET /catalog/videos`, que ya existe. Esa parte necesita que FastPay le active los videos a la tienda.
 
 Las vistas previas usan `images/d22xaZ.jpeg` y `images/BQwTj.jpeg`. Si la portada cambia, hay que volver a exportarlas.
 
