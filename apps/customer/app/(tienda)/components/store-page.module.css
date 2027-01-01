@@ -280,5 +280,6 @@ main.tarjetas [id^='menu-category-'], main.tarjetas #menu-sauces { scroll-margin
 }
 
 /* Colección (design/modelos/PLAN.md): everything it draws is in store-coleccion.module.css. */
-.coleccion .fact { font-size: 15px; }
+.coleccion .fact, .escaparate .fact { font-size: 15px; }
+.escaparate .headerInner:not(:has(button, a, section, div > p, .text-sm)) { display: none; }
 .coleccion .headerInner:not(:has(button, a, section, div > p, .text-sm)) { display: none; }

@@ -164,6 +164,23 @@ Paso a código, parte 1 de 3, base y API (2026-12-31):
 - El aviso solo sale con su texto; su categoría, solo con texto de enlace. Sin categoría, el enlace baja a la vitrina.
 - Los videos salen de `GET /catalog/videos`, que ya existe. Esa parte necesita que FastPay le active los videos a la tienda.
 
+Paso a código, parte 2 de 3, la tienda que ve el comprador (2026-12-31):
+
+- `store-escaparate.tsx` y su `.module.css`. Usa de Colección la ficha del producto, los datos de stock y el pie.
+- Cada tarjeta muestra hasta 5 tonos y 4 tamaños. Si hay más, el último lugar es «+2» y abre la ficha.
+- Si la opción elegida se agota al agregarla, la tarjeta lo dice y no cambia sola a otra.
+- El video se ve en su mismo cuadro. Sin `posterUrl`, el cuadro usa la foto del producto.
+
+Desvíos:
+
+- El enlace «Lo nuevo» de la barra dice el título de la vitrina, porque ese texto lo escribe el dueño.
+- La cinta tiene un botón para pausarla, que no está dibujado.
+- La fila muestra 12 productos y después «Ver los N». La lista abierta crece de 12 en 12 con «Ver más productos».
+- Hay una flecha para volver cuando la fila ya se movió.
+- Si la sucursal está cerrada, una franja bajo la barra dice «No recibe pedidos por ahora».
+- Con el pedido vacío, el último botón de la barra de celular dice «Mi pedido», sin color.
+- Con más de 8 videos hay un enlace a la página de videos.
+
 Las vistas previas usan `images/d22xaZ.jpeg` y `images/BQwTj.jpeg`. Si la portada cambia, hay que volver a exportarlas.
 
 `design-validator`: sin correr.

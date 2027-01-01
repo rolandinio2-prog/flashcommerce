@@ -380,6 +380,142 @@ test('store models: Escaparate keeps its line, phrases and first tab in the draf
   });
 });
 
+/** Escaparate (design/modelos/PLAN.md): one showcase, its tabs change what is in it and «+» always adds something. */
+test('store models: Escaparate shows one showcase with tabs, tones and sizes on the card, videos and a phone bar', async ({ page, request }) => {
+  await withOperator(async ({ email, password, db }) => {
+    const platform = await platformLogin(request, email, password);
+    const { code, admin } = await newBusiness(request, platform);
+    await db.query("update public.tenants set business_category='BELLEZA' where code=$1 and exists (select 1 from pg_constraint where conname like '%business_category%' and pg_get_constraintdef(oid) like '%BELLEZA%')", [code]);
+    const cfg = (path: string) => api(`/ops/branch-configuration${path}`);
+    const category = async (name: string) => ((await (await request.post(cfg('/categories'), { headers: admin, data: { name } })).json()) as { id: string }).id;
+    const product = async (name: string, categoryId: string, rgb: [number, number, number] | null) => {
+      const r = await request.post(cfg('/products'), { headers: admin, data: { requestId: randomUUID(), name, description: '', categoryId, price: '55.00', available: true, presentations: [], reason: 'Alta del catálogo' } });
+      expect(r.status(), await r.text()).toBe(201);
+      const { id } = (await r.json()) as { id: string };
+      if (rgb) {
+        const image = (await (await request.post(cfg('/images'), { headers: { ...admin, 'Content-Type': 'image/png' }, data: png(rgb) })).json()) as { id: string };
+        expect((await request.patch(cfg(`/products/${id}/image`), { headers: admin, data: { imageId: image.id } })).status()).toBe(200);
+      }
+      return id;
+    };
+    const publish = async (data: unknown) => {
+      const r = await request.patch(cfg('/store-design/draft'), { headers: admin, data });
+      expect(r.status(), await r.text()).toBe(200);
+      expect((await request.post(cfg('/store-design/publish'), { headers: admin, data: {} })).status()).toBe(201);
+    };
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const noSideScroll = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    const showcase = page.locator('#order-catalog');
+    const cards = showcase.getByRole('article');
+    const tab = (name: string) => showcase.getByRole('group', { name: 'Filtrar productos' }).getByRole('button', { name, exact: true });
+
+    // A store that just started: one category, no cover, line, phrases or videos. None of those parts is there.
+    const lips = await category('Labios');
+    const lipstick = await product('Labial mate', lips, [200, 30, 90]);
+    await publish({ storeLayout: 'ESCAPARATE' });
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto(`/tienda/${code}/CENTRAL`);
+    await expect(cards).toHaveCount(1, { timeout: 20_000 });
+    await expect(showcase.getByRole('group', { name: 'Filtrar productos' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Pausar las frases' })).toHaveCount(0);
+    const bar = page.getByRole('navigation', { name: 'Accesos de la tienda' });
+    await expect(bar.getByRole('button')).toHaveText(['Tienda', 'Mis pedidos', 'Mi pedido']);
+    await noSideScroll();
+
+    // Six tones in two sizes; the first tone has nothing left.
+    const sheet = (await (await request.get(cfg(`/products/${lipstick}/sheet`), { headers: admin })).json()) as Sheet;
+    const tones = [['Rosa', '#B5175E'], ['Vino', '#7B1F3F'], ['Coral', '#E2574C'], ['Nude', '#C98B7B'], ['Ciruela', '#4A1526'], ['Fucsia', '#D6277F']];
+    const cells = tones.flatMap(([color], i) => ['Chico', 'Grande'].map((size) => ({ color, size, stock: i === 0 ? 0 : size === 'Grande' ? 1 : 3, price: size === 'Grande' ? '70.00' : null })));
+    const saved = await request.patch(cfg(`/products/${lipstick}/sheet`), { headers: admin, data: { revision: sheet.revision, reason: 'Llegó mercadería', variants: { revision: sheet.variants.revision, colors: tones.map(([name, hex]) => ({ name, hex })), sizes: ['Chico', 'Grande'], cells } } });
+    expect(saved.status(), await saved.text()).toBe(200);
+    const hair = await category('Cabello');
+    const shampoo = await product('Shampoo sólido de romero y menta', hair, [60, 120, 90]);
+    const oil = await product('Aceite de cusi', hair, null);
+    for (let i = 1; i <= 12; i++) await product(`Crema ${i}`, hair, [120, 90 + i * 8, 180]);
+    await publish({ picks: [lipstick, oil], noticeText: 'Llegó la línea de cusi para el cabello', noticeLink: 'Ver la línea', noticeCategoryId: hair, phrases: ['Hecho en Santa Cruz', 'Cusi, copaibo y cacao'] });
+    const video = { title: null, durationSeconds: 12, playback: { kind: 'file', src: '/api/v1/none.mp4', posterUrl: null }, product: { imageUrl: null, price: 55, currency: 'BOB', available: true } };
+    await page.route('**/api/v1/catalog/videos?*', (route) => route.fulfill({ json: { videos: [{ ...video, id: randomUUID(), product: { ...video.product, id: shampoo, name: 'Shampoo sólido de romero y menta' } }, { ...video, id: randomUUID(), product: { ...video.product, id: lipstick, name: 'Labial mate' } }] } }));
+
+    for (const width of [1440, 1280, 1024, 900, 390, 360]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`/tienda/${code}/CENTRAL`);
+      await expect(cards).toHaveCount(2, { timeout: 20_000 });
+      await expect(page.locator('#escaparate-videos').getByRole('article')).toHaveCount(2);
+      await noSideScroll();
+      await showcase.getByRole('button', { name: 'Ver todo' }).click();
+      await expect(tab('Todo')).toHaveAttribute('aria-pressed', 'true');
+      await noSideScroll();
+    }
+
+    // «Ver todo» opens the same showcase in groups of 12, and «Ver menos» goes back to where it started.
+    await expect(cards).toHaveCount(12);
+    await showcase.getByRole('button', { name: 'Ver más productos' }).click();
+    await expect(cards).toHaveCount(15);
+    await expect(cards.nth(12).getByRole('heading').getByRole('button')).toBeFocused();
+    await showcase.getByRole('button', { name: 'Ver menos' }).click();
+    await expect(tab('Nuevo').or(tab('Destacados'))).toHaveAttribute('aria-pressed', 'true');
+    await expect(tab('Todo')).toHaveCount(0);
+
+    // The line at the top opens its category.
+    await page.getByRole('button', { name: 'Ver la línea' }).click();
+    await expect(tab('Cabello')).toHaveAttribute('aria-pressed', 'true');
+    await expect(cards).toHaveCount(12);
+    await expect(showcase.getByRole('button', { name: 'Ver los 14' })).toBeAttached();
+
+    // The first tone with stock comes chosen, so «+» adds at once.
+    await tab('Labios').click();
+    const card = cards.filter({ hasText: 'Labial mate' });
+    await expect(card.getByRole('radio', { name: 'Vino' })).toBeChecked();
+    await expect(card.getByRole('radio', { name: 'Rosa, agotado' })).toBeDisabled();
+    await expect(card.getByRole('button', { name: 'Ver 2 colores más de Labial mate' })).toBeVisible();
+    await card.getByRole('button', { name: 'Agregar al pedido: Labial mate, Vino, Chico' }).click();
+    await expect(card.getByRole('group', { name: 'Cantidad de Labial mate' })).toContainText('1', { timeout: 15_000 });
+    await expect(bar.getByRole('button', { name: 'Ver mi pedido, 1 producto, Bs 55' })).toBeVisible();
+
+    // The last one of a size: its own price, and the limit is told.
+    await card.getByRole('radio', { name: 'Grande' }).check();
+    await expect(card.getByText('Bs 70')).toBeVisible();
+    await expect(card.getByText('Tienes 1 de otra opción')).toBeVisible();
+    await card.getByRole('button', { name: /^Agregar al pedido: Labial mate/ }).click();
+    await expect(card.getByText('Ya tienes el único que queda')).toBeVisible({ timeout: 15_000 });
+    await card.getByRole('button', { name: 'Quitar Labial mate de tu pedido' }).click();
+    await expect(card.getByRole('button', { name: /^Agregar al pedido: Labial mate/ })).toBeVisible({ timeout: 15_000 });
+
+    // Someone else buys the last one: the card says it and keeps the choice instead of adding another.
+    await db.query("update public.branch_products bp set available_quantity=0 from public.products p where p.id=bp.product_id and p.presentation_parent_id=$1::uuid and p.variant_color='Vino' and p.variant_size='Grande'", [lipstick]);
+    await card.getByRole('button', { name: 'Agregar al pedido: Labial mate, Vino, Grande' }).click();
+    await expect(card.getByRole('alert')).toHaveText('Se agotó Vino, Grande. Elige otra opción.', { timeout: 15_000 });
+    await expect(card.getByText('Agotado', { exact: true })).toBeVisible();
+
+    // Without connection «+» tries again, and adds one, not two.
+    await tab('Cabello').click();
+    const soap = cards.filter({ hasText: 'Aceite de cusi' });
+    await page.route('**/api/v1/carts/**', (route) => route.abort());
+    await soap.getByRole('button', { name: /^Agregar al pedido/ }).click();
+    await expect(soap.getByRole('alert')).toHaveText('No se agregó. Toca + para reintentar.', { timeout: 15_000 });
+    await page.unroute('**/api/v1/carts/**');
+    await soap.getByRole('button', { name: /^Reintentar/ }).click();
+    await expect(soap.getByRole('group', { name: /^Cantidad de/ })).toContainText('1', { timeout: 15_000 });
+    await expect(bar.getByRole('button', { name: 'Ver mi pedido, 2 productos, Bs 110' })).toBeVisible();
+
+    // A video plays in its place; a product with options opens its sheet; the phrases can be paused.
+    const videos = page.locator('#escaparate-videos');
+    await bar.getByRole('button', { name: 'Videos' }).click();
+    await expect(videos).toBeFocused();
+    await videos.getByRole('button', { name: 'Ver el video de Labial mate' }).click();
+    await expect(videos.locator('video')).toHaveCount(1);
+    await videos.getByRole('button', { name: 'Elegir Labial mate' }).click();
+    await expect(page.getByRole('dialog', { name: 'Labial mate' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Pausar las frases' }).click();
+    await expect(page.getByRole('button', { name: 'Mover las frases' })).toBeVisible();
+    await page.goto(`/tienda/${code}/CENTRAL?producto=${oil}`);
+    await expect(page.getByRole('dialog', { name: 'Aceite de cusi' })).toBeVisible({ timeout: 20_000 });
+    expect(errors).toEqual([]);
+  });
+});
+
 /** Colección (design/modelos/PLAN.md): colour and size are chosen on the card, and only publishing changes the store. */
 test('store models: a clothing store chooses Colección and buyers pick colour and size on the card', async ({ page, context, request }) => {
   await withOperator(async ({ email, password, db }) => {

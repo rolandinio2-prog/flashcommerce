@@ -55,8 +55,8 @@ export default function StoreHeader({
 }: StoreHeaderProps) {
   const showBack = useSyncExternalStore(noSubscribe, partOfFastPay, () => false) && !tableContext;
   const cards = layout === "TARJETAS";
-  // Fogón and Colección draw their own cover above this header (store-fogon.tsx, store-coleccion.tsx).
-  const ownCover = layout === "FOGON" || layout === "COLECCION";
+  // Fogón, Colección and Escaparate draw their own cover above this header (store-fogon.tsx, store-coleccion.tsx, store-escaparate.tsx).
+  const ownCover = layout === "FOGON" || layout === "COLECCION" || layout === "ESCAPARATE";
   return (
     <header className={storeStyles.header}>
       {/* T1: on a phone the store opens with its own cover (computers show it in the store style's cover). */}
@@ -105,8 +105,8 @@ export default function StoreHeader({
         {/* T1: the auction running in the store's live. */}
         {!tableContext && <StoreAuctionCard tenant={catalog.tenant.code} branch={catalog.branch.code} />}
 
-        {/* R5c: product videos feed (Tarjetas shows «Ver video» on each product instead). */}
-        {!cards && catalog.categories.some((c) => c.products.some((p) => p.video)) && (
+        {/* R5c: product videos feed (Tarjetas shows «Ver video» on each product and Escaparate has its own section). */}
+        {!cards && layout !== "ESCAPARATE" && catalog.categories.some((c) => c.products.some((p) => p.video)) && (
           <a
             href={`/videos/${encodeURIComponent(catalog.tenant.code)}/${encodeURIComponent(catalog.branch.code)}`}
             className="mt-4 flex items-center justify-between rounded-2xl bg-zinc-950 px-4 py-3 font-bold text-white"
