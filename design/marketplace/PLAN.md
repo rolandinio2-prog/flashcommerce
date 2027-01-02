@@ -315,3 +315,9 @@ Reglas:
 - Pendiente: los vivos y las subastas del marketplace siguen en la dirección de FastPay (`/live/...`), igual que los enlaces y QR de Ops.
 - Validador sobre el código: RECHAZADO y corregido. Había 8 px libres entre el buscador fijo y las categorías en el celular; la frase del pie medía 15 px en computadora (ahora 14) y la flecha no era la del diseño. Medido después en 360, 390, 800, 1024 y 1440: sin hueco.
 - Sin revisar en pantalla: estilos Mostrador y Libreta, QR de mesa, dominio propio y app instalada.
+
+## Rubros del inicio (2027-01-01)
+
+- Pedido del usuario: los botones de rubro del inicio y «Explora por rubro» abren «Todas las tiendas» con ese rubro elegido (`/tiendas/todas?rubro=ropa`), no los productos del rubro. Con una sola tienda por rubro, la lista de productos parecía la página de esa tienda.
+- La dirección guarda el rubro elegido. Un rubro sin tiendas dice «Todavía no hay tiendas de …» (texto nuevo, sin dibujo).
+- La lista de productos por rubro (`/tiendas/buscar?rubro=`) sigue y se abre desde «Busca por rubro», en una búsqueda sin resultados.

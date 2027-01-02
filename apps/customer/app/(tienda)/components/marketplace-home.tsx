@@ -62,7 +62,7 @@ export default function MarketplaceHome({ stores, loadError, onRetry }: {
         <a className={s.chip} href="/tiendas/vivos">En vivo</a>
         <a className={s.chip} href="/tiendas/vivos#auctions">Subastas</a>
         {categories.map((c) => (
-          <a key={c} className={s.chip} href={`/tiendas/buscar?rubro=${RUBROS[c].slug}`}>{RUBROS[c].label}</a>
+          <a key={c} className={s.chip} href={`/tiendas/todas?rubro=${RUBROS[c].slug}`}>{RUBROS[c].label}</a>
         ))}
       </nav>
 
@@ -155,7 +155,7 @@ export default function MarketplaceHome({ stores, loadError, onRetry }: {
             <ul className={s.rubros}>
               {categories.map((c) => (
                 <li key={c}>
-                  <a className={s.rubro} href={`/tiendas/buscar?rubro=${RUBROS[c].slug}`}>
+                  <a className={s.rubro} href={`/tiendas/todas?rubro=${RUBROS[c].slug}`}>
                     <span className={s.rubroIcon}><MpIcon name={RUBROS[c].icon} /></span>
                     <span className={s.rubroText}>
                       <span className={s.rubroName}>{RUBROS[c].cardLabel ?? RUBROS[c].label}</span>

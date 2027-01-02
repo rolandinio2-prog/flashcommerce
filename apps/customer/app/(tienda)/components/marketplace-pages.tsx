@@ -140,11 +140,11 @@ export function MarketplaceLives() {
 
 const PAGE = 12;
 
-/** M3 «Todas las tiendas» (design: mcas7, CzXbP): every verified store, filtered by rubro. */
-export function MarketplaceStores() {
+/** M3 «Todas las tiendas» (design: mcas7, CzXbP): every verified store, filtered by rubro. The home opens it on one (?rubro=). */
+export function MarketplaceStores({ initialRubro = null }: { initialRubro?: BusinessCategory | null }) {
   const [stores, setStores] = useState<MarketplaceStore[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [rubro, setRubro] = useState<BusinessCategory | null>(null);
+  const [rubro, setRubro] = useState<BusinessCategory | null>(initialRubro);
   const [shown, setShown] = useState(PAGE);
   const [attempt, setAttempt] = useState(0);
 
@@ -156,11 +156,16 @@ export function MarketplaceStores() {
     return () => controller.abort();
   }, [attempt]);
 
-  const categories = (Object.keys(RUBROS) as BusinessCategory[]).filter((c) => stores?.some((st) => st.category === c));
+  const categories = (Object.keys(RUBROS) as BusinessCategory[]).filter((c) => c === rubro || stores?.some((st) => st.category === c));
   const list = (stores ?? []).filter((st) => !rubro || st.category === rubro);
   const summary = stores ? `${plural(list.length, 'tienda', 'tiendas')}${rubro ? ` de ${RUBROS[rubro].label}` : ' de Santa Cruz'}` : null;
 
-  const pick = (c: BusinessCategory | null) => { setRubro(c); setShown(PAGE); };
+  const pick = (c: BusinessCategory | null) => {
+    setRubro(c);
+    setShown(PAGE);
+    // The address keeps the choice for a reload or a shared link; «Atrás» still leaves the page.
+    window.history.replaceState(null, '', c ? `/tiendas/todas?rubro=${RUBROS[c].slug}` : '/tiendas/todas');
+  };
 
   return (
     <Shell>
@@ -180,7 +185,7 @@ export function MarketplaceStores() {
         </div>
       )}
       {!stores && !failed && <p className={s.sectionText} role="status">Cargando tiendas…</p>}
-      {stores && !list.length && <p className={s.empty}>Todavía no hay tiendas abiertas. Vuelve pronto.</p>}
+      {stores && !list.length && <p className={s.empty}>{rubro ? `Todavía no hay tiendas de ${RUBROS[rubro].label}.` : 'Todavía no hay tiendas abiertas. Vuelve pronto.'}</p>}
       <ul className={s.storeGrid}>
         {list.slice(0, shown).map((st) => <li key={st.code}><StoreCard store={st} /></li>)}
       </ul>

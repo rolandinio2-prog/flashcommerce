@@ -239,3 +239,42 @@ test('home on a wide screen: the chip row starts where the bar and the content s
   expect(await left(page.getByRole('navigation', { name: 'Accesos' }).getByRole('link', { name: 'Todo' }))).toBe(brand);
   expect(await left(page.getByRole('heading', { name: 'Tiendas en FastPay' }))).toBe(brand);
 });
+
+/** The rubros of the home open the list of stores on that rubro, even with a single store in it. */
+test('home rubros open the stores of that rubro', async ({ page }) => {
+  const store = (code: string, name: string, category: string) => ({
+    code, name, category, logoUrl: null, coverUrl: null, brandColor: null, liveNow: false,
+    branches: [{ code: 'CENTRAL', name: 'Central', open: true, liveNow: false, delivery: true, takeaway: true, cashOnDelivery: false, deliveryEta: null, deliveryFeeFrom: null, minimumOrder: null, pickupMinutes: null }],
+  });
+  const stores = [store('AAA', 'Ropa A', 'ROPA'), store('BBB', 'Comida B', 'COMIDA'), store('CCC', 'Comida C', 'COMIDA'), store('DDD', 'Hogar D', 'HOGAR')];
+  await page.route('**/catalog/stores', (r) => r.fulfill({ json: { categories: ['ROPA', 'COMIDA', 'HOGAR'], stores } }));
+  await page.route('**/live/marketplace', (r) => r.fulfill({ json: { lives: [], auctions: [] } }));
+  const main = page.getByRole('main');
+  const filter = page.getByRole('group', { name: 'Rubro' });
+
+  await page.goto('/tiendas');
+  await expect(main.locator('a[href="/tiendas/todas?rubro=hogar"]')).toBeVisible(); // «Explora por rubro»
+  await page.getByRole('navigation', { name: 'Accesos' }).getByRole('link', { name: 'Comida' }).click();
+  await expect(page).toHaveURL(/\/tiendas\/todas\?rubro=comida$/);
+  await expect(page.getByText('2 tiendas de Comida')).toBeVisible();
+  await expect(filter.getByRole('button', { name: 'Comida' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(main.getByText('Comida C', { exact: true })).toBeVisible();
+  await expect(main.getByText('Ropa A', { exact: true })).toHaveCount(0);
+
+  // The choice stays in the address; «Atrás» goes back to the home.
+  await filter.getByRole('button', { name: 'Ropa y moda' }).click();
+  await expect(page).toHaveURL(/\?rubro=ropa$/);
+  await page.reload();
+  await expect(page.getByText('1 tienda de Ropa y moda')).toBeVisible();
+  await filter.getByRole('button', { name: 'Todas' }).click();
+  await expect(page).toHaveURL(/\/tiendas\/todas$/);
+  await expect(page.getByText('4 tiendas de Santa Cruz')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('navigation', { name: 'Accesos' })).toBeVisible();
+
+  // A rubro without stores says so, and an unknown one shows every store.
+  await page.goto('/tiendas/todas?rubro=farmacia');
+  await expect(page.getByText('Todavía no hay tiendas de Farmacia.')).toBeVisible();
+  await page.goto('/tiendas/todas?rubro=nada');
+  await expect(page.getByText('4 tiendas de Santa Cruz')).toBeVisible();
+});
